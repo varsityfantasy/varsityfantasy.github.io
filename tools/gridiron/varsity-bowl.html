@@ -2378,6 +2378,17 @@ const STARMV=[['HESITATION',2,'TRIPLE TAP','R','ONE DEFENDER SQUARED UP'],['BURS
  ['LEAP',4,'LONG SWIPE FORWARD','V','INSIDE THE 5, PILE AT GOAL LINE'],['SPIN CYCLE',4,'TRIPLE TAP AND HOLD','HOLD E','2 TACKLERS ONE AFTER ANOTHER'],
  ['MATRIX',5,'THREE-FINGER TAP','B','3+ DEFENDERS AROUND YOU'],['COMBO',5,'AUTOMATIC','AUTOMATIC','ANYTIME: 2 MOVES, NO COOLDOWN']];
 const STAR_OVR=[['1',0,'UNDER 73'],['2',73,'73-79'],['3',80,'80-86'],['4',87,'87-93'],['5',94,'94+']];
+const mvStars=o=>STAR_OVR.reduce((n,x,i)=>o>=x[1]?i+1:n,1);
+/* owner Nov 28: when a player gets the ball, his stars and the star moves he has show under him for 3 seconds (best moves first, at most 4) */
+function drawCarMoves(S){const C=S.carrier;if(!C||!C.ball||S.ko){S.cmC=null;return}
+ if(S.cmC!==C){S.cmC=C;S.cmT=performance.now()}
+ const age=(performance.now()-S.cmT)/1000;if(age>3)return;
+ const n=mvStars(Math.round(C.o||0)),T=SET.ctl==='touch',mv=STARMV.filter(m=>m[1]<=n).sort((a,b)=>b[1]-a[1]),sh=mv.slice(0,4),more=mv.length-sh.length;
+ const lines=sh.map(m=>m[0]+' - '+(T?m[2]:m[3]));if(!mv.length)lines.push('BASIC MOVES ONLY');if(more>0)lines.push(more+' MORE IN SETTINGS');
+ const w=Math.max(46,...lines.map(l=>tw3(l)))+8,h=12+lines.length*7,x=clamp(Math.round(C.x-camX-w/2),2,W-w-2),y=clamp(Math.round(FT+C.y+10),16,H-h-2);
+ g.save();g.globalAlpha=Math.min(1,(3-age)*2,age*6);rect(x,y,w,h,'rgba(6,10,18,.82)');rect(x,y,w,1,'#ffd23f');
+ for(let k=0;k<5;k++)star(x+6+k*8,y+5,3,k<n?'#ffd23f':'#2e3442',k<n?'#ffd23f':'#454c5c');
+ lines.forEach((l,i)=>txt3(l,x+4,y+11+i*7,i<sh.length?'#fff':'#9fb7a0'));g.restore()}
 let MKP=0;/* key page: 0 = every player, 1 = star moves */
 const starRow=(x,y,n)=>{for(let k=0;k<5;k++)star(x+4+k*8,y+3,3.5,k<n?'#ffd23f':'#2e3442',k<n?'#ffd23f':'#454c5c')};
 function drawMovesKey(){const T=SET.ctl==='touch',ix=T?1:2;rect(0,0,W,H,'rgba(0,0,0,.6)');
@@ -2440,6 +2451,7 @@ function drawSettings(){const inG=!!G;btns=[];btns.push({x:0,y:0,w:W,h:H,fn:()=>
 function drawPlayUI(){const S=G.pl;
  if(S&&S.pl.k==='ret'&&S.ret.k==='punt'&&!S.done&&S.t<S.snapT+1.4&&S.carrier&&!ptr.down)btn(W/2-45,H-26,90,16,'FAIR CATCH',()=>retEnd(S,'fair',S.carrier.x),{c:'#9fd8ff'});
  if(S.done)return;
+ drawCarMoves(S);
  /* owner Nov 27: remind about the double tap while an RB or TE is carrying (first few carries of a game) */
  {const C=S.carrier;if(C&&(C.role==='rb'||C.role==='te'||C.role==='wr')&&!S.ko&&(C.cs||0)<1.6&&((G.dtH||0)<6||S.dtH)){if(!S.dtH){S.dtH=1;G.dtH=(G.dtH||0)+1}const hi=G.dtH||1,t=hi<=2?(C.role==='te'?'DOUBLE TAP OR HOLD: TRUCK':'DOUBLE TAP: SPIN/HURDLE  HOLD: TRUCK (RISKY)'):hi<=4?'FLICK FWD-DIAG: STIFF ARM  BACK: CUTBACK':'2 FINGERS: DEAD LEG  BACK-DIAG: PITCH';rect(W/2-tw(t,1)/2-4,H-16,tw(t,1)+8,11,'rgba(0,0,0,.6)');txt(t,W/2,H-14,'#ffe14a',1,'c')}}
  if(ptr.down&&ptr.moved>9&&S.carrier){}}

@@ -2356,13 +2356,31 @@ const MOVES=[['JUKE','FLICK UP / DOWN','W / S OR FLICK','#9fd8ff','A DEFENDER CL
  ['STIFF ARM','FLICK FORWARD-DIAGONAL','F','#ffd23f','A DEFENDER RIGHT BESIDE YOU'],['CUTBACK','FLICK STRAIGHT BACK','A OR LEFT','#ffd23f','DEFENDERS OVER-RUNNING TO THE SIDE'],
  ['DEAD LEG','TWO-FINGER TAP','Q OR RIGHT-CLICK','#ffd23f','A DEFENDER SPRINTING FULL SPEED AT YOU'],['JUMP CUT','UP / DOWN IN A CROWD','W / S IN A CROWD','#7dff7d','2 OR MORE DEFENDERS RIGHT AROUND YOU'],
  ['LATERAL PITCH','FLICK BACK-DIAGONAL','P','#c9b8ff','TEAMMATE BEHIND/BESIDE - NONE: FUMBLE']];
-function drawMovesKey(){const T=SET.ctl==='touch',ix=T?1:2,c1=8,c2=110,c3=250;rect(0,0,W,H,'rgba(0,0,0,.55)');
- txt('SKILL MOVES',W/2,8,'#fff',2,'c');txt(T?'TOUCH CONTROLS - CHANGE IN SETTINGS':'KEYBOARD + MOUSE - CHANGE IN SETTINGS',W/2,26,'#8fb39a',1,'c',true);
- const y0=40;txt('MOVE',c1,y0,'#f2c230',1,'l',true);txt('HOW',c2,y0,'#f2c230',1,'l',true);txt('WHEN TO USE IT',c3,y0,'#f2c230',1,'l',true);rect(c1,y0+9,W-16,1,'rgba(242,194,48,.5)');
- MOVES.forEach((m,i)=>{const y=y0+14+i*15;if(i%2)rect(c1-3,y-3,W-10,14,'rgba(255,255,255,.05)');txt(m[0],c1,y,m[3],1,'l',true);txt(m[ix],c2,y,'#e8eef0',1,'l',true);txt(m[4],c3,y,'#cfd6e0',1,'l',true)});
- txt('ALL MOVES SHARE ONE COOLDOWN. WRONG READ: STUMBLE, EASIER TACKLE, FUMBLE RISK.',W/2,193,'#9fb7a0',1,'c',true);
- txt('ORANGE / BLUE RINGS UNDER DEFENDERS SHOW WHO YOU CAN BEAT.',W/2,203,'#9fb7a0',1,'c',true);
- btn(W/2-50,220,100,22,'BACK',()=>{SETPG=''},{c:'#f2c230'})}
+/* owner Nov 28: STAR MOVES. The 9 moves above stay open to every player; these unlock by star level (stars from OVR, same cut-offs as card rarity:
+   1 = under 73, 2 = 73-79 Rare, 3 = 80-86 Epic, 4 = 87-93 Legend, 5 = 94+ Mythic/Immortal). Key page only for now, not in the game yet.
+   [move, stars, phone, computer, when to use it] */
+const STARMV=[['HESITATION',2,'TRIPLE TAP','R','ONE DEFENDER SQUARED UP'],['BURST',2,'TWO-FINGER FLICK FORWARD','SHIFT','OPEN LANE, DEFENDER ANGLING'],
+ ['BALL TUCK',2,'TWO-FINGER HOLD','C','TRAFFIC OR PROTECTING A LEAD'],['EURO STEP',3,'SWIPE DOWN THEN UP','Z','2 DEFENDERS LINED UP AHEAD'],
+ ['TOE DRAG',3,'FLICK TO THE SIDELINE','G','AT THE SIDELINE'],['ANKLE BREAKER',4,'FLICK LEFT-RIGHT FAST','X','DEFENDER 1 STEP AWAY, SLOWING'],
+ ['LEAP',4,'LONG SWIPE FORWARD','V','INSIDE THE 5, PILE AT GOAL LINE'],['SPIN CYCLE',4,'TRIPLE TAP AND HOLD','HOLD E','2 TACKLERS ONE AFTER ANOTHER'],
+ ['MATRIX',5,'THREE-FINGER TAP','B','3+ DEFENDERS AROUND YOU'],['COMBO',5,'AUTOMATIC','AUTOMATIC','ANYTIME: 2 MOVES, NO COOLDOWN']];
+const STAR_OVR=[['1',0,'UNDER 73'],['2',73,'73-79'],['3',80,'80-86'],['4',87,'87-93'],['5',94,'94+']];
+let MKP=0;/* key page: 0 = every player, 1 = star moves */
+const starRow=(x,y,n)=>{for(let k=0;k<5;k++)star(x+4+k*8,y+3,3.5,k<n?'#ffd23f':'#2e3442',k<n?'#ffd23f':'#454c5c')};
+function drawMovesKey(){const T=SET.ctl==='touch',ix=T?1:2;rect(0,0,W,H,'rgba(0,0,0,.6)');
+ txt('SKILL MOVES',W/2,6,'#fff',2,'c');
+ [['EVERY PLAYER',0],['STAR MOVES',1]].forEach(([l,k],i)=>btn(W/2-122+i*124,24,120,14,l,()=>{MKP=k},{c:MKP===k?'#f2c230':'#2a3346',tc:MKP===k?'#14110a':'#cfd6e0'}));
+ txt(T?'TOUCH CONTROLS - CHANGE IN SETTINGS':'KEYBOARD + MOUSE - CHANGE IN SETTINGS',W/2,42,'#8fb39a',1,'c',true);
+ if(MKP===0){const c1=8,c2=110,c3=250,y0=54;txt('MOVE',c1,y0,'#f2c230',1,'l',true);txt('HOW',c2,y0,'#f2c230',1,'l',true);txt('WHEN TO USE IT',c3,y0,'#f2c230',1,'l',true);rect(c1,y0+9,W-16,1,'rgba(242,194,48,.5)');
+  MOVES.forEach((m,i)=>{const y=y0+13+i*14;if(i%2)rect(c1-3,y-3,W-10,13,'rgba(255,255,255,.05)');txt(m[0],c1,y,m[3],1,'l',true);txt(m[ix],c2,y,'#e8eef0',1,'l',true);txt(m[4],c3,y,'#cfd6e0',1,'l',true)});
+  txt('ALL PLAYERS CAN DO THESE. ALL MOVES SHARE ONE COOLDOWN.',W/2,195,'#9fb7a0',1,'c',true);
+  txt('WRONG READ: STUMBLE, EASIER TACKLE, FUMBLE RISK. RINGS SHOW WHO YOU CAN BEAT.',W/2,205,'#9fb7a0',1,'c',true)}
+ else{/* which players get which: stars from OVR, then every move with the stars it needs */
+  let x=24;txt('STARS:',x,52,'#f2c230',1,'l',true);x+=42;STAR_OVR.forEach(s=>{star(x+3,55,3.5,'#ffd23f','#ffd23f');txt(s[0]+' '+s[2],x+9,52,'#e8eef0',1,'l',true);x+=tw(s[0]+' '+s[2],1)+20});
+  const c0=8,c1=54,c2=138,c3=288,y0=64;txt('NEEDS',c0,y0,'#f2c230',1,'l',true);txt('MOVE',c1,y0,'#f2c230',1,'l',true);txt('HOW',c2,y0,'#f2c230',1,'l',true);txt('WHEN TO USE IT',c3,y0,'#f2c230',1,'l',true);rect(c0,y0+9,W-16,1,'rgba(242,194,48,.5)');
+  STARMV.forEach((m,i)=>{const y=y0+13+i*12;if(i%2)rect(c0-3,y-3,W-10,12,'rgba(255,255,255,.05)');starRow(c0-4,y,m[1]);txt(m[0],c1,y,'#fff',1,'l',true);txt(m[ix+1],c2,y,'#e8eef0',1,'l',true);txt(m[4],c3,y,'#cfd6e0',1,'l',true)});
+  txt('A 5-STAR CAN DO EVERY MOVE. THE 9 BASIC MOVES ARE FOR EVERYONE.',W/2,197,'#9fb7a0',1,'c',true);txt('STAR MOVES COMING SOON',W/2,207,'#ffd23f',1,'c',true)}
+ btn(W/2-50,222,100,20,'BACK',()=>{SETPG='';MKP=0},{c:'#f2c230'})}
 /* v761 owner: Superstar / X-Factor details. Tap a badge (lineup legend, zone chip, zone banner, QB/carrier tag before the snap) or STARS + X-FACTORS
    in the pause menu. ABI = {l: roster entries, i: one being shown (-1 = the list), g: opened in a game (pauses it), p: opened from the pause menu} */
 let ABI=null;

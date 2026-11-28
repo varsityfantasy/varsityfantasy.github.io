@@ -550,7 +550,7 @@ const SKIN=['#f1c27d','#c68642','#8d5524','#e0ac69','#6f4a2b'];
 function setQ(p,e){p.ekey=e&&e.key;p.real=!!(e&&e.key&&!String(e.key).startsWith('f:')&&!e.walk);const ks=AT[grp(e.slot||(p.role==='qb'?'QB':'WR'))],q={};ks.forEach(k=>{q[k]=clamp(((e.at&&e.at[k]!=null?e.at[k]:e.o)-AMIN)/(AMAX-AMIN),0,1)});const on=clamp(((e.o||60)-AMIN)/(AMAX-AMIN),0,1);if(q.spd!=null&&q.cat!=null){q.jk=clamp(.6*q.spd+.4*on,0,1);q.jb=clamp(.6*q.cat+.2*q.str+.2*on,0,1);q.tr=clamp(.65*q.str+.35*on,0,1);q.sa=clamp(.6*q.str+.2*q.spd+.2*on,0,1);q.cb=clamp(.5*q.spd+.25*q.sta+.25*on,0,1);q.dl=clamp(.55*q.spd+.45*on,0,1);q.jc=clamp(.5*q.spd+.3*q.sta+.2*on,0,1);q.pt=clamp(.5*q.cat+.3*q.sta+.2*on,0,1)}p.q=q;p.slot=e.slot||'';p.ab=p.side===0&&p.real?abOf(e):null}
 function mkP(role,side,x,y,o,name){return{role,side,x,y,x0:x,y0:y,vx:0,vy:0,o,a:A(o),name:name||'',ph:Math.random()*6,f:side?-1:1,fr:0,rt:[],ri:0,imm:0,slow:0,tk:0,man:null,zone:null,skin:pick(SKIN),spd:60}}
 
-function resetGame(o){o=o||{};
+function resetGame(o){o=o||{};if(!o.ssn){try{if(SET.lvl===0||SET.lvl===1||SET.lvl===2)CFG.lvl=SET.lvl}catch(_){}}
  const op=o.opp||(CFG.opps.length?pick(CFG.opps):{n:'RIVALS',c1:'#c8102e',c2:'#ffffff'});
  G={q:1,clock:CFG.ql,to:[3,3],aud:3,gap:0,score:[0,0],los:EZ+25*YD,fd:0,down:1,phase:'select',opp:op,oppO:Math.min(99,LVL[CFG.lvl].o+(o.bump||0)+(op.ov?clamp((op.ov-66)*.45,-6,8):0)),ssn:!!o.ssn,prac:!!o.prac,ot:0,over:false,msg:null,rt:0,next:null,st:{py:0,ry:0,td:0,pl:0,cmp:0,att:0,it:0,sk:0},hint:true,hintN:0,sel:-1,zn:{},zb:null};
  teamCols();setFD();
@@ -1779,7 +1779,7 @@ function drawTitle(){
  pxi(PX.cup,20,by+10,2,'#f2c230');
  txt(fresh?'SEASON':(SS.wd?SS.wd.yr+' SEASON - ':'SEASON - ')+LVL[SS.lvl].n,44,by+8,'#fff',1,'l');
  txt(fresh?(SS&&SS.done?(SS.champ?'CHAMPIONS! '+SS.wd.yr:'SEASON OVER'):'NEW SEASON'):ssLab(ssIdx())+' NEXT - RECORD '+ssWins()+'-'+ssLoss(),44,by+22,fresh?'#9fb7a0':'#7dff7d',1,'l',true);
- if(fresh){txt('DIFFICULTY',190,by+5,'#9fb7a0',1,'c',true);LVL.forEach((q,i)=>{const x=148+i*44,on=CFG.lvl===i,cc=['#7dff7d','#f2c230','#ff8b5a'][i];btn(x,by+15,42,18,q.n.slice(0,7),()=>{CFG.lvl=i},{c:on?cc:'#2a3346',tc:on?'#14110a':'#8a93a6'})})}
+ if(fresh){txt('DIFFICULTY',190,by+5,'#9fb7a0',1,'c',true);LVL.forEach((q,i)=>{const x=148+i*44,on=CFG.lvl===i,cc=['#7dff7d','#f2c230','#ff8b5a'][i];btn(x,by+15,42,18,q.n.slice(0,7),()=>setLvl(i),{c:on?cc:'#2a3346',tc:on?'#14110a':'#8a93a6'})})}
  btn(W-150,by+8,134,24,SS&&SS.done&&SS.wd&&SS.wd.nx?'OFFSEASON':live?'CONTINUE':'PLAY SEASON',()=>{if(SS&&SS.done&&SS.wd&&SS.wd.nx){SCR='offs';return}const nw=!SS||!SS.sl||SS.done||!SS.res.some(x=>!x.bye);if(nw){ssNew();SS.lvl=CFG.lvl;SS.lk=true;ssSave()}SCR='season'},{c:'#f2c230',sc:1})}
 
 /* ---------- team screen (School / My Team) and the school picker ---------- */
@@ -2362,6 +2362,9 @@ function drawPresnap(){
 /* settings (owner Nov 27): controls = phone touch or computer keyboard + mouse. Saved in localStorage 'vs-vb-settings'.
    v761 owner: the in-game list of every move is gone; Settings has a SKILL MOVES key instead (how to do each move and when to use it) */
 const SET=Object.assign({ctl:(('ontouchstart' in window)||(navigator.maxTouchPoints>0))?'touch':'kb'},loadJ('vs-vb-settings'));
+/* owner Nov 28: difficulty lives in Settings (SET.lvl, saved); quick games and new seasons use it, a season already started keeps its locked level */
+if(SET.lvl===0||SET.lvl===1||SET.lvl===2)CFG.lvl=SET.lvl;
+function setLvl(i){CFG.lvl=i;SET.lvl=i;saveJ('vs-vb-settings',SET)}
 const setSave=()=>saveJ('vs-vb-settings',SET);let SETOPEN=false,SETPG='';
 /* [move, phone, computer, colour, when to use it] */
 const MOVES=[['JUKE','FLICK UP / DOWN','W / S OR FLICK','#9fd8ff','A DEFENDER CLOSING IN FRONT OF YOU'],['SPIN / HURDLE','DOUBLE TAP','E OR DOUBLE CLICK','#9fd8ff','A TACKLER ONE STEP AWAY'],
@@ -2444,9 +2447,13 @@ function drawSettings(){const inG=!!G;btns=[];btns.push({x:0,y:0,w:W,h:H,fn:()=>
  if(SETPG==='moves'){drawMovesKey();return}
  txt('SETTINGS',W/2,16,'#fff',3,'c');
  const row=(y,label,opts)=>{txt(label,W/2,y,'#f2c230',1,'c');const bw=150,gap=8,x0=Math.round(W/2-(opts.length*bw+(opts.length-1)*gap)/2);opts.forEach((o,i)=>{const on=o[2];btn(x0+i*(bw+gap),y+12,bw,24,o[0],o[1],{c:on?'#58e06a':'#3d4b3f'});if(on)txt('SELECTED',x0+i*(bw+gap)+bw/2,y+39,'#7dff7d',1,'c',true)})};
- row(52,'CONTROLS',[['TOUCH',()=>{SET.ctl='touch';setSave()},SET.ctl==='touch'],['KEYBOARD + MOUSE',()=>{SET.ctl='kb';setSave()},SET.ctl==='kb']]);
- txt('SKILL MOVES',W/2,112,'#f2c230',1,'c');btn(W/2-100,124,200,24,'SKILL MOVES KEY: HOW + WHEN',()=>{SETPG='moves'},{c:'#9fd8ff',tc:'#14110a'});
- const T=SET.ctl==='touch';txt(T?'PHONE: DRAG TO RUN, FLICK TO JUKE, TAP TO DIVE':'COMPUTER: DRAG THE MOUSE TO RUN, ARROWS/WASD TO JUKE, SPACE TO DIVE',W/2,172,'#9fb7a0',1,'c',true);
+ row(40,'CONTROLS',[['TOUCH',()=>{SET.ctl='touch';setSave()},SET.ctl==='touch'],['KEYBOARD + MOUSE',()=>{SET.ctl='kb';setSave()},SET.ctl==='kb']]);
+ /* owner Nov 28: difficulty level */
+ {txt('DIFFICULTY',W/2,96,'#f2c230',1,'c');const bw=110,gap=8,x0=Math.round(W/2-(3*bw+2*gap)/2),cc=['#7dff7d','#f2c230','#ff8b5a'],dsc=['ROOKIE: EASIER OPPONENTS','PRO: EVEN MATCHUPS','VARSITY: TOUGHEST OPPONENTS'];
+  LVL.forEach((q,i)=>{const on=CFG.lvl===i;btn(x0+i*(bw+gap),108,bw,22,q.n,()=>setLvl(i),{c:on?cc[i]:'#3d4b3f',tc:on?'#14110a':'#cfd6e0'})});
+  const lk=SS&&SS.sl&&!SS.done&&ssLk()&&SS.lvl!==CFG.lvl;txt(dsc[CFG.lvl]+(lk?' · THIS SEASON STAYS '+LVL[SS.lvl].n:''),W/2,135,lk?'#ffd23f':'#9fb7a0',1,'c',true)}
+ btn(W/2-100,148,200,22,'SKILL MOVES KEY: HOW + WHEN',()=>{SETPG='moves'},{c:'#9fd8ff',tc:'#14110a'});
+ const T=SET.ctl==='touch';txt(T?'PHONE: DRAG TO RUN, FLICK TO JUKE, TAP TO DIVE':'COMPUTER: DRAG THE MOUSE TO RUN, ARROWS/WASD TO JUKE, SPACE TO DIVE',W/2,178,'#9fb7a0',1,'c',true);
  btn(W/2-50,196,100,22,'DONE',()=>{SETPG='';SETRST=false;if(inG)SETOPEN=false;else SCR='home'},{c:'#f2c230'});
  /* owner Nov 28: full reset, from the home screen's Settings only (not mid-game), with a confirm step */
  if(!inG)btn(8,196,130,22,'RESET VARSITY BOWL',()=>{SETRST=true},{c:'#c0392b',tc:'#fff'});

@@ -1938,6 +1938,10 @@ function drawLcmp(){
 function luSay(t){LU.msg=t;LU.mt=performance.now()}
 function luPut(b,spot){/* put bench player b in at spot ([f,i,label]) */
  const act=curLineup(),cap=luCap(),e=luEnt(spot[0],spot[1]);
+ /* owner Nov 28: injured players can't go in; a full lineup swaps out an injured starter (same position first) instead of asking for a healthy one */
+ if(injOf(b.key)){luSay(lastNm(b.n)+' IS INJURED (OUT '+injOf(b.key)+')');return}
+ if(act.length>=cap){const hurt=act.filter(k=>injOf(k)),L0=fullPool(),slotOf=k=>(L0.find(r=>r.key===k)||{}).slot,h=hurt.find(k=>slotOf(k)===b.slot)||hurt.find(k=>sideOf(slotOf(k)||'')===sideOf(b.slot))||hurt[0];
+  if(h){const k=act.slice(),hr=L0.find(r=>r.key===h);k[k.indexOf(h)]=b.key;setLineup(k);luSay(lastNm(b.n)+' IN FOR INJURED '+(hr?lastNm(hr.n):'PLAYER'));LU.sel=null;LU.sw=null;return}}
  if(e&&!e.walk&&e.key&&act.includes(e.key)){const k=act.slice();k[k.indexOf(e.key)]=b.key;setLineup(k);luSay(lastNm(b.n)+' IN, '+lastNm(e.n)+' TO THE BENCH');LU.sel=null;LU.sw=null;return}
  if(act.length<cap){setLineup(act.concat([b.key]));luSay(lastNm(b.n)+' IN AT '+spot[2]);LU.sel=null;LU.sw=null;return}
  LU.sw=b.key;luSay('LINEUP IS FULL ('+cap+'/'+cap+'). TAP A STARTER TO SEND TO THE BENCH')}
@@ -2170,14 +2174,15 @@ function drawLineup(){
    if(q.e&&!q.e.walk&&q.e.key){LU.flip=LU.flip===q.e.key?null:q.e.key;LU.sel=LU.flip?q.f+q.i:null;return}
    LU.flip=null;LU.sel=q.f+q.i;luSay('EMPTY SPOT: TAP A BENCH PLAYER TO FILL IT')}})});
  /* the bench: the rest of this side of the ball, best first, slides sideways (injured starters listed last) */
- const injOn=L.filter(r=>on.has(r.key)&&injOf(r.key)&&side.includes(r.slot)),B=L.filter(r=>!on.has(r.key)&&side.includes(r.slot)).sort((a,b)=>b.o-a.o).concat(injOn);
+ const injOn=L.filter(r=>on.has(r.key)&&injOf(r.key)&&side.includes(r.slot)),bn=L.filter(r=>!on.has(r.key)&&side.includes(r.slot)).sort((a,b)=>b.o-a.o),B=bn.filter(r=>!injOf(r.key)).concat(injOn,bn.filter(r=>injOf(r.key)));
  const by0=158;rect(0,by0-2,W,60,'rgba(6,10,18,.92)');rect(0,by0-2,W,1,'#f2c230');
  txt('BENCH',8,by0+1,'#f2c230',1,'l');txt('SLIDE TO SEE EVERYONE · TAP A PLAYER TO SEE HIS CARD',48,by0+1,'#9fb7a0',1,'l',true);
  const gap=6,bw=B.length*(CW+gap),vx0=6,vw=W-12,max=Math.max(0,bw-vw);LU.bx=clamp(LU.bx,0,max);LU.bl={x:0,y:by0+10,w:W,h:CH+6};
  g.save();g.beginPath();g.rect(vx0-3,by0+9,vw+6,CH+8);g.clip();
- B.forEach((b,i)=>{const x=Math.round(vx0+i*(CW+gap)-LU.bx);if(x<-CW||x>W)return;const inj=on.has(b.key),e=mkEnt(b);chip(x,by0+12,e,{inj,sel:!!flipE&&flipE.key===b.key,back:!!flipE&&flipE.key===b.key});
+ B.forEach((b,i)=>{const x=Math.round(vx0+i*(CW+gap)-LU.bx);if(x<-CW||x>W)return;const inj=!!injOf(b.key),e=mkEnt(b);chip(x,by0+12,e,{inj,sel:!!flipE&&flipE.key===b.key,back:!!flipE&&flipE.key===b.key});
   if(x>=vx0-CW/2&&x<=vx0+vw-CW/2)btns.push({dk:b.key,kd:'bench',x,y:by0+12,w:CW,h:CH,fn:()=>{
    if(LU.sw===b.key){LU.sw=null;luSay('');return}
+   if(LU.sw&&on.has(b.key)){const nb=L.find(r=>r.key===LU.sw),k=act.slice();k[k.indexOf(b.key)]=LU.sw;setLineup(k);luSay((nb?lastNm(nb.n):'PLAYER')+' IN, '+lastNm(b.n)+' TO THE BENCH');LU.sw=null;LU.sel=null;LU.flip=null;return}
    LU.msg='';LU.flip=LU.flip===b.key?null:b.key;
    LU.sel=LU.flip&&selS&&luSlot(selS.f)===b.slot?selS.f+selS.i:null}})});
  g.restore();
@@ -2193,16 +2198,19 @@ function drawLineup(){
  const yb=222;
  if(flipE){const e=flipE;
   txt(e.slot+'  '+String(e.n).slice(0,20)+'  OVR '+e.o+(e.oop?'  (OUT OF POSITION)':''),8,yb,'#fff',1,'l');
-  if(flipOn){txt('IN THE LINEUP  ·  MORALE '+morOf(e.key),8,yb+11,'#9fb7a0',1,'l',true);
+  const ijF=injOf(e.key);
+  if(flipOn){txt(ijF?'INJURED, OUT '+ijF+' GM  ·  NOT PLAYING, PUT A BENCH PLAYER IN':'IN THE LINEUP  ·  MORALE '+morOf(e.key),8,yb+11,ijF?'#ff6b6b':'#9fb7a0',1,'l',true);
    btn(236,yb-2,82,16,'DETAILS',()=>{TS.back='lineup';TS.cur=e.key;TS.sw=null;SCR='team'},{c:'#9fd8ff'});
    btn(236,yb+16,82,12,'COMPARE',()=>{LU.cmpA=e.key;LU.cmpI=0;SCR='lcmp'},{c:'#7dff7d',tc:'#14110a'});
    btn(322,yb-2,72,16,'BENCH HIM',()=>{setLineup(act.filter(k=>k!==e.key));luSay(lastNm(e.n)+' SENT TO THE BENCH');LU.flip=null;LU.sel=null},{c:'#ff8b5a'})}
+  else if(ijF){txt('INJURED, OUT '+ijF+' GM  ·  CAN\'T PLAY YET',8,yb+11,'#ff6b6b',1,'l',true);
+   btn(236,yb+16,82,12,'COMPARE',()=>{LU.cmpA=e.key;LU.cmpI=0;SCR='lcmp'},{c:'#7dff7d',tc:'#14110a'})}
   else{const sp=benchSpot(e);txt('ON THE BENCH  ·  FILLS '+sp.lab,8,yb+11,'#9fb7a0',1,'l',true);
    btn(236,yb+16,82,12,'COMPARE',()=>{LU.cmpA=e.key;LU.cmpI=0;SCR='lcmp'},{c:'#7dff7d',tc:'#14110a'});
    btn(322,yb-2,72,16,'PUT IN',()=>{const s2=benchSpot(e);luPut(e,[s2.f,s2.i,s2.lab]);LU.flip=null},{c:'#7dff7d',tc:'#14110a'})}}
  else{const m=LU.msg&&performance.now()-LU.mt<6000?LU.msg:(LU.sw?LU.msg:'TAP A PLAYER TO SEE HIS CARD. GREY SPOTS ARE WALK-ONS (OVR '+WALK+')');txt(m.slice(0,52),8,yb+5,LU.sw?'#9fd8ff':'#9fb7a0',1,'l',true);
   /* owner Nov 27: autofill. Best OVR at every position, then the best players left fill any empty spots */
-  if(!LU.sw)btn(322,yb-2,72,26,'AUTOFILL',()=>{const L=fullPool(),k=autoKeys(L),u=new Set(k);L.slice().sort((x,y)=>y.o-x.o).forEach(r=>{if(k.length<luCap()&&!u.has(r.key)){u.add(r.key);k.push(r.key)}});setLineup(k);LU.flip=null;LU.sel=null;luSay('LINEUP AUTOFILLED: BEST PLAYER AT EVERY SPOT')},{c:'#9fd8ff',tc:'#14110a'})}
+  if(!LU.sw)btn(322,yb-2,72,26,'AUTOFILL',()=>{const L=fullPool().filter(r=>!injOf(r.key)),k=autoKeys(L),u=new Set(k);L.slice().sort((x,y)=>y.o-x.o).forEach(r=>{if(k.length<luCap()&&!u.has(r.key)){u.add(r.key);k.push(r.key)}});setLineup(k);LU.flip=null;LU.sel=null;luSay('LINEUP AUTOFILLED: BEST PLAYER AT EVERY SPOT')},{c:'#9fd8ff',tc:'#14110a'})}
  if(LU.sw)btn(322,yb+16,72,12,'CANCEL',()=>{LU.sw=null;luSay('')},{c:'#4a5a4c',tc:'#fff'});
  btn(400,yb-2,72,26,'DONE',()=>{SCR=LU.back||'title';LU.back=null;LU.sw=null;LU.sel=null;LU.flip=null},{c:'#f2c230'});
  if(ABI)drawAbi()}

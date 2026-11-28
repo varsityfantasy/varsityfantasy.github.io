@@ -24,7 +24,7 @@ const SPD=.647;   /* everyone runs at this share of the first version's speed (o
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- bitmap font (5x7) ---------- */
-const FONT={};(()=>{const S='A:01110,10001,10001,11111,10001,10001,10001;B:11110,10001,10001,11110,10001,10001,11110;C:01110,10001,10000,10000,10000,10001,01110;D:11110,10001,10001,10001,10001,10001,11110;E:11111,10000,10000,11110,10000,10000,11111;F:11111,10000,10000,11110,10000,10000,10000;G:01110,10001,10000,10111,10001,10001,01111;H:10001,10001,10001,11111,10001,10001,10001;I:01110,00100,00100,00100,00100,00100,01110;J:00111,00010,00010,00010,00010,10010,01100;K:10001,10010,10100,11000,10100,10010,10001;L:10000,10000,10000,10000,10000,10000,11111;M:10001,11011,11111,10101,10001,10001,10001;N:10001,11001,10101,10011,10001,10001,10001;O:01110,10001,10001,10001,10001,10001,01110;P:11110,10001,10001,11110,10000,10000,10000;Q:01110,10001,10001,10001,10101,10010,01101;R:11110,10001,10001,11110,10100,10010,10001;S:01111,10000,10000,01110,00001,00001,11110;T:11111,00100,00100,00100,00100,00100,00100;U:10001,10001,10001,10001,10001,10001,01110;V:10001,10001,10001,10001,10001,01010,00100;W:10001,10001,10001,10101,10101,11011,10001;X:10001,10001,01010,00100,01010,10001,10001;Y:10001,10001,01010,00100,00100,00100,00100;Z:11111,00001,00010,00100,01000,10000,11111;0:01110,10001,10011,10101,11001,10001,01110;1:00100,01100,00100,00100,00100,00100,01110;2:01110,10001,00001,00010,00100,01000,11111;3:11110,00001,00001,01110,00001,00001,11110;4:00010,00110,01010,10010,11111,00010,00010;5:11111,10000,11110,00001,00001,10001,01110;6:00110,01000,10000,11110,10001,10001,01110;7:11111,00001,00010,00100,01000,01000,01000;8:01110,10001,10001,01110,10001,10001,01110;9:01110,10001,10001,01111,00001,00010,01100;.:00000,00000,00000,00000,00000,01100,01100;-:00000,00000,00000,11111,00000,00000,00000;+:00000,00100,00100,11111,00100,00100,00000;::00000,01100,01100,00000,01100,01100,00000;!:00100,00100,00100,00100,00100,00000,00100;?:01110,10001,00001,00010,00100,00000,00100;/:00001,00001,00010,00100,01000,10000,10000;\':00100,00100,01000,00000,00000,00000,00000;,:00000,00000,00000,00000,01100,00100,01000;>:10000,01000,00100,00010,00100,01000,10000;<:00001,00010,00100,01000,00100,00010,00001;[:01110,01000,01000,01000,01000,01000,01110;]:01110,00010,00010,00010,00010,00010,01110;&:01100,10010,10100,01000,10101,10010,01101;%:11001,11010,00010,00100,01000,01011,10011';
+const FONT={};(()=>{const S='A:01110,10001,10001,11111,10001,10001,10001;B:11110,10001,10001,11110,10001,10001,11110;C:01110,10001,10000,10000,10000,10001,01110;D:11110,10001,10001,10001,10001,10001,11110;E:11111,10000,10000,11110,10000,10000,11111;F:11111,10000,10000,11110,10000,10000,10000;G:01110,10001,10000,10111,10001,10001,01111;H:10001,10001,10001,11111,10001,10001,10001;I:01110,00100,00100,00100,00100,00100,01110;J:00111,00010,00010,00010,00010,10010,01100;K:10001,10010,10100,11000,10100,10010,10001;L:10000,10000,10000,10000,10000,10000,11111;M:10001,11011,11111,10101,10001,10001,10001;N:10001,11001,10101,10011,10001,10001,10001;O:01110,10001,10001,10001,10001,10001,01110;P:11110,10001,10001,11110,10000,10000,10000;Q:01110,10001,10001,10001,10101,10010,01101;R:11110,10001,10001,11110,10100,10010,10001;S:01111,10000,10000,01110,00001,00001,11110;T:11111,00100,00100,00100,00100,00100,00100;U:10001,10001,10001,10001,10001,10001,01110;V:10001,10001,10001,10001,10001,01010,00100;W:10001,10001,10001,10101,10101,11011,10001;X:10001,10001,01010,00100,01010,10001,10001;Y:10001,10001,01010,00100,00100,00100,00100;Z:11111,00001,00010,00100,01000,10000,11111;0:01110,10001,10011,10101,11001,10001,01110;1:00100,01100,00100,00100,00100,00100,01110;2:01110,10001,00001,00010,00100,01000,11111;3:11110,00001,00001,01110,00001,00001,11110;4:00010,00110,01010,10010,11111,00010,00010;5:11111,10000,11110,00001,00001,10001,01110;6:00110,01000,10000,11110,10001,10001,01110;7:11111,00001,00010,00100,01000,01000,01000;8:01110,10001,10001,01110,10001,10001,01110;9:01110,10001,10001,01111,00001,00010,01100;.:00000,00000,00000,00000,00000,01100,01100;-:00000,00000,00000,11111,00000,00000,00000;+:00000,00100,00100,11111,00100,00100,00000;::00000,01100,01100,00000,01100,01100,00000;!:00100,00100,00100,00100,00100,00000,00100;?:01110,10001,00001,00010,00100,00000,00100;/:00001,00001,00010,00100,01000,10000,10000;\':00100,00100,01000,00000,00000,00000,00000;,:00000,00000,00000,00000,01100,00100,01000;>:10000,01000,00100,00010,00100,01000,10000;<:00001,00010,00100,01000,00100,00010,00001;[:01110,01000,01000,01000,01000,01000,01110;]:01110,00010,00010,00010,00010,00010,01110;&:01100,10010,10100,01000,10101,10010,01101;%:11001,11010,00010,00100,01000,01011,10011;#:01010,01010,11111,01010,11111,01010,01010;=:00000,00000,11111,00000,11111,00000,00000;(:00010,00100,01000,01000,01000,00100,00010;):01000,00100,00010,00010,00010,00100,01000';
 S.split(';').forEach(e=>{const k=e[0],rows=e.slice(2).split(',').map(r=>parseInt(r,2));FONT[k]=rows});FONT[' ']=[0,0,0,0,0,0,0];FONT['&']=[12,18,20,8,21,18,13];FONT[':']=[0,12,12,0,12,12,0];FONT["'"]=[4,4,8,0,0,0,0];FONT[',']=[0,0,0,0,12,4,8]})();
 function drawStr(s,x,y,c,sc){g.fillStyle=c;for(let i=0;i<s.length;i++){const gl=FONT[s[i]];if(!gl)continue;for(let r=0;r<7;r++){const row=gl[r];if(!row)continue;for(let k=0;k<5;k++)if(row&(16>>k))g.fillRect(x+(i*6+k)*sc,y+r*sc,sc,sc)}}}
 function tw(s,sc){return String(s).length*6*(sc||1)-(sc||1)}
@@ -276,26 +276,148 @@ const TEAMS=[null,null];
    playoff opponents; rounds are added up to the championship with the best remaining teams). Teams without a schedule get the old random
    season: 10 games + 1 bye, QUARTER/SEMI/FINAL. Win about 60% of the regular-season games to make the playoffs. */
 /* owner Nov 25: one saved season per team (My Team, and each school), so you can switch teams and come back to where you were */
-const SSK='vs-vb-ssn4';let SSALL={};try{SSALL=JSON.parse(localStorage.getItem(SSK)||'{}')||{}}catch(_){}
-try{const o=JSON.parse(localStorage.getItem('vs-vb-ssn3')||'null');if(o&&!Object.keys(SSALL).length)SSALL[o.real?'s:'+o.real:'cards']=o}catch(_){}
+const SSK='vs-vb-ssn5';let SSALL={};try{SSALL=JSON.parse(localStorage.getItem(SSK)||'{}')||{}}catch(_){}
 let SS=null;
 function ssLoad(){SS=SSALL[tid()]||null}
 const ssSave=()=>{if(SS)SSALL[tid()]=SS;try{localStorage.setItem(SSK,JSON.stringify(SSALL))}catch(_){}};
 ssLoad();
-function oppObj(n){const d=VBD&&VBD.schools[n];return d?{n:nmS(n),s:n,c1:d.c[0],c2:d.c[1],ov:schOv(n)}:{n:String(n).toUpperCase().slice(0,16),c1:'#4a4f5c',c2:'#ffffff',ov:64}}
-function ssNew(){const me=CFG.team&&CFG.team.s,sc=me&&VBD&&VBD.sched&&VBD.sched[me];let sl=[],real='';
- if(sc&&sc.filter(x=>!x[4]).length>=4){real=me;const rg=sc.filter(x=>!x[4]),po=sc.filter(x=>x[4]);
-  for(let w=rg[0][0];w<=rg[rg.length-1][0];w++){const gm=rg.filter(x=>x[0]===w);if(!gm.length)sl.push({bye:1});else gm.forEach(x=>sl.push({o:oppObj(x[2]),h:x[3],d:x[1]}))}
-  const used=new Set(po.map(x=>x[2]));const extra=(CFG.opps||[]).filter(o=>!used.has(o.s)).sort((x,y)=>(y.ov||0)-(x.ov||0));
-  const rounds=Math.max(3,po.length),pl=po.map(x=>({o:oppObj(x[2]),h:x[3],d:x[1],po:1}));let ei=0;while(pl.length<rounds)pl.unshift({o:extra[ei++]||oppObj('RIVALS'),po:1});
-  SS={sl:sl.concat(pl),reg:sl.length}}
- else{const nm=CFG.opps.slice().sort(()=>Math.random()-.5);let pool=nm;while(pool.length<13)pool=pool.concat(nm.length?nm:[{n:'RIVALS',c1:'#c8102e',c2:'#ffffff'}]);
-  const by=3+Math.floor(Math.random()*6);for(let i=0;i<10;i++){if(i===by)sl.push({bye:1});sl.push({o:pool[i],h:i%2})}
-  SS={sl:sl.concat(pool.slice(10,13).map(o=>({o,po:1}))),reg:11}}
- const ng=SS.sl.slice(0,SS.reg).filter(x=>!x.bye).length,np=SS.sl.length-SS.reg;
- Object.assign(SS,{real,ng,need:Math.max(1,Math.round(ng*.6)),pn:['FIRST ROUND','QUARTERFINAL','SEMIFINAL','CHAMPIONSHIP'].slice(-np),res:[],lvl:CFG.lvl,lk:false,ql:CFG.ql,done:false,champ:false,msg:''});
+function oppObj(n){const d=VBD&&VBD.schools[n];return d?{n:nmS(n),s:n,c1:d.c[0],c2:d.c[1],ov:schOv(n)+((SS&&SS.wd&&SS.wd.off[n])||0)}:{n:String(n).toUpperCase().slice(0,16),c1:'#4a4f5c',c2:'#ffffff',ov:64}}
+/*LGW-BEGIN*/
+/* ---------- the league world (owner Nov 28: simulate the whole league, playoffs, new matchups every year) ----------
+   Modeled on the CIF San Diego Section: every school sits in a league (inside a conference such as North County, Metro, City, Coastal,
+   Grossmont) and a CIF division (I to V-AA). Year 1 uses every school's REAL 2026 regular-season schedule; later years are generated
+   (league round robin in weeks 7 to 11, non-league games matched by strength). Every other game is simulated from team ratings.
+   Power rating = 30% win%, 45% opponents' win%, 25% opponents' opponents' win% (so a tough schedule counts).
+   Playoffs: OPEN DIVISION = the 4 best teams in the section, then one bracket per division (league champions get in, the rest are
+   filled by power rating, top seeds get byes). After the season: schools are re-divided by power rating (with some memory of their old
+   division) and the bottom team of a league swaps with the top team of the league below it in the same conference. */
+const DIVN=['','DIV I','DIV II','DIV III','DIV IV','DIV V','DIV V-AA'],DIVL=['','I','II','III','IV','V','V-AA'];
+const WIX=new WeakMap();
+function wdIx(wd){let m=WIX.get(wd);if(!m){m={};wd.t.forEach((n,i)=>{m[n]=i});WIX.set(wd,m)}return m}
+const wdMe=wd=>wdIx(wd)[wd.me];
+const lgK=a=>a[0]+'|'+a[1];
+const lgLab=a=>a?String(a[0]===a[1]?a[0]:a[0]+' '+a[1]).toUpperCase():'';
+const wdAl=(wd,i)=>wd.al[wd.t[i]]||['Independent','Independent',3];
+function wdR(wd,i){const n=wd.t[i];if(n===wd.me)return simMe();if(i>=wd.nb)return 62;return realOvr({s:n})+(wd.off[n]||0)}
+function wdLgs(wd){const o={};for(let i=0;i<wd.nb;i++){const a=wdAl(wd,i);if(a[0]==='Independent')continue;(o[lgK(a)]=o[lgK(a)]||[]).push(i)}return o}
+function wdSimG(wd,x,neutral){const rh=wdR(wd,x[1])+(neutral?0:1.5),ra=wdR(wd,x[2]);let [a,b]=simScore(rh,ra,9);
+ if(a===b){if(Math.random()<clamp(.5+(rh-ra)*.012,.2,.8))a+=3;else b+=3}x[3]=a;x[4]=b;wd.v++}
+/* ----- schedules ----- */
+function wdY1(me){const names=schoolList(),t=names.slice(),ix={};t.forEach((n,i)=>ix[n]=i);const S=VBD.sched||{},seen=new Set(),g=[];
+ for(const s of names)(S[s]||[]).forEach(x=>{if(x[4])return;const op=x[2],k=x[1]+'|'+(s<op?s+'|'+op:op+'|'+s);if(seen.has(k))return;seen.add(k);
+  let oi=ix[op];if(oi==null){oi=t.length;t.push(op);ix[op]=oi}const si=ix[s];g.push([x[0],x[3]?si:oi,x[3]?oi:si,-1,-1])});
+ const al={};names.forEach(n=>{const a=VBD.lg&&VBD.lg[n];al[n]=a?a.slice():['Independent','Independent',3]});
+ const wd={yr:2026,me,t,nb:names.length,al,off:{},g,v:0,hist:[]};
+ wdFill(wd);return wd}
+/* the few schools with no 2026 games on file get league games among themselves plus filler games, so every school plays about 10 */
+function wdFill(wd){const nb=wd.nb,cnt=Array(nb).fill(0),has=[],played=new Set(),pk=(a,b)=>a<b?a+'|'+b:b+'|'+a,R=[];
+ for(let i=0;i<nb;i++){has[i]=new Set();R[i]=wdR(wd,i)}
+ for(const x of wd.g){for(const t of [x[1],x[2]])if(t<nb){cnt[t]++;has[t].add(x[0])}if(x[1]<nb&&x[2]<nb)played.add(pk(x[1],x[2]))}
+ const add=(a,b,w)=>{const fl=Math.random()<.5;wd.g.push([w,fl?a:b,fl?b:a,-1,-1]);cnt[a]++;cnt[b]++;has[a].add(w);has[b].add(w);played.add(pk(a,b))},short=i=>cnt[i]<8,lgs=wdLgs(wd);
+ for(const k in lgs){const m=lgs[k].filter(short);for(let x=0;x<m.length;x++)for(let y=x+1;y<m.length;y++){const a=m[x],b=m[y];if(played.has(pk(a,b)))continue;for(let w=11;w>=7;w--)if(!has[a].has(w)&&!has[b].has(w)){add(a,b,w);break}}}
+ for(let i=0;i<nb;i++){if(!short(i))continue;for(let w=1;w<=11&&cnt[i]<10;w++){if(has[i].has(w))continue;let best=-1,bc=1e9;
+  for(let b=0;b<nb;b++){if(b===i||has[b].has(w)||played.has(pk(i,b))||cnt[b]>9)continue;const c=Math.abs(R[i]-R[b])+Math.random()*5+(cnt[b]>=8?4:0);if(c<bc){bc=c;best=b}}
+  if(best>=0)add(i,best,w)}}}
+function wdGen(wd){const nb=wd.nb,R=[],g=[],played=new Set(),has=[],L=Array(nb).fill(0),pk=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+ for(let i=0;i<nb;i++){R[i]=wdR(wd,i);has[i]=new Set()}
+ const lgs=wdLgs(wd);
+ for(const k in lgs){const a=lgs[k].slice().sort(()=>Math.random()-.5);if(a.length<2)continue;if(a.length%2)a.push(null);
+  const n=a.length,rounds=n-1,st=12-rounds;
+  for(let r=0;r<rounds;r++){for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x==null||y==null)continue;const w=st+r,fl=(r+i)%2;
+   g.push([w,fl?x:y,fl?y:x,-1,-1]);played.add(pk(x,y));has[x].add(w);has[y].add(w);L[x]++;L[y]++}a.splice(1,0,a.pop())}}
+ const need=[],free=[],A=i=>wdAl(wd,i);
+ for(let i=0;i<nb;i++){need[i]=Math.max(0,10-L[i]);free[i]=11-has[i].size}
+ for(let w=1;w<=11;w++){const must=[],may=[],av=[];
+  for(let i=0;i<nb;i++){if(has[i].has(w))continue;av.push(i);if(need[i]>0)(need[i]>=free[i]?must:may).push(i)}
+  const play=must.slice();for(const i of may)if(Math.random()<need[i]/free[i]*1.15)play.push(i);
+  if(play.length%2){const e=may.find(i=>!play.includes(i));if(e!=null)play.push(e);else{const d=play.findIndex(i=>!must.includes(i));if(d>=0)play.splice(d,1);else play.pop()}}
+  const left=play.slice().sort((a,b)=>R[b]-R[a]+(Math.random()-.5)*8),used=new Set();
+  for(const a of left){if(used.has(a))continue;let best=-1,bc=1e9;
+   for(const b of left){if(b===a||used.has(b))continue;const A1=A(a),B1=A(b);let c=Math.abs(R[a]-R[b])+Math.random()*5+(A1[0]===B1[0]?-2:0)+(A1[2]===B1[2]?-1:0);
+    if(played.has(pk(a,b))||(A1[0]!=='Independent'&&lgK(A1)===lgK(B1)))c+=1000;if(c<bc){bc=c;best=b}}
+   if(best<0||bc>=1000)continue;used.add(a);used.add(best);played.add(pk(a,best));const fl=Math.random()<.5;g.push([w,fl?a:best,fl?best:a,-1,-1]);need[a]--;need[best]--}
+  for(const i of av)free[i]--}
+ return g}
+/* play every game up to calendar week w (the player's own games are filled in by the player) */
+function wdAdvance(wd,w){for(const x of wd.g)if(x[3]<0&&x[0]<=w)wdSimG(wd,x)}
+/* ----- standings, power rating ----- */
+let WC={wd:null,v:-1,s:null};
+function wdStand(wd){if(WC.wd===wd&&WC.v===wd.v)return WC.s;
+ const n=wd.t.length,nb=wd.nb,o=()=>Array(n).fill(0),W=o(),L=o(),PF=o(),PA=o(),lw=o(),ll=o(),opp=[],h2h={};for(let i=0;i<n;i++)opp.push([]);
+ for(const x of wd.g){if(x[3]<0)continue;const h=x[1],a=x[2],hw=x[3]>x[4],wn=hw?h:a,ls=hw?a:h;
+  PF[h]+=x[3];PA[h]+=x[4];PF[a]+=x[4];PA[a]+=x[3];W[wn]++;L[ls]++;opp[h].push([a,hw?1:0]);opp[a].push([h,hw?0:1]);h2h[wn+'>'+ls]=(h2h[wn+'>'+ls]||0)+1;
+  if(h<nb&&a<nb){const A=wdAl(wd,h),B=wdAl(wd,a);if(A[0]!=='Independent'&&lgK(A)===lgK(B)){lw[wn]++;ll[ls]++}}}
+ const G=i=>W[i]+L[i],WP=[],OWP=[],OOWP=[],P=[];
+ for(let i=0;i<n;i++)WP[i]=G(i)?W[i]/G(i):.5;
+ for(let i=0;i<n;i++){if(i>=nb||!opp[i].length){OWP[i]=.5;continue}let s=0;for(const [j,iw] of opp[i]){if(j>=nb){s+=.5;continue}const gj=G(j)-1;s+=gj>0?(W[j]-(iw?0:1))/gj:.5}OWP[i]=s/opp[i].length}
+ for(let i=0;i<n;i++){if(i>=nb||!opp[i].length){OOWP[i]=.5;P[i]=i<nb?.5:0;continue}let s=0;for(const [j] of opp[i])s+=j<nb?OWP[j]:.5;OOWP[i]=s/opp[i].length;P[i]=.3*WP[i]+.45*OWP[i]+.25*OOWP[i]}
+ for(let i=0;i<nb;i++){const g=G(i),pri=clamp(.5+(wdR(wd,i)-77)*.011,.1,.9);P[i]=((g?P[i]:.5)*g+3*pri)/(g+3)}
+ const ord=[];for(let i=0;i<nb;i++)ord.push(i);ord.sort((a,b)=>P[b]-P[a]||WP[b]-WP[a]||a-b);const rk=[];ord.forEach((i,r)=>rk[i]=r+1);
+ const lp=i=>lw[i]+ll[i]?lw[i]/(lw[i]+ll[i]):.5,cmp=(a,b)=>lp(b)-lp(a)||(h2h[b+'>'+a]||0)-(h2h[a+'>'+b]||0)||WP[b]-WP[a]||(PF[b]-PA[b])-(PF[a]-PA[a])||P[b]-P[a]||a-b;
+ const lg=wdLgs(wd);for(const k in lg)lg[k].sort(cmp);
+ const s={W,L,PF,PA,lw,ll,WP,OWP,OOWP,P,ord,rk,lg};WC={wd,v:wd.v,s};return s}
+/* ----- playoffs ----- */
+function wdFields(wd,st){const op=st.ord.filter(i=>wdAl(wd,i)[2]<=2).slice(0,4),openS=new Set(op),F=[{k:0,n:'OPEN DIVISION',s:op}];
+ for(let d=1;d<=6;d++){const m=st.ord.filter(i=>wdAl(wd,i)[2]===d&&!openS.has(i)),n=m.length;if(n<2)continue;
+  let B=n<=4?n:Math.min(16,Math.max(4,Math.round(n*.75)));if(B%2&&B<n)B++;
+  const f=new Set();for(const k in st.lg){const c=st.lg[k][0];if(m.includes(c))f.add(c)}for(const i of m){if(f.size>=B)break;f.add(i)}
+  F.push({k:d,n:'DIVISION '+DIVL[d],s:m.filter(i=>f.has(i))})}
+ return F}
+function brMake(f){const B=f.s.length;let P=2;while(P<B)P*=2;let ord=[1];while(ord.length<P){const m=ord.length*2+1;ord=ord.flatMap(x=>[x,m-x])}
+ const sd={};f.s.forEach((t,i)=>sd[t]=i+1);return {k:f.k,n:f.n,B,P,s:f.s.slice(),sd,cur:ord.map(q=>q<=B?f.s[q-1]:-1),rds:[],nx:null,open:false,champ:-1}}
+function brOpen(br){const cur=br.cur,r=br.rds.length,games=[],nx=[];
+ for(let k=0;k<cur.length;k+=2){const a=cur[k],b=cur[k+1];if(a>=0&&b>=0){const ha=br.sd[a]<br.sd[b];games.push([r,ha?a:b,ha?b:a,-1,-1,k>>1]);nx.push(-2)}else nx.push(a>=0?a:b)}
+ br.rds.push(games);br.nx=nx;br.open=true}
+const brLast=br=>br.rds[br.rds.length-1]||[];
+function brSimRound(wd,br,skip){const me=wdMe(wd),fin=br.cur.length===2;for(const x of brLast(br))if(x[3]<0&&!(skip&&(x[1]===me||x[2]===me)))wdSimG(wd,x,fin)}
+function brClose(br){for(const x of brLast(br))br.nx[x[5]]=x[3]>x[4]?x[1]:x[2];br.cur=br.nx;br.nx=null;br.open=false;if(br.cur.length===1)br.champ=br.cur[0]}
+function brFull(wd,br){if(br.open){brSimRound(wd,br,false);brClose(br)}while(br.champ<0){brOpen(br);brSimRound(wd,br,false);brClose(br)}}
+const brRN=br=>({2:'FINAL',4:'SEMIFINAL',8:'QUARTERFINAL',16:'ROUND OF 16',32:'ROUND OF 32'})[br.cur.length]||'ROUND '+(br.rds.length);
+const brRNS=n=>({'FINAL':'FINAL','SEMIFINAL':'SEMI','QUARTERFINAL':'QUARTER','ROUND OF 16':'RD OF 16','ROUND OF 32':'RD OF 32'})[n]||String(n).slice(0,8);
+/* the regular season is over: rank everyone, set the brackets, run every bracket except the player's own */
+function wdEndReg(wd){wdAdvance(wd,99);const st=wdStand(wd),mi=wdMe(wd);
+ wd.br=wdFields(wd,st).map(brMake);wd.myBr=wd.br.findIndex(b=>b.s.includes(mi));
+ const A=wdAl(wd,mi),k=lgK(A),pl=A[0]==='Independent'?0:st.lg[k].indexOf(mi)+1;
+ wd.reg={w:st.W[mi],l:st.L[mi],lw:st.lw[mi],ll:st.ll[mi],place:pl,champ:pl===1,rk:st.rk[mi],p:st.P[mi],lgn:A[0]==='Independent'?0:st.lg[k].length};
+ wd.br.forEach((b,i)=>{if(i!==wd.myBr)brFull(wd,b)});return wd.reg}
+/* projected field (before the season ends) */
+function wdProj(wd){const st=wdStand(wd),mi=wdMe(wd),F=wdFields(wd,st),i=F.findIndex(f=>f.s.includes(mi));return i<0?{in:false,rk:st.rk[mi],B:0}:{in:true,k:F[i].k,n:F[i].n,seed:F[i].s.indexOf(mi)+1,B:F[i].s.length,f:F[i],rk:st.rk[mi]}}
+/* ----- after the season: development, re-division, promotion and relegation, next year's schedule ----- */
+function wdNext(wd){const st=wdStand(wd),nb=wd.nb,names=wd.t.slice(0,nb),mi=wdMe(wd),poW=Array(nb).fill(0),champ=new Set();
+ for(const br of wd.br){br.rds.forEach(r=>r.forEach(x=>{if(x[3]>=0){const w=x[3]>x[4]?x[1]:x[2];if(w<nb)poW[w]++}}));if(br.champ>=0&&br.champ<nb)champ.add(br.champ)}
+ const sc=i=>st.P[i]+.025*poW[i]+(champ.has(i)?.04:0);
+ const off={};for(let i=0;i<nb;i++){const n=names[i];off[n]=clamp((wd.off[n]||0)*.6+(Math.random()+Math.random()+Math.random()-1.5)*2.2+(st.WP[i]-.5)*2,-7,7)}
+ const cnt=[0,0,0,0,0,0,0];names.forEach((n,i)=>cnt[wdAl(wd,i)[2]]++);const cum=[0,0];for(let d=2;d<=7;d++)cum[d]=cum[d-1]+cnt[d-1];
+ const byS=[];for(let i=0;i<nb;i++)byS.push(i);byS.sort((a,b)=>sc(b)-sc(a)||a-b);const rp=[];byS.forEach((i,r)=>rp[i]=r/Math.max(1,nb-1));
+ const q=i=>{const d=wdAl(wd,i)[2];return .6*rp[i]+.4*((cum[d]+cnt[d]/2)/nb)},qs=byS.slice().sort((a,b)=>q(a)-q(b)||a-b),dv={};let p=0;
+ for(let d=1;d<=6;d++)for(let k=0;k<cnt[d];k++)dv[names[qs[p++]]]=d;
+ const al={};names.forEach((n,i)=>{const a=wdAl(wd,i);al[n]=[a[0],a[1],dv[n]]});
+ const mem=wdLgs(wd),byC={},mv=[],moved=new Set(),avg=m=>m.reduce((x,i)=>x+sc(i),0)/m.length;
+ for(const k in mem)(byC[k.split('|')[0]]=byC[k.split('|')[0]]||[]).push(k);
+ for(const c in byC){const ks=byC[c].sort((a,b)=>avg(mem[b])-avg(mem[a])),cur={};ks.forEach(k=>cur[k]=mem[k].slice());
+  for(let t=0;t+1<ks.length;t++){const H=ks[t],Lw=ks[t+1],ns=cur[H].length>=6&&cur[Lw].length>=6?2:1;
+   for(let s=0;s<ns;s++){const hs=cur[H].filter(i=>!moved.has(i)).sort((a,b)=>sc(a)-sc(b)),ls=cur[Lw].filter(i=>!moved.has(i)).sort((a,b)=>sc(b)-sc(a));if(!hs.length||!ls.length)break;
+    const wo=hs[0],be=ls[0];if(sc(be)>sc(wo)+(s?.1:.05)){cur[H][cur[H].indexOf(wo)]=be;cur[Lw][cur[Lw].indexOf(be)]=wo;moved.add(wo);moved.add(be);
+     const hl=H.split('|'),ll2=Lw.split('|');al[names[be]][1]=hl[1];al[names[wo]][1]=ll2[1];mv.push({up:be,dn:wo,from:Lw,to:H})}}}}
+ const nw={yr:wd.yr+1,me:wd.me,t:names,nb,al,off,g:[],v:0,hist:wd.hist||[]};nw.g=wdGen(nw);
+ const oppAvg=(w2)=>{const m=wdIx(w2)[w2.me],a=w2.g.filter(x=>x[1]===m||x[2]===m).map(x=>wdR(w2,x[1]===m?x[2]:x[1]));return a.length?a.reduce((x,y)=>x+y,0)/a.length:0};
+ const mine=mv.find(x=>x.up===mi||x.dn===mi),a0=wdAl(wd,mi),a1=al[wd.me];
+ const info={lg0:lgLab(a0),lg1:lgLab(a1),d0:a0[2],d1:a1[2],mv:mine?(mine.up===mi?'UP':'DOWN'):'STAY',sos0:oppAvg(wd),sos1:oppAvg(nw),n:mv.length,
+  champs:wd.br.map(b=>[b.n,b.champ>=0?wd.t[b.champ]:'']),rk:st.rk[mi]};
+ return {wd:nw,info}}
+/*LGW-END*/
+
+const mySchool=()=>{const q=CFG.mode==='school'?CFG.school:CFG.cardSchool;if(q&&VBD&&VBD.schools[q])return q;const L=schoolList().slice().sort((x,y)=>realOvr({s:x})-realOvr({s:y}));return L[L.length>>1]};
+function ssSlots(wd){const mi=wdMe(wd),my=[];wd.g.forEach((x,gi)=>{if(x[1]===mi||x[2]===mi)my.push([x,gi])});my.sort((a,b)=>a[0][0]-b[0][0]);const sl=[];if(!my.length)return sl;
+ const w0=my[0][0][0],w1=my[my.length-1][0][0],lk=gi=>{const A=wdAl(wd,mi);return A[0]!=='Independent'&&gi<wd.nb&&lgK(wdAl(wd,gi))===lgK(A)};
+ for(let w=w0;w<=w1;w++){const gm=my.filter(q=>q[0][0]===w);if(!gm.length)sl.push({bye:1,w});else gm.forEach(([x,gi])=>{const home=x[1]===mi,oi=home?x[2]:x[1];sl.push({o:oppObj(wd.t[oi]),h:home?1:0,w,gi,lg:lk(oi)?1:0})})}
+ return sl}
+function ssBuild(wd,keep){const sl=ssSlots(wd);SS={wd,sl,reg:sl.length,res:[],lvl:keep?keep.lvl:CFG.lvl,lk:!!keep,ql:CFG.ql,done:false,champ:false,msg:'',real:wd.me,ng:sl.filter(x=>!x.bye).length,tab:'SCHED',hist:keep?keep.hist:[]};
  while(SS.sl[SS.res.length]&&SS.sl[SS.res.length].bye)SS.res.push({bye:1});ssSave()}
-const ssIdx=()=>SS.res.length,ssLab=i=>i<SS.reg?'WEEK '+(i+1):SS.pn[i-SS.reg];
+function ssNew(){ssBuild(wdY1(mySchool()),null)}
+/* owner Nov 28: after a season you move on to the next year with new matchups (see wdNext) */
+function ssNextYear(){const nx=SS&&SS.wd&&SS.wd.nx;if(!nx)return ssNew();const hist=(SS.hist||[]).concat(SS.sum?[SS.sum]:[]);ssBuild(nx.wd,{lvl:SS.lvl,hist})}
+const ssIdx=()=>SS.res.length,ssLab=i=>!SS.sl[i]?'':i<SS.reg?'WEEK '+(SS.sl[i].w||i+1):(SS.sl[i].pn||'PLAYOFFS');
 const ssReg=()=>SS.res.slice(0,SS.reg).filter(r=>!r.bye);
 const ssWins=()=>ssReg().filter(r=>r.me>r.op).length;
 const ssLoss=()=>ssReg().filter(r=>r.me<r.op).length;
@@ -307,7 +429,7 @@ function simScore(my,op,drives){let a=0,b=0;const pd=clamp(.3+(my-op)*.009,.08,.
    (your TEAM OVR vs the opponent's real roster built with buildRoster), and the level only nudges the opponent (ROOKIE -5, PRO 0, VARSITY +5).
    Teams outside the game's 86 schools rate 62. Played games still use the level's opponent strength. */
 const _ro={};function realOvr(o){const k=o&&o.s;if(!k||!VBD||!VBD.schools[k])return 62;if(_ro[k]==null){_ro[k]=top18(schoolPool(k))}return _ro[k]}
-const simOppO=(o,lvl)=>realOvr(o)+[-5,0,5][lvl==null?1:lvl];
+const simOppO=(o,lvl)=>realOvr(o)+((SS&&SS.wd&&o&&o.s&&SS.wd.off[o.s])||0)+[-5,0,5][lvl==null?1:lvl];
 function ssOppO(i){const op=ssOpp(i);return Math.min(99,LVL[SS.lvl].o+i*1.3+(op.ov?clamp((op.ov-66)*.45,-6,8):0))}
 /* box score for a simulated game or the simulated rest of a game (owner, Nov 24: stats after every game): the offense gets lines that add up
    to your points (TDs split pass/run, the kicker's FGs/XPs, completions spread over your targets by OVR); the defense plays out the
@@ -388,12 +510,33 @@ function drawFac(){const c=car();bgHero();rect(0,0,W,H,'rgba(4,8,14,.6)');rect(0
 let SBOX=null;
 /* difficulty (owner Nov 25): chosen once before week 1, then locked for the whole season */
 const ssLk=()=>SS.lk||SS.res.some(r=>!r.bye);
-function ssSim(){if(!ssLk())return;SS.pmsg='';const i=ssIdx();let [me,op]=simScore(simMe(),simOppO(ssOpp(i),SS.lvl)+(ssRiv(i)?4:0),9);if(me===op){if(Math.random()<.5)me+=3;else op+=3}const o=ssOpp(i),ps=simPS({},me,op,9,o);ssAfter({me,op,sim:1,ps});SBOX={ps,score:[me,op],n0:CFG.team.n,n1:o.n,sim:1};SCR='sbox'}
+function ssSimOne(){SS.pmsg='';const i=ssIdx();let [me,op]=simScore(simMe(),simOppO(ssOpp(i),SS.lvl)+(ssRiv(i)?4:0),9);if(me===op){if(Math.random()<.5)me+=3;else op+=3}const o=ssOpp(i),ps=simPS({},me,op,9,o);ssAfter({me,op,sim:1,ps});return {ps,me,op,o}}
+function ssSim(){if(!ssLk())return;const q=ssSimOne();SBOX={ps:q.ps,score:[q.me,q.op],n0:CFG.team.n,n1:q.o.n,sim:1};SCR='sbox'}
+/* owner Nov 28: sim the rest of the regular season (stops at the playoffs so you can play them), or the rest of the playoffs */
+function ssSimAll(){if(!ssLk()||SS.done)return;const reg=ssIdx()<SS.reg;let n=0;while(!SS.done&&n++<40&&(!reg||ssIdx()<SS.reg)){ssSimOne();SS.press=null}SS.pmsg=reg&&!SS.done?'SEASON SIMULATED. PLAY THE PLAYOFFS OR SIM THEM':'SIMULATED';ssSave()}
 function simRest(){if(!G||G.vs||G.prac||G.over)return;const left=((4-G.q)*CFG.ql+G.clock)/(4*CFG.ql),d=Math.max(0,Math.round(9*left));const [a,b]=simScore(simMe(),simOppO(G.opp,CFG.lvl),d);G.ps=G.ps||{};simPS(G.ps,a,b,d,G.opp);G.score[0]+=a;G.score[1]+=b;if(G.score[0]===G.score[1]){if(Math.random()<.5)G.score[0]+=3;else G.score[1]+=3}G.q=4;G.clock=0;G.over=true;paused=false;P=null;G.pl=null;toFinal()}
 function ssPlay(){if(!ssLk())return;SS.pmsg='';const i=ssIdx();CFG.lvl=SS.lvl;CFG.ql=150;SCR='game';resetGame({opp:ssOpp(i),bump:i*1.3+(ssRiv(i)?4:0),ssn:true});if(ssRiv(i))fx.push({t:'RIVALRY WEEK!',x:G.los+60,y:60,l:2.2,c:'#ff6b6b'})}
-function ssAfter(r){const i0=SS.res.length;SS.res.push(r);while(SS.sl[SS.res.length]&&SS.sl[SS.res.length].bye)SS.res.push({bye:1});const i=SS.res.length;
- if(i===SS.reg){const w=ssWins(),l=ssLoss();if(w<SS.need){SS.done=true;SS.msg='MISSED THE PLAYOFFS / '+w+'-'+l}else SS.msg='PLAYOFFS! YOU WENT '+w+'-'+l}
- else if(i>SS.reg){if(r.me<=r.op){SS.done=true;SS.msg='KNOCKED OUT IN THE '+SS.pn[i-SS.reg-1]}else if(i===SS.sl.length){SS.done=true;SS.champ=true;SS.msg='CHAMPIONS!'}}
+/* the player's result goes into the league world; the rest of that week's games are simulated */
+function wdMyRes(wd,sl0,r){if(sl0.po){const x=brLast(wd.br[wd.myBr])[sl0.gi];if(sl0.h){x[3]=r.me;x[4]=r.op}else{x[3]=r.op;x[4]=r.me}wd.v++}else{const x=wd.g[sl0.gi];if(sl0.h){x[3]=r.me;x[4]=r.op}else{x[3]=r.op;x[4]=r.me}wd.v++}}
+function wdPoNext(wd){const br=wd.br[wd.myBr],me=wdMe(wd);
+ for(let k=0;k<6;k++){if(!br.open)brOpen(br);brSimRound(wd,br,true);const gi=brLast(br).findIndex(x=>x[3]<0&&(x[1]===me||x[2]===me)),rn=brRN(br);
+  if(gi>=0){const x=brLast(br)[gi],home=x[1]===me,oi=home?x[2]:x[1];SS.sl.push({o:oppObj(wd.t[oi]),h:home?1:0,po:1,pn:rn,gi,sd:br.sd[oi]});return}
+  SS.sl.push({bye:1,po:1,pn:'BYE'});SS.res.push({bye:1});brClose(br)}}
+function wdFinish(wd){wd.br.forEach(b=>brFull(wd,b));const mi=wdMe(wd),A=wdAl(wd,mi),rg=wd.reg||{};
+ const m=SS.msg||'',mm=/^KNOCKED OUT IN THE (.*)$/.exec(m);SS.sum={yr:wd.yr,w:rg.w||0,l:rg.l||0,po:SS.champ?'CHAMPIONS':mm?'LOST IN '+brRNS(mm[1]):'MISSED PLAYOFFS',lg:lgLab(A),d:A[2]};wd.nx=wdNext(wd)}
+function ssAfter(r){const wd=SS.wd,i0=SS.res.length,sl0=SS.sl[i0];SS.res.push(r);
+ try{wdMyRes(wd,sl0,r);
+  if(i0<SS.reg){while(SS.sl[SS.res.length]&&SS.sl[SS.res.length].bye&&SS.res.length<SS.reg)SS.res.push({bye:1});
+   const i=SS.res.length;wdAdvance(wd,(SS.sl[i-1]||sl0).w||99);
+   if(i>=SS.reg){const rg=wdEndReg(wd),extra=[];
+    if(rg.champ){car().cp+=20;extra.push('LEAGUE CHAMPS +20 CP')}
+    if(wd.myBr>=0){car().cp+=10;extra.push('PLAYOFF BERTH +10 CP');carSave();const br=wd.br[wd.myBr];SS.msg='PLAYOFFS! '+br.n.replace('DIVISION','DIV')+' #'+br.sd[wdMe(wd)]+' SEED  '+rg.w+'-'+rg.l+(extra.length?'  '+extra.join(' / '):'');wdPoNext(wd)}
+    else{carSave();SS.done=true;SS.msg='MISSED THE PLAYOFFS / '+rg.w+'-'+rg.l+(extra.length?'  '+extra.join(' / '):'')}}}
+  else{const br=wd.br[wd.myBr];brSimRound(wd,br,false);brClose(br);
+   if(r.me<=r.op){SS.done=true;SS.msg='KNOCKED OUT IN THE '+sl0.pn}
+   else if(br.champ===wdMe(wd)){SS.done=true;SS.champ=true;SS.msg='CHAMPIONS!'}
+   else{SS.msg='';wdPoNext(wd)}}
+  if(SS.done)wdFinish(wd)}catch(e){SS.err=String(e&&e.message||e);if(!SS.done){SS.done=true;SS.msg='SEASON ENDED (ERROR)'}}
  try{ssCareer(r,i0)}catch(_){}ssSave()}
 function teamCols(){const me=CFG.team,op=G.opp;let c1=me.c1,c2=me.c2,d1=op.c1,d2=op.c2;if(Math.abs(lum(c1)-lum(d1))<55){d1=lum(d2)>140&&Math.abs(lum(c1)-lum(d2))>55?d2:'#f4f4f4';if(Math.abs(lum(c1)-lum(d1))<55)d1='#1a1a1a'}
  TEAMS[0]={e:me.c1,j:c1,p:lum(c2)>130?c2:'#e8e8e8',h:sh(c1,-.15),a:c2,n:me.n,lg:me.s||me.n};TEAMS[1]={e:op.c1,j:d1,p:lum(d2)>130?d2:'#e8e8e8',h:sh(d1,-.15),a:d2,n:op.n,lg:op.s||op.n}}
@@ -1236,7 +1379,7 @@ function oppSim(yl,out){
 
 /* your defense's abilities for a simulated drive. Superstars: +2.5% sack chance per DL (max 5%), +2.5% stop for loss per LB, +5% pass broken up per DB.
    X-Factors in the zone: DL 1.5x sacks and cuts their TD odds, LB forces fumbles, DB picks passes (both raise turnover odds and get the credit) */
-function oppAb(){const R=CFG.ros||{},o={sack:0,tfl:0,pbu:0,zdl:null,zlb:null,zdb:null},zon=e=>abT(e)==='xf'&&G.zn&&G.zn[e.key]&&G.zn[e.key].on;
+function oppAb(){const R=CFG.ros||{},o={sack:0,tfl:0,pbu:0,zdl:null,zlb:null,zdb:null},zon=e=>abT(e)==='xf'&&G&&G.zn&&G.zn[e.key]&&G.zn[e.key].on;
  (R.dl||[]).forEach(e=>{if(abT(e)){o.sack+=.025;if(zon(e)&&!o.zdl)o.zdl=e}});(R.lb||[]).forEach(e=>{if(abT(e)){o.tfl+=.025;if(zon(e)&&!o.zlb)o.zlb=e}});(R.db||[]).forEach(e=>{if(abT(e)){o.pbu+=.05;if(zon(e)&&!o.zdb)o.zdb=e}});
  o.sack=Math.min(o.sack,.05);o.tfl=Math.min(o.tfl,.06);o.pbu=Math.min(o.pbu,.12);return o}
 /* after the drive: credited plays put X-Factors in the zone; their touchdown knocks every defensive X-Factor out. Adds a line to the drive for each change */
@@ -1335,7 +1478,7 @@ function btn(x,y,w,h,label,fn,o){o=o||{};btns.push({x,y,w,h,fn});const c=o.c||'#
 function panel(x,y,w,h,c){rect(x-2,y-2,w+4,h+4,'#000');rect(x-1,y-1,w+2,h+2,'#4b5d4d');rect(x,y,w,h,c||'rgba(6,12,20,.9)');rect(x,y,w,1,'rgba(255,255,255,.18)');rect(x-2,y-2,2,2,'rgba(0,0,0,0)');}
 function draw(){
  btns=[];
- if(!G){SCR==='sbox'&&SBOX?drawSBox():SCR==='season'&&SS?(SS.press?drawPress():drawSeason()):SCR==='fac'?drawFac():SCR==='team'?drawTeam():SCR==='lineup'?drawLineup():SCR==='lcmp'?drawLcmp():SCR==='drill'?drawDrill():SCR==='pick'?drawPick():SCR==='home'?drawHome():SCR==='settings'?drawSettings():SCR==='v1'?drawV1():SCR==='v1host'?drawV1Host():SCR==='v1join'?drawV1Join():drawTitle();return}
+ if(!G){SCR==='sbox'&&SBOX?drawSBox():SCR==='offs'&&SS&&SS.wd&&SS.wd.nx?drawOff():SCR==='season'&&SS?(SS.press?drawPress():drawSeason()):SCR==='fac'?drawFac():SCR==='team'?drawTeam():SCR==='lineup'?drawLineup():SCR==='lcmp'?drawLcmp():SCR==='drill'?drawDrill():SCR==='pick'?drawPick():SCR==='home'?drawHome():SCR==='settings'?drawSettings():SCR==='v1'?drawV1():SCR==='v1host'?drawV1Host():SCR==='v1join'?drawV1Join():drawTitle();return}
  const ph=G.phase;
  camX+=(clamp(camT,0,FL-W)-camX)*.14;camX=clamp(camX,0,FL-W);
  const shk=G.shk>0?Math.min(3,Math.round(G.shk*12)):0;if(shk){g.save();g.translate(Math.round(rnd(-shk,shk)),Math.round(rnd(-shk,shk)))}
@@ -1628,10 +1771,10 @@ function drawTitle(){
  const by=204;panel(8,by,W-16,40,'rgba(8,13,24,.94)');rect(8,by,4,40,'#f2c230');
  const live=SS&&SS.sl&&!SS.done&&SS.res.some(x=>!x.bye),fresh=!live;
  pxi(PX.cup,20,by+10,2,'#f2c230');
- txt(fresh?'SEASON':'SEASON - '+LVL[SS.lvl].n,44,by+8,'#fff',1,'l');
- txt(fresh?(SS&&SS.done?(SS.champ?'CHAMPIONS!':'SEASON OVER'):'NEW SEASON'):ssLab(ssIdx())+' NEXT - RECORD '+ssWins()+'-'+ssLoss(),44,by+22,fresh?'#9fb7a0':'#7dff7d',1,'l',true);
+ txt(fresh?'SEASON':(SS.wd?SS.wd.yr+' SEASON - ':'SEASON - ')+LVL[SS.lvl].n,44,by+8,'#fff',1,'l');
+ txt(fresh?(SS&&SS.done?(SS.champ?'CHAMPIONS! '+SS.wd.yr:'SEASON OVER'):'NEW SEASON'):ssLab(ssIdx())+' NEXT - RECORD '+ssWins()+'-'+ssLoss(),44,by+22,fresh?'#9fb7a0':'#7dff7d',1,'l',true);
  if(fresh){txt('DIFFICULTY',190,by+5,'#9fb7a0',1,'c',true);LVL.forEach((q,i)=>{const x=148+i*44,on=CFG.lvl===i,cc=['#7dff7d','#f2c230','#ff8b5a'][i];btn(x,by+15,42,18,q.n.slice(0,7),()=>{CFG.lvl=i},{c:on?cc:'#2a3346',tc:on?'#14110a':'#8a93a6'})})}
- btn(W-150,by+8,134,24,live?'CONTINUE':'PLAY SEASON',()=>{const nw=!SS||!SS.sl||SS.done||!SS.res.some(x=>!x.bye);if(nw){ssNew();SS.lvl=CFG.lvl;SS.lk=true;ssSave()}SCR='season'},{c:'#f2c230',sc:1})}
+ btn(W-150,by+8,134,24,SS&&SS.done&&SS.wd&&SS.wd.nx?'OFFSEASON':live?'CONTINUE':'PLAY SEASON',()=>{if(SS&&SS.done&&SS.wd&&SS.wd.nx){SCR='offs';return}const nw=!SS||!SS.sl||SS.done||!SS.res.some(x=>!x.bye);if(nw){ssNew();SS.lvl=CFG.lvl;SS.lk=true;ssSave()}SCR='season'},{c:'#f2c230',sc:1})}
 
 /* ---------- team screen (School / My Team) and the school picker ---------- */
 const TS={sel:0,pk:0,ly:null,back:null,pf:false};
@@ -2080,28 +2223,95 @@ function drawPick(){
 addEventListener('pointermove',e=>{if(G||SCR!=='pick'||!ptr.down)return;const p=toC(e);if(TS.ly!=null)TS.pk-=p.y-TS.ly;TS.ly=p.y});
 addEventListener('pointerup',()=>{TS.ly=null});addEventListener('pointercancel',()=>{TS.ly=null});
 addEventListener('wheel',e=>{if(!G&&SCR==='pick'){TS.pk+=e.deltaY*.5;e.preventDefault()}},{passive:false});
+/* ---------- season screen (owner Nov 28): schedule, league table, rankings, bracket, offseason ---------- */
+const SHORT=(s,n)=>String(s).toUpperCase().slice(0,n);
+const recOf=(st,i)=>st.W[i]+'-'+st.L[i];
+function ssTab(x,y,w,h,lab,on,fn){btns.push({x,y,w,h,fn});rect(x,y,w,h,on?'#f2c230':'#22314a');txt(lab,x+w/2,y+Math.round((h-7)/2),on?'#14110a':'#9fb7a0',1,'c',true)}
+function tabSched(wd,x0){const n=SS.res.length,r0=SS.res,rh=Math.min(11.6,128/SS.reg);
+ for(let i=0;i<SS.reg;i++){const x=x0,y=Math.round(47+i*rh),r=SS.res[i],cur=i===n&&!SS.done,sl=SS.sl[i];
+  if(cur)rect(x-5,y-2,240,Math.min(11,rh+1),'rgba(242,194,48,.25)');
+  txt('WK '+(sl.w||i+1),x,y,cur?'#f2c230':sl.lg?'#e8c04a':'#7d8aa3',1);
+  if(sl.bye){txt('BYE',x+44,y,'#5d6a82',1);continue}
+  if(ssRiv(i)&&!r){rect(x+150,y-2,30,10,'#7a1f2b');txt('RIVAL',x+165,y,'#ffc0c0',1,'c',true)}
+  const o=sl.o;if(o){let nx=x+44;txt(sl.h?'VS':'AT',nx,y,'#5d6a82',1);nx+=14;if(lgKey(o.s||o.n)){rect(nx-1,y-2,11,11,'#000');lgo(o.s||o.n,nx,y-1,9)}txt(String(o.n).slice(0,12),nx+14,y,'#fff',1)}
+  if(r&&!r.bye&&r.ps){const o2=sl.o||{};btns.push({x:x-5,y:y-2,w:240,h:Math.min(11,rh+1),fn:()=>{SBOX={ps:r.ps,score:[r.me,r.op],n0:CFG.team.n,n1:o2.n||'',sim:r.sim};SCR='sbox'}})}
+  if(r&&!r.bye){const s0=(r.me>r.op?'W ':r.me<r.op?'L ':'T ')+r.me+'-'+r.op,rx=x+232,pw2=tw(s0,1)+6,pc=r.me>r.op?'#1f6b34':r.me<r.op?'#7a2b1f':'#3a4252';rect(rx-pw2,y-2,pw2,10,pc);rect(rx-pw2,y-2,pw2,1,sh(pc,.35));txt(s0,rx-3,y,'#fff',1,'r',true);if(r.sim)txt('SIM',rx-pw2-3,y,'#5d6a82',1,'r',true)}}}
+function tabLeague(wd,x0){const st=wdStand(wd),mi=wdMe(wd),A=wdAl(wd,mi);
+ if(A[0]==='Independent'){txt('INDEPENDENT',x0,52,'#f2c230',1);txt('NO LEAGUE SCHEDULE.',x0,66,'#cfe8cf',1,'l',true);txt('YOU PLAY 10 NON-LEAGUE GAMES AND',x0,77,'#cfe8cf',1,'l',true);txt('GET IN THE PLAYOFFS BY POWER RANK.',x0,88,'#cfe8cf',1,'l',true);return}
+ const m=st.lg[lgK(A)];txt('TEAM',x0+28,47,'#7d8aa3',1);txt('ALL',x0+148,47,'#7d8aa3',1,'r');txt('LEAGUE',x0+190,47,'#7d8aa3',1,'r');txt('POWER',x0+236,47,'#7d8aa3',1,'r');
+ m.forEach((i,k)=>{const y=58+k*12,me=i===mi;if(me)rect(x0-5,y-2,245,11,'rgba(242,194,48,.25)');
+  txt(String(k+1),x0,y,k===0?'#ffd23f':'#7d8aa3',1);const nm=wd.t[i];if(lgKey(nm)){rect(x0+13,y-2,11,11,'#000');lgo(nm,x0+14,y-1,9)}
+  txt(SHORT(nm,13),x0+28,y,me?'#ffd23f':'#fff',1);txt(recOf(st,i),x0+148,y,'#cfe8cf',1,'r');txt(st.lw[i]+'-'+st.ll[i],x0+190,y,k===0?'#ffd23f':'#cfe8cf',1,'r');txt('#'+st.rk[i],x0+236,y,'#9fd8ff',1,'r')});
+ const yy=58+m.length*12+6;txt(lgLab(A)+' LEAGUE',x0,yy,'#f2c230',1,'l',true);txt('LEAGUE CHAMPION GETS AN AUTO PLAYOFF BID',x0,yy+11,'#7d8aa3',1,'l',true);
+ txt(DIVN[A[2]]+'   POWER RANK #'+st.rk[mi]+' OF '+wd.nb,x0,yy+22,'#9fb7a0',1,'l',true)}
+const RS=['SECTION','MY DIVISION','MY CONFERENCE'];
+function tabRank(wd,x0){const st=wdStand(wd),mi=wdMe(wd),A=wdAl(wd,mi),sc=SS.rs||0;let L=st.ord.slice();
+ if(sc===1)L=L.filter(i=>wdAl(wd,i)[2]===A[2]);else if(sc===2)L=L.filter(i=>wdAl(wd,i)[0]===A[0]);
+ txt(RS[sc],x0,47,'#f2c230',1);txt('TAP RANKINGS TO SWITCH',x0+238,47,'#5d6a82',1,'r',true);
+ const row=(i,k,y)=>{const me=i===mi;if(me)rect(x0-5,y-2,245,11,'rgba(242,194,48,.25)');txt(String(k),x0+14,y,'#7d8aa3',1,'r');const nm=wd.t[i];if(lgKey(nm)){rect(x0+20,y-2,11,11,'#000');lgo(nm,x0+21,y-1,9)}
+  txt(SHORT(nm,13),x0+35,y,me?'#ffd23f':'#fff',1);txt('D'+(wdAl(wd,i)[2]===6?'5AA':wdAl(wd,i)[2]),x0+160,y,'#9fb7a0',1,'r');txt(recOf(st,i),x0+196,y,'#cfe8cf',1,'r');txt(String(Math.round(st.P[i]*100)),x0+236,y,'#9fd8ff',1,'r')};
+ const top=L.slice(0,10);top.forEach((i,k)=>row(i,k+1,58+k*11));const me=L.indexOf(mi);
+ if(me>=10){rect(x0-5,168,245,1,'#3a4252');row(mi,me+1,170)}}
+function tabBrkt(wd,x0){const br=wd.br&&wd.myBr>=0?wd.br[wd.myBr]:null;
+ if(!wd.br){const pj=wdProj(wd);if(!pj.in){txt('PLAYOFF PICTURE',x0,47,'#f2c230',1);txt('YOU WOULD MISS THE PLAYOFFS RIGHT NOW',x0,62,'#ff9a8a',1,'l',true);txt('POWER RANK #'+pj.rk+' OF '+wd.nb,x0,76,'#cfe8cf',1,'l',true);txt('WIN LEAGUE GAMES AND PLAY A TOUGH SCHEDULE.',x0,90,'#9fb7a0',1,'l',true);return}
+  const st=wdStand(wd),f=pj.f.s,mi=wdMe(wd),w0=Math.max(0,Math.min(pj.seed-6,f.length-11));txt('PROJECTED: '+pj.n.replace('DIVISION','DIV')+' ('+f.length+' TEAMS)',x0,47,'#f2c230',1,'l',true);
+  f.slice(w0,w0+11).forEach((i,k)=>{const y=58+k*10,me=i===mi;if(me)rect(x0-5,y-2,245,10,'rgba(242,194,48,.25)');txt('#'+(w0+k+1),x0+20,y,'#7d8aa3',1,'r');txt(SHORT(wd.t[i],14),x0+28,y,me?'#ffd23f':'#fff',1);txt(recOf(st,i),x0+196,y,'#cfe8cf',1,'r');txt(String(Math.round(st.P[i]*100)),x0+236,y,'#9fd8ff',1,'r')});return}
+ if(!br){txt('CIF CHAMPIONS',x0,47,'#f2c230',1);wd.br.forEach((b,k)=>{const y=60+k*13;txt(SHORT(b.n.replace('DIVISION','DIV'),14),x0,y,'#9fb7a0',1);if(b.champ>=0){const nm=wd.t[b.champ];if(lgKey(nm)){rect(x0+115,y-2,11,11,'#000');lgo(nm,x0+116,y-1,9)}txt(SHORT(nm,16),x0+131,y,'#fff',1)}});return}
+ const rs=br.rds.length,mi=wdMe(wd);let mr=-1;br.rds.forEach((q,k)=>{if(q.some(x=>x[1]===mi||x[2]===mi))mr=k});let ri=SS.bri==null||SS.bri>=rs?(mr>=0?mr:rs-1):SS.bri;if(ri<0)ri=0;const gm=br.rds[ri]||[];
+ txt(br.n+(br.champ>=0&&br.champ===mi?'  CHAMPION!':''),x0,47,'#f2c230',1,'l',true);
+ const nm=(i)=>(br.sd[i]?'('+br.sd[i]+') ':'')+SHORT(wd.t[i],10);
+ gm.forEach((x,k)=>{const y=60+k*11,me=x[1]===mi||x[2]===mi;if(me)rect(x0-5,y-2,245,11,'rgba(242,194,48,.25)');
+  const hw=x[3]>=0&&x[3]>x[4],aw=x[3]>=0&&x[4]>x[3];txt(nm(x[1]),x0,y,hw?'#fff':x[3]>=0?'#6b7487':'#cfd6e0',1);txt(x[3]>=0?x[3]+'-'+x[4]:'VS',x0+135,y,'#9fd8ff',1,'c',true);txt(nm(x[2]),x0+236,y,aw?'#fff':x[3]>=0?'#6b7487':'#cfd6e0',1,'r')});
+ const lab=(rs===0?'':RDN2(br,ri));btns.push({x:x0,y:168,w:30,h:11,fn:()=>{SS.bri=Math.max(0,ri-1)}});rect(x0,168,30,10,'#22314a');txt('<',x0+15,170,'#cfe8cf',1,'c',true);
+ btns.push({x:x0+210,y:168,w:30,h:11,fn:()=>{SS.bri=Math.min(rs-1,ri+1)}});rect(x0+210,168,30,10,'#22314a');txt('>',x0+225,170,'#cfe8cf',1,'c',true);txt(lab,x0+120,170,'#f2c230',1,'c',true)}
+const RDN2=(br,ri)=>{const P=br.P;const left=P/Math.pow(2,ri);return ({2:'FINAL',4:'SEMIFINAL',8:'QUARTERFINAL',16:'ROUND OF 16',32:'ROUND OF 32'})[left]||'ROUND '+(ri+1)};
 function drawSeason(){
- bgHero();rect(0,0,W,H,'rgba(4,8,14,.6)');const w=ssWins(),l=ssLoss(),n=SS.res.length,np=SS.sl.length-SS.reg;
+ const wd=SS.wd,mi=wdMe(wd),A=wdAl(wd,mi),w=ssWins(),l=ssLoss(),n=SS.res.length,tab=SS.tab||'SCHED',x0=28;
+ bgHero();rect(0,0,W,H,'rgba(4,8,14,.6)');
  {const c1=CFG.team.c1||'#1d4ed8',hc=lum(c1)<40?sh(c1,.25):c1;rect(0,0,W,24,hc);rect(0,0,W,1,sh(hc,.4));rect(0,23,W,1,'#000');rect(0,24,W,1,'#f2c230');if(lgKey(CFG.team.s)){rect(45,2,20,20,'#000');lgo(CFG.team.s,46,3,18)}
-  txt(String(CFG.team.n)+' SEASON',70,5,lum(hc)>150?'#111':'#fff',1,'l');txt((SS.lk||SS.res.some(r=>!r.bye)?LVL[SS.lvl].n+' DIFFICULTY':'PICK A DIFFICULTY')+' - WIN '+SS.need+' OF '+SS.ng+' FOR PLAYOFFS',70,15,lum(hc)>150?'#333':'rgba(255,255,255,.7)',1,'l',true);
+  txt(String(CFG.team.n)+' '+wd.yr+' SEASON',70,5,lum(hc)>150?'#111':'#fff',1,'l');txt(lgLab(A)+' - '+DIVN[A[2]]+' - '+(SS.lk||SS.res.some(r=>!r.bye)?LVL[SS.lvl].n:'PICK A DIFFICULTY'),70,15,lum(hc)>150?'#333':'rgba(255,255,255,.7)',1,'l',true);
   rect(W-62,3,56,18,'#000');rect(W-61,4,54,16,'#14110a');txt(w+'-'+l,W-34,8,'#ffd23f',1,'c')}
  btn(4,5,36,14,'BACK',()=>{SCR='title'},{c:'#4a5a4c',tc:'#cfe8cf'});
- panel(20,30,440,150,'rgba(8,13,24,.94)');
- rect(20,30,250,13,'#22314a');txt(SS.real?'2026 SCHEDULE':'REGULAR SEASON',28,33,'#f2c230',1);rect(280,30,180,13,'#22314a');txt('PLAYOFFS',288,33,'#f2c230',1);rect(274,30,2,150,'#000');
- const rh=Math.min(11.6,128/SS.reg);
- for(let i=0;i<SS.sl.length;i++){const po=i>=SS.reg,x=po?288:28,y=Math.round(po?50+(i-SS.reg)*13:47+i*rh),r=SS.res[i],cur=i===n&&!SS.done,sl=SS.sl[i];
-  if(cur)rect(x-5,y-2,po?168:240,Math.min(11,rh+1),'rgba(242,194,48,.25)');
-  txt(po?['1ST RD','QUARTER','SEMI','FINAL'].slice(-np)[i-SS.reg]:'WK '+(i+1),x,y,cur?'#f2c230':'#7d8aa3',1);
-  if(sl.bye){txt('BYE',x+44,y,'#5d6a82',1);continue}if(!po&&ssRiv(i)&&!r){rect(x+150,y-2,30,10,'#7a1f2b');txt('RIVAL',x+165,y,'#ffc0c0',1,'c',true)}
-  const show=!po||i<n||(n>=SS.reg&&w>=SS.need&&!SS.done)||SS.champ;
-  if(show){const o=sl.o;if(o){let nx=x+44;if(!po){txt(sl.h?'VS':'AT',nx,y,'#5d6a82',1);nx+=14}if(lgKey(o.s||o.n)){rect(nx-1,y-2,11,11,'#000');lgo(o.s||o.n,nx,y-1,9)}txt(String(o.n).slice(0,po?9:13),nx+14,y,'#fff',1)}}
-  if(r&&!r.bye&&r.ps){const o2=sl.o||{};btns.push({x:x-5,y:y-2,w:po?168:240,h:Math.min(11,rh+1),fn:()=>{SBOX={ps:r.ps,score:[r.me,r.op],n0:CFG.team.n,n1:o2.n||'',sim:r.sim};SCR='sbox'}})}
-  if(r&&!r.bye){const s0=(r.me>r.op?'W ':r.me<r.op?'L ':'T ')+r.me+'-'+r.op,rx=x+(po?162:232),pw2=tw(s0,1)+6,pc=r.me>r.op?'#1f6b34':r.me<r.op?'#7a2b1f':'#3a4252';rect(rx-pw2,y-2,pw2,10,pc);rect(rx-pw2,y-2,pw2,1,sh(pc,.35));txt(s0,rx-3,y,'#fff',1,'r',true);if(r.sim)txt('SIM',rx-pw2-3,y,'#5d6a82',1,'r',true)}}
+ panel(20,30,440,150,'rgba(8,13,24,.94)');rect(20,30,250,13,'#22314a');
+ [['SCHED','SCHEDULE'],['LEAGUE','LEAGUE'],['RANK','RANKINGS'],['BRKT','BRACKET']].forEach(([k,lab],i)=>{const on=tab===k;ssTab(22+i*62,31,60,11,lab,on,()=>{if(on&&k==='RANK')SS.rs=((SS.rs||0)+1)%3;else{SS.tab=k;SS.bri=null}})});
+ rect(280,30,180,13,'#22314a');txt('PLAYOFFS',288,33,'#f2c230',1);rect(274,30,2,150,'#000');
+ if(tab==='SCHED')tabSched(wd,x0);else if(tab==='LEAGUE')tabLeague(wd,x0);else if(tab==='RANK')tabRank(wd,x0);else tabBrkt(wd,x0);
+ /* right column: the player's own playoff path, or the playoff picture */
+ const np=SS.sl.length-SS.reg;
+ if(np>0){for(let k=0;k<np;k++){const i=SS.reg+k,sl=SS.sl[i],r=SS.res[i],y=48+k*29,cur=i===n&&!SS.done;if(cur)rect(283,y-2,174,26,'rgba(242,194,48,.25)');
+   txt(sl.bye?'BYE WEEK':SHORT(sl.pn,14),288,y,cur?'#f2c230':'#7d8aa3',1,'l',true);if(sl.bye)continue;const o=sl.o;if(o){if(lgKey(o.s||o.n)){rect(287,y+9,11,11,'#000');lgo(o.s||o.n,288,y+10,9)}txt((sl.sd?'('+sl.sd+') ':'')+SHORT(o.n,13),302,y+11,'#fff',1,'l',true)}
+   if(r&&!r.bye&&r.ps){const o2=sl.o||{};btns.push({x:283,y:y-2,w:174,h:26,fn:()=>{SBOX={ps:r.ps,score:[r.me,r.op],n0:CFG.team.n,n1:o2.n||'',sim:r.sim};SCR='sbox'}})}
+   if(r&&!r.bye){const s0=(r.me>r.op?'W ':'L ')+r.me+'-'+r.op,pw2=tw(s0,1)+6,pc=r.me>r.op?'#1f6b34':'#7a2b1f';rect(456-pw2,y-1,pw2,10,pc);txt(s0,453,y+1,'#fff',1,'r',true)}}}
+ else{const pj=wdProj(wd),st=wdStand(wd),L=[];L.push('POWER RANK #'+pj.rk+' OF '+wd.nb);
+  if(A[0]!=='Independent'){const m=st.lg[lgK(A)],p=m.indexOf(mi)+1;L.push('LEAGUE: '+p+(p===1?'ST':p===2?'ND':p===3?'RD':'TH')+' OF '+m.length+' ('+st.lw[mi]+'-'+st.ll[mi]+')')}
+  L.push(pj.in?'IN: '+pj.n.replace('DIVISION','DIV')+' #'+pj.seed+' SEED':'OUT OF THE FIELD RIGHT NOW');
+  L.push(pj.in&&pj.k===0?'OPEN: TOP 4 IN SECTION':'TOP '+(pj.B||0)+' OF YOUR DIV GET IN');
+  L.forEach((s,k)=>txt(s,288,50+k*13,k===2?(pj.in?'#7dff7d':'#ff9a8a'):'#cfe8cf',1,'l',true));
+  txt('GOLD WEEK: LEAGUE GAME',288,118,'#e8c04a',1,'l',true);txt('LEAGUE TITLE: AUTO BID',288,131,'#9fb7a0',1,'l',true);txt('TOUGH SCHEDULE RAISES POWER',288,144,'#9fb7a0',1,'l',true)}
  if(!SS.done&&!SS.msg&&SS.sl[n]&&!SS.sl[n].bye){const ch=ssChal(n),rv=ssRiv(n);txt((rv?'RIVALRY WEEK, DOUBLE CP!  ':'')+'CHALLENGE: '+ch.t+'  +'+CH_CP+' CP',W/2,186,rv?'#ff6b6b':'#ffd23f',1,'c')}
  else txt(SS.msg||'',W/2,186,SS.champ?'#ffe14a':'#cfe8cf',SS.champ?2:1,'c');if(SS.pmsg)txt(SS.pmsg,W/2,198,'#9fd8ff',1,'c',true);else if(SS.res.some(x=>x.ps))txt('TAP A RESULT FOR ITS BOX SCORE',W/2,198,'#5d6a82',1,'c');
  if(!SS.done&&!ssLk()){txt('CHOOSE YOUR DIFFICULTY · LOCKED FOR THE WHOLE SEASON',W/2,198,'#f2c230',1,'c',true);
   LVL.forEach((q,i)=>btn(W/2-150+i*102,208,96,24,q.n,()=>{SS.lvl=i;SS.lk=true;ssSave()},{c:['#7dff7d','#f2c230','#ff8b5a'][i]}))}
-else if(!SS.done){btn(W/2-126,208,120,24,'PLAY '+ssLab(ssIdx()),ssPlay,{c:'#f2c230'});btn(W/2+6,208,120,24,'SIMULATE',ssSim,{c:'#9fd8ff'})}else btn(W/2-60,208,120,24,'NEW SEASON',()=>{ssNew()},{c:'#f2c230'})}
+ else if(!SS.done){btn(36,208,132,24,'PLAY '+ssLab(ssIdx()),ssPlay,{c:'#f2c230'});btn(174,208,100,24,'SIMULATE',ssSim,{c:'#9fd8ff'});btn(280,208,124,24,ssIdx()<SS.reg?'SIM REST OF SEASON':'SIM PLAYOFFS',ssSimAll,{c:'#7d8aa3'})}
+ else btn(W/2-70,208,140,24,'OFFSEASON',()=>{SCR='offs'},{c:'#f2c230'})}
+function drawOff(){const wd=SS.wd,nx=wd.nx,I=nx.info,mi=wdMe(wd),st=wdStand(wd),rg=wd.reg||{},x0=28;
+ bgHero();rect(0,0,W,H,'rgba(4,8,14,.72)');
+ rect(0,0,W,24,'#14110a');rect(0,23,W,1,'#f2c230');txt(wd.yr+' SEASON COMPLETE',W/2,8,'#ffd23f',1,'c');btn(4,5,36,14,'BACK',()=>{SCR='season'},{c:'#4a5a4c',tc:'#cfe8cf'});
+ panel(14,30,226,170,'rgba(8,13,24,.94)');rect(14,30,226,13,'#22314a');txt('THIS SEASON',22,33,'#f2c230',1);
+ txt(SS.msg||'',22,48,SS.champ?'#ffe14a':'#cfe8cf',1,'l',true);
+ txt('RECORD '+recOf(st,mi)+'   LEAGUE '+(rg.lgn?rg.lw+'-'+rg.ll:'NONE'),22,60,'#fff',1,'l',true);
+ txt(rg.lgn?'LEAGUE FINISH: '+rg.place+(rg.place===1?'ST (CHAMPS)':rg.place===2?'ND':rg.place===3?'RD':'TH')+' OF '+rg.lgn:'INDEPENDENT',22,71,rg.place===1?'#ffd23f':'#cfe8cf',1,'l',true);
+ txt('POWER RANK #'+I.rk+' OF '+wd.nb,22,82,'#9fd8ff',1,'l',true);
+ txt('CIF CHAMPIONS',22,98,'#f2c230',1);I.champs.forEach(([nm,ch],k)=>{const y=110+k*11;txt(SHORT(nm.replace('DIVISION','DIV').replace(' DIVISION',''),9),22,y,'#7d8aa3',1,'l',true);if(lgKey(ch)){rect(86,y-2,11,11,'#000');lgo(ch,87,y-1,9)}txt(SHORT(ch,15),101,y,ch===wd.me?'#ffd23f':'#fff',1,'l',true)});
+ panel(246,30,220,170,'rgba(8,13,24,.94)');rect(246,30,220,13,'#22314a');txt('NEXT SEASON: '+(wd.yr+1),254,33,'#f2c230',1);
+ txt('LEAGUE',254,50,'#7d8aa3',1,'l',true);txt(I.lg1,254,60,I.mv==='UP'?'#7dff7d':I.mv==='DOWN'?'#ff9a8a':'#fff',1,'l',true);
+ txt(I.mv==='UP'?'PROMOTED FROM '+I.lg0:I.mv==='DOWN'?'RELEGATED FROM '+I.lg0:I.lg1==='INDEPENDENT'?'STILL INDEPENDENT':'STAYING IN YOUR LEAGUE',254,70,I.mv==='UP'?'#7dff7d':I.mv==='DOWN'?'#ff9a8a':'#9fb7a0',1,'l',true);
+ txt('DIVISION',254,86,'#7d8aa3',1,'l',true);txt(DIVN[I.d1]+(I.d1<I.d0?'  MOVED UP':I.d1>I.d0?'  MOVED DOWN':'  SAME'),254,96,I.d1<I.d0?'#7dff7d':I.d1>I.d0?'#ff9a8a':'#fff',1,'l',true);
+ const dl=I.sos1-I.sos0;txt('SCHEDULE',254,112,'#7d8aa3',1,'l',true);txt((dl>=1?'TOUGHER':dl<=-1?'EASIER':'ABOUT THE SAME')+'  AVG OPP OVR '+Math.round(I.sos1),254,122,dl>=1?'#ff9a8a':dl<=-1?'#7dff7d':'#fff',1,'l',true);
+ txt(I.n+' LEAGUE SWAPS ACROSS THE SECTION',254,138,'#5d6a82',1,'l',true);
+ const H2=(SS.hist||[]).slice(-2).concat([SS.sum]).filter(Boolean).slice(-3);H2.forEach((h,k)=>txt(h.yr+'  '+h.w+'-'+h.l+'  '+SHORT(h.po||'',20),254,152+k*10,'#9fb7a0',1,'l',true));
+ btn(W/2-70,208,140,24,'NEXT SEASON',()=>{ssNextYear();SCR='season'},{c:'#f2c230'});
+ btn(14,212,92,16,SS.cf?'SURE? TAP AGAIN':'START OVER',()=>{if(!SS.cf){SS.cf=1;return}ssNew();SCR='season'},{c:SS.cf?'#ff6b6b':'#2a3346',tc:SS.cf?'#14110a':'#8a93a6'})}
 function drawSelect(){
  rect(0,14,W,H-14,'rgba(0,0,0,.55)');
  txt('PICK A PLAY',W/2,20,'#f2c230',2,'c');

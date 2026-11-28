@@ -805,8 +805,8 @@ function dbShiftTarget(d,S){const Q=P.qb,los=G.los;
  return null}
 function dbShiftGo(S){const sh=[];P.def.forEach(d=>{if(!d.shL)return;const t=dbShiftTarget(d,S);if(!t||Math.hypot(t.x-d.x,t.y-d.y)<6)return;d.shf={x0:d.x,y0:d.y,x1:t.x,y1:clamp(t.y,6,FH-6),T:SHT};sh.push(d)});
  if(!sh.length)return;S.shOn=1;S.gh=[];G.shk=Math.max(G.shk||0,.12);sfx.shift();
- sh.forEach(d=>{dust(d.x,d.y,7,'#d8c9a0');grass(d.x,d.y,4);fx.push({t:d.shL,x:d.shf.x1,y:d.shf.y1-30,l:.95,c:'#ffe14a'})});
- if(S.shNew)G.shB={l:1.05,L:1.05,t:'DEFENSE SHIFTS!',s:(COVN[S.cov]||'')+(S.shNew?' - '+S.shNew:'')}}
+ sh.forEach(d=>{dust(d.x,d.y,7,'#d8c9a0');grass(d.x,d.y,4);if(covOn())fx.push({t:d.shL,x:d.shf.x1,y:d.shf.y1-30,l:.95,c:'#ffe14a'})});
+ if(S.shNew)G.shB={l:1.05,L:1.05,t:'DEFENSE SHIFTS!',s:covOn()?(COVN[S.cov]||'')+(S.shNew?' - '+S.shNew:''):'READ IT YOURSELF'}}
 /* during the burst: eased dash with a little overshoot; returns true while it owns the defender */
 function dbShiftStep(d,S,dt){const f=d.shf;if(!f)return false;const u=(S.t-S.snapT)/f.T;
  if(u>=1||S.carrier||(S.ball&&!S.ball.done)){d.shf=null;d.shEnd=S.t;return false}
@@ -830,6 +830,32 @@ function dbDrawBanner(){const B=G&&G.shB;if(!B||B.l<=0)return;const u=1-B.l/B.L,
  for(let i=0;i<6;i++){g.fillStyle='rgba(255,139,90,'+(.18+.08*i)+')';const bx=W-90+i*14;g.beginPath();g.moveTo(bx,y0);g.lineTo(bx+8,y0);g.lineTo(bx+8-sk,y0+h);g.lineTo(bx-sk,y0+h);g.closePath();g.fill()}
  const tx=W/2+(1-clamp(u/.2,0,1))*-40;txt(B.t,tx,y0+4,u%.16<.08&&u<.32?'#fff':'#ff8b5a',2,'c');txt(B.s,W/2,y0+21,'#ffe14a',1,'c',true);
  g.restore()}
+/* COVERAGE READ (owner Nov 28: a Settings toggle to choose whether it shows you what coverage they are in and the details).
+   SET.cov on: before the snap a card names the coverage, what it is, how many rush, any special jobs and where it is weak, and the field shows
+   every assignment (blue = deep zone, yellow = short zone, red line = man, red arrow = blitz, purple = QB spy, orange = double team).
+   At the snap the shift tags and the banner's coverage line show. SET.cov off: you read it yourself; the shift still bursts, untagged. */
+const COVD={c2:['2 DEEP SAFETIES, 5 UNDER','HOLE: DEEP MIDDLE, SIDELINE BEHIND THE CORNER'],c3:['3 DEEP, 4 UNDER','HOLE: THE FLATS AND THE SEAMS'],c4:['4 DEEP, 3 UNDER','HOLE: SHORT, UNDERNEATH AND THE FLATS'],
+ c2m:['2 DEEP, MAN UNDERNEATH','HOLE: DEEP MIDDLE BETWEEN THE SAFETIES'],c3m:['3 DEEP, MAN UNDERNEATH','HOLE: BEAT YOUR MAN TO THE OUTSIDE'],man:['MAN, 1 SAFETY DEEP','HOLE: CROSSERS AND RUB ROUTES'],
+ blitz1:['MAN, 1 DEEP','HOT: THROW IT QUICK, SLANTS'],blitz3:['3 DEEP, 3 UNDER','HOT: QUICK SEAM OR FLAT']};
+const covOn=()=>SET.cov!==false;
+function covLast(p){return p&&p.name?String(p.name).trim().split(/\s+/).pop():''}
+function drawCovMap(){const S=G.pl;if(!covOn()||!S||!P||!P.def||S.pl.k==='ret'||G.phase!=='presnap')return;const los=G.los,Q=P.qb;
+ g.save();P.def.forEach(d=>{const x=d.x-camX,y=FT+d.y;
+  if(d.blitz){g.strokeStyle='rgba(255,70,70,.9)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);const qx=Q.x-camX+14,qy=FT+Q.y;g.lineTo(qx,qy);g.stroke();g.fillStyle='rgba(255,70,70,.9)';g.beginPath();g.moveTo(qx,qy);g.lineTo(qx+6,qy-4);g.lineTo(qx+6,qy+4);g.fill();return}
+  if(d.spy){g.setLineDash([2,2]);g.strokeStyle='rgba(190,120,255,.95)';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(Q.x-camX,FT+Q.y);g.stroke();g.setLineDash([]);return}
+  if(d.brk){g.strokeStyle='rgba(255,139,90,.95)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(d.brk.x-camX,FT+d.brk.y);g.stroke();return}
+  if(d.man){g.setLineDash([3,2]);g.strokeStyle='rgba(255,90,90,.8)';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(d.man.x-camX,FT+d.man.y);g.stroke();g.setLineDash([]);return}
+  if(d.zone&&d.role!=='dl'){const deep=d.zone.x-los>70,zx=d.zone.x-camX,zy=FT+d.zone.y,rx=deep?34:24,ry=deep?28:18;
+   g.fillStyle=deep?'rgba(70,150,255,.22)':'rgba(255,220,60,.2)';g.strokeStyle=deep?'rgba(120,180,255,.75)':'rgba(255,225,90,.7)';g.lineWidth=1;g.beginPath();g.ellipse(zx,zy,rx,ry,0,0,7);g.fill();g.stroke();
+   g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(x,y);g.lineTo(zx,zy);g.stroke()}});g.restore()}
+function drawCovCard(){const S=G.pl;if(!covOn()||!S||!P||S.pl.k==='ret'||G.phase!=='presnap'||!COVD[S.cov])return;const D=S.dp||{},cd=COVD[S.cov];
+ const rush=4+P.lb.filter(b=>b.blitz).length,jobs=[];const sp=P.lb.find(b=>b.spy),bk=P.def.find(d=>d.brk),bx=P.s.find(d=>d.box);
+ if(sp)jobs.push('SPY ON QB');if(bk)jobs.push('DOUBLE ON '+covLast(bk.brk));if(bx)jobs.push('8 IN BOX');if(D.sd>14)jobs.push('SAFETIES DEEP');if(D.cu<.75)jobs.push('PRESS');
+ /* sits in the stands strip above the field so it never covers a receiver */
+ const l1=COVN[S.cov]+' - '+cd[0]+' - '+rush+' RUSH',l2=jobs.length?jobs.join(', '):'BASE LOOK',x=3,y=15,w=Math.min(292,Math.max(tw(l1,1),tw(l2,1),tw(cd[1],1))+10),h=25;
+ rect(x-1,y-1,w+2,h+2,'#000');rect(x,y,w,h,'rgba(6,12,20,.9)');rect(x,y,2,h,S.blitz?'#ff5a5a':'#5aa8ff');
+ {const tl=COVN[S.cov];txt(tl,x+6,y+2,S.blitz?'#ff8b8b':'#fff',1,'l',true);txt(l1.slice(tl.length),x+6+tw(tl,1),y+2,'#cfd6e0',1,'l',true)}
+ txt(l2,x+6,y+10,'#ffb27a',1,'l',true);txt(cd[1],x+6,y+18,'#7dff7d',1,'l',true)}
 /* DB-END */
 
 /* ---------- play setup ---------- */
@@ -1615,7 +1641,7 @@ function draw(){
  else if(ph==='banner')drawBanner();
  else if(ph==='final')drawFinal();
  else if(ph==='wait')drawWait();
- drawZones();dbDrawBanner();
+ drawZones();dbDrawBanner();drawCovCard();
  if(G.vs&&G.vs.gone)drawGone();
  if(paused)ABI?drawAbi():SETOPEN?drawSettings():drawPause()}
 /* goalposts (owner, Nov 25): on the end line at the back of each end zone. 3/4 view: height goes up the screen and a little toward the
@@ -1651,7 +1677,7 @@ function drawWorld(){
   [[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>pxi(GSTAR,sx+a,sy+b,1,'#3a2400'));pxi(GSTAR,sx,sy,1,'#ffc400');pxi(GSTAR_HI,sx,sy,1,'#fff09a')})}
  /* owner Nov 27: read cue. A faint ring under defenders the moves can beat: orange = running straight at you (juke / dead leg), blue = beside you (stiff arm) */
  if(G.phase==='play'&&S&&C&&C.ball&&!S.done&&!S.ko&&P&&P.def)P.def.forEach(d=>{if(!alive(d))return;const t=thr(d,C),dx=(d.x-C.x)*(C.f||1);let col=null;if(t.dd<36&&t.sp>40&&t.cl>.75)col='255,150,40';else if(t.dd<22&&dx>-10&&dx<9&&Math.abs(d.y-C.y)>=4)col='120,200,255';if(!col)return;const x=Math.round(d.x-camX)+.5,y=Math.round(FT+d.y+2)+.5;g.lineWidth=1.5;g.strokeStyle='rgba('+col+',.55)';g.beginPath();g.ellipse(x,y,8,3.5,0,0,7);g.stroke()});
- dbDrawUnder(S);
+ drawCovMap();dbDrawUnder(S);
  list.forEach(p=>{const _t=dbTell(p);if(_t){p.x+=_t.x;p.y+=_t.y}drawPlayer(p,{ring:G.phase==='play'&&S&&!S.done&&((C&&p===C)||(!C&&!S.thrown&&p===P.qb))});if(_t){p.x-=_t.x;p.y-=_t.y}});drawPT();
  /* labels */
  if(P&&P.def&&((G.phase==='play'&&S&&S.pl&&S.pl.k!=='ret'&&!S.done&&S.t<S.snapT+.25)))nameTags();
@@ -2771,11 +2797,14 @@ function drawSettings(){const inG=!!G;btns=[];btns.push({x:0,y:0,w:W,h:H,fn:()=>
  {txt('DIFFICULTY',W/2,96,'#f2c230',1,'c');const bw=110,gap=8,x0=Math.round(W/2-(3*bw+2*gap)/2),cc=['#7dff7d','#f2c230','#ff8b5a'],dsc=['ROOKIE: EASIER OPPONENTS, DEFENSE BARELY ADJUSTS','PRO: EVEN MATCHUPS, DEFENSE ADJUSTS TO YOU','VARSITY: TOUGHEST, DEFENSE READS YOU FAST'];
   LVL.forEach((q,i)=>{const on=CFG.lvl===i;btn(x0+i*(bw+gap),108,bw,22,q.n,()=>setLvl(i),{c:on?cc[i]:'#3d4b3f',tc:on?'#14110a':'#cfd6e0'})});
   const lk=SS&&SS.sl&&!SS.done&&ssLk()&&SS.lvl!==CFG.lvl;txt(dsc[CFG.lvl]+(lk?' · THIS SEASON STAYS '+LVL[SS.lvl].n:''),W/2,135,lk?'#ffd23f':'#9fb7a0',1,'c',true)}
- btn(W/2-100,148,200,22,'SKILL MOVES KEY: HOW + WHEN',()=>{SETPG='moves'},{c:'#9fd8ff',tc:'#14110a'});
- const T=SET.ctl==='touch';txt(T?'PHONE: DRAG TO RUN, FLICK TO JUKE, TAP TO DIVE':'COMPUTER: DRAG THE MOUSE TO RUN, ARROWS/WASD TO JUKE, SPACE TO DIVE',W/2,178,'#9fb7a0',1,'c',true);
- btn(W/2-50,196,100,22,'DONE',()=>{SETPG='';SETRST=false;if(inG)SETOPEN=false;else SCR='home'},{c:'#f2c230'});
+ /* owner Nov 28: show their coverage and its details, or read it yourself */
+ {const on=covOn();txt('SHOW THEIR COVERAGE',W/2-62,153,'#f2c230',1,'c');btn(W/2+30,147,52,18,'ON',()=>{SET.cov=true;setSave()},{c:on?'#58e06a':'#3d4b3f',tc:on?'#14110a':'#cfd6e0'});btn(W/2+88,147,52,18,'OFF',()=>{SET.cov=false;setSave()},{c:!on?'#ff8b5a':'#3d4b3f',tc:!on?'#14110a':'#cfd6e0'});
+  txt(on?'NAMES THE COVERAGE BEFORE THE SNAP, DRAWS EVERY ZONE, MAN AND BLITZ, SHOWS THE HOLE':'NO HELP: READ THE DEFENSE YOURSELF',W/2,170,'#9fb7a0',1,'c',true)}
+ btn(W/2-100,182,200,20,'SKILL MOVES KEY: HOW + WHEN',()=>{SETPG='moves'},{c:'#9fd8ff',tc:'#14110a'});
+ const T=SET.ctl==='touch';txt(T?'PHONE: DRAG TO RUN, FLICK TO JUKE, TAP TO DIVE':'COMPUTER: DRAG THE MOUSE TO RUN, ARROWS/WASD TO JUKE, SPACE TO DIVE',W/2,208,'#9fb7a0',1,'c',true);
+ btn(W/2-50,222,100,22,'DONE',()=>{SETPG='';SETRST=false;if(inG)SETOPEN=false;else SCR='home'},{c:'#f2c230'});
  /* owner Nov 28: full reset, from the home screen's Settings only (not mid-game), with a confirm step */
- if(!inG)btn(8,196,130,22,'RESET VARSITY BOWL',()=>{SETRST=true},{c:'#c0392b',tc:'#fff'});
+ if(!inG)btn(8,222,130,22,'RESET VARSITY BOWL',()=>{SETRST=true},{c:'#c0392b',tc:'#fff'});
  if(SETRST){btns=[];btns.push({x:0,y:0,w:W,h:H,fn:()=>{}});rect(0,0,W,H,'rgba(0,0,0,.8)');panel(W/2-170,58,340,130,'rgba(20,8,10,.97)');rect(W/2-170,58,340,2,'#ff6b6b');
   txt('FULLY RESET VARSITY BOWL?',W/2,70,'#ff6b6b',2,'c');
   txt('ERASES ALL YOUR PROGRESS ON THIS DEVICE:',W/2,96,'#fff',1,'c',true);

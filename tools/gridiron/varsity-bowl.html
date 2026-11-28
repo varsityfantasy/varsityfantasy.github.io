@@ -159,11 +159,17 @@ function injOf(k){try{return (SS&&SS.inj&&SS.inj[k])||0}catch(_){return 0}}
 function carMod(e){if(!e.key||String(e.key).startsWith('f:'))return;const c=car(),m=(morOf(e.key)-70)/10;
  for(const f of FAC)for(const a of f.a)if(e.at[a]!=null)e.at[a]=clamp(e.at[a]+2*(c.fac[f.k]||0),AMIN,AMAX);
  for(const a in e.at)e.at[a]=clamp(Math.round(e.at[a]+(m>0?m:m*1.6)),AMIN,AMAX)}
+/* owner Nov 28: you can't move points from one rating to another (no strength for speed). A saved build only counts if every
+   rating is at least his natural one (`natAt`); trained and drill points only ever add. */
+function buildOk(e,c){if(!c)return false;const ks=AT[grp(e.slot)],n=natAt(e.slot,e.o,e.g,e.s);return ks.every(k=>c[k]>=AMIN&&c[k]<=AMAX&&c[k]>=Math.min(n[k],AMAX))&&ks.reduce((a,k)=>a+c[k],0)<=atTot(e)}
+/* owner Nov 28: OVR follows training and upgrades: his whole attribute total (trained + drill points) plus the facility upgrades, over 4 */
+function ovrOf(r){if(!r||r.walk||!r.key||String(r.key).startsWith('f:'))return Math.round(r?r.o:WALK);const e=r.at?r:{slot:r.slot,o:Math.round(r.o),key:r.key,g:r.g||0,s:r.s||{}},ks=AT[grp(e.slot)],c=car();
+ let fb=0;for(const f of FAC)for(const a of f.a)if(ks.includes(a))fb+=2*(c.fac[f.k]||0);return Math.round(clamp((atTot(e)+fb)/4,AMIN,AMAX))}
 function getAt(e){const tot=atTot(e),ks=AT[grp(e.slot)],c=e.key&&CFG.build[e.key];
- if(c&&ks.every(k=>c[k]>=AMIN&&c[k]<=AMAX)){const sum=ks.reduce((a,k)=>a+c[k],0);if(sum<=tot){const v=sum===tot?ks.map(k=>c[k]):fit(ks.map(k=>c[k]),tot),r={};ks.forEach((k,i)=>r[k]=v[i]);return r}}
- return natAt(e.slot,e.o,e.g,e.s)}
+ if(c&&buildOk(e,c)){const sum=ks.reduce((a,k)=>a+c[k],0);if(sum<=tot){const v=sum===tot?ks.map(k=>c[k]):fit(ks.map(k=>c[k]),tot),r={};ks.forEach((k,i)=>r[k]=v[i]);return r}}
+ const n=natAt(e.slot,e.o,e.g,e.s),sum=ks.reduce((a,k)=>a+n[k],0);if(tot>sum){const v=fit(ks.map(k=>n[k]),tot),r={};ks.forEach((k,i)=>r[k]=v[i]);return r}return n}
 const scAb=n=>String(n||'').replace(' Country Day',' CD').replace(' Academy','').replace(' Catholic',' Cath.').replace('Rancho ','Rch ').replace('Ranch','Rnch').replace(' Canyon',' Cyn').replace(' Christian',' Chr.').slice(0,12);
-function mkEnt(r){const e={slot:r.slot,n:r.n,o:Math.round(r.o),key:r.key||null,g:r.g||0,s:r.s||{},sc:r.sc||''};e.at=getAt(e);return e}
+function mkEnt(r){const e={slot:r.slot,n:r.n,o:Math.round(r.o),key:r.key||null,g:r.g||0,s:r.s||{},sc:r.sc||''};e.at=getAt(e);e.ov=ovrOf(e);return e}
 /* lineup (owner, Nov 25): you pick who plays. My Team and School: up to 9 active players, any positions (owner Nov 25: same rule for both).
    Each spot on the field takes an active player of that position; extra active players fill other spots on the same side of the ball
    (out of position: -6 OVR, -15 at QB); any spot still open is a walk-on (OVR 50, kicker 45). Stack the defense and it gets better, and so on. */
@@ -1731,7 +1737,7 @@ const HELM={sh:['...######....','.#########...','###########..','############.',
  ear:['.............','.............','.............','.............','...##........'],
  jer:['.............','...######....','.##########..','############.','############.']};
 const posCol=p=>p==='K'?'#5fb4ff':['DL','LB','DB'].includes(p)?'#ff6b5e':'#f2c230';
-function pcard(x,y,w,h,e,o){o=o||{};const t=performance.now()/1000,walk=!e,ov=walk?WALK:e.o,rr=walk?'c':rOf(ov),rc=walk?'#4a5568':RARC[rr];
+function pcard(x,y,w,h,e,o){o=o||{};const t=performance.now()/1000,walk=!e,ov=walk?WALK:ovrOf(e),rr=walk?'c':rOf(ov),rc=walk?'#4a5568':RARC[rr];
  const sc=walk?'':e.sc||(CFG.mode==='school'?CFG.school:''),tc=sc&&VBD&&VBD.schools[sc]?VBD.schools[sc].c:[CFG.team.c1||'#1d4ed8',CFG.team.c2||'#fff'],c1=walk?'#3a4252':tc[0],c2=walk?'#59627a':(tc[1]||'#fff');
  const lift=o.sel?-3:0;y+=lift;
  rect(x+2,y+h+1-lift,w-2,2,'rgba(0,0,0,.45)');
@@ -1784,9 +1790,9 @@ const top18=L=>{const a=L.map(r=>r.o).sort((x,y)=>y-x).slice(0,18);return a.leng
 const teamOvr=()=>top18(fullPool());
 function setMode(m){CFG.mode=m;CFG.chosen=true;applyTeam()}
 /* the numbers the screen shows and edits: your own draft (it may have points left over) or the natural spread */
-function rawAt(e){const ks=AT[grp(e.slot)],c=e.key&&CFG.build[e.key];if(c&&ks.every(k=>c[k]>=AMIN&&c[k]<=AMAX)&&ks.reduce((a,k)=>a+c[k],0)<=atTot(e))return c;return natAt(e.slot,e.o,e.g,e.s)}
+function rawAt(e){const c=e.key&&CFG.build[e.key];if(buildOk(e,c))return c;return natAt(e.slot,e.o,e.g,e.s)}
 function trainAdj(e,k,d){const ks=AT[grp(e.slot)],tot=atTot(e),b=Object.assign({},rawAt(e)),left=tot-ks.reduce((a,x)=>a+b[x],0);
- if(d>0)d=Math.min(d,left,AMAX-b[k]);else d=Math.max(d,AMIN-b[k]);if(!d)return;b[k]+=d;CFG.build[e.key]=b;saveJ(BKEY,CFG.build);applyTeam()}
+ if(d<=0)return;d=Math.min(d,left,AMAX-b[k]);if(!d)return;b[k]+=d;CFG.build[e.key]=b;saveJ(BKEY,CFG.build);applyTeam()}
 function trainPre(e,w){const ks=AT[grp(e.slot)],tot=atTot(e),v=fit(w.map(x=>x*e.o),tot),b={};ks.forEach((k,i)=>b[k]=v[i]);CFG.build[e.key]=b;saveJ(BKEY,CFG.build);applyTeam()}
 function trainReset(e){delete CFG.build[e.key];saveJ(BKEY,CFG.build);applyTeam()}
 /* menu look: night stadium, crowd, light towers, striped turf, vignette */
@@ -1844,7 +1850,7 @@ function drawTeam(){
   btns.push({x:4,y:y-1,w:236,h:10,fn:()=>{if(TS.sw&&isOn){const k=act.slice(),ix=k.indexOf(r.key);k[ix]=TS.sw;TS.cur=TS.sw;TS.sw=null;setLineup(k)}else{TS.sw=null;TS.cur=r.key}}});
   if(sel){rect(5,y-1,234,10,'rgba(242,194,48,.3)');rect(5,y-1,1,10,'#f2c230')}else if(TS.sw&&isOn)rect(5,y-1,234,10,'rgba(159,216,255,.16)');
   rect(7,y+1,4,4,isOn?'#7dff7d':'#3a463c');
-  if(car().kr===r.key&&isOn){rect(196,y-1,18,9,'#ffd23f');txt('KR',205,y,'#14110a',1,'c',true)}txt(r.slot,14,y,grp(r.slot)==='DF'?'#ff9a8a':r.slot==='K'?'#5fb4ff':'#f2c230',1);if(cards)lgo(r.sc,34,y-1,9);txt(String(r.n).slice(0,cards?15:22),cards?46:34,y,isOn?'#fff':'#b9c4ba',1);if(cards)txt(scAb(r.sc),144,y,'#8fa592',1,'l',true);txt(String(r.o),234,y,r.o>=85?'#ffd23f':r.o>=72?'#7dff7d':'#fff',1,'r')});
+  if(car().kr===r.key&&isOn){rect(196,y-1,18,9,'#ffd23f');txt('KR',205,y,'#14110a',1,'c',true)}txt(r.slot,14,y,grp(r.slot)==='DF'?'#ff9a8a':r.slot==='K'?'#5fb4ff':'#f2c230',1);if(cards)lgo(r.sc,34,y-1,9);txt(String(r.n).slice(0,cards?15:22),cards?46:34,y,isOn?'#fff':'#b9c4ba',1);if(cards)txt(scAb(r.sc),144,y,'#8fa592',1,'l',true);{const ro=ovrOf(r);txt(String(ro),234,y,ro>=85?'#ffd23f':ro>=72?'#7dff7d':'#fff',1,'r')}});
  if(max>0){const h=Math.max(14,vh*vh/(rows.length*RH)),yy=top+(vh-h)*TS.ts/max;rect(236,top,2,vh,'#0b0f18');rect(236,yy,2,h,'#9fd8ff')}
  const e0=L.find(r=>r.key===TS.cur);panel(246,26,230,192,'rgba(8,13,24,.94)');if(!e0)return;
  const e=mkEnt(e0),isOn=on.has(e.key);
@@ -1852,12 +1858,11 @@ function drawTeam(){
  const ks=AT[grp(e.slot)],b=rawAt(e),tot=atTot(e),left=tot-ks.reduce((a,k)=>a+b[k],0);
  ks.forEach((k,i)=>{const y=52+i*20;txt(ALAB[k],318,y,'#cfe8cf',1,'l',true);rect(318,y+9,78,6,'#0b0f18');const w=Math.round(78*(b[k]-AMIN)/(AMAX-AMIN));rect(318,y+9,w,6,b[k]>=85?'#ffd23f':b[k]>=70?'#7dff7d':b[k]>=55?'#9fd8ff':'#ff9a8a');
   txt(String(b[k]),414,y+8,'#fff',1,'r');
-  btn(420,y+5,18,13,'-',()=>trainAdj(e,k,-1),{c:'#4a5a4c',tc:'#fff'});btn(442,y+5,18,13,'+',()=>trainAdj(e,k,1),{c:left>0&&b[k]<AMAX?'#7dff7d':'#4a5a4c'})});
+  btn(442,y+5,18,13,'+',()=>trainAdj(e,k,1),{c:left>0&&b[k]<AMAX?'#7dff7d':'#4a5a4c'})});
  {const m=morOf(e.key),mc=m>=80?'#7dff7d':m>=60?'#ffd23f':'#ff6b6b';txt('MORALE '+m,252,134,mc,1,'l',true);rect(252,143,58,4,'#000');rect(252,143,Math.round(58*(m-20)/79),4,mc);const ij=injOf(e.key);if(ij)txt('OUT '+ij+' GM',252,151,'#ff6b6b',1,'l',true);
   const bo=car().bo[e.key]||0,ok=car().cp>=trCP()&&bo<trMax();btn(392,131,74,12,bo>=trMax()?'MAX TRAINED':ADMIN?'TRAIN FREE':'TRAIN 6 CP',()=>{const cc=car();if(cc.cp<trCP()||(cc.bo[e.key]||0)>=trMax())return;cc.cp-=trCP();cc.bo[e.key]=(cc.bo[e.key]||0)+1;carSave();applyTeam()},{c:ok?'#7dff7d':'#2a3346',tc:ok?'#14110a':'#6b7280'});if(bo)txt('+'+bo+' TRAINED',318,40,'#7dff7d',1,'l',true)}
  txt('PTS LEFT '+left,318,134,left>0?'#ffd23f':'#9fb7a0',1);
- const P3=Object.keys(PRE[grp(e.slot)]);P3.forEach((nme,i)=>btn(254+i*72,148,68,13,nme,()=>trainPre(e,PRE[grp(e.slot)][nme]),{c:'#9fd8ff'}));
- btn(254,167,52,13,'RESET',()=>trainReset(e),{c:'#4a5a4c',tc:'#cfe8cf'});
+ txt('TRAIN, THEN + TO PLACE POINTS',254,152,'#9fb7a0',1,'l',true);
  if(isOn)btn(312,167,154,13,'TAKE OUT OF LINEUP',()=>{TS.sw=null;setLineup(act.filter(k=>k!==e.key))},{c:'#ff8b5a'});
  else if(act.length<cap)btn(312,167,154,13,'ADD TO LINEUP',()=>{TS.sw=null;setLineup(act.concat([e.key]))},{c:'#7dff7d'});
  else btn(312,167,154,13,TS.sw===e.key?'CANCEL':'SUB IN',()=>{TS.sw=TS.sw===e.key?null:e.key},{c:TS.sw===e.key?'#4a5a4c':'#7dff7d',tc:TS.sw===e.key?'#fff':'#14110a'});
@@ -1880,7 +1885,7 @@ const LUF={O:[['wr',0,'WR',6,30],['wr',2,'SLOT',58,30],['te',0,'TE',330,30],['wr
 const luEnt=(f,i)=>{const R=CFG.ros,v=R&&R[f],e=Array.isArray(v)?v[i]:v;if(e&&!e.walk&&String(e.key||'').startsWith('f:'))e.walk=1;return e};
 const luSlot=f=>({qb:'QB',rb:'RB',wr:'WR',te:'TE',k:'K',dl:'DL',lb:'LB',db:'DB'})[f];
 /* a small player chip: rarity frame, OVR, position, school logo, last name */
-function chip(x,y,e,o){o=o||{};const walk=!e||e.walk,ov=walk?(e&&e.o)||WALK:e.o,rr=walk?'c':rOf(ov),rc=walk?'#4a5568':RARC[rr],lift=o.sel?-2:0;y+=lift;
+function chip(x,y,e,o){o=o||{};const walk=!e||e.walk,ov=walk?(e&&e.o)||WALK:ovrOf(e),rr=walk?'c':rOf(ov),rc=walk?'#4a5568':RARC[rr],lift=o.sel?-2:0;y+=lift;
  if(o.back&&!walk){LU.bf={x,y,e,rc,ov};return}
  const sc=walk?'':e.sc||(CFG.mode==='school'?CFG.school:''),tc=sc&&VBD&&VBD.schools[sc]?VBD.schools[sc].c[0]:(CFG.team.c1||'#1d4ed8');
  rect(x+2,y+CH+1-lift,CW-2,2,'rgba(0,0,0,.45)');rect(x-1,y-1,CW+2,CH+2,'#000');rect(x,y,CW,CH,rc);rect(x,y,CW,1,sh(rc,.5));
@@ -1980,12 +1985,12 @@ function drawTrain(){
  list.forEach((r,i)=>{const y=top+i*RH-LU.ts;if(y<top-2||y>top+vh-RH)return;const sel=r.key===LU.tc,bo=c.bo[r.key]||0;
   btns.push({x:4,y:y-1,w:232,h:RH,fn:()=>{LU.tc=r.key}});
   if(sel){rect(5,y-1,234,RH-1,'rgba(125,255,125,.25)');rect(5,y-1,1,RH-1,'#7dff7d')}
-  txt(r.slot,10,y,grp(r.slot)==='DF'?'#ff9a8a':r.slot==='K'?'#5fb4ff':'#f2c230',1);txt(String(r.n).slice(0,22),42,y,'#fff',1);if(bo)txt('+'+bo,196,y,'#7dff7d',1,'r',true);txt(String(r.o),234,y,ovC(r.o),1,'r')});
+  txt(r.slot,10,y,grp(r.slot)==='DF'?'#ff9a8a':r.slot==='K'?'#5fb4ff':'#f2c230',1);txt(String(r.n).slice(0,22),42,y,'#fff',1);if(bo)txt('+'+bo,196,y,'#7dff7d',1,'r',true);{const ro=ovrOf(r);txt(String(ro),234,y,ovC(ro),1,'r')}});
  if(max>0){const h=Math.max(14,vh*vh/(list.length*RH)),yy=top+(vh-h)*LU.ts/max;rect(236,top,2,vh,'#0b0f18');rect(236,yy,2,h,'#9fd8ff')}
  panel(246,26,230,192,'rgba(8,13,24,.94)');
  const r0=list.find(r=>r.key===LU.tc);if(!r0){txt('NO PLAYERS TO TRAIN',361,110,'#9fb7a0',1,'c',true);return}
  const e=mkEnt(r0),bo=c.bo[e.key]||0,sk=SPEC[e.slot],b=rawAt(e),ks=AT[grp(e.slot)],maxed=bo>=trMax(),ok=c.cp>=trCP()&&!maxed;
- pcard(252,32,58,96,r0,{i:0});txt(String(e.n).slice(0,24),318,30,'#fff',1);txt(e.slot+'  OVR '+e.o,318,40,ovC(e.o),1,'l',true);
+ pcard(252,32,58,96,r0,{i:0});txt(String(e.n).slice(0,24),318,30,'#fff',1);txt(e.slot+'  OVR '+e.ov,318,40,ovC(e.ov),1,'l',true);
  txt(ADMIN?'+'+bo+' TRAINED  ADMIN: NO LIMIT':maxed?'MAX TRAINED':bo?'+'+bo+' / '+TRAIN_MAX+' TRAINED':'0 / '+TRAIN_MAX+' TRAINED',318,50,maxed?'#ffd23f':'#7dff7d',1,'l',true);
  ks.forEach((k,i)=>{const y=62+i*19,v=b[k],can=ok&&v<AMAX;txt(ALAB[k],318,y,'#cfe8cf',1,'l',true);rect(318,y+8,78,5,'#0b0f18');rect(318,y+8,Math.round(78*clamp((v-AMIN)/(AMAX-AMIN),0,1)),5,v>=85?'#ffd23f':v>=70?'#7dff7d':v>=55?'#9fd8ff':'#ff9a8a');
   txt(String(v),402,y+7,'#fff',1,'r');btn(408,y+2,62,13,v>=AMAX?'MAX':ADMIN?'+1  FREE':'+1  '+TRAIN_CP+' CP',()=>trainBoost(e,k),{c:can?'#7dff7d':'#2a3346',tc:can?'#14110a':'#6b7280'})});
@@ -2124,7 +2129,7 @@ function drawDrill(){
  const r0=fullPool().find(r=>r.key===DR.key);if(!r0){SCR='lineup';DR=null;return}
  const e=mkEnt(r0),D=drD();
  if(DR.st==='pick'){bgPlain();btn(4,4,36,14,'BACK',()=>{SCR='lineup';DR=null},{c:'#4a5a4c',tc:'#cfe8cf'});txt('DAILY DRILL  ·  '+D.n,W/2,8,'#7dff7d',1,'c');
-  panel(8,28,140,190,'rgba(8,13,24,.94)');pcard(36,36,84,138,r0,{i:0});txt(lastNm(e.n),78,182,'#fff',1,'c');txt(e.slot+'  OVR '+e.o,78,194,ovC(e.o),1,'c',true);
+  panel(8,28,140,190,'rgba(8,13,24,.94)');pcard(36,36,84,138,r0,{i:0});txt(lastNm(e.n),78,182,'#fff',1,'c');txt(e.slot+'  OVR '+e.ov,78,194,ovC(e.ov),1,'c',true);
   panel(156,28,316,190,'rgba(8,13,24,.94)');txt(D.n,314,34,'#ffd23f',1,'c');D.i.forEach((l,i)=>txt(l,314,46+i*10,'#cfe8cf',1,'c',true));
   txt('PICK THE RATING THIS DRILL WILL RAISE',314,74,'#f2c230',1,'c',true);
   const ks=AT[grp(e.slot)],b=rawAt(e);ks.forEach((k,i)=>{const y=86+i*22,full=b[k]>=AMAX;btn(170,y,288,17,ALAB[k]+'  '+b[k]+(full?'  (MAX)':''),()=>{if(!full)drStart(k)},{c:full?'#2a3346':'#9fd8ff',tc:full?'#6b7280':'#14110a'})});
@@ -2143,7 +2148,7 @@ function drawDrill(){
  if(DR.st==='res'){rect(0,0,W,H,'rgba(4,8,14,.84)');const t2=drTier(DR.pct);panel(W/2-150,30,300,190,'rgba(8,13,24,.96)');
   txt('DRILL COMPLETE',W/2,38,'#7dff7d',1,'c');txt(DR.pct+'%',W/2,52,'#fff',3,'c');txt(t2[2],W/2,80,t2[3],2,'c');if(DR.nb)txt('NEW BEST!',W/2,98,'#ffd23f',1,'c');
   if(DR.endMsg)txt(DR.endMsg,W/2,110,'#9fb7a0',1,'c',true);
-  txt(DR.got?lastNm(e.n)+'  +'+DR.got+' '+ALAB[DR.k]:'THAT RATING IS MAXED',W/2,130,'#7dff7d',1,'c');txt('NOW '+rawAt(e)[DR.k]+' · OVR '+e.o,W/2,144,'#9fb7a0',1,'c',true);
+  txt(DR.got?lastNm(e.n)+'  +'+DR.got+' '+ALAB[DR.k]:'THAT RATING IS MAXED',W/2,130,'#7dff7d',1,'c');txt('NOW '+rawAt(e)[DR.k]+' · OVR '+ovrOf(e),W/2,144,'#9fb7a0',1,'c',true);
   txt(ADMIN?'ADMIN: DRILL AGAIN ANYTIME':'NEXT DRILL TOMORROW',W/2,166,'#9fb7a0',1,'c',true);btn(W/2-50,186,100,20,'DONE',()=>{SCR='lineup';DR=null},{c:'#f2c230'})}}
 addEventListener('pointerdown',e=>{if(G||SCR!=='drill'||!DR||DR.st!=='play')return;const D=drD();if(!D.single&&DR.pause>0)return;const p=toC(e);DR.pd=true;DR.px=p.x;DR.py=p.y;DR.sx=p.x;DR.sy=p.y;if(D.down&&DR.s)D.down(p)});
 addEventListener('pointermove',e=>{if(G||SCR!=='drill'||!DR||!DR.pd)return;const p=toC(e);DR.px=p.x;DR.py=p.y;const D=drD();if(D.move&&DR.s)D.move(p)});
@@ -2197,7 +2202,7 @@ function drawLineup(){
  /* bottom bar: what you can do with the player you flipped */
  const yb=222;
  if(flipE){const e=flipE;
-  txt(e.slot+'  '+String(e.n).slice(0,20)+'  OVR '+e.o+(e.oop?'  (OUT OF POSITION)':''),8,yb,'#fff',1,'l');
+  txt(e.slot+'  '+String(e.n).slice(0,20)+'  OVR '+ovrOf(e)+(e.oop?'  (OUT OF POSITION)':''),8,yb,'#fff',1,'l');
   const ijF=injOf(e.key);
   if(flipOn){txt(ijF?'INJURED, OUT '+ijF+' GM  ·  NOT PLAYING, PUT A BENCH PLAYER IN':'IN THE LINEUP  ·  MORALE '+morOf(e.key),8,yb+11,ijF?'#ff6b6b':'#9fb7a0',1,'l',true);
    btn(236,yb-2,82,16,'DETAILS',()=>{TS.back='lineup';TS.cur=e.key;TS.sw=null;SCR='team'},{c:'#9fd8ff'});
@@ -2409,7 +2414,7 @@ function drawAbi(){const A=ABI;btns=[];rect(0,0,W,H,G?'rgba(0,0,0,.86)':'rgba(4,
   txt('OUT-OF-POSITION PLAYERS AND WALK-ONS HAVE NO PERKS. TAP A PLAYER FOR DETAILS.',W/2,216,'#8a93a6',1,'c',true);
   const b={x:W/2-45,y:228,w:90,h:18};btn(b.x,b.y,b.w,b.h,'CLOSE',close,{c:'#f2c230'});btns[btns.length-1].kd='abi';btns[btns.length-1].dk='close';return}
  const e=A.l[A.i],t=abT(e),a=ABIL[abSlot(e.slot)],z=abZ(e),X=60;let y=10;
- abBadge(X,y+1,t,!!(z&&z.on));txt(String(e.n).slice(0,26),X+14,y,'#fff',2,'l');txt(e.slot+'  OVR '+e.o+'  ·  '+(t==='xf'?'X-FACTOR':'SUPERSTAR'),X+14,y+18,t==='xf'?'#ff9a4a':'#ffd23f',1,'l',true);
+ abBadge(X,y+1,t,!!(z&&z.on));txt(String(e.n).slice(0,26),X+14,y,'#fff',2,'l');txt(e.slot+'  OVR '+ovrOf(e)+'  ·  '+(t==='xf'?'X-FACTOR':'SUPERSTAR'),X+14,y+18,t==='xf'?'#ff9a4a':'#ffd23f',1,'l',true);
  y=44;rect(X-6,y-4,W-2*X+12,44,'rgba(255,210,63,.08)');rect(X-6,y-4,2,44,'#ffd23f');
  txt('SUPERSTAR PERK: '+a.ss[0],X,y,'#ffd23f',1,'l',true);txt('WHAT IT DOES: '+a.ss[1],X,y+12,'#fff',1,'l',true);txt('HOW YOU GET IT: ALWAYS ON WHEN THAT SITUATION COMES UP',X,y+24,'#cfd6e0',1,'l',true);
  y=98;
@@ -2560,9 +2565,16 @@ function stepDef2(dt){/* after the whistle, nobody moves */ if(P)P.all.forEach(p
 /* tap while the field-goal meter runs */
 addEventListener('pointerup',e=>{if(G&&G.phase==='meter'&&G.meter&&!G.meter.done&&(performance.now()-ptr.t0)<400)fgTap()});
 
+/* owner Nov 28: one-time Varsity Bowl resets by account (profile name from the app's init message), done once per device, marked in localStorage 'vs-vb-fix'.
+   ovr: every team's trained points, drill points, saved rating builds and rating facilities (Weight Room, Track, Film Room) go back to zero, so every player is at his base OVR again. */
+const VB_FIX=[{id:'ab-ovr-1',who:/^\s*ari\s+borkar\s*$/i,ovr:1}];
+function vbFix(who){if(!who)return;let done={};try{done=JSON.parse(localStorage.getItem('vs-vb-fix')||'{}')||{}}catch(_){}let ch=0;
+ for(const f of VB_FIX){if(done[f.id]||!f.who.test(who))continue;done[f.id]=1;ch=1;
+  if(f.ovr){for(const k in CAR0){CAR0[k].bo={};CAR0[k].db={};if(CAR0[k].fac){CAR0[k].fac.wt=0;CAR0[k].fac.tr=0;CAR0[k].fac.fl=0}}carSave();CFG.build={};saveJ(BKEY,CFG.build)}}
+ if(ch){try{localStorage.setItem('vs-vb-fix',JSON.stringify(done))}catch(_){}applyTeam()}}
 /* ---------- messages from the app ---------- */
 addEventListener('message',e=>{const d=e.data;if(!d||!d.vb)return;
- if(d.vb==='init'){ADMIN=!!d.admin;if(d.team)CFG.cardTeam=d.team;if(d.school)CFG.cardSchool=d.school;if(Array.isArray(d.pool)&&d.pool.length){CFG.pool=d.pool.filter(x=>x&&x.slot&&x.n).map(x=>({slot:x.slot,n:x.n,o:+x.o||55,g:+x.g||0,s:x.s||{},sc:x.sc||'',key:x.key}));CFG.real=true;
+ if(d.vb==='init'){ADMIN=!!d.admin;try{vbFix(d.who)}catch(_){}if(d.team)CFG.cardTeam=d.team;if(d.school)CFG.cardSchool=d.school;if(Array.isArray(d.pool)&&d.pool.length){CFG.pool=d.pool.filter(x=>x&&x.slot&&x.n).map(x=>({slot:x.slot,n:x.n,o:+x.o||55,g:+x.g||0,s:x.s||{},sc:x.sc||'',key:x.key}));CFG.real=true;
    if(!CFG.chosen)CFG.mode='cards'}
   if(!VBD&&d.opps&&d.opps.length)CFG.opps=d.opps;
   applyTeam()}});

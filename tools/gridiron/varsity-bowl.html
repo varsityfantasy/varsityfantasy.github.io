@@ -1560,9 +1560,10 @@ function drawWorld(){
  fx.forEach(f=>{const a=Math.min(1,f.l*3);txt(f.t,f.x-camX,FT+f.y-(0.7-f.l)*18,f.c,1,'c')})}
 /* owner Nov 27: who is in the zone (bottom right) and the IN THE ZONE / ZONE BROKEN banner, drawn over everything else */
 function drawZones(){
+ const sbOn=G.sbOn;G.sbOn=false;
  /* X-Factors in the zone right now */
- if(G.zn&&!['final','opp','banner','wait'].includes(G.phase)){const on=[];const R=CFG.ros||{};[R.qb,R.rb,R.te,R.k,...(R.wr||[]),...(R.dl||[]),...(R.lb||[]),...(R.db||[])].forEach(e=>{if(e&&abT(e)==='xf'&&G.zn[e.key]&&G.zn[e.key].on)on.push(e)});const tap=G.phase!=='play';
-  on.slice(0,3).forEach((e,i)=>{const t=lastNm(e.n)+' '+ABIL[abSlot(e.slot)].xf[0]+(tap?' ?':''),w=tw(t,1)+16,x=W-w-4,y=H-13-i*12;rect(x,y,w,11,'rgba(0,0,0,.7)');abBadge(x+1,y+1,'xf',true);txt(t,x+13,y+2,'#ffb02f',1,'l',true);
+ if(G.zn&&!['final','opp','banner','wait'].includes(G.phase)){const on=[];const R=CFG.ros||{};[R.qb,R.rb,R.te,R.k,...(R.wr||[]),...(R.dl||[]),...(R.lb||[]),...(R.db||[])].forEach(e=>{if(e&&abT(e)==='xf'&&G.zn[e.key]&&G.zn[e.key].on)on.push(e)});const tap=G.phase!=='play',off=sbOn?13:0;
+  on.slice(0,3).forEach((e,i)=>{const t=lastNm(e.n)+' '+ABIL[abSlot(e.slot)].xf[0]+(tap?' ?':''),w=tw(t,1)+16,x=W-w-4,y=H-13-off-i*12;rect(x,y,w,11,'rgba(0,0,0,.7)');abBadge(x+1,y+1,'xf',true);txt(t,x+13,y+2,'#ffb02f',1,'l',true);
    if(tap)btns.push({x:x-2,y:y-2,w:w+4,h:14,fn:()=>abOpen([e],0,true)})})}
  if(G.zb&&G.zb.l>0){const Z=G.zb,a=Math.min(1,Z.l*2),w=Math.max(tw(Z.t,1),tw(Z.s,1))+24;g.globalAlpha=a;rect(W/2-w/2,40,w,30,'#000');rect(W/2-w/2+1,41,w-2,28,Z.c==='#ff7a2f'?'#3a1400':'#1a2230');rect(W/2-w/2+1,41,w-2,1,Z.c);
   txt(Z.t,W/2,46,Z.c,1,'c',true);txt(Z.s,W/2,58,'#fff',1,'c',true);g.globalAlpha=1;
@@ -2382,16 +2383,17 @@ const STARMV=[['HESITATION',2,'TRIPLE TAP','R','ONE DEFENDER SQUARED UP'],['BURS
  ['MATRIX',5,'THREE-FINGER TAP','B','3+ DEFENDERS AROUND YOU'],['COMBO',5,'AUTOMATIC','AUTOMATIC','ANYTIME: 2 MOVES, NO COOLDOWN']];
 const STAR_OVR=[['1',0,'UNDER 73'],['2',73,'73-79'],['3',80,'80-86'],['4',87,'87-93'],['5',94,'94+']];
 const mvStars=o=>STAR_OVR.reduce((n,x,i)=>o>=x[1]?i+1:n,1);
-/* owner Nov 28: when a player gets the ball, his stars and the star moves he has show under him for 3 seconds (best moves first, at most 4) */
-function drawCarMoves(S){const C=S.carrier;if(!C||!C.ball||S.ko){S.cmC=null;return}
+/* owner Nov 28: when a player gets the ball, the bar at the bottom of the screen shows his stars and the star moves he has, best first,
+   for the first 4 seconds of the carry, bottom right (pages through them if they don't all fit). 1-star players keep the basic-move tips there */
+function drawCarMoves(S){const C=S.carrier;if(!C||!C.ball||S.ko){S.cmC=null;return false}
  if(S.cmC!==C){S.cmC=C;S.cmT=performance.now()}
- const age=(performance.now()-S.cmT)/1000;if(age>3)return;
- const n=mvStars(Math.round(C.o||0)),T=SET.ctl==='touch',mv=STARMV.filter(m=>m[1]<=n).sort((a,b)=>b[1]-a[1]),sh=mv.slice(0,4),more=mv.length-sh.length;
- const lines=sh.map(m=>m[0]+' - '+(T?m[2]:m[3]));if(!mv.length)lines.push('BASIC MOVES ONLY');if(more>0)lines.push(more+' MORE IN SETTINGS');
- const w=Math.max(46,...lines.map(l=>tw3(l)))+8,h=12+lines.length*7,x=clamp(Math.round(C.x-camX-w/2),2,W-w-2),y=clamp(Math.round(FT+C.y+10),16,H-h-2);
- g.save();g.globalAlpha=Math.min(1,(3-age)*2,age*6);rect(x,y,w,h,'rgba(6,10,18,.82)');rect(x,y,w,1,'#ffd23f');
- for(let k=0;k<5;k++)star(x+6+k*8,y+5,3,k<n?'#ffd23f':'#2e3442',k<n?'#ffd23f':'#454c5c');
- lines.forEach((l,i)=>txt3(l,x+4,y+11+i*7,i<sh.length?'#fff':'#9fb7a0'));g.restore()}
+ const age=(performance.now()-S.cmT)/1000,n=mvStars(Math.round(C.o||0));if(age>4||n<2)return false;
+ const T=SET.ctl==='touch',items=STARMV.filter(m=>m[1]<=n).sort((a,b)=>b[1]-a[1]).map(m=>m[0]+': '+(T?m[2]:m[3])),maxW=206,pages=[[]];/* right side, clear of the name tag at bottom left */
+ items.forEach(t=>{const pg=pages[pages.length-1],w=tw([...pg,t].join('   '),1);if(pg.length&&w>maxW)pages.push([t]);else pg.push(t)});
+ const t=pages[Math.floor(age/1.35)%pages.length].join('   '),w=tw(t,1)+50,x=W-w-4,y=H-14;
+ g.save();g.globalAlpha=Math.min(1,(4-age)*3);rect(x,y,w,11,'rgba(0,0,0,.72)');rect(x,y,w,1,'#ffd23f');
+ for(let k=0;k<5;k++)star(x+6+k*8,y+6,3,k<n?'#ffd23f':'#2e3442',k<n?'#ffd23f':'#454c5c');
+ txt(t,x+46,y+2,'#ffe14a',1,'l');g.restore();G.sbOn=true;return true}
 let MKP=0;/* key page: 0 = every player, 1 = star moves */
 const starRow=(x,y,n)=>{for(let k=0;k<5;k++)star(x+4+k*8,y+3,3.5,k<n?'#ffd23f':'#2e3442',k<n?'#ffd23f':'#454c5c')};
 function drawMovesKey(){const T=SET.ctl==='touch',ix=T?1:2;rect(0,0,W,H,'rgba(0,0,0,.6)');
@@ -2466,9 +2468,9 @@ let SETRST=false;
 function drawPlayUI(){const S=G.pl;
  if(S&&S.pl.k==='ret'&&S.ret.k==='punt'&&!S.done&&S.t<S.snapT+1.4&&S.carrier&&!ptr.down)btn(W/2-45,H-26,90,16,'FAIR CATCH',()=>retEnd(S,'fair',S.carrier.x),{c:'#9fd8ff'});
  if(S.done)return;
- drawCarMoves(S);
+ const sb=drawCarMoves(S);
  /* owner Nov 27: remind about the double tap while an RB or TE is carrying (first few carries of a game) */
- {const C=S.carrier;if(C&&(C.role==='rb'||C.role==='te'||C.role==='wr')&&!S.ko&&(C.cs||0)<1.6&&((G.dtH||0)<6||S.dtH)){if(!S.dtH){S.dtH=1;G.dtH=(G.dtH||0)+1}const hi=G.dtH||1,t=hi<=2?(C.role==='te'?'DOUBLE TAP OR HOLD: TRUCK':'DOUBLE TAP: SPIN/HURDLE  HOLD: TRUCK (RISKY)'):hi<=4?'FLICK FWD-DIAG: STIFF ARM  BACK: CUTBACK':'2 FINGERS: DEAD LEG  BACK-DIAG: PITCH';rect(W/2-tw(t,1)/2-4,H-16,tw(t,1)+8,11,'rgba(0,0,0,.6)');txt(t,W/2,H-14,'#ffe14a',1,'c')}}
+ {const C=S.carrier;if(!sb&&C&&(C.role==='rb'||C.role==='te'||C.role==='wr')&&!S.ko&&(C.cs||0)<1.6&&((G.dtH||0)<6||S.dtH)){if(!S.dtH){S.dtH=1;G.dtH=(G.dtH||0)+1}const hi=G.dtH||1,t=hi<=2?(C.role==='te'?'DOUBLE TAP OR HOLD: TRUCK':'DOUBLE TAP: SPIN/HURDLE  HOLD: TRUCK (RISKY)'):hi<=4?'FLICK FWD-DIAG: STIFF ARM  BACK: CUTBACK':'2 FINGERS: DEAD LEG  BACK-DIAG: PITCH';rect(W/2-tw(t,1)/2-4,H-16,tw(t,1)+8,11,'rgba(0,0,0,.6)');txt(t,W/2,H-14,'#ffe14a',1,'c')}}
  if(ptr.down&&ptr.moved>9&&S.carrier){}}
 function drawResult(){
  const m=G.msg;if(!m)return;G.rt+=0;

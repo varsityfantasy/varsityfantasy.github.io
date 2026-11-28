@@ -189,6 +189,10 @@ input[type=number]{width:100%}
 .av{display:grid;place-items:center;border-radius:50%;flex:none;background:hsl(var(--h) 45% 38%);color:#fff;font-weight:800;letter-spacing:.02em;position:relative}
 .avl{position:absolute;right:-4px;bottom:-4px;width:46%;height:46%;border-radius:50%;background:#f2f4f7;padding:1px;object-fit:contain;box-shadow:0 0 0 2px var(--surface,#15263A),0 1px 3px rgba(0,0,0,.35)}
 .slogo{display:inline-block;vertical-align:-4px;margin-right:5px;border-radius:50%;background:#f2f4f7;padding:1px;object-fit:contain}
+.slw{position:relative;display:inline-block;vertical-align:-4px;margin-right:5px;line-height:0;flex:none}.slw .slogo{margin:0;vertical-align:top;box-shadow:0 0 0 1.5px #FFC23D,0 0 7px 1px rgba(255,194,61,.6)}.sch .slw{margin:0}
+.crn{position:absolute;top:-38%;right:-24%;transform:rotate(18deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.5));pointer-events:none;z-index:2}
+.wko-logo .slw{width:70%;height:70%;display:block;margin:0}.wko-logo .slw img{width:100%;height:100%}.champ-logo .slw{box-shadow:none;border-radius:0}
+.av.av-ch{box-shadow:0 0 0 2px #FFC23D,0 0 8px 1px rgba(255,194,61,.55)}.av.av-ch .crn{top:-30%;right:-22%}
 .sch{display:flex;align-items:center;gap:8px}.sch .slogo{margin:0}
 .ch-log{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
 .ch-m{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;max-width:88%;align-self:flex-start}.ch-m.me{align-self:flex-end;background:color-mix(in srgb,#2F6BFF 18%,var(--surface))}
@@ -3360,9 +3364,14 @@ function secLogos(id){if(SECLOGO[id]||SECLOGO_BUSY[id])return;SECLOGO_BUSY[id]=1
 const logoSec=()=>{try{const v=UI.view==='games'?UI.sb:UI.view==='league'?UI.psec:'';return v&&v!=='ALL'&&SECTIONS[v]?v:HOME_SEC}catch(_){return''}};
 const logoFor=s=>{const L=window.SCHOOL_LOGOS||{},c=logoSec(),sec=()=>{if(!c)return'';if(!SECLOGO[c]){secLogos(c);return''}return SECLOGO[c][s]||''};
   if(c&&c!==HOME_SEC)return sec();return L[s]||L[LOGO_ALIAS[s]]||sec()};
-const slogo=(s,size=18)=>{const u=logoFor(s);return u?`<img class="slogo" src="${u}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.remove()">`:''};
+/* v780 (owner): every 2026 San Diego champion gets a gold crown + ring on its logo, everywhere. Champion = winner of a division's last game when that game is the only one on the last date and has a score (football only; basketball has no games.js) */
+let _chK=null,_chM={};
+function champOf(sc){try{const G=(window.VARSITY_GAMES||{}).games;if(!G)return'';if(_chK!==G||_chK.length!==G.length||_chM.n!==G.length){_chK=G;const by={},m={n:G.length};G.forEach(g=>{if(g.k==='P'&&g.dv)(by[g.dv]=by[g.dv]||[]).push(g)});Object.entries(by).forEach(([dv,a])=>{const d=a.reduce((x,g)=>g.d>x?g.d:x,''),f=a.filter(g=>g.d===d);if(f.length!==1)return;const g=f[0];if(g.hs==null||g.as==null||g.hs===g.as)return;m[g.hs>g.as?g.h:g.a]=dv});_chM=m}
+  const c=logoSec();if(c&&c!==HOME_SEC)return'';return _chM[sc]||''}catch(_){return''}}
+const CROWN=sz=>`<svg class="crn" viewBox="0 0 24 18" width="${sz}" height="${Math.round(sz*.75)}" aria-hidden="true"><path d="M2 15 1 4.5l6 5L12 1l5 8.5 6-5L22 15z" fill="#FFC23D" stroke="#7A5200" stroke-width="1.3" stroke-linejoin="round"/><rect x="2" y="15.2" width="20" height="2.4" rx="1" fill="#F5B300" stroke="#7A5200" stroke-width="1.1"/><circle cx="12" cy="1.6" r="1.5" fill="#fff6c8"/></svg>`;
+const slogo=(s,size=18)=>{const u=logoFor(s);if(!u)return'';const im=`<img class="slogo" src="${u}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.remove()">`,dv=champOf(s);return dv?`<span class="slw" title="${esc(dv)} champions">${im.replace('class="slogo"','class="slogo champ"')}${CROWN(Math.max(10,Math.round(size*.55)))}</span>`:im};
 const _pwRim=(name,seed)=>{try{const f=x=>x.p.name===name&&(x.p.school===seed||x.p.key===seed);let i=weekTop().list.findIndex(f);if(i<0){const sc=vsec()||(UI.view==='games'&&UI.sb!==HOME_SEC&&SECP[UI.sb]?UI.sb:'');if(sc)i=weekTop(sc).list.findIndex(f)}return i<0?'':i===0?' rim-g':' rim-s'}catch(_){return''}};
-const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const u=logoFor(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${u?`<img class="avl" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
+const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const u=logoFor(seed),chd=u&&champOf(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${chd?' av-ch':''}${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${u?`<img class="avl" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}${chd?CROWN(Math.max(10,Math.round(size*.42))):''}</span>`};
 /* position filters: offense by position, defense by group (DB covers CB, S and plain DB) */
 const FILTERS=['ALL','PG','SG','SF','PF','C'];
 const FLABEL={ALL:'All'};
@@ -3981,7 +3990,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v779 · Nov 28';
+const APP_BUILD='v780 · Nov 28';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

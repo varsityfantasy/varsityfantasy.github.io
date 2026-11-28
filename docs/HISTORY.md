@@ -1674,3 +1674,7 @@ Owner asks: "much more advanced: shovel, flea flickers, play action, motion, pit
 - Moving blockers (`c.bp`): the five linemen (LT LG C RG RT, `OLK`) can be selected (LINE button or tap them) and given PULL UP/DN, CLIMB, SCREEN UP/DN, KICK OUT or a dragged path; anyone set to BLOCK gets CRACK / LEAD UP / PASS PRO / STALK or a dragged path. In the game they run the path, hit anyone crossing it, then block for the ball (`bkStep`, `protPt`). A pulled lineman's DL man gets free sooner; blockers never catch passes (`blkr`). Paths show in white with T bars on the board and in the pre-snap.
 - Preview animates motion, every pitch and throw, blockers and labels (`pdAnimDraw`). Cards show the trick name and MOTION.
 - Balance check with an idle bot (no steering), median yards over 40 plays: plain deep pass 7, PA 8, flea 8 (with its fumble risk), plain run 9-11, toss 7, screen 6.
+
+## v780 (Nov 28): champion crowns
+- `champOf(school)` (before `slogo`): a division's champion = winner of its last game in games.js (`k:'P'`), when that game is alone on the last date and has a score. Football only, San Diego view only. Today: Open Cathedral Catholic, D-I Torrey Pines, D-IV Valley Center, D-V-AA Vincent Memorial; D-II/III/V get their crown when the Nov 28 finals are scored.
+- `slogo()` wraps a champion's logo in `.slw` with a gold ring and an SVG `CROWN()`; `av()` (player avatars) gets `.av-ch` gold ring + crown. Because everything uses those two, the crown shows everywhere logos show.

@@ -2447,7 +2447,15 @@ function drawSettings(){const inG=!!G;btns=[];btns.push({x:0,y:0,w:W,h:H,fn:()=>
  row(52,'CONTROLS',[['TOUCH',()=>{SET.ctl='touch';setSave()},SET.ctl==='touch'],['KEYBOARD + MOUSE',()=>{SET.ctl='kb';setSave()},SET.ctl==='kb']]);
  txt('SKILL MOVES',W/2,112,'#f2c230',1,'c');btn(W/2-100,124,200,24,'SKILL MOVES KEY: HOW + WHEN',()=>{SETPG='moves'},{c:'#9fd8ff',tc:'#14110a'});
  const T=SET.ctl==='touch';txt(T?'PHONE: DRAG TO RUN, FLICK TO JUKE, TAP TO DIVE':'COMPUTER: DRAG THE MOUSE TO RUN, ARROWS/WASD TO JUKE, SPACE TO DIVE',W/2,172,'#9fb7a0',1,'c',true);
- btn(W/2-50,196,100,22,'DONE',()=>{SETPG='';if(inG)SETOPEN=false;else SCR='home'},{c:'#f2c230'})}
+ btn(W/2-50,196,100,22,'DONE',()=>{SETPG='';SETRST=false;if(inG)SETOPEN=false;else SCR='home'},{c:'#f2c230'});
+ /* owner Nov 28: full reset, from the home screen's Settings only (not mid-game), with a confirm step */
+ if(!inG)btn(8,196,130,22,'RESET VARSITY BOWL',()=>{SETRST=true},{c:'#c0392b',tc:'#fff'});
+ if(SETRST){btns=[];btns.push({x:0,y:0,w:W,h:H,fn:()=>{}});rect(0,0,W,H,'rgba(0,0,0,.8)');panel(W/2-170,58,340,130,'rgba(20,8,10,.97)');rect(W/2-170,58,340,2,'#ff6b6b');
+  txt('FULLY RESET VARSITY BOWL?',W/2,70,'#ff6b6b',2,'c');
+  txt('ERASES ALL YOUR PROGRESS ON THIS DEVICE:',W/2,96,'#fff',1,'c',true);
+  txt('COACH POINTS, TRAINING, DRILLS, FACILITIES, SEASONS,',W/2,108,'#cfd6e0',1,'c',true);txt('LINEUPS AND YOUR RECORD. THIS CAN\'T BE UNDONE.',W/2,119,'#cfd6e0',1,'c',true);
+  btn(W/2-150,150,140,24,'YES, RESET',()=>vbReset(),{c:'#c0392b',tc:'#fff'});btn(W/2+10,150,140,24,'CANCEL',()=>{SETRST=false},{c:'#4a5a4c',tc:'#fff'})}}
+let SETRST=false;
 function drawPlayUI(){const S=G.pl;
  if(S&&S.pl.k==='ret'&&S.ret.k==='punt'&&!S.done&&S.t<S.snapT+1.4&&S.carrier&&!ptr.down)btn(W/2-45,H-26,90,16,'FAIR CATCH',()=>retEnd(S,'fair',S.carrier.x),{c:'#9fd8ff'});
  if(S.done)return;
@@ -2579,9 +2587,13 @@ addEventListener('pointerup',e=>{if(G&&G.phase==='meter'&&G.meter&&!G.meter.done
 
 /* owner Nov 28: one-time Varsity Bowl resets by account (profile name from the app's init message), done once per device, marked in localStorage 'vs-vb-fix'.
    ovr: every team's trained points, drill points, saved rating builds and rating facilities (Weight Room, Track, Film Room) go back to zero, so every player is at his base OVR again. */
-const VB_FIX=[{id:'ab-ovr-1',who:/^\s*ari\s+borkar\s*$/i,ovr:1}];
+const VB_FIX=[{id:'ab-ovr-1',who:/^\s*ari\s+borkar\s*$/i,ovr:1},{id:'ab-full-1',who:/^\s*ari\s+borkar\s*$/i,full:1}];
+/* owner Nov 28: full reset (Settings > RESET VARSITY BOWL, and VB_FIX full): erases every saved Varsity Bowl thing on this device
+   (career, coach points, training, facilities, seasons, lineups, builds, drills, win record) and reloads. Keeps Settings and the VB_FIX marks. */
+function vbReset(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^vs-vb/.test(k)&&k!=='vs-vb-fix'&&k!=='vs-vb-settings')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(_){}location.reload()}
 function vbFix(who){if(!who)return;let done={};try{done=JSON.parse(localStorage.getItem('vs-vb-fix')||'{}')||{}}catch(_){}let ch=0;
  for(const f of VB_FIX){if(done[f.id]||!f.who.test(who))continue;done[f.id]=1;ch=1;
+  if(f.full){try{localStorage.setItem('vs-vb-fix',JSON.stringify(done))}catch(_){}vbReset();return}
   if(f.ovr){for(const k in CAR0){CAR0[k].bo={};CAR0[k].db={};if(CAR0[k].fac){CAR0[k].fac.wt=0;CAR0[k].fac.tr=0;CAR0[k].fac.fl=0}}carSave();CFG.build={};saveJ(BKEY,CFG.build)}}
  if(ch){try{localStorage.setItem('vs-vb-fix',JSON.stringify(done))}catch(_){}applyTeam()}}
 /* ---------- messages from the app ---------- */

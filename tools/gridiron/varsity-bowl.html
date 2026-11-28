@@ -102,9 +102,9 @@ const zk=p=>p&&(p.ekey||p.key);
 const hasSS=(p,sl)=>!!(p&&p.ab&&p.ab.sl===sl);
 const zoneOn=p=>!!(p&&p.ab&&p.ab.t==='xf'&&G&&G.zn&&G.zn[zk(p)]&&G.zn[zk(p)].on);
 function zoneAdd(p,k){if(!p||!p.ab||p.ab.t!=='xf'||!G||!G.zn)return;const z=G.zn[zk(p)]=G.zn[zk(p)]||{n:0,on:false};if(z.on)return;z.n+=k||1;
- if(z.n>=p.ab.xf[4]){z.on=true;G.zb={t:'X-FACTOR: '+String(p.name||p.n||'').toUpperCase().slice(0,22)+' IS IN THE ZONE',s:p.ab.xf[0]+' · '+p.ab.xf[1],l:2.4,c:'#ff7a2f'};try{sfx.td()}catch(_){}}}
+ if(z.n>=p.ab.xf[4]){z.on=true;G.zb={k:zk(p),t:'X-FACTOR: '+String(p.name||p.n||'').toUpperCase().slice(0,22)+' IS IN THE ZONE',s:p.ab.xf[0]+' · '+p.ab.xf[1],l:2.4,c:'#ff7a2f'};try{sfx.td()}catch(_){}}}
 function zoneOut(p,why){if(!p||!p.ab||p.ab.t!=='xf'||!G||!G.zn)return;const z=G.zn[zk(p)];if(!z)return;
- if(z.on)G.zb={t:'ZONE BROKEN: '+String(p.name||p.n||'').toUpperCase().slice(0,22),s:(why||p.ab.xf[3])+' · '+p.ab.xf[2]+' TO GET IT BACK',l:2,c:'#9fb7a0'};z.on=false;z.n=0}
+ if(z.on)G.zb={k:zk(p),t:'ZONE BROKEN: '+String(p.name||p.n||'').toUpperCase().slice(0,22),s:(why||p.ab.xf[3])+' · '+p.ab.xf[2]+' TO GET IT BACK',l:2,c:'#9fb7a0'};z.on=false;z.n=0}
 /* SUPERSTAR pop-up over the player, at most once per play per player */
 function ssPop(p,lab){const S=G.pl;if(S){S.ssp=S.ssp||{};if(S.ssp[zk(p)+lab])return;S.ssp[zk(p)+lab]=1}fx.push({t:lab+'!',x:p.x,y:p.y-34,l:1,c:'#ffd23f'})}
 /* the little badge: gold star = Superstar, orange X = X-Factor (o = lit up because he is in the zone) */
@@ -1357,7 +1357,7 @@ function draw(){
  else if(ph==='wait')drawWait();
  drawZones();
  if(G.vs&&G.vs.gone)drawGone();
- if(paused)SETOPEN?drawSettings():drawPause()}
+ if(paused)ABI?drawAbi():SETOPEN?drawSettings():drawPause()}
 /* goalposts (owner, Nov 25): on the end line at the back of each end zone. 3/4 view: height goes up the screen and a little toward the
    back of the end zone, so you see the padded base, the gooseneck, the crossbar across the width and the two uprights */
 const GPX=FL-36,GPW=16;
@@ -1412,10 +1412,12 @@ function drawWorld(){
 /* owner Nov 27: who is in the zone (bottom right) and the IN THE ZONE / ZONE BROKEN banner, drawn over everything else */
 function drawZones(){
  /* X-Factors in the zone right now */
- if(G.zn&&!['final','opp','banner','wait'].includes(G.phase)){const on=[];const R=CFG.ros||{};[R.qb,R.rb,R.te,R.k,...(R.wr||[]),...(R.dl||[]),...(R.lb||[]),...(R.db||[])].forEach(e=>{if(e&&abT(e)==='xf'&&G.zn[e.key]&&G.zn[e.key].on)on.push(lastNm(e.n)+' '+ABIL[abSlot(e.slot)].xf[0])});
-  on.slice(0,3).forEach((t,i)=>{const w=tw(t,1)+16,x=W-w-4,y=H-13-i*12;rect(x,y,w,11,'rgba(0,0,0,.7)');abBadge(x+1,y+1,'xf',true);txt(t,x+13,y+2,'#ffb02f',1,'l',true)})}
+ if(G.zn&&!['final','opp','banner','wait'].includes(G.phase)){const on=[];const R=CFG.ros||{};[R.qb,R.rb,R.te,R.k,...(R.wr||[]),...(R.dl||[]),...(R.lb||[]),...(R.db||[])].forEach(e=>{if(e&&abT(e)==='xf'&&G.zn[e.key]&&G.zn[e.key].on)on.push(e)});const tap=G.phase!=='play';
+  on.slice(0,3).forEach((e,i)=>{const t=lastNm(e.n)+' '+ABIL[abSlot(e.slot)].xf[0]+(tap?' ?':''),w=tw(t,1)+16,x=W-w-4,y=H-13-i*12;rect(x,y,w,11,'rgba(0,0,0,.7)');abBadge(x+1,y+1,'xf',true);txt(t,x+13,y+2,'#ffb02f',1,'l',true);
+   if(tap)btns.push({x:x-2,y:y-2,w:w+4,h:14,fn:()=>abOpen([e],0,true)})})}
  if(G.zb&&G.zb.l>0){const Z=G.zb,a=Math.min(1,Z.l*2),w=Math.max(tw(Z.t,1),tw(Z.s,1))+24;g.globalAlpha=a;rect(W/2-w/2,40,w,30,'#000');rect(W/2-w/2+1,41,w-2,28,Z.c==='#ff7a2f'?'#3a1400':'#1a2230');rect(W/2-w/2+1,41,w-2,1,Z.c);
-  txt(Z.t,W/2,46,Z.c,1,'c',true);txt(Z.s,W/2,58,'#fff',1,'c',true);g.globalAlpha=1}}
+  txt(Z.t,W/2,46,Z.c,1,'c',true);txt(Z.s,W/2,58,'#fff',1,'c',true);g.globalAlpha=1;
+  if(G.phase!=='play'&&Z.k){const e=abList().find(x=>x.key===Z.k);if(e)btns.push({x:W/2-w/2,y:40,w,h:30,fn:()=>abOpen([e],0,true)})}}}
 function drawHUD(){
  rect(0,0,W,14,'#000');
  const sc=G.score;
@@ -1429,7 +1431,7 @@ function drawHUD(){
  const dn=G.fd>=GOAL?(ordn(G.down)+' & GOAL'):(ordn(G.down)+' & '+Math.max(1,Math.round((G.fd-G.los)/YD)));
  if(G.phase!=='opp'&&G.phase!=='final')txt(dn,W-8,4,'#fff',1,'r');
  const C=(G.phase==='play'&&G.pl&&G.pl.carrier)||null,who=C||(P&&P.qb&&(G.phase==='play'||G.phase==='presnap')?P.qb:null);
- if(who&&(G.phase==='play'||G.phase==='presnap')){const lab=who.name+' ['+(who.role==='qb'?'QB':who.role==='rb'?'RB':who.role==='te'?'TE':'WR')+'] '+who.o;txt(lab,36,H-12,'#fff',1);if(who.ab)abBadge(36+tw(lab,1)+4,H-13,who.ab.t,zoneOn(who))}
+ if(who&&(G.phase==='play'||G.phase==='presnap')){const lab=who.name+' ['+(who.role==='qb'?'QB':who.role==='rb'?'RB':who.role==='te'?'TE':'WR')+'] '+who.o;txt(lab,36,H-12,'#fff',1);if(who.ab){const bx=36+tw(lab,1)+4;abBadge(bx,H-13,who.ab.t,zoneOn(who));if(G.phase==='presnap'){const e=abList().find(x=>x.key===zk(who));if(e)btns.push({x:bx-3,y:H-16,w:15,h:15,fn:()=>abOpen([e],0,true)})}}}
 }
 
 /* ---------- home: pick how to play (owner, Nov 24: nicer home, QUICK renamed QUICK PLAY) ---------- */
@@ -1752,7 +1754,7 @@ function chip(x,y,e,o){o=o||{};const walk=!e||e.walk,ov=walk?(e&&e.o)||WALK:e.o,
 /* owner Nov 26: drag and swap. Drag a bench player onto a starter to swap him in (the starter goes to the bench), or drag a starter onto
    a bench player to swap them. Dragging a bench player up off the bench starts it; sideways still slides the bench. Dropping on an empty spot
    fills it from the bench. A tap still flips the card. */
-function luMove(e){if(G||SCR!=='lineup'||!ptr.down||!ptr.hitb||!ptr.hitb.dk)return;const p=toC(e),dx=p.x-ptr.sx,dy=p.y-ptr.sy;
+function luMove(e){if(G||SCR!=='lineup'||!ptr.down||!ptr.hitb||!ptr.hitb.dk||ptr.hitb.kd==='abi')return;const p=toC(e),dx=p.x-ptr.sx,dy=p.y-ptr.sy;
  if(!LU.drag){if(Math.hypot(dx,dy)<12)return;if(ptr.hitb.kd==='bench'&&!(dy<-8&&Math.abs(dy)>Math.abs(dx)))return;LU.drag={k:ptr.hitb.dk,kd:ptr.hitb.kd};LU.flip=null;LU.sel=null}
  LU.drag.x=p.x;LU.drag.y=p.y}
 function luDrop(d,t){const act=curLineup(),cap=luCap(),L=fullPool(),nm=k=>{const r=L.find(x=>x.key===k);return r?lastNm(r.n):'PLAYER'};
@@ -2037,6 +2039,11 @@ function drawLineup(){
    LU.sel=LU.flip&&selS&&luSlot(selS.f)===b.slot?selS.f+selS.i:null}})});
  g.restore();
  if(max>0){const w=Math.max(20,vw*vw/bw),xx=vx0+(vw-w)*LU.bx/max;rect(vx0,by0+55,vw,2,'#0b0f18');rect(xx,by0+55,w,2,'#9fd8ff');if(LU.bx<max)txt('>',W-8,by0+26,'#fff',1,'r');if(LU.bx>0)txt('<',4,by0+26,'#fff',1,'l')}
+ /* v761 owner: legend for the badges, tap it for every Superstar and X-Factor in the lineup and what they do */
+ {const n=abList().length,x=6,y=120,w=150,h=30;rect(x-1,y-1,w+2,h+2,'#000');rect(x,y,w,h,'rgba(6,10,18,.88)');rect(x,y,w,1,'#ff9a4a');
+  abBadge(x+4,y+4,'ss');txt('SUPERSTAR',x+16,y+5,'#ffd23f',1,'l',true);abBadge(x+76,y+4,'xf');txt('X-FACTOR',x+88,y+5,'#ff9a4a',1,'l',true);
+  txt(n?n+' IN LINEUP · TAP TO SEE':'NONE YET · TAP FOR INFO',x+4,y+19,'#cfd6e0',1,'l',true);
+  btns.push({kd:'abi',dk:'abi',x,y,w,h,fn:()=>abOpen(abList(),null,false)})}
  lineBack();
  if(LU.drag){const d=LU.drag,ge=L.find(r=>r.key===d.k);if(ge)chip(Math.round(d.x-CW/2),Math.round(d.y-CH/2),mkEnt(ge),{});}
  /* bottom bar: what you can do with the player you flipped */
@@ -2054,7 +2061,8 @@ function drawLineup(){
   /* owner Nov 27: autofill. Best OVR at every position, then the best players left fill any empty spots */
   if(!LU.sw)btn(322,yb-2,72,26,'AUTOFILL',()=>{const L=fullPool(),k=autoKeys(L),u=new Set(k);L.slice().sort((x,y)=>y.o-x.o).forEach(r=>{if(k.length<luCap()&&!u.has(r.key)){u.add(r.key);k.push(r.key)}});setLineup(k);LU.flip=null;LU.sel=null;luSay('LINEUP AUTOFILLED: BEST PLAYER AT EVERY SPOT')},{c:'#9fd8ff',tc:'#14110a'})}
  if(LU.sw)btn(322,yb+16,72,12,'CANCEL',()=>{LU.sw=null;luSay('')},{c:'#4a5a4c',tc:'#fff'});
- btn(400,yb-2,72,26,'DONE',()=>{SCR=LU.back||'title';LU.back=null;LU.sw=null;LU.sel=null;LU.flip=null},{c:'#f2c230'})}
+ btn(400,yb-2,72,26,'DONE',()=>{SCR=LU.back||'title';LU.back=null;LU.sw=null;LU.sel=null;LU.flip=null},{c:'#f2c230'});
+ if(ABI)drawAbi()}
 addEventListener('pointermove',e=>{if(G||SCR!=='lineup'||!ptr.down||!LU.bl||LU.drag)return;const p=toC(e);if(ptr.sy<LU.bl.y||ptr.sy>LU.bl.y+LU.bl.h){LU.bdx=null;return}if(LU.bdx!=null)LU.bx-=p.x-LU.bdx;LU.bdx=p.x});
 addEventListener('pointerup',()=>{LU.bdx=null});addEventListener('pointercancel',()=>{LU.bdx=null});
 addEventListener('pointermove',e=>{if(G||SCR!=='lineup'||LU.tab!=='T'||!ptr.down||!LU.tl)return;const p=toC(e);if(ptr.sx<LU.tl.x||ptr.sx>LU.tl.x+LU.tl.w||ptr.sy<LU.tl.y||ptr.sy>LU.tl.y+LU.tl.h)return;if(LU.ty!=null)LU.ts=(LU.ts||0)-(p.y-LU.ty);LU.ty=p.y});
@@ -2128,33 +2136,69 @@ function drawPresnap(){
  btn(W-112,42,104,16,to<=0?'NO TIMEOUTS LEFT':G.gap>0?'TIMEOUT ('+to+')':'CLOCK STOPPED',()=>{if(can){G.to[0]--;G.clock=Math.min(CFG.ql,G.clock+G.gap);G.gap=0;fx.push({t:'TIMEOUT',x:G.los+10,y:20,l:1,c:'#ffd23f'});sfx.whistle()}},{c:can?'#8a1c1c':'#3a3a3a',tc:can?'#fff':'#999'})
  /* owner Nov 27: under a minute left in the 2nd or 4th quarter and inside their 50, you can kick a field goal on any down */
  if(!G.prac&&!G.twoPt&&!G.vs&&(G.q===2||G.q===4)&&G.clock<60&&G.los>=EZ+50*YD){const fd=fgDist();btn(W-112,62,104,18,'KICK FG '+fd+' YD',()=>{doFG()},{c:fd<=45?'#7dff7d':fd<=52?'#ffd23f':'#ff9a5a'})}}
-/* owner Nov 27: every move and how to do it, in the top left corner for as long as a player is running with the ball. Phone gesture, then computer key */
-/* settings (owner Nov 27): controls = phone touch or computer keyboard + mouse, and whether the skill-move list shows. Saved in localStorage 'vs-vb-settings' */
-const SET=Object.assign({ctl:(('ontouchstart' in window)||(navigator.maxTouchPoints>0))?'touch':'kb',moves:true},loadJ('vs-vb-settings'));
-const setSave=()=>saveJ('vs-vb-settings',SET);let SETOPEN=false;
-const MOVES=[['JUKE','FLICK UP / DOWN','W / S OR FLICK','#9fd8ff'],['SPIN / HURDLE','DOUBLE TAP','E OR DOUBLE CLICK','#9fd8ff'],['TRUCK / SHOULDER','HOLD','T OR HOLD CLICK','#ff9a3a'],['DIVE','FLICK FORWARD OR TAP','D OR SPACE','#fff'],
- ['STIFF ARM','FLICK FORWARD-DIAGONAL','F','#ffd23f'],['CUTBACK','FLICK STRAIGHT BACK','A OR LEFT','#ffd23f'],['DEAD LEG','TWO-FINGER TAP','Q OR RIGHT-CLICK','#ffd23f'],['JUMP CUT','UP / DOWN IN A CROWD','W / S IN A CROWD','#7dff7d'],['LATERAL PITCH','FLICK BACK-DIAGONAL','P','#c9b8ff']];
-/* every move and how to do it, top left, for as long as a player is running with the ball (hide it in Settings) */
-function drawMoves(S){const C=S.carrier;if(!C||!C.ball||S.ko)return;const T=SET.ctl==='touch',ix=T?1:2;
- /* a button in the corner flips the list on and off during the game (same switch as Settings) */
- btn(3,16,SET.moves?66:70,12,SET.moves?'HIDE MOVES':'SHOW MOVES',()=>{SET.moves=!SET.moves;setSave()},{c:SET.moves?'#3d4b3f':'#f2c230'});
- if(!SET.moves)return;
- const x=3,y=31,rh=8,c1=x+4,c2=c1+tw('TRUCK / SHOULDER',1)+8,w=c2+Math.max(...MOVES.map(m=>tw(m[ix],1)))+5-x,h=rh*(MOVES.length+1)+6;
- g.save();g.globalAlpha=.78;rect(x,y,w,h,'rgba(8,13,24,.9)');g.restore();rect(x,y,w,1,'#f2c230');
- txt('SKILL MOVES',c1,y+4,'#f2c230',1,'l',true);txt(T?'TOUCH':'KEYBOARD + MOUSE',c2,y+4,'#8fb39a',1,'l',true);
- MOVES.forEach((m,i)=>{const ry=y+4+rh*(i+1);txt(m[0],c1,ry,m[3],1,'l',true);txt(m[ix],c2,ry,'#e8eef0',1,'l',true)})}
+/* settings (owner Nov 27): controls = phone touch or computer keyboard + mouse. Saved in localStorage 'vs-vb-settings'.
+   v761 owner: the in-game list of every move is gone; Settings has a SKILL MOVES key instead (how to do each move and when to use it) */
+const SET=Object.assign({ctl:(('ontouchstart' in window)||(navigator.maxTouchPoints>0))?'touch':'kb'},loadJ('vs-vb-settings'));
+const setSave=()=>saveJ('vs-vb-settings',SET);let SETOPEN=false,SETPG='';
+/* [move, phone, computer, colour, when to use it] */
+const MOVES=[['JUKE','FLICK UP / DOWN','W / S OR FLICK','#9fd8ff','A DEFENDER CLOSING IN FRONT OF YOU'],['SPIN / HURDLE','DOUBLE TAP','E OR DOUBLE CLICK','#9fd8ff','A TACKLER ONE STEP AWAY'],
+ ['TRUCK / SHOULDER','HOLD','T OR HOLD CLICK','#ff9a3a','ONE WEAK DEFENDER CLOSE - RISKY'],['DIVE','FLICK FORWARD OR TAP','D OR SPACE','#fff','TACKLE COMING: GRAB THE LAST YARD'],
+ ['STIFF ARM','FLICK FORWARD-DIAGONAL','F','#ffd23f','A DEFENDER RIGHT BESIDE YOU'],['CUTBACK','FLICK STRAIGHT BACK','A OR LEFT','#ffd23f','DEFENDERS OVER-RUNNING TO THE SIDE'],
+ ['DEAD LEG','TWO-FINGER TAP','Q OR RIGHT-CLICK','#ffd23f','A DEFENDER SPRINTING FULL SPEED AT YOU'],['JUMP CUT','UP / DOWN IN A CROWD','W / S IN A CROWD','#7dff7d','2 OR MORE DEFENDERS RIGHT AROUND YOU'],
+ ['LATERAL PITCH','FLICK BACK-DIAGONAL','P','#c9b8ff','TEAMMATE BEHIND/BESIDE - NONE: FUMBLE']];
+function drawMovesKey(){const T=SET.ctl==='touch',ix=T?1:2,c1=8,c2=110,c3=250;rect(0,0,W,H,'rgba(0,0,0,.55)');
+ txt('SKILL MOVES',W/2,8,'#fff',2,'c');txt(T?'TOUCH CONTROLS - CHANGE IN SETTINGS':'KEYBOARD + MOUSE - CHANGE IN SETTINGS',W/2,26,'#8fb39a',1,'c',true);
+ const y0=40;txt('MOVE',c1,y0,'#f2c230',1,'l',true);txt('HOW',c2,y0,'#f2c230',1,'l',true);txt('WHEN TO USE IT',c3,y0,'#f2c230',1,'l',true);rect(c1,y0+9,W-16,1,'rgba(242,194,48,.5)');
+ MOVES.forEach((m,i)=>{const y=y0+14+i*15;if(i%2)rect(c1-3,y-3,W-10,14,'rgba(255,255,255,.05)');txt(m[0],c1,y,m[3],1,'l',true);txt(m[ix],c2,y,'#e8eef0',1,'l',true);txt(m[4],c3,y,'#cfd6e0',1,'l',true)});
+ txt('ALL MOVES SHARE ONE COOLDOWN. WRONG READ: STUMBLE, EASIER TACKLE, FUMBLE RISK.',W/2,193,'#9fb7a0',1,'c',true);
+ txt('ORANGE / BLUE RINGS UNDER DEFENDERS SHOW WHO YOU CAN BEAT.',W/2,203,'#9fb7a0',1,'c',true);
+ btn(W/2-50,220,100,22,'BACK',()=>{SETPG=''},{c:'#f2c230'})}
+/* v761 owner: Superstar / X-Factor details. Tap a badge (lineup legend, zone chip, zone banner, QB/carrier tag before the snap) or STARS + X-FACTORS
+   in the pause menu. ABI = {l: roster entries, i: one being shown (-1 = the list), g: opened in a game (pauses it), p: opened from the pause menu} */
+let ABI=null;
+function abList(){const R=CFG.ros||{};return [R.qb,R.rb,...(R.wr||[]),R.te,R.k,...(R.dl||[]),...(R.lb||[]),...(R.db||[])].filter(e=>e&&abT(e)).sort((a,b)=>(abT(b)==='xf')-(abT(a)==='xf')||b.o-a.o)}
+function abOpen(l,i,inG){ABI={l,i:l.length===1?0:(i==null?-1:i),g:!!inG,p:false};if(inG)paused=true}
+const abZ=e=>G&&G.zn?G.zn[e.key]:null;
+function drawAbi(){const A=ABI;btns=[];rect(0,0,W,H,G?'rgba(0,0,0,.86)':'rgba(4,7,12,.94)');
+ const close=()=>{const un=A.g&&!A.p;ABI=null;if(un)paused=false};btns.push({kd:'abi',dk:'bg',x:0,y:0,w:W,h:H,fn:()=>{}});
+ if(A.i<0){txt('SUPERSTARS + X-FACTORS',W/2,8,'#fff',2,'c');
+  abBadge(70,27,'ss');txt('SUPERSTAR: OVR 84-91 - HIS PERK IS ALWAYS ON',84,28,'#ffd23f',1,'l',true);
+  abBadge(70,39,'xf');txt('X-FACTOR: OVR 92+ - SUPERSTAR PERK + A ZONE PERK',84,40,'#ff9a4a',1,'l',true);
+  if(!A.l.length){txt('NO SUPERSTARS OR X-FACTORS IN YOUR LINEUP YET',W/2,100,'#cfd6e0',1,'c',true);txt('SUPERSTAR AT OVR 84, X-FACTOR AT OVR 92',W/2,114,'#9fb7a0',1,'c',true)}
+  A.l.slice(0,24).forEach((e,i)=>{const col=i<12?0:1,x=10+col*234,y=56+(i%12)*13,t=abT(e),a=ABIL[abSlot(e.slot)],z=abZ(e);
+   rect(x-2,y-2,228,12,'rgba(255,255,255,'+(i%2?.04:.08)+')');abBadge(x,y-1,t,!!(z&&z.on));txt(e.slot,x+13,y,'#9fb7a0',1,'l',true);txt(lastNm(e.n).slice(0,11),x+43,y,'#fff',1,'l',true);
+   txt(t==='xf'?a.xf[0]:a.ss[0],x+113,y,t==='xf'?'#ff9a4a':'#ffd23f',1,'l',true);
+   if(t==='xf'&&G&&z)txt(z.on?'ZONE':z.n+'/'+a.xf[4],x+224,y,z.on?'#ffb02f':'#8a93a6',1,'r',true);
+   btns.push({kd:'abi',dk:'r'+i,x:x-2,y:y-2,w:228,h:12,fn:()=>{A.i=i}})});
+  txt('OUT-OF-POSITION PLAYERS AND WALK-ONS HAVE NO PERKS. TAP A PLAYER FOR DETAILS.',W/2,216,'#8a93a6',1,'c',true);
+  const b={x:W/2-45,y:228,w:90,h:18};btn(b.x,b.y,b.w,b.h,'CLOSE',close,{c:'#f2c230'});btns[btns.length-1].kd='abi';btns[btns.length-1].dk='close';return}
+ const e=A.l[A.i],t=abT(e),a=ABIL[abSlot(e.slot)],z=abZ(e),X=60;let y=10;
+ abBadge(X,y+1,t,!!(z&&z.on));txt(String(e.n).slice(0,26),X+14,y,'#fff',2,'l');txt(e.slot+'  OVR '+e.o+'  ·  '+(t==='xf'?'X-FACTOR':'SUPERSTAR'),X+14,y+18,t==='xf'?'#ff9a4a':'#ffd23f',1,'l',true);
+ y=44;rect(X-6,y-4,W-2*X+12,44,'rgba(255,210,63,.08)');rect(X-6,y-4,2,44,'#ffd23f');
+ txt('SUPERSTAR PERK: '+a.ss[0],X,y,'#ffd23f',1,'l',true);txt('WHAT IT DOES: '+a.ss[1],X,y+12,'#fff',1,'l',true);txt('HOW YOU GET IT: ALWAYS ON WHEN THAT SITUATION COMES UP',X,y+24,'#cfd6e0',1,'l',true);
+ y=98;
+ if(t==='xf'){rect(X-6,y-4,W-2*X+12,72,'rgba(255,122,47,.10)');rect(X-6,y-4,2,72,'#ff7a2f');
+  txt('X-FACTOR PERK: '+a.xf[0],X,y,'#ff9a4a',1,'l',true);txt('WHAT IT DOES: '+a.xf[1]+' - ONLY IN THE ZONE',X,y+12,'#fff',1,'l',true);
+  txt('GET IN THE ZONE: '+a.xf[2],X,y+24,'#7dff7d',1,'l',true);txt('KNOCKED OUT OF THE ZONE BY: '+a.xf[3],X,y+36,'#ff8b5a',1,'l',true);
+  txt('GET BACK IN: '+a.xf[2]+' AGAIN',X,y+48,'#cfd6e0',1,'l',true);
+  y=180;if(G&&G.zn)txt(z&&z.on?'IN THE ZONE RIGHT NOW':'ZONE PROGRESS THIS GAME: '+((z&&z.n)||0)+' OF '+a.xf[4],W/2,y,z&&z.on?'#ffb02f':'#cfd6e0',1,'c');
+  else txt('EVERY GAME STARTS OUT OF THE ZONE',W/2,y,'#9fb7a0',1,'c',true)}
+ else{txt('NOT AN X-FACTOR YET: REACH OVR 92 TO ADD A ZONE PERK',X,y,'#9fb7a0',1,'l',true);txt('X-FACTOR AT '+e.slot+': '+a.xf[0]+' - '+a.xf[1],X,y+12,'#8a93a6',1,'l',true)}
+ const two=A.l.length>1;
+ if(two){btn(W/2-96,222,90,20,'BACK',()=>{A.i=-1},{c:'#4a5a4c',tc:'#cfe8cf'});btns[btns.length-1].kd='abi';btns[btns.length-1].dk='back'}
+ btn(two?W/2+6:W/2-45,222,90,20,'CLOSE',close,{c:'#f2c230'});btns[btns.length-1].kd='abi';btns[btns.length-1].dk='close'}
 function drawSettings(){const inG=!!G;btns=[];btns.push({x:0,y:0,w:W,h:H,fn:()=>{}});
  if(inG)rect(0,0,W,H,'rgba(0,0,0,.85)');else{bgHero();rect(0,0,W,H,'rgba(0,0,0,.62)')}
+ if(SETPG==='moves'){drawMovesKey();return}
  txt('SETTINGS',W/2,16,'#fff',3,'c');
  const row=(y,label,opts)=>{txt(label,W/2,y,'#f2c230',1,'c');const bw=150,gap=8,x0=Math.round(W/2-(opts.length*bw+(opts.length-1)*gap)/2);opts.forEach((o,i)=>{const on=o[2];btn(x0+i*(bw+gap),y+12,bw,24,o[0],o[1],{c:on?'#58e06a':'#3d4b3f'});if(on)txt('SELECTED',x0+i*(bw+gap)+bw/2,y+39,'#7dff7d',1,'c',true)})};
  row(52,'CONTROLS',[['TOUCH',()=>{SET.ctl='touch';setSave()},SET.ctl==='touch'],['KEYBOARD + MOUSE',()=>{SET.ctl='kb';setSave()},SET.ctl==='kb']]);
- row(112,'SKILL MOVES LIST - TOP LEFT WHILE RUNNING',[['SHOW',()=>{SET.moves=true;setSave()},SET.moves],['HIDE',()=>{SET.moves=false;setSave()},!SET.moves]]);
+ txt('SKILL MOVES',W/2,112,'#f2c230',1,'c');btn(W/2-100,124,200,24,'SKILL MOVES KEY: HOW + WHEN',()=>{SETPG='moves'},{c:'#9fd8ff',tc:'#14110a'});
  const T=SET.ctl==='touch';txt(T?'PHONE: DRAG TO RUN, FLICK TO JUKE, TAP TO DIVE':'COMPUTER: DRAG THE MOUSE TO RUN, ARROWS/WASD TO JUKE, SPACE TO DIVE',W/2,172,'#9fb7a0',1,'c',true);
- btn(W/2-50,196,100,22,'DONE',()=>{if(inG)SETOPEN=false;else SCR='home'},{c:'#f2c230'})}
+ btn(W/2-50,196,100,22,'DONE',()=>{SETPG='';if(inG)SETOPEN=false;else SCR='home'},{c:'#f2c230'})}
 function drawPlayUI(){const S=G.pl;
  if(S&&S.pl.k==='ret'&&S.ret.k==='punt'&&!S.done&&S.t<S.snapT+1.4&&S.carrier&&!ptr.down)btn(W/2-45,H-26,90,16,'FAIR CATCH',()=>retEnd(S,'fair',S.carrier.x),{c:'#9fd8ff'});
  if(S.done)return;
- drawMoves(S);
  /* owner Nov 27: remind about the double tap while an RB or TE is carrying (first few carries of a game) */
  {const C=S.carrier;if(C&&(C.role==='rb'||C.role==='te'||C.role==='wr')&&!S.ko&&(C.cs||0)<1.6&&((G.dtH||0)<6||S.dtH)){if(!S.dtH){S.dtH=1;G.dtH=(G.dtH||0)+1}const hi=G.dtH||1,t=hi<=2?(C.role==='te'?'DOUBLE TAP OR HOLD: TRUCK':'DOUBLE TAP: SPIN/HURDLE  HOLD: TRUCK (RISKY)'):hi<=4?'FLICK FWD-DIAG: STIFF ARM  BACK: CUTBACK':'2 FINGERS: DEAD LEG  BACK-DIAG: PITCH';rect(W/2-tw(t,1)/2-4,H-16,tw(t,1)+8,11,'rgba(0,0,0,.6)');txt(t,W/2,H-14,'#ffe14a',1,'c')}}
  if(ptr.down&&ptr.moved>9&&S.carrier){}}
@@ -2258,7 +2302,7 @@ function drawBox(B){B=B||{ps:G.ps,score:G.score,n0:TEAMS[0].n,n1:TEAMS[1].n,back
  if(!L.length)txt('NO PLAYER STATS FOR THIS GAME',W/2,110,'#9fb7a0',1,'c');
  btn(W/2-60,H-24,120,18,B.backL||'BACK',B.back,{c:'#f2c230'})}
 function drawSBox(){bgPlain();drawBox({ps:SBOX.ps,score:SBOX.score,n0:SBOX.n0,n1:SBOX.n1,sim:SBOX.sim,top:0,backL:'CONTINUE',back:()=>{SBOX=null;SCR='season'}})}
-function drawPause(){rect(0,0,W,H,'rgba(0,0,0,.7)');txt('PAUSED',W/2,70,'#fff',3,'c');txt('TAP TO RESUME',W/2,106,'#cfe8cf',1,'c');btns=[];if(G&&!G.vs&&!G.prac&&!G.over)btn(W/2-60,126,120,20,'SIMULATE REST',simRest,{c:'#9fd8ff'});btn(W/2-50,G&&!G.vs&&!G.prac?180:156,100,20,'SETTINGS',()=>{SETOPEN=true},{c:'#9fb7a0'});btn(W/2-50,G&&!G.vs&&!G.prac?154:130,100,20,'QUIT GAME',()=>{paused=false;const vs=G&&G.vs;if(vs)vTx({k:'bye'});vClose();SCR=G&&G.ssn?'season':vs?'home':'title';G=null},{c:'#ff8b5a'})}
+function drawPause(){rect(0,0,W,H,'rgba(0,0,0,.7)');txt('PAUSED',W/2,70,'#fff',3,'c');txt('TAP TO RESUME',W/2,106,'#cfe8cf',1,'c');btns=[];if(G&&!G.vs&&!G.prac&&!G.over)btn(W/2-60,126,120,20,'SIMULATE REST',simRest,{c:'#9fd8ff'});btn(W/2-50,G&&!G.vs&&!G.prac?180:156,100,20,'SETTINGS',()=>{SETOPEN=true},{c:'#9fb7a0'});btn(W/2-70,G&&!G.vs&&!G.prac?206:182,140,20,'STARS + X-FACTORS',()=>{ABI={l:abList(),i:-1,g:true,p:true}},{c:'#ff9a4a',tc:'#14110a'});btn(W/2-50,G&&!G.vs&&!G.prac?154:130,100,20,'QUIT GAME',()=>{paused=false;const vs=G&&G.vs;if(vs)vTx({k:'bye'});vClose();SCR=G&&G.ssn?'season':vs?'home':'title';G=null},{c:'#ff8b5a'})}
 
 /* ---------- main loop ---------- */
 let last=performance.now();

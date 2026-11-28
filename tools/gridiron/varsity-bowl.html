@@ -795,7 +795,9 @@ function dbMove(d,S,Q,o){if(d.spy){if(S.carrier)return false;/* mirror the QB a 
    BOX, DEEP, PRESS). A new adjustment also gets a full-width slash banner with a flash and a whoosh. ROOKIE and PRO defenders give
    it away a little before the snap (the shifters fidget toward where they are going); VARSITY stands dead still. */
 const COVN={c2:'COVER 2',c3:'COVER 3',c4:'QUARTERS',c2m:'COVER 2 MAN',c3m:'COVER 3 MAN',man:'MAN FREE',blitz1:'BLITZ',blitz3:'FIRE ZONE'};
-const SHT=.36;
+/* owner Nov 28: the audible starts BEFORE the snap and runs on its own clock (S.shClk), not on the snap. A moment after you line up,
+   the caller flashes the sign, then the shifters dash to their new spots. Snap mid-shift and they finish it during the play. */
+const SHT=.5,SHSIG=.32;
 function dbShiftTarget(d,S){const Q=P.qb,los=G.los;
  if(d.spy)return{x:Math.max(los+30,Q.x+60),y:Q.y};
  if(d.brk){const f=d.brk;return d.role==='lb'?{x:Math.max(los+14,f.x+12),y:f.y+(CY-f.y)*.15}:{x:Math.max(f.x+56,los+62),y:f.y+(CY-f.y)*.12}}
@@ -803,59 +805,42 @@ function dbShiftTarget(d,S){const Q=P.qb,los=G.los;
  if(d.shL==='DEEP')return{x:d.x+S.dp.sd*.9+10,y:d.y+(d.zone?(d.zone.y-d.y)*.35:0)};
  if(d.shL==='PRESS'&&d.man)return{x:d.man.x+5,y:d.man.y};
  return null}
-function dbShiftGo(S){const sh=[];P.def.forEach(d=>{if(!d.shL)return;const t=dbShiftTarget(d,S);if(!t||Math.hypot(t.x-d.x,t.y-d.y)<6)return;d.shf={x0:d.x,y0:d.y,x1:t.x,y1:clamp(t.y,6,FH-6),T:SHT};sh.push(d)});
- if(!sh.length)return;S.shOn=1;S.gh=[];G.shk=Math.max(G.shk||0,.12);sfx.shift();
- sh.forEach(d=>{dust(d.x,d.y,7,'#d8c9a0');grass(d.x,d.y,4);if(covOn())fx.push({t:d.shL,x:d.shf.x1,y:d.shf.y1-30,l:.95,c:'#ffe14a'})});
- if(S.shNew)G.shB={l:1.05,L:1.05,t:'DEFENSE SHIFTS!',s:covOn()?(COVN[S.cov]||'')+(S.shNew?' - '+S.shNew:''):'READ IT YOURSELF'}}
-/* during the burst: eased dash with a little overshoot; returns true while it owns the defender */
-function dbShiftStep(d,S,dt){const f=d.shf;if(!f)return false;const u=(S.t-S.snapT)/f.T;
- if(u>=1||S.carrier||(S.ball&&!S.ball.done)){d.shf=null;d.shEnd=S.t;return false}
- const e=1+2.4*Math.pow(u-1,3)+1.4*Math.pow(u-1,2),ox=d.x,oy=d.y;/* ease out back */
- d.x=f.x0+(f.x1-f.x0)*e;d.y=f.y0+(f.y1-f.y0)*e;d.vx=(d.x-ox)/Math.max(dt,.001);d.vy=(d.y-oy)/Math.max(dt,.001);d.f=f.x1>=f.x0?1:-1;d.ph=(d.ph||0)+.12;
- if((d.ghT=(d.ghT||0)-dt)<=0){d.ghT=.03;S.gh.push({p:d,x:d.x,y:d.y,l:.26})}return true}
-/* pre-snap tell for ROOKIE and PRO: the shifters lean and bounce toward their real spot */
-function dbTell(p){if(!G||G.phase!=='presnap'||!p.shL||CFG.lvl>=2||!G.pl)return null;const t=dbShiftTarget(p,G.pl);if(!t)return null;const a=Math.atan2(t.y-p.y,t.x-p.x),k=(CFG.lvl===0?2.2:1.2)*(.5+.5*Math.sin(performance.now()/90+p.y));return{x:Math.cos(a)*k,y:Math.sin(a)*k*.6}}
-function dbDrawUnder(S){if(!S||!S.shOn)return;
- S.gh=(S.gh||[]).filter(q=>(q.l-=1/60)>0);
- S.gh.forEach(q=>{g.save();g.globalAlpha=clamp(q.l/.26,0,1)*.42;drawPlayer({...q.p,x:q.x,y:q.y,ball:false},{});g.restore()});
- P.def.forEach(d=>{const on=d.shf||(d.shEnd!=null&&S.t-d.shEnd<.6);if(!on)return;const x=Math.round(d.x-camX)+.5,y=Math.round(FT+d.y+2)+.5,pu=.5+.5*Math.sin(S.t*28);
-  g.lineWidth=2;g.strokeStyle='rgba(255,139,90,'+(d.shf?.95:.5*(1-(S.t-d.shEnd)/.6))+')';g.beginPath();g.ellipse(x,y,9+pu*2,4+pu,0,0,7);g.stroke();
-  if(d.shf){/* speed streak back to where he started */const f=d.shf,sx=f.x0-camX,sy=FT+f.y0;const gr=g.createLinearGradient(sx,sy,x,y-6);gr.addColorStop(0,'rgba(255,225,74,0)');gr.addColorStop(1,'rgba(255,225,74,.8)');g.strokeStyle=gr;g.lineWidth=3;g.beginPath();g.moveTo(sx,sy-6);g.lineTo(x,y-6);g.stroke()}})}
-function dbDrawBanner(){const B=G&&G.shB;if(!B||B.l<=0)return;const u=1-B.l/B.L,y0=FT+8,h=30;
- const inn=clamp(u/.13,0,1),out=clamp((u-.8)/.2,0,1),ox=(1-inn)*(W+60)-out*(W+60);
- if(u<.07){g.fillStyle='rgba(255,255,255,'+(.35*(1-u/.07))+')';g.fillRect(0,0,W,H)}
- g.save();g.translate(Math.round(ox),0);
- const sk=14;g.fillStyle='rgba(12,10,18,.88)';g.beginPath();g.moveTo(-20+sk,y0);g.lineTo(W+20+sk,y0);g.lineTo(W+20,y0+h);g.lineTo(-20,y0+h);g.closePath();g.fill();
- g.fillStyle='#ff8b5a';g.fillRect(-20,y0-2,W+40,2);g.fillRect(-20,y0+h,W+40,2);
- for(let i=0;i<6;i++){g.fillStyle='rgba(255,139,90,'+(.18+.08*i)+')';const bx=W-90+i*14;g.beginPath();g.moveTo(bx,y0);g.lineTo(bx+8,y0);g.lineTo(bx+8-sk,y0+h);g.lineTo(bx-sk,y0+h);g.closePath();g.fill()}
- const tx=W/2+(1-clamp(u/.2,0,1))*-40;txt(B.t,tx,y0+4,u%.16<.08&&u<.32?'#fff':'#ff8b5a',2,'c');txt(B.s,W/2,y0+21,'#ffe14a',1,'c',true);
+/* call it: work out who moves; the sign goes up now, the players move SHSIG later */
+function dbShiftGo(S){if(S.shTrig)return;S.shTrig=1;if(!P||!P.def)return;const sh=[],t0=(S.shClk||0)+SHSIG;
+ P.def.forEach(d=>{if(!d.shL)return;const t=dbShiftTarget(d,S);if(!t||Math.hypot(t.x-d.x,t.y-d.y)<6)return;d.shf={x1:t.x,y1:clamp(t.y,6,FH-6),T:SHT,t0};sh.push(d)});
+ if(!sh.length)return;S.shOn=1;S.gh=[];
+ const who=P.lb.find(b=>b.spy)||P.lb[1]||sh[0];G.aud2={l:1.4,L:1.4,p:who,t2:covOn()?(COVN[S.cov]||''):''};sfx.tap()}
+function dbShiftTick(dt){const S=G.pl;if(!S||!P||!P.def||S.pl.k==='ret')return;S.shClk=(S.shClk||0)+dt;
+ if(S.shAt==null)S.shAt=rnd(.45,.85);
+ if(!S.shTrig&&S.shClk>=S.shAt)dbShiftGo(S);
+ const stop=S.carrier||(S.ball&&!S.ball.done)||S.done;
+ P.def.forEach(d=>{const f=d.shf;if(!f)return;if(stop){d.shf=null;d.shEnd=S.shClk;return}
+  const u=(S.shClk-f.t0)/f.T;if(u<0)return;
+  if(f.x0==null){f.x0=d.x;f.y0=d.y;dust(d.x,d.y,7,'#d8c9a0');grass(d.x,d.y,4);if(!S.shBoom){S.shBoom=1;G.shk=Math.max(G.shk||0,.12);sfx.shift()}}
+  if(u>=1){d.x=d.tx=d.x0=f.x1;d.y=d.ty=d.y0=f.y1;d.vx=d.vy=0;d.shf=null;d.shEnd=S.shClk;return}
+  const e=1+2.4*Math.pow(u-1,3)+1.4*Math.pow(u-1,2),ox=d.x,oy=d.y;/* ease out back */
+  d.x=f.x0+(f.x1-f.x0)*e;d.y=f.y0+(f.y1-f.y0)*e;d.vx=(d.x-ox)/Math.max(dt,.001);d.vy=(d.y-oy)/Math.max(dt,.001);d.f=f.x1>=f.x0?1:-1;d.ph=(d.ph||0)+.12;
+  if((d.ghT=(d.ghT||0)-dt)<=0){d.ghT=.035;S.gh.push({p:d,x:d.x,y:d.y,l:.26})}});
+ S.gh=(S.gh||[]).filter(q=>(q.l-=dt)>0)}
+/* pre-snap tell for ROOKIE and PRO: before the audible the shifters lean and bounce toward their real spot */
+function dbTell(p){if(!G||G.phase!=='presnap'||!p.shL||CFG.lvl>=2||!G.pl||G.pl.shTrig)return null;const t=dbShiftTarget(p,G.pl);if(!t)return null;const a=Math.atan2(t.y-p.y,t.x-p.x),k=(CFG.lvl===0?2.2:1.2)*(.5+.5*Math.sin(performance.now()/90+p.y));return{x:Math.cos(a)*k,y:Math.sin(a)*k*.6}}
+function dbDrawUnder(S){if(!S||!S.shOn)return;const T=S.shClk||0;
+ (S.gh||[]).forEach(q=>{g.save();g.globalAlpha=clamp(q.l/.26,0,1)*.42;drawPlayer({...q.p,x:q.x,y:q.y,ball:false},{});g.restore()});
+ P.def.forEach(d=>{const mv=d.shf&&d.shf.x0!=null,on=mv||(d.shEnd!=null&&T-d.shEnd<.7);if(!on)return;const x=Math.round(d.x-camX)+.5,y=Math.round(FT+d.y+2)+.5,pu=.5+.5*Math.sin(T*28),k=mv?1:1-(T-d.shEnd)/.7;
+  g.lineWidth=2;g.strokeStyle='rgba(255,139,90,'+(.95*k)+')';g.beginPath();g.ellipse(x,y,9+pu*2,4+pu,0,0,7);g.stroke();
+  if(mv){const f=d.shf,sx=f.x0-camX,sy=FT+f.y0;const gr=g.createLinearGradient(sx,sy,x,y-6);gr.addColorStop(0,'rgba(255,225,74,0)');gr.addColorStop(1,'rgba(255,225,74,.8)');g.strokeStyle=gr;g.lineWidth=3;g.beginPath();g.moveTo(sx,sy-6);g.lineTo(x,y-6);g.stroke()}
+  if(covOn()&&d.shL){g.save();g.globalAlpha=clamp(k,0,1);txt(d.shL,x,y-34,'#ffe14a',1,'c');g.restore()}})}
+/* the audible sign: a little signal board on a stick pops up over the caller, flashes AUDIBLE!, then the call (if SHOW THEIR COVERAGE is on) */
+function dbDrawSign(){const A=G&&G.aud2;if(!A||A.l<=0||!A.p)return;const u=1-A.l/A.L,p=A.p;
+ const t1='AUDIBLE!',t2=A.t2,w=Math.max(tw(t1,1),t2?tw(t2,1):0)+10,h=t2?21:12,pop=u<.12?Math.round((1-u/.12)*-8):0,fade=u>.85?1-(u-.85)/.15:1;
+ const x=Math.round(p.x-camX),top=Math.round(FT+p.y)-30-h+pop;g.save();g.globalAlpha=clamp(fade,0,1);
+ rect(x-1,top+h,2,10-pop,'#3a2a18');/* the stick */
+ const wig=u<.5?Math.round(Math.sin(u*60)*1.5):0;/* he shakes it */
+ rect(x-w/2-1+wig,top-1,w+2,h+2,'#000');rect(x-w/2+wig,top,w,h,u%.2<.1&&u<.5?'#fff':'#ff8b5a');rect(x-w/2+wig,top,w,2,'rgba(255,255,255,.5)');
+ txt(t1,x+wig,top+3,'#14110a',1,'c',true);if(t2)txt(t2,x+wig,top+12,'#14110a',1,'c',true);
+ if(u<.5){g.strokeStyle='rgba(255,225,74,.9)';g.lineWidth=1;[-1,1].forEach(sd=>{const bx=x+wig+sd*(w/2+3);g.beginPath();g.moveTo(bx,top+3);g.lineTo(bx+sd*4,top);g.moveTo(bx,top+h/2);g.lineTo(bx+sd*5,top+h/2);g.moveTo(bx,top+h-3);g.lineTo(bx+sd*4,top+h);g.stroke()})}
  g.restore()}
-/* COVERAGE READ (owner Nov 28: a Settings toggle to choose whether it shows you what coverage they are in and the details).
-   SET.cov on: before the snap a card names the coverage, what it is, how many rush, any special jobs and where it is weak, and the field shows
-   every assignment (blue = deep zone, yellow = short zone, red line = man, red arrow = blitz, purple = QB spy, orange = double team).
-   At the snap the shift tags and the banner's coverage line show. SET.cov off: you read it yourself; the shift still bursts, untagged. */
-const COVD={c2:['2 DEEP SAFETIES, 5 UNDER','HOLE: DEEP MIDDLE, SIDELINE BEHIND THE CORNER'],c3:['3 DEEP, 4 UNDER','HOLE: THE FLATS AND THE SEAMS'],c4:['4 DEEP, 3 UNDER','HOLE: SHORT, UNDERNEATH AND THE FLATS'],
- c2m:['2 DEEP, MAN UNDERNEATH','HOLE: DEEP MIDDLE BETWEEN THE SAFETIES'],c3m:['3 DEEP, MAN UNDERNEATH','HOLE: BEAT YOUR MAN TO THE OUTSIDE'],man:['MAN, 1 SAFETY DEEP','HOLE: CROSSERS AND RUB ROUTES'],
- blitz1:['MAN, 1 DEEP','HOT: THROW IT QUICK, SLANTS'],blitz3:['3 DEEP, 3 UNDER','HOT: QUICK SEAM OR FLAT']};
-const covOn=()=>SET.cov!==false;
-function covLast(p){return p&&p.name?String(p.name).trim().split(/\s+/).pop():''}
-function drawCovMap(){const S=G.pl;if(!covOn()||!S||!P||!P.def||S.pl.k==='ret'||G.phase!=='presnap')return;const los=G.los,Q=P.qb;
- g.save();P.def.forEach(d=>{const x=d.x-camX,y=FT+d.y;
-  if(d.blitz){g.strokeStyle='rgba(255,70,70,.9)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);const qx=Q.x-camX+14,qy=FT+Q.y;g.lineTo(qx,qy);g.stroke();g.fillStyle='rgba(255,70,70,.9)';g.beginPath();g.moveTo(qx,qy);g.lineTo(qx+6,qy-4);g.lineTo(qx+6,qy+4);g.fill();return}
-  if(d.spy){g.setLineDash([2,2]);g.strokeStyle='rgba(190,120,255,.95)';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(Q.x-camX,FT+Q.y);g.stroke();g.setLineDash([]);return}
-  if(d.brk){g.strokeStyle='rgba(255,139,90,.95)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(d.brk.x-camX,FT+d.brk.y);g.stroke();return}
-  if(d.man){g.setLineDash([3,2]);g.strokeStyle='rgba(255,90,90,.8)';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(d.man.x-camX,FT+d.man.y);g.stroke();g.setLineDash([]);return}
-  if(d.zone&&d.role!=='dl'){const deep=d.zone.x-los>70,zx=d.zone.x-camX,zy=FT+d.zone.y,rx=deep?34:24,ry=deep?28:18;
-   g.fillStyle=deep?'rgba(70,150,255,.22)':'rgba(255,220,60,.2)';g.strokeStyle=deep?'rgba(120,180,255,.75)':'rgba(255,225,90,.7)';g.lineWidth=1;g.beginPath();g.ellipse(zx,zy,rx,ry,0,0,7);g.fill();g.stroke();
-   g.strokeStyle='rgba(255,255,255,.25)';g.beginPath();g.moveTo(x,y);g.lineTo(zx,zy);g.stroke()}});g.restore()}
-function drawCovCard(){const S=G.pl;if(!covOn()||!S||!P||S.pl.k==='ret'||G.phase!=='presnap'||!COVD[S.cov])return;const D=S.dp||{},cd=COVD[S.cov];
- const rush=4+P.lb.filter(b=>b.blitz).length,jobs=[];const sp=P.lb.find(b=>b.spy),bk=P.def.find(d=>d.brk),bx=P.s.find(d=>d.box);
- if(sp)jobs.push('SPY ON QB');if(bk)jobs.push('DOUBLE ON '+covLast(bk.brk));if(bx)jobs.push('8 IN BOX');if(D.sd>14)jobs.push('SAFETIES DEEP');if(D.cu<.75)jobs.push('PRESS');
- /* sits in the stands strip above the field so it never covers a receiver */
- const l1=COVN[S.cov]+' - '+cd[0]+' - '+rush+' RUSH',l2=jobs.length?jobs.join(', '):'BASE LOOK',x=3,y=15,w=Math.min(292,Math.max(tw(l1,1),tw(l2,1),tw(cd[1],1))+10),h=25;
- rect(x-1,y-1,w+2,h+2,'#000');rect(x,y,w,h,'rgba(6,12,20,.9)');rect(x,y,2,h,S.blitz?'#ff5a5a':'#5aa8ff');
- {const tl=COVN[S.cov];txt(tl,x+6,y+2,S.blitz?'#ff8b8b':'#fff',1,'l',true);txt(l1.slice(tl.length),x+6+tw(tl,1),y+2,'#cfd6e0',1,'l',true)}
- txt(l2,x+6,y+10,'#ffb27a',1,'l',true);txt(cd[1],x+6,y+18,'#7dff7d',1,'l',true)}
+const covOn=()=>SET.cov!==false;/* Settings: SHOW THEIR COVERAGE */
 /* DB-END */
 
 /* ---------- play setup ---------- */
@@ -1316,8 +1301,8 @@ function stepDef(dt){
   if(d.slow>0)d.slow-=dt;
   let sp=d.spd*(d.slow>0?.5:1)*(d.blk?.22:1);
   if(!sn)return;
-  if(!S.shTrig&&S.pl.k!=='ret'){S.shTrig=1;dbShiftGo(S)}
-  if(d.shf&&dbShiftStep(d,S,dt))return;
+  if(!S.shTrig&&S.pl.k!=='ret')dbShiftGo(S);/* snapped before they called it: call it now */
+  if(d.shf&&d.shf.x0!=null)return;/* mid-shift: dbShiftTick moves him */
   d.tt-=dt;
   let tx,ty;const _o={};
   const ballIn=S.ball&&!S.ball.done&&!S.ball.drop;
@@ -1641,7 +1626,7 @@ function draw(){
  else if(ph==='banner')drawBanner();
  else if(ph==='final')drawFinal();
  else if(ph==='wait')drawWait();
- drawZones();dbDrawBanner();drawCovCard();
+ drawZones();
  if(G.vs&&G.vs.gone)drawGone();
  if(paused)ABI?drawAbi():SETOPEN?drawSettings():drawPause()}
 /* goalposts (owner, Nov 25): on the end line at the back of each end zone. 3/4 view: height goes up the screen and a little toward the
@@ -1677,8 +1662,8 @@ function drawWorld(){
   [[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>pxi(GSTAR,sx+a,sy+b,1,'#3a2400'));pxi(GSTAR,sx,sy,1,'#ffc400');pxi(GSTAR_HI,sx,sy,1,'#fff09a')})}
  /* owner Nov 27: read cue. A faint ring under defenders the moves can beat: orange = running straight at you (juke / dead leg), blue = beside you (stiff arm) */
  if(G.phase==='play'&&S&&C&&C.ball&&!S.done&&!S.ko&&P&&P.def)P.def.forEach(d=>{if(!alive(d))return;const t=thr(d,C),dx=(d.x-C.x)*(C.f||1);let col=null;if(t.dd<36&&t.sp>40&&t.cl>.75)col='255,150,40';else if(t.dd<22&&dx>-10&&dx<9&&Math.abs(d.y-C.y)>=4)col='120,200,255';if(!col)return;const x=Math.round(d.x-camX)+.5,y=Math.round(FT+d.y+2)+.5;g.lineWidth=1.5;g.strokeStyle='rgba('+col+',.55)';g.beginPath();g.ellipse(x,y,8,3.5,0,0,7);g.stroke()});
- drawCovMap();dbDrawUnder(S);
- list.forEach(p=>{const _t=dbTell(p);if(_t){p.x+=_t.x;p.y+=_t.y}drawPlayer(p,{ring:G.phase==='play'&&S&&!S.done&&((C&&p===C)||(!C&&!S.thrown&&p===P.qb))});if(_t){p.x-=_t.x;p.y-=_t.y}});drawPT();
+ dbDrawUnder(S);
+ list.forEach(p=>{const _t=dbTell(p);if(_t){p.x+=_t.x;p.y+=_t.y}drawPlayer(p,{ring:G.phase==='play'&&S&&!S.done&&((C&&p===C)||(!C&&!S.thrown&&p===P.qb))});if(_t){p.x-=_t.x;p.y-=_t.y}});drawPT();dbDrawSign();
  /* labels */
  if(P&&P.def&&((G.phase==='play'&&S&&S.pl&&S.pl.k!=='ret'&&!S.done&&S.t<S.snapT+.25)))nameTags();
  /* the ball */
@@ -2799,7 +2784,7 @@ function drawSettings(){const inG=!!G;btns=[];btns.push({x:0,y:0,w:W,h:H,fn:()=>
   const lk=SS&&SS.sl&&!SS.done&&ssLk()&&SS.lvl!==CFG.lvl;txt(dsc[CFG.lvl]+(lk?' · THIS SEASON STAYS '+LVL[SS.lvl].n:''),W/2,135,lk?'#ffd23f':'#9fb7a0',1,'c',true)}
  /* owner Nov 28: show their coverage and its details, or read it yourself */
  {const on=covOn();txt('SHOW THEIR COVERAGE',W/2-62,153,'#f2c230',1,'c');btn(W/2+30,147,52,18,'ON',()=>{SET.cov=true;setSave()},{c:on?'#58e06a':'#3d4b3f',tc:on?'#14110a':'#cfd6e0'});btn(W/2+88,147,52,18,'OFF',()=>{SET.cov=false;setSave()},{c:!on?'#ff8b5a':'#3d4b3f',tc:!on?'#14110a':'#cfd6e0'});
-  txt(on?'NAMES THE COVERAGE BEFORE THE SNAP, DRAWS EVERY ZONE, MAN AND BLITZ, SHOWS THE HOLE':'NO HELP: READ THE DEFENSE YOURSELF',W/2,170,'#9fb7a0',1,'c',true)}
+  txt(on?'THEIR AUDIBLE SIGN SHOWS THE CALL AND THE SHIFT TAGS':'AUDIBLE SIGN ONLY: READ THE COVERAGE YOURSELF',W/2,170,'#9fb7a0',1,'c',true)}
  btn(W/2-100,182,200,20,'SKILL MOVES KEY: HOW + WHEN',()=>{SETPG='moves'},{c:'#9fd8ff',tc:'#14110a'});
  const T=SET.ctl==='touch';txt(T?'PHONE: DRAG TO RUN, FLICK TO JUKE, TAP TO DIVE':'COMPUTER: DRAG THE MOUSE TO RUN, ARROWS/WASD TO JUKE, SPACE TO DIVE',W/2,208,'#9fb7a0',1,'c',true);
  btn(W/2-50,222,100,22,'DONE',()=>{SETPG='';SETRST=false;if(inG)SETOPEN=false;else SCR='home'},{c:'#f2c230'});
@@ -2924,9 +2909,10 @@ function drawPause(){rect(0,0,W,H,'rgba(0,0,0,.7)');txt('PAUSED',W/2,70,'#fff',3
 let last=performance.now();
 function update(dt){
   if(G&&!paused){
-   stepPT(dt);if(G.shk>0)G.shk=Math.max(0,G.shk-dt);if(G.shB&&G.shB.l>0)G.shB.l-=dt;if(G.zb&&G.zb.l>0)G.zb.l-=dt;
+   stepPT(dt);if(G.shk>0)G.shk=Math.max(0,G.shk-dt);if(G.aud2&&G.aud2.l>0)G.aud2.l-=dt;if(G.zb&&G.zb.l>0)G.zb.l-=dt;
    if(G.phase==='play'&&G.pl&&!G.pl.done&&!G.ot&&!G.prac&&!G.over&&!G.vs){const S=G.pl;if(!S.ko&&(S.t>=S.snapT||S.pick)&&G.clock>0){const d=Math.min(dt,G.clock);G.clock-=d;G.live=(G.live||0)+d}}
    if(P&&P.all)P.all.forEach(p=>{if(flyStep(p,dt))return;if(p.jmpT>0){p.jmpT-=dt;const u=1-p.jmpT/p.jmp0;p.air=Math.max(0,Math.sin(Math.min(1,u)*Math.PI))*11;p.pose='up';if(p.jmpT<=0){p.jmpT=0;p.air=0;p.pose=null}return}if(p.poseT>0){p.poseT-=dt;if(p.pose==='blk')p.air=Math.max(0,Math.sin((1-p.poseT/p.poseT0)*Math.PI))*(p.pose==='blk'?9:7);if(p.poseT<=0){p.pose=null;p.air=0}}});
+   if(G.pl&&(G.phase==='presnap'||G.phase==='play'))dbShiftTick(dt);
    if(G.phase==='play'&&G.pl)stepPlay(dt);
    else if(G.phase==='presnap'&&P){P.all.forEach(p=>{p.vx=0;p.vy=0})}
    else if(G.phase==='result'){G.rt+=dt;if(G.pl)stepAnim(dt);if(G.pl&&G.pl.res)stepDef2(dt)}

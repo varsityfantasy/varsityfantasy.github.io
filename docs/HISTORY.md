@@ -1778,3 +1778,8 @@ Owner ask: the defense should not start the game in the matching look; it should
 ## v820 (Nov 29) Varsity Bowl: double tap to run a motion play
 Owner ask: on a run play with motion, double tap the screen to start the motion and the rest is automatic.
 - Called run play with `pl.mo`: double tap anywhere pre-snap (2 taps within 380 ms, `G.tapT`, in `gesture`) calls `snap()`; motion runs, then the snap and handoff happen on their own. Single tap does nothing. Hint `DOUBLE TAP TO START THE MOTION` at the bottom. Also: tapping the RB on any called run play now snaps THAT play (it used to swap in a random stock run).
+
+## v821 (Nov 29) Varsity Bowl: kickoff animation matches the kick
+Owner ask: better kickoff animation, accurate to the distance and style of the kick.
+- `koRes` now sets the real landing spot: touchback lands in the end zone, a return lands inside the 15 and the returner runs it to the spot, out of bounds lands at the sideline, squib lands on the spot (their yard line), onside travels 11-14 yd. Flight time scales with distance, arc height with distance (`drawKickoff` in `drawKick`).
+- Animation: kicker run-up and strike (t starts at -.55, contact burst + brief slow-mo), DEEP high arc, SQUIB low liner then 4 shrinking bounces, ONSIDE short hop then high pop; returner drifts under it with arms up, catches, weaves back; coverage swarms the carrier; a front-line man picks up squibs; label after the play ends. Test hooks `__vb.koStart/koRes`.

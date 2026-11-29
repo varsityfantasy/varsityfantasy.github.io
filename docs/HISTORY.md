@@ -1731,3 +1731,4 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 - v794: San Diego High renamed San Diego everywhere (games.js, school list, D-III bracket); alias kept in team_aliases.txt so new scores still match.
 - v795: Varsity Bowl offensive line tightened (17 px apart, was 24); TE, slot WR and DL moved to match so receivers have room.
 - v796: Varsity Bowl fumbles about half as common (tackles, sacks, failed trucks, wrong reads, strips); after a handoff every defender, unblocked DL included, reacts within ~0.5 s so the RB gets no free run.
+- v797: D-II final scored, St. Augustine 30, Poway 14.

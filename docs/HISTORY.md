@@ -1726,3 +1726,5 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 ## v789: basketball overalls on the new engine (tools/ovr/update_ovr_bb.py), no cap on 99s (manual 99s stay), hand-set outside opponents in tools/data/outside_teams.json, one name per school in school lists (SCH_PL/SCH_CAN; also fixes season-end weeks for 8 SD schools) (owner).
 
 ## v790: champion players: gold avatar outline replaced by a ring icon beside the name (CHRING) (owner).
+
+## v791: level (schedule/division) bonus 10% stronger, 14 -> 15.4, both sports; ratings recomputed from the pre-v788 baseline (owner).

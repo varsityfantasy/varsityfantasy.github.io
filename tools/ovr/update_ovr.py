@@ -142,7 +142,7 @@ def section(sec):
             if r['sub'] == 'QB': v += 3
             if r['sub'] in ('WR', 'DL'): v -= .3
             if r['sub'] == 'DB': v *= .97
-            v += 14 * (r['lvl'] - ml)
+            v += 15.4 * (r['lvl'] - ml)
             out[r['key']] = (float(v), [max(1, min(99, int(round(x * 100)))) for x in (A[i], B[i], r['pk'], S[i])])
         return out
     runs = {c: run(c) for c in set(cut.values())}

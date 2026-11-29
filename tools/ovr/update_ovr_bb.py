@@ -83,7 +83,7 @@ def section(sec):
         A = pctiles([r['za'] for r in rows]); B = pctiles([r['zb'] for r in rows])
         C = pctiles([.6 * A[i] + .1 * B[i] + .3 * r['pk'] for i, r in enumerate(rows)]); S = pctiles([r['lvl'] for r in rows]); ml = np.mean([r['lvl'] for r in rows])
         for i, r in enumerate(rows):
-            v = 70 + 11 * norm.ppf(min(C[i], 1 - .5 / len(rows))) + 14 * (r['lvl'] - ml)
+            v = 70 + 11 * norm.ppf(min(C[i], 1 - .5 / len(rows))) + 15.4 * (r['lvl'] - ml)
             target[r['key']] = (float(v), r['played'], [max(1, min(99, int(round(x * 100)))) for x in (A[i], B[i], r['pk'], S[i])])
     return d, target, latest, {p['key'] for p in P if p['school'] in out}
 js = open('ovr.js').read(); OVR = json.loads(js[js.index('OVR_ALL=') + 8:js.rindex(';')])

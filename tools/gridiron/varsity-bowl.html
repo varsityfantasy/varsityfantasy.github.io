@@ -847,7 +847,7 @@ const covOn=()=>SET.cov!==false;/* Settings: SHOW THEIR COVERAGE */
 function setupPlay(pl){
  G.tags={};G.slow=0;   /* owner Nov 26: tags you tapped on show for this play only; the next play goes back to the default (85+) */
  const los=G.los,R=CFG.ros,dO=G.oppO,S={pl,t:0,thrown:false,carrier:null,ball:null,done:false,qbRan:false,rush:false,blitz:false,hoT:pl.draw?1.1:.5,handed:false,pressure:0,land:null,res:null,end:0,flo:0};
- S.dp=dbPlan(pl);S.blitz=pl.k==='pass'&&Math.random()<S.dp.bz;
+ S.dp=dbPlan(pl);S.blitz=pl.k==='pass'&&Math.random()<S.dp.bz;const fD=G.forceDef;G.forceDef=null;if(fD)S.blitz=fD.blitz;
  const olo=rosOl();
  P={ol:[],dl:[],lb:[],cb:[],s:[],rc:[],all:[]};
  for(let i=0;i<5;i++)P.ol.push(mkP('ol',0,los-7,CY-48+i*24,olo,'OL'));
@@ -873,7 +873,7 @@ function setupPlay(pl){
  const cb0=mkP('cb',1,los+11,14,dm(),'CB'),cb1=mkP('cb',1,los+11,FH-14,dm(),'CB'),s0=mkP('s',1,los+40,46,dm(),'S'),s1=mkP('s',1,los+48,FH-46,dm(),'S');
  [cb0,cb1,s0,s1].forEach(p=>p.spd=(58+28*p.a)*SPD*.82);P.cb=[cb0,cb1];P.s=[s0,s1];
  const Z=(d,x,y)=>{d.man=null;d.zone={x:los+x,y:y}};
- const cov=S.cov=dbCov(S.dp,S.blitz);
+ const cov=S.cov=fD?fD.cov:dbCov(S.dp,S.blitz);
  const LB=P.lb;
  if(cov==='c2'){Z(cb0,16,14);Z(cb1,16,FH-14);Z(s0,92,FH*.3);Z(s1,92,FH*.7);Z(LB[0],40,FH*.22);Z(LB[1],44,CY);Z(LB[2],40,FH*.78)}
  else if(cov==='c3'){Z(cb0,96,24);Z(cb1,96,FH-24);Z(s0,104,CY);Z(s1,40,FH*.5);Z(LB[0],40,FH*.2);Z(LB[1],46,CY);Z(LB[2],40,FH*.8)}
@@ -2552,7 +2552,8 @@ function pbBoard(B,c,o){o=o||{};
  for(const hy of[HL,HR])for(let yd=-5;yd<=20;yd++){const x=Math.round(B.x+(B.los+yd*YD)*B.s);if(x>=B.x&&x<B.x+B.w)rect(x,Math.round(B.y+hy*B.sy),1,1,'rgba(220,255,230,.18)')}
  const lx=Math.round(B.x+B.los*B.s);
  /* ghost defense (chalk X's) */
- if(o.big){const dX=(x,y)=>{const px=Math.round(B.x+(B.los+x)*B.s),py=Math.round(B.y+y*B.sy);for(let k=-2;k<=2;k++){rect(px+k,py+k,1,1,'rgba(255,120,120,.28)');rect(px+k,py-k,1,1,'rgba(255,120,120,.28)')}};
+ if(o.big&&PD&&PD.huddle&&c===PD.c)pbDefDraw(B,PD.huddle);
+ else if(o.big){const dX=(x,y)=>{const px=Math.round(B.x+(B.los+x)*B.s),py=Math.round(B.y+y*B.sy);for(let k=-2;k<=2;k++){rect(px+k,py+k,1,1,'rgba(255,120,120,.28)');rect(px+k,py-k,1,1,'rgba(255,120,120,.28)')}};
   [-39,-13,13,39].forEach(d=>dX(10,CY+d));[-66,0,66].forEach(d=>dX(24,CY+d));dX(11,14);dX(11,FH-14);dX(44,46);dX(52,FH-46)}
  /* routes */
  const pt0=k=>pbStart(k,B),pt=k=>{const e=pbMoE(c,k),a=pt0(k);return [a[0]+e[0]*B.s,a[1]+e[1]*B.sy]};
@@ -2624,10 +2625,12 @@ function drawPBook(){
 function drawPDraw(){
  if(!PD){SCR='pbook';return}const c=PD.c;
  menuBg(22);rect(0,0,W,28,'#0d0b07');rect(0,27,W,1,'#f2c230');
- btn(4,6,36,14,'BACK',()=>{if(PD.dirty&&!PD.cf){PD.cf=1;pdMsg('UNSAVED - TAP BACK AGAIN');return}PD=null;SCR='pbook'},{c:PD.cf?'#ff6b6b':'#4a5a4c',tc:PD.cf?'#14110a':'#cfe8cf'});
- txt('PLAY DESIGNER',48,4,'#ffd23f',1,'l');{const w=txt(c.n,48,15,'#fff',1,'l');if(SET.ctl==='kb'&&Math.floor(tNow*2)%2)rect(50+w,15,5,7,'#ffd23f')}
- btn(160,8,52,14,'NEW NAME',()=>{c.n=pbName();PD.dirty=1},{c:'#3d4b3f',tc:'#cfe8cf'});
- if(SET.ctl==='kb')txt('TYPE TO RENAME',218,12,'#5f7a62',1,'l',true);
+ const HU=PD.huddle;
+ if(HU)btn(4,6,36,14,'BACK',()=>pbHuddleEnd(false),{c:'#4a5a4c',tc:'#cfe8cf'});
+ else btn(4,6,36,14,'BACK',()=>{if(PD.dirty&&!PD.cf){PD.cf=1;pdMsg('UNSAVED - TAP BACK AGAIN');return}PD=null;SCR='pbook'},{c:PD.cf?'#ff6b6b':'#4a5a4c',tc:PD.cf?'#14110a':'#cfe8cf'});
+ if(HU){const dn=['','1ST','2ND','3RD','4TH'][HU.dn]||'';txt('TIMEOUT - '+dn+' & '+(HU.gl?'GOAL':HU.tg),48,4,'#ff9a5a',1,'l');txt('THEY SHOW',224,4,'#9fb7a0',1,'l',true);txt(COVN[HU.cov]||HU.cov,224,14,'#ff6b6b',1,'l')}else txt('PLAY DESIGNER',48,4,'#ffd23f',1,'l');{const w=txt(c.n,48,15,'#fff',1,'l');if(SET.ctl==='kb'&&Math.floor(tNow*2)%2)rect(50+w,15,5,7,'#ffd23f')}
+ if(!HU)btn(160,8,52,14,'NEW NAME',()=>{c.n=pbName();PD.dirty=1},{c:'#3d4b3f',tc:'#cfe8cf'});
+ if(SET.ctl==='kb'&&!HU)txt('TYPE TO RENAME',218,12,'#5f7a62',1,'l',true);
  [['pass','PASS'],['run','RUN']].forEach(([k,l],i)=>{const on=c.k===k;btn(W-110+i*52,6,48,16,l,()=>{if(c.k!==k){pdPush();c.k=k;c.tr=null;PD.dirty=1;if(k==='run'&&!(c.r.rb&&c.r.rb.length)){c.r.rb=PBQR.DIVE();delete c.bk.rb}if(k==='run'&&c.hot==='rb')c.hot=null}},{c:on?(k==='run'?'#ffd23f':'#5ff2ff'):'#2a3346',tc:on?'#14110a':'#8a93a6'})});
  /* the board */
  const B=pdBoardB();
@@ -2678,6 +2681,8 @@ function drawPDraw(){
   {const mt=c.mo&&c.mo.k===k?c.mo.t:null,mi=PBMO.indexOf(mt),lock=c.tr==='jet'&&c.mo&&c.mo.k===k;
    btn(px+6,yy+38,pw-12,16,'MOTION: '+(mt||'NONE')+(lock?' (JET SWEEP)':''),()=>{if(lock){pdMsg('JET SWEEP NEEDS HIS MOTION');return}if(c.k==='run'&&k==='rb'&&c.tr!=='jet'){pdMsg('THE RUNNER STAYS PUT');return}pdPush();const nt=PBMO[(mi+1)%PBMO.length];c.mo=nt?{k,t:nt,p:pbMoP(k,nt)}:null;PD.dirty=1;if(nt)pdMsg(nt+' MOTION - TAP AGAIN TO CHANGE')},{c:mt?'#c9b8ff':'#2a3346',tc:mt?'#14110a':'#cfe8cf'})}}
  /* save / test / delete */
+ if(HU){const pu=Math.round((Math.sin(tNow*5)+1)*1.5);rect(px-1-pu,by-1-pu,96+2*pu,20+2*pu,'rgba(125,255,125,.25)');btn(px,by,94,18,'RUN IT >',()=>{const e=pdValid();if(e){pdMsg(e);return}pbHuddleEnd(true)},{c:'#7dff7d'});
+  btn(px+98,by,62,18,HU.save?'+ SAVED':'+ PLAYBOOK',()=>{HU.save=HU.save?0:1;pdMsg(HU.save?'IT GOES IN YOUR PLAYBOOK TOO':'JUST THIS PLAY')},{c:HU.save?'#ffd23f':'#2a3346',tc:HU.save?'#14110a':'#cfe8cf'});return}
  btn(px,by,58,18,'SAVE',pdSave,{c:'#ffd23f'});
  btn(px+62,by,46,18,'TEST',()=>{if(!pdSave(true))return;PBT=pbPlay(PD.c);PD.ret=1;SCR='game';resetGame({prac:true})},{c:'#7dff7d'});
  if(!PD.isNew)btn(px+112,by,48,18,PD.del?'SURE?':'DELETE',()=>{if(!PD.del){PD.del=1;return}PB.plays=PB.plays.filter(p=>p.id!==c.id);pbSave();PD=null;SCR='pbook'},{c:PD.del?'#ff6b6b':'#3a2a2a',tc:PD.del?'#14110a':'#ff9a9a'})}
@@ -2811,6 +2816,27 @@ function trickStep(S,t,dt){const tr=S.pl.tr,Q=P.qb;if(!tr||t<S.snapT||S.done)ret
    P.def.forEach(d=>{if(d.role!=='dl')d.fr=Math.min(d.fr,t+rnd(.15,.5))});ptr.sx=ptr.x;ptr.sy=ptr.y;fx.push({t:'OPTION! PITCH IT: '+(SET.ctl==='kb'?'P':'FLICK BACK'),x:Q.x+40,y:Q.y-30,l:1.6,c:'#ffd23f'})}}
  else if(tr==='reverse'){const rb=S.bc,rv=P[S.pl.hot];
   if(S.handed&&!S.f2&&S.carrier===rb&&rv&&rv!==rb&&(st>=S.hoT+.32||dst(rb,rv)<34)){S.f2=1;S.lock=null;const d=dst(rb,rv);tossTo(S,rb,rv,clamp(d/190,.14,.45),6,p=>giveBall(S,p,'REVERSE!','#ffd23f'))}}}
+/* ---- timeout huddle (owner Nov 28, v783): call a timeout and draw a play against the defense they are showing ----
+   The live game is parked (PBH) while you draw; the board shows their real alignment, zones, man assignments and blitzers.
+   RUN IT puts the game back and runs your play against that same coverage (G.forceDef, used once in setupPlay). */
+let PBH=null;
+function pbHuddle(){const S=G.pl;if(!S||!P||!P.def)return;const oy=(G.spotY==null?CY:G.spotY)-CY,los=G.los;
+ const def=P.def.map(d=>{const k=d.role==='cb'?0:d.role==='s'?oy/2:oy;return {r:d.role,x:Math.round(d.x-los),y:Math.round(d.y-k),z:d.zone?{x:Math.round(d.zone.x-los),y:Math.round(d.zone.y-oy/2)}:null,m:d.man&&d.man.key||null,b:!!d.blitz,spy:!!d.spy}});
+ PBH={G,P,camX,camT,fx};G=null;P=null;fx=[];
+ pdOpen(null);PD.huddle={def,cov:S.cov,blitz:S.blitz,dn:PBH.G.down,tg:Math.max(1,Math.round((PBH.G.fd-PBH.G.los)/YD)),gl:PBH.G.fd>=GOAL,save:0};PD.c.n='TIMEOUT '+pick(PBN2);
+ pdMsg('TIMEOUT! DRAW A PLAY TO BEAT THIS LOOK')}
+function pbHuddleEnd(run){const H=PD&&PD.huddle;if(!PBH)return;let pl=null;
+ if(run){if(H.save&&!pdSave(true))return;pl=pbPlay(PD.c)}
+ G=PBH.G;P=PBH.P;camX=PBH.camX;camT=PBH.camT;fx=[];PBH=null;PD=null;SCR='game';
+ if(pl){G.forceDef={cov:H.cov,blitz:H.blitz};choosePlay(pl);fx.push({t:'BREAK!',x:G.los+20,y:CY-40,l:1,c:'#ffd23f'})}else G.phase='presnap';sfx.whistle()}
+/* their defense on the chalkboard */
+function pbDefDraw(B,H){const X=(x,y)=>[Math.round(B.x+(B.los+x)*B.s),Math.round(B.y+y*B.sy)];
+ H.def.forEach(d=>{const [px,py]=X(d.x,d.y),col=d.b?'#ff9a3a':'#ff6b6b';
+  if(d.z&&!d.b){const [zx,zy]=X(d.z.x,d.z.y);g.setLineDash([2,3]);g.strokeStyle='rgba(255,107,107,.35)';g.lineWidth=1;g.beginPath();g.moveTo(px+.5,py+.5);g.lineTo(zx+.5,zy+.5);g.stroke();g.beginPath();g.ellipse(zx+.5,zy+.5,d.r==='s'||d.z.x>70?26:18,d.r==='s'||d.z.x>70?20:14,0,0,7);g.fillStyle='rgba(255,90,90,.07)';g.fill();g.stroke();g.setLineDash([])}
+  if(d.m&&PBF[d.m]){const e=pbMoE(PD.c,d.m),[mx,my]=X(PBF[d.m][0]+e[0],PBF[d.m][1]+e[1]);g.setLineDash([4,2]);g.strokeStyle='rgba(255,154,90,.55)';g.lineWidth=1;g.beginPath();g.moveTo(px+.5,py+.5);g.lineTo(mx+.5,my+.5);g.stroke();g.setLineDash([])}
+  if(d.b){const [qx,qy]=X(-46,CY);arrow(px,py,px+(qx-px)*.35,py+(qy-py)*.35,'#ff9a3a',1)}
+  for(let k=-3;k<=3;k++){rect(px+k,py+k,2,2,col);rect(px+k,py-k,2,2,col)}
+  txt3(d.b?'BLITZ':d.spy?'SPY':d.r.toUpperCase(),px+5,py-8,col)})}
 /*PBK-END*/
 function drawSelect(){
  /* owner Nov 28: the in-game playbook. MY PLAYS = your drawn plays, STOCK = the built-in ones; calling a play here is free */
@@ -2855,8 +2881,9 @@ function drawPresnap(){
  {const nm=(G.prac&&PBT?'TESTING: ':'')+pl.n+(pl.tr&&PBTRN[pl.tr]?' - '+PBTRN[pl.tr]:'');const w=tw(nm)+8;rect(W-118-w,23,w,13,'rgba(0,0,0,.6)');txt(nm,W-122,26,pl.cust?'#5ff2ff':'#fff',1,'r',true)}
  const au=G.prac?99:G.aud,to=G.prac?99:G.to[0];
  btn(W-112,42,104,16,au>0?'AUDIBLE'+(G.prac?'':' ('+au+')'):'NO AUDIBLES LEFT',()=>{if(au>0){if(!G.prac)G.aud--;choosePlay(randPass(G.curPlay))}},{c:au>0?'#0a0d08':'#3a3a3a',tc:au>0?'#fff':'#999'});
- const can=to>0&&G.gap>0&&!G.prac;
- btn(W-112,62,104,16,to<=0?'NO TIMEOUTS LEFT':G.gap>0?'TIMEOUT ('+to+')':'CLOCK STOPPED',()=>{if(can){G.to[0]--;G.clock=Math.min(CFG.ql,G.clock+G.gap);G.gap=0;fx.push({t:'TIMEOUT',x:G.los+10,y:20,l:1,c:'#ffd23f'});sfx.whistle()}},{c:can?'#8a1c1c':'#3a3a3a',tc:can?'#fff':'#999'})
+ const can=to>0&&!G.vs;
+ /* owner Nov 28 (v783): a timeout stops the clock and opens the chalkboard with their defense on it */
+ btn(W-112,62,104,16,to<=0?'NO TIMEOUTS LEFT':G.vs?(G.gap>0?'TIMEOUT ('+to+')':'CLOCK STOPPED'):'TIMEOUT: DRAW'+(G.prac?'':' ('+to+')'),()=>{if(G.vs){if(to>0&&G.gap>0){G.to[0]--;G.clock=Math.min(CFG.ql,G.clock+G.gap);G.gap=0;fx.push({t:'TIMEOUT',x:G.los+10,y:20,l:1,c:'#ffd23f'});sfx.whistle()}return}if(can){if(!G.prac)G.to[0]--;G.clock=Math.min(CFG.ql,G.clock+G.gap);G.gap=0;sfx.whistle();pbHuddle()}},{c:can||(G.vs&&to>0&&G.gap>0)?'#8a1c1c':'#3a3a3a',tc:can?'#fff':'#999'})
  /* owner Nov 27: under a minute left in the 2nd or 4th quarter and inside their 50, you can kick a field goal on any down */
  if(!G.prac&&!G.twoPt&&!G.vs&&(G.q===2||G.q===4)&&G.clock<60&&G.los>=EZ+50*YD){const fd=fgDist();btn(W-112,82,104,18,'KICK FG '+fd+' YD',()=>{doFG()},{c:fd<=45?'#7dff7d':fd<=52?'#ffd23f':'#ff9a5a'})}}
 /* settings (owner Nov 27): controls = phone touch or computer keyboard + mouse. Saved in localStorage 'vs-vb-settings'.
@@ -3118,6 +3145,6 @@ addEventListener('resize',layout);layout();
 try{parent.postMessage({vb:'ready'},'*')}catch(_){}
 const q=new URLSearchParams(location.search);if(q.get('demo')==='1'){}
 if(q.get('room')&&/^[0-9]{4}$/.test(q.get('room'))){CFG.chosen=true;setMode('cards');SCR='v1join';NETV.code=q.get('room');vOpen('guest',q.get('room'))}
-window.__vb={pdTrick,pbMoP,PB,pdOpen,pbPlay,pbAuto,get PD(){return PD},get PBT(){return PBT},dbPlan,dbSnap,dbThrow,dbScr,get dbT(){return dbT},oppSim,startOpp,ssNew,get SSx(){return SS},NETV,vOpen,vMsg,startReturn,retEnd,throwAt,get camX(){return camX},xpKick,xpTwo,ssNew,ssPlay,get SS(){return SS},get SCR(){return SCR},update,oppApply,fgSettle,get G(){return G},get P(){return P},CFG,PLAYS,resetGame,choosePlay,snap,throwTo,juke,dive,stiffArm,cutback,deadLeg,pitch,flick,advance,tackles,ptr,get fx(){return fx},setCam(x){camX=x;camT=x}};
+window.__vb={pbHuddle,pbHuddleEnd,get PBH(){return PBH},pdTrick,pbMoP,PB,pdOpen,pbPlay,pbAuto,get PD(){return PD},get PBT(){return PBT},dbPlan,dbSnap,dbThrow,dbScr,get dbT(){return dbT},oppSim,startOpp,ssNew,get SSx(){return SS},NETV,vOpen,vMsg,startReturn,retEnd,throwAt,get camX(){return camX},xpKick,xpTwo,ssNew,ssPlay,get SS(){return SS},get SCR(){return SCR},update,oppApply,fgSettle,get G(){return G},get P(){return P},CFG,PLAYS,resetGame,choosePlay,snap,throwTo,juke,dive,stiffArm,cutback,deadLeg,pitch,flick,advance,tackles,ptr,get fx(){return fx},setCam(x){camX=x;camT=x}};
 requestAnimationFrame(frame);
 </script></body></html>

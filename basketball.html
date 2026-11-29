@@ -4051,7 +4051,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v786 · Nov 28';
+const APP_BUILD='v787 · Nov 28';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5324,8 +5324,8 @@ const PACKS={
   god:{n:'Hall of Fame pack',c:5,tok:3500,odds:{r:33,e:35,l:17,m:8},g:'',cos:1},
   /* v366 (owner): Pick 1 of 5: 5 players, one is a Top 10 Immortal card, you keep 1 (odds are for the other 4, Rare or better) */
   pick:{n:'Pick 1 of 5 pack',c:5,tok:4000,odds:{r:40,e:32,l:19,m:9},g:'',pick:1,off:1},   /* v380 (owner): removed from the Shop (off); gifts/half-done picks still open */
-  /* v382 (owner): the Welcome pack: you pick a team and get a walkout player (Epic or better) + 10 more cards (Champion pack odds), once per account (off: not in the Shop) */
-  welcome:{n:'Welcome pack',c:10,tok:0,odds:{c:20,u:30,r:25,e:13,l:7,m:5},g:'',cards:1,off:1},
+  /* v382 (owner): the Welcome pack: you pick a team and get a walkout player (Rare to Immortal) + 10 more cards, once per account (off: not in the Shop) */
+  welcome:{n:'Welcome pack',c:10,tok:0,odds:{c:25,u:32,r:25,e:11,l:5,m:2},g:'',cards:1,off:1},
   /* v401 (owner): Duo pack: 3 Duo cards (two teammates on one double-sided card), Epic or better; they unlock parlays */
   duo:{n:'Duo pack',c:3,tok:2000,odds:{e:80,l:16,m:4},g:'',cards:1,duo:1},
   /* v402 (owner): a free gift for everyone: 1 Duo card from a school you choose, once per account (off: not sold) */
@@ -6429,29 +6429,27 @@ function wpMaybe(){if(_wpAsked||!wpCan())return;const c=$('#cfm');if(!c||!c.hidd
     <div class="gbtns"><button class="btn wp-go" data-act="wpOpen"><span>Open my free pack</span></button></div><p class="wp-tap muted">Tap to reveal your card</p></div>`;c.hidden=false}
 /* ---------- Welcome pack (v382, owner) ----------
    Replaces the old random-team welcome pack (wpCan() is now false). Every account gets it once (inv.sp2 = when opened, inv.spc = walkout
-   card:rarity): YOU choose the team, it rolls a random player from that team's whole roster at Epic or better (SPO) and plays the walkout
-   (position, team, his best stat, the card), then 10 more cards (PACKS.welcome, Champion odds, player/team cards only). */
-const SPO={e:50,l:33,m:17};
+   card:rarity): YOU choose the team, v787: the walkout is any one Rare to Immortal player on that team, all equally likely (none: the team's best), then plays the walkout
+   (position, team, his best stat, the card), then 10 more cards (PACKS.welcome odds, player/team cards only). */
 function wpCan0(){return ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'&&!!myProfile()&&S.loaded&&S.loaded.picks}
 const spCan=()=>wpCan0()&&!invOf(ME.uid).sp2;
 let _spAsked=false,_spBusy=false;
 function spSheet(){if(!spCan())return;PT.k='sp';PT.t='';const c=$('#cfm');if(!c)return;
   const ts=Object.keys(wpTeams()).sort((a,b)=>a.localeCompare(b));
   c.innerHTML=`<div class="gcard tok-sheet pt-sheet sp-must" role="dialog" aria-modal="true" aria-labelledby="pt-t">
-    <h2 id="pt-t">Choose your team</h2><p class="muted">Your Welcome pack has one random player from this team (Epic or better when the team has one: rarity follows his overall) plus 10 more cards.</p>
+    <h2 id="pt-t">Choose your team</h2><p class="muted">Your Welcome pack has one random player from this team (Rare to Immortal) plus 10 more cards.</p>
     <input id="pt-q" class="pt-q" type="search" placeholder="Search schools" autocomplete="off" aria-label="Search schools">
     <div class="pt-list" role="listbox" aria-label="Teams">${ts.map(t=>`<button type="button" class="pt-t" data-act="ptPick" data-v="${esc(t)}" aria-pressed="false">${slogo(t,26)}<span>${esc(t)}</span></button>`).join('')}</div>
     <div class="gbtns"><button class="btn wp-go" data-act="spGo" disabled><span>${ptLabel()}</span></button></div></div>`;c.hidden=false}
 function spMaybe(){if(_spAsked||!spCan())return;const c=$('#cfm');if(!c||!c.hidden||document.querySelector('.pko,.wpk,.wko'))return;_spAsked=true;
   c.innerHTML=`<div class="gcard tok-sheet wp-ask" role="dialog" aria-modal="true" aria-labelledby="sp-t"><div class="wp-ask-art" aria-hidden="true"><span>11</span><small>cards</small></div><h2 id="sp-t">Welcome to Varsity!</h2>
-    <p>Your free <b>Welcome pack</b>: pick <b>any team</b> and walk out a random player from it, <b>Epic or better</b> when the team has one, plus <b>10 more cards</b>.</p>
-    <p class="wp-odds">${Object.entries(SPO).map(([r,n])=>`<span style="color:${RAR[r].c}">${RAR[r].n} ${n}%</span>`).join('')}</p>
+    <p>Your free <b>Welcome pack</b>: pick <b>any team</b> and walk out a random player from it, <b>Rare to Immortal</b>, plus <b>10 more cards</b>.</p>
     <div class="gbtns"><button class="btn wp-go" data-act="spOpen"><span>Open my free pack</span></button></div><p class="wp-tap muted">Pick your team, then meet your player</p></div>`;c.hidden=false}
-function spShopCard(){return spCan()?`<section class="card lk-free wp-shop"><div><b>Welcome pack · free</b><small class="muted">Choose a team: one random player from it (${Object.entries(SPO).map(([r,n])=>RAR[r].n+' '+n+'%').join(' · ')}) plus 10 more cards.</small></div><button class="btn wp-go sm" data-act="spOpen"><span>Open</span></button></section>`:''}
+function spShopCard(){return spCan()?`<section class="card lk-free wp-shop"><div><b>Welcome pack · free</b><small class="muted">Choose a team: one random Rare to Immortal player from it plus 10 more cards.</small></div><button class="btn wp-go sm" data-act="spOpen"><span>Open</span></button></section>`:''}
 async function spGo(){if(_spBusy||!spCan()||!PT.t)return;_spBusy=true;const team=PT.t;
   try{const pool=players().filter(p=>!p.sample&&!/x$/.test(p.key)&&p.school===team);if(!pool.length){say('No players on that team yet. Pick another.');return}
     try{closeConfirm()}catch(_){}
-    const r0=rollRarity(SPO),pid=bandPick(pool.map(x=>'pc:'+x.key),r0),p=pByKey(pid.slice(3))||pool[0],P=PACKS.welcome,v=invOf(ME.uid),cards=Object.assign({},v.cards);let dup=0;
+    const good=pool.filter(x=>['r','e','l','m','x'].includes(pcBand('pc:'+x.key))),top=good.length?good:[pool.slice().sort((a,b)=>(ovrOf(b.key)||0)-(ovrOf(a.key)||0))[0]],p=top[fcRnd(top.length)],r0=pcBand('pc:'+p.key)||'r',P=PACKS.welcome,v=invOf(ME.uid),cards=Object.assign({},v.cards);let dup=0;
     const add=(cid,rr)=>{const z=cardPut(cards,cid,rr);if(z.dup)dup+=RAR[z.r].dup;return z};
     const wz=add('pc:'+p.key,r0),r=wz.r,wdup=wz.dup,got=[];
     for(let i=0;i<P.c;i++){const rr=rollRarity(P.odds);let cid=rollCard(rr);for(let k=0;!cid&&k<5;k++)cid=rollCard(rr);if(cid){const z=add(cid,rr);got.push({card:cid,r:z.r,dup:z.dup})}}
@@ -6476,7 +6474,7 @@ function wpShow(R,dup){
   const tile=t=>`<div class="wpk-tt">${logoFor(t)?slogo(t,64):`<span class="wpk-ini">${esc(t.split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span>`}<b>${esc(t)}</b></div>`;
   /* rarity power meter (v347, replaces the wheel; v349: Epic, Legendary, Mythical): tiers bottom to top. The charge climbs one tier at a
      time, lighting each one; above your rarity it teases the next tier (flicker) and drops back, unless you hit Mythical. */
-  const ODS=R.pick?SPO:WPO,LAD=Object.keys(ODS),ti=LAD.indexOf(R.r);
+  const ODS=WPO,LAD=Object.keys(ODS),ti=LAD.indexOf(R.r);
   /* player carousel: the team's players, repeated, the rolled one at index PI */
   const pool=R.pool.filter(q=>q.key!==R.key),car=[];for(let i=0;i<22;i++)car.push(pool.length?pool[fcRnd(pool.length)]:p);const PI=19;car[PI]=p;
   const pc=q=>`<div class="wpk-pc">${av(q.name,q.school,58)}<b>${esc(q.name)}</b><small>${q.pos==='DEF'?esc(q.sub||'DEF'):esc(q.pos)}</small></div>`;

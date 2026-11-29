@@ -1718,3 +1718,5 @@ Champion logos fixed (no wrapper span; `img.slogo.champ` gold ring only). Added 
 
 ## v786 (Nov 28)
 Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), classes `.cpx*`. Gold SVG trophy drops and bounces, spinning rays, logo medallion pops in the cup, CHAMPIONS letters slam in, confetti cannons (Web Animations), sparkles, Let's go button.
+
+## v787: Welcome pack walkout = any Rare to Immortal player on the chosen team, picked evenly (none: team best); walkout odds removed; 10 other cards now C25 U32 R25 E11 L5 M2 (owner).

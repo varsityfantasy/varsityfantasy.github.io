@@ -3886,8 +3886,13 @@ function setupCheck(){if(location.hash!=='#privacy'&&mustSetup()&&($('#gate').hi
 function landCheck(){
   if(window.__land||!ME.uid||ME.mode!=='live'||!(S.loaded.profiles||S.profiles[ME.uid]))return;window.__land=1;
   let first=true;try{first=!sessionStorage.getItem('vs-landed');sessionStorage.setItem('vs-landed','1')}catch(_){first=!/vs-landed/.test(window.name);try{window.name+=' vs-landed'}catch(_){}}
-  const pr=myProfile();if(first&&pr&&pr.role==='player'&&pr.sport&&pr.sport!==FG_SPORT)landGo();
+  const pr=myProfile();try{champPop(pr)}catch(_){}if(first&&pr&&pr.role==='player'&&pr.sport&&pr.sport!==FG_SPORT)landGo();
 }
+/* v784 (owner): a football player from a school that won its division gets the Champions pop-up once per device (key vs-champ-<school>-<year>) */
+function champPop(pr){if(!pr||pr.role!=='player'||(pr.sport&&pr.sport!=='fb')||!pr.school)return;const dv=champOf(pr.school);if(!dv)return;
+  const k='vs-champ-2026-'+pr.school;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(_){return}
+  const g=((window.VARSITY_GAMES||{}).games||[]).filter(x=>x.k==='P'&&x.dv===dv).sort((a,b)=>a.d<b.d?1:-1)[0],w=g&&(g.hs>g.as?g.hs:g.as),l=g&&(g.hs>g.as?g.as:g.hs);
+  setTimeout(()=>simChamp(pr.school,0,0,`${pr.school} · ${dv} champions${g?' · won '+w+'-'+l:''}`),1800)}
 /* ---------- v488 (owner): first-login tutorial ----------
    Every account sees it once, right after the profile step (profile.tut = TUT_V). Accounts that existed before it was added have no
    tut, so they see it the next time they open the app. Skip counts as seen. Settings > "How Varsity works" replays it. Bump TUT_V to show
@@ -7055,14 +7060,14 @@ function simRun(school){
   if(title)setTimeout(()=>simChamp(school,W,L),250);
 }
 /* v283: winning the playoffs gets a celebration: trophy drop, confetti and fireworks in gold, the school's logo. Tap to close (auto after 6 s). */
-function simChamp(school,W,L){
+function simChamp(school,W,L,line){
   document.querySelector('.champ')&&document.querySelector('.champ').remove();
   const o=document.createElement('div');o.className='champ';o.setAttribute('role','dialog');o.setAttribute('aria-label',school+' won the championship');
   const cols=['#FFC23D','#FFE08A','#ffffff','#2F6BFF','#3DDC84','#FF4F6D'];let conf='';
   for(let i=0;i<70;i++){const x=Math.random()*100,d=(1.8+Math.random()*2.2).toFixed(2),dl=(Math.random()*1.2).toFixed(2),r=Math.round(Math.random()*720-360),w=6+Math.random()*7;
     conf+=`<i style="left:${x}%;width:${w.toFixed(0)}px;height:${(w*.45).toFixed(0)}px;background:${cols[i%cols.length]};animation-duration:${d}s;animation-delay:${dl}s;--r:${r}deg"></i>`}
   let fw='';for(let i=0;i<5;i++){const x=10+Math.random()*80,y=10+Math.random()*35,dl=(.3+i*.5).toFixed(2);fw+=`<b class="champ-fw" style="left:${x}%;top:${y}%;animation-delay:${dl}s;--c:${cols[i%cols.length]}"></b>`}
-  o.innerHTML=`<div class="champ-rays"></div>${fw}<div class="champ-conf">${conf}</div><div class="champ-in"><div class="champ-tr"></div><div class="champ-logo">${slogo(school,64)}</div><h2>Champions!</h2><p>${esc(school)} · ${W}-${L} · won the playoffs</p><small>Tap to close</small></div>`;
+  o.innerHTML=`<div class="champ-rays"></div>${fw}<div class="champ-conf">${conf}</div><div class="champ-in"><div class="champ-tr"></div><div class="champ-logo">${slogo(school,64)}</div><h2>Champions!</h2><p>${line?esc(line):`${esc(school)} · ${W}-${L} · won the playoffs`}</p><small>Tap to close</small></div>`;
   document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate([60,40,60,40,160])}catch(_){}
   const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),350)};o.addEventListener('click',close);setTimeout(()=>{if(o.isConnected)close()},6500);
 }

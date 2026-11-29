@@ -1710,3 +1710,6 @@ Juke has no cooldown (no jcd/mcd check, jumpCut too; a missed juke still slows 0
 Champion logos fixed (no wrapper span; `img.slogo.champ` gold ring only). Added D-V final: Hoover 32, Morse 9.
 
 ## v783: champion logo class renamed `chlogo` (`.champ` is the fixed full-screen celebration overlay; reusing it threw logos to the top-left).
+
+## v784 (Nov 28)
+`champPop(profile)` (next to `landCheck`): a football player (role player, sport fb) whose school is a champion (`champOf`) sees the Champions overlay (`simChamp` with a custom line) once per device (localStorage `vs-champ-2026-<school>`). Covers Cathedral Catholic, Torrey Pines, Valley Center, Vincent Memorial, Hoover now; others when their finals are scored.

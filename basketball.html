@@ -4058,7 +4058,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v809 · Nov 29';
+const APP_BUILD='v810 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5492,6 +5492,11 @@ function rollRarity(odds,floor){const ord=RAR_ORD,tot=ord.reduce((a,k)=>a+(+odds
    Owning a team's card boosts a winning Pick 'em pick on that team; a player's card boosts his winning props.
    The boost is saved on the pick when you lock it in (bets/props[id].cb, percent), so it can't change afterwards. */
 const CARD_PCT={c:10,u:15,r:25,e:50,l:75,m:100,x:125},CARD_CHANCE=30,BOOST_RNG={c:'5–10',u:'10–20',r:'20–30',e:'30–45',l:'45–65',m:'65–85',x:'85–100'};
+/* owner Nov 29: every card has its own random boost inside its rarity's range (Common 5-10 ... Immortal 85-100). The roll is fixed per account + card (hashed, two draws averaged so the very top of a range is rare). */
+const BOOST_N={c:[5,10],u:[10,20],r:[20,30],e:[30,45],l:[45,65],m:[65,85],x:[85,100]};
+function cardRoll(id,r,u){const b=BOOST_N[r];if(!b)return 0;if(!/^(pc|tc):/.test(id||''))return Math.round((b[0]+b[1])/2);
+  const q=(u||(typeof ME!=='undefined'&&ME&&ME.uid)||'')+'|'+id,H=k=>{let h=2166136261^k;for(let i=0;i<q.length;i++)h=Math.imul(h^q.charCodeAt(i),16777619)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)/4294967296};
+  return Math.round(b[0]+(b[1]-b[0])*(H(1)+H(2))/2)}
 let _cp=null;
 function cardPools(){
   if(_cp&&_cp.rev===_rev)return _cp;
@@ -5529,7 +5534,7 @@ function pcSync(){const u=ME.uid;if(!u||ME.mode==='guest'||ME.mode==='readonly'|
   if(!n)return;S.picks[u]=Object.assign({},S.picks[u],{inv:Object.assign({},old,{cards})});
   upsert('picks/'+u,{inv:{cards}}).catch(()=>{S.picks[u]=Object.assign({},S.picks[u],{inv:old})})}
 const cardR=(u,id)=>{const v=cardVers(u,id);return v.length?v[v.length-1]:''};
-const cardPct=(u,id,ctx)=>{const r=cardR(u,id),sc=id.startsWith('tc:')?id.slice(3):((pByKey(id.slice(3))||{}).school||'');return Math.max(r?CARD_PCT[r]:0,id.startsWith('pc:')?achBest(u,id.slice(3)):0)+(sc?bndBoost(u,sc):0)+(id.startsWith('pc:')?specProp(u,id.slice(3),ctx):id.startsWith('tc:')?specTeam(u,id.slice(3)):0)};
+const cardPct=(u,id,ctx)=>{const r=cardR(u,id),sc=id.startsWith('tc:')?id.slice(3):((pByKey(id.slice(3))||{}).school||'');return Math.max(r?cardRoll(id,r,u):0,id.startsWith('pc:')?achBest(u,id.slice(3)):0)+(sc?bndBoost(u,sc):0)+(id.startsWith('pc:')?specProp(u,id.slice(3),ctx):id.startsWith('tc:')?specTeam(u,id.slice(3)):0)};
 /* v420 (owner): nine special player cards (ids sc:<style>:<playerKey>, Epic / Legendary / Mythical only). Each style has its own look and its own boost rule.
    Their boost is added on top of the player's normal card. Hot Streak counts his props you won in a row, Playbook only counts on parlay legs,
    Friday Night Lights only on Friday games, Headline only on Overs, Rivalry only when his team is away, Ticket and Signature also touch his team's Pick ’em,
@@ -5751,7 +5756,7 @@ function cardInfo(id){if(id.startsWith('dc:'))return duoInfo(id);if(id.startsWit
   if(id.startsWith('tc:')){const t=id.slice(3);return {team:1,name:t,school:t,sub:'Team card'}}
   const p=pByKey(id.slice(3));return p?{team:0,name:p.name,school:p.school,sub:(p.pos==='DEF'?(p.sub||'DEF'):p.pos)+' · '+p.school,key:p.key}:{team:0,name:'Player',school:'',sub:''}}
 /* v423 (owner): single player cards flip in the card view. Front = OVR in the corner, crest, name and school; back = what the card does to your bets. */
-function pcBack(id,r,s){const c=cardInfo(id),R=RAR[r]||RAR.c,sp=c.spc?SPEC[c.spc]:null,ln=esc(lastN(c.name)),pct=CARD_PCT[r]||0;
+function pcBack(id,r,s){const c=cardInfo(id),R=RAR[r]||RAR.c,sp=c.spc?SPEC[c.spc]:null,ln=esc(lastN(c.name)),pct=cardRoll(id,r)||0;
   const big=sp?spcLine(c.spc,r):'+'+pct+'%',cls=sp?` spc sp-${c.spc}`:'',sk=sp?`--sk:${sp.c};`:'';
   const body=sp
     ?`<b class="pb-k">${esc(sp.n)}</b><i class="pb-d">${esc(sp.d)}</i><span class="pb-w"><small>Works on</small>${esc(sp.w)}</span>`
@@ -5840,9 +5845,9 @@ function openCard(id,r){closeCard();const c=cardInfo(id),u=ME.uid,ach=id.startsW
   el.innerHTML=`<div class="cv-in" style="--rc:${R.c}"><button type="button" class="cv-x" data-act="cvClose" aria-label="Close">×</button>
     <div class="cv-card">${ach?achArt(id,H):flip?`<span class="pc-flip" style="width:${Math.round(H*.72)}px;height:${H}px" title="Tap to flip"><span class="pc-flipin"><span class="pc-ff">${cardArt(id,r,H)}</span><span class="pc-fb">${pcBack(id,r,H)}</span></span></span>`:cardArt(id,r,H)}</div>
     ${c.key?`<button type="button" class="cv-name" data-act="cvProfile" data-id="${esc(c.key)}"><b>${esc(c.name)}</b><small>${esc(c.sub||'')} · Tap the name for the profile</small></button>`:`<div class="cv-name"><b>${esc(c.name)}</b><small>${c.team?'Team card':esc(c.sub||'')}</small></div>`}
-    <div class="cv-st">${c.team||c.duo?'':`<div><b>${o||'–'}</b><small>Overall</small></div>`}<div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>${c.spc?spcLine(c.spc,r):'+'+(ach?c.pct:c.duo?DUO_PCT[r]||0:CARD_PCT[r]||0)+'%'}</b><small>${c.spc?esc(SPEC[c.spc].n):c.duo?'On parlays':c.team?'On Pick ’em':'On his props'}</small></div></div>
+    <div class="cv-st">${c.team||c.duo?'':`<div><b>${o||'–'}</b><small>Overall</small></div>`}<div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>${c.spc?spcLine(c.spc,r):'+'+(ach?c.pct:c.duo?DUO_PCT[r]||0:cardRoll(id,r)||0)+'%'}</b><small>${c.spc?esc(SPEC[c.spc].n):c.duo?'On parlays':c.team?'On Pick ’em':'On his props'}</small></div></div>
     ${c.spc?`<div class="cv-back"><b>His boost</b><small>${esc(SPEC[c.spc].d)}</small><b>Where it works</b><small>${esc(SPEC[c.spc].w)}</small></div>`:''}
-    ${ach||c.duo?'':`<div class="cv-vs" role="group" aria-label="Versions you own">${RAR_ORD.filter(x=>c.spc?SPC_R.includes(x):CARD_PCT[x]).map(x=>`<button type="button" class="cv-v ${own.includes(x)?'on':''}" style="--rc:${RAR[x].c}" ${own.includes(x)?`data-act="cvVer" data-r="${x}"`:'disabled'} aria-pressed="${x===r}">${RAR[x].n}</button>`).join('')}</div>`}
+    ${ach||c.duo?'':`<div class="cv-vs" role="group" aria-label="Versions you own">${RAR_ORD.filter(x=>c.spc?SPC_R.includes(x):BOOST_N[x]).map(x=>`<button type="button" class="cv-v ${own.includes(x)?'on':''}" style="--rc:${RAR[x].c}" ${own.includes(x)?`data-act="cvVer" data-r="${x}"`:'disabled'} aria-pressed="${x===r}">${RAR[x].n}</button>`).join('')}</div>`}
     </div>`;   /* v441 (owner): no straight selling a card for tokens; the "Sell this card" button is gone. Cards can still be auctioned or traded in the Transfer Portal. */
   el.querySelector('.cv-in').insertAdjacentHTML('beforeend','<button type="button" class="btn cv-close" data-act="cvClose">Close</button>');   /* v435 (owner): big Close button at the bottom too, tapping the dark area closes it */
   el.addEventListener('click',ev=>{if(ev.target===el)closeCard()});
@@ -6101,7 +6106,7 @@ const WKS={prizm:{c:'#7CF3FF',k0:'Refracting',t:'PRISM PULL!',snd:'shimmer'},tic
   headline:{c:'#F4F1E8',k0:'Breaking news',t:'EXTRA! EXTRA!',snd:'press'},rivalry:{c:'#FF2E88',k0:'Rivals collide',t:'RIVALRY WEEK!',snd:'clash'},arcade:{c:'#C06BFF',k0:'Insert coin',t:'NEW HIGH SCORE!',snd:'chip'}};
 function pkWalkout(R,done,X){
   /* X = {p,r,dup}: a Welcome pack walkout for a player card of rarity r (R is null); otherwise R is a Pick 1 of 5 offer */
-  const C=X&&X.c,id=X?'':R.o[R.g].split('|')[0],ai=X?{key:C?'':X.p.key,rank:0,pct:X.pct||CARD_PCT[X.r]}:achInfo(id),p=C?{name:C.name,school:C.school}:X?X.p:pByKey(ai.key);if(!p){done();return}
+  const C=X&&X.c,id=X?'':R.o[R.g].split('|')[0],ai=X?{key:C?'':X.p.key,rank:0,pct:X.pct||cardRoll('pc:'+X.p.key,X.r)}:achInfo(id),p=C?{name:C.name,school:C.school}:X?X.p:pByKey(ai.key);if(!p){done();return}
   let st=C?{n:0,big:'+'+ai.pct+'%',l:C.on,sub:'Card boost'}:pkStat(ai.key,ai.rank);if(!C&&X&&st.big==='#0')st={n:0,big:'+'+ai.pct+'%',l:'on his props',sub:'Card boost'};
   const pos=C?C.pos:posOf(p),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,ini=String(p.school).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
   const o=document.createElement('div');const rr=X?X.r:'x',big=['l','m','x'].includes(rr),lock=['m','x'].includes(rr)&&!calm,mult={e:1,l:1.3,m:1.6,x:1.8}[rr]||1;
@@ -6141,7 +6146,7 @@ function pkpShow(){
   const tile=m=>{const x=m.r==='x',c=m.c,q=c.key?pByKey(c.key):null,sub=x&&q?`${posOf(q)} · ${q.school}`:c.sub;
     return `<button type="button" class="pkp-c${x?' x':''}" style="--rc:${m.R.c};--i:${m.i}" data-i="${m.i}" aria-pressed="false">${x?'<i class="pkp-tag">TOP 10 · IMMORTAL</i>':''}${cardArt(m.id,m.r,x?100:84)}
       <b>${esc(c.name)}</b><small>${esc(sub)}</small><span class="pkp-r" style="color:${m.R.c}">${x?esc(c.line):m.R.n+' player card'}</span>
-      <em>${m.dup?`You own this · +${m.R.dup} tokens`:`+${x?c.pct:CARD_PCT[m.r]}% on his props`}</em><i class="pkp-pts"></i></button>`};
+      <em>${m.dup?`You own this · +${m.R.dup} tokens`:`+${x?c.pct:cardRoll(m.id,m.r)}% on his props`}</em><i class="pkp-pts"></i></button>`};
   const o=document.createElement('div');o.className='pkp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Pick 1 of 5');
   o.innerHTML=`<div class="pkp-in"><h2>Pick 1 of 5</h2><p class="pkp-s">Tap the player you want to keep. Your pick is final and the other four go back in the box.</p><div class="pkp-g">${M.map(tile).join('')}</div></div>
     <div class="pkp-bar"><button class="btn ghost pkp-later" type="button">Later</button><button class="btn pkp-take" type="button" disabled>Pick a player</button></div>`;
@@ -6215,7 +6220,7 @@ function packShow0(P,got,wk){
   let tut=false;try{tut=!localStorage.getItem('v_pktut')}catch(_){}
   const bestR=got.reduce((b,g)=>ORD.indexOf(g.r)>ORD.indexOf(b)?g.r:b,'c');
   const face=g=>{const R=RAR[g.r];if(g.card){const c=cardInfo(g.card);
-      return `${cardArt(g.card,g.r,c.ach?66:c.duo?84:58)}${c.duo?'':`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${c.ach?esc(c.line):(c.duo?R.n+' duo':c.spc?R.n+' '+SPEC[c.spc].n:R.n+' '+(c.team?'team':'player')+' card')}</small><em>${g.dup?`Duplicate · +${R.dup} tokens`:c.spc?`${spcLine(c.spc,g.r)} · ${SPEC[c.spc].w}`:`+${c.ach?c.pct:c.duo?DUO_PCT[g.r]:CARD_PCT[g.r]}% on ${c.duo?'parlays':c.team?'Pick ’em picks':'his props'}`}</em>`}
+      return `${cardArt(g.card,g.r,c.ach?66:c.duo?84:58)}${c.duo?'':`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${c.ach?esc(c.line):(c.duo?R.n+' duo':c.spc?R.n+' '+SPEC[c.spc].n:R.n+' '+(c.team?'team':'player')+' card')}</small><em>${g.dup?`Duplicate · +${R.dup} tokens`:c.spc?`${spcLine(c.spc,g.r)} · ${SPEC[c.spc].w}`:`+${c.ach?c.pct:c.duo?DUO_PCT[g.r]:cardRoll(g.card,g.r)}% on ${c.duo?'parlays':c.team?'Pick ’em picks':'his props'}`}</em>`}
     const x=ITEM[g.id];
     return `${itemArt(g.id,54)}<b>${esc(x.n)}</b><small style="color:${R.c}">${R.n}</small>${g.dup?`<em>Duplicate · +${R.dup} tokens</em>`:''}${isCos(g.id)?`<button class="btn sm pko-eq" type="button" data-act="lkEq" data-k="${x.k}" data-v="${g.id}">Equip</button>`:''}`};
   o.innerHTML=`<div class="pko-bg" aria-hidden="true"><i class="pko-rays"></i></div>
@@ -6486,7 +6491,7 @@ function wpShow(R,dup){
   /* player carousel: the team's players, repeated, the rolled one at index PI */
   const pool=R.pool.filter(q=>q.key!==R.key),car=[];for(let i=0;i<22;i++)car.push(pool.length?pool[fcRnd(pool.length)]:p);const PI=19;car[PI]=p;
   const pc=q=>`<div class="wpk-pc">${av(q.name,q.school,58)}<b>${esc(q.name)}</b><small>${q.pos==='DEF'?esc(q.sub||'DEF'):esc(q.pos)}</small></div>`;
-  const ai=R.ach?achInfo(R.ach):null,pct=ai?ai.pct:CARD_PCT[R.r],RI=R.r==='x'?6:RAR_ORD.indexOf(R.r);
+  const ai=R.ach?achInfo(R.ach):null,pct=ai?ai.pct:cardRoll('pc:'+R.key,R.r),RI=R.r==='x'?6:RAR_ORD.indexOf(R.r);
   o.innerHTML=`<div class="wpk-bg" aria-hidden="true"><i class="wpk-rays"></i></div>
     <div class="wpk-top"><h2>${R.pick?'Your starter player':'Your free player'}</h2><ol class="wpk-steps"><li data-s="1"><b>Team</b><small>…</small></li><li data-s="2"><b>Rarity</b><small>…</small></li><li data-s="3"><b>Player</b><small>…</small></li></ol></div>
     <div class="wpk-st wpk-s1"><div class="wpk-win"><div class="wpk-reel">${reel.map(tile).join('')}</div><i class="wpk-mark"></i></div><p class="wpk-cap">Rolling your team…</p></div>
@@ -6779,13 +6784,13 @@ function viewLocker(){
     /* v444 (owner): no Sort menu any more: every list of cards is highest overall first (ids0 is already in that order) */
     /* (owner, later the same night): the All list is ordered by what a card returns, best boost first (same value as Top Cards on the Props tab: special = its own boost,
        Duo = DUO_PCT, player and team = CARD_PCT of the best version you own); ties go to the higher overall. The other type chips stay highest overall first. */
-    const bV=id=>{const r=best(id);return id.startsWith('sc:')?((SPEC[id.split(':')[1]]||{pc:{}}).pc[r]||0):id.startsWith('dc:')?(DUO_PCT[r]||0):(CARD_PCT[r]||0)};
+    const bV=id=>{const r=best(id);return id.startsWith('sc:')?((SPEC[id.split(':')[1]]||{pc:{}}).pc[r]||0):id.startsWith('dc:')?(DUO_PCT[r]||0):(cardRoll(id,r)||0)};
     /* v450 (owner): a Sort dropdown on the Cards tab (UI.lkSo); with nothing chosen it keeps the order above (All = best boost first, other chips = highest overall first) */
     const LK_SO=[['','Default'],['boost','Best boost first'],['ovr','Overall, high to low'],['ovrl','Overall, low to high'],['rar','Rarity, best to worst'],['rarl','Rarity, worst to best'],['name','Name, A to Z'],['sch','School, A to Z']],sk=(T==='a'||T==='t'?'rar':'ovr')/* owner Nov 29: All and Teams default to rarity, then overall */,ro={x:-1,m:0,l:1,e:2,r:3,u:4,c:5},nmOf=id=>cardInfo(id).name,schOf=id=>(infos[id].sch[0]||'');
     const byN=(x,y)=>nmOf(x).localeCompare(nmOf(y));
     ids.sort({boost:(x,y)=>bV(y)-bV(x)||cOvr(y)-cOvr(x)||byN(x,y),ovr:(x,y)=>cOvr(y)-cOvr(x)||bV(y)-bV(x)||byN(x,y),ovrl:(x,y)=>cOvr(x)-cOvr(y)||byN(x,y),rar:(x,y)=>(ro[best(x)]??9)-(ro[best(y)]??9)||cOvr(y)-cOvr(x)||byN(x,y),rarl:(x,y)=>(ro[best(y)]??9)-(ro[best(x)]??9)||cOvr(x)-cOvr(y)||byN(x,y),name:byN,sch:(x,y)=>schOf(x).localeCompare(schOf(y))||cOvr(y)-cOvr(x)||byN(x,y)}[sk]);
     const vers=Object.keys(mine).reduce((n,id)=>n+cardVers(ME.uid,id).length,0),nP=Object.keys(mine).filter(i=>i.startsWith('pc:')&&cardVers(ME.uid,i).length).length,nT=Object.keys(mine).filter(i=>i.startsWith('tc:')&&cardVers(ME.uid,i).length).length;
-    const tiers=RAR_ORD.slice().reverse().map(r=>`<li><span style="color:${RAR[r].c}">${RAR[r].n}</span><b>+${CARD_PCT[r]}%</b></li>`).join('');
+    const tiers=RAR_ORD.slice().reverse().map(r=>`<li><span style="color:${RAR[r].c}">${RAR[r].n}</span><b>+${BOOST_RNG[r]}%</b></li>`).join('');
     const dots=id=>`<span class="lk-vers">${RAR_ORD.map(r=>`<i style="--rc:${RAR[r].c}" class="${(mine[id]||{})[r]?'on':''}" title="${RAR[r].n}"></i>`).join('')}</span>`;
     const AC=achOwned(ME.uid).sort((a,b)=>ovrOf(achInfo(b).key)-ovrOf(achInfo(a).key)||ACH[achParse(b).t].pct-ACH[achParse(a).t].pct||achInfo(a).name.localeCompare(achInfo(b).name)),ACN=UI.lkA||12;
     const achSec=`<details class="card ax-sec lk-imm"${AC.length?' open':''}><summary><h3>Immortal cards</h3><span class="muted">${AC.length?AC.length+' owned':'none yet'}</span></summary>
@@ -6806,7 +6811,7 @@ function viewLocker(){
         ${lkSts.length?`<select id="lk-st" aria-label="Special style"><option value="">All special styles</option>${lkSts.map(x=>`<option value="${x}" ${UI.lkSt===x?'selected':''}>${esc(SPEC[x].n)}</option>`).join('')}</select>`:''}
         ${UI.lkQ||fN?'<button type="button" class="btn sm ghost" data-act="lkFClr">Clear filters</button>':''}</div>`:''}
       ${UI.lkQ||fN?`<small class="muted">${ids.length} of ${ids0.length} cards</small>`:''}
-      ${ids.length?`<div class="lk-big" style="grid-template-columns:repeat(${LKC},minmax(0,1fr))">${ids.slice(0,N).map((id,i)=>{const c=cardInfo(id),r=best(id),R=RAR[r];return `<${c.duo?'div data-id="'+esc(id)+'"':'button type="button" data-act="cardView" data-id="'+esc(id)+'"'} class="lk-bc${c.duo?' duo':''}" style="--rc:${R.c};--i:${i%6};--h:${LKH}px"><span class="lk-ba">${cardArt(id,r,LKH)}</span>${c.key?`<b class="lk-nm" data-act="player" data-id="${esc(c.key)}">${esc(c.name)}</b>`:`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${R.n} · ${c.spc?spcLine(c.spc,r)+' · '+SPEC[c.spc].n:'+'+CARD_PCT[r]+'%'}</small></${c.duo?'div':'button'}>`}).join('')}</div>${ids.length>N?`<button class="btn ghost" id="lk-more" data-act="lkMore">Show more (${ids.length-N})</button>`:''}`
+      ${ids.length?`<div class="lk-big" style="grid-template-columns:repeat(${LKC},minmax(0,1fr))">${ids.slice(0,N).map((id,i)=>{const c=cardInfo(id),r=best(id),R=RAR[r];return `<${c.duo?'div data-id="'+esc(id)+'"':'button type="button" data-act="cardView" data-id="'+esc(id)+'"'} class="lk-bc${c.duo?' duo':''}" style="--rc:${R.c};--i:${i%6};--h:${LKH}px"><span class="lk-ba">${cardArt(id,r,LKH)}</span>${c.key?`<b class="lk-nm" data-act="player" data-id="${esc(c.key)}">${esc(c.name)}</b>`:`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${R.n} · ${c.spc?spcLine(c.spc,r)+' · '+SPEC[c.spc].n:'+'+cardRoll(id,r)+'%'}</small></${c.duo?'div':'button'}>`}).join('')}</div>${ids.length>N?`<button class="btn ghost" id="lk-more" data-act="lkMore">Show more (${ids.length-N})</button>`:''}`
         :`<p class="empty">No ${T==='t'?'team':T==='d'?'Duo':T==='s'?'special':T==='a'?'':'player'} cards yet. ${T==='d'?'Open a Duo pack to pull some.':T==='s'?'Open a Spotlight pack, or pull Epic and better cards in any pack.':'Open packs to pull some.'}</p>`}</section>`;
   }else if(tab==='bnd'){body=bndHTML()
   }else if(tab==='cos'){
@@ -7337,8 +7342,8 @@ function topCardsList(){const u=ME.uid,m=cardsOf(u),out=[],ro={x:-1,m:0,l:1,e:2,
     const r=cardR(u,id);if(!r)return;
     if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st];if(!S)return;out.push({id,r,v:S.pc[r]||0,t:spcLine(st,r),w:S.n+' · '+S.w.charAt(0).toLowerCase()+S.w.slice(1)})}
     else if(id.startsWith('dc:'))out.push({id,r,v:DUO_PCT[r]||0,t:'+'+(DUO_PCT[r]||0)+'%',w:'on parlays with both players'});
-    else if(id.startsWith('tc:'))out.push({id,r,v:CARD_PCT[r]||0,t:'+'+(CARD_PCT[r]||0)+'%',w:'on Pick ’em picks on his team'});
-    else if(id.startsWith('pc:'))out.push({id,r,v:CARD_PCT[r]||0,t:'+'+(CARD_PCT[r]||0)+'%',w:'on his props'})});
+    else if(id.startsWith('tc:'))out.push({id,r,v:cardRoll(id,r,u)||0,t:'+'+(cardRoll(id,r,u)||0)+'%',w:'on Pick ’em picks on his team'});
+    else if(id.startsWith('pc:'))out.push({id,r,v:cardRoll(id,r,u)||0,t:'+'+(cardRoll(id,r,u)||0)+'%',w:'on his props'})});
   return out.sort((a,b)=>b.v-a.v||(ro[a.r]??-1)-(ro[b.r]??-1)||cardInfo(a.id).name.localeCompare(cardInfo(b.id).name))}
 function advisorHTML(){
   if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly')return '';

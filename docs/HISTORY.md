@@ -1750,3 +1750,5 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 - APP_BUILD='v808 · Nov 29' (owner Nov 29): boost ranges rounded: 5–10, 10–20, 20–30, 30–45, 45–60, 60–85, 85–100. Display only.
 
 - APP_BUILD='v809 · Nov 29' (owner Nov 29): Legendary 45–65, Mythical 65–85. Display only.
+
+- APP_BUILD='v810 · Nov 29' (owner Nov 29): every player/team card now has its own random boost inside its rarity range (cardRoll, BOOST_N): Common 5–10, Uncommon 10–20, Rare 20–30, Epic 30–45, Legendary 45–65, Mythical 65–85, Immortal 85–100. Roll is a fixed hash of account+card (average of two draws, so range tops are rare), so existing cards got theirs too. Used for props, Pick em, Top Cards, card view, packs, Locker. Special, duo and earned (ac:) cards unchanged.

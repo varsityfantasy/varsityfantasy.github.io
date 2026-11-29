@@ -190,9 +190,12 @@ input[type=number]{width:100%}
 .avl{position:absolute;right:-4px;bottom:-4px;width:46%;height:46%;border-radius:50%;background:#f2f4f7;padding:1px;object-fit:contain;box-shadow:0 0 0 2px var(--surface,#15263A),0 1px 3px rgba(0,0,0,.35)}
 .slogo{display:inline-block;vertical-align:-4px;margin-right:5px;border-radius:50%;background:#f2f4f7;padding:1px;object-fit:contain}
 .slw{position:relative;display:inline-block;vertical-align:-4px;margin-right:5px;line-height:0;flex:none}.slw .slogo{margin:0;vertical-align:top;box-shadow:0 0 0 1.5px #FFC23D,0 0 7px 1px rgba(255,194,61,.6)}.sch .slw{margin:0}
-.crn{position:absolute;top:-38%;right:-24%;transform:rotate(18deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.5));pointer-events:none;z-index:2}
+.ch .tlk,.tlk.ch,.ch b,.ch>b{color:#FFC23D!important;text-shadow:0 0 8px rgba(255,194,61,.45)}
+tr.ch>td{background:linear-gradient(90deg,rgba(255,194,61,.28),rgba(255,194,61,.08))!important;box-shadow:inset 0 1px 0 rgba(255,194,61,.5),inset 0 -1px 0 rgba(255,194,61,.5)}tr.ch>td:first-child{box-shadow:inset 3px 0 0 #FFC23D,inset 0 1px 0 rgba(255,194,61,.5),inset 0 -1px 0 rgba(255,194,61,.5)}
+.gm-t.ch{padding:6px 8px;border-radius:10px;margin:2px 0}
+.bk-t.ch,.gm-t.ch{border:1px solid #FFC23D!important;background:linear-gradient(90deg,rgba(255,194,61,.32),rgba(255,194,61,.1))!important;box-shadow:0 0 12px rgba(255,194,61,.35)}
 .wko-logo .slw{width:70%;height:70%;display:block;margin:0}.wko-logo .slw img{width:100%;height:100%}.champ-logo .slw{box-shadow:none;border-radius:0}
-.av.av-ch{box-shadow:0 0 0 2px #FFC23D,0 0 8px 1px rgba(255,194,61,.55)}.av.av-ch .crn{top:-30%;right:-22%}
+.av.av-ch{box-shadow:0 0 0 2px #FFC23D,0 0 8px 1px rgba(255,194,61,.55)}
 .sch{display:flex;align-items:center;gap:8px}.sch .slogo{margin:0}
 .ch-log{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
 .ch-m{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;max-width:88%;align-self:flex-start}.ch-m.me{align-self:flex-end;background:color-mix(in srgb,#2F6BFF 18%,var(--surface))}
@@ -3368,10 +3371,10 @@ const logoFor=s=>{const L=window.SCHOOL_LOGOS||{},c=logoSec(),sec=()=>{if(!c)ret
 let _chK=null,_chM={};
 function champOf(sc){try{const G=(window.VARSITY_GAMES||{}).games;if(!G)return'';if(_chK!==G||_chK.length!==G.length||_chM.n!==G.length){_chK=G;const by={},m={n:G.length};G.forEach(g=>{if(g.k==='P'&&g.dv)(by[g.dv]=by[g.dv]||[]).push(g)});Object.entries(by).forEach(([dv,a])=>{const d=a.reduce((x,g)=>g.d>x?g.d:x,''),f=a.filter(g=>g.d===d);if(f.length!==1)return;const g=f[0];if(g.hs==null||g.as==null||g.hs===g.as)return;m[g.hs>g.as?g.h:g.a]=dv});_chM=m}
   const c=logoSec();if(c&&c!==HOME_SEC)return'';return _chM[sc]||''}catch(_){return''}}
-const CROWN=sz=>`<svg class="crn" viewBox="0 0 24 18" width="${sz}" height="${Math.round(sz*.75)}" aria-hidden="true"><path d="M2 15 1 4.5l6 5L12 1l5 8.5 6-5L22 15z" fill="#FFC23D" stroke="#7A5200" stroke-width="1.3" stroke-linejoin="round"/><rect x="2" y="15.2" width="20" height="2.4" rx="1" fill="#F5B300" stroke="#7A5200" stroke-width="1.1"/><circle cx="12" cy="1.6" r="1.5" fill="#fff6c8"/></svg>`;
-const slogo=(s,size=18)=>{const u=logoFor(s);if(!u)return'';const im=`<img class="slogo" src="${u}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.remove()">`,dv=champOf(s);return dv?`<span class="slw" title="${esc(dv)} champions">${im.replace('class="slogo"','class="slogo champ"')}${CROWN(Math.max(10,Math.round(size*.55)))}</span>`:im};
+const CH=n=>champOf(n)?' ch':'';
+const slogo=(s,size=18)=>{const u=logoFor(s);if(!u)return'';const im=`<img class="slogo" src="${u}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.remove()">`,dv=champOf(s);return dv?`<span class="slw" title="${esc(dv)} champions">${im.replace('class="slogo"','class="slogo champ"')}</span>`:im};
 const _pwRim=(name,seed)=>{try{const f=x=>x.p.name===name&&(x.p.school===seed||x.p.key===seed);let i=weekTop().list.findIndex(f);if(i<0){const sc=vsec()||(UI.view==='games'&&UI.sb!==HOME_SEC&&SECP[UI.sb]?UI.sb:'');if(sc)i=weekTop(sc).list.findIndex(f)}return i<0?'':i===0?' rim-g':' rim-s'}catch(_){return''}};
-const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const u=logoFor(seed),chd=u&&champOf(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${chd?' av-ch':''}${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${u?`<img class="avl" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}${chd?CROWN(Math.max(10,Math.round(size*.42))):''}</span>`};
+const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const u=logoFor(seed),chd=u&&champOf(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${chd?' av-ch':''}${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${u?`<img class="avl" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
 /* position filters: offense by position, defense by group (DB covers CB, S and plain DB) */
 const FILTERS=['ALL','PG','SG','SF','PF','C'];
 const FLABEL={ALL:'All'};
@@ -4515,10 +4518,10 @@ function projTag(p){
 
 /* ---------- games: weekly matchups, past weeks and playoff brackets ---------- */
 UI.gw=null;UI.gschool='ALL';UI.gdiv=null;UI.gtab='sched';UI.pk={};UI.at={};
-const tlk=n=>n&&SD_SCHOOLS.includes(n)?`<button class="tlk" data-act="team" data-t="${esc(n)}">${esc(n)}</button>`:esc(n||'TBD');
+const tlk=n=>n&&SD_SCHOOLS.includes(n)?`<button class="tlk${CH(n)}" data-act="team" data-t="${esc(n)}">${esc(n)}</button>`:esc(n||'TBD');
 function gameCard(g,opts={}){
   const done=g.hs!=null&&g.as!=null,hw=done&&(g.fw?g.fw==='h':g.hs>g.as),aw=done&&(g.fw?g.fw==='a':g.as>g.hs);
-  const side=(n,s,win,seed)=>`<div class="gm-t ${win?'win':''} ${done&&!win?'lose':''}">${slogo(n,26)}<b>${seed?`<small class="gm-seed">${seed}</small>`:''}${tlk(n)}</b><span class="gm-s">${done?s:''}</span></div>`;
+  const side=(n,s,win,seed)=>`<div class="gm-t${CH(n)} ${win?'win':''} ${done&&!win?'lose':''}">${slogo(n,26)}<b>${seed?`<small class="gm-seed">${seed}</small>`:''}${tlk(n)}</b><span class="gm-s">${done?s:''}</span></div>`;
   const tag=g.k==='P'?'<span class="gm-k p">Playoffs</span>':g.k==='L'?'<span class="gm-k">League</span>':'';
   return `<article class="gm ${opts.mine?'mine':''}">
     <div class="gm-h"><span>${done?'Final':esc(fmtDate(g.d)+(g.time?' · '+g.time:''))}</span>${tag}</div>
@@ -4738,7 +4741,7 @@ function standingsHTML(gs,school){
   if(school!=='ALL')rows=rows.filter(x=>x.n===school);
   const cmp=(a,b)=>(b.w/(b.w+b.l+b.t||1))-(a.w/(a.w+a.l+a.t||1))||(b.pf-b.pa)-(a.pf-a.pa)||a.n.localeCompare(b.n);
   const chips=`<div class="chips gm-divs" role="group" aria-label="Section">${['ALL',...divs].map(d=>`<button class="chip" data-act="gsec" data-v="${esc(d)}" aria-pressed="${sec===d}">${d==='ALL'?'All sections':esc(d)}</button>`).join('')}</div>`;
-  const tbl=(name,list)=>list.length?`<section class="card"><div class="qh"><h3>${esc(name)}</h3><span class="muted">${list.length} ${list.length===1?'team':'teams'}${list.every(x=>x.seed)?' · # is the playoff seed':''}</span></div><div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>PF</th><th>PA</th></tr></thead><tbody>${(list.every(x=>x.seed)?list.sort((a,b)=>a.seed-b.seed):list.sort(cmp)).map((x,i)=>`<tr><td class="rk">${x.seed||i+1}</td><td><span class="sch">${slogo(x.n,22)}<b>${tlk(x.n)}</b></span></td><td>${x.w}-${x.l}${x.t?'-'+x.t:''}</td><td>${x.pf}</td><td>${x.pa}</td></tr>`).join('')}</tbody></table></div></section>`:'';
+  const tbl=(name,list)=>list.length?`<section class="card"><div class="qh"><h3>${esc(name)}</h3><span class="muted">${list.length} ${list.length===1?'team':'teams'}${list.every(x=>x.seed)?' · # is the playoff seed':''}</span></div><div class="scroll"><table><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>PF</th><th>PA</th></tr></thead><tbody>${(list.every(x=>x.seed)?list.sort((a,b)=>a.seed-b.seed):list.sort(cmp)).map((x,i)=>`<tr class="${CH(x.n).trim()}"><td class="rk">${x.seed||i+1}</td><td><span class="sch">${slogo(x.n,22)}<b>${tlk(x.n)}</b></span></td><td>${x.w}-${x.l}${x.t?'-'+x.t:''}</td><td>${x.pf}</td><td>${x.pa}</td></tr>`).join('')}</tbody></table></div></section>`:'';
   const body=(sec==='ALL'?divs:[sec]).map(d=>tbl(d,rows.filter(x=>x.div===d))).join('');
   return chips+(body||'<p class="empty">No results yet.</p>');
 }
@@ -4812,7 +4815,7 @@ function bkHTML(){
   const chips=`<div class="chips gm-divs" role="group" aria-label="Division">${T.map(x=>`<button class="chip" data-act="bkDiv" data-v="${esc(x.div)}" aria-pressed="${x===d}">${esc(x.div)}${open(x)?` <small class="bk-n">${open(x)}</small>`:''}</button>`).join('')}</div>`;
   const card=g=>{const lock=g.locked||!!g.win,cur=g.pick;
     const btn=(n,s,guess)=>{if(!n)return `<div class="bk-t tbd"><b>To be decided</b></div>`;const on=cur===n,res=g.win?(on?(g.win===n?'ok':'no'):(g.win===n?'was':'')):'',sc2=g.win&&g.as!=null?(n===g.a?g.as:g.hs):null;
-      return `<button class="bk-t ${on?'on':''} ${res} ${guess?'gs':''}" data-act="bkPick" data-id="${esc(g.id)}" data-n="${esc(n)}" ${lock||!can?'disabled':''} aria-pressed="${on}">${slogo(n,22)}<b>${s?`<small class="gm-seed">${s}</small>`:''}${esc(n)}</b>${sc2!=null?`<span class="pkl-sc">${sc2}</span>`:''}</button>`};
+      return `<button class="bk-t${CH(n)} ${on?'on':''} ${res} ${guess?'gs':''}" data-act="bkPick" data-id="${esc(g.id)}" data-n="${esc(n)}" ${lock||!can?'disabled':''} aria-pressed="${on}">${slogo(n,22)}<b>${s?`<small class="gm-seed">${s}</small>`:''}${esc(n)}</b>${sc2!=null?`<span class="pkl-sc">${sc2}</span>`:''}</button>`};
     return `<div class="bk-g ${g.win?'fin':lock?'lk':''}">${btn(g.a,g.sa,g.ga)}${btn(g.h,g.sh,g.gh)}<div class="bk-m">${g.win?(g.pick?(g.pick===g.win?'+'+g.wt:'0'):'No pick'):lock?'Locked':g.pick?'Picked':'+'+g.wt}</div></div>`};
   const br=`<section class="card"><div class="qh"><h3>${esc(d.div)}</h3><span class="muted">${open(d)} to pick</span></div>
     <div class="br" style="--cols:${d.rounds.length}">${d.rounds.map((r,ri)=>`<div class="br-col"><h4>${esc(r.name)} · ${bkWt(r.name)} pt${bkWt(r.name)===1?'':'s'}</h4><div class="br-games" style="--gap:${Math.pow(2,ri)*10}px">${r.games.map(card).join('')}</div></div>`).join('')}</div></section>`;

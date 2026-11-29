@@ -1699,3 +1699,6 @@ Owner ask: if you call a timeout you can draw up a play based on the other team'
 Owner ask: less complexity making plays, same power.
 - BASIC/ADV toggle under the board (`PB.adv`, saved): BASIC shows only route buttons, trick picker, hot read, flip, remix. ADV adds LINE, BLOCK and MOTION. Opening a play that already uses motion/blocks/line paths switches ADV on.
 - COPY button on each playbook card duplicates a play and opens it (isNew, saved on SAVE). Route presets, FLIP and REMIX already existed.
+
+## v781 (Nov 28)
+Champion crowns removed. Champions (`champOf`, v780) now get gold rows instead: `CH(n)` adds class `ch` to standings rows, bracket teams (`.bk-t`), game rows (`.gm-t`) and team links (`.tlk`); gold name text; logos keep a gold ring.

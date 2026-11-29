@@ -1705,3 +1705,6 @@ Champion crowns removed. Champions (`champOf`, v780) now get gold rows instead: 
 
 ## Varsity Bowl (Nov 28)
 Juke has no cooldown (no jcd/mcd check, jumpCut too; a missed juke still slows 0.3 s). Jump-ball interception odds cut (near .22-.16t, miss .40-.22t). Diving catch: eased 0.4 s lunge with a 9 px arc instead of a 0.2 s linear snap.
+
+## v782 (Nov 28)
+Champion logos fixed (no wrapper span; `img.slogo.champ` gold ring only). Added D-V final: Hoover 32, Morse 9.

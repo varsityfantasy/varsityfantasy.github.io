@@ -1042,7 +1042,7 @@ function truckHit(C,d){const bx=(C.x+d.x)/2,by=(C.y+d.y)/2;burst(bx,by,13);
   return}
  if(Math.random()<clamp(.5+(C.trkR-d.a)*.7,.15,.9)){d.flyT=d.fly0=.62;d.fvx=(C.f||1)*135;d.fvy=clamp((d.y-C.y)*3,-60,60);d.imm=1.9;d.slow=1.9;d.blk=null;C.imm=.35;G.shk=.32;sfx.hit();
   fx.push({t:'TRUCKED HIM!',x:C.x,y:C.y-34,l:1.1,c:'#ff9a3a'})}
- else{C.trkT=0;C.slow=.6;G.shk=.14;sfx.hit();fx.push({t:'STONEWALLED',x:C.x,y:C.y-30,l:.8,c:'#ff5a5a'});{const fp=clamp(.9-1.3*C.trkR,.05,.85);if(Math.random()<fp){C.down=1;fx.push({t:'FUMBLE!',x:C.x,y:C.y-44,l:1,c:'#ff5a5a'});endPlay('fumble',C.x,null)}else if(Math.random()<.5){C.down=1;endPlay('tackle',C.x,null)}}}}
+ else{C.trkT=0;C.slow=.6;G.shk=.14;sfx.hit();fx.push({t:'STONEWALLED',x:C.x,y:C.y-30,l:.8,c:'#ff5a5a'});{const fp=clamp(.42-.7*C.trkR,.03,.35);if(Math.random()<fp){C.down=1;fx.push({t:'FUMBLE!',x:C.x,y:C.y-44,l:1,c:'#ff5a5a'});endPlay('fumble',C.x,null)}else if(Math.random()<.5){C.down=1;endPlay('tackle',C.x,null)}}}}
 
 /* ================= owner Nov 27: situational moves. Each one only works in the right situation and punishes a wrong read.
    Every move shares one cooldown (C.mcd). Success comes from the carrier's derived rating (SA stiff arm, CB cutback, DL dead leg, JC jump cut,
@@ -1056,7 +1056,7 @@ const secOf=C=>C.q&&C.q.str!=null?C.q.str*.6+(C.q.sta||0)*.4:C.a;
 function thr(d,C){const dd=dst(d,C),sp=Math.hypot(d.vx,d.vy);if(dd<1||sp<1)return{dd,sp,cl:0};return{dd,sp,cl:((C.x-d.x)*d.vx+(C.y-d.y)*d.vy)/(dd*sp)}}
 /* a wrong read: slowed, easier to tackle, and a chance to lose the ball (low for secure carriers) */
 function blunder(C,txt,fb){C.slow=Math.max(C.slow||0,.7);C.exp=1;C.mcd=Math.max(C.mcd||0,1.1);fx.push({t:txt,x:C.x,y:C.y-30,l:.9,c:'#ff5a5a'});
- if(Math.random()<clamp((fb==null?.3:fb)-.25*secOf(C),.04,.3)){C.down=1;fx.push({t:'FUMBLE!',x:C.x,y:C.y-44,l:1,c:'#ff5a5a'});endPlay('fumble',C.x,null);return true}return false}
+ if(Math.random()<clamp((fb==null?.3:fb)*.45-.12*secOf(C),.01,.12)){C.down=1;fx.push({t:'FUMBLE!',x:C.x,y:C.y-44,l:1,c:'#ff5a5a'});endPlay('fumble',C.x,null);return true}return false}
 function canMove(C){const S=G&&G.pl;return !!(S&&!S.done&&!S.ko&&C&&C.ball&&!busy(C))}
 function mvTimers(C,dt){let m=1;C.exp=Math.max(0,(C.exp||0)-dt);if(C.bst>0){C.bst-=dt;m*=C.bstK||1.12}
  if(C.stfT>0){C.stfT-=dt;if(C.stfT<=0&&C.pose==='reach'){C.pose=null;C.poseT=0}}
@@ -1072,7 +1072,7 @@ function stiffArm(C,side){if(!canMove(C))return;const f=C.f||1;C.mcd=1;C.manual=
  if(t&&!front){const s=Math.sign(t.y-C.y)||1;
   if(Math.random()<clamp(.45+(qv(C,'sa')-t.a)*.75+Math.min(.12,Math.hypot(C.vx,C.vy)/700),.15,.9)){t.flyT=t.fly0=.4;t.fvx=f*34;t.fvy=s*105;t.imm=1.3;t.slow=1.3;t.blk=null;C.imm=.35;C.bst=.5;C.bstK=1.1;G.shk=.12;sfx.hit();burst((C.x+t.x)/2,(C.y+t.y)/2,8);fx.push({t:'STIFF ARM!',x:C.x,y:C.y-34,l:1,c:'#ffe14a'})}
   else{blunder(C,'HE HELD ON',.12)}}
- else if(front){if(Math.random()<clamp(.55-.4*secOf(C),.1,.5)){C.down=1;fx.push({t:'STRIPPED!',x:C.x,y:C.y-34,l:1,c:'#ff5a5a'});endPlay('fumble',C.x,null)}else blunder(C,'HE\'S IN FRONT',.15)}
+ else if(front){if(Math.random()<clamp(.28-.25*secOf(C),.04,.22)){C.down=1;fx.push({t:'STRIPPED!',x:C.x,y:C.y-34,l:1,c:'#ff5a5a'});endPlay('fumble',C.x,null)}else blunder(C,'HE\'S IN FRONT',.15)}
  else blunder(C,'WHIFFED',.1)}
 /* CUTBACK: plant and cut against the way the defense is flowing. Works when defenders are over-pursuing (running laterally the same way);
    if they are not, you cut into the open side of the pile and lose ground. */
@@ -1252,7 +1252,7 @@ function stepPlay(dt){
    if(r.blkr&&!S.thrown){bkStep(r,S,dt);r.ph+=.05;return}
    runRoute(r,dt)})}
  /* handoff */
- if(S.pl.k==='run'&&!S.handed&&t>=S.snapT+S.hoT&&!S.thrown&&!PBTOSS[S.pl.tr]){S.handed=true;ptr.sx=ptr.x;ptr.sy=ptr.y;const rb=S.bc;if(S.pl.tr==='reverse')S.lock=rb;S.carrier=rb;rb.ball=true;rb.manual=false;rb.spd=(64+32*rb.q.spd)*SPD*1.0;G.pl.runF=true;P.def.forEach(d=>{if(d.role!=='dl')d.fr=Math.min(d.fr,t+rnd(.1,.5))});fx.push({t:'HANDOFF',x:rb.x,y:rb.y-24,l:.5,c:'#fff'})}
+ if(S.pl.k==='run'&&!S.handed&&t>=S.snapT+S.hoT&&!S.thrown&&!PBTOSS[S.pl.tr]){S.handed=true;ptr.sx=ptr.x;ptr.sy=ptr.y;const rb=S.bc;if(S.pl.tr==='reverse')S.lock=rb;S.carrier=rb;rb.ball=true;rb.manual=false;rb.spd=(64+32*rb.q.spd)*SPD*1.0;G.pl.runF=true;P.def.forEach(d=>{d.fr=Math.min(d.fr,t+(d.role==='dl'?rnd(.15,.45):rnd(.05,.35)))});fx.push({t:'HANDOFF',x:rb.x,y:rb.y-24,l:.5,c:'#fff'})}
  trickStep(S,t,dt);
  /* QB: he only drops back (Retro Bowl style); you cannot move him */
  if(!S.carrier&&!S.thrown&&sn){const dropX=G.los-60;if(!S.sg&&t<S.snapT+1.4&&Q.x>dropX){Q.x-=44*dt;Q.vx=-44;Q.ph+=.12}else{Q.vx*=.8;Q.vy*=.8}}
@@ -1277,19 +1277,20 @@ function stepPlay(dt){
  if(S.ball&&!S.ball.done&&!S.ball.drop){const b=S.ball;b.t+=dt;const u=Math.min(1,b.t/b.T);b.x=b.fx+(b.tx-b.fx)*u;b.y=b.fy+(b.ty-b.fy)*u;b.z=8+Math.sin(u*Math.PI)*b.h;if(u>=1)resolveCatch()}
  /* sacks and tackles */
  if(!S.done){
-  if(!S.carrier&&!S.thrown&&!S.tos){for(const d of P.def){if(d.fr>t||d.imm>0)continue;if(dst(d,Q)<9){if(Math.random()<.78){S.carrier=null;G.st.sk++;endPlay(Math.random()<.07?'fumble':'sack',Q.x,'SACKED!');sfx.hit();Q.down=1;d.vx=0;break}else{d.imm=.5}}}}
+  if(!S.carrier&&!S.thrown&&!S.tos){for(const d of P.def){if(d.fr>t||d.imm>0)continue;if(dst(d,Q)<9){if(Math.random()<.78){S.carrier=null;G.st.sk++;endPlay(Math.random()<.035?'fumble':'sack',Q.x,'SACKED!');sfx.hit();Q.down=1;d.vx=0;break}else{d.imm=.5}}}}
   else if(S.carrier&&!S.done&&!(S.carrier.dcT>0)){tackles(dt)}}
  /* camera */
  if(S.carrier)camT=S.carrier.x-190;else if(S.ball&&!S.ball.done)camT=Math.max(G.los-170,Math.min(S.land.x-230,S.ball.x-200));else if(!S.thrown)camT=G.los-170;
  stepAnim(dt)}
 
+/* owner Nov 28: fumbles about half as common; after a handoff the defense (unblocked DL too) reacts within half a second, no free run */
 function tackles(dt){const S=G.pl,C=S.carrier;if(C.imm>0)return;
  let near=P.def.filter(d=>dst(d,C)<((S.pl.k==='run'||S.qbRan)?9.5:11)&&d.imm<=0&&!d.blk&&d.fr<=S.t);if(!near.length)return;
  for(const d of near){d.tk-=dt;if(d.tk>0)continue;d.tk=.5;
   const gl=hasSS(C,'RB')&&C.x>=GOAL-20*YD,wb=zoneOn(C)&&C.ab.sl==='TE',bz=zoneOn(C)&&C.ab.sl==='RB'&&!S.bzUsed;
   let p=clamp(((S.pl.k==='run'||S.qbRan)?.43:.5)+(d.a-(C.q&&C.q.str!=null?C.q.str*.8+C.q.spd*.2:C.a))*.3+(near.length-1)*.12+(C.dive>0?.2:0)+(C.exp>0?.25:0)-(gl?.14:0),.1,.9);
   if(wb)p*=.5;if(bz){p=0;S.bzUsed=1}
-  if(Math.random()<p){C.down=1;endPlay(Math.random()<.02+(near.length>1?.03:0)?'fumble':'tackle',C.x,null);sfx.hit();return}
+  if(Math.random()<p){C.down=1;endPlay(Math.random()<.008+(near.length>1?.012:0)?'fumble':'tackle',C.x,null);sfx.hit();return}
   else{C.imm=.4;C.slow=.35;d.imm=.6;d.slow=.5;fx.push({t:'BROKE IT!',x:C.x,y:C.y-24,l:.7,c:'#ffb84a'});sfx.tap();if(bz)fx.push({t:'X-FACTOR: BULLDOZER',x:C.x,y:C.y-36,l:.9,c:'#ff9a3f'});else if(wb)fx.push({t:'X-FACTOR: WRECKING BALL',x:C.x,y:C.y-36,l:.9,c:'#ff9a3f'});else if(gl)ssPop(C,'GOAL LINE BACK');if(C.ab&&C.ab.sl==='TE')zoneAdd(C);return}}}
 
 /* owner Nov 25: after an interception you watch the return. The defender runs for your end zone, his teammates block,
@@ -2779,7 +2780,7 @@ const PBTOSS={toss:1,jet:1,option:1,give:1};
 const PBTRN={give:'HANDOFF TO',bubble:'BUBBLE SCREEN',screen:'SCREEN',pa:'PLAY ACTION',flea:'FLEA FLICKER',shovel:'SHOVEL',toss:'TOSS',option:'OPTION',reverse:'REVERSE',jet:'JET SWEEP'};
 function tossTo(S,from,to,T,h,cb){S.tos={fx:from.x,fy:from.y,x:from.x,y:from.y,z:8,to,T,h,t:0,cb};if(from.ball)from.ball=false;if(S.carrier===from)S.carrier=null;try{sfx.tap()}catch(_){}}
 function giveBall(S,p,lab,col){S.carrier=p;p.ball=true;p.manual=false;p.spd=(p.key==='rb'?64+32*p.q.spd:60+32*p.q.spd)*SPD;p.cs=0;p.imm=.25;ptr.sx=ptr.x;ptr.sy=ptr.y;
- if(S.pl.k==='run'){S.handed=true;G.pl.runF=true;P.def.forEach(d=>{if(d.role!=='dl')d.fr=Math.min(d.fr,S.t+rnd(.1,.45))})}
+ if(S.pl.k==='run'){S.handed=true;G.pl.runF=true;P.def.forEach(d=>{d.fr=Math.min(d.fr,S.t+(d.role==='dl'?rnd(.15,.45):rnd(.05,.35)))})}
  if(lab)fx.push({t:lab,x:p.x,y:p.y-26,l:.9,c:col||'#9fd8ff'})}
 /* how hard they bite on a fake: dumber defenses and ones that have seen you run a lot bite more */
 function biteK(base){let run=.5,iq=.5;try{const T=dbT();run=T.n?T.run/T.n:.5;iq=dbIQ()}catch(_){}return clamp(base*(1.15-.55*iq)+(run-.4)*.5,.15,.9)}

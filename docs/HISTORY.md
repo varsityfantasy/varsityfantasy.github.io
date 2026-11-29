@@ -1761,3 +1761,5 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 Owner ask: change the formation to trips.
 - Designer header button FORM: SPREAD > TRIPS R > TRIPS L > BUNCH R > BUNCH L > EMPTY (`PBFM`, `PBFN`, `pbForm(c)`, saved as `c.fm`; none = spread). Only the five skill spots move; routes keep their shape, motion re-fits, pitch point resets.
 - `pbForm` rewrites `PBF` for the play being drawn (called in pbBoard/pbPlay/pdOpen/pdValid). `pbPlay` carries `fm`; `setupPlay` moves the receivers before routes are built. Defense still lines up its usual way.
+
+- APP_BUILD='v814 · Nov 29' (owner Nov 29): Varsity Bowl: (1) the other team only gets the plays that fit when under a drive of time is left in the 2nd or 4th quarter (1 second = one snap, then TIME RUNS OUT); (2) auto play call is random every time from stock (passes AND runs), your plays, or both (STOCK/MIX/MY PLAYS), never the same play twice in a row; (3) 25 second play clock (shown under the game clock, red at 5), DELAY OF GAME costs 5 yards; paused in the chalkboard, off in practice and head-to-head.

@@ -1543,7 +1543,10 @@ function startOpp(yl,why){
  const AB=oppAb();let td=clamp(.2+field*.55+diff*.7-(ds.lb-mo)*.004-(AB.zdl?.05:0),.06,.7),fg=clamp(.2+field*.3,.05,.4),to=clamp(.1-diff*.2+((ds.db+ds.dl)/2-mo)*.003+(AB.zlb?.05:0)+(AB.zdb?.06:0),.04,.3);
  const r=Math.random();let out='punt';if(r<td)out='td';else if(r<td+fg)out='fg';else if(r<td+fg+to)out='turnover';
  /* play by play (owner, Nov 24): simulate the drive down by down so the key plays can be shown (big gains, sacks, TFLs, 3rd downs, the finish) */
- const D=oppSim(yl,out);D.all.forEach(p=>(p.cr||[]).forEach(([d,k])=>psAdd(d.n,d.p,k)));{const zl=oppZones(D,out);if(zl.length)D.key=D.key.slice(0,-1).concat(zl,D.key.slice(-1))}let plays=D.n,burnT=Math.round(plays*rnd(11,17));
+ const pb=rnd(11,17);let D=oppSim(yl,out);
+ /* owner Nov 29: with little time left in the 2nd or 4th quarter they only get the plays that fit (at least one snap), so no full drive on the last second */
+ if((G.q===2||G.q===4)&&!G.ot&&D.all.length*pb>G.clock){const k=Math.max(1,Math.floor(G.clock/pb));if(k<D.all.length||out==='td'){const al=D.all.slice(0,k);al.push({dd:'',at:'',txt:'TIME RUNS OUT',c:'#fff',k:2});D={n:k,yds:Math.max(0,D.yds),key:al,all:al};out='clock'}}
+ D.all.forEach(p=>(p.cr||[]).forEach(([d,k])=>psAdd(d.n,d.p,k)));{const zl=oppZones(D,out);if(zl.length)D.key=D.key.slice(0,-1).concat(zl,D.key.slice(-1))}let plays=D.n,burnT=Math.round(plays*pb);
  if((G.q===4||G.q===2)&&G.score[1]<G.score[0]&&G.clock<70&&G.to[1]>0&&out!=='td'){const u=Math.min(G.to[1],3);G.to[1]-=u;burnT=Math.max(8,burnT-u*7)}
  if(G.q===4&&burnT>=G.clock&&out!=='td'){out='clock';const L=D.key[D.key.length-1];L.txt='THEY RUN OUT THE CLOCK';L.c='#fff'}
  const nm=G.opp.n;
@@ -1719,6 +1722,7 @@ function drawHUD(){
  rect(36,12,tw(TEAMS[0].n.slice(0,3)+' '+sc[0],1),1,'#fff');
  const q=G.q===5?'OVERTIME':['','1ST','2ND','3RD','4TH'][G.q]+' QTR',m=Math.floor(G.clock/60),s=Math.floor(G.clock%60);
  txt(G.prac?'PRACTICE':G.q===5?q:q+' '+m+':'+('0'+s).slice(-2),W/2-20,4,'#fff',1,'c');
+ if(G.phase==='presnap'&&G.pcl>0&&!G.prac&&!G.vs){const pc=Math.ceil(G.pcl);txt('PLAY CLOCK '+pc,W/2-20,14,pc<=5?'#ff5a5a':'#ffd23f',1,'c')}
  if(!G.prac){rect(34,14,32,6,'#000');rect(98,14,32,6,'#000')}
  if(!G.prac)for(let i=0;i<3;i++){rect(36+i*8,15,6,3,i<G.to[0]?'#ffd23f':'#3a3f4a');rect(100+i*8,15,6,3,i<G.to[1]?'#ffd23f':'#3a3f4a')}
  btn(W/2+44,2,12,10,'',()=>{paused=true},{c:'#000'});rect(W/2+47,3,2,8,'#fff');rect(W/2+51,3,2,8,'#fff');
@@ -2532,9 +2536,11 @@ function pbMeshRt(k,c){if(c&&c.gm==='pitch'){const e=c.mo&&c.mo.k===k&&c.mo.p&&c
 const pbMoE=(c,k)=>c.mo&&c.mo.k===k&&c.mo.p&&c.mo.p.length?c.mo.p[c.mo.p.length-1]:[0,0];
 const pbMine=()=>PB.plays.filter(p=>p.on!==0);
 /* auto play call between downs */
-function pbAuto(ex){const m=pbMine();const mode=m.length?PB.auto:'stock';
- if(mode==='stock'||(mode==='mix'&&Math.random()<.5))return randPass(ex);
- const a=m.length>1?m.filter(c=>!ex||c.id!==ex.id):m;return pbPlay(pick(a))}
+function pbAuto(ex){const m=pbMine(),mode=m.length?PB.auto:'stock';
+ /* owner Nov 29: random every time, from stock plays (passes AND runs), your plays, or both; never the same play twice in a row */
+ const st=()=>{const a=PLAYS.filter(p=>p!==ex&&!(ex&&ex.id&&p.id===ex.id));return pick(a)};
+ const my=()=>{const a=m.length>1?m.filter(c=>!ex||c.id!==ex.id):m;return pbPlay(pick(a))};
+ return mode==='stock'?st():mode==='mine'?my():(Math.random()<.5?st():my())}
 /* quick routes: s = +1 toward the middle of the field for this player, -1 toward his sideline */
 const PBQ={GO:s=>[[220,0]],SLANT:s=>[[24,0],[110,60*s]],OUT:s=>[[72,0],[78,-46*s]],DIG:s=>[[100,0],[106,80*s]],POST:s=>[[100,0],[210,60*s]],
  CORNER:s=>[[100,0],[200,-56*s]],CURL:s=>[[110,0],[96,10*s]],FLAT:s=>[[12,-20*s],[44,-50*s]],WHEEL:s=>[[12,-28*s],[60,-44*s],[210,-44*s]],
@@ -2872,7 +2878,7 @@ function drawSelect(){
   txt(pl.n.length>14?pl.n.slice(0,14):pl.n,x+w/2,y+64,pl.k==='run'?'#ffd23f':'#fff',1,'c',true);txt(pl.tr&&PBTRN[pl.tr]?PBTRN[pl.tr]:pl.k==='run'?'RUN':'PASS',x+w/2,y+75,pl.tr?'#ff9a4a':'#8fb39a',1,'c',true)});
  if(np>1){btn(W/2-60,226,26,16,'<',()=>{G.pbPg--},{c:'#3d4b3f',tc:'#fff'});txt((G.pbPg+1)+'/'+np,W/2,231,'#cfe8cf',1,'c',true);btn(W/2+34,226,26,16,'>',()=>{G.pbPg++},{c:'#3d4b3f',tc:'#fff'})}
  }
-function choosePlay(pl){setupPlay(pl);G.phase='presnap';G.curPlay=pl}
+function choosePlay(pl){const was=G.phase==='presnap';setupPlay(pl);G.phase='presnap';G.curPlay=pl;if(!was)G.pcl=25}
 function drawFourth(){
  rect(0,14,W,H-14,'rgba(0,0,0,.6)');txt('4TH DOWN',W/2,34,'#f2c230',3,'c');
  const dist=Math.max(1,Math.round((G.fd-G.los)/YD));if(G.fd>=GOAL)txt('GOAL TO GO',W/2,64,'#fff',1,'c');else txt(dist+' YARD'+(dist>1?'S':'')+' TO GO',W/2,64,'#fff',1,'c');
@@ -3127,6 +3133,8 @@ function update(dt){
    if(G.phase==='play'&&G.pl&&!G.pl.done&&!G.ot&&!G.prac&&!G.over&&!G.vs){const S=G.pl;if(!S.ko&&(S.t>=S.snapT||S.pick)&&G.clock>0){const d=Math.min(dt,G.clock);G.clock-=d;G.live=(G.live||0)+d}}
    if(P&&P.all)P.all.forEach(p=>{if(flyStep(p,dt))return;if(p.jmpT>0){p.jmpT-=dt;const u=1-p.jmpT/p.jmp0;p.air=Math.max(0,Math.sin(Math.min(1,u)*Math.PI))*11;p.pose='up';if(p.jmpT<=0){p.jmpT=0;p.air=0;p.pose=null}return}if(p.poseT>0){p.poseT-=dt;if(p.pose==='blk')p.air=Math.max(0,Math.sin((1-p.poseT/p.poseT0)*Math.PI))*(p.pose==='blk'?9:7);if(p.poseT<=0){p.pose=null;p.air=0}}});
    if(G.pl&&(G.phase==='presnap'||G.phase==='play'))dbShiftTick(dt);
+   /* owner Nov 29: play clock. 25 seconds to snap it, then DELAY OF GAME costs 5 yards and the clock resets (paused while the chalkboard is open) */
+   if(G.phase==='presnap'&&G.pcl>0&&!G.prac&&!G.vs&&!G.over&&!PBH&&!PD){G.pcl-=dt;if(G.pcl<=0){G.los=Math.max(EZ+2*YD,G.los-5*YD);G.pcl=25;sfx.whistle();setupPlay(G.curPlay);fx.push({t:'DELAY OF GAME -5',x:G.los+10,y:20,l:1.4,c:'#ffd23f'})}}
    if(G.phase==='play'&&G.pl)stepPlay(dt);
    else if(G.phase==='presnap'&&P){P.all.forEach(p=>{p.vx=0;p.vy=0})}
    else if(G.phase==='result'){G.rt+=dt;if(G.pl)stepAnim(dt);if(G.pl&&G.pl.res)stepDef2(dt)}

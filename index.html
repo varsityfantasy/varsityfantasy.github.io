@@ -4047,7 +4047,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v810 · Nov 29';
+const APP_BUILD='v811 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -4443,7 +4443,7 @@ function extraNotes(at){const out=[],day0=ptAt(0),gm=FG_SPORT==='bb'?'Hoops':'Fi
   /* gifts */
   for(const x of giftsIn(ME.uid))if((x.at||0)>at)out.push({c:'gift',t:x.at,k:'up',text:`${nm(x.from)} sent you ${x.a?x.a+' tokens':((ITEM[x.i]||{}).n||'an item')}${x.m?`: “${x.m}”`:''}`});
   /* prizes waiting */
-  const pz=(typeof fgPrizes==='function'?fgPrizes(ME.uid).length:0)+(typeof fcPrizes==='function'?fcPrizes(ME.uid).length:0)+(typeof cupPrizes==='function'?cupPrizes(ME.uid).length:0)+(typeof bkPrizes==='function'?bkPrizes(ME.uid).length:0);
+  const pz=(typeof fgPrizes==='function'?fgPrizes(ME.uid).length+dgPrizes(ME.uid).length:0)+(typeof fcPrizes==='function'?fcPrizes(ME.uid).length:0)+(typeof cupPrizes==='function'?cupPrizes(ME.uid).length:0)+(typeof bkPrizes==='function'?bkPrizes(ME.uid).length:0);
   if(pz&&day0>at)out.push({c:'prize',t:day0,k:'up',text:`You placed on a leaderboard. ${pz} prize ${pz===1?'pack is':'packs are'} waiting in the Shop.`});
   /* streak about to end (after 5 PM, not played today) */
   const sk=fgStreak(ME.uid),rec=strOf(ME.uid);
@@ -6020,6 +6020,7 @@ async function packOpen(type,how,day,team){
   if(how==='duog'&&!dgCan()){say('You already opened your Duo gift.');return}
   if(how==='free'&&freePacks(ME.uid)<1){say('No free packs right now.');return}
   if(how==='ad'&&((invOf(ME.uid).fr||{}).ad===TODAY())){say('You already got today’s free pack. Come back tomorrow.');return}
+  if(how==='dglb'&&!dgPrizes(ME.uid).some(x=>x.g+'|'+x.day===day&&x.type===type)){say('That prize was already opened.');return}
   if(how==='lb'&&!fgPrizes(ME.uid).some(x=>x.day===day&&x.type===type)){say('That prize was already opened.');return}
   if(how==='gift'&&!giftPacks(ME.uid).some(x=>x.id===day&&x.type===type)){say('That pack was already opened.');return}
   if(how==='bk'&&!bkPrizes(ME.uid).some(x=>x.type===type)){say('That prize was already opened.');return}
@@ -6041,6 +6042,7 @@ async function packOpen(type,how,day,team){
   if(how==='free'){const fr=Object.assign({},v.fr);if(!fr.st)fr.st=NOW();else fr.d7=(+fr.d7||0)+1;patch.fr=fr}
   if(how==='ad'){patch.fr=Object.assign({},v.fr,{ad:TODAY()})}
   if(how==='duog'){patch.fr=Object.assign({},v.fr,{duog:NOW()})}
+  if(how==='dglb'){patch.fr=Object.assign({},v.fr,{dg:Object.assign({},(v.fr||{}).dg,{[day]:1})})}
   if(how==='lb'){patch.fr=Object.assign({},v.fr,{lb:Object.assign({},(v.fr||{}).lb,{[day]:1})})}
   if(how==='gift'){patch.fr=Object.assign({},v.fr,{gpo:Object.assign({},(v.fr||{}).gpo,{[day]:1})})}
   if(how==='bk'){patch.fr=Object.assign({},v.fr,{bk:1})}
@@ -6060,7 +6062,7 @@ const pkpOf=u=>{const p=invOf(u).pkp;return p&&!p.d&&Array.isArray(p.o)&&p.o.len
 /* v416 (owner): the header Locker button has a red badge = packs waiting to be opened + bets that have a result you have not looked at.
    "Looked at" = you opened Pick ’em (its picks) or Player props (props + parlays) after they were settled. Kept per device in localStorage vs-betseen-<uid>. */
 function lkPacksWaiting(u){let n=0;if(!u)return 0;
-  for(const f of [()=>freePacks(u),()=>giftPacks(u).length,()=>fgPrizes(u).length,()=>fcPrizes(u).length,()=>bkPrizes(u).length,()=>cupPrizes(u).length,()=>pkpOf(u)?1:0])try{n+=+f()||0}catch(_){}
+  for(const f of [()=>freePacks(u),()=>giftPacks(u).length,()=>fgPrizes(u).length,()=>dgPrizes(u).length,()=>fcPrizes(u).length,()=>bkPrizes(u).length,()=>cupPrizes(u).length,()=>pkpOf(u)?1:0])try{n+=+f()||0}catch(_){}
   return n}
 function lkBetKeys(u){const gm=gameMap(),o={pk:[],pp:[]};
   try{Object.entries(betsOf(u)).forEach(([id,b])=>{if(betResult(b,gm[id])!=='open')o.pk.push('p|'+id)})}catch(_){}
@@ -6750,7 +6752,7 @@ function viewShop(){
     const adDone=(v.fr||{}).ad===TODAY(),gm=FG_SPORT==='bb'?'Hoops':'Field Goal',ord=['','1st','2nd','3rd'];
     const gifts=giftPacks(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>Gift · ${esc(PACKS[x.type].n)}</b><small class="muted">${esc(x.m||'A pack from Varsity.')}</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="gift" data-d="${esc(x.id)}">Open gift</button></section>`).join('');
     const pend=fcPending(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🕒 5 Card Draw prizes · ${fcLabel(x.w)}</b><small class="muted">${x.open?'Waiting on '+x.open+' '+(x.open===1?'game':'games')+' to finish.':'Waiting on '+x.wait+' '+(x.wait===1?'stat line':'stat lines')+' from MaxPreps.'} Prizes pay out once every player in every hand has a line.</small></div></section>`).join('');
-    const prizes=pend+gifts+fgPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🏆 ${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Daily ${gm} challenge, ${fmtDay(x.day)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="lb" data-d="${x.day}">Open prize</button></section>`).join('')
+    const prizes=pend+gifts+dgPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🏆 ${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Daily ${dgNm(x.g)} challenge, ${fmtDay(x.day)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="dglb" data-d="${x.g}|${x.day}">Open prize</button></section>`).join('')+fgPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🏆 ${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Daily ${gm} challenge, ${fmtDay(x.day)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="lb" data-d="${x.day}">Open prize</button></section>`).join('')
       +fcPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🏆 ${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">5 Card Draw, ${fcLabel(x.w)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="fclb" data-d="${x.w}">Open prize</button></section>`).join('')
       +bkPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🏆 ${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Playoff Bracket Challenge.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="bk" data-d="bk">Open prize</button></section>`).join('')
       +cupPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🏆 Top scorer · ${esc(PACKS[x.type].n)}</b><small class="muted">School Cup, week ${x.w}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="cup" data-d="${x.w}">Open prize</button></section>`).join('');
@@ -7028,18 +7030,18 @@ function simBest(){
   const list=pick.filter(x=>x[1]).map(([l,p])=>({l,p}));
   return {list,total:list.reduce((t,x)=>t+simTot(x.p),0)};
 }
-function simStart(){
-  const ex=new Set(),c=[];
+function simStart(daily){
+  const ex=new Set(),c=[],rg=daily?fgSeed(hash('sim|'+FG_SPORT+'|'+TODAY())):null;
   for(const sl of SIM_SLOTS){const pool=simPool(sl,ex);if(!pool.length){say('Not enough players to build a team yet');return}
-    const p=pool[fcRnd(pool.length)];ex.add(simKey(p));c.push(p.key)}
+    const p=pool[rg?Math.floor(rg()*pool.length):fcRnd(pool.length)];ex.add(simKey(p));c.push(p.key)}
   UI.simSeenDef=false;UI.simTab='off';
-  UI.sim={c,left:{off:SIM_RESPINS,def:SIM_RESPINS},done:false,seen:[...ex],flip:'deal',res:null};render();
+  UI.sim={c,left:{off:SIM_RESPINS,def:SIM_RESPINS},done:false,seen:[...ex],flip:'deal',res:null,daily:!!daily};render();
   setTimeout(()=>{if(UI.sim&&UI.sim.flip==='deal'){UI.sim.flip=null;render()}},1200);   /* v525 (owner): faster deal and respin flips, respin stays clickable while cards turn */
 }
 function simRespin(i){
   const m=UI.sim;if(!m)return;const u=SIM_UNIT(SIM_SLOTS[i].k);if(m.done||m.left[u]<1||(m.fl&&m.fl[i]))return;
   const ex=new Set(m.seen),pool=simPool(SIM_SLOTS[i],ex);if(!pool.length){say('No new players to draw at that spot');return}
-  const p=pool[fcRnd(pool.length)];m.c[i]=p.key;m.seen.push(simKey(p));m.left[u]--;if(m.flip==='deal')m.flip=null;(m.fl=m.fl||{})[i]=1;render();
+  const rs=(m.rs=m.rs||{});rs[i]=(rs[i]||0)+1;const p=pool[m.daily?Math.floor(fgSeed(hash('simr|'+FG_SPORT+'|'+TODAY()+'|'+i+'|'+rs[i]))()*pool.length):fcRnd(pool.length)];m.c[i]=p.key;m.seen.push(simKey(p));m.left[u]--;if(m.flip==='deal')m.flip=null;(m.fl=m.fl||{})[i]=1;render();
   setTimeout(()=>{if(UI.sim&&UI.sim.fl&&UI.sim.fl[i]){delete UI.sim.fl[i];render()}},450);
 }
 async function simFinish(go){
@@ -7051,6 +7053,7 @@ async function simFinish(go){
   const mean=sm/N,sd=Math.sqrt(Math.max(1,sq/N-mean*mean));
   m.done=true;m.res={total,max,pct:Math.min(1,total/max),beat:beat/N,best:b,mean,sd};if(go){m.stage='pick';UI.simQ='';UI.simSel=''}render();if(go)window.scrollTo(0,0);
   if(ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'){
+    if(m.daily)dgScore('sim',total);
     const old=simRec(ME.uid);
     const ppg=Math.round(teamPPG(m.c)*10)/10;
     await act(()=>upsert('picks/'+ME.uid,{sim:{v:SIM_V,best:Math.max(+old.best||0,Math.round(total*10)/10),bppg:Math.max(+old.bppg||0,ppg),lppg:ppg,runs:(+old.runs||0)+1,last:Math.round(total*10)/10,max:Math.round(max*10)/10,at:NOW()}}),'Team saved');render()}
@@ -7160,7 +7163,8 @@ function viewSim(){
   const myBest=(my.bppg||my.best)?`<div class="fc-bar" style="grid-template-columns:repeat(2,1fr)"><div><small>Your best team</small><b>${my.bppg?f1(my.bppg)+'<u class="ppg-u">PPG</u>':'Build one to rank'}</b></div><div><small>Teams built</small><b>${my.runs||1}</b></div></div>`:'';
   const rows=Object.keys(S.picks).map(u=>({u,b:+simRec(u).bppg||0})).filter(x=>x.b>0).sort((a,b)=>b.b-a.b).map(x=>({u:x.u,v:f1(x.b)+' PPG'}));
   const board=mgBoard('Best teams · points per game',rows);
-  if(!m)return head+`<section class="card fc-hero"><div class="qh"><h3>Build your team</h3></div><p class="muted">12 random players. Highest total wins.</p>${myBest}${SIM_SLOTS.every(sl=>simPool(sl,new Set()).length)?'<div class="fc-deal"><button class="btn" data-act="simStart">Deal my team</button></div>':'<p class="hint sim-wait">Build your team opens once players have at least 2 games of stats.</p>'}</section>${board}`;
+  if(!m&&dgMode('sim')==='daily')return head+dgCard('sim');
+  if(!m)return head+`<section class="card fc-hero"><div class="qh"><h3>Build your team</h3></div>${dgSeg('sim')}<p class="muted">12 random players. Highest total wins.</p>${myBest}${SIM_SLOTS.every(sl=>simPool(sl,new Set()).length)?'<div class="fc-deal"><button class="btn" data-act="simStart">Deal my team</button></div>':'<p class="hint sim-wait">Build your team opens once players have at least 2 games of stats.</p>'}</section>${board}`;
   const total=m.c.reduce((t,k)=>t+(pByKey(k)?simTot(pByKey(k)):0),0);
   const dealing=m.flip==='deal',busy=false;
   const HASDEF=SIM_SLOTS.some(x=>SIM_UNIT(x.k)==='def'),tab=UI.simTab==='def'&&HASDEF?'def':'off',unitTot=u=>m.c.reduce((t,k,i)=>t+(SIM_UNIT(SIM_SLOTS[i].k)===u&&pByKey(k)?simTot(pByKey(k)):0),0),unitN=u=>SIM_SLOTS.filter(x=>SIM_UNIT(x.k)===u).length;
@@ -7698,6 +7702,44 @@ function fgPrizes(u){if(!u)return[];const out=[],cl=((invOf(u).fr||{}).lb)||{},d
    into picks/<uid>.lbt = {'fg|YYYY-MM-DD':100, 'fc|w':100} and added in bank(). */
 const LB_TOK=100,FC_LB_START=12,FC_LB_BACK=3;
 const lbHalf=(i,n)=>i>=3&&i<Math.floor(n/2);
+/* owner Nov 29: daily challenges for 10-0 / 82-0 and Ring Chaser, same format as the daily Field Goal / Hoops: one seeded draw for everyone,
+   3 tries a day (a try counts when you start) plus 1 more by watching an ad, best counts. Prizes: 1st Pro pack, 2nd-3rd Rookie pack, top half +100 tokens.
+   picks/<uid>.dg = {sim|rc: {d, tries, x, adt, best, at, h:{day:[best,at]}}}; pack claims inv.fr.dg['sim|day']; token claims lbt['sim|day'] */
+const DG_TRIES=3,DG_START='2026-11-30',DG_G=['sim','rc'];
+const dgNm=g=>g==='sim'?(FG_SPORT==='bb'?'82-0':'10-0'):'Ring Chaser';
+const dgRec=(u,g)=>(((S.picks[u]||{}).dg)||{})[g]||{};
+const dgDay=(u,g)=>{const r=dgRec(u,g);return r.d===TODAY()?r:null};
+const dgLeft=g=>{const d=ME.uid?dgDay(ME.uid,g):null;return Math.max(0,DG_TRIES+(d?(+d.x||0)-(+d.tries||0):0))};
+const dgOf=(u,g,day)=>{const h=(dgRec(u,g).h||{})[day];return h?{best:+h[0]||0,at:+h[1]||0}:null};
+const dgRank=(g,day)=>Object.keys(S.picks).map(u=>({u,d:dgOf(u,g,day)})).filter(x=>x.d&&x.d.best>0).sort((a,b)=>b.d.best-a.d.best||a.d.at-b.d.at);
+const dgOk=()=>!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline';
+function dgPut(g,o){const u=ME.uid,all=Object.assign({},(S.picks[u]||{}).dg,{[g]:o});S.picks[u]=Object.assign({},S.picks[u],{dg:all});return upsert('picks/'+u,{dg:all})}
+async function dgBegin(g){
+  if(!dgOk()){say('Sign in to play the daily challenge');return false}
+  if(!dgLeft(g)){say('You’ve used today’s tries. A new draw tomorrow.');return false}
+  const r=dgRec(ME.uid,g),t=TODAY(),c=r.d===t?r:{d:t,tries:0,x:0,adt:0,best:0,at:0};
+  try{await dgPut(g,{...c,d:t,tries:(+c.tries||0)+1,h:r.h||{}})}catch(_){say('That did not save. Try again.');return false}
+  try{playMark()}catch(_){}return true}
+async function dgScore(g,v){
+  if(!dgOk())return;const r=dgRec(ME.uid,g),t=TODAY();if(r.d!==t)return;v=Math.round(v*10)/10;if(!(v>(+r.best||0)))return;
+  const h={...(r.h||{}),[t]:[v,Date.now()]};Object.keys(h).sort().slice(0,-12).forEach(k=>delete h[k]);
+  try{await dgPut(g,{...r,best:v,at:Date.now(),h});say('Best today: '+v)}catch(_){}}
+function dgAdTry(g){if(!dgOk())return;const r=dgRec(ME.uid,g);if(r.d!==TODAY()||r.adt)return;
+  dgPut(g,{...r,x:(+r.x||0)+1,adt:1}).catch(()=>{});say('+1 try for today’s challenge');render()}
+function dgPrizes(u){if(!u)return[];const out=[],cl=((invOf(u).fr||{}).dg)||{};
+  for(const g of DG_G){const d=new Date(TODAY()+'T12:00:00Z');for(let i=1;i<=FG_LB_BACK;i++){d.setUTCDate(d.getUTCDate()-1);const day=d.toISOString().slice(0,10);if(day<DG_START)break;if(cl[g+'|'+day])continue;
+    const pl=dgRank(g,day).findIndex(x=>x.u===u);if(pl>=0&&pl<3)out.push({g,day,place:pl+1,type:FG_LB_PRIZE[pl]})}}
+  return out}
+const dgMode=g=>((UI.dgm||{})[g])==='free'?'free':'daily';
+const dgSeg=g=>`<div class="chips fg-seg" role="group" aria-label="${dgNm(g)} mode">${[['daily','Daily challenge'],['free','Unlimited']].map(([v,l])=>`<button class="chip" data-act="dgm" data-v="${g}|${v}" aria-pressed="${dgMode(g)===v}">${l}</button>`).join('')}</div>`;
+function dgCard(g){
+  const can=dgOk(),left=can?dgLeft(g):DG_TRIES,d=can?dgDay(ME.uid,g):null,sk=can?fgStreak(ME.uid):0,pz=can&&dgPrizes(ME.uid).some(x=>x.g===g);
+  const rows=dgRank(g,TODAY()).map(x=>({u:x.u,v:f1(x.d.best)+(g==='sim'?' pts':' pts/game')}));
+  const more=can&&!left&&d&&!d.adt?'<button type="button" class="btn fgm-ad" data-act="dgAd" data-v="'+g+'">▶ Watch an ad for 1 more try</button>':'';
+  return `<section class="card fg-card"><h3>${dgNm(g)}</h3>${dgSeg(g)}<p class="fg-note">${g==='sim'?'Same starting players for everyone':'Same schools to spin for everyone'} · ${DG_TRIES} tries, best counts.</p>
+    <p class="fg-prize">Daily prizes: <b>1st</b> ${esc(PACKS.player.n)} · <b>2nd–3rd</b> ${esc(PACKS.rookie.n)} · <b>Top 50%</b> +${LB_TOK} tokens${pz?` <a href="#shop"><b>You have a prize waiting →</b></a>`:''}</p>
+    <div class="fc-bar" style="grid-template-columns:repeat(3,1fr)"><div><small>Your best today</small><b>${d&&d.best?f1(d.best):'–'}</b></div><div><small>Tries left</small><b>${left} of ${DG_TRIES}</b></div><div><small>Streak</small><b>${sk} ${sk===1?'day':'days'}</b></div></div>
+    <div class="fc-deal">${left?`<button class="btn" data-act="dgPlay" data-v="${g}">Play today’s challenge</button>`:more+`<button class="btn ghost" data-act="dgm" data-v="${g}|free">Play Unlimited</button>`}</div>${can?'':'<p class="hint">Sign in to save your scores and get on the leaderboards.</p>'}</section>`+mgBoard('Today’s leaderboard',rows,'No one has played today’s draw yet. Be the first.')}
 /* v320 (owner): basketball 5 Card Draw pays tokens only to the top 25% (football and the other boards keep the top half) */
 const FC_TOP=()=>FC_DAILY?.25:.5,lbTopFc=(i,n)=>i>=3&&i<Math.floor(n*FC_TOP());   /* i = 0-based place; top 50% minus the three pack places */
 /* prizes and the Cup run by calendar week: in basketball a week's score is the sum of that week's daily hands */
@@ -7764,6 +7806,8 @@ function lbtBonus(u){return Object.values(lbtOf(u)).reduce((a,v)=>a+(+v||0),0)}
 function lbTokDue(u){const have=lbtOf(u),out=[],d=new Date(TODAY()+'T12:00:00Z');
   for(let i=1;i<=FG_LB_BACK;i++){d.setUTCDate(d.getUTCDate()-1);const day=d.toISOString().slice(0,10);if(day<FG_LB_START)break;if(have['fg|'+day])continue;
     const r=fgRank(day),pl=r.findIndex(x=>x.u===u);if(pl>=0&&lbHalf(pl,r.length))out.push({k:'fg|'+day,why:'top half in the daily '+(FG_SPORT==='bb'?'Hoops':'Field Goal')+' ('+fmtDay(day)+')'})}
+  for(const g of DG_G){const d2=new Date(TODAY()+'T12:00:00Z');for(let i=1;i<=FG_LB_BACK;i++){d2.setUTCDate(d2.getUTCDate()-1);const day=d2.toISOString().slice(0,10);if(day<DG_START)break;if(have[g+'|'+day])continue;
+    const r=dgRank(g,day),pl=r.findIndex(x=>x.u===u);if(pl>=0&&lbHalf(pl,r.length))out.push({k:g+'|'+day,why:'top half in the daily '+dgNm(g)+' ('+fmtDay(day)+')'})}}
   for(const w of fcLbWeeks()){if(have['fc|'+w])continue;const r=fcPrizeRank(w),pl=r.findIndex(x=>x.u===u);if(pl>=0&&lbTopFc(pl,r.length))out.push({k:'fc|'+w,why:(FC_DAILY?'top 25% in 5 Card Draw (':'top half in 5 Card Draw (')+fcLabel(w)+')'})}
   try{if(bkTokDue(u)&&!have['bk'])out.push({k:'bk',why:'top half in the Bracket Challenge'})}catch(_){}
   try{cupRewards(u).tok.forEach(w=>{if(!have['cup|'+w])out.push({k:'cup|'+w,amt:CUP_TOK,why:'your school won its School Cup matchup (week '+w+')'})})}catch(_){}
@@ -8402,7 +8446,7 @@ function rcSpin(){
   const m=UI.rc;if(!m)return;
   const all=rcSchools(),ok=all.filter(sc=>rcFits(m,m.me,sc).length);
   if(!ok.length){m.school=null;m.stuck=true;rcFinish();return}
-  m.school=ok[Math.floor(Math.random()*ok.length)];m.spinning=true;m.n=(m.n||0)+1;render();
+  m.n=(m.n||0)+1;m.school=ok[Math.floor((m.daily?fgSeed(hash('rc|'+FG_SPORT+'|'+TODAY()+'|'+m.n)):Math.random)()*ok.length)];m.spinning=true;render();
   const n=m.n;let i=0;
   const tick=()=>{if(!UI.rc||UI.rc.n!==n)return;i++;const el=document.querySelector('.rc-school.spin');if(i<9&&el){const sc=all[Math.floor(Math.random()*all.length)];el.innerHTML=`${slogo(sc,44)}<div><small>Spinning…</small><b>${esc(sc)}</b></div>`;setTimeout(tick,55+i*10)}else{UI.rc.spinning=false;render()}};
   setTimeout(tick,40);
@@ -8415,7 +8459,7 @@ function rcAiTurn(){
   const m=UI.rc;if(!m)return;const open=rcOpen(m.ai);if(!open.length)return;
   const ok=rcSchools().filter(sc=>rcFits(m,m.ai,sc).length);
   if(!ok.length){m.aiLast=null;return}
-  const school=ok[Math.floor(Math.random()*ok.length)],list=rcFits(m,m.ai,school),used=rcUsed(m);
+  const school=ok[Math.floor((m.daily?fgSeed(hash('rca|'+FG_SPORT+'|'+TODAY()+'|'+(m.n||0))):Math.random)()*ok.length)],list=rcFits(m,m.ai,school),used=rcUsed(m);
   /* expected best player for each open spot from a random school */
   const best={};for(const p of rcPool()){if(used.has(p.key)||p.school===undefined)continue;for(const s of open)if(slotOk(s,p)){const b=best[s.k]||(best[s.k]={});if((b[p.school]||0)<p._rcv)b[p.school]=p._rcv}}
   const nS=rcSchools().length,rep={};for(const s of open){const b=best[s.k]||{};rep[s.k]=Object.values(b).reduce((a,v)=>a+v,0)/nS}
@@ -8424,12 +8468,13 @@ function rcAiTurn(){
     const g=p._rcv-rep[s.k];if(g>gain||(g===gain&&p._rcv>pick._rcv)){gain=g;pick=p}}
   const s=rcSlotFor(m.ai,pick);m.ai.sl[s.k]=pick.key;m.aiLast={key:pick.key,school,slot:s.label};
 }
-function rcStart(){UI.rc={me:{sl:{}},ai:{sl:{}},school:null,done:false,n:0,aiLast:null};rcSpin()}
+function rcStart(daily){UI.rc={me:{sl:{}},ai:{sl:{}},school:null,done:false,n:0,aiLast:null,daily:!!daily};rcSpin()}
 async function rcFinish(){
   const m=UI.rc;if(!m||m.done)return;
   while(rcOpen(m.ai).length&&rcSchools().some(sc=>rcFits(m,m.ai,sc).length))rcAiTurn();
   m.done=true;m.school=null;m.total=rcSum(m.me);m.aiTotal=rcSum(m.ai);
   m.res=m.total>m.aiTotal?'w':m.total<m.aiTotal?'l':'t';
+  if(m.daily)dgScore('rc',m.total);
   const my=ME.uid?rcRec(ME.uid):{};m.newBest=m.total>(+my.bpg||0);render();
   if(ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'){
     const o={bpg:Math.max(+my.bpg||0,m.total),last:m.total,runs:(+my.runs||0)+1,w:(+my.w||0)+(m.res==='w'),l:(+my.l||0)+(m.res==='l'),t:(+my.t||0)+(m.res==='t'),at:NOW()};
@@ -8459,7 +8504,8 @@ function rcHTML(){
   const play=`<div class="rco-modes"><button class="btn" data-act="rcStart" ${bz}>Play the AI</button><button class="btn" data-act="rcoFind" ${bz}>Find an opponent</button><button class="btn ghost" data-act="rcoParty" ${bz}>Create a party</button></div>
     <div class="rco-join"><label class="sr-only" for="rcCode">Party code</label><input id="rcCode" class="rco-in" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Party code" value="${esc(UI.rcCode||'')}"><button class="btn ghost" type="button" data-act="rcoJoin" ${bz}>Join a party</button></div>
     ${UI.rcoBusy?'<p class="hint">Connecting…</p>':''}`;
-  if(!m)return `<section class="card rc-card"><h3>Ring Chaser</h3>
+  if(!m&&dgMode('rc')==='daily')return dgCard('rc');
+  if(!m)return `<section class="card rc-card"><h3>Ring Chaser</h3>${dgSeg('rc')}
     <p class="muted">Spin a school, pick a player. Best lineup wins.</p>
     ${myBar}<div class="fc-deal">${ready?play:'<p class="hint">Ring Chaser opens once players have stats.</p>'}</div>${can?'':'<p class="hint">Sign in to save your record and play online.</p>'}</section>`+board;
   const score=`<div class="rc-vs"><div class="${m.done&&m.res==='w'?'win':''}"><small>You · pts/game</small><b>${f1(m.done?m.total:rcSum(m.me))}</b></div><span>vs</span><div class="${m.done&&m.res==='l'?'win':''}"><small>AI · pts/game</small><b>${f1(m.done?m.aiTotal:rcSum(m.ai))}</b></div></div>`;
@@ -11604,6 +11650,9 @@ document.addEventListener('click',async e=>{
   else if(a==='fgm'){UI.fgm=t.dataset.v;UI.mgMore=false;UI.mgN=0;render()}
   else if(a==='fgb'){UI.fgb=t.dataset.v;UI.mgMore=false;UI.mgN=0;render()}
   else if(a==='rcStart'){rcoStop();rcStart()}
+  else if(a==='dgm'){const [g,m]=t.dataset.v.split('|');(UI.dgm=UI.dgm||{})[g]=m;UI.mgN=0;render()}
+  else if(a==='dgPlay'){const g=t.dataset.v;dgBegin(g).then(ok=>{if(!ok)return;(UI.dgm=UI.dgm||{})[g]='daily';if(g==='sim')simStart(true);else{rcoStop();rcStart(true)}})}
+  else if(a==='dgAd'){const g=t.dataset.v;adPlay(()=>dgAdTry(g),1)}
   else if(a==='hbOpen')hbOpen(t.dataset.m);
   else if(a==='vbOpen')vbOpen();
   else if(a==='hbWg'){UI.hbW=+t.dataset.v||0;render(true)}

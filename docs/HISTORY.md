@@ -1733,3 +1733,4 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 - v796: Varsity Bowl fumbles about half as common (tackles, sacks, failed trucks, wrong reads, strips); after a handoff every defender, unblocked DL included, reacts within ~0.5 s so the RB gets no free run.
 - v797: D-II final scored, St. Augustine 30, Poway 14.
 - v798: Locker cards grid: shine/foil kept but all card animations stopped (was glitchy).
+- v799: Locker cards: type chips, Sort and Filters removed; always highest overall first (search box kept).

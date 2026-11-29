@@ -1766,3 +1766,5 @@ Owner ask: change the formation to trips.
 ## v815 (Nov 29) Varsity Bowl: defense reads the formation
 Owner ask: the defense should not start the game in the matching look; it should audible as it reads patterns.
 - `dbReadForm` (called from `dbApply`): defense still lines up normally, then the audible slides it to the formation. 3+ receivers on one side: TRIPS (safety + LB slide over), or BUNCH when stacked within 34 px (a corner too); RB split wide: EMPTY (a LB goes man on him). Uses the existing audible sign and tags (`d.shL`, `dbShiftTarget`, `dbHeavy`). ROOKIE misses it often, PRO usually sees it, VARSITY always. Balanced formations never trigger it.
+
+- APP_BUILD='v816 · Nov 29' (owner Nov 29): Varsity Bowl: you kick off after you score (phases kmenu/kmeter, koStart/koPick/koTap/koRes). Pick DEEP / SQUIB / ONSIDE, then tap to stop a timing bar in the gold zone: deep = touchback on good timing (bad = out of bounds), squib = pins them (bad = mishit), onside = recover chance .05+.5*q^2 (recovered: your ball at your 47, else they start near midfield). Not shown in practice, OT, head-to-head or at the half.

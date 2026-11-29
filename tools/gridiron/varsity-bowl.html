@@ -844,16 +844,17 @@ const covOn=()=>SET.cov!==false;/* Settings: SHOW THEIR COVERAGE */
 /* DB-END */
 
 /* ---------- play setup ---------- */
+/* owner Nov 28: line tightened (17 px apart, was 24) so receivers have room; TE, slot and DL moved to match */
 function setupPlay(pl){
  G.tags={};G.slow=0;   /* owner Nov 26: tags you tapped on show for this play only; the next play goes back to the default (85+) */
  const los=G.los,R=CFG.ros,dO=G.oppO,S={pl,t:0,thrown:false,carrier:null,ball:null,done:false,qbRan:false,rush:false,blitz:false,hoT:pl.draw?1.1:.5,handed:false,pressure:0,land:null,res:null,end:0,flo:0};
  S.dp=dbPlan(pl);S.blitz=pl.k==='pass'&&Math.random()<S.dp.bz;const fD=G.forceDef;G.forceDef=null;if(fD)S.blitz=fD.blitz;
  const olo=rosOl();
  P={ol:[],dl:[],lb:[],cb:[],s:[],rc:[],all:[]};
- for(let i=0;i<5;i++)P.ol.push(mkP('ol',0,los-7,CY-48+i*24,olo,'OL'));
+ for(let i=0;i<5;i++)P.ol.push(mkP('ol',0,los-7,CY-34+i*17,olo,'OL'));
  S.sg=pl.tr==='give'||Math.random()<.5;/* v781: a drawn handoff always comes from the gun, so the mesh spot is where you drew it */P.qb=mkP('qb',0,los-(S.sg?46:15),CY,R.qb.o,R.qb.n);setQ(P.qb,R.qb);P.qb.spd=(44+24*P.qb.q.spd)*SPD;
- /* owner Nov 27: RB right beside the QB in the gun, a step behind him under center */P.rb=mkP('rb',0,S.sg?los-46:los-34,S.sg?CY+16:CY+18,R.rb.o,R.rb.n);P.te=mkP('te',0,los-4,CY+62,R.te.o,R.te.n);
- P.wr0=mkP('wr',0,los-3,14,R.wr[0].o,R.wr[0].n);P.wr1=mkP('wr',0,los-3,FH-14,R.wr[1].o,R.wr[1].n);P.wr2=mkP('wr',0,los-12,30,R.wr[2].o,R.wr[2].n);setQ(P.rb,R.rb);setQ(P.te,R.te);setQ(P.wr0,R.wr[0]);setQ(P.wr1,R.wr[1]);setQ(P.wr2,R.wr[2]);
+ /* owner Nov 27: RB right beside the QB in the gun, a step behind him under center */P.rb=mkP('rb',0,S.sg?los-46:los-34,S.sg?CY+16:CY+18,R.rb.o,R.rb.n);P.te=mkP('te',0,los-4,CY+50,R.te.o,R.te.n);
+ P.wr0=mkP('wr',0,los-3,14,R.wr[0].o,R.wr[0].n);P.wr1=mkP('wr',0,los-3,FH-14,R.wr[1].o,R.wr[1].n);P.wr2=mkP('wr',0,los-12,38,R.wr[2].o,R.wr[2].n);setQ(P.rb,R.rb);setQ(P.te,R.te);setQ(P.wr0,R.wr[0]);setQ(P.wr1,R.wr[1]);setQ(P.wr2,R.wr[2]);
  P.rc=[P.wr0,P.wr1,P.wr2,P.te,P.rb];P.rc.forEach((r,i)=>r.rcol=RCOL[i]);
  P.rc.forEach((r,i)=>{r.key=RK[i];r.spd=(r.key==='rb'?62+32*r.q.spd:r.key==='te'?58+30*r.q.spd:62+32*r.q.spd)*SPD;r.rt=(pl.r[r.key]||[]).map(q=>({x:r.x0+q[0]*.95,y:clamp(r.y0+q[1]*.95,8,FH-8)}));r.ext=!(pl.k==='run'&&r.key!==(pl.bc||'rb'))&&!(pl.hold&&pl.hold.includes(r.key))&&r.key!=='rb'||(r.key==='rb'&&pl.k==='pass'&&!(pl.hold&&pl.hold.includes('rb')));{const a=r.rt.length>=2?r.rt[r.rt.length-2]:{x:r.x0,y:r.y0},b=r.rt.length?r.rt[r.rt.length-1]:{x:r.x0+1,y:r.y0},n=Math.hypot(b.x-a.x,b.y-a.y)||1;r.dx=(b.x-a.x)/n;r.dy=(b.y-a.y)/n}});
  /* owner Nov 28 (playbook v778): pre-snap MOTION. The man in motion runs his motion path after you snap it (the snap comes when he gets there),
@@ -866,7 +867,7 @@ function setupPlay(pl){
   r.rt=(pl.r[r.key]||[]).map(q=>({x:r.x0+e[0]+q[0]*.95,y:clamp(r.y0+e[1]+q[1]*.95,8,FH-8)}));
   let L=0,px=r.x0,py=r.y0;r.mo.forEach(q=>{L+=Math.hypot(q.x-px,q.y-py);px=q.x;py=q.y});
   const v=r.spd*(pl.mo.t==='JET'?1.45:pl.mo.t==='ORBIT'?1.25:1.05);S.mo={r,v,i:0,t:pl.mo.t,T:.25+L/v+(pl.mo.t==='SHIFT'?.4:0)}}
- const dl=[-39,-13,13,39],lbY=[-66,0,66];
+ const dl=[-28,-9,9,28],lbY=[-66,0,66];
  const dm=()=>dO+rnd(-6,6);
  dl.forEach(d=>{const p=mkP('dl',1,los+10,CY+d,dm(),'DL');p.spd=(54+26*p.a)*SPD;P.dl.push(p)});
  lbY.forEach(d=>{const p=mkP('lb',1,los+24,CY+d,dm(),'LB');p.spd=(56+26*p.a)*SPD;P.lb.push(p)});
@@ -2479,9 +2480,9 @@ const PB=Object.assign({plays:[],auto:'mix',adv:0},loadJ(PBK));if(!Array.isArray
 const pbSave=()=>saveJ(PBK,PB);
 const PBL={wr0:'X',wr1:'Z',wr2:'H',te:'Y',rb:'RB'},PBC={wr0:'#5ff2ff',wr1:'#ff6bd6',wr2:'#a6ff4d',te:'#ff9a3a',rb:'#ffd23f'};
 /* where everyone lines up, relative to the line of scrimmage (shotgun, as in setupPlay) */
-const PBF={wr0:[-3,14],wr1:[-3,FH-14],wr2:[-12,30],te:[-4,CY+62],rb:[-46,CY+16]};
+const PBF={wr0:[-3,14],wr1:[-3,FH-14],wr2:[-12,38],te:[-4,CY+50],rb:[-46,CY+16]};
 /* owner Nov 28 (v778): the five linemen can move too (pulls, climbs, screen releases). c.bp = block paths for linemen and for anyone set to BLOCK */
-const OLK=['ol0','ol1','ol2','ol3','ol4'];OLK.forEach((k,i)=>{PBF[k]=[-7,CY-48+i*24];PBL[k]=['LT','LG','C','RG','RT'][i];PBC[k]='#f4f1e6'});
+const OLK=['ol0','ol1','ol2','ol3','ol4'];OLK.forEach((k,i)=>{PBF[k]=[-7,CY-34+i*17];PBL[k]=['LT','LG','C','RG','RT'][i];PBC[k]='#f4f1e6'});
 const PBQO={'PULL UP':()=>[[-8,0],[-10,-64],[34,-84]],'PULL DN':()=>[[-8,0],[-10,64],[34,84]],CLIMB:()=>[[56,0]],'SCREEN UP':()=>[[22,-40],[52,-52]],'SCREEN DN':()=>[[22,40],[52,52]],'KICK OUT':s=>[[-6,0],[2,-50*s],[20,-90*s]]};
 const PBQB={CRACK:s=>[[18,34*s]],'LEAD UP':s=>[[34,-6*s],[90,-10*s]],'PASS PRO':()=>[[-14,0]],STALK:s=>[[44,0]]};
 const isBk=(c,k)=>OLK.includes(k)||!!(c.bk&&c.bk[k]);

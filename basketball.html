@@ -4058,7 +4058,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v808 · Nov 29';
+const APP_BUILD='v809 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5491,7 +5491,7 @@ function rollRarity(odds,floor){const ord=RAR_ORD,tot=ord.reduce((a,k)=>a+(+odds
    The best version you own sets the boost.
    Owning a team's card boosts a winning Pick 'em pick on that team; a player's card boosts his winning props.
    The boost is saved on the pick when you lock it in (bets/props[id].cb, percent), so it can't change afterwards. */
-const CARD_PCT={c:10,u:15,r:25,e:50,l:75,m:100,x:125},CARD_CHANCE=30,BOOST_RNG={c:'5–10',u:'10–20',r:'20–30',e:'30–45',l:'45–60',m:'60–85',x:'85–100'};
+const CARD_PCT={c:10,u:15,r:25,e:50,l:75,m:100,x:125},CARD_CHANCE=30,BOOST_RNG={c:'5–10',u:'10–20',r:'20–30',e:'30–45',l:'45–65',m:'65–85',x:'85–100'};
 let _cp=null;
 function cardPools(){
   if(_cp&&_cp.rev===_rev)return _cp;

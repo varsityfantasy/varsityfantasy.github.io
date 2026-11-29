@@ -781,6 +781,7 @@ function dbApply(S,pl,cb0,cb1,s0,s1,LB){const D=S.dp;if(!D)return;
   if(h){h.brk=f;h.man=null;h.zone=null;h.shL='DOUBLE'}
   /* VARSITY: whoever is on him plays tighter */
   if(dbIQ()>.9)[cb0,cb1,s0,s1,...LB].forEach(d=>{if(d.man===f)d.cush=Math.max(5,(d.cush||10)*.7)})}
+ dbReadForm(S,pl,cb0,cb1,s0,s1,LB);
  const m0=(D.msg||'').split(' - ')[0].replace('@B',D.brk&&P[D.brk]&&P[D.brk].name?String(P[D.brk].name).trim().split(/\s+/).pop():'YOUR TOP TARGET');
  /* the defense disguises it: nothing shows before the snap; a new adjustment gets the big banner when the shift fires */
  S.shNew=m0&&m0!==G.dbMsg?m0:'';if(m0)G.dbMsg=m0;else G.dbMsg=''}
@@ -798,10 +799,22 @@ const COVN={c2:'COVER 2',c3:'COVER 3',c4:'QUARTERS',c2m:'COVER 2 MAN',c3m:'COVER
 /* owner Nov 28: the audible starts BEFORE the snap and runs on its own clock (S.shClk), not on the snap. A moment after you line up,
    the caller flashes the sign, then the shifters dash to their new spots. Snap mid-shift and they finish it during the play. */
 const SHT=.5,SHSIG=.32;
+/* v814 (owner Nov 29): the defense reads the formation. It lines up in its normal look, then the audible slides it to match: 3+ receivers
+   to one side (TRIPS, or BUNCH when they are stacked tight) pull a safety and a linebacker (a corner too on a bunch) over; the RB split out
+   (EMPTY) sends a linebacker to him. ROOKIE often misses it, PRO usually sees it, VARSITY always does. */
+function dbHeavy(){const R=[P.wr0,P.wr1,P.wr2,P.te].filter(Boolean),top=R.filter(r=>r.y<CY),bot=R.filter(r=>r.y>=CY),h=bot.length>=top.length?bot:top;if(h.length<3)return null;
+ const ys=h.map(r=>r.y);return{y:ys.reduce((a,b)=>a+b,0)/ys.length,w:Math.max(...ys)-Math.min(...ys)}}
+function dbReadForm(S,pl,cb0,cb1,s0,s1,LB){if(pl.k==='ret'||S.blitz||Math.random()>.3+.7*dbIQ()+(dbIQ()>.9?1:0))return;
+ const h=dbHeavy(),free=a=>a.filter(d=>!d.man&&!d.box&&!d.brk&&!d.spy&&!d.blitz&&!d.shL);
+ if(h){const by=a=>a.sort((p,q)=>Math.abs(p.y0-h.y)-Math.abs(q.y0-h.y))[0],tag=h.w<=34?'BUNCH':'TRIPS',pick2=[by(free([s0,s1])),by(free(LB.slice()))];if(tag==='BUNCH')pick2.push(by([cb0,cb1].filter(d=>!d.shL)));
+  pick2.forEach(d=>{if(!d)return;d.shL=tag;if(d.zone)d.zone.y+=(h.y-d.zone.y)*(d.role==='lb'?.6:.5)});return}
+ if(P.rb&&Math.abs(P.rb.y-CY)>48&&P.rb.x>G.los-34){const b=free(LB.slice()).sort((p,q)=>Math.abs(p.y0-P.rb.y)-Math.abs(q.y0-P.rb.y))[0];if(b){b.zone=null;b.man=P.rb;b.cush=b.cush||9;b.shL='EMPTY'}}}
 function dbShiftTarget(d,S){const Q=P.qb,los=G.los;
  if(d.spy)return{x:Math.max(los+30,Q.x+60),y:Q.y};
  if(d.brk){const f=d.brk;return d.role==='lb'?{x:Math.max(los+14,f.x+12),y:f.y+(CY-f.y)*.15}:{x:Math.max(f.x+56,los+62),y:f.y+(CY-f.y)*.12}}
  if(d.box)return{x:d.zone.x,y:d.zone.y};
+ if(d.shL==='TRIPS'||d.shL==='BUNCH'){const h=dbHeavy();if(h)return{x:d.x+(d.shL==='BUNCH'&&d.role==='cb'?10:0),y:d.y+(h.y-d.y)*(d.role==='lb'?.6:.55)}}
+ if(d.shL==='EMPTY'&&P.rb)return{x:Math.max(los+10,P.rb.x+8),y:P.rb.y};
  if(d.shL==='DEEP')return{x:d.x+S.dp.sd*.9+10,y:d.y+(d.zone?(d.zone.y-d.y)*.35:0)};
  if(d.shL==='PRESS'&&d.man)return{x:d.man.x+5,y:d.man.y};
  return null}

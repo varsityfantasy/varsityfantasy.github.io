@@ -4047,7 +4047,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v800 · Nov 29';
+const APP_BUILD='v801 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -6804,7 +6804,7 @@ function viewLocker(){
        Duo = DUO_PCT, player and team = CARD_PCT of the best version you own); ties go to the higher overall. The other type chips stay highest overall first. */
     const bV=id=>{const r=best(id);return id.startsWith('sc:')?((SPEC[id.split(':')[1]]||{pc:{}}).pc[r]||0):id.startsWith('dc:')?(DUO_PCT[r]||0):(CARD_PCT[r]||0)};
     /* v450 (owner): a Sort dropdown on the Cards tab (UI.lkSo); with nothing chosen it keeps the order above (All = best boost first, other chips = highest overall first) */
-    const LK_SO=[['','Default'],['boost','Best boost first'],['ovr','Overall, high to low'],['ovrl','Overall, low to high'],['rar','Rarity, best to worst'],['rarl','Rarity, worst to best'],['name','Name, A to Z'],['sch','School, A to Z']],so='ovr',sk='ovr'/* owner Nov 29: no sort menu, always highest overall first */,ro={x:-1,m:0,l:1,e:2,r:3,u:4,c:5},nmOf=id=>cardInfo(id).name,schOf=id=>(infos[id].sch[0]||'');
+    const LK_SO=[['','Default'],['boost','Best boost first'],['ovr','Overall, high to low'],['ovrl','Overall, low to high'],['rar','Rarity, best to worst'],['rarl','Rarity, worst to best'],['name','Name, A to Z'],['sch','School, A to Z']],so=LK_SO.some(x=>x[0]===UI.lkSo)?UI.lkSo:'',sk=so||(T==='a'?'boost':'ovr'),ro={x:-1,m:0,l:1,e:2,r:3,u:4,c:5},nmOf=id=>cardInfo(id).name,schOf=id=>(infos[id].sch[0]||'');
     const byN=(x,y)=>nmOf(x).localeCompare(nmOf(y));
     ids.sort({boost:(x,y)=>bV(y)-bV(x)||cOvr(y)-cOvr(x)||byN(x,y),ovr:(x,y)=>cOvr(y)-cOvr(x)||bV(y)-bV(x)||byN(x,y),ovrl:(x,y)=>cOvr(x)-cOvr(y)||byN(x,y),rar:(x,y)=>(ro[best(x)]??9)-(ro[best(y)]??9)||cOvr(y)-cOvr(x)||byN(x,y),rarl:(x,y)=>(ro[best(y)]??9)-(ro[best(x)]??9)||cOvr(x)-cOvr(y)||byN(x,y),name:byN,sch:(x,y)=>schOf(x).localeCompare(schOf(y))||cOvr(y)-cOvr(x)||byN(x,y)}[sk]);
     const vers=Object.keys(mine).reduce((n,id)=>n+cardVers(ME.uid,id).length,0),nP=Object.keys(mine).filter(i=>i.startsWith('pc:')&&cardVers(ME.uid,i).length).length,nT=Object.keys(mine).filter(i=>i.startsWith('tc:')&&cardVers(ME.uid,i).length).length;
@@ -6821,7 +6821,7 @@ function viewLocker(){
     body=achSec+`<section class="card lk-cs"><div class="lk-bst" role="list" aria-label="Card boosts on a winning pick">${RAR_ORD.slice().reverse().map(r=>`<span role="listitem" style="--rc:${RAR[r].c}"><i>${RAR[r].n}</i><b>+${CARD_PCT[r]}%</b></span>`).join('')}</div>
       <div class="chips lk-ty" role="group" aria-label="Card type">${[['a','All',nAll],['p','Players',nP],['t','Teams',nT],['d','Duos',nD],['s','Special',nS]].map(([v,l,n])=>`<button class="chip" data-act="lkC" data-v="${v}" aria-pressed="${T===v}">${l}${T===v?` <small class="muted">${n}</small>`:''}</button>`).join('')}</div>
       <div class="lk-sr"><input id="lk-q" type="search" placeholder="Search your cards" aria-label="Search your cards" autocomplete="off" value="${esc(UI.lkQ||'')}"></div>
-      <div class="lk-tools"><button type="button" class="btn sm ${fN?'':'ghost'}" data-act="lkFo" aria-expanded="${fOpen}">Filters${fN?' · '+fN:''}</button></div>
+      <div class="lk-tools"><label class="lk-sort"><span>Sort</span><select id="lk-so" aria-label="Sort your cards">${LK_SO.map(([v,l])=>`<option value="${v}" ${v===so?'selected':''}>${v?l:(T==='a'?'Default · best boost first':'Default · highest overall first')}</option>`).join('')}</select></label><button type="button" class="btn sm ${fN?'':'ghost'}" data-act="lkFo" aria-expanded="${fOpen}">Filters${fN?' · '+fN:''}</button></div>
       ${fOpen?`<div class="lk-flt">
         <select id="lk-sc" aria-label="Team"><option value="">All teams</option>${lkSch.map(x=>`<option value="${esc(x)}" ${UI.lkSc===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
         <select id="lk-ps" aria-label="Position"><option value="">All positions</option>${lkPos.map(x=>`<option value="${esc(x)}" ${UI.lkPs===x?'selected':''}>${esc(x)}</option>`).join('')}</select>

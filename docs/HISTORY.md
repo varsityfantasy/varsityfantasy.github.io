@@ -1735,3 +1735,4 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 - v798: Locker cards grid: shine/foil kept but all card animations stopped (was glitchy).
 - v799: Locker cards: type chips, Sort and Filters removed; always highest overall first (search box kept).
 - v800: Locker cards: type chips and Filters back (v799 undone); only the Sort menu is gone, always highest overall first.
+- v801: Locker cards put back exactly as in v798 (owner): type chips, Sort menu and Filters as before.

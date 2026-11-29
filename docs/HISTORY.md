@@ -1742,3 +1742,5 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 - APP_BUILD='v804 · Nov 29' (owner Nov 29): Locker Cards: removed the little rarity squares under cards and the Sort dropdown. Order is fixed: All/Teams rarity then overall, other tabs overall high to low.
 
 - APP_BUILD='v805 · Nov 29' (owner Nov 29): Locker boost bubbles show ranges (Common 5–12 ... Mythical 50–80). Display only; rolls not built yet.
+
+- APP_BUILD='v806 · Nov 29' (owner Nov 29): Immortal bubble (+65–100%) added to the Locker boost row.

@@ -4047,7 +4047,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v805 · Nov 29';
+const APP_BUILD='v806 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -6820,7 +6820,7 @@ function viewLocker(){
        button (team, position, rarity and special style open under it). Lists are always highest overall first. */
     const nAll=Object.keys(mine).filter(i=>/^(pc|tc|dc|sc):/.test(i)&&cardVers(ME.uid,i).length).length,nD=Object.keys(mine).filter(i=>i.startsWith('dc:')&&cardVers(ME.uid,i).length).length,nS=Object.keys(mine).filter(i=>i.startsWith('sc:')&&cardVers(ME.uid,i).length).length;
     const fN=[UI.lkSc,UI.lkPs,UI.lkR,UI.lkSt].filter(Boolean).length,fOpen=!!UI.lkFo||fN>0;
-    body=achSec+`<section class="card lk-cs"><div class="lk-bst" role="list" aria-label="Card boosts on a winning pick">${RAR_ORD.slice().reverse().map(r=>`<span role="listitem" style="--rc:${RAR[r].c}"><i>${RAR[r].n}</i><b>+${BOOST_RNG[r]}%</b></span>`).join('')}</div>
+    body=achSec+`<section class="card lk-cs"><div class="lk-bst" role="list" aria-label="Card boosts on a winning pick">${['x',...RAR_ORD.slice().reverse()].map(r=>`<span role="listitem" style="--rc:${RAR[r].c}"><i>${RAR[r].n}</i><b>+${BOOST_RNG[r]}%</b></span>`).join('')}</div>
       <div class="chips lk-ty" role="group" aria-label="Card type">${[['a','All',nAll],['p','Players',nP],['t','Teams',nT],['d','Duos',nD],['s','Special',nS]].map(([v,l,n])=>`<button class="chip" data-act="lkC" data-v="${v}" aria-pressed="${T===v}">${l}${T===v?` <small class="muted">${n}</small>`:''}</button>`).join('')}</div>
       <div class="lk-sr"><input id="lk-q" type="search" placeholder="Search your cards" aria-label="Search your cards" autocomplete="off" value="${esc(UI.lkQ||'')}"></div>
       <div class="lk-tools"><button type="button" class="btn sm ${fN?'':'ghost'}" data-act="lkFo" aria-expanded="${fOpen}">Filters${fN?' · '+fN:''}</button></div>

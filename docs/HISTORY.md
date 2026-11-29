@@ -1770,3 +1770,5 @@ Owner ask: the defense should not start the game in the matching look; it should
 - APP_BUILD='v816 · Nov 29' (owner Nov 29): Varsity Bowl: you kick off after you score (phases kmenu/kmeter, koStart/koPick/koTap/koRes). Pick DEEP / SQUIB / ONSIDE, then tap to stop a timing bar in the gold zone: deep = touchback on good timing (bad = out of bounds), squib = pins them (bad = mishit), onside = recover chance .05+.5*q^2 (recovered: your ball at your 47, else they start near midfield). Not shown in practice, OT, head-to-head or at the half.
 
 - APP_BUILD='v817 · Nov 29' (owner Nov 29): Varsity Bowl kickoff more interesting: two taps (1 POWER, 2 PLACEMENT sideline to sideline, ball lands in that lane), the gold zones move every kick, quality = .6 power + .4 placement, a perfect pair gives BOOMER (deep) / perfect squib at their 18, and a kick coverage team runs down the field with a return man waiting.
+
+- APP_BUILD='v818 · Nov 29' (owner Nov 29): Varsity Bowl kickoff: full units on the field (your kick line of 10 plus the kicker, their 10 plus the returner, G.kt), kicker runs up and kicks, coverage runs down, returner and their team move to the ball.

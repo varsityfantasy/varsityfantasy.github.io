@@ -1738,3 +1738,5 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 - v801: Locker cards put back exactly as in v798 (owner): type chips, Sort menu and Filters as before.
 - v802: Locker cards: All and Teams default sort is rarity (best first), overall breaks ties.
 - v803: Special cards follow the overall bands like normal cards: packs pick the player from rarity r's band (Epic 80-86, Legendary 87-93, Mythic 94+); owned special cards show and boost at no more than the player's band (specCap; under 80 = Epic).
+
+- APP_BUILD='v804 · Nov 29' (owner Nov 29): Locker Cards: removed the little rarity squares under cards and the Sort dropdown. Order is fixed: All/Teams rarity then overall, other tabs overall high to low.

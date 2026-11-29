@@ -1783,3 +1783,9 @@ Owner ask: on a run play with motion, double tap the screen to start the motion 
 Owner ask: better kickoff animation, accurate to the distance and style of the kick.
 - `koRes` now sets the real landing spot: touchback lands in the end zone, a return lands inside the 15 and the returner runs it to the spot, out of bounds lands at the sideline, squib lands on the spot (their yard line), onside travels 11-14 yd. Flight time scales with distance, arc height with distance (`drawKickoff` in `drawKick`).
 - Animation: kicker run-up and strike (t starts at -.55, contact burst + brief slow-mo), DEEP high arc, SQUIB low liner then 4 shrinking bounces, ONSIDE short hop then high pop; returner drifts under it with arms up, catches, weaves back; coverage swarms the carrier; a front-line man picks up squibs; label after the play ends. Test hooks `__vb.koStart/koRes`.
+
+## v822 (Nov 29) Varsity Bowl: you punt it, deep spiral or pooch
+Owner ask: same animation treatment for punts; options for deep or pooch, both timed; deep = spiral, pooch = end over end.
+- PUNT button now opens a punt menu (`doPunt`, formation in `G.kt.punt`: 7 linemen + 2 gunners, punter 13 yd back, returner and 10 receivers). DEEP PUNT / POOCH PUNT, then the same two taps as a kickoff (POWER, PLACEMENT) via `koPick/koTap`; `puRes(q,lane,perf)` decides the result.
+- DEEP: spiral (ball points along its path), 31-58 yd net, shank = out of bounds, great timing = fair catch, past the goal line = touchback, else a return. POOCH: end-over-end tumble, high hang time, lands inside the 10 (perfect timing: inside the 5), a gunner downs it, no return.
+- Reuses `drawKickoff` (k.pt, styles pdeep/pooch, held ball before the kick). Kickoff arcs lowered a little so the ball stays below the top banner. Hooks `__vb.doPunt/puRes`.

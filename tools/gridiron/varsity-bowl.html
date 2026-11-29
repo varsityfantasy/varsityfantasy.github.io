@@ -1446,21 +1446,43 @@ function halftime(){if(G.vs)return vsHalf(true);G.phase='banner';G.banner='HALFT
 
 /* ---------- 4th down choices ---------- */
 function fgDist(){return G.xpk?20:Math.round((GOAL-G.los)/YD)+17}
-function doPunt(){const gap=Math.round((GOAL-G.los)/YD);let d=Math.round(rnd(36,52)*(.9+.2*kq('rng')));G.kn=(G.kn||0)+1;let land=G.los+d*YD;if(land>GOAL-2*YD)land=GOAL-rnd(2,10)*YD;const net=Math.round((land-G.los)/YD);G.phase='kick';G.kick={kind:'punt',from:G.los,to:land,t:0,T:1.6,h:50,res:null,lab:'PUNT '+net+' YDS'};G.kick.after=()=>startOpp(clamp(100-Math.round((land-EZ)/YD),3,97),'PUNT');burn(8)}
+/* owner Nov 29 (v819): you punt it yourself. Pick DEEP (spiral, distance, they return it) or POOCH (end over end, high, pinned), then time POWER and PLACEMENT like a kickoff. */
+function doPunt(){P=null;G.pl=null;fx=[];G.spotY=CY;camT=G.los-190;G.phase='kmenu';G.ko={punt:true};
+ const x=G.los,kt=G.kt={punt:true,kick:[],rcv:[]};for(let i=0;i<7;i++){const p=mkP('ol',0,x,CY-42+i*14,60,'');p.f=1;kt.kick.push(p)}
+ [-84,84].forEach(y=>{const p=mkP('wr',0,x,CY+y,66,'');p.f=1;kt.kick.push(p)});
+ kt.k=mkP('k',0,Math.max(14,x-13*YD)-24,CY,70,'K');kt.k.f=1;
+ [[12,-45],[12,-27],[12,-9],[12,9],[12,27],[12,45],[8,-80],[8,80],[26,-30],[26,30]].forEach(([d,y])=>{const p=mkP('ol',1,x+d*YD,CY+y,60,'');p.f=-1;kt.rcv.push(p)});
+ kt.ret=mkP('wr',1,x+44*YD,CY,60,'');kt.ret.f=-1}
+function puRes(q,lane,perf){const t=G.ko.t,los=G.los,from=Math.max(14,los-13*YD),y1=CY+(lane-.5)*110;let to,T,h,lab,rec=false,rd=0,fin=null,oob=false,tb=false,yy1=y1,cp=null,net;
+ const yl=x=>clamp(Math.round((GOAL-x)/YD),1,99);
+ if(q<.2){oob=true;to=los+rnd(14,24)*YD;yy1=CY+(lane>.5?1:-1)*(FH/2-3);fin=to;lab='SHANKED OUT OF BOUNDS AT THEIR '+yl(to)}
+ else if(t==='pdeep'){let d=(34+20*q)*(.9+.2*kq('rng'));to=los+d*YD;
+  if(to>=GOAL){tb=true;to=GOAL+rnd(14,40);fin=to;lab='TOUCHBACK'}
+  else if(q>=.85){fin=to;rd=.3;lab='FAIR CATCH AT THEIR '+yl(to)}
+  else{const r=Math.round(rnd(0,12)*(1-.6*q)+(q<.45?rnd(0,10):0));fin=to-r*YD;rd=Math.abs(to-fin)/150+.25;lab=r?'RETURNED '+r+' TO THEIR '+yl(fin):'NO RETURN, THEIR '+yl(fin)}}
+ else{let d=(24+14*q)*(.92+.16*kq('rng'));const dt=(GOAL-los)/YD-rnd(2,5);if(perf&&dt>=20&&dt<=48)d=dt;to=los+d*YD;if(to>GOAL-2*YD)to=GOAL-rnd(2,8)*YD;
+  rec=true;cp='cov';rd=.55;fin=to;lab=(perf?'PERFECT POOCH':'POOCH PUNT')+', DOWNED AT THEIR '+yl(to)}
+ net=Math.round((to-los)/YD);if(!oob&&!tb&&t==='pdeep'&&fin!==to&&false)net=net;
+ if(!oob&&!tb)lab='PUNT '+net+' YDS, '+lab;else if(tb)lab='PUNT '+net+' YDS, '+lab;
+ const dd=(to-from)/YD;if(t==='pdeep'){T=1.2+dd*.028;h=clamp((to-from)*.14,56,100)}else{T=1.7+dd*.032;h=clamp(dd*12*.22,80,102)}
+ const spot=oob?to:fin,ylF=tb?20:yl(spot);
+ G.phase='kick';G.kick={kind:'ko',pt:1,sty:t,from,to,t:-.55,T,h,lab,y0:CY,y1:yy1,tb,oob,rec,cp,rd,fin:fin!=null?fin:to,cov:G.kt.kick,rt:G.kt.rcv,ks:[G.kt.k],ret:G.kt.ret};G.ko=null;
+ G.kick.after=()=>startOpp(clamp(oob?Math.round(100-(to-EZ)/YD):ylF,3,97),'PUNT');burn(8)}
+
 /* owner Nov 29: YOU kick off after you score. Pick DEEP / SQUIB / ONSIDE, then stop the timing bar in the gold zone: better timing = better kick
    (deep: touchback; squib: pinned, no big return; onside: real chance to keep the ball). Bad timing: out of bounds / mishit / they get it. */
-const KOT={deep:{c:.9,sp:1.15,n:'DEEP KICK',d:'TOUCHBACK IF YOU NAIL IT'},squib:{c:.55,sp:1.35,n:'SQUIB KICK',d:'LOW BOUNCER, SHORT RETURN'},onside:{c:.3,sp:1.7,n:'ONSIDE KICK',d:'RISKY: WIN THE BALL BACK'}};
+const KOT={deep:{c:.9,sp:1.15,n:'DEEP KICK',d:'TOUCHBACK IF YOU NAIL IT'},squib:{c:.55,sp:1.35,n:'SQUIB KICK',d:'LOW BOUNCER, SHORT RETURN'},onside:{c:.3,sp:1.7,n:'ONSIDE KICK',d:'RISKY: WIN THE BALL BACK'},pdeep:{c:.85,sp:1.15,n:'DEEP PUNT',d:'SPIRAL FOR DISTANCE, THEY RETURN IT'},pooch:{c:.5,sp:1.5,n:'POOCH PUNT',d:'HIGH, END OVER END, PINNED DEEP'}};
 function koStart(){P=null;G.pl=null;fx=[];G.los=EZ+35*YD;G.spotY=CY;camT=G.los-170;G.phase='kmenu';G.ko={};
  /* full units on the field: 10 on your kick line plus the kicker (11), and their 11: five up front, three, two and the returner deep */
  const x=G.los,kt=G.kt={kick:[],rcv:[]};for(let i=0;i<10;i++){const p=mkP('dl',0,x-4,CY-90+i*20,60,'');p.f=1;kt.kick.push(p)}
  kt.k=mkP('k',0,x-24,CY,70,'K');kt.k.f=1;
  [[10,-60],[10,-30],[10,0],[10,30],[10,60],[19,-50],[19,0],[19,50],[28,-25],[28,25]].forEach(([d,y])=>{const p=mkP('ol',1,x+d*YD,CY+y,60,'');p.f=-1;kt.rcv.push(p)});
  kt.ret=mkP('wr',1,x+44*YD,CY,60,'');kt.ret.f=-1}
-function koPick(t){const o=KOT[t];G.ko={t,st:0,c:clamp(o.c+rnd(-.07,.05),.2,.94),v:0,d:1,sp:o.sp,c2:rnd(.25,.75),v2:0,d2:1,sp2:o.sp*.85,qp:0,done:false,t0:performance.now()};G.phase='kmeter'}
+function koPick(t){const o=KOT[t];G.ko={punt:!!(G.kt&&G.kt.punt),t,st:0,c:clamp(o.c+rnd(-.07,.05),.2,.94),v:0,d:1,sp:o.sp,c2:rnd(.25,.75),v2:0,d2:1,sp2:o.sp*.85,qp:0,done:false,t0:performance.now()};G.phase='kmeter'}
 /* tap 1 = POWER (gold zone moves every kick), tap 2 = PLACEMENT (stop the marker in the zone: where it lands across the field) */
 function koTap(){const M=G.ko;if(!M||M.done||performance.now()-M.t0<300)return;sfx.tap();
  if(M.st===0){M.qp=clamp(1-Math.abs(M.v-M.c)/.3,0,1);M.st=1;M.t0=performance.now();return}
- M.done=true;const qa=clamp(1-Math.abs(M.v2-M.c2)/.25,0,1);koRes(M.qp*.6+qa*.4,M.v2,M.qp>=.85&&qa>=.85)}
+ M.done=true;const qa=clamp(1-Math.abs(M.v2-M.c2)/.25,0,1);(M.punt?puRes:koRes)(M.qp*.6+qa*.4,M.v2,M.qp>=.85&&qa>=.85)}
 /* owner Nov 29 (v818): the kickoff animation follows the real kick. Distance, hang time, ball path and who catches it come from the style and the timing:
    DEEP = high arc, returner drifts under it (touchback lands in the end zone, a return lands inside the 15 and runs it back to the spot),
    SQUIB = low line drive then 4 shrinking bounces to the spot, a front-line man picks it up, ONSIDE = short hop, high pop, pile at the ball, OUT OF BOUNDS = lands at the sideline. */
@@ -1469,7 +1491,7 @@ function koRes(q,lane,perf){const t=G.ko.t,from=G.los,y1=CY+(lane-.5)*110;let to
   if(q>=.8){lab='TOUCHBACK';yl=25;tb=true;to=GOAL+rnd(14,46)+(perf?rnd(20,50):0)}
   else if(q<.2){lab='OUT OF BOUNDS';yl=40;oob=true;to=from+rnd(32,42)*YD;yy1=CY+(lane>.5?1:-1)*(FH/2-3)}
   else{yl=Math.round(34-q*10+rnd(-3,3));lab='RETURNED TO THEIR '+yl;const L=clamp(rnd(2,12),2,yl-6);to=GOAL-L*YD;fin=GOAL-yl*YD;rd=Math.abs(to-fin)/150+.25}
-  const dd=(to-from)/YD;T=1.0+dd*.025;h=clamp((to-from)*(oob?.11:.15),48,118);if(perf)lab='BOOMER! TOUCHBACK'}
+  const dd=(to-from)/YD;T=1.0+dd*.025;h=clamp((to-from)*(oob?.11:.14),48,104);if(perf)lab='BOOMER! TOUCHBACK'}
  else if(t==='squib'){
   if(q<.2){lab='MISHIT, THEY START AT THEIR 40';yl=40}else{yl=Math.round(34-q*12+rnd(-2,2));lab='SQUIB DOWNED AT THEIR '+yl}
   if(perf){lab='PERFECT SQUIB, DOWNED AT THEIR 18';yl=18}
@@ -1477,8 +1499,8 @@ function koRes(q,lane,perf){const t=G.ko.t,from=G.los,y1=CY+(lane-.5)*110;let to
  else{to=from+rnd(11,14)*YD;T=1.2;h=26;rec=Math.random()<.05+.5*q*q;lab=rec?'ONSIDE KICK RECOVERED!':'THEY RECOVER THE ONSIDE KICK';yl=Math.round(rnd(48,55));yy1=CY+(lane-.5)*60;rd=.5}
  G.phase='kick';G.kick={kind:'ko',sty:t,from,to,t:-.55,T,h,lab,y0:CY,y1:yy1,tb,oob,rec,rd,fin:fin!=null?fin:to,cov:G.kt.kick,rt:G.kt.rcv,ks:[G.kt.k],ret:G.kt.ret};G.ko=null;
  G.kick.after=()=>{if(rec){G.los=EZ+47*YD;G.spotY=CY;setFD();toSelect()}else{G.koGo=true;startOpp(yl,'KICKOFF')}}}
-function drawKO(){const M=G.ko,kt=G.kt;if(kt){[...kt.kick,...kt.rcv,kt.ret,kt.k].forEach(p=>drawPlayer(p));fball(Math.round(G.los-camX)+1,Math.round(FT+CY)-2,-.9)}rect(0,0,W,H,'rgba(0,0,0,.4)');txt('KICKOFF',W/2,28,'#fff',2,'c');
- if(G.phase==='kmenu'){txt('HOW DO YOU KICK IT?',W/2,50,'#ffd23f',1,'c');btns=[];['deep','squib','onside'].forEach((k,i)=>{const o=KOT[k],y=66+i*34;btn(W/2-80,y,160,22,o.n,()=>koPick(k),{c:k==='onside'?'#c0392b':'#f2c230',tc:k==='onside'?'#fff':'#14110a'});txt(o.d,W/2,y+25,'#cfe8cf',1,'c')});return}
+function drawKO(){const M=G.ko,kt=G.kt;if(kt){[...kt.kick,...kt.rcv,kt.ret,kt.k].forEach(p=>drawPlayer(p));const pu=kt.punt;fball(Math.round((pu?kt.k.x+21:G.los)-camX)+1,Math.round(FT+CY)-2-(pu?12:0),-.9)}rect(0,0,W,H,'rgba(0,0,0,.4)');txt(kt&&kt.punt?'PUNT':'KICKOFF',W/2,28,'#fff',2,'c');
+ if(G.phase==='kmenu'){txt('HOW DO YOU KICK IT?',W/2,50,'#ffd23f',1,'c');btns=[];(kt&&kt.punt?['pdeep','pooch']:['deep','squib','onside']).forEach((k,i)=>{const o=KOT[k],y=66+i*34;btn(W/2-80,y,160,22,o.n,()=>koPick(k),{c:k==='onside'?'#c0392b':'#f2c230',tc:k==='onside'?'#fff':'#14110a'});txt(o.d,W/2,y+25,'#cfe8cf',1,'c')});return}
  const bw=260,bx=W/2-bw/2,bh=14,o=KOT[M.t];txt(o.n,W/2,60,'#fff',1,'c');
  if(!M.done){if(M.st===0)M.v+=M.d*M.sp/60,M.v>=1&&(M.v=1,M.d=-1),M.v<=0&&(M.v=0,M.d=1);else M.v2+=M.d2*M.sp2/60,M.v2>=1&&(M.v2=1,M.d2=-1),M.v2<=0&&(M.v2=0,M.d2=1)}
  const bar=(by,lab,c,v,w,act)=>{const zw=Math.round(bw*w),zx=Math.round(bx+bw*c-zw/2),inG=act&&Math.abs(v-c)<w/2,fl=Math.sin(performance.now()/70)>0;
@@ -3113,50 +3135,51 @@ function drawOpp(){
  else btn(W-70,H-22,64,16,'SKIP',()=>{G.camOpp=99},{c:'#4a5a4c',tc:'#cfe8cf'})}
 const koSm=x=>x*x*(3-2*x);
 function drawKickoff(k){
- const sm=koSm,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),t=k.t,tt=Math.max(0,t),u=Math.min(1,tt/k.T),ru=cl((t+.55)/.55,0,1),st=k.sty,from=k.from,to=k.to;
+ const sm=koSm,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),t=k.t,tt=Math.max(0,t),u=Math.min(1,tt/k.T),ru=cl((t+.55)/.55,0,1),st=k.sty,dp=st==='deep'||st==='pdeep',from=k.from,to=k.to;
  if(!k.i0){k.i0=1;k.bn=0;k.ret.f=-1;
   k.c0=k.cov.map(p=>[p.x,p.y]);k.r0=k.rt.map(p=>[p.x,p.y]);k.rs=[k.ret.x,k.ret.y];
-  let car=null;if(st==='deep'){if(!k.oob)car=k.ret}
-  else{const pool=(st==='onside'&&k.rec)?k.cov:k.rt;let bd=1e9;pool.forEach(p=>{const d=Math.hypot(p.x-to,p.y-k.y1);if(d<bd){bd=d;car=p}});}
+  let car=null;if(dp){if(!k.oob)car=k.ret}
+  else{const pool=k.cp==='cov'||(st==='onside'&&k.rec)?k.cov:k.rt;let bd=1e9;pool.forEach(p=>{const d=Math.hypot(p.x-to,p.y-k.y1);if(d<bd){bd=d;car=p}});}
   k.car=car;k.cs=car?[car.x,car.y]:null}
  /* ball: progress, height by style (arc, or arc + shrinking bounces) */
- const xu=st==='deep'?u:1-Math.pow(1-u,st==='squib'?1.45:1.3);
+ const xu=(dp||st==='pooch')?u:1-Math.pow(1-u,st==='squib'?1.45:1.3);
  let x=from+(to-from)*xu,yy=k.y0+(k.y1-k.y0)*xu,z=0,spin=u*7;
- const segs=st==='deep'?null:st==='squib'?[[0,.46,13],[.46,.7,8],[.7,.86,4.5],[.86,.95,2],[.95,1,0]]:[[0,.42,14],[.42,1,k.h]];
- if(!segs)z=k.h*4*u*(1-u);
- else{spin=u*(st==='squib'?20:16);let bi=0;segs.forEach((sg,i)=>{if(u>=sg[0])bi=i});const sg=segs[bi],ss=cl((u-sg[0])/(sg[1]-sg[0]),0,1);z=sg[2]*4*ss*(1-ss);
+ const segs=dp?null:st==='pooch'?[[0,.74,k.h],[.74,.9,7],[.9,1,2.5]]:st==='squib'?[[0,.46,13],[.46,.7,8],[.7,.86,4.5],[.86,.95,2],[.95,1,0]]:[[0,.42,14],[.42,1,k.h]];
+ if(!segs){z=k.h*4*u*(1-u);if(st==='pdeep')spin=-Math.atan2(k.h*4*(1-2*u),(to-from)/k.T*k.T)*1+Math.sin(tt*26)*.05}
+ else{spin=u*(st==='pooch'?28:st==='squib'?20:16);let bi=0;segs.forEach((sg,i)=>{if(u>=sg[0])bi=i});const sg=segs[bi],ss=cl((u-sg[0])/(sg[1]-sg[0]),0,1);z=sg[2]*4*ss*(1-ss);
   if(bi>k.bn&&tt>0){k.bn=bi;dust(x,yy,5,'#d8c9a0');sfx.hit&&sfx.hit()}
   if(st==='squib')yy+=Math.sin(u*18)*2.5*(1-u)}
  if(!k.bn)k.bn=0;
  /* the kick: a pop of turf at contact, then a short slow-motion beat */
+ if(k.pt&&t<0)z=12*(1-cl((t+.12)/.12,0,1)*.8);
  if(t>=0&&!k.fx0){k.fx0=1;burst(from,k.y0,6);grass(from,k.y0,10);dust(from,k.y0,8,'#d8c9a0');sfx.hit&&sfx.hit()}
  k.sl=(t>-.08&&t<.14)?.45:1;
- if(t>=0&&u<1){(k.tr=k.tr||[]).push([x,yy,z]);if(k.tr.length>(st==='deep'?22:10))k.tr.shift()}
- if(u>=1&&!k.fx1){k.fx1=1;dust(x,yy,6,'#d8c9a0');if(st==='deep'&&!k.oob)sfx.tap&&sfx.tap()}
+ if(t>=0&&u<1){(k.tr=k.tr||[]).push([x,yy,z]);if(k.tr.length>(dp?22:10))k.tr.shift()}
+ if(u>=1&&!k.fx1){k.fx1=1;dust(x,yy,6,'#d8c9a0');if(dp&&!k.oob)sfx.tap&&sfx.tap()}
  const T=k.T,rd=k.rd,w=cl((t-T)/Math.max(rd,.5),0,1),ws=sm(w),done=t>=T+rd;
  /* kicker: run-up, strike, follow through */
  const kk=k.ks[0];kk.x=from-24+21*ru+(t>0?cl(t,0,.35)*26:0);kk.y=CY;kk.f=1;kk.ph+=(ru<1||t<.35)?.28:0;
  /* hands team: runs up with the kicker, then sprints down the field and closes on the ball carrier */
- k.cov.forEach((p,i)=>{const c0=k.c0[i],r=cl(tt/(T*1.1),0,1);let px=c0[0]+14*ru+(Math.min(to,GOAL+60)-from)*r*(.86+.015*i),py=c0[1]+(k.y1-c0[1])*r*(.18+.1*(i%3));
+ k.cov.forEach((p,i)=>{const c0=k.c0[i],r=cl(tt/(T*1.1),0,1);let px=c0[0]+14*ru+(Math.min(to,GOAL+60)-c0[0])*r*(.86+.015*i),py=c0[1]+(k.y1-c0[1])*r*(.18+.1*(i%3));
   px=Math.min(px,to-8-i*2);if(t>T){const tx=(k.fin||to)+9+(i*7)%26,ty=(k.car?k.car.y:k.y1)+(i-4.5)*5;const e=sm(cl((t-T)/Math.max(rd,.6),0,1));px+=(tx-px)*e;py+=(ty-py)*e}
   if(p===k.car){px=k.cs[0]+(to-k.cs[0])*sm(cl(u*1.05,0,1));py=k.cs[1]+(k.y1-k.cs[1])*sm(cl(u*1.05,0,1))}
   p.x=px;p.y=py;p.f=1;if(t>=-.4&&!(t>T+rd))p.ph+=.24});
  /* receiving team: backpedals into a wall around the catch (squib/onside: breaks to the ball), then blocks while the return runs */
- const catchX=st==='deep'&&!k.oob?to:to;
+ const catchX=dp&&!k.oob?to:to;
  k.rt.forEach((p,i)=>{const r0=k.r0[i],s=sm(cl(tt/(T*.85),0,1));let tx,ty;
-  if(st==='deep'){tx=Math.min(r0[0],catchX-38-(i%3)*15);ty=r0[1]+(k.y1-r0[1])*.5;if(k.fin!==to&&!k.oob)tx+=(k.fin-catchX)*ws*(i%3<2?.8:.55)}
+  if(dp){tx=Math.min(r0[0],catchX-38-(i%3)*15);ty=r0[1]+(k.y1-r0[1])*.5;if(k.fin!==to&&!k.oob)tx+=(k.fin-catchX)*ws*(i%3<2?.8:.55)}
   else{tx=r0[0]+(to+6*(i%3)-r0[0])*.55;ty=r0[1]+(k.y1-r0[1])*.5}
   let px=r0[0]+(tx-r0[0])*s,py=r0[1]+(ty-r0[1])*s;
   if(p===k.car){px=k.cs[0]+(to-k.cs[0])*sm(cl(u*1.05,0,1));py=k.cs[1]+(k.y1-k.cs[1])*sm(cl(u*1.05,0,1))}
   p.x=px;p.y=py;p.f=-1;if(t>0&&!(t>T+rd))p.ph+=.2});
  /* returner (deep): drifts under the ball, arms up, catches, then runs it back to the spot weaving through the wall */
  const R=k.ret;
- if(st==='deep'){const e=sm(cl(tt/(T*.9),0,1));let px=k.rs[0]+(to-k.rs[0])*e,py=k.rs[1]+(k.y1-k.rs[1])*e;
+ if(dp){const e=sm(cl(tt/(T*.9),0,1));let px=k.rs[0]+(to-k.rs[0])*e,py=k.rs[1]+(k.y1-k.rs[1])*e;
   if(!k.oob&&u>=1&&k.fin!==to){px=to+(k.fin-to)*ws;py=k.y1+(CY-k.y1)*.35*ws+Math.sin(w*Math.PI*2)*11}
   R.x=px;R.y=py;R.f=-1;if(tt>0&&!(u>=1&&(k.tb||done)))R.ph+=.2;R.pose=(!k.oob&&u>.78&&u<1)?'up':null;if(!k.oob&&u>=1)R.ball=true}
  if(k.car&&k.car!==R&&u>=1){k.car.ball=true;k.car.pose=null;if(k.car.f===undefined)k.car.f=-1}
  if(k.car&&k.car!==R&&u>.8&&u<1)k.car.pose='reach';
- if(k.car&&done&&!k.tk){k.tk=1;burst(k.car.x,k.car.y,8);if(st==='deep'&&k.fin!==to)sfx.hit&&sfx.hit()}
+ if(k.car&&done&&!k.tk){k.tk=1;burst(k.car.x,k.car.y,8);if(dp&&k.fin!==to)sfx.hit&&sfx.hit()}
  const fo=k.car===R?R:k.car;
  /* camera follows the ball, then the carrier */
  const fx0=(u>=1&&fo)?fo.x:x;camT=clamp(fx0-190,0,FL-W);
@@ -3166,7 +3189,7 @@ function drawKickoff(k){
  if(loose){const sw=Math.max(2,6-Math.round(z/18));rect(sx-Math.round(sw/2),sy,sw,3,'rgba(0,0,0,.35)');
   if(k.tr)k.tr.forEach((q,i,A)=>{const a=(i+1)/A.length*.5;rect(Math.round(q[0]-camX),Math.round(FT+q[1]-q[2]-2),2,2,'rgba(255,255,255,'+a+')')});
   fball(sx,sy-Math.round(z)-2,t<0?-.9:spin)}
- rect(0,14,W,16,'rgba(0,0,0,.5)');txt('KICKOFF - '+(st==='deep'?'DEEP':st==='squib'?'SQUIB':'ONSIDE'),W/2,18,'#fff',1,'c');
+ rect(0,14,W,16,'rgba(0,0,0,.5)');txt(k.pt?'PUNT - '+(st==='pdeep'?'DEEP SPIRAL':'POOCH'):'KICKOFF - '+(dp?'DEEP':st==='squib'?'SQUIB':'ONSIDE'),W/2,18,'#fff',1,'c');
  if(done){rect(0,H-44,W,28,'rgba(0,0,0,.72)');txt(k.lab,W/2,H-38,'#fff',2,'c');if(t>T+rd+1.3&&!k.go){k.go=true;const a=k.after;G.kick=null;R.ball=false;R.pose=null;if(G.over)return toFinal();a()}}}
 function drawKick(){
  const k=G.kick;if(k.kind==='ko')return drawKickoff(k);
@@ -3291,6 +3314,6 @@ addEventListener('resize',layout);layout();
 try{parent.postMessage({vb:'ready'},'*')}catch(_){}
 const q=new URLSearchParams(location.search);if(q.get('demo')==='1'){}
 if(q.get('room')&&/^[0-9]{4}$/.test(q.get('room'))){CFG.chosen=true;setMode('cards');SCR='v1join';NETV.code=q.get('room');vOpen('guest',q.get('room'))}
-window.__vb={koStart,koRes,pbHuddle,pbHuddleEnd,get PBH(){return PBH},pdTrick,pbMoP,PB,pdOpen,pbPlay,pbAuto,get PD(){return PD},get PBT(){return PBT},dbPlan,dbSnap,dbThrow,dbScr,get dbT(){return dbT},oppSim,startOpp,ssNew,get SSx(){return SS},NETV,vOpen,vMsg,startReturn,retEnd,throwAt,get camX(){return camX},xpKick,xpTwo,ssNew,ssPlay,get SS(){return SS},get SCR(){return SCR},update,oppApply,fgSettle,get G(){return G},get P(){return P},CFG,PLAYS,resetGame,choosePlay,snap,throwTo,juke,dive,stiffArm,cutback,deadLeg,pitch,flick,advance,tackles,ptr,get fx(){return fx},setCam(x){camX=x;camT=x}};
+window.__vb={koStart,koRes,doPunt,puRes,pbHuddle,pbHuddleEnd,get PBH(){return PBH},pdTrick,pbMoP,PB,pdOpen,pbPlay,pbAuto,get PD(){return PD},get PBT(){return PBT},dbPlan,dbSnap,dbThrow,dbScr,get dbT(){return dbT},oppSim,startOpp,ssNew,get SSx(){return SS},NETV,vOpen,vMsg,startReturn,retEnd,throwAt,get camX(){return camX},xpKick,xpTwo,ssNew,ssPlay,get SS(){return SS},get SCR(){return SCR},update,oppApply,fgSettle,get G(){return G},get P(){return P},CFG,PLAYS,resetGame,choosePlay,snap,throwTo,juke,dive,stiffArm,cutback,deadLeg,pitch,flick,advance,tackles,ptr,get fx(){return fx},setCam(x){camX=x;camT=x}};
 requestAnimationFrame(frame);
 </script></body></html>

@@ -1,0 +1,196 @@
+"""Football overalls, all 10 sections (owner, Nov 28 2026, v788). usage: python3 tools/ovr/update_ovr.py   (needs numpy, scipy, playwright)
+Writes the fb part of ovr.js (San Diego; bb untouched), ovr/<section>.json and tools/data/ovr_state.json. Then bump APP_BUILD + sw.js CACHE.
+Rules: team ratings from all results; each game's stats weighted by that opponent (scaled within the player's section); players ranked only in
+their section; 60% per game / 30% position stats per game / 10% season total; no game = bye; teammates have stats but he has none = 0; a team
+with no stats = skipped; playoff loss (week 12+) or finished schedule locks the rating; moves at most 3.5 per new week (first run: 5 from the
+old live number); new season starts 15% of the way back to average and counts like 4 games (new players 62); 99 = owner's manual list in San
+Diego, at most 8 per section. Seniors are NOT removed (owner will say when). Do not run make_ovr.py's football output over this."""
+import os, sys, json, glob, subprocess, tempfile, collections, datetime as dt, re
+import numpy as np
+from scipy.stats import norm
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.chdir(ROOT)
+D = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
+if not os.path.exists(D + '/san-diego.json'): subprocess.run([sys.executable, 'tools/ovr/dump_all.py', D], check=True)
+STEP, FIRST, PULL, PRIOR_G, NEW, PO_WEEK = 3.5, 5, .15, 4, 62, 12
+MANUAL99_FILE = 'tools/data/ovr_state.json'
+OUT_OF_STATE = {'Chandler': 25, 'Arbor View': 10}   # points above an average team, for opponents whose full seasons we don't have
+KEY = {'QB': ['passYd', 'passTD', 'rushYd'], 'RB': ['rushYd', 'rushTD', 'recYd'], 'WR': ['recYd', 'rec', 'recTD'], 'TE': ['recYd', 'rec', 'recTD'],
+       'DL': ['sack', 'tfl', 'tkl'], 'LB': ['tkl', 'tfl', 'sack'], 'DB': ['tkl', 'dInt', 'pbu'], 'DEF': ['tkl', 'tfl', 'sack', 'dInt'], 'K': ['fgm', 'xpm']}
+DIVM = {'Open Division': 1.10, 'Division I': 1.0, 'Division II': .91, 'Division III': .83, 'Division IV': .75, 'Division V': .68, 'Division V-AA': .60}
+src = open('index.html').read(); part = src[src.index('const PO_DEFS='):src.index('function buildBrackets')]; DIV = {}
+for ln in part.split('\n'):
+    m = re.search(r"(Open Division|Division [IVA-]+)'", ln)
+    if m:
+        names = [x or y for x, y in re.findall(r"T\((?:'([^']+)'|\"([^\"]+)\")", ln)]
+        by = re.search(r"\]\],\[(.+?)\]\)", ln)
+        if by: names += [x or y for x, y in re.findall(r"'([^']+)'|\"([^\"]+)\"", by.group(1))]
+        DIV.update({n: m.group(1) for n in names})
+AL = {'Army-Navy': 'Army and Navy Academy', 'Central': 'Central Union', 'Christian': 'Christian High', 'Mt. Carmel': 'Mount Carmel', "O'Farrell Charter": "O'Farrell", 'San Diego': 'San Diego High', 'Southwest EC': 'Southwest (El Centro)', 'Southwest SD': 'Southwest San Diego'}
+sd = json.load(open(D + '/san-diego.json'))
+g0 = next(g for g in sd['games'] if g.get('w') and g.get('d')); m0 = dt.date.fromisoformat(g0['d'])   # same as the app's SEC_W1
+W1 = m0 - dt.timedelta(days=m0.weekday(), weeks=g0['w'] - 1)
+wk = lambda d: max(1, (dt.date.fromisoformat(d[:10]) - W1).days // 7 + 1)
+SEASON = W1.year
+# ---- all games, statewide, by team id ----
+api, secg = {}, {}
+for f in glob.glob('api/v1/sections/*/fb/games.json'):
+    s = f.split('/')[3]; secg[s] = json.load(open(f))['games']
+    for x in secg[s]: api[x['id']] = x
+low = lambda s: re.sub(r'[^a-z]', '', s.lower())
+ID = collections.defaultdict(collections.Counter)
+bydate = collections.defaultdict(list)
+for x in secg['san-diego']: bydate[x['date'][:10]].append(x)
+for a in sd['games']:
+    if a.get('hs') is None: continue
+    for x in bydate[a['d']]:
+        for t, ts, o, os_ in (('h', 'hs', 'a', 'as'), ('a', 'as', 'h', 'hs')):
+            for side, oth, s1, s2 in (('home', 'away', 'hs', 'as'), ('away', 'home', 'as', 'hs')):
+                if x.get(s1) == a[ts] and x.get(s2) == a[os_] and (low(x[side])[:5] == low(a[t])[:5] or low(x[oth])[:5] == low(a[o])[:5]): ID[a[t]][x[side + '_id']] += 1
+ID = {k: v.most_common(1)[0][0] for k, v in ID.items()}
+ALL = {}; NAME = {}
+for x in api.values():
+    for s in ('home', 'away'): NAME[x[s + '_id']] = x[s]
+    if x.get('hs') is not None and not x.get('forfeit'): ALL[(x['date'][:10], frozenset((x['home_id'], x['away_id'])))] = (x['home_id'], x['away_id'], x['hs'], x['as'])
+for a in sd['games']:
+    h, v = ID.get(a['h'], a['h']), ID.get(a['a'], a['a'])
+    NAME.setdefault(h, a['h']); NAME.setdefault(v, a['a'])
+    if a.get('hs') is not None: ALL.setdefault((a['d'], frozenset((h, v))), (h, v, a['hs'], a['as']))
+_rc = {}
+def ratings(week):
+    if week not in _rc:
+        res = collections.defaultdict(list)
+        for (d, _), (h, a, hs, as_) in ALL.items():
+            if wk(d) <= week: m = max(-28, min(28, hs - as_)); res[h].append((a, m)); res[a].append((h, -m))
+        fixed = {t: v for t in res for n, v in OUT_OF_STATE.items() if NAME.get(t) == n}
+        R = {t: fixed.get(t, 0.) for t in res}
+        for _ in range(60): R = {t: fixed[t] if t in fixed else sum(m + R[o] for o, m in v) / (len(v) + 2) for t, v in res.items()}
+        _rc[week] = R
+    return _rc[week]
+def pctiles(v):
+    v = np.asarray(v, float); s = np.sort(v)
+    return (np.searchsorted(s, v, 'left') + np.searchsorted(s, v, 'right')) / 2 / len(v)
+def section(sec):
+    d = json.load(open('%s/%s.json' % (D, sec))); P = d['players']; home = sec == 'san-diego'
+    # each school's games: week -> (opponent id, result known, won)
+    sched = collections.defaultdict(dict); sid = {}
+    if home:
+        for s in {p['school'] for p in P}:
+            n = AL.get(s, s)
+            for g in d['games']:
+                if n not in (g['h'], g['a']): continue
+                me, other = ('h', 'a') if g['h'] == n else ('a', 'h'); sc = g.get('hs') is not None
+                won = sc and (g['hs'] > g['as']) == (me == 'h') and g['hs'] != g['as']
+                sched[s][g['w']] = (ID.get(g[other], g[other]), sc, won, g.get('k') == 'P'); sid[s] = ID.get(n, n)
+    else:
+        found = collections.defaultdict(collections.Counter)
+        idx = collections.defaultdict(list)
+        for x in secg[sec]: idx[x['date'][:10]].append(x)
+        for p in P:
+            for g in p['g']:
+                for x in idx[g['d'][:10]]:
+                    if x['away'] == g['o']: found[p['school']][x['home_id']] += 1
+                    if x['home'] == g['o']: found[p['school']][x['away_id']] += 1
+        sid = {s: c.most_common(1)[0][0] for s, c in found.items()}
+        for s, t in sid.items():
+            for x in secg[sec]:
+                if t not in (x['home_id'], x['away_id']): continue
+                me = x['home_id'] == t; sc = x.get('hs') is not None; w = wk(x['date'])
+                won = sc and x['hs'] != x['as'] and (x['hs'] > x['as']) == me
+                sched[s][w] = (x['away_id'] if me else x['home_id'], sc, won, w >= PO_WEEK)
+    latest = max([w for s in sched.values() for w, g in s.items() if g[1]] or [max(g['w'] for p in P for g in p['g'])])
+    end, elim, locked = {}, {}, {}
+    for s, G in sched.items():
+        out = [w for w, g in G.items() if g[3] and g[1] and not g[2]]
+        end[s] = min(out) if out else max(G)
+        locked[s] = bool(out) or (all(g[1] for g in G.values()) and max(G) <= latest - 2)
+    boxed = collections.defaultdict(set)
+    for p in P:
+        for g in p['g']: boxed[p['school']].add(g['w'])
+    cut = {p['key']: min(latest, end.get(p['school'], latest)) if locked.get(p['school']) else latest for p in P}
+    def run(c):
+        R = ratings(c); vals = [R[t] for t in sid.values() if t in R]; mu, sdv = np.mean(vals), np.std(vals) or 1
+        om = lambda t: float(np.clip(1 + .12 * (R.get(t, mu) - mu) / sdv, .75, 1.15)) if t is not None else 1.
+        rows = []
+        for p in P:
+            s = p['school']; G = sched.get(s, {}); mine = {g['w']: g for g in p['g'] if g['w'] <= c}
+            if not mine: continue
+            weeks = sorted(set(mine) | {w for w in boxed[s] if w <= min(c, end.get(s, c)) and (w in G)})
+            tot = 0; st = collections.Counter(); n = 0
+            for w in weeks:
+                g = mine.get(w); n += g['n'] if g else 1
+                if not g: continue
+                m = om(G[w][0] if w in G else None); tot += g['f'] * m
+                for k, v in g['st'].items():
+                    if isinstance(v, (int, float)): st[k] += v * m
+            ms = [om(g[0]) for w, g in G.items() if w <= c and g[1]]
+            dm = DIVM[DIV[AL.get(s, s)]] - .85 if home and AL.get(s, s) in DIV else 0
+            rows.append(dict(key=p['key'], school=s, sub=p['sub'], tot=tot, n=n, st=st, lvl=.75 * ((np.mean(ms) if ms else 1) - 1) + .25 * dm))
+        if not any(r['tot'] for r in rows): return {}
+        grp = collections.defaultdict(list)
+        for r in rows: grp[r['sub']].append(r)
+        for g, L in grp.items():
+            mean = sum(r['tot'] for r in L) / sum(r['n'] for r in L)
+            a = np.array([(r['tot'] + 2 * mean) / (r['n'] + 2) for r in L]); b = np.array([r['tot'] for r in L])
+            ks = KEY.get(g, KEY['DEF']); kp = np.mean([pctiles([r['st'].get(k, 0) / (r['n'] + 2) for r in L]) for k in ks], axis=0)
+            for i, r in enumerate(L):
+                r['za'] = (a[i] - a.mean()) / (a.std() or 1); r['zb'] = (b[i] - b.mean()) / (b.std() or 1); r['pk'] = kp[i]
+        A = pctiles([r['za'] for r in rows]); B = pctiles([r['zb'] for r in rows])
+        w = [.6 * A[i] + .1 * B[i] + .3 * r['pk'] for i, r in enumerate(rows)]; C = pctiles(w); ml = np.mean([r['lvl'] for r in rows]); S = pctiles([r['lvl'] for r in rows])
+        out = {}
+        for i, r in enumerate(rows):
+            v = 70 + 11 * norm.ppf(min(C[i], 1 - .5 / len(rows)))
+            if r['sub'] == 'QB': v += 3
+            if r['sub'] in ('WR', 'DL'): v -= .3
+            if r['sub'] == 'DB': v *= .97
+            v += 14 * (r['lvl'] - ml)
+            out[r['key']] = (float(v), [max(1, min(99, int(round(x * 100)))) for x in (A[i], B[i], r['pk'], S[i])])
+        return out
+    runs = {c: run(c) for c in set(cut.values())}
+    target = {p['key']: runs[cut[p['key']]][p['key']] for p in P if p['key'] in runs[cut[p['key']]]}
+    return d, target, cut, {s: end[s] for s in end}, {p['key']: locked.get(p['school'], False) for p in P}, latest
+js = open('ovr.js').read(); OVR = json.loads(js[js.index('OVR_ALL=') + 8:js.rindex(';')])
+state = json.load(open(MANUAL99_FILE)) if os.path.exists(MANUAL99_FILE) else None
+man99 = set(state['manual99']) if state else {k for k, v in OVR['fb'].items() if v[0] >= 99}
+new_state = {'season': SEASON, 'manual99': sorted(man99), 'sections': {}}
+os.makedirs('ovr', exist_ok=True)
+for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
+    if not os.path.exists('%s/%s.json' % (D, sec)): continue
+    d, target, cut, end, lock, latest = section(sec)
+    old = (state or {}).get('sections', {}).get(sec)
+    live = {k: v[0] for k, v in OVR['fb'].items()} if sec == 'san-diego' else d['live']
+    prevP = old['players'] if old else {}
+    avg = np.mean([v[1] for v in prevP.values()]) if prevP else 70
+    val, st = {}, {}
+    for k, (t, pc) in target.items():
+        q = prevP.get(k)   # [base before this week, value, locked, season, (1 = base is the old live number from the first run)]
+        flag = []
+        if not old:
+            base = live.get(k) or None; v = float(np.clip(t, base - FIRST, base + FIRST)) if base else t; flag = [1] if base else []
+        elif q and q[3] == SEASON:
+            if q[2]: val[k] = q[1]; st[k] = q; continue
+            base = q[1] if latest > old['week'] else q[0]
+            flag = [1] if latest <= old['week'] and len(q) > 4 else []; lim = FIRST if flag else STEP
+            v = t if base is None else float(np.clip(t, base - lim, base + lim))
+        else:   # new season
+            start = q[1] - PULL * (q[1] - avg) if q else NEW; n = len([1 for p in d['players'] if p['key'] == k for g in p['g']])
+            blend = (PRIOR_G * start + n * t) / (PRIOR_G + n); base = start; v = float(np.clip(blend, start - STEP, start + STEP))
+        val[k] = v; st[k] = [None if base is None else round(base, 2), round(v, 2), lock[k], SEASON] + flag
+    for k, q in prevP.items(): st.setdefault(k, q)   # nobody drops off (seniors stay for now)
+    order = sorted(val, key=lambda k: (-round(val[k], 2), k)); nines = [k for k in man99 if k in val] if sec == 'san-diego' else []
+    for k in order:
+        if len(nines) >= 8 or round(val[k]) < 99: break
+        if sec != 'san-diego': nines.append(k)
+    final = {k: 99 if k in nines else int(max(45, min(98, round(round(v, 2))))) for k, v in val.items()}
+    new_state['sections'][sec] = {'week': latest, 'players': st}
+    if sec == 'san-diego':
+        new = {k: v for k, v in OVR['fb'].items()}
+        for k in final: new[k] = [final[k]] + target[k][1]
+        for k in man99:
+            if k in new: new[k][0] = 99
+        OVR['fb'] = new; final = {k: v[0] for k, v in new.items()}
+    else:
+        json.dump({'ovr': final, 'end': end}, open('ovr/%s.json' % sec, 'w'), separators=(',', ':'))
+    ch = [final[k] - live[k] for k in final if live.get(k)]
+    print(sec, 'week', latest, 'players', len(final), '99s', sum(v == 99 for v in final.values()), 'moved max', max(map(abs, ch or [0])), 'avg %.1f' % np.mean(np.abs(ch or [0])))
+open('ovr.js', 'w').write('/* Varsity player overalls (OVR): fb by tools/ovr/update_ovr.py, bb by make_ovr.py. Do not edit by hand. */\nwindow.OVR_ALL=' + json.dumps(OVR, separators=(',', ':')) + ';\n')
+json.dump(new_state, open(MANUAL99_FILE, 'w'), separators=(',', ':'))

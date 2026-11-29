@@ -1720,3 +1720,5 @@ Champion logos fixed (no wrapper span; `img.slogo.champ` gold ring only). Added 
 Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), classes `.cpx*`. Gold SVG trophy drops and bounces, spinning rays, logo medallion pops in the cup, CHAMPIONS letters slam in, confetti cannons (Web Animations), sparkles, Let's go button.
 
 ## v787: Welcome pack walkout = any Rare to Immortal player on the chosen team, picked evenly (none: team best); walkout odds removed; 10 other cards now C25 U32 R25 E11 L5 M2 (owner).
+
+## v788: new football overalls, all 10 sections (owner): tools/ovr/update_ovr.py (rules in its docstring), ovr/<section>.json, state tools/data/ovr_state.json; workflow overalls.yml rebuilds. Pages stop at elimination week (endWk); played game without his stats shows 0. Seniors stay until owner says. make_ovr.py is now basketball only.

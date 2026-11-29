@@ -1,0 +1,24 @@
+"""Dump football players (all 10 sections) from the app itself, so keys match. usage: python3 tools/ovr/dump_all.py <out dir>"""
+import sys, os, json, subprocess, tempfile, shutil, threading, functools, http.server
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
+pv = tempfile.mkdtemp(); subprocess.run([sys.executable, os.path.join(ROOT, 'tools/preview/make_previews.py'), pv], check=True, capture_output=True)
+for d in ('api', 'data', 'ovr'):
+    if os.path.isdir(os.path.join(ROOT, d)): os.symlink(os.path.join(ROOT, d), os.path.join(pv, d))
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=pv)); threading.Thread(target=srv.serve_forever, daemon=True).start()
+JS = """L=>L.filter(p=>p.key!=='me'&&!p.sample).map(p=>({key:p.key,name:p.name,school:p.school,sub:p.pos==='DEF'?(p.sub||'DEF'):p.pos,
+  g:(p.games||[]).map((x,i)=>x&&x.stat&&!x.tot?{w:i+1,f:pts(x.stat),n:x.n||1,st:x.stat,o:x.o||'',d:x.d||''}:null).filter(Boolean)}))"""
+with sync_playwright() as p:
+    kw = dict(args=['--no-sandbox'])
+    if os.path.exists('/usr/bin/google-chrome'): kw['executable_path'] = '/usr/bin/google-chrome'
+    b = p.chromium.launch(**kw); g = b.new_page(); g.goto('http://127.0.0.1:%d/varsity-football.html' % srv.server_port); g.wait_for_timeout(4000)
+    json.dump({'players': g.evaluate('()=>(' + JS + ')(players())'), 'games': g.evaluate('()=>GAMES.games')}, open(OUT + '/san-diego.json', 'w'))
+    for s in g.evaluate('()=>Object.keys(SECTIONS).filter(k=>k!==HOME_SEC)'):
+        g.wait_for_function('s=>{secPl(s);return !!SECP[s]||!!SBR.err["wk:"+s]}', arg=s, timeout=90000, polling=500)
+        d = g.evaluate('s=>{const S_=SECP[s];if(!S_||S_.tot)return null;delete S_.ov;delete S_.ovr;return{players:(' + JS + ')(S_.list),live:secOvr(s)}}', s)
+        print(s, d and len(d['players']))
+        if d: json.dump(d, open('%s/%s.json' % (OUT, s), 'w'))
+    b.close()
+srv.shutdown(); shutil.rmtree(pv)

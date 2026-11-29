@@ -1,0 +1,39 @@
+# Football overalls (v788): rebuild after each player collection or score change, bump the app version, push. See tools/ovr/update_ovr.py.
+name: Rebuild overalls
+on:
+  workflow_run:
+    workflows: ['Collect section players']
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['games.js', 'stats.js']
+  workflow_dispatch:
+concurrency:
+  group: varsity-overalls
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  overalls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy scipy playwright
+      - name: Rebuild, bump version, push
+        run: |
+          python3 tools/ovr/update_ovr.py
+          if [ -z "$(git status --porcelain ovr ovr.js)" ]; then echo "no overall changes"; exit 0; fi
+          python3 tools/ovr/bump.py
+          python3 tools/make_basketball.py
+          python3 tools/preview/check_syntax.py
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add ovr ovr.js tools/data/ovr_state.json index.html basketball.html sw.js
+          git commit -m "Overalls rebuilt"
+          git pull --rebase && git push

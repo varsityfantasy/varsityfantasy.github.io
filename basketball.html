@@ -2697,6 +2697,37 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 .me-pro.has-bn .me-top{z-index:2}.me-pro .me-top>.av{flex:none;margin:6px}
 .av.avf{flex:none;}
 .champ{position:fixed;inset:0;z-index:480;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(255,194,61,.35),rgba(3,8,22,.94) 60%);overflow:hidden;cursor:pointer;animation:chIn .35s ease-out}
+/* v786: champion pop-up (champPop): trophy drop, spinning rays, confetti cannons, letter-by-letter title */
+.cpx{position:fixed;inset:0;z-index:480;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#4a3508 0,#150f05 38%,#050912 75%);animation:cpxIn .5s ease both;font-family:var(--f-body,inherit);color:#fff;padding:24px;text-align:center}
+.cpx.out{animation:cpxOut .4s ease both}@keyframes cpxIn{from{opacity:0}to{opacity:1}}@keyframes cpxOut{to{opacity:0;transform:scale(1.04)}}
+.cpx-rays{position:absolute;left:50%;top:38%;width:230vmax;height:230vmax;margin:-115vmax 0 0 -115vmax;background:repeating-conic-gradient(from 0deg,rgba(255,200,70,.20) 0 7deg,rgba(255,200,70,0) 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 24%);mask:radial-gradient(circle,#000 0,transparent 24%);animation:cpxSpin 50s linear infinite}
+@keyframes cpxSpin{to{transform:rotate(360deg)}}
+.cpx-glow{position:absolute;left:50%;top:38%;width:420px;height:420px;margin:-210px 0 0 -210px;background:radial-gradient(circle,rgba(255,194,61,.5),rgba(255,194,61,0) 65%);animation:cpxPulse 2.6s ease-in-out infinite}
+@keyframes cpxPulse{50%{transform:scale(1.15);opacity:.75}}
+.cpx-stage{position:relative;width:min(62vw,250px);aspect-ratio:120/140;margin-bottom:6px}
+.cpx-fl{position:absolute;inset:0;animation:cpxFloat 3.2s ease-in-out 1.6s infinite}
+@keyframes cpxFloat{50%{transform:translateY(-8px)}}
+.cpx-tr{position:absolute;inset:0;animation:cpxDrop 1s cubic-bezier(.3,.2,.3,1) .2s both;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(255,194,61,.55))}
+@keyframes cpxDrop{0%{transform:translateY(-120vh) rotate(-10deg) scale(.7)}55%{transform:translateY(22px) rotate(2deg) scale(1.05)}72%{transform:translateY(-10px) rotate(-1deg)}86%{transform:translateY(4px)}100%{transform:none}}
+.cpx-tr svg{width:100%;height:100%;display:block;overflow:visible}
+.cpx-sh{animation:cpxShine 3.4s ease-in-out 1.6s infinite}@keyframes cpxShine{0%{transform:translateX(-140px)}45%,100%{transform:translateX(220px)}}
+.cpx-lg{position:absolute;left:50%;top:37%;width:40%;aspect-ratio:1;margin:-20% 0 0 -20%;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #FFE08A,0 0 0 7px #B8791A,0 6px 14px rgba(0,0,0,.45);display:grid;place-items:center;animation:cpxPop .6s cubic-bezier(.3,1.7,.5,1) 1.1s both}
+.cpx-lg img{width:78%;height:78%;object-fit:contain;margin:0!important;box-shadow:none!important;background:none!important;padding:0!important}
+.cpx-lg .slogo{width:78%!important;height:78%!important}
+@keyframes cpxPop{from{transform:scale(0) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+.cpx-ring{position:absolute;left:50%;bottom:4%;width:30px;height:10px;margin-left:-15px;border:3px solid #FFE08A;border-radius:50%;opacity:0;animation:cpxRing .9s ease-out 1s both}
+@keyframes cpxRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(14,9)}}
+.cpx-t{font:900 clamp(2.5rem,15vw,4.4rem)/.95 var(--f-display,inherit);letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:center;margin:8px 0 4px;filter:drop-shadow(0 4px 0 #6b4300) drop-shadow(0 0 18px rgba(255,194,61,.6))}
+.cpx-t i{font-style:normal;display:inline-block;background:linear-gradient(180deg,#fff7cf 0,#FFD45A 45%,#E39A00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:cpxLet .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes cpxLet{0%{opacity:0;transform:translateY(40px) scale(2) rotate(8deg);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
+.cpx-s{font:800 clamp(1.4rem,7vw,2rem)/1.1 var(--f-display,inherit);letter-spacing:.03em;text-transform:uppercase;margin-top:6px;animation:cpxUp .6s ease 2s both}
+.cpx-d{display:inline-block;margin-top:10px;padding:7px 16px;border-radius:99px;font:800 .8rem/1 var(--f-display,inherit);letter-spacing:.14em;text-transform:uppercase;color:#2a1a00;background:linear-gradient(180deg,#FFE08A,#FFB300);box-shadow:0 4px 14px rgba(255,179,0,.45);animation:cpxUp .6s ease 2.25s both}
+.cpx-f{margin-top:12px;font:700 .95rem/1.2 inherit;color:#ffe9b0;opacity:.9;animation:cpxUp .6s ease 2.5s both}
+.cpx-b{margin-top:22px;padding:14px 38px;border:0;border-radius:14px;font:900 1rem/1 var(--f-display,inherit);letter-spacing:.1em;text-transform:uppercase;color:#2a1a00;background:linear-gradient(180deg,#FFE08A,#FFB300);box-shadow:0 8px 22px rgba(255,179,0,.4),inset 0 2px 0 rgba(255,255,255,.6);cursor:pointer;animation:cpxUp .6s ease 2.9s both}
+@keyframes cpxUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.cpx-sp{position:absolute;width:var(--z);height:var(--z);background:#FFF1B0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:cpxTw 1.6s ease-in-out var(--d) infinite;opacity:0}
+@keyframes cpxTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+.cpx-cf{position:absolute;pointer-events:none;will-change:transform}
 .champ.out{animation:chOut .35s ease-in forwards}@keyframes chIn{from{opacity:0}}@keyframes chOut{to{opacity:0}}
 .champ-rays{position:absolute;left:50%;top:40%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(rgba(255,194,61,.16) 0 8deg,transparent 8deg 20deg);animation:chSpin 14s linear infinite;-webkit-mask:radial-gradient(circle,#000 10%,transparent 55%);mask:radial-gradient(circle,#000 10%,transparent 55%)}
 @keyframes chSpin{to{transform:rotate(360deg)}}
@@ -3903,7 +3934,29 @@ function landCheck(){
 function champPop(pr){if(!pr||pr.role!=='player'||(pr.sport&&pr.sport!=='fb')||!pr.school)return;const dv=champOf(pr.school);if(!dv)return;
   const k='vs-champ-2026-'+pr.school;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(_){return}
   const g=((window.VARSITY_GAMES||{}).games||[]).filter(x=>x.k==='P'&&x.dv===dv).sort((a,b)=>a.d<b.d?1:-1)[0],w=g&&(g.hs>g.as?g.hs:g.as),l=g&&(g.hs>g.as?g.as:g.hs);
-  setTimeout(()=>simChamp(pr.school,0,0,`${pr.school} · ${dv} champions${g?' · won '+w+'-'+l:''}`),1800)}
+  setTimeout(()=>champShow(pr.school,dv,g?`Won the final ${w}-${l}`:''),1800)}
+function champShow(school,dv,line){
+  document.querySelectorAll('.cpx').forEach(e=>e.remove());
+  const o=document.createElement('div');o.className='cpx';o.setAttribute('role','dialog');o.setAttribute('aria-label',school+' won the '+dv+' championship');
+  const cup='M26 20h68c0 40-10 62-34 66-24-4-34-26-34-66z';
+  const svg=`<svg viewBox="0 0 120 140" aria-hidden="true"><defs><linearGradient id="cpG" x1="0" x2="1"><stop offset="0" stop-color="#B8791A"/><stop offset=".35" stop-color="#FFE08A"/><stop offset=".6" stop-color="#FFC23D"/><stop offset="1" stop-color="#A86A10"/></linearGradient><linearGradient id="cpB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5a3a08"/><stop offset="1" stop-color="#2b1a03"/></linearGradient><linearGradient id="cpS" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="cpC"><path d="${cup}"/><rect x="22" y="14" width="76" height="10" rx="5"/></clipPath></defs>
+   <path d="M26 30c-20 0-22 28 6 38M94 30c20 0 22 28-6 38" fill="none" stroke="url(#cpG)" stroke-width="6" stroke-linecap="round"/>
+   <path d="M52 86h16l3 22H49z" fill="url(#cpG)"/><rect x="38" y="106" width="44" height="12" rx="3" fill="url(#cpG)"/><rect x="28" y="116" width="64" height="16" rx="4" fill="url(#cpB)"/><rect x="28" y="116" width="64" height="3" rx="1.5" fill="#FFC23D"/><rect x="44" y="122" width="32" height="6" rx="2" fill="#FFC23D" opacity=".85"/>
+   <path d="${cup}" fill="url(#cpG)"/><rect x="22" y="14" width="76" height="10" rx="5" fill="#FFE08A"/><rect x="22" y="14" width="76" height="3" rx="1.5" fill="#fff6c8"/>
+   <path d="M34 26c0 28 6 44 20 54-10-14-12-32-12-54z" fill="#fff" opacity=".28"/>
+   <g clip-path="url(#cpC)"><rect class="cpx-sh" x="-30" y="0" width="34" height="140" fill="url(#cpS)" transform="skewX(-18)"/></g></svg>`;
+  const T='CHAMPIONS'.split('').map((c,i)=>`<i style="animation-delay:${(1.3+i*.07).toFixed(2)}s">${c}</i>`).join('');
+  let sp='';for(let i=0;i<16;i++){const a=Math.random()*6.28,r=110+Math.random()*90;sp+=`<b class="cpx-sp" style="left:calc(50% + ${Math.cos(a)*r}px);top:calc(38% + ${Math.sin(a)*r*.8}px);--z:${8+Math.random()*12|0}px;--d:${(1.4+Math.random()*2.2).toFixed(2)}s"></b>`}
+  o.innerHTML=`<div class="cpx-rays"></div><div class="cpx-glow"></div>${sp}<div class="cpx-stage"><div class="cpx-fl"><div class="cpx-tr">${svg}</div><div class="cpx-lg">${slogo(school,64)}</div></div><div class="cpx-ring"></div></div><div class="cpx-t" aria-hidden="true">${T}</div><div class="cpx-s">${esc(school)}</div><div class="cpx-d">${esc(dv)} · 2026</div>${line?`<div class="cpx-f">${esc(line)}</div>`:''}<button class="cpx-b" type="button">Let's go</button>`;
+  document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate([40,30,40,30,120])}catch(_){}
+  /* confetti cannons from both bottom corners at the moment the trophy lands */
+  setTimeout(()=>{if(!o.isConnected)return;const cols=['#FFC23D','#FFE08A','#fff','#2F6BFF','#3DDC84','#FF4F6D'],W=innerWidth,H=innerHeight;
+    for(let n=0;n<110;n++){const left=n%2===0,e=document.createElement('i');e.className='cpx-cf';const w=6+Math.random()*7,h=w*(.4+Math.random()*.5);
+      e.style.cssText=`left:${left?-6:W+6}px;top:${H+6}px;width:${w}px;height:${h}px;background:${cols[n%cols.length]};border-radius:${Math.random()<.3?'50%':'1px'}`;o.appendChild(e);
+      const dx=(left?1:-1)*(W*(.25+Math.random()*.7)),up=H*(.45+Math.random()*.5),rot=(Math.random()*900-450);
+      const a=e.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx*.6}px,${-up}px) rotate(${rot*.5}deg)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${H*.35}px) rotate(${rot}deg)`,opacity:0}],{duration:2400+Math.random()*1800,delay:Math.random()*350,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'});a.onfinish=()=>e.remove()}},1050);
+  const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),420)};o.querySelector('.cpx-b').addEventListener('click',close);o.addEventListener('click',e=>{if(e.target===o)close()});setTimeout(()=>{if(o.isConnected)close()},20000);
+}
 /* ---------- v488 (owner): first-login tutorial ----------
    Every account sees it once, right after the profile step (profile.tut = TUT_V). Accounts that existed before it was added have no
    tut, so they see it the next time they open the app. Skip counts as seen. Settings > "How Varsity works" replays it. Bump TUT_V to show
@@ -3998,7 +4051,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v785 · Nov 28';
+const APP_BUILD='v786 · Nov 28';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

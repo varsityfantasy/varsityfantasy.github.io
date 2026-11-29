@@ -1715,3 +1715,6 @@ Champion logos fixed (no wrapper span; `img.slogo.champ` gold ring only). Added 
 `champPop(profile)` (next to `landCheck`): a football player (role player, sport fb) whose school is a champion (`champOf`) sees the Champions overlay (`simChamp` with a custom line) once per device (localStorage `vs-champ-2026-<school>`). Covers Cathedral Catholic, Torrey Pines, Valley Center, Vincent Memorial, Hoover now; others when their finals are scored.
 
 ## v785: Champions overlay z-index 480 so the Welcome pack / gift popups (#cfm 460) do not cover it.
+
+## v786 (Nov 28)
+Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), classes `.cpx*`. Gold SVG trophy drops and bounces, spinning rays, logo medallion pops in the cup, CHAMPIONS letters slam in, confetti cannons (Web Animations), sparkles, Let's go button.

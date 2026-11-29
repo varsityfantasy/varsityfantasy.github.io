@@ -1756,3 +1756,8 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 - APP_BUILD='v811 · Nov 29' (owner Nov 29): daily challenge for 10-0/82-0 and Ring Chaser, same format as Field Goal/Hoops (dgCard, dg* helpers; picks/<uid>.dg). Seeded draw for everyone (sim: same starting 12 + seeded respins; rc: seeded school spins and AI), 3 tries a day (counted at start) + 1 more via ad once a day, best counts (sim = team season points, rc = lineup pts/game). Prizes from 2026-11-30: 1st Pro pack, 2nd-3rd Rookie pack, top half +100 tokens (claims inv.fr.dg, lbt "sim|day"/"rc|day"). Unlimited chip keeps the old modes. Field Goal unchanged (3 tries + ad try).
 
 - APP_BUILD='v812 · Nov 29' (owner Nov 29): big card view no longer shows the row of rarity version chips (all card types).
+
+## v813 (Nov 29) Varsity Bowl: formations
+Owner ask: change the formation to trips.
+- Designer header button FORM: SPREAD > TRIPS R > TRIPS L > BUNCH R > BUNCH L > EMPTY (`PBFM`, `PBFN`, `pbForm(c)`, saved as `c.fm`; none = spread). Only the five skill spots move; routes keep their shape, motion re-fits, pitch point resets.
+- `pbForm` rewrites `PBF` for the play being drawn (called in pbBoard/pbPlay/pdOpen/pdValid). `pbPlay` carries `fm`; `setupPlay` moves the receivers before routes are built. Defense still lines up its usual way.

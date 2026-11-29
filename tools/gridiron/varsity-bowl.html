@@ -855,6 +855,7 @@ function setupPlay(pl){
  S.sg=pl.tr==='give'||Math.random()<.5;/* v781: a drawn handoff always comes from the gun, so the mesh spot is where you drew it */P.qb=mkP('qb',0,los-(S.sg?46:15),CY,R.qb.o,R.qb.n);setQ(P.qb,R.qb);P.qb.spd=(44+24*P.qb.q.spd)*SPD;
  /* owner Nov 27: RB right beside the QB in the gun, a step behind him under center */P.rb=mkP('rb',0,S.sg?los-46:los-34,S.sg?CY+16:CY+18,R.rb.o,R.rb.n);P.te=mkP('te',0,los-4,CY+50,R.te.o,R.te.n);
  P.wr0=mkP('wr',0,los-3,14,R.wr[0].o,R.wr[0].n);P.wr1=mkP('wr',0,los-3,FH-14,R.wr[1].o,R.wr[1].n);P.wr2=mkP('wr',0,los-12,38,R.wr[2].o,R.wr[2].n);setQ(P.rb,R.rb);setQ(P.te,R.te);setQ(P.wr0,R.wr[0]);setQ(P.wr1,R.wr[1]);setQ(P.wr2,R.wr[2]);
+ if(pl.fm&&typeof PBFM!=='undefined'&&PBFM[pl.fm])RK.forEach(k=>{const f=PBFM[pl.fm][k],r=P[k];if(f&&r){r.x=r.x0=los+f[0];r.y=r.y0=f[1]}});/* v785: drawn formation */
  P.rc=[P.wr0,P.wr1,P.wr2,P.te,P.rb];P.rc.forEach((r,i)=>r.rcol=RCOL[i]);
  P.rc.forEach((r,i)=>{r.key=RK[i];r.spd=(r.key==='rb'?62+32*r.q.spd:r.key==='te'?58+30*r.q.spd:62+32*r.q.spd)*SPD;r.rt=(pl.r[r.key]||[]).map(q=>({x:r.x0+q[0]*.95,y:clamp(r.y0+q[1]*.95,8,FH-8)}));r.ext=!(pl.k==='run'&&r.key!==(pl.bc||'rb'))&&!(pl.hold&&pl.hold.includes(r.key))&&r.key!=='rb'||(r.key==='rb'&&pl.k==='pass'&&!(pl.hold&&pl.hold.includes('rb')));{const a=r.rt.length>=2?r.rt[r.rt.length-2]:{x:r.x0,y:r.y0},b=r.rt.length?r.rt[r.rt.length-1]:{x:r.x0+1,y:r.y0},n=Math.hypot(b.x-a.x,b.y-a.y)||1;r.dx=(b.x-a.x)/n;r.dy=(b.y-a.y)/n}});
  /* owner Nov 28 (playbook v778): pre-snap MOTION. The man in motion runs his motion path after you snap it (the snap comes when he gets there),
@@ -2484,6 +2485,16 @@ const PBL={wr0:'X',wr1:'Z',wr2:'H',te:'Y',rb:'RB'},PBC={wr0:'#5ff2ff',wr1:'#ff6b
 const PBF={wr0:[-3,14],wr1:[-3,FH-14],wr2:[-12,38],te:[-4,CY+50],rb:[-46,CY+16]};
 /* owner Nov 28 (v778): the five linemen can move too (pulls, climbs, screen releases). c.bp = block paths for linemen and for anyone set to BLOCK */
 const OLK=['ol0','ol1','ol2','ol3','ol4'];OLK.forEach((k,i)=>{PBF[k]=[-7,CY-34+i*17];PBL[k]=['LT','LG','C','RG','RT'][i];PBC[k]='#f4f1e6'});
+/* owner Nov 28 (v785): formations. Only the five skill spots move (offsets from the line: [x, y]); c.fm names one, none = spread. */
+const PBF0={};RK.forEach(k=>PBF0[k]=PBF[k].slice());
+const mir=f=>{const o={};RK.forEach(k=>o[k]=[f[k][0],FH-f[k][1]]);return o};
+const PBFM={SPREAD:PBF0,
+ 'TRIPS R':{wr0:[-3,14],wr1:[-3,176],wr2:[-10,160],te:[-4,CY+50],rb:[-46,CY-16]},
+ 'BUNCH R':{wr0:[-3,14],wr1:[-3,160],wr2:[-9,172],te:[-10,148],rb:[-46,CY-16]},
+ 'EMPTY':{wr0:[-3,14],wr2:[-10,38],wr1:[-3,176],te:[-10,160],rb:[-22,146]}};
+PBFM['TRIPS L']=mir(PBFM['TRIPS R']);PBFM['BUNCH L']=mir(PBFM['BUNCH R']);PBFM['TRIPS L'].rb=[-46,CY+16];PBFM['BUNCH L'].rb=[-46,CY+16];
+const PBFN=['SPREAD','TRIPS R','TRIPS L','BUNCH R','BUNCH L','EMPTY'];
+const pbForm=c=>{const f=PBFM[c&&c.fm]||PBF0;RK.forEach(k=>{PBF[k]=f[k].slice()})};
 const PBQO={'PULL UP':()=>[[-8,0],[-10,-64],[34,-84]],'PULL DN':()=>[[-8,0],[-10,64],[34,84]],CLIMB:()=>[[56,0]],'SCREEN UP':()=>[[22,-40],[52,-52]],'SCREEN DN':()=>[[22,40],[52,52]],'KICK OUT':s=>[[-6,0],[2,-50*s],[20,-90*s]]};
 const PBQB={CRACK:s=>[[18,34*s]],'LEAD UP':s=>[[34,-6*s],[90,-10*s]],'PASS PRO':()=>[[-14,0]],STALK:s=>[[44,0]]};
 const isBk=(c,k)=>OLK.includes(k)||!!(c.bk&&c.bk[k]);
@@ -2491,11 +2502,11 @@ const PBN1=['TRIPS','BUNCH','TWINS','SPREAD','EMPTY','ACE','DOUBLES','GUN','PIST
  PBN2=['VIPER','GHOST','BLACKOUT','LASER','NOVA','RIPTIDE','INFERNO','MIRAGE','CYCLONE','HAVOC','ECLIPSE','STEALTH','JETSTREAM','WILDFIRE','PHANTOM','TORPEDO','QUASAR','VOLT','COBRA','RAZOR','THUNDER','ORBIT','FURY','SHADOW','BLITZ','COMET'];
 function pbName(){for(let t=0;t<20;t++){let n=pick(PBN1)+' '+pick(PBN2);if(Math.random()<.35)n+=' '+(10+Math.floor(Math.random()*89));if(n.length<=16&&!PB.plays.some(p=>p.n===n))return n}return 'PLAY '+(PB.plays.length+1)}
 /* turn a saved custom play into a play object setupPlay understands */
-function pbPlay(c){const r={},hold=[];RK.forEach(k=>{if(c.bk&&c.bk[k]){r[k]=[[6,0]];hold.push(k)}else if(c.r[k]&&c.r[k].length)r[k]=c.r[k].map(q=>q.slice())});
+function pbPlay(c){pbForm(c);const r={},hold=[];RK.forEach(k=>{if(c.bk&&c.bk[k]){r[k]=[[6,0]];hold.push(k)}else if(c.r[k]&&c.r[k].length)r[k]=c.r[k].map(q=>q.slice())});
  if(c.k==='run'&&!r.rb){r.rb=[[26,-10],[110,-10]]}
  const tr=PBTRS[c.k].includes(c.tr)?c.tr:null,mo=c.mo&&c.mo.p&&c.mo.p.length?{k:c.mo.k,t:c.mo.t,p:c.mo.p.map(q=>q.slice())}:null;
  const bp={};if(c.bp)for(const k in c.bp){if((OLK.includes(k)||(c.bk&&c.bk[k]))&&c.bp[k]&&c.bp[k].length)bp[k]=c.bp[k].map(q=>q.slice())}
- return {id:c.id,n:c.n,k:c.k,r,hold:hold.length?hold:null,hot:c.hot||null,cust:1,tr,mo,bc:tr==='jet'&&mo?mo.k:tr==='give'&&c.hot?c.hot:null,bp,gm:c.gm==='pitch'?'pitch':'hand',pp:c.gm==='pitch'&&c.tr==='give'?(c.pp!=null?c.pp:pbMesh(c,c.hot).at):null}}
+ return {id:c.id,n:c.n,k:c.k,fm:PBFM[c.fm]&&c.fm!=='SPREAD'?c.fm:null,r,hold:hold.length?hold:null,hot:c.hot||null,cust:1,tr,mo,bc:tr==='jet'&&mo?mo.k:tr==='give'&&c.hot?c.hot:null,bp,gm:c.gm==='pitch'?'pitch':'hand',pp:c.gm==='pitch'&&c.tr==='give'?(c.pp!=null?c.pp:pbMesh(c,c.hot).at):null}}
 /* tricks you can pick per play type, and pre-snap motion presets (offsets from the player's spot; s = +1 toward the middle) */
 const PBTRS={pass:[null,'pa','flea','shovel','bubble','screen'],run:[null,'give','toss','option','reverse','jet']};
 const PBTRD={bubble:['QUICK BUBBLE TO THE SLOT:','YOU THROW IT, X BLOCKS'],screen:['LINEMEN LET THEM IN, THEN','RELEASE: YOU THROW IT'],give:['PICK WHO GETS IT, DRAW','HIS ROUTE THROUGH THE RING'],bubble:['QUICK FLIP TO THE SLOT,','THE OUTSIDE MAN BLOCKS'],screen:['LINEMEN LET THEM IN, THEN','RELEASE: RB GETS A WALL'],pa:['FAKE THE HANDOFF, THE','LINEBACKERS BITE: GO DEEP'],flea:['HANDOFF, THE RB PITCHES','IT BACK, QB LAUNCHES IT'],shovel:['QB FLIPS IT SHORT TO THE','HOT READ AUTOMATICALLY'],
@@ -2533,7 +2544,7 @@ const PBQR={DIVE:()=>[[26,-10],[110,-10]],'SWEEP UP':()=>[[10,-30],[58,-58],[110
 /* ---- the designer state ---- */
 let PD=null,PBV={pg:0,cf:null};
 function pdOpen(c){const src=c||{id:'u'+Date.now().toString(36),n:pbName(),k:'pass',r:{},bk:{},bp:{},hot:null,on:1,tr:null,mo:null};
- PD={c:JSON.parse(JSON.stringify(src)),isNew:!c,sel:null,hist:[],drag:null,anim:-1,msg:'',mt:0,cf:0,remix:-1};if(!PD.c.bk)PD.c.bk={};if(!PD.c.bp)PD.c.bp={};{const q=PD.c;if(q.mo||Object.keys(q.bk).length||Object.keys(q.bp).length)PB.adv=1}SCR='pdraw'}
+ PD={c:JSON.parse(JSON.stringify(src)),isNew:!c,sel:null,hist:[],drag:null,anim:-1,msg:'',mt:0,cf:0,remix:-1};if(!PD.c.bk)PD.c.bk={};if(!PD.c.bp)PD.c.bp={};pbForm(PD.c);{const q=PD.c;if(q.mo||Object.keys(q.bk).length||Object.keys(q.bp).length)PB.adv=1}SCR='pdraw'}
 const pdPush=()=>{PD.hist.push(JSON.stringify(PD.c));if(PD.hist.length>40)PD.hist.shift()};
 const pdMsg=(m)=>{PD.msg=m;PD.mt=1.8};
 /* board: field x from LOS-60 to LOS+240 drawn 1:1, field y 0..FH */
@@ -2541,7 +2552,7 @@ const PBB={x:6,y:34,w:300,h:FH,los:66};
 const pbStart=(k,B)=>{const f=PBF[k];return [B.x+(B.los+f[0])*B.s,B.y+f[1]*B.sy]};
 const pbSide=k=>{const f=PBF[k];return f[1]<CY?1:-1};
 /* chalkboard + play diagram. B = {x,y,w,h,los,s,sy}; o.big for the designer */
-function pbBoard(B,c,o){o=o||{};
+function pbBoard(B,c,o){o=o||{};pbForm(c);
  rect(B.x-1,B.y-1,B.w+2,B.h+2,'#000');rect(B.x,B.y,B.w,B.h,'#13241b');
  /* chalk dust */
  let sd=7;const r_=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
@@ -2632,8 +2643,9 @@ function drawPDraw(){
  if(HU)btn(4,6,36,14,'BACK',()=>pbHuddleEnd(false),{c:'#4a5a4c',tc:'#cfe8cf'});
  else btn(4,6,36,14,'BACK',()=>{if(PD.dirty&&!PD.cf){PD.cf=1;pdMsg('UNSAVED - TAP BACK AGAIN');return}PD=null;SCR='pbook'},{c:PD.cf?'#ff6b6b':'#4a5a4c',tc:PD.cf?'#14110a':'#cfe8cf'});
  if(HU){const dn=['','1ST','2ND','3RD','4TH'][HU.dn]||'';txt('TIMEOUT - '+dn+' & '+(HU.gl?'GOAL':HU.tg),48,4,'#ff9a5a',1,'l');txt('THEY SHOW',224,4,'#9fb7a0',1,'l',true);txt(COVN[HU.cov]||HU.cov,224,14,'#ff6b6b',1,'l')}else txt('PLAY DESIGNER',48,4,'#ffd23f',1,'l');{const w=txt(c.n,48,15,'#fff',1,'l');if(SET.ctl==='kb'&&Math.floor(tNow*2)%2)rect(50+w,15,5,7,'#ffd23f')}
- if(!HU)btn(160,8,52,14,'NEW NAME',()=>{c.n=pbName();PD.dirty=1},{c:'#3d4b3f',tc:'#cfe8cf'});
- if(SET.ctl==='kb'&&!HU)txt('TYPE TO RENAME',218,12,'#5f7a62',1,'l',true);
+ if(!HU){btn(160,8,52,14,'NEW NAME',()=>{c.n=pbName();PD.dirty=1},{c:'#3d4b3f',tc:'#cfe8cf'});
+  btn(216,8,104,14,'FORM: '+(c.fm||'SPREAD'),()=>{pdPush();const nf=PBFN[(Math.max(0,PBFN.indexOf(c.fm||'SPREAD'))+1)%PBFN.length];c.fm=nf==='SPREAD'?null:nf;pbForm(c);if(c.mo&&c.mo.p)c.mo.p=pbMoP(c.mo.k,c.mo.t);c.pp=null;PD.dirty=1;pdMsg('FORMATION: '+nf)},{c:c.fm?'#ffd23f':'#2a3346',tc:c.fm?'#14110a':'#cfe8cf'})}
+ 
  [['pass','PASS'],['run','RUN']].forEach(([k,l],i)=>{const on=c.k===k;btn(W-110+i*52,6,48,16,l,()=>{if(c.k!==k){pdPush();c.k=k;c.tr=null;PD.dirty=1;if(k==='run'&&!(c.r.rb&&c.r.rb.length)){c.r.rb=PBQR.DIVE();delete c.bk.rb}if(k==='run'&&c.hot==='rb')c.hot=null}},{c:on?(k==='run'?'#ffd23f':'#5ff2ff'):'#2a3346',tc:on?'#14110a':'#8a93a6'})});
  /* the board */
  const B=pdBoardB();
@@ -2691,7 +2703,7 @@ function drawPDraw(){
  btn(px+62,by,46,18,'TEST',()=>{if(!pdSave(true))return;PBT=pbPlay(PD.c);PD.ret=1;SCR='game';resetGame({prac:true})},{c:'#7dff7d'});
  if(!PD.isNew)btn(px+112,by,48,18,PD.del?'SURE?':'DELETE',()=>{if(!PD.del){PD.del=1;return}PB.plays=PB.plays.filter(p=>p.id!==c.id);pbSave();PD=null;SCR='pbook'},{c:PD.del?'#ff6b6b':'#3a2a2a',tc:PD.del?'#14110a':'#ff9a9a'})}
 let PBT=null;/* the play being tested in practice */
-function pdValid(){const c=PD.c;if(c.k==='pass'&&!RK.some(k=>c.r[k]&&c.r[k].length))return 'DRAW AT LEAST ONE ROUTE';if(c.tr==='jet'&&!(c.mo&&c.mo.k!=='rb'))return 'JET SWEEP NEEDS A MAN IN MOTION';if(c.tr==='give'){if(!c.hot)return 'PICK WHO GETS THE BALL';if(c.gm==='pitch'){const q=pbPP(c);if(!q||!q.ok)return 'PITCH POINT: BEHIND THE QB, WITHIN 5 YDS'}else if(pbMesh(c,c.hot).d>pbR(c))return 'HIS ROUTE MUST GO THROUGH THE RING'}if(c.tr==='reverse'&&!(c.hot&&c.hot!=='rb'&&c.r[c.hot]))return 'PICK WHO GETS THE REVERSE';if((c.tr==='shovel'||c.tr==='bubble'||c.tr==='screen')&&!(c.hot&&!c.bk[c.hot]))return 'PICK WHO GETS THE BALL (HOT)';return ''}
+function pdValid(){const c=PD.c;pbForm(c);if(c.k==='pass'&&!RK.some(k=>c.r[k]&&c.r[k].length))return 'DRAW AT LEAST ONE ROUTE';if(c.tr==='jet'&&!(c.mo&&c.mo.k!=='rb'))return 'JET SWEEP NEEDS A MAN IN MOTION';if(c.tr==='give'){if(!c.hot)return 'PICK WHO GETS THE BALL';if(c.gm==='pitch'){const q=pbPP(c);if(!q||!q.ok)return 'PITCH POINT: BEHIND THE QB, WITHIN 5 YDS'}else if(pbMesh(c,c.hot).d>pbR(c))return 'HIS ROUTE MUST GO THROUGH THE RING'}if(c.tr==='reverse'&&!(c.hot&&c.hot!=='rb'&&c.r[c.hot]))return 'PICK WHO GETS THE REVERSE';if((c.tr==='shovel'||c.tr==='bubble'||c.tr==='screen')&&!(c.hot&&!c.bk[c.hot]))return 'PICK WHO GETS THE BALL (HOT)';return ''}
 function pdSave(quiet){const e=pdValid();if(e){pdMsg(e);return false}const c=PD.c;c.n=(c.n||'').trim()||pbName();
  const i=PB.plays.findIndex(p=>p.id===c.id);if(i<0){if(PB.plays.length>=PBMAX){pdMsg('PLAYBOOK FULL ('+PBMAX+')');return false}PB.plays.push(JSON.parse(JSON.stringify(c)));PD.isNew=false;PBV.pg=Math.floor((PB.plays.length-1)/8)}else PB.plays[i]=JSON.parse(JSON.stringify(c));
  pbSave();PD.dirty=0;PD.cf=0;if(quiet!==true){pdMsg('SAVED TO PLAYBOOK');try{sfx.whistle()}catch(_){}}return true}

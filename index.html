@@ -4047,7 +4047,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v802 · Nov 29';
+const APP_BUILD='v803 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5544,7 +5544,9 @@ const _cof=new WeakMap();
 const cardsOf=u=>{const c=invOf(u).cards||{},ok=!!((window.OVR_ALL||{})[FG_SPORT]),m=_cof.get(c);if(m&&m.ok===ok)return m.o;const o={};
   for(const [id,v] of Object.entries(c)){let x=typeof v==='string'?{[v]:1}:(v||{});const b=ok&&pcBand(id);if(b)x=Object.keys(x).some(k=>x[k])?{[b]:1}:{};o[id]=x}
   _cof.set(c,{ok,o});return o};
-const cardVers=(u,id)=>(id&&id.startsWith('pc:')?RAR_ALL:RAR_ORD).filter(r=>(cardsOf(u)[id]||{})[r]);
+/* owner Nov 29: a special card is never rarer than the player's overall band (Epic 80+, Legendary 87+, Mythic 94+); below 80 it shows as Epic, the lowest special */
+const specCap=(id,r)=>{if(!id||!id.startsWith('sc:')||!SPC_R.includes(r))return r;const o=ovrOf(id.split(':')[2]);if(!o)return r;const b=ovrR(o),mx=b==='m'||b==='x'?'m':b==='l'?'l':'e';return SPC_R.indexOf(r)>SPC_R.indexOf(mx)?mx:r};
+const cardVers=(u,id)=>{const c=cardsOf(u)[id]||{};if(id&&id.startsWith('sc:')){const h=new Set(Object.keys(c).filter(r=>c[r]).map(r=>specCap(id,r)));return RAR_ORD.filter(r=>h.has(r))}return (id&&id.startsWith('pc:')?RAR_ALL:RAR_ORD).filter(r=>c[r])};
 function pcSync(){const u=ME.uid;if(!u||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline'||!S.loaded.picks||!((window.OVR_ALL||{})[FG_SPORT]))return;
   const old=invOf(u),raw=old.cards||{},cards=Object.assign({},raw);let n=0;
   for(const [id,v] of Object.entries(raw)){const b=pcBand(id);if(!b)continue;const x=typeof v==='string'?{[v]:1}:(v||{});
@@ -5570,7 +5572,7 @@ const SPEC={
   arcade:{n:'Arcade',c:'#C06BFF',pc:{e:2,l:4,m:8},u:' tokens a day',w:'Every day you play the daily challenge',d:'Insert coin. Pays tokens every day you play the daily challenge.'}};
 const SPEC_TEAM={ticket:null,signature:{e:10,l:15,m:25}};
 const SPC_CHANCE=14;   /* % of Epic+ cards in ordinary packs that come out as a special card */
-function specRaw(u,st,key){const c=(invOf(u).cards||{})['sc:'+st+':'+key];if(!c)return '';if(typeof c==='string')return SPC_R.includes(c)?c:'';let r='';for(const x of SPC_R)if(c[x])r=x;return r}
+function specRaw(u,st,key){const c=(invOf(u).cards||{})['sc:'+st+':'+key];if(!c)return '';let r='';if(typeof c==='string')r=SPC_R.includes(c)?c:'';else for(const x of SPC_R)if(c[x])r=x;return r?specCap('sc:'+st+':'+key,r):''}
 function specStreak(u,key){const gm=gameMap();let n=0;for(const b of Object.values(propsOf(u)).filter(b=>b&&b.k===key).sort((x,y)=>(+y.at||0)-(+x.at||0))){const res=propResult(b,gm);if(res==='won')n++;else if(res==='lost')break}return Math.min(5,n)}
 function specProp(u,key,ctx){let t=0;const p=pByKey(key),g=ctx&&ctx.game;
   for(const st of Object.keys(SPEC)){const r=specRaw(u,st,key);if(!r||st==='arcade'||st==='ticket')continue;const v=SPEC[st].pc[r];
@@ -5590,7 +5592,7 @@ function specPool(){const cp=cardPools();if(_sp25&&_sp25.rev===cp.rev)return _sp
   for(const id of cp.pl){const k=id.slice(3),p=pByKey(k);if(!p)continue;const o=ovrOf(k);if(!o)continue;const pos=p.pos==='DEF'?(p.sub||'DEF'):p.pos;(by[pos]=by[pos]||[]).push([o,id])}
   let pl=[];for(const a of Object.values(by)){a.sort((x,y)=>y[0]-x[0]||(x[1]<y[1]?-1:1));pl=pl.concat(a.slice(0,SPC_TOP).map(x=>x[1]))}
   if(!pl.length)pl=cp.pl;_sp25={rev:cp.rev,pl};return pl}
-function rollSpec(st0){const P=specPool();if(!P.length)return '';const st=st0||Object.keys(SPEC)[fcRnd(9)];return 'sc:'+st+':'+P[fcRnd(P.length)].slice(3)}
+function rollSpec(st0,r){const P=specPool();if(!P.length)return '';const st=st0||Object.keys(SPEC)[fcRnd(9)];const pk=r?bandPick(P,r):P[fcRnd(P.length)];return pk?'sc:'+st+':'+pk.slice(3):''}/* owner Nov 29: the player comes from rarity r's overall band, like normal cards */
 /* Card Binder (v297): a school's set = its team card + its BND_N best players (by season fantasy points), any version of each.
    Complete one: +BND_TOK tokens once and a permanent +BND_BOOST% on winnings of Pick 'em picks on that team and props on its players
    (added on top of card boosts, saved on the pick as cb). Claimed sets are kept in picks/<uid>.bnd = {school: time}. */
@@ -6021,7 +6023,7 @@ async function packOpen(type,how,day,team){
   const v=invOf(ME.uid),it=Object.assign({},v.it),got=[];let dup=0;
   const cards=Object.assign({},v.cards);let gotCard=false;
   for(let i=0;i<P.c;i++){const r=rollRarity(P.odds,i===P.c-1?P.g:'');
-    if(P.spc||(!P.cos&&!P.gear&&!P.duo&&!P.team&&SPC_R.includes(r)&&fcRnd(100)<SPC_CHANCE)){const cid=rollSpec(P.each?Object.keys(SPEC)[i%9]:'');if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
+    if(P.spc||(!P.cos&&!P.gear&&!P.duo&&!P.team&&SPC_R.includes(r)&&fcRnd(100)<SPC_CHANCE)){const cid=rollSpec(P.each?Object.keys(SPEC)[i%9]:'',r);if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
     if(P.duo){const cid=team?rollDuoTeam(team):rollDuo();if(cid){const cur=Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
     if(P.team){const cid=rollTeamCard(team,r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
     if(fcRnd(10000)<(ACH_CHANCE[type]||0)*100){const aid=rollAch();if(aid){const cur=Object.assign({},cards[aid]),isDup=!!cur.x;if(isDup)dup+=RAR.x.dup;else{cur.x=1;cards[aid]=cur;gotCard=true}got.push({card:aid,r:'x',dup:isDup});continue}}

@@ -2475,7 +2475,7 @@ function drawOff(){const wd=SS.wd,nx=wd.nx,I=nx.info,mi=wdMe(wd),st=wdStand(wd),
    Screens: SCR 'pbook' (the binder) and 'pdraw' (the chalkboard designer). In a game, PLAYBOOK in the pre-snap opens the 'select' phase
    (tabs MY PLAYS / STOCK) and the play caller (toSelect) uses pbAuto(): STOCK, MIX (half yours) or MY PLAYS. */
 const PBK='vs-vb-pbook',PBMAX=16;
-const PB=Object.assign({plays:[],auto:'mix'},loadJ(PBK));if(!Array.isArray(PB.plays))PB.plays=[];
+const PB=Object.assign({plays:[],auto:'mix',adv:0},loadJ(PBK));if(!Array.isArray(PB.plays))PB.plays=[];
 const pbSave=()=>saveJ(PBK,PB);
 const PBL={wr0:'X',wr1:'Z',wr2:'H',te:'Y',rb:'RB'},PBC={wr0:'#5ff2ff',wr1:'#ff6bd6',wr2:'#a6ff4d',te:'#ff9a3a',rb:'#ffd23f'};
 /* where everyone lines up, relative to the line of scrimmage (shotgun, as in setupPlay) */
@@ -2531,7 +2531,7 @@ const PBQR={DIVE:()=>[[26,-10],[110,-10]],'SWEEP UP':()=>[[10,-30],[58,-58],[110
 /* ---- the designer state ---- */
 let PD=null,PBV={pg:0,cf:null};
 function pdOpen(c){const src=c||{id:'u'+Date.now().toString(36),n:pbName(),k:'pass',r:{},bk:{},bp:{},hot:null,on:1,tr:null,mo:null};
- PD={c:JSON.parse(JSON.stringify(src)),isNew:!c,sel:null,hist:[],drag:null,anim:-1,msg:'',mt:0,cf:0,remix:-1};if(!PD.c.bk)PD.c.bk={};if(!PD.c.bp)PD.c.bp={};SCR='pdraw'}
+ PD={c:JSON.parse(JSON.stringify(src)),isNew:!c,sel:null,hist:[],drag:null,anim:-1,msg:'',mt:0,cf:0,remix:-1};if(!PD.c.bk)PD.c.bk={};if(!PD.c.bp)PD.c.bp={};{const q=PD.c;if(q.mo||Object.keys(q.bk).length||Object.keys(q.bp).length)PB.adv=1}SCR='pdraw'}
 const pdPush=()=>{PD.hist.push(JSON.stringify(PD.c));if(PD.hist.length>40)PD.hist.shift()};
 const pdMsg=(m)=>{PD.msg=m;PD.mt=1.8};
 /* board: field x from LOS-60 to LOS+240 drawn 1:1, field y 0..FH */
@@ -2616,7 +2616,8 @@ function drawPBook(){
   if(c.mo){txt('MOTION',x+w-4,y+69,'#c9b8ff',1,'r',true)}else if(c.hot){txt('HOT '+PBL[c.hot],x+w-4,y+69,PBC[c.hot],1,'r',true)}else if(c.bk&&Object.keys(c.bk).length)txt(Object.keys(c.bk).length+' BLOCK',x+w-4,y+69,'#cfe8cf',1,'r',true);
   btns.push({x,y,w,h:56,fn:()=>pdOpen(c)});
   /* in the play call rotation or not */
-  const on=c.on!==0;btn(x+w-30,y+3,27,10,on?'ON':'OFF',()=>{c.on=on?0:1;pbSave()},{c:on?'#7dff7d':'#3a4252',tc:on?'#14110a':'#8a93a6'})});
+  const on=c.on!==0;btn(x+w-30,y+3,27,10,on?'ON':'OFF',()=>{c.on=on?0:1;pbSave()},{c:on?'#7dff7d':'#3a4252',tc:on?'#14110a':'#8a93a6'});
+  if(PB.plays.length<PBMAX)btn(x+w-62,y+3,29,10,'COPY',()=>{const d=JSON.parse(JSON.stringify(c));d.id='u'+Date.now().toString(36);d.n=(c.n.length>12?c.n.slice(0,12):c.n)+' 2';PB.plays.push(d);pbSave();PBV.pg=Math.floor((PB.plays.length-1)/8);pdOpen(d);PD.isNew=true;pdMsg('COPY - CHANGE IT, THEN SAVE')},{c:'#9fd8ff',tc:'#14110a'})});
  if(np>1){btn(W/2-60,198,26,14,'<',()=>{PBV.pg--},{c:'#3d4b3f',tc:'#fff'});txt((PBV.pg+1)+'/'+np,W/2,202,'#cfe8cf',1,'c',true);btn(W/2+34,198,26,14,'>',()=>{PBV.pg++},{c:'#3d4b3f',tc:'#fff'})}
  /* play calling */
  panel(8,216,W-16,28,'rgba(8,13,24,.94)');txt('AUTO PLAY CALL',16,220,'#f2c230',1,'l');txt(pbMine().length?'PRE-SNAP: TAP PLAYBOOK TO CALL ANY PLAY':'DRAW A PLAY TO USE IT IN GAMES',16,232,'#8fb39a',1,'l',true);
@@ -2644,6 +2645,7 @@ function drawPDraw(){
  btn(80,by,40,18,'UNDO',()=>{if(PD.hist.length){PD.c=JSON.parse(PD.hist.pop());PD.dirty=1}},{c:PD.hist.length?'#9fd8ff':'#2a3346',tc:PD.hist.length?'#14110a':'#5a6378'});
  btn(124,by,40,18,'FLIP',()=>{pdPush();pdFlip();PD.dirty=1;pdMsg('FLIPPED')},{c:'#c9b8ff'});
  btn(168,by,52,18,'REMIX',()=>{pdPush();PD.remix=(PD.remix+1)%PLAYS.length;const s=PLAYS[PD.remix];c.k=s.k;c.r=JSON.parse(JSON.stringify(s.r));c.bk={};if(s.hold)s.hold.forEach(k=>{if(s.sc)return;c.bk[k]=1;delete c.r[k]});c.hot=null;c.tr=null;c.mo=null;c.bp={};PD.dirty=1;pdMsg('BASED ON '+s.n)},{c:'#ff9a4a'});
+ btn(276,by,34,18,PB.adv?'ADV':'BASIC',()=>{PB.adv=PB.adv?0:1;pbSave();PD.sel=null;pdMsg(PB.adv?'ADVANCED: MOTION, BLOCKS, LINE':'BASIC: ROUTES AND TRICKS')},{c:PB.adv?'#c9b8ff':'#2a3346',tc:PB.adv?'#14110a':'#cfe8cf'});
  btn(224,by,48,18,'CLEAR',()=>{pdPush();c.r={};c.bk={};c.bp={};c.hot=null;c.tr=null;c.mo=null;PD.sel=null;PD.dirty=1},{c:'#ff6b6b'});
  /* side panel */
  const px=314,pw=160;panel(px,34,pw,FH,'rgba(8,13,24,.94)');
@@ -2655,7 +2657,7 @@ function drawPDraw(){
    const D=c.tr==='give'?(c.gm==='pitch'?['TAP ROUTE = PITCH POINT','']:['MUST RUN RIGHT BY THE QB','']):c.tr?PBTRD[c.tr]:['PICK A TRICK WITH < >','OR KEEP IT STRAIGHT UP'];{const dy=c.tr==='give'?16:0;txt(D[0],px+pw/2,73+dy,'#cfe8cf',1,'c',true);if(!dy)txt(D[1],px+pw/2,82,'#cfe8cf',1,'c',true)}
    rect(px+6,93,pw-12,1,'rgba(255,255,255,.12)');txt('TAP A PLAYER OR DRAG',px+pw/2,98,'#8fb39a',1,'c',true);txt('FROM HIM ON THE BOARD',px+pw/2,107,'#8fb39a',1,'c',true);
    RK.forEach((kk,i)=>{const x=px+8+(i%3)*50,y=118+Math.floor(i/3)*21;btn(x,y,46,17,PBL[kk],()=>{PD.sel=kk;PD.anim=-1},{c:PBC[kk]})});
-   btn(px+108,139,46,17,'LINE',()=>{PD.sel='ol1';PD.anim=-1},{c:'#f4f1e6'});
+   if(PB.adv)btn(px+108,139,46,17,'LINE',()=>{PD.sel='ol1';PD.anim=-1},{c:'#f4f1e6'});
    const n=RK.filter(kk=>(c.r[kk]&&c.r[kk].length)||c.bk[kk]).length;txt(n+'/5 SET'+(c.mo?'  -  MOTION: '+PBL[c.mo.k]:''),px+pw/2,164,c.mo?'#c9b8ff':'#cfe8cf',1,'c',true);
    txt(c.hot?(c.tr==='give'?'GETS BALL: ':c.tr==='shovel'?'SHOVEL TO: ':c.tr==='reverse'?'REVERSE TO: ':'HOT READ: ')+PBL[c.hot]:'NO HOT READ YET',px+pw/2,176,c.hot?'#ffe14a':'#5f7a62',1,'c',true)}
  else if(OLK.includes(k)){/* a lineman: hold the line, or move him (pull, climb, screen) */const i=OLK.indexOf(k);
@@ -2671,14 +2673,14 @@ function drawPDraw(){
   keys.forEach((nm,i)=>{const x=px+6+(i%3)*50,y=60+Math.floor(i/3)*19;btn(x,y,48,16,nm,()=>{pdPush();if(blk){c.bp[k]=Q[nm](pbSide(k));PD.dirty=1;return}c.r[k]=Q[nm](pbSide(k));delete c.bk[k];PD.dirty=1;if(c.k==='pass'&&!c.hot&&k!=='rb')c.hot=k},{c:'#1f3a2a',tc:'#e8f0e8'})});
   const yy=blk?120:60+Math.ceil(keys.length/3)*19+4;
   if(run&&c.tr==='give')btn(px+82,yy,72,16,c.hot===k?'GETS BALL':'GIVE TO HIM',()=>{pdPush();c.hot=k;c.pp=null;PD.dirty=1;if(pbMesh(c,k).d>pbR(c)){c.r[k]=pbMeshRt(k,c);pdMsg('ROUTE SET THROUGH THE RING')}},{c:c.hot===k?'#7dff7d':'#3d4b3f',tc:c.hot===k?'#14110a':'#e8f0e8'});
-  if(!run){btn(px+6,yy,72,16,c.bk[k]?'BLOCKING':'BLOCK',()=>{pdPush();if(c.bk[k])delete c.bk[k];else{c.bk[k]=1;delete c.r[k];if(c.hot===k)c.hot=null}PD.dirty=1},{c:c.bk[k]?'#ffffff':'#3d4b3f',tc:c.bk[k]?'#14110a':'#e8f0e8'});
+  if(!run){if(PB.adv||c.bk[k])btn(px+6,yy,72,16,c.bk[k]?'BLOCKING':'BLOCK',()=>{pdPush();if(c.bk[k])delete c.bk[k];else{c.bk[k]=1;delete c.r[k];if(c.hot===k)c.hot=null}PD.dirty=1},{c:c.bk[k]?'#ffffff':'#3d4b3f',tc:c.bk[k]?'#14110a':'#e8f0e8'});
    const hl=c.tr==='shovel'||c.tr==='bubble'||c.tr==='screen'?'THROW TO':c.tr==='reverse'?'REVERSE TO':'HOT READ';
    if(c.tr==='give')btn(px+82,yy,72,16,c.hot===k?'GETS BALL':'GIVE TO HIM',()=>{pdPush();c.hot=k;c.pp=null;delete c.bk[k];if(c.mo&&c.mo.k===k&&pbMesh(c,k).d>pbR(c))c.mo=null;if(pbMesh(c,k).d>pbR(c)){c.r[k]=pbMeshRt(k,c);pdMsg('ROUTE SET THROUGH THE RING - REDRAW IT ANY WAY')}PD.dirty=1},{c:c.hot===k?'#7dff7d':'#3d4b3f',tc:c.hot===k?'#14110a':'#e8f0e8'});
    else if(c.k==='pass'||(c.tr==='reverse'&&k!=='rb'))btn(px+82,yy,72,16,c.hot===k?hl:c.k==='run'?'REVERSE TO':c.tr==='shovel'?'SHOVEL TO':'MAKE HOT',()=>{if(c.bk[k]){pdMsg('BLOCKERS CANT BE THE HOT READ');return}c.hot=c.hot===k?null:k;PD.dirty=1},{c:c.hot===k?'#ffe14a':'#3d4b3f',tc:c.hot===k?'#14110a':'#e8f0e8'})}
   btn(px+6,yy+20,72,14,'ERASE',()=>{pdPush();delete c.r[k];delete c.bk[k];delete c.bp[k];if(c.hot===k)c.hot=null;PD.dirty=1},{c:'#3a2a2a',tc:'#ff9a9a'});
   btn(px+82,yy+20,72,14,'NEXT >',()=>{PD.sel=RK[(RK.indexOf(k)+1)%5]},{c:'#2a3346',tc:'#cfe8cf'});
   /* pre-snap motion: one man at a time */
-  {const mt=c.mo&&c.mo.k===k?c.mo.t:null,mi=PBMO.indexOf(mt),lock=c.tr==='jet'&&c.mo&&c.mo.k===k;
+  if(PB.adv||c.mo){const mt=c.mo&&c.mo.k===k?c.mo.t:null,mi=PBMO.indexOf(mt),lock=c.tr==='jet'&&c.mo&&c.mo.k===k;
    btn(px+6,yy+38,pw-12,16,'MOTION: '+(mt||'NONE')+(lock?' (JET SWEEP)':''),()=>{if(lock){pdMsg('JET SWEEP NEEDS HIS MOTION');return}if(c.k==='run'&&k==='rb'&&c.tr!=='jet'){pdMsg('THE RUNNER STAYS PUT');return}pdPush();const nt=PBMO[(mi+1)%PBMO.length];c.mo=nt?{k,t:nt,p:pbMoP(k,nt)}:null;PD.dirty=1;if(nt)pdMsg(nt+' MOTION - TAP AGAIN TO CHANGE')},{c:mt?'#c9b8ff':'#2a3346',tc:mt?'#14110a':'#cfe8cf'})}}
  /* save / test / delete */
  if(HU){const pu=Math.round((Math.sin(tNow*5)+1)*1.5);rect(px-1-pu,by-1-pu,96+2*pu,20+2*pu,'rgba(125,255,125,.25)');btn(px,by,94,18,'RUN IT >',()=>{const e=pdValid();if(e){pdMsg(e);return}pbHuddleEnd(true)},{c:'#7dff7d'});

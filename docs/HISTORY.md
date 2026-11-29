@@ -1694,3 +1694,8 @@ Owner: "a pitch or handoff is automatic but a screen you have to throw; for pitc
 Owner ask: if you call a timeout you can draw up a play based on the other team's defense.
 - Pre-snap TIMEOUT: DRAW (n) works whenever you have a timeout (practice: unlimited; online 1v1 keeps the old clock-only timeout). It stops the clock, parks the live game (`PBH`, `pbHuddle`) and opens the play designer in huddle mode: the header shows down and distance and THEY SHOW: <coverage> (`COVN`), and the board shows their real alignment for this snap (red X's with DL / LB / CB / S, BLITZ or SPY tags, `pbDefDraw`): zone defenders with a dashed line to a shaded zone, man defenders with a dashed line to the man they cover, blitzers with an arrow at the QB. Positions are un-shifted from the hash so they line up with the centered board.
 - RUN IT > (validated like SAVE) puts the game back and runs your play right away against that same coverage and blitz (`G.forceDef`, used once in `setupPlay`); + PLAYBOOK also saves it. BACK returns to the game with the play that was called (the timeout is spent either way).
+
+## v784 (Nov 28) Varsity Bowl: simpler play designer
+Owner ask: less complexity making plays, same power.
+- BASIC/ADV toggle under the board (`PB.adv`, saved): BASIC shows only route buttons, trick picker, hot read, flip, remix. ADV adds LINE, BLOCK and MOTION. Opening a play that already uses motion/blocks/line paths switches ADV on.
+- COPY button on each playbook card duplicates a play and opens it (isNew, saved on SAVE). Route presets, FLIP and REMIX already existed.

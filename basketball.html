@@ -2696,7 +2696,7 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 /* v282: profile frames never cut off: the Me card avatar sits above the banner, framed avatars keep room for their ring */
 .me-pro.has-bn .me-top{z-index:2}.me-pro .me-top>.av{flex:none;margin:6px}
 .av.avf{flex:none;}
-.champ{position:fixed;inset:0;z-index:440;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(255,194,61,.35),rgba(3,8,22,.94) 60%);overflow:hidden;cursor:pointer;animation:chIn .35s ease-out}
+.champ{position:fixed;inset:0;z-index:480;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(255,194,61,.35),rgba(3,8,22,.94) 60%);overflow:hidden;cursor:pointer;animation:chIn .35s ease-out}
 .champ.out{animation:chOut .35s ease-in forwards}@keyframes chIn{from{opacity:0}}@keyframes chOut{to{opacity:0}}
 .champ-rays{position:absolute;left:50%;top:40%;width:200vmax;height:200vmax;margin:-100vmax;background:repeating-conic-gradient(rgba(255,194,61,.16) 0 8deg,transparent 8deg 20deg);animation:chSpin 14s linear infinite;-webkit-mask:radial-gradient(circle,#000 10%,transparent 55%);mask:radial-gradient(circle,#000 10%,transparent 55%)}
 @keyframes chSpin{to{transform:rotate(360deg)}}
@@ -3998,7 +3998,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v784 · Nov 28';
+const APP_BUILD='v785 · Nov 28';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

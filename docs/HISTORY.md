@@ -1713,3 +1713,5 @@ Champion logos fixed (no wrapper span; `img.slogo.champ` gold ring only). Added 
 
 ## v784 (Nov 28)
 `champPop(profile)` (next to `landCheck`): a football player (role player, sport fb) whose school is a champion (`champOf`) sees the Champions overlay (`simChamp` with a custom line) once per device (localStorage `vs-champ-2026-<school>`). Covers Cathedral Catholic, Torrey Pines, Valley Center, Vincent Memorial, Hoover now; others when their finals are scored.
+
+## v785: Champions overlay z-index 480 so the Welcome pack / gift popups (#cfm 460) do not cover it.

@@ -1772,3 +1772,5 @@ Owner ask: the defense should not start the game in the matching look; it should
 - APP_BUILD='v817 · Nov 29' (owner Nov 29): Varsity Bowl kickoff more interesting: two taps (1 POWER, 2 PLACEMENT sideline to sideline, ball lands in that lane), the gold zones move every kick, quality = .6 power + .4 placement, a perfect pair gives BOOMER (deep) / perfect squib at their 18, and a kick coverage team runs down the field with a return man waiting.
 
 - APP_BUILD='v818 · Nov 29' (owner Nov 29): Varsity Bowl kickoff: full units on the field (your kick line of 10 plus the kicker, their 10 plus the returner, G.kt), kicker runs up and kicks, coverage runs down, returner and their team move to the ball.
+
+- APP_BUILD='v819 · Nov 29' (owner Nov 29): Varsity Bowl BULLET PASS: while holding the pull-back, tap the left half of the screen with a second finger (computer: press B) and the throw is low, 1.75x faster and a bit less accurate (throwAt 4th arg, ptr.bullet). Label BULLET PASS shows while armed.

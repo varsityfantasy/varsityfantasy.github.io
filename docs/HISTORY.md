@@ -1702,3 +1702,6 @@ Owner ask: less complexity making plays, same power.
 
 ## v781 (Nov 28)
 Champion crowns removed. Champions (`champOf`, v780) now get gold rows instead: `CH(n)` adds class `ch` to standings rows, bracket teams (`.bk-t`), game rows (`.gm-t`) and team links (`.tlk`); gold name text; logos keep a gold ring.
+
+## Varsity Bowl (Nov 28)
+Juke has no cooldown (no jcd/mcd check, jumpCut too; a missed juke still slows 0.3 s). Jump-ball interception odds cut (near .22-.16t, miss .40-.22t). Diving catch: eased 0.4 s lunge with a 9 px arc instead of a 0.2 s linear snap.

@@ -4047,7 +4047,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v799 · Nov 29';
+const APP_BUILD='v800 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -6782,7 +6782,7 @@ function viewLocker(){
           <div class="lk-grid"><button class="lk-it ${on?'':'on'}" data-act="lkEq" data-k="${k}" data-v="">${bhArt(dx,48)}<b>${dn}</b><small class="muted">Default</small></button>
           ${list.map(x=>`<button class="lk-it r-${x.r} ${cur===x.id?'on':''}" style="--rc:${RAR[x.r].c}" data-act="lkEq" data-k="${k}" data-v="${x.id}" title="${esc(x.d)}">${itemArt(x.id,48)}<b>${esc(x.n)}</b><small style="color:${RAR[x.r].c}">${RAR[x.r].n}</small></button>`).join('')}</div></section>`}).join('');
   }else if(tab==='cards'){
-    const P=cardPools(),mine=cardsOf(ME.uid),ord={x:-1,m:0,l:1,e:2,r:3,u:4,c:5},T='a',N=UI.lkN||30;/* owner Nov 29: no card filters, always highest overall first */
+    const P=cardPools(),mine=cardsOf(ME.uid),ord={x:-1,m:0,l:1,e:2,r:3,u:4,c:5},T=['p','t','d','s'].includes(UI.lkC)?UI.lkC:'a',N=UI.lkN||30;
     const best=id=>cardR(ME.uid,id);
     /* v433 (owner): cards in the Locker are shown big, like the card view, with the holo shine and a slow tilt always on */
     /* v444 (owner: "more fluid"): the grid fills the row. Columns = as many ~200 px cards as fit (2 on phones), and the card size follows the column width, so
@@ -6797,14 +6797,14 @@ function viewLocker(){
     const infos={};ids0.forEach(id=>{infos[id]=cinf(id)});
     const lkSch=[...new Set(ids0.flatMap(id=>infos[id].sch))].sort(),lkPos=[...new Set(ids0.flatMap(id=>infos[id].pos))].sort();
     const lkSts=[...new Set(ids0.filter(id=>id.startsWith('sc:')).map(id=>id.split(':')[1]))].filter(x=>SPEC[x]);
-    const ids=ids0.filter(id=>{const f=infos[id];return (!cq||nmNorm(f.nm+' '+f.sch.join(' ')).includes(cq))});
+    const ids=ids0.filter(id=>{const f=infos[id];return (!UI.lkSc||f.sch.includes(UI.lkSc))&&(!UI.lkPs||f.pos.includes(UI.lkPs))&&(!UI.lkR||cardVers(ME.uid,id).includes(UI.lkR))&&(!UI.lkSt||id.startsWith('sc:'+UI.lkSt+':'))&&(!cq||nmNorm(f.nm+' '+f.sch.join(' ')).includes(cq))});
     /* v436 (owner): more ways to filter and sort your cards: rarity you own, special style, and a sort (overall / rarity / name / team) */
     /* v444 (owner): no Sort menu any more: every list of cards is highest overall first (ids0 is already in that order) */
     /* (owner, later the same night): the All list is ordered by what a card returns, best boost first (same value as Top Cards on the Props tab: special = its own boost,
        Duo = DUO_PCT, player and team = CARD_PCT of the best version you own); ties go to the higher overall. The other type chips stay highest overall first. */
     const bV=id=>{const r=best(id);return id.startsWith('sc:')?((SPEC[id.split(':')[1]]||{pc:{}}).pc[r]||0):id.startsWith('dc:')?(DUO_PCT[r]||0):(CARD_PCT[r]||0)};
     /* v450 (owner): a Sort dropdown on the Cards tab (UI.lkSo); with nothing chosen it keeps the order above (All = best boost first, other chips = highest overall first) */
-    const LK_SO=[['','Default'],['boost','Best boost first'],['ovr','Overall, high to low'],['ovrl','Overall, low to high'],['rar','Rarity, best to worst'],['rarl','Rarity, worst to best'],['name','Name, A to Z'],['sch','School, A to Z']],so='ovr',sk='ovr',ro={x:-1,m:0,l:1,e:2,r:3,u:4,c:5},nmOf=id=>cardInfo(id).name,schOf=id=>(infos[id].sch[0]||'');
+    const LK_SO=[['','Default'],['boost','Best boost first'],['ovr','Overall, high to low'],['ovrl','Overall, low to high'],['rar','Rarity, best to worst'],['rarl','Rarity, worst to best'],['name','Name, A to Z'],['sch','School, A to Z']],so='ovr',sk='ovr'/* owner Nov 29: no sort menu, always highest overall first */,ro={x:-1,m:0,l:1,e:2,r:3,u:4,c:5},nmOf=id=>cardInfo(id).name,schOf=id=>(infos[id].sch[0]||'');
     const byN=(x,y)=>nmOf(x).localeCompare(nmOf(y));
     ids.sort({boost:(x,y)=>bV(y)-bV(x)||cOvr(y)-cOvr(x)||byN(x,y),ovr:(x,y)=>cOvr(y)-cOvr(x)||bV(y)-bV(x)||byN(x,y),ovrl:(x,y)=>cOvr(x)-cOvr(y)||byN(x,y),rar:(x,y)=>(ro[best(x)]??9)-(ro[best(y)]??9)||cOvr(y)-cOvr(x)||byN(x,y),rarl:(x,y)=>(ro[best(y)]??9)-(ro[best(x)]??9)||cOvr(x)-cOvr(y)||byN(x,y),name:byN,sch:(x,y)=>schOf(x).localeCompare(schOf(y))||cOvr(y)-cOvr(x)||byN(x,y)}[sk]);
     const vers=Object.keys(mine).reduce((n,id)=>n+cardVers(ME.uid,id).length,0),nP=Object.keys(mine).filter(i=>i.startsWith('pc:')&&cardVers(ME.uid,i).length).length,nT=Object.keys(mine).filter(i=>i.startsWith('tc:')&&cardVers(ME.uid,i).length).length;
@@ -6817,11 +6817,17 @@ function viewLocker(){
     /* v444 (owner): one section. The old "Player & team cards" box is now just a strip of the boosts; the filters are a type row, a search box and one Filters
        button (team, position, rarity and special style open under it). Lists are always highest overall first. */
     const nAll=Object.keys(mine).filter(i=>/^(pc|tc|dc|sc):/.test(i)&&cardVers(ME.uid,i).length).length,nD=Object.keys(mine).filter(i=>i.startsWith('dc:')&&cardVers(ME.uid,i).length).length,nS=Object.keys(mine).filter(i=>i.startsWith('sc:')&&cardVers(ME.uid,i).length).length;
-    const fN=0,fOpen=false;
+    const fN=[UI.lkSc,UI.lkPs,UI.lkR,UI.lkSt].filter(Boolean).length,fOpen=!!UI.lkFo||fN>0;
     body=achSec+`<section class="card lk-cs"><div class="lk-bst" role="list" aria-label="Card boosts on a winning pick">${RAR_ORD.slice().reverse().map(r=>`<span role="listitem" style="--rc:${RAR[r].c}"><i>${RAR[r].n}</i><b>+${CARD_PCT[r]}%</b></span>`).join('')}</div>
-      
+      <div class="chips lk-ty" role="group" aria-label="Card type">${[['a','All',nAll],['p','Players',nP],['t','Teams',nT],['d','Duos',nD],['s','Special',nS]].map(([v,l,n])=>`<button class="chip" data-act="lkC" data-v="${v}" aria-pressed="${T===v}">${l}${T===v?` <small class="muted">${n}</small>`:''}</button>`).join('')}</div>
       <div class="lk-sr"><input id="lk-q" type="search" placeholder="Search your cards" aria-label="Search your cards" autocomplete="off" value="${esc(UI.lkQ||'')}"></div>
-      
+      <div class="lk-tools"><button type="button" class="btn sm ${fN?'':'ghost'}" data-act="lkFo" aria-expanded="${fOpen}">Filters${fN?' · '+fN:''}</button></div>
+      ${fOpen?`<div class="lk-flt">
+        <select id="lk-sc" aria-label="Team"><option value="">All teams</option>${lkSch.map(x=>`<option value="${esc(x)}" ${UI.lkSc===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
+        <select id="lk-ps" aria-label="Position"><option value="">All positions</option>${lkPos.map(x=>`<option value="${esc(x)}" ${UI.lkPs===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
+        <select id="lk-r" aria-label="Rarity"><option value="">All rarities</option>${RAR_ALL.filter(r=>ids0.some(id=>cardVers(ME.uid,id).includes(r))).reverse().map(r=>`<option value="${r}" ${UI.lkR===r?'selected':''}>${RAR[r].n}</option>`).join('')}</select>
+        ${lkSts.length?`<select id="lk-st" aria-label="Special style"><option value="">All special styles</option>${lkSts.map(x=>`<option value="${x}" ${UI.lkSt===x?'selected':''}>${esc(SPEC[x].n)}</option>`).join('')}</select>`:''}
+        ${UI.lkQ||fN?'<button type="button" class="btn sm ghost" data-act="lkFClr">Clear filters</button>':''}</div>`:''}
       ${UI.lkQ||fN?`<small class="muted">${ids.length} of ${ids0.length} cards</small>`:''}
       ${ids.length?`<div class="lk-big" style="grid-template-columns:repeat(${LKC},minmax(0,1fr))">${ids.slice(0,N).map((id,i)=>{const c=cardInfo(id),r=best(id),R=RAR[r];return `<${c.duo?'div data-id="'+esc(id)+'"':'button type="button" data-act="cardView" data-id="'+esc(id)+'"'} class="lk-bc${c.duo?' duo':''}" style="--rc:${R.c};--i:${i%6};--h:${LKH}px"><span class="lk-ba">${cardArt(id,r,LKH)}</span>${c.key?`<b class="lk-nm" data-act="player" data-id="${esc(c.key)}">${esc(c.name)}</b>`:`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${R.n} · ${c.spc?spcLine(c.spc,r)+' · '+SPEC[c.spc].n:'+'+CARD_PCT[r]+'%'}</small>${dots(id)}</${c.duo?'div':'button'}>`}).join('')}</div>${ids.length>N?`<button class="btn ghost" id="lk-more" data-act="lkMore">Show more (${ids.length-N})</button>`:''}`
         :`<p class="empty">No ${T==='t'?'team':T==='d'?'Duo':T==='s'?'special':T==='a'?'':'player'} cards yet. ${T==='d'?'Open a Duo pack to pull some.':T==='s'?'Open a Spotlight pack, or pull Epic and better cards in any pack.':'Open packs to pull some.'}</p>`}</section>`;

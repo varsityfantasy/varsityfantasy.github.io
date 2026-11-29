@@ -1744,3 +1744,5 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 - APP_BUILD='v805 · Nov 29' (owner Nov 29): Locker boost bubbles show ranges (Common 5–12 ... Mythical 50–80). Display only; rolls not built yet.
 
 - APP_BUILD='v806 · Nov 29' (owner Nov 29): Immortal bubble (+65–100%) added to the Locker boost row.
+
+- APP_BUILD='v807 · Nov 29' (owner Nov 29): boost ranges changed: Immortal 85–100, Mythical 58–84, Legendary 42–64, Epic 28–46, Rare 16–32, Uncommon 9–19, Common 5–12. Display only.

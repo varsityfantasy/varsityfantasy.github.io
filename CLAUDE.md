@@ -1,6 +1,6 @@
 # Varsity: working notes for Claude
 
-Fantasy-sports PWA for San Diego high school sports. Repo `ariborkar-bot/varsity`, work on `main`, push every change. Owner = the person chatting.
+Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsityfantasy.github.io` (site: varsityfantasy.com), work on `main`, push every change. Owner = the person chatting.
 
 ## HOW TO WORK (owner, Nov 28: credits are tight)
 - Do only what the task needs. No extra checks, no extra features, no re-reading old chats.

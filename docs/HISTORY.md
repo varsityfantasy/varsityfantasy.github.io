@@ -1708,3 +1708,5 @@ Juke has no cooldown (no jcd/mcd check, jumpCut too; a missed juke still slows 0
 
 ## v782 (Nov 28)
 Champion logos fixed (no wrapper span; `img.slogo.champ` gold ring only). Added D-V final: Hoover 32, Morse 9.
+
+## v783: champion logo class renamed `chlogo` (`.champ` is the fixed full-screen celebration overlay; reusing it threw logos to the top-left).

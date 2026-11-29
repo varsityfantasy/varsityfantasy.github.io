@@ -1728,3 +1728,4 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 ## v790: champion players: gold avatar outline replaced by a ring icon beside the name (CHRING) (owner).
 
 ## v791: level (schedule/division) bonus 10% stronger, 14 -> 15.4, both sports; ratings recomputed from the pre-v788 baseline (owner).
+- v794: San Diego High renamed San Diego everywhere (games.js, school list, D-III bracket); alias kept in team_aliases.txt so new scores still match.

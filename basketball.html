@@ -3390,7 +3390,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const f1=n=>(Math.round(n*10)/10).toFixed(1);
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 /* real school logos (logos.js); a few schools go by a different name there */
-const LOGO_ALIAS={'Army and Navy Academy':'Army-Navy','Central Union':'Central','Christian High':'Christian','Mount Carmel':'Mt. Carmel','San Diego High':'San Diego','Southwest San Diego':'Southwest SD','Southwest (El Centro)':'Southwest EC'};
+const LOGO_ALIAS={'Army and Navy Academy':'Army-Navy','Central Union':'Central','Christian High':'Christian','Mount Carmel':'Mt. Carmel','Southwest San Diego':'Southwest SD','Southwest (El Centro)':'Southwest EC'};
 /* v789: schedule spelling -> box-score spelling of the same school, and back */
 const SCH_PL=Object.assign({"O'Farrell":"O'Farrell Charter"},LOGO_ALIAS),SCH_CAN=Object.fromEntries(Object.entries(SCH_PL).map(([a,b])=>[b,a]));
 /* other sections: logo addresses come from api/v1/sections/<id>/logos.json (MaxPreps mascot images, 96 px), loaded when that section is on screen */
@@ -4055,7 +4055,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v793 · Nov 28';
+const APP_BUILD='v794 · Nov 28';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

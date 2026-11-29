@@ -25,7 +25,7 @@ for ln in part.split('\n'):
         by = re.search(r"\]\],\[(.+?)\]\)", ln)
         if by: names += [x or y for x, y in re.findall(r"'([^']+)'|\"([^\"]+)\"", by.group(1))]
         DIV.update({n: m.group(1) for n in names})
-AL = {'Army-Navy': 'Army and Navy Academy', 'Central': 'Central Union', 'Christian': 'Christian High', 'Mt. Carmel': 'Mount Carmel', "O'Farrell Charter": "O'Farrell", 'San Diego': 'San Diego High', 'Southwest EC': 'Southwest (El Centro)', 'Southwest SD': 'Southwest San Diego'}
+AL = {'Army-Navy': 'Army and Navy Academy', 'Central': 'Central Union', 'Christian': 'Christian High', 'Mt. Carmel': 'Mount Carmel', "O'Farrell Charter": "O'Farrell", 'Southwest EC': 'Southwest (El Centro)', 'Southwest SD': 'Southwest San Diego'}
 sd = json.load(open(D + '/san-diego.json'))
 g0 = next(g for g in sd['games'] if g.get('w') and g.get('d')); m0 = dt.date.fromisoformat(g0['d'])   # same as the app's SEC_W1
 W1 = m0 - dt.timedelta(days=m0.weekday(), weeks=g0['w'] - 1)

@@ -3367,7 +3367,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const f1=n=>(Math.round(n*10)/10).toFixed(1);
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 /* real school logos (logos.js); a few schools go by a different name there */
-const LOGO_ALIAS={'Army and Navy Academy':'Army-Navy','Central Union':'Central','Christian High':'Christian','Mount Carmel':'Mt. Carmel','San Diego High':'San Diego','Southwest San Diego':'Southwest SD','Southwest (El Centro)':'Southwest EC'};
+const LOGO_ALIAS={'Army and Navy Academy':'Army-Navy','Central Union':'Central','Christian High':'Christian','Mount Carmel':'Mt. Carmel','Southwest San Diego':'Southwest SD','Southwest (El Centro)':'Southwest EC'};
 /* v789: schedule spelling -> box-score spelling of the same school, and back */
 const SCH_PL=Object.assign({"O'Farrell":"O'Farrell Charter"},LOGO_ALIAS),SCH_CAN=Object.fromEntries(Object.entries(SCH_PL).map(([a,b])=>[b,a]));
 /* other sections: logo addresses come from api/v1/sections/<id>/logos.json (MaxPreps mascot images, 96 px), loaded when that section is on screen */
@@ -3427,7 +3427,7 @@ function line(pos,s){
   return `${s.tkl} tkl${s.tfl?' · '+s.tfl+' TFL':''} · ${s.sack} sack · ${s.dInt} INT${s.pbu?' · '+s.pbu+' PBU':''}`;
 }
 
-const SD_SCHOOLS=["Army and Navy Academy","Bishop's","Bonita Vista","Brawley","Calexico","Calipatria","Canyon Hills","Carlsbad","Castle Park","Cathedral Catholic","Central Union","Christian High","Chula Vista","Clairemont","Classical Academy","Coastal Academy","Coronado","Crawford","Del Norte","Eastlake","El Cajon Valley","El Camino","El Capitan","Escondido","Escondido Charter","Fallbrook","Granite Hills","Grossmont","Helix","Hilltop","Holtville","Hoover","Imperial","Kearny","La Costa Canyon","La Jolla","La Jolla Country Day","Lincoln","Madison","Mar Vista","Maranatha Christian","Mater Dei Catholic","Mira Mesa","Mission Bay","Mission Hills","Monte Vista","Montgomery","Morse","Mount Carmel","Mount Miguel","Mountain Empire","Oceanside","Olympian","Orange Glen","Otay Ranch","Palomar","Patrick Henry","Point Loma","Poway","Ramona","Rancho Bernardo","Rancho Buena Vista","San Diego High","San Marcos","San Pasqual","San Ysidro","Santa Fe Christian","Santana","Scripps Ranch","Southwest San Diego","Southwest (El Centro)","St. Augustine","Steele Canyon","Sweetwater","Torrey Pines","Tri-City Christian","University City","Valhalla","Valley Center","Vincent Memorial","Vista","West Hills","Westview"].sort((a,b)=>a.localeCompare(b));
+const SD_SCHOOLS=["Army and Navy Academy","Bishop's","Bonita Vista","Brawley","Calexico","Calipatria","Canyon Hills","Carlsbad","Castle Park","Cathedral Catholic","Central Union","Christian High","Chula Vista","Clairemont","Classical Academy","Coastal Academy","Coronado","Crawford","Del Norte","Eastlake","El Cajon Valley","El Camino","El Capitan","Escondido","Escondido Charter","Fallbrook","Granite Hills","Grossmont","Helix","Hilltop","Holtville","Hoover","Imperial","Kearny","La Costa Canyon","La Jolla","La Jolla Country Day","Lincoln","Madison","Mar Vista","Maranatha Christian","Mater Dei Catholic","Mira Mesa","Mission Bay","Mission Hills","Monte Vista","Montgomery","Morse","Mount Carmel","Mount Miguel","Mountain Empire","Oceanside","Olympian","Orange Glen","Otay Ranch","Palomar","Patrick Henry","Point Loma","Poway","Ramona","Rancho Bernardo","Rancho Buena Vista","San Diego","San Marcos","San Pasqual","San Ysidro","Santa Fe Christian","Santana","Scripps Ranch","Southwest San Diego","Southwest (El Centro)","St. Augustine","Steele Canyon","Sweetwater","Torrey Pines","Tri-City Christian","University City","Valhalla","Valley Center","Vincent Memorial","Vista","West Hills","Westview"].sort((a,b)=>a.localeCompare(b));
 /* v477 sections layer: a section is one region the app runs in. San Diego is the only live one. A profile with no .sec belongs to San Diego, so nothing is stored or changed for existing accounts. status: live = open to everyone, beta = admins only, loading = "coming soon", off = hidden. The other CIF sections are listed with no schools until their data is loaded. */
 const SECTIONS={
  'san-diego':{id:'san-diego',name:'San Diego',full:'CIF San Diego Section',state:'CA',status:'live',schools:SD_SCHOOLS},
@@ -4044,7 +4044,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v793 · Nov 28';
+const APP_BUILD='v794 · Nov 28';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -4826,7 +4826,7 @@ const PO_DEFS=(()=>{
       {name:'Semifinals',d:PO_DATES.r3,games:[[W(0,0),W(0,1)],[W(0,2),W(0,3)]]},
       {name:'Championship',d:PO_DATES.r4,games:[[W(1,0),W(1,1)]]}]},
     twelve('Division II',[[T('Holtville',8),T('Ramona',9)],[T('Mater Dei Catholic',5),T('Mount Miguel',12)],[T('Imperial',7),T('Patrick Henry',10)],[T('El Camino',6),T('Grossmont',11)]],['Poway','Del Norte','St. Augustine','Point Loma']),
-    twelve('Division III',[[T('Christian High',8),T('Valhalla',9)],[T('La Jolla',5),T('Central Union',12)],[T('Madison',7),T('Mira Mesa',10)],[T('Eastlake',6),T('Scripps Ranch',11)]],['Steele Canyon','San Diego High','San Pasqual','University City']),
+    twelve('Division III',[[T('Christian High',8),T('Valhalla',9)],[T('La Jolla',5),T('Central Union',12)],[T('Madison',7),T('Mira Mesa',10)],[T('Eastlake',6),T('Scripps Ranch',11)]],['Steele Canyon','San Diego','San Pasqual','University City']),
     twelve('Division IV',[[T('El Capitan',8),T('Santana',9)],[T('Mission Bay',5),T('Army and Navy Academy',12)],[T('West Hills',7),T('Rancho Buena Vista',10)],[T('Westview',6),T('Brawley',11)]],['Valley Center','Maranatha Christian','Otay Ranch',"Bishop's"]),
     {div:'Division V',rounds:[{name:'Round 1',d:PO_DATES.r1,games:[[T('Morse',1),T('Monte Vista',16)],[T('Coronado',8),T('Southwest San Diego',9)],[T('La Jolla Country Day',4),T('Classical Academy',13)],[T('Bonita Vista',5),T('Olympian',12)],[T('Mount Carmel',6),T('Hilltop',11)],[T('Fallbrook',3),T('Mar Vista',14)],[T('Chula Vista',7),T('Coastal Academy',10)],[T('Hoover',2),T('Canyon Hills',15)]]},
       {name:'Round 2',d:PO_DATES.r2,games:[[W(0,0),W(0,1)],[W(0,2),W(0,3)],[W(0,4),W(0,5)],[W(0,6),W(0,7)]]},

@@ -1724,3 +1724,5 @@ Champion pop-up redone: `champShow(school,dv,line)` (called by `champPop`), clas
 ## v788: new football overalls, all 10 sections (owner): tools/ovr/update_ovr.py (rules in its docstring), ovr/<section>.json, state tools/data/ovr_state.json; workflow overalls.yml rebuilds. Pages stop at elimination week (endWk); played game without his stats shows 0. Seniors stay until owner says. make_ovr.py is now basketball only.
 
 ## v789: basketball overalls on the new engine (tools/ovr/update_ovr_bb.py), no cap on 99s (manual 99s stay), hand-set outside opponents in tools/data/outside_teams.json, one name per school in school lists (SCH_PL/SCH_CAN; also fixes season-end weeks for 8 SD schools) (owner).
+
+## v790: champion players: gold avatar outline replaced by a ring icon beside the name (CHRING) (owner).

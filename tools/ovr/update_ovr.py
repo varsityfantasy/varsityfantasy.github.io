@@ -2,9 +2,9 @@
 Writes the fb part of ovr.js (San Diego; bb untouched), ovr/<section>.json and tools/data/ovr_state.json. Then bump APP_BUILD + sw.js CACHE.
 Rules: team ratings from all results; each game's stats weighted by that opponent (scaled within the player's section); players ranked only in
 their section; 60% per game / 30% position stats per game / 10% season total; no game = bye; teammates have stats but he has none = 0; a team
-with no stats = skipped; playoff loss (week 12+) or finished schedule locks the rating; moves at most 3.5 per new week (first run: 5 from the
-old live number); new season starts 15% of the way back to average and counts like 4 games (new players 62); 99 = owner's manual list in San
-Diego, at most 8 per section. Seniors are NOT removed (owner will say when). Do not run make_ovr.py's football output over this."""
+with no stats = skipped; no limit on 99s; playoff loss (week 12+) or finished schedule locks the rating; moves at most 3.5 per new week (first run: 5 from the
+old live number); new season starts 15% of the way back to average and counts like 4 games (new players 62); The owner's manual
+99s stay 99. Seniors are NOT removed (owner will say when). Do not run make_ovr.py's football output over this."""
 import os, sys, json, glob, subprocess, tempfile, collections, datetime as dt, re
 import numpy as np
 from scipy.stats import norm
@@ -13,7 +13,7 @@ D = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
 if not os.path.exists(D + '/san-diego.json'): subprocess.run([sys.executable, 'tools/ovr/dump_all.py', D], check=True)
 STEP, FIRST, PULL, PRIOR_G, NEW, PO_WEEK = 3.5, 5, .15, 4, 62, 12
 MANUAL99_FILE = 'tools/data/ovr_state.json'
-OUT_OF_STATE = {'Chandler': 25, 'Arbor View': 10}   # points above an average team, for opponents whose full seasons we don't have
+OUTSIDE = json.load(open('tools/data/outside_teams.json'))['fb']   # hand-set opponents (any team outside a section)
 KEY = {'QB': ['passYd', 'passTD', 'rushYd'], 'RB': ['rushYd', 'rushTD', 'recYd'], 'WR': ['recYd', 'rec', 'recTD'], 'TE': ['recYd', 'rec', 'recTD'],
        'DL': ['sack', 'tfl', 'tkl'], 'LB': ['tkl', 'tfl', 'sack'], 'DB': ['tkl', 'dInt', 'pbu'], 'DEF': ['tkl', 'tfl', 'sack', 'dInt'], 'K': ['fgm', 'xpm']}
 DIVM = {'Open Division': 1.10, 'Division I': 1.0, 'Division II': .91, 'Division III': .83, 'Division IV': .75, 'Division V': .68, 'Division V-AA': .60}
@@ -61,7 +61,7 @@ def ratings(week):
         res = collections.defaultdict(list)
         for (d, _), (h, a, hs, as_) in ALL.items():
             if wk(d) <= week: m = max(-28, min(28, hs - as_)); res[h].append((a, m)); res[a].append((h, -m))
-        fixed = {t: v for t in res for n, v in OUT_OF_STATE.items() if NAME.get(t) == n}
+        fixed = {t: v for t in res for n, v in OUTSIDE.items() if NAME.get(t) == n}
         R = {t: fixed.get(t, 0.) for t in res}
         for _ in range(60): R = {t: fixed[t] if t in fixed else sum(m + R[o] for o, m in v) / (len(v) + 2) for t, v in res.items()}
         _rc[week] = R
@@ -176,11 +176,10 @@ for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
             blend = (PRIOR_G * start + n * t) / (PRIOR_G + n); base = start; v = float(np.clip(blend, start - STEP, start + STEP))
         val[k] = v; st[k] = [None if base is None else round(base, 2), round(v, 2), lock[k], SEASON] + flag
     for k, q in prevP.items(): st.setdefault(k, q)   # nobody drops off (seniors stay for now)
-    order = sorted(val, key=lambda k: (-round(val[k], 2), k)); nines = [k for k in man99 if k in val] if sec == 'san-diego' else []
-    for k in order:
-        if len(nines) >= 8 or round(val[k]) < 99: break
-        if sec != 'san-diego': nines.append(k)
-    final = {k: 99 if k in nines else int(max(45, min(98, round(round(v, 2))))) for k, v in val.items()}
+    final = {k: int(max(45, min(99, round(round(v, 2))))) for k, v in val.items()}   # no limit on 99s (owner, Nov 28)
+    if sec == 'san-diego':
+        for k in man99:
+            if k in final: final[k] = 99
     new_state['sections'][sec] = {'week': latest, 'players': st}
     if sec == 'san-diego':
         new = {k: v for k, v in OVR['fb'].items()}

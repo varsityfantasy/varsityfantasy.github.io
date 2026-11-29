@@ -3391,6 +3391,8 @@ const f1=n=>(Math.round(n*10)/10).toFixed(1);
 const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 /* real school logos (logos.js); a few schools go by a different name there */
 const LOGO_ALIAS={'Army and Navy Academy':'Army-Navy','Central Union':'Central','Christian High':'Christian','Mount Carmel':'Mt. Carmel','San Diego High':'San Diego','Southwest San Diego':'Southwest SD','Southwest (El Centro)':'Southwest EC'};
+/* v789: schedule spelling -> box-score spelling of the same school, and back */
+const SCH_PL=Object.assign({"O'Farrell":"O'Farrell Charter"},LOGO_ALIAS),SCH_CAN=Object.fromEntries(Object.entries(SCH_PL).map(([a,b])=>[b,a]));
 /* other sections: logo addresses come from api/v1/sections/<id>/logos.json (MaxPreps mascot images, 96 px), loaded when that section is on screen */
 const SECLOGO={},SECLOGO_BUSY={};
 function secLogos(id){if(SECLOGO[id]||SECLOGO_BUSY[id])return;SECLOGO_BUSY[id]=1;
@@ -3479,10 +3481,10 @@ function allPl(){const ids=Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&SECP[
 const allLoading=()=>Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&!SECP[id]&&secState(id)==='loading').length;
 /* sign-up school list = the team list plus every school name the box-score data uses (v412: 11 schools such as Mt. Carmel, Central and San Diego were missing, so their players and fans could not pick them) */
 /* v497: sign-up school picker grouped by section (San Diego first); each option carries its section */
-function nmSchoolOpts(sel,selSec){secSchools();const grp=[[HOME_SEC,nmSchools()]];for(const id in SECTIONS)if(id!==HOME_SEC&&(SEC_SCH[id]||[]).length)grp.push([id,SEC_SCH[id]]);
+function nmSchoolOpts(sel,selSec){secSchools();sel=SCH_CAN[sel]||sel;const grp=[[HOME_SEC,nmSchools()]];for(const id in SECTIONS)if(id!==HOME_SEC&&(SEC_SCH[id]||[]).length)grp.push([id,SEC_SCH[id]]);
   const pickSec=grp.some(g=>g[0]===selSec&&g[1].includes(sel))?selSec:(grp.find(g=>g[1].includes(sel))||[HOME_SEC])[0];
   return grp.map(([id,l])=>`<optgroup label="${esc(SECTIONS[id].full)}">${l.map(x=>`<option data-sec="${id}" ${x===sel&&id===pickSec?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`).join('')}
-let _nmSch=null;function nmSchools(){if(!_nmSch||_nmSch.n!==SD_SCHOOLS.length+':'+_rev){try{const s=new Set(SD_SCHOOLS);players().forEach(p=>{if(p.school&&p.key!=='me')s.add(p.school)});_nmSch={n:SD_SCHOOLS.length+':'+_rev,l:[...s].sort((a,b)=>a.localeCompare(b))}}catch(_){return SD_SCHOOLS}}return _nmSch.l}
+let _nmSch=null;function nmSchools(){if(!_nmSch||_nmSch.n!==SD_SCHOOLS.length+':'+_rev){try{const s=new Set(SD_SCHOOLS);players().forEach(p=>{if(p.school&&p.key!=='me')s.add(SCH_CAN[p.school]||p.school)});_nmSch={n:SD_SCHOOLS.length+':'+_rev,l:[...s].filter(x=>!(SCH_CAN[x]&&s.has(SCH_CAN[x]))).sort((a,b)=>a.localeCompare(b))}}catch(_){return SD_SCHOOLS}}return _nmSch.l}
 
 /* sample players (placeholders so the boards are never empty) */
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -3612,7 +3614,7 @@ function secBuildTot(j,sec){
 function secPl(id){if(!id||id===HOME_SEC||!SECTIONS[id])return null;if(SECP[id])return SECP[id];
   const k='wk:'+id;if(SBR.busy[k]||SBR.err[k])return null;SBR.busy[k]=1;
   const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)),base='api/v1/sections/'+id+'/'+FG_SPORT+'/';
-  get(base+'weekly.json').then(j=>{const b=secBuild(j,id);if(!b)throw 0;if(FG_SPORT!=='fb')return b;return get('ovr/'+id+'.json').then(o=>{b.ov=o.ovr;b.end=o.end;return b},()=>b)}).catch(()=>get(base+'players.json').then(j=>{const b=secBuildTot(j,id);if(!b)throw 0;return b}))
+  get(base+'weekly.json').then(j=>{const b=secBuild(j,id);if(!b)throw 0;return get('ovr/'+(FG_SPORT==='fb'?'':'bb-')+id+'.json').then(o=>{b.ov=o.ovr;b.end=o.end;return b},()=>b)}).catch(()=>get(base+'players.json').then(j=>{const b=secBuildTot(j,id);if(!b)throw 0;return b}))
     .then(b=>{SECP[id]=b}).catch(()=>{SBR.err[k]=1}).finally(()=>{delete SBR.busy[k];render()});return null}
 const secTot=sc=>!!(sc&&SECP[sc]&&SECP[sc].tot);
 /* v497: section loading screen: a field being "scouted" instead of plain Loading text */
@@ -4051,7 +4053,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v788 · Nov 28';
+const APP_BUILD='v789 · Nov 28';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -4094,7 +4096,7 @@ function mgOk(p){
 }
 let _pl=null;
 const nmNorm=x=>String(x||'').trim().toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ');
-const nmKey=(n,s)=>nmNorm(n)+'|'+nmNorm(s);
+const nmKey=(n,s)=>nmNorm(n)+'|'+nmNorm(SCH_PL[s]||s);
 /* v378 (owner): a player profile whose name is off by a letter or two still finds its box-score player ("Zeed Hornby" → Zed Hornby).
    Same school required; edit distance ≤1 (≤2 for names of 10+ letters); if two names tie, the one at the profile's position wins, else no match. */
 function nmLev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let v=Array.from({length:n+1},(_,j)=>j);
@@ -4103,7 +4105,7 @@ let _mpS=null;
 function mpFind(pr){
   if(!pr||pr.role!=='player'||!pr.school||!pr.name)return null;
   if(!_mpS){_mpS={};mpP.forEach(p=>{(_mpS[nmNorm(p.school)]=_mpS[nmNorm(p.school)]||[]).push(p)})}
-  const pool=_mpS[nmNorm(pr.school)];if(!pool)return null;return mpMatch(pr,pool)}
+  const pool=_mpS[nmNorm(SCH_PL[pr.school]||pr.school)]||_mpS[nmNorm(pr.school)];if(!pool)return null;return mpMatch(pr,pool)}
 /* v596: the matching itself, on any pool of {name,pos} (the admin page also checks the other sport's names from claimidx.js) */
 function mpMatch(pr,pool){const n=nmNorm(pr.name);
   const ex=pool.find(p=>nmNorm(p.name)===n);if(ex)return ex.name;
@@ -5809,8 +5811,7 @@ function secOvr(sc){const S_=SECP[sc];if(!S_)return{};if(S_.ovr)return S_.ovr;if
     const ks=OVR_KEYS[g]||OVR_KEYS.DEF,ps=ks.map(k=>_pctl(L.map(r=>r.s[k]||0)));L.forEach((r,i)=>{r.pk=ps.reduce((a,x)=>a+x[i],0)/ps.length})});
   const pg=_pctl(R.map(r=>r.zs)),pt=_pctl(R.map(r=>r.zt)),w=R.map((r,i)=>(.376*pg[i]+.282*pt[i]+.282*r.pk)/.94),P=_pctl(w);
   const raw=R.map((r,i)=>{let v=70+11*_ninv(P[i]);if(r.g==='QB')v+=3;if(r.g==='WR'||r.g==='DL')v-=.3;if(r.g==='DB')v*=.97;return v});
-  const top=new Set(raw.map((v,i)=>i).sort((a,b)=>raw[b]-raw[a]).slice(0,8));
-  R.forEach((r,i)=>{o[r.p.key]=Math.max(45,Math.min(top.has(i)?99:98,Math.round(raw[i])))})}catch(_){}return o}
+  R.forEach((r,i)=>{o[r.p.key]=Math.max(45,Math.min(99,Math.round(raw[i])))})}catch(_){}return o}
 const secOvrOf=k=>{const p=secByKey(k);return p?secOvr(p.sec)[k]||0:0};
 const ovrTag=p=>{const o=p&&ovrOf(p.key);return o?`<em class="ovr-t" title="Overall">${o}<i>OVR</i></em>`:''};
 const ovrParts=k=>{const v=k&&((window.OVR_ALL||{})[FG_SPORT]||{})[k];return Array.isArray(v)&&v.length>=5?v:null};
@@ -10227,10 +10228,10 @@ function projCard(p){
   return `<section class="pj-card"><div><span class="lbl">${GAME_L==='Game'?'Projected next game':'Projected week '+wk}</span><b>${f1(j.pts)}</b><small>${opp}</small></div><p>${esc(projLine(p))}</p><p class="muted">${adj}</p></section>`;
 }
 /* true when that week's schedule is listed and the school is not in it */
-const noGameWk=(school,w)=>{const gs=(GAMES&&GAMES.games)||[];return gs.some(g=>g.w===w)&&!gs.some(g=>g.w===w&&(g.h===school||g.a===school))};
+const noGameWk=(school,w)=>{const nn=[school,SCH_CAN[school]];const gs=(GAMES&&GAMES.games)||[];return gs.some(g=>g.w===w)&&!gs.some(g=>g.w===w&&(nn.includes(g.h)||nn.includes(g.a)))};
 /* v788 (owner): football only: the last week a player's pages show: the week his team lost a playoff game, else its last listed game (0 = no limit) */
 function endWk(p){if(FG_SPORT!=='fb'||!p)return 0;if(p.ext){const S_=SECP[p.sec];return(S_&&S_.end&&S_.end[p.school])||0}
-  let last=0,out=0;((GAMES&&GAMES.games)||[]).forEach(g=>{const h=g.h===p.school;if(!h&&g.a!==p.school)return;if(g.w>last)last=g.w;if(g.k==='P'&&g.hs!=null&&g.as!=null&&g.hs!==g.as&&(g.hs>g.as)!==h&&(!out||g.w<out))out=g.w});return out||last}
+  let last=0,out=0;const sc=SCH_CAN[p.school]||p.school;((GAMES&&GAMES.games)||[]).forEach(g=>{const h=g.h===sc;if(!h&&g.a!==sc)return;if(g.w>last)last=g.w;if(g.k==='P'&&g.hs!=null&&g.as!=null&&g.hs!==g.as&&(g.hs>g.as)!==h&&(!out||g.w<out))out=g.w});return out||last}
 /* two-way players have two cards (offense and defense) so each side scores on its own; this finds the other one */
 const twinOf=p=>p&&p.tw&&p.twin?pByKey(p.twin):null;
 function drawerHTML(p){

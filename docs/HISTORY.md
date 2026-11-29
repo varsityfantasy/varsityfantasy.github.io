@@ -1774,3 +1774,7 @@ Owner ask: the defense should not start the game in the matching look; it should
 - APP_BUILD='v818 · Nov 29' (owner Nov 29): Varsity Bowl kickoff: full units on the field (your kick line of 10 plus the kicker, their 10 plus the returner, G.kt), kicker runs up and kicks, coverage runs down, returner and their team move to the ball.
 
 - APP_BUILD='v819 · Nov 29' (owner Nov 29): Varsity Bowl BULLET PASS: while holding the pull-back, tap the left half of the screen with a second finger (computer: press B) and the throw is low, 1.75x faster and a bit less accurate (throwAt 4th arg, ptr.bullet). Label BULLET PASS shows while armed.
+
+## v820 (Nov 29) Varsity Bowl: double tap to run a motion play
+Owner ask: on a run play with motion, double tap the screen to start the motion and the rest is automatic.
+- Called run play with `pl.mo`: double tap anywhere pre-snap (2 taps within 380 ms, `G.tapT`, in `gesture`) calls `snap()`; motion runs, then the snap and handoff happen on their own. Single tap does nothing. Hint `DOUBLE TAP TO START THE MOTION` at the bottom. Also: tapping the RB on any called run play now snaps THAT play (it used to swap in a random stock run).

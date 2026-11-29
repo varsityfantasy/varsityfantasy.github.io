@@ -1640,9 +1640,11 @@ function gesture(p,dx,dy,l,dt){
  if(paused){paused=false;return}
  const ph=G&&G.phase;
  if(ph==='presnap'){const R=P&&P.rb;
+  /* owner Nov 29 (v816): a called run play with motion: double tap anywhere, the motion starts and the play runs by itself */
+  {const cp=G.curPlay;if(cp&&cp.k==='run'&&cp.mo&&l<14){const now=performance.now();if(G.tapT&&now-G.tapT<380){G.tapT=0;snap();return}G.tapT=now;return}}
   /* owner Nov 26: tap a player (not the RB, his tap is the handoff) to show or hide his name tag */
   if(P&&l<14){const hit=[P.qb,P.te,P.wr0,P.wr1,P.wr2].filter(Boolean).map(q=>({q,d:Math.hypot(p.x+camX-q.x,p.y-FT-q.y+5)})).filter(o=>o.d<14).sort((a,b)=>a.d-b.d)[0];if(hit&&!(R&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<hit.d)){const q=hit.q;G.tags=G.tags||{};const cur=G.tags[q.name]!=null?G.tags[q.name]:true;G.tags[q.name]=!cur;return}}
-  if(R&&l<14&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<22){const run=pick(RUNS);setupPlay(run);G.curPlay=run;snap()}return}
+  if(R&&l<14&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<22){if(G.curPlay&&G.curPlay.k==='run'){snap();return}const run=pick(RUNS);setupPlay(run);G.curPlay=run;snap()}return}
  if(ph==='play'){const S=G.pl;
   if(S.done)return;
   if(S.jb&&!S.jb.res)return;
@@ -2948,6 +2950,7 @@ function drawPresnap(){
  nameTags();
  /* owner Nov 28: hot read star from your drawn play, the play's name, and PLAYBOOK to call any play */
  if(pl.hot&&P[pl.hot]){const h=P[pl.hot],hx=Math.round(h.x-camX)+(h.real?9:0),hy=Math.round(FT+h.y)-22+Math.round(Math.sin(tNow*5)*1.5);pxi(PX.star,hx-3,hy,1,'#000');pxi(PX.star,hx-4,hy-1,1,'#ffe14a')}
+ if(run&&pl.mo){const a=.6+.4*Math.sin(tNow*5);rect(W/2-70,H-34,140,12,'rgba(0,0,0,.6)');txt('DOUBLE TAP TO START THE MOTION',W/2,H-31,'rgba(201,184,255,'+a.toFixed(2)+')',1,'c',true)}
  btn(W-112,22,104,16,'PLAYBOOK',()=>{G.phase='select';G.pbPg=0},{c:'#5ff2ff'});
  {const nm=(G.prac&&PBT?'TESTING: ':'')+pl.n+(pl.tr&&PBTRN[pl.tr]?' - '+PBTRN[pl.tr]:'');const w=tw(nm)+8;rect(W-118-w,23,w,13,'rgba(0,0,0,.6)');txt(nm,W-122,26,pl.cust?'#5ff2ff':'#fff',1,'r',true)}
  const au=G.prac?99:G.aud,to=G.prac?99:G.to[0];

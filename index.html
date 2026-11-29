@@ -4047,7 +4047,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v804 · Nov 29';
+const APP_BUILD='v805 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5516,7 +5516,7 @@ function rollRarity(odds,floor){const ord=RAR_ORD,tot=ord.reduce((a,k)=>a+(+odds
    The best version you own sets the boost.
    Owning a team's card boosts a winning Pick 'em pick on that team; a player's card boosts his winning props.
    The boost is saved on the pick when you lock it in (bets/props[id].cb, percent), so it can't change afterwards. */
-const CARD_PCT={c:10,u:15,r:25,e:50,l:75,m:100,x:125},CARD_CHANCE=30;
+const CARD_PCT={c:10,u:15,r:25,e:50,l:75,m:100,x:125},CARD_CHANCE=30,BOOST_RNG={c:'5–12',u:'8–18',r:'15–30',e:'25–45',l:'35–60',m:'50–80',x:'65–100'};
 let _cp=null;
 function cardPools(){
   if(_cp&&_cp.rev===_rev)return _cp;
@@ -6820,7 +6820,7 @@ function viewLocker(){
        button (team, position, rarity and special style open under it). Lists are always highest overall first. */
     const nAll=Object.keys(mine).filter(i=>/^(pc|tc|dc|sc):/.test(i)&&cardVers(ME.uid,i).length).length,nD=Object.keys(mine).filter(i=>i.startsWith('dc:')&&cardVers(ME.uid,i).length).length,nS=Object.keys(mine).filter(i=>i.startsWith('sc:')&&cardVers(ME.uid,i).length).length;
     const fN=[UI.lkSc,UI.lkPs,UI.lkR,UI.lkSt].filter(Boolean).length,fOpen=!!UI.lkFo||fN>0;
-    body=achSec+`<section class="card lk-cs"><div class="lk-bst" role="list" aria-label="Card boosts on a winning pick">${RAR_ORD.slice().reverse().map(r=>`<span role="listitem" style="--rc:${RAR[r].c}"><i>${RAR[r].n}</i><b>+${CARD_PCT[r]}%</b></span>`).join('')}</div>
+    body=achSec+`<section class="card lk-cs"><div class="lk-bst" role="list" aria-label="Card boosts on a winning pick">${RAR_ORD.slice().reverse().map(r=>`<span role="listitem" style="--rc:${RAR[r].c}"><i>${RAR[r].n}</i><b>+${BOOST_RNG[r]}%</b></span>`).join('')}</div>
       <div class="chips lk-ty" role="group" aria-label="Card type">${[['a','All',nAll],['p','Players',nP],['t','Teams',nT],['d','Duos',nD],['s','Special',nS]].map(([v,l,n])=>`<button class="chip" data-act="lkC" data-v="${v}" aria-pressed="${T===v}">${l}${T===v?` <small class="muted">${n}</small>`:''}</button>`).join('')}</div>
       <div class="lk-sr"><input id="lk-q" type="search" placeholder="Search your cards" aria-label="Search your cards" autocomplete="off" value="${esc(UI.lkQ||'')}"></div>
       <div class="lk-tools"><button type="button" class="btn sm ${fN?'':'ghost'}" data-act="lkFo" aria-expanded="${fOpen}">Filters${fN?' · '+fN:''}</button></div>

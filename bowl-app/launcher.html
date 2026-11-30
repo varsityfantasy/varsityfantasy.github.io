@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Varsity Bowl</title><style>html,body{margin:0;height:100%;background:#000}</style></head><body>
+<script>
+/* Varsity Bowl launcher (App Store build). Opens the newest game it has: a downloaded update if there is one, else the copy bundled in the app.
+   On every launch it checks the live site in the background (sw.js carries the build number, bumped on every push). A newer build is downloaded and used next launch.
+   Works fully offline. */
+(function(){
+  var LIVE='https://varsityfantasy.com/',BASE='tools/gridiron/',K='vb-upd-ver',files=['varsity-bowl.html','vb-data.js'];
+  var DB='vb-upd',ST='f';
+  function idb(){return new Promise(function(res,rej){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST)};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+  function get(k){return idb().then(function(d){return new Promise(function(res){var q=d.transaction(ST).objectStore(ST).get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){res(null)}})})}
+  function put(o){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction(ST,'readwrite'),s=t.objectStore(ST);for(var k in o)s.put(o[k],k);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
+  var num=function(v){return parseInt(String(v||'').replace(/\D/g,''),10)||0};
+  function bundledGo(){location.replace(BASE+'varsity-bowl.html?app=1')}
+  function start(){
+    Promise.all([get('html'),get('data'),get('ver'),fetch('bundled-version.txt').then(function(r){return r.text()}).catch(function(){return ''})]).then(function(a){
+      var html=a[0],data=a[1],ver=a[2],bv=a[3];
+      if(html&&data&&num(ver)>num(bv)){
+        /* run the downloaded game: same page, data inlined, relative paths resolve inside the bundle */
+        var h=html.replace(/<script>\/\* v755[\s\S]*?<\/script>/,function(){return '<script>'+data.replace(/<\/script/gi,'<\\/script')+'<\/script>'});
+        h=h.replace('<head>','<head><base href="'+BASE+'">');
+        try{history.replaceState(null,'','?app=1')}catch(_){}document.open();document.write(h);document.close();
+      }else bundledGo();
+      setTimeout(check,4000);
+    }).catch(function(){bundledGo()});
+  }
+  function check(){
+    if(navigator.onLine===false)return;
+    fetch(LIVE+'sw.js',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+      var m=/CACHE\s*=\s*'(varsity-v\d+)'/.exec(t);if(!m)return;
+      return Promise.all([get('ver'),fetch('bundled-version.txt').then(function(r){return r.text()}).catch(function(){return ''})]).then(function(a){
+        var have=Math.max(num(a[0]),num(a[1]));if(num(m[1])<=have)return;
+        return Promise.all(files.map(function(f){return fetch(LIVE+BASE+f,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()})})).then(function(x){
+          if(x[0].indexOf('<canvas')<0||x[1].indexOf('VB_DATA')<0)return;/* sanity check before replacing anything */
+          return put({html:x[0],data:x[1],ver:m[1]})})})
+    }).catch(function(){});
+  }
+  start();
+})();
+</script></body></html>

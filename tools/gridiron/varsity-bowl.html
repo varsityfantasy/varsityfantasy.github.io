@@ -6,6 +6,7 @@
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #c{position:absolute;left:50%;top:50%;image-rendering:pixelated;image-rendering:crisp-edges;transform:translate(-50%,-50%)}
 </style></head><body><canvas id="c"></canvas>
+<script src="bowl-ads.js"></script>
 <script>/* v755: the rosters file carries the app build (?b=) so a phone never keeps an old copy (v753 added every San Diego player) */
 document.write('<script src="vb-data.js?b='+encodeURIComponent(new URLSearchParams(location.search).get('b')||'v755')+'"><\/script>')</script>
 <script>
@@ -63,6 +64,8 @@ const ini=n=>{const p=String(n||'').trim().split(/\s+/);if(p.length>1)return p[0
 /* ---------- attributes: each is 40 to 99, and a player's four always average his OVR ----------
    QB: arm, accuracy, speed, stamina.  RB / WR / TE: catching, speed, stamina, strength.  Defense (DL, LB, DB): tackling, speed, strength, stamina. */
 const VBD=window.VB_DATA||null;
+/* standalone App Store build (Capacitor wrapper or ?app=1, not inside the Varsity Fantasy iframe): no card collection, school rosters only */
+const STANDALONE=window.top===window&&(!!window.Capacitor||/[?&]app=1/.test(location.search));
 const AMIN=40,AMAX=99;
 const AT={QB:['arm','acc','spd','sta'],SK:['cat','spd','sta','str'],DF:['tkl','spd','str','sta'],KK:['rng','acc','spd','sta']};
 const ALAB={rng:'RANGE',arm:'ARM',acc:'ACCURACY',spd:'SPEED',sta:'STAMINA',cat:'CATCHING',str:'STRENGTH',tkl:'TACKLING',jk:'JUKE',jb:'JUMP BALL',tr:'TRUCK'};
@@ -214,7 +217,7 @@ function applyTeam(){
  const mine=CFG.mode==='school'?CFG.school:CFG.cardSchool;
  if(VBD){const o=schoolList().filter(x=>x!==mine).map(x=>({n:nmS(x),s:x,c1:VBD.schools[x].c[0],c2:VBD.schools[x].c[1],ov:schOv(x)}));if(o.length)CFG.opps=o}
  saveJ(CKEY,{mode:CFG.mode,school:CFG.school,chosen:!!CFG.chosen})}
-(()=>{const c=loadJ(CKEY),sl=schoolList();CFG.school=sl.includes(c.school)?c.school:(sl.includes('Carlsbad')?'Carlsbad':sl[0]||'');CFG.mode=c.mode==='cards'?'cards':'school';CFG.chosen=!!c.chosen;applyTeam()})();
+(()=>{const c=loadJ(CKEY),sl=schoolList();CFG.school=sl.includes(c.school)?c.school:(sl.includes('Carlsbad')?'Carlsbad':sl[0]||'');CFG.mode=(c.mode==='cards'&&!STANDALONE)?'cards':'school';CFG.chosen=!!c.chosen;applyTeam()})();
 
 
 /* owner Nov 26: a tiny 3x5 pixel font for the name tags under players (the 5x7 font is too wide for a crowded line) */
@@ -1678,6 +1681,7 @@ function oppApply(){const o=G.opp2;let startYl=25,ret=null;
 /* ---------- final ---------- */
 function startOT(){G.ot=1;G.otN=0;G.q=5;G.clock=0;G.over=false;G.phase='banner';G.banner='OVERTIME';G.sub='EACH TEAM GETS THE BALL AT THEIR 25';sfx.whistle();G.next=()=>{G.los=EZ+25*YD;setFD();toSelect()}}
 function toFinal(){dbSave();if(G.vs&&!G.vs.fin){G.vs.fin=1;vTx({k:'end',sc:G.score.slice(),q:G.q,clock:0})}if(G.score[0]===G.score[1]&&!G.ot&&!G.vs)return startOT();G.phase='final';if(G.ssn&&!G.rec){G.rec=1;ssAfter({o:G.opp.n,me:G.score[0],op:G.score[1],ps:G.ps||{},ch:ssChal(SS.res.length).f(G)?1:0});G.rew=SS.press}G.fin=0;const win=G.score[0]>G.score[1],tie=G.score[0]===G.score[1];G.win=win;G.tie=tie;if(win)sfx.td();else sfx.whistle();
+ try{window.VBADS&&VBADS.end()}catch(_){}
  try{parent.postMessage({vb:'result',vs:!!G.vs,win,tie,me:G.score[0],opp:G.score[1],oppN:G.opp.n,st:G.st},'*')}catch(_){}}
 
 /* ---------- input ---------- */
@@ -1869,9 +1873,10 @@ function drawHome(){
  bgHero();rect(0,92,W,H-92,'rgba(0,0,0,.25)');
  logo(8,4);btn(W-70,4,64,14,'SETTINGS',()=>{SCR='settings'},{c:'#3d4b3f'});
  const t=performance.now()/1000,w=148,gap=8,x0=Math.round((W-(3*w+2*gap))/2),y=96,h=88;
- homeTile(x0,y,w,h,'#f2c230',()=>{setMode('cards');SCR='title'},PXH.cards,'MY TEAM','YOUR CARDS',null);
- homeTile(x0+w+gap,y,w,h,'#9fd8ff',()=>{if(schoolList().length){TS.pf=true;if(!CFG.school)CFG.school=schoolList()[0];setMode('school');TS.pf=true;SCR='pick'}else{setMode('cards');SCR='title'}},PXH.school,'MY SCHOOL','86 REAL ROSTERS',null);
- homeTile(x0+2*(w+gap),y,w,h,'#ff8b5a',()=>{setMode('cards');SCR='v1'},PXH.vs,'1V1','PLAY A FRIEND','ONLINE');
+ const sa=STANDALONE,xs=sa?Math.round((W-(2*w+gap))/2):x0;
+ if(!sa)homeTile(x0,y,w,h,'#f2c230',()=>{setMode('cards');SCR='title'},PXH.cards,'MY TEAM','YOUR CARDS',null);
+ homeTile(sa?xs:x0+w+gap,y,w,h,'#9fd8ff',()=>{if(schoolList().length){TS.pf=true;if(!CFG.school)CFG.school=schoolList()[0];setMode('school');TS.pf=true;SCR='pick'}else{setMode('cards');SCR='title'}},PXH.school,'MY SCHOOL','86 REAL ROSTERS',null);
+ homeTile(sa?xs+w+gap:x0+2*(w+gap),y,w,h,'#ff8b5a',()=>{setMode('cards');SCR='v1'},PXH.vs,'1V1','PLAY A FRIEND','ONLINE');
  /* QUICK PLAY: wide primary button */
  const qy=y+h+8,qw=3*w+2*gap,qh=40,qc='#58e06a';btns.push({x:x0,y:qy,w:qw,h:qh,fn:()=>{SCR='game';resetGame()}});
  const down=ptr.down&&ptr.hitb&&ptr.hitb.x===x0&&ptr.hitb.y===qy,d=down?2:0;
@@ -2054,7 +2059,7 @@ const entList=()=>{const R=CFG.ros;return [R.qb,R.rb,...R.wr,R.te,R.k,...R.dl,..
 /* team OVR (owner Nov 25, second ask) = average of the 18 best players you own / on the roster (not just the active 9) */
 const top18=L=>{const a=L.map(r=>r.o).sort((x,y)=>y-x).slice(0,18);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):WALK};
 const teamOvr=()=>top18(fullPool());
-function setMode(m){CFG.mode=m;CFG.chosen=true;applyTeam()}
+function setMode(m){if(STANDALONE)m='school';CFG.mode=m;CFG.chosen=true;applyTeam()}
 /* the numbers the screen shows and edits: your own draft (it may have points left over) or the natural spread */
 function rawAt(e){const c=e.key&&CFG.build[e.key];if(buildOk(e,c))return c;return natAt(e.slot,e.o,e.g,e.s)}
 function trainAdj(e,k,d){const ks=AT[grp(e.slot)],tot=atTot(e),b=Object.assign({},rawAt(e)),left=tot-ks.reduce((a,x)=>a+b[x],0);

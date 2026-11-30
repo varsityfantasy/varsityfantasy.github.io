@@ -1797,3 +1797,10 @@ Owner ask: same animation treatment for punts; options for deep or pooch, both t
 - APP_BUILD='v825 · Nov 29' (owner Nov 29): new "Editorial" player card look (edFront/edBack, ed* helpers before cardArt). Normal player cards only (cardArt pc: + pcBack); special cards still use the old art (cardArt(...,1)), team/duo/earned unchanged. Front: rarity band on top, school-colour body, outlined last name spine, big overall (foil from Epic up), rolled +boost, logo, name, school, 3 stats. Back: boost, overall breakdown bars, last 5 fantasy points; no explanation text. Sizes scale with --u = height/336. Anton font added (fonts/anton-latin-400-normal.woff2 in fonts.css).
 
 - APP_BUILD='v826 · Nov 29' (owner Nov 29): Editorial card back filled to the bottom: tiles for position rank (edRank, by OVR within position), class, and card no. (Legendary+ owned) or division; "No games yet" box when there is no game log; bars/chart a bit shorter.
+
+## v827 (Nov 29) Varsity Bowl saves sync to the account
+Owner ask: Varsity Bowl progress follows the account to every device, combine everything so nobody loses anything.
+- `vbSync(write)` in index.html (next to `vbOpen`): merges every localStorage key `vs-vb*` with the private doc `data/users/<uid>/vb` (existing per-user RLS, no SQL needed). Runs once after sign-in, before the game opens (`vbOpen` waits up to 3 s, then `vbOpen2`), every 30 s while it is open (cloud only), on close and when the tab is hidden.
+- Merge only adds: plays joined by id (`mt` stamp, newer wins; `PB.del` tombstones keep deleted plays gone), numbers keep the max, longer arrays win, objects join per key. Not synced: `vs-vb-settings`, `vs-vb-cfg`, `vs-vb-fix`, `vs-vb-wipe/sync/bak`.
+- A reset (`vbReset`, VB_FIX ovr) sets `vs-vb-wipe`; the next sync replaces the cloud copy with local so the reset sticks.
+- Shared device: `vs-vb-sync` = uid of the last synced account. A different account signing in gets its own cloud save; the old local save is parked in `vs-vb-bak` and never merged into the new account.

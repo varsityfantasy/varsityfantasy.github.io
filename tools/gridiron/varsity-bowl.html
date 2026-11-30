@@ -2717,7 +2717,7 @@ function drawPBook(){
   if(c.mo){txt('MOTION',x+w-4,y+69,'#c9b8ff',1,'r',true)}else if(c.hot){txt('HOT '+PBL[c.hot],x+w-4,y+69,PBC[c.hot],1,'r',true)}else if(c.bk&&Object.keys(c.bk).length)txt(Object.keys(c.bk).length+' BLOCK',x+w-4,y+69,'#cfe8cf',1,'r',true);
   btns.push({x,y,w,h:56,fn:()=>pdOpen(c)});
   /* in the play call rotation or not */
-  const on=c.on!==0;btn(x+w-30,y+3,27,10,on?'ON':'OFF',()=>{c.on=on?0:1;pbSave()},{c:on?'#7dff7d':'#3a4252',tc:on?'#14110a':'#8a93a6'});
+  const on=c.on!==0;btn(x+w-30,y+3,27,10,on?'ON':'OFF',()=>{c.on=on?0:1;c.mt=Date.now();pbSave()},{c:on?'#7dff7d':'#3a4252',tc:on?'#14110a':'#8a93a6'});
   if(PB.plays.length<PBMAX)btn(x+w-62,y+3,29,10,'COPY',()=>{const d=JSON.parse(JSON.stringify(c));d.id='u'+Date.now().toString(36);d.n=(c.n.length>12?c.n.slice(0,12):c.n)+' 2';PB.plays.push(d);pbSave();PBV.pg=Math.floor((PB.plays.length-1)/8);pdOpen(d);PD.isNew=true;pdMsg('COPY - CHANGE IT, THEN SAVE')},{c:'#9fd8ff',tc:'#14110a'})});
  if(np>1){btn(W/2-60,198,26,14,'<',()=>{PBV.pg--},{c:'#3d4b3f',tc:'#fff'});txt((PBV.pg+1)+'/'+np,W/2,202,'#cfe8cf',1,'c',true);btn(W/2+34,198,26,14,'>',()=>{PBV.pg++},{c:'#3d4b3f',tc:'#fff'})}
  /* play calling */
@@ -2789,10 +2789,10 @@ function drawPDraw(){
   btn(px+98,by,62,18,HU.save?'+ SAVED':'+ PLAYBOOK',()=>{HU.save=HU.save?0:1;pdMsg(HU.save?'IT GOES IN YOUR PLAYBOOK TOO':'JUST THIS PLAY')},{c:HU.save?'#ffd23f':'#2a3346',tc:HU.save?'#14110a':'#cfe8cf'});return}
  btn(px,by,58,18,'SAVE',pdSave,{c:'#ffd23f'});
  btn(px+62,by,46,18,'TEST',()=>{if(!pdSave(true))return;PBT=pbPlay(PD.c);PD.ret=1;SCR='game';resetGame({prac:true})},{c:'#7dff7d'});
- if(!PD.isNew)btn(px+112,by,48,18,PD.del?'SURE?':'DELETE',()=>{if(!PD.del){PD.del=1;return}PB.plays=PB.plays.filter(p=>p.id!==c.id);pbSave();PD=null;SCR='pbook'},{c:PD.del?'#ff6b6b':'#3a2a2a',tc:PD.del?'#14110a':'#ff9a9a'})}
+ if(!PD.isNew)btn(px+112,by,48,18,PD.del?'SURE?':'DELETE',()=>{if(!PD.del){PD.del=1;return}PB.plays=PB.plays.filter(p=>p.id!==c.id);(PB.del=PB.del||{})[c.id]=Date.now();pbSave();PD=null;SCR='pbook'},{c:PD.del?'#ff6b6b':'#3a2a2a',tc:PD.del?'#14110a':'#ff9a9a'})}
 let PBT=null;/* the play being tested in practice */
 function pdValid(){const c=PD.c;pbForm(c);if(c.k==='pass'&&!RK.some(k=>c.r[k]&&c.r[k].length))return 'DRAW AT LEAST ONE ROUTE';if(c.tr==='jet'&&!(c.mo&&c.mo.k!=='rb'))return 'JET SWEEP NEEDS A MAN IN MOTION';if(c.tr==='give'){if(!c.hot)return 'PICK WHO GETS THE BALL';if(c.gm==='pitch'){const q=pbPP(c);if(!q||!q.ok)return 'PITCH POINT: BEHIND THE QB, WITHIN 5 YDS'}else if(pbMesh(c,c.hot).d>pbR(c))return 'HIS ROUTE MUST GO THROUGH THE RING'}if(c.tr==='reverse'&&!(c.hot&&c.hot!=='rb'&&c.r[c.hot]))return 'PICK WHO GETS THE REVERSE';if((c.tr==='shovel'||c.tr==='bubble'||c.tr==='screen')&&!(c.hot&&!c.bk[c.hot]))return 'PICK WHO GETS THE BALL (HOT)';return ''}
-function pdSave(quiet){const e=pdValid();if(e){pdMsg(e);return false}const c=PD.c;c.n=(c.n||'').trim()||pbName();
+function pdSave(quiet){const e=pdValid();if(e){pdMsg(e);return false}const c=PD.c;c.n=(c.n||'').trim()||pbName();c.mt=Date.now();
  const i=PB.plays.findIndex(p=>p.id===c.id);if(i<0){if(PB.plays.length>=PBMAX){pdMsg('PLAYBOOK FULL ('+PBMAX+')');return false}PB.plays.push(JSON.parse(JSON.stringify(c)));PD.isNew=false;PBV.pg=Math.floor((PB.plays.length-1)/8)}else PB.plays[i]=JSON.parse(JSON.stringify(c));
  pbSave();PD.dirty=0;PD.cf=0;if(quiet!==true){pdMsg('SAVED TO PLAYBOOK');try{sfx.whistle()}catch(_){}}return true}
 function pdFlip(){const c=PD.c,sw=(a,b)=>{const t=c.r[a];c.r[a]=c.r[b];c.r[b]=t;const u=c.bk[a];c.bk[a]=c.bk[b];c.bk[b]=u;if(!c.r[a])delete c.r[a];if(!c.r[b])delete c.r[b];if(!c.bk[a])delete c.bk[a];if(!c.bk[b])delete c.bk[b]};
@@ -3298,11 +3298,11 @@ addEventListener('pointerup',e=>{if(G&&G.phase==='kmeter'&&G.ko&&!G.ko.done&&(pe
 const VB_FIX=[{id:'ab-ovr-1',who:/^\s*ari\s+borkar\s*$/i,ovr:1},{id:'ab-full-1',who:/^\s*ari\s+borkar\s*$/i,full:1}];
 /* owner Nov 28: full reset (Settings > RESET VARSITY BOWL, and VB_FIX full): erases every saved Varsity Bowl thing on this device
    (career, coach points, training, facilities, seasons, lineups, builds, drills, win record) and reloads. Keeps Settings and the VB_FIX marks. */
-function vbReset(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^vs-vb/.test(k)&&k!=='vs-vb-fix'&&k!=='vs-vb-settings')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(_){}location.reload()}
+function vbReset(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^vs-vb/.test(k)&&k!=='vs-vb-fix'&&k!=='vs-vb-settings'&&k!=='vs-vb-sync'&&k!=='vs-vb-bak')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));localStorage.setItem('vs-vb-wipe',String(Date.now()))}catch(_){}location.reload()}
 function vbFix(who){if(!who)return;let done={};try{done=JSON.parse(localStorage.getItem('vs-vb-fix')||'{}')||{}}catch(_){}let ch=0;
  for(const f of VB_FIX){if(done[f.id]||!f.who.test(who))continue;done[f.id]=1;ch=1;
   if(f.full){try{localStorage.setItem('vs-vb-fix',JSON.stringify(done))}catch(_){}vbReset();return}
-  if(f.ovr){for(const k in CAR0){CAR0[k].bo={};CAR0[k].db={};if(CAR0[k].fac){CAR0[k].fac.wt=0;CAR0[k].fac.tr=0;CAR0[k].fac.fl=0}}carSave();CFG.build={};saveJ(BKEY,CFG.build)}}
+  if(f.ovr){for(const k in CAR0){CAR0[k].bo={};CAR0[k].db={};if(CAR0[k].fac){CAR0[k].fac.wt=0;CAR0[k].fac.tr=0;CAR0[k].fac.fl=0}}carSave();CFG.build={};saveJ(BKEY,CFG.build);try{localStorage.setItem('vs-vb-wipe',String(Date.now()))}catch(_){}}}
  if(ch){try{localStorage.setItem('vs-vb-fix',JSON.stringify(done))}catch(_){}applyTeam()}}
 /* ---------- messages from the app ---------- */
 addEventListener('message',e=>{const d=e.data;if(!d||!d.vb)return;

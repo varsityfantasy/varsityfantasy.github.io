@@ -4049,7 +4049,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v826 · Nov 29';
+const APP_BUILD='v827 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -8944,7 +8944,58 @@ function vbHTML(){const r=vbRec(),can=!!ME.uid&&ME.mode!=='guest';
   ${can?'':'<p class="hint" style="text-align:center">Sign in to play with your own cards. You will play with a demo team.</p>'}
   <div class="rco-modes" style="margin-top:10px"><button class="btn" data-act="vbOpen">Play</button></div>
   <p class="hint" style="text-align:center;margin-top:8px">Best played with your phone turned sideways.</p></section>`}
+/* v820 (owner Nov 29): Varsity Bowl saves follow the account. Everything the game keeps in localStorage (playbook, career, training, seasons, lineups, builds, drills, film, win record) is
+   merged with a private cloud copy (doc data/users/<uid>/vb, only you can read it) when the app opens and when you open the game, and pushed back while you play and when you close it.
+   Merging only ever ADDS: plays are joined by id (newer edit wins, deleted plays stay deleted via PB.del), numbers keep the higher value, longer lists win, objects join key by key.
+   Not synced: Settings and difficulty (they stay per device), the one-off fix marks. A reset (vs-vb-wipe) replaces the cloud copy instead of merging, so a reset sticks.
+   If another account's save is on this device (vs-vb-sync = a different uid) it is NOT merged into this account: it is parked in vs-vb-bak and this account's cloud save is loaded. */
+const VBS={busy:null,did:0};
+const vbSkip=k=>!/^vs-vb(-|$)/.test(k)||/^vs-vb-(fix|settings|wipe|sync|bak|cfg)$/.test(k);
+const vbKeys=()=>{const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!vbSkip(k))o.push(k)}}catch(_){}return o};
+function vbDeep(a,b){if(a==null)return b;if(b==null)return a;
+  if(Array.isArray(a)&&Array.isArray(b))return b.length>a.length?b:a;
+  if(typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=vbDeep(a[k],b[k]);return o}
+  if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);
+  return a}
+function vbMgPb(a,b){a=a||{};b=b||{};const del=vbDeep(a.del,b.del)||{},m=new Map();
+  (b.plays||[]).forEach(p=>p&&p.id&&m.set(p.id,p));
+  (a.plays||[]).forEach(p=>{if(!p||!p.id)return;const q=m.get(p.id);m.set(p.id,!q||(p.mt||0)>=(q.mt||0)?p:q)});
+  const plays=[...m.values()].filter(p=>!(del[p.id]>(p.mt||0)));
+  return Object.assign({},b,a,{plays,del,auto:a.auto||b.auto})}
+const vbMerge=(k,a,b)=>k==='vs-vb-pbook'?vbMgPb(a,b):vbDeep(a,b);
+const vbLoc=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}};
+/* write=false while the game is open: the game owns localStorage then, so only the cloud copy is updated */
+function vbSync(write){
+  if(VBS.busy)return VBS.busy;
+  if(ME.mode!=='live'||!ME.uid)return Promise.resolve(false);
+  const uid=ME.uid,ref=DB.doc('data/users/'+uid+'/vb');
+  return VBS.busy=(async()=>{try{
+    const snap=await ref.get(),cd=(snap.exists&&snap.data())||{},ck=cd.k||{};
+    let mark=null,wipe=null;try{mark=localStorage.getItem('vs-vb-sync');wipe=localStorage.getItem('vs-vb-wipe')}catch(_){}
+    const out={},loc={};vbKeys().forEach(k=>{const v=vbLoc(k);if(v!=null)loc[k]=v});
+    if(mark&&mark!==uid&&write!==false){
+      /* someone else's save is on this device: park it, load this account's cloud save */
+      try{localStorage.setItem('vs-vb-bak',JSON.stringify({uid:mark,at:Date.now(),k:loc}))}catch(_){}
+      vbKeys().forEach(k=>localStorage.removeItem(k));try{localStorage.removeItem('vs-vb-wipe')}catch(_){}
+      for(const k in ck)if(!vbSkip(k))localStorage.setItem(k,JSON.stringify(ck[k]));
+      try{localStorage.setItem('vs-vb-sync',uid)}catch(_){}VBS.did=1;return true}
+    if(mark&&mark!==uid)return false;
+    if(wipe){Object.assign(out,loc);try{localStorage.removeItem('vs-vb-wipe')}catch(_){}}
+    else for(const k of new Set([...Object.keys(loc),...Object.keys(ck)])){if(vbSkip(k))continue;const m=vbMerge(k,loc[k],ck[k]);if(m!=null)out[k]=m;
+      if(write!==false&&m!=null){const t=JSON.stringify(m);if(t!==localStorage.getItem(k))localStorage.setItem(k,t)}}
+    const pj=JSON.stringify(out);if(pj.length>900000){console.warn('vb sync: too big, skipped');return false}
+    if(pj!==JSON.stringify(ck))await ref.set({k:out,at:Date.now(),v:1});
+    if(write!==false)try{localStorage.setItem('vs-vb-sync',uid)}catch(_){}
+    VBS.did=1;return true}catch(e){return false}finally{VBS.busy=null}})()}
+/* when the app opens and you are signed in: join this device's save with your account's save (once per page load), and push when the page is hidden */
+setInterval(()=>{if(!VBS.did&&!VBS.busy&&ME.mode==='live'&&ME.uid&&!document.querySelector('.vbx'))vbSync(true)},4000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&VBS.did&&!VBS.busy)vbSync(!document.querySelector('.vbx'))});
+setInterval(()=>{if(document.querySelector('.vbx')&&VBS.did&&!VBS.busy)vbSync(false)},30000);
+let vbOp=0;
 function vbOpen(){
+  if(FG_SPORT==='bb'||document.querySelector('.vbx')||vbOp)return;
+  vbOp=1;Promise.race([vbSync(true).catch(()=>0),new Promise(r=>setTimeout(r,3000))]).then(()=>{vbOp=0;vbOpen2()},()=>{vbOp=0;vbOpen2()})}
+function vbOpen2(){
   if(FG_SPORT==='bb'||document.querySelector('.vbx'))return;   /* v762 (owner): open to everyone (was admin only since v721) */
   const el=document.createElement('div');el.className='fgx vbx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Varsity Bowl');
   el.innerHTML=`<iframe class="vbf" title="Varsity Bowl" allow="autoplay" style="position:absolute;border:0;background:#000" src="tools/gridiron/varsity-bowl.html?embed=1&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="width:36px;height:36px;font-size:16px">✕</button>`;
@@ -8953,7 +9004,7 @@ function vbOpen(){
   /* v688: arrow keys pressed while the parent page has focus are passed into the game (jukes) */
   const kf=e=>{if(!document.querySelector('.vbx')){removeEventListener('keydown',kf);return}if(/^(Arrow(Up|Down|Left|Right)|[wasdWASDfFqQpPeEtT ]|Enter|Shift)$/.test(e.key)&&document.activeElement!==fr){e.preventDefault();try{fr.contentWindow.postMessage({vb:'key',k:e.key},'*')}catch(_){}}};addEventListener('keydown',kf);
   const send=()=>{try{const r=vbRoster(),t=vbTeams();fr.contentWindow.postMessage({vb:'init',team:t.team,opps:t.opps,school:t.school,pool:r.pool,real:r.real,admin:!!ME.admin,who:String((myProfile()||{}).name||'')},'*')}catch(_){}};
-  const done=()=>{removeEventListener('message',on);el.remove();document.body.classList.remove('fg-on');if(dirty&&!typing()){dirty=false;try{render(true)}catch(_){}}},
+  const done=()=>{removeEventListener('message',on);el.remove();document.body.classList.remove('fg-on');setTimeout(()=>{try{vbSync(false)}catch(_){}},400);if(dirty&&!typing()){dirty=false;try{render(true)}catch(_){}}},
   on=e=>{const d=e.data;if(!d||!d.vb||e.source!==fr.contentWindow)return;
     if(d.vb==='ready')send();
     else if(d.vb==='close')done();

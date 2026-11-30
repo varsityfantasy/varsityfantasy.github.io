@@ -3359,6 +3359,33 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 }catch(_){}})();
 </script>
 <script>
+/* v855 OTA (owner: "always update the app without needing a new build"). iOS/Android app only. 6 s after launch: if the website's build
+   (sw.js CACHE) is newer than what this phone runs, download the app's code files and store them in IndexedDB 'vs-ota'; native/launcher.html
+   runs them on the next launch. ota-files.txt lists the files. Sanity-checked before saving; any failure keeps the current copy. */
+(function(){try{
+  var C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform())||location.protocol==='https:'||!window.indexedDB)return;
+  var LIVE='https://varsityfantasy.github.io/',DB='vs-ota',ST='f',num=function(v){return parseInt(String(v||'').replace(/\D/g,''),10)||0};
+  var mine=num((window.VS_OTA&&VS_OTA.ver)||(typeof APP_BUILD!=='undefined'?APP_BUILD:'')||'');
+  function idb(){return new Promise(function(res,rej){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST)};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+  function get(k){return idb().then(function(d){return new Promise(function(res){var x=d.transaction(ST).objectStore(ST).get(k);x.onsuccess=function(){res(x.result)};x.onerror=function(){res(null)}})})}
+  function put(k,v){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
+  function check(){if(navigator.onLine===false)return;
+    fetch(LIVE+'sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+      var m=/CACHE\s*=\s*'(varsity-v\d+)'/.exec(t);if(!m)return;
+      return get('pk').then(function(pk){
+        var have=Math.max(num(pk&&pk.ver),mine);if(num(m[1])<=have)return;
+        return fetch(LIVE+'ota-files.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(l){
+          var L=l.split(/\s+/).filter(function(x){return /^[a-zA-Z][a-zA-Z0-9\/._-]*\.(html|js|css)$/.test(x)});if(L.indexOf('index.html')<0)return;
+          return Promise.all(L.map(function(f){return fetch(LIVE+f+'?v='+m[1],{cache:'no-store'}).then(function(r){if(!r.ok)throw f;return r.text()})})).then(function(x){
+            var files={};L.forEach(function(f,i){files[f]=x[i]});
+            for(var f in files)if(/\.html$/.test(f)&&files[f].indexOf('</html>')<0)return;
+            if(files['index.html'].indexOf('APP_BUILD=')<0)return;
+            return put('pk',{ver:m[1],files:files});
+          })})})}).catch(function(){})}
+  setTimeout(check,6000);
+}catch(_){}})();
+</script>
+<script>
 /* v500: iOS/Android app only. The app bundles games.js and ovr.js, so scores used to need an App Store release. Now the app keeps the
    newest copy from the website (data only, parsed as JSON, never run as code): a saved copy is used at launch, then a fresh copy is
    fetched; if it differs it is saved and the app reloads once. The bundled files are the offline fallback. The website is unaffected. */
@@ -4059,7 +4086,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v854 · Nov 30';
+const APP_BUILD='v855 · Nov 30';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -9135,7 +9162,7 @@ function vbOpen(){
 function vbOpen2(){
   if(FG_SPORT==='bb'||document.querySelector('.vbx'))return;   /* v762 (owner): open to everyone (was admin only since v721) */
   const el=document.createElement('div');el.className='fgx vbx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Varsity Bowl');
-  el.innerHTML=`<iframe class="vbf" title="Varsity Bowl" allow="autoplay" style="position:absolute;border:0;background:#000" src="tools/gridiron/varsity-bowl.html?embed=1&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="width:36px;height:36px;font-size:16px">✕</button>`;
+  el.innerHTML=`<iframe class="vbf" title="Varsity Bowl" allow="autoplay" style="position:absolute;border:0;background:#000" src="tools/gridiron/varsity-bowl.html?embed=1&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="width:36px;height:36px;font-size:16px">✕</button>`;{const fr=el.querySelector('iframe.vbf'),oh=window.VS_OTA&&VS_OTA.bowl&&VS_OTA.bowl();if(fr&&oh){fr.removeAttribute('src');fr.srcdoc=oh}}
   document.body.appendChild(el);document.body.classList.add('fg-on');
   const fr=el.querySelector('iframe');
   /* v688: arrow keys pressed while the parent page has focus are passed into the game (jukes) */

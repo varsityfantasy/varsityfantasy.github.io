@@ -2,7 +2,45 @@
 <title>Varsity</title><style>html,body{margin:0;height:100%;background:#061a4d}body{display:flex;align-items:center;justify-content:center}img{width:96px;height:96px;opacity:.9}</style></head>
 <body><img src="logo.png" alt="">
 <script>
-/* Varsity app launcher (native app only). v851: the app opens the copy bundled inside it (app.html), so it works offline and
-   starts instantly. Scores and overalls still refresh from the website on their own (v500). Code changes need an App Store build. */
-location.replace('app.html'+(location.search||''));
+/* Varsity app launcher (native app only).
+   v851: the app runs the copy bundled inside it, so it works offline and starts instantly.
+   v855 (owner: "always update the app without needing a new build"): live updates. On every launch it checks the website's build number
+   (sw.js CACHE, bumped on every push; the check itself is in index.html, 'v855 OTA'). If the site is newer, the app's code files are downloaded in the background and stored on the phone
+   (IndexedDB); the next launch runs them. Same origin as the bundle, so sign-in, saves and Varsity Bowl data are untouched.
+   Offline or anything wrong -> the bundled copy. Images, fonts and vendor files always come from the bundle.
+   Files: ota-files.txt on the site (one path per line) so new code files can be added without an App Store build. */
+(function(){
+  var LIVE='https://varsityfantasy.github.io/',DB='vs-ota',ST='f',
+      DEF=['index.html','basketball.html','games.js','logos.js','stats.js','ovr.js','bh.js','claimidx.js','cardfonts.css','tools/gridiron/varsity-bowl.html','tools/gridiron/vb-data.js','tools/gridiron/bowl-ads.js'];
+  var q=new URLSearchParams(location.search),bb=q.get('p')==='bb';
+  var num=function(v){return parseInt(String(v||'').replace(/\D/g,''),10)||0};
+  function idb(){return new Promise(function(res,rej){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST)};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+  function get(k){return idb().then(function(d){return new Promise(function(res){var x=d.transaction(ST).objectStore(ST).get(k);x.onsuccess=function(){res(x.result)};x.onerror=function(){res(null)}})})}
+  function put(k,v){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
+  function bundled(){var s=location.search;location.replace((bb?'basketball.html':'app.html')+s)}
+  function bver(){return fetch('bundled-version.txt').then(function(r){return r.ok?r.text():''}).catch(function(){return ''})}
+  function run(pk){
+    var F=pk.files,U={},mime=function(p){return /\.css$/.test(p)?'text/css':/\.html$/.test(p)?'text/html':'text/javascript'};
+    for(var p in F)U[p]=URL.createObjectURL(new Blob([F[p]],{type:mime(p)}));
+    /* Varsity Bowl iframe: index.html asks for this (srcdoc keeps the app's origin, so Bowl saves stay the same) */
+    window.VS_OTA={ver:pk.ver,bowl:function(){var h=F['tools/gridiron/varsity-bowl.html'];if(!h)return null;
+      if(U['tools/gridiron/bowl-ads.js'])h=h.replace('src="bowl-ads.js"','src="'+U['tools/gridiron/bowl-ads.js']+'"');
+      if(U['tools/gridiron/vb-data.js'])h=h.replace(/<script>\/\* v755[\s\S]*?<\/script>/,function(){return '<script src="'+U['tools/gridiron/vb-data.js']+'"><\/script>'});
+      return h.replace('<head>','<head><base href="tools/gridiron/">')}};
+    var h=F[bb?'basketball.html':'index.html'];
+    /* local code files -> the downloaded copies */
+    h=h.replace(/(src|href)="([a-zA-Z][a-zA-Z0-9\/._-]*\.(?:js|css))"/g,function(m,a,p){return U[p]?a+'="'+U[p]+'"':m});
+    var shim='<script>(function(){var U='+JSON.stringify(U)+';'
+      +'try{var d=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,"src");Object.defineProperty(HTMLScriptElement.prototype,"src",{get:d.get,set:function(v){d.set.call(this,(typeof v==="string"&&U[v])||v)},configurable:true})}catch(_){}'
+      +'document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var x=a.getAttribute("href");'
+      +'if(x==="basketball.html"||x==="index.html"||x==="./"){e.preventDefault();location.href="index.html?p="+(x==="basketball.html"?"bb":"fb")}},true)})()<\/script>';
+    h=h.replace('<head>','<head>'+shim);
+    document.open();document.write(h);document.close();
+  }
+  Promise.all([get('pk'),bver()]).then(function(a){
+    var pk=a[0];
+    if(pk&&pk.files&&pk.files[bb?'basketball.html':'index.html']&&num(pk.ver)>num(a[1])){try{run(pk)}catch(e){bundled()}}
+    else bundled();
+  }).catch(bundled);
+})();
 </script></body></html>

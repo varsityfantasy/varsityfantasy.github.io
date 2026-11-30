@@ -6,6 +6,7 @@ html = open(f"{root}/{sys.argv[3] if len(sys.argv)>3 else 'index.html'}", encodi
 css = open(f"{root}/fonts.css", encoding='utf-8').read()
 css = re.sub(r'url\(["\']?(?:\./)?(fonts/[^)"\']+\.woff2)["\']?\)', lambda m: f'url({b64(m.group(1), "font/woff2")})', css)
 html = html.replace('<link rel="stylesheet" href="fonts.css">', '<style>' + css + '</style>')
+html = html.replace('<link rel="stylesheet" href="cardfonts.css">', '<style id="edfonts">' + open(f"{root}/cardfonts.css", encoding='utf-8').read() + '</style>')
 logo = b64('logo.png', 'image/png')
 html = html.replace('src="logo.png"', f'src="{logo}"').replace("g.src='logo.png'", f"g.src='{logo}'")
 for js in ('logos.js', 'games.js', 'stats.js', 'ovr.js'):

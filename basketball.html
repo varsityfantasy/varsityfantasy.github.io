@@ -4060,7 +4060,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v828 · Nov 29';
+const APP_BUILD='v829 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5810,8 +5810,8 @@ function edFront(id,r,s){
    +(pct?`<span style="position:absolute;right:${eu(12)};top:${eu(84)};display:flex;align-items:baseline;gap:${eu(4)}"><span style="font:400 ${eu(14)}/1 ${ED_DISP};color:${ink}">+${pct}%</span><span style="font:800 ${eu(7)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">BOOST</span></span>`:'')
    +`<span style="position:absolute;right:${eu(10)};top:${eu(96)};font:400 ${eu(122)}/1 ${ED_DISP};letter-spacing:${eu(-4)};${num}">${o||'–'}</span>`
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(234)};height:1px;background:${line}"></span>`
-   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(242)}"><span style="display:block;font:400 ${eu(17)}/1 ${ED_DISP};letter-spacing:.04em;color:${ink};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(String(c.name||'').toUpperCase())}</span>`
-   +`<span style="display:block;font:600 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub};margin-top:${eu(4)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sch)}</span></span>`
+   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(242)}"><span style="display:block;font:400 ${eu(Math.min(17,Math.floor(290/Math.max(1,String(c.name||'').length))))}/1 ${ED_DISP};letter-spacing:.04em;color:${ink};white-space:nowrap;overflow:hidden">${esc(String(c.name||'').toUpperCase())}</span>`
+   +`<span style="display:block;font:600 ${eu(sch.length>24?6.8:7.5)}/1 ${ED_SANS};letter-spacing:${sch.length>24?'.04em':sch.length>20?'.12em':'.2em'};color:${sub};margin-top:${eu(4)};white-space:nowrap;overflow:hidden">${esc(sch)}</span></span>`
    +stats;
   return edShell(r,s,'ped-f',inner)}
 let _edRk=null;

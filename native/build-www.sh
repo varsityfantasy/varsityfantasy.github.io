@@ -8,5 +8,7 @@ for f in ../basketball.html ../games.js ../logos.js ../stats.js ../ovr.js ../bh.
 cp ../index.html www/app.html
 cp launcher.html www/index.html
 cp -r ../fonts ../icons ../vendor ../ads www/
+# Varsity Bowl (Minigames iframe loads tools/gridiron/varsity-bowl.html; it was missing from the bundle)
+mkdir -p www/tools/gridiron && cp ../tools/gridiron/varsity-bowl.html ../tools/gridiron/vb-data.js ../tools/gridiron/bowl-ads.js www/tools/gridiron/
 # the service worker is for the website only; the app bundles its own files
 echo "www ready: $(du -sh www | cut -f1)"

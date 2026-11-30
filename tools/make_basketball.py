@@ -62,18 +62,23 @@ def load_real():
 
 
 ROSTERS_FILE = os.path.join(os.path.dirname(DATA), 'bb_2627_rosters.txt')
+LY_SLUGS = set()
+IDS_FILE = os.path.join(os.path.dirname(DATA), 'bb_ids.json')
 
 
 def load_rosters_2627():
     """tools/data/bb_2627_rosters.txt: real 2026-27 rosters posted on MaxPreps, '#slug|name,grade(9-12),positions;...'.
     Returns {slug: [dict(n, g(1-4), pos)]}. Only a few schools have posted one so far; re-read MaxPreps to add more."""
     out = {}
+    LY_SLUGS.clear()
     if not os.path.exists(ROSTERS_FILE):
         return out
     for ln in open(ROSTERS_FILE, encoding='utf-8').read().split('\n'):
-        if not ln.startswith('#') or '|' not in ln or ln.startswith('# '):
+        if not ln[:1] in '#@' or '|' not in ln or ln.startswith('# '):
             continue
         slug, body = ln[1:].split('|', 1)
+        if ln[0] == '@':
+            LY_SLUGS.add(slug)   # no 2026-27 roster posted: last season's MaxPreps roster, seniors out, one class up
         rows = []
         for ent in body.split(';'):
             f = ent.split(',', 2)
@@ -231,7 +236,28 @@ def build_data():
     n_ros = n_new = n_fix = n_keep = 0
     for t in real:
         old = t['rows']
-        if t['slug'] in ros and ros[t['slug']]:
+        if t['slug'] in LY_SLUGS:
+            # no 2026-27 roster yet: last season's players with stats (seniors out, one class up) plus anyone else on last
+            # season's MaxPreps roster; the roster list gives the class when last season's stat line had none.
+            rows = [x for x in old if x['g'] != 4]
+            for x in rows:
+                x['g'] = x['g'] + 1 if x['g'] in (1, 2, 3) else 0
+                x['cur'] = True
+            for r in ros[t['slug']]:
+                m = next((x for x in rows if nkey(x['n']) == nkey(r['n'])), None)
+                if m is None:
+                    import difflib
+                    k = difflib.get_close_matches(nkey(r['n']), [nkey(x['n']) for x in rows], 1, .85)
+                    m = next((x for x in rows if k and nkey(x['n']) == k[0]), None)
+                if m:
+                    m['n'], m['g'] = r['n'], r['g'] or m['g']
+                    m['pos'] = m['pos'] or r['pos']
+                else:
+                    r['cur'] = True
+                    rows.append(r)
+                    n_new += 1
+            t['rows'] = rows
+        elif t['slug'] in ros and ros[t['slug']]:
             # this school has posted its real 2026-27 roster: it is the roster, with the real class year of each player.
             # A player listed last year with stats keeps his hidden ranking and a known position; a school that has only
             # posted a few names so far keeps last year's returning players too (the roster is clearly not complete).
@@ -266,11 +292,28 @@ def build_data():
     merge_box(real)
     games = load_games()
 
-    players, pid = [], 3000
+    # player ids stay the same from build to build (ovr.js, saved picks and cards use 'mp'+id): tools/data/bb_ids.json maps
+    # 'School|namekey' -> id; a renamed player (typo fixed) keeps his id by a close name match; a new player gets the next free id.
+    import difflib
+    ids = json.load(open(IDS_FILE)) if os.path.exists(IDS_FILE) else {}
+    used_ids, nxt = set(), max(list(ids.values()) + [3000]) + 1
+    players = []
     for t in real:
         assign_positions(t['rows'])
-        for x in t['rows']:
-            pid += 1
+        mine = {k[len(t['name']) + 1:]: v for k, v in ids.items() if k.startswith(t['name'] + '|')}
+        keys = [nkey(x['n']) for x in t['rows']]
+        for x, k in zip(t['rows'], keys):
+            if k not in mine or mine[k] in used_ids:
+                free = [o for o in mine if mine[o] not in used_ids and o not in keys]
+                m = difflib.get_close_matches(k, free, 1, .85)
+                if m:
+                    mine[k] = mine[m[0]]
+                else:
+                    mine[k] = nxt
+                    nxt += 1
+                ids[t['name'] + '|' + k] = mine[k]
+            pid = mine[k]
+            used_ids.add(pid)
             w = {}
             if SHOW_LAST_YEAR and x['st'] and x['gp'] > 0:
                 # MaxPreps only has season averages for most teams: every finished week carries the per-game average,
@@ -291,6 +334,8 @@ def build_data():
                     w[wk] = [sum(r['s'][j] for r in gl) for j in range(7)] + [len(gl)]
                 pl['gm'] = gm
             players.append(pl)
+    if os.environ.get('BB_IDS_RO') is None:
+        json.dump(ids, open(IDS_FILE, 'w'), sort_keys=True, indent=0)
     # hidden preseason order: last season's fantasy points under the current scoring, weighted by games played.
     # It never shows as a stat; it only decides who sits at the top while everyone is at 0.0.
     rank = {}

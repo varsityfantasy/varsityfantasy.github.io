@@ -29,7 +29,7 @@ BB_PTS = {'pts': 1, 'reb': 1.2, 'ast': 1.5, 'stl': 2, 'blk': 2, 'tov': -2, 'tpm'
 BB_COLS = {'points': 'pts', 'pts': 'pts', 'totalpoints': 'pts', 'rebounds': 'reb', 'totalrebounds': 'reb', 'reb': 'reb', 'totreb': 'reb',
            'assists': 'ast', 'ast': 'ast', 'steals': 'stl', 'stl': 'stl', 'blocks': 'blk', 'blockedshots': 'blk', 'blk': 'blk', 'blocksnum': 'blk',
            'turnovers': 'tov', 'tov': 'tov', 'to': 'tov', 'threepointersmade': 'tpm', 'threepointfieldgoalsmade': 'tpm', '3ptmade': 'tpm',
-           '3pm': 'tpm', 'threepointfgm': 'tpm', 'fg3m': 'tpm', 'threepointersnum': 'tpm'}
+           '3pm': 'tpm', 'threepointsmade': 'tpm', 'threepointfgm': 'tpm', 'fg3m': 'tpm', 'threepointersnum': 'tpm'}
 
 
 # ---------------------------------------------------------------- parsing (offline-testable)
@@ -189,6 +189,14 @@ def fantasy(t, sport):
 
 
 # ---------------------------------------------------------------- the crawl
+RETRY_DAYS = 14
+def recent(g):
+    try:
+        return (datetime.date.today() - datetime.date.fromisoformat(g.get('date') or '')).days <= RETRY_DAYS
+    except ValueError:
+        return False
+
+
 def box_url(g):
     u = g.get('url') or ''
     if not u:
@@ -298,12 +306,16 @@ def run(a, log=print, fetcher=None):
             stat['fetched'] += 1
             if not o:
                 stat['nostats'] += 1
-                done.add(g['id'])
+                if not recent(g):   # owner Nov 29: coaches post stats days later, so a recent game with none is read again next run
+                    done.add(g['id'])
                 if stat['fetched'] >= 40 and stat['nostats'] == stat['fetched']:
                     stop = 'STOPPED: the first %d box scores had no stats object (wrong page address or MaxPreps changed); last page: %s' % (stat['fetched'], box_url(g))
                     break
                 continue
+            empty = False
             for label, P in (football_lines(o) if sport == 'fb' else basketball_lines(o, unknown)):
+                if not P:
+                    empty = True
                 side = team_school(label, g)
                 sc_id = g.get(side + '_id') if side else None
                 sid = sec_of.get(sc_id)
@@ -321,7 +333,8 @@ def run(a, log=print, fetcher=None):
                     e['gl'][g['id']] = [g.get('date') or '', opp, {k: round(v, 2) for k, v in p['k'].items() if v}]
                     for k, v in p['k'].items():
                         e['t'][k] = round(e['t'].get(k, 0) + v, 2)
-            done.add(g['id'])
+            if not (empty and recent(g)):   # one team has not posted yet: read again (players already logged for this game are skipped)
+                done.add(g['id'])
         if stat['fetched'] // 200 != done_n // 200:
             save()
             log('  %d/%d box scores, %d players so far' % (start + len(batch), len(todo), sum(len(v) for v in store.values())))

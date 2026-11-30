@@ -9,6 +9,9 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 - Test once (syntax check + one quick browser check only when the change is visual). Short replies, caveman style ok.
 - Do NOT touch `stats.js` unless the owner asks about player stats. Scores task is PAUSED (owner): do not check scores unless asked.
 
+- Box scores (Nov 29): basketball = `python3 tools/sync_bb_box.py write` (from the daily players collector, which now re-reads recent games until both teams post), then make_basketball. Football finals/playoffs = run `collect_week.js` in the browser by fetching it from raw.githubusercontent (no pasting), copy back only `__Z` plus a roster subset filtered to the players in those games. Never copy big data through the chat.
+- `index.html` line ~89 is 250 KB of embedded fonts: always `| cut -c1-200` grep output.
+
 ## How the repo works
 - `index.html` is the football app and the single source of truth. Single file, no build step. Supabase for accounts and leagues.
 - `basketball.html` is GENERATED. Never edit it by hand. After any change to `index.html` or `tools/make_basketball.py`, run `python3 tools/make_basketball.py` and commit both files. All basketball-only changes go in `tools/make_basketball.py` (string replacements on the football source, plus data and CSS).

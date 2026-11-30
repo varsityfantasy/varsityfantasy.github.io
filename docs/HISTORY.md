@@ -1822,3 +1822,5 @@ Owner ask: Varsity Bowl progress follows the account to every device, combine ev
 - APP_BUILD='v835 · Nov 29' (owner Nov 29): new team card (edTeam): big school logo, name, division, record, points for / allowed per game, Pick em boost; no team overall or top players. Big logo uses the 512 px MaxPreps original (sdHi from api/v1/sections/san-diego/logos.json, background cut, padding trimmed by trimCv), falls back to logos.js 128 px.
 
 - APP_BUILD='v836 · Nov 29' (owner Nov 29: "how your stat counts against a good/bad team is too high"): opponent factor halved in update_ovr.py and update_ovr_bb.py: 1 + .06 x (opp rating - avg)/SD, clipped .92-1.08 (was .12, .75-1.15). Football overalls rebuilt (all sections). San Diego barely moved (175 players by 1-2) because its season ratings are locked and moves are capped per week.
+
+- APP_BUILD='v837 · Nov 29' (owner Nov 29): School Cup removed from the app (Leagues tile, page and banner, intro line). Code and data kept; old Cup prizes and tokens still count and can be opened in the Locker.

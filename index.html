@@ -4050,7 +4050,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v840 · Nov 29';
+const APP_BUILD='v841 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5554,7 +5554,9 @@ const cardsOf=u=>{const c=invOf(u).cards||{},ok=!!((window.OVR_ALL||{})[FG_SPORT
   _cof.set(c,{ok,o});return o};
 /* owner Nov 29: a special card is never rarer than the player's overall band (Epic 80+, Legendary 87+, Mythic 94+); below 80 it shows as Epic, the lowest special */
 const specCap=(id,r)=>{if(!id||!id.startsWith('sc:')||!SPC_R.includes(r))return r;const o=ovrOf(id.split(':')[2]);if(!o)return r;const b=ovrR(o),mx=b==='x'?'x':b==='m'?'m':b==='l'?'l':'e';return SPC_R.indexOf(r)>SPC_R.indexOf(mx)?mx:r};
-const cardVers=(u,id)=>{const c=cardsOf(u)[id]||{};if(id&&id.startsWith('sc:')){const h=new Set(Object.keys(c).filter(r=>c[r]).map(r=>specCap(id,r)));return RAR_ORD.filter(r=>h.has(r))}return (id&&id.startsWith('pc:')?RAR_ALL:RAR_ORD).filter(r=>c[r])};
+const cardVers=(u,id)=>{const c=cardsOf(u)[id]||{};if(id&&id.startsWith('sc:')){const h=new Set(Object.keys(c).filter(r=>c[r]).map(r=>specCap(id,r)));return RAR_ORD.filter(r=>h.has(r))}if(id&&id.startsWith('dc:'))return Object.keys(c).some(r=>c[r])?[duoRar(id)]:[];return (id&&id.startsWith('pc:')?RAR_ALL:RAR_ORD).filter(r=>c[r])};
+/* owner Nov 29: a duo has the rarity of its better player (by overall band) */
+const duoRar=id=>{const o=Math.max(...duoKeys(id).map(k=>ovrOf(k)||0));return o?ovrR(o):'e'};
 function pcSync(){const u=ME.uid;if(!u||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline'||!S.loaded.picks||!((window.OVR_ALL||{})[FG_SPORT]))return;
   const old=invOf(u),raw=old.cards||{},cards=Object.assign({},raw);let n=0;
   for(const id of Object.keys(raw)){const m=/^sc:(prizm|fnl|ticket|streak|arcade):(.+)$/.exec(id);if(!m||!raw[id])continue;cards[id]=null;n++;const pid='pc:'+m[2],b=pcBand(pid);if(b&&!cards[pid])cards[pid]={[b]:1}} /* owner Nov 29: Prizm and Friday Night Lights removed; owned ones become the normal card */
@@ -5635,7 +5637,7 @@ function bndHTML(){const u=ME.uid,done=bndOf(u),all=bndSchools(),N=UI.bndN||12,q
     <section class="card"><div class="bnd-l">${rows.slice(0,N).map(card).join('')||'<p class="empty">No school matches.</p>'}</div>${rows.length>N?`<button class="btn ghost" data-act="bndMore">Show more (${rows.length-N})</button>`:''}</section>`}
 /* ---------- Duo cards and parlays (v401, owner) ----------
    A Duo card is double sided: two teammates on one card (it flips between them). Every school has DUO_N duos, made from pairs of its
-   top 3 players (by season fantasy points). Duos only come Epic, Legendary or Mythical and only drop from the Duo pack.
+   top 3 players (by season fantasy points). Duos only drop from the Duo pack; a duo's rarity is its better player's overall band (owner Nov 29).
    Id = 'dc:<player key>~<player key>'. Owning a duo unlocks a 2-leg parlay on those two players' Over / Under lines in each of their
    games: pick a line and a side for each, the odds multiply, and both have to hit. The duo's best version adds its boost
    (CARD_PCT) to the parlay winnings. Saved in picks/<uid>.parl = {'<week>|<duo id>': {d,w,g,legs:[{k,m,line,s,odds}x2],stake,odds,cb,at}}.
@@ -5655,7 +5657,7 @@ function duoSets(){if(_du.rev===_rev)return _du;const m={},all=[],by={};
 const duoKeys=id=>id.slice(3).split('~');
 function rollDuoTeam(t){const a=duoSets().m[t]||[];return a.length?a[fcRnd(a.length)]:''}
 const dgCan=()=>ME.uid&&ME.mode!=='guest'&&!(invOf(ME.uid).fr||{}).duog;
-function dgShopCard(){return dgCan()?`<section class="card lk-free wp-shop"><div><b>Free Duo card · gift</b><small class="muted">Pick any school and get one of its Duo cards, Epic or better. Use it to parlay those two players.</small></div><button class="btn" data-act="pkOpen" data-v="duogift" data-h="duog">Pick a school</button></section>`:''}
+function dgShopCard(){return dgCan()?`<section class="card lk-free wp-shop"><div><b>Free Duo card · gift</b><small class="muted">Pick any school and get one of its Duo cards. Use it to parlay those two players.</small></div><button class="btn" data-act="pkOpen" data-v="duogift" data-h="duog">Pick a school</button></section>`:''}
 function rollDuo(){const a=duoSets().all;return a.length?a[fcRnd(a.length)]:''}
 function duoInfo(id){const [a,b]=duoKeys(id).map(pByKey),A=a||{name:'Player',school:''},B=b||{name:'Player',school:''};
   return {team:0,duo:1,name:lastN(A.name)+' & '+lastN(B.name),full:A.name+' & '+B.name,school:A.school||B.school,sub:A.name+' & '+B.name+' · '+(A.school||B.school),a:A,b:B}}
@@ -5682,7 +5684,7 @@ function duoArt(id,r,s=54){
    +`<span style="position:absolute;left:${eu(118)};top:${eu(138)};width:${eu(58)};height:${eu(58)};box-sizing:border-box;border-radius:50%;background:${edMix(p1,'#000',.5)};border:${eu(3)} solid ${trim};box-shadow:0 ${eu(4)} ${eu(10)} rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center">${edImg(c.school,`width:${eu(40)};height:${eu(40)}`)}</span>`
    +`<span style="position:absolute;left:${eu(70)};top:${eu(160)};font:400 ${eu(26)}/1 ${ED_DISP};color:${trim};text-shadow:0 ${eu(2)} 0 rgba(0,0,0,.4)">&amp;</span>`
    +half(pb,200)
-   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};bottom:${eu(10)};height:${eu(20)};box-sizing:border-box;border-radius:${eu(10)};background:rgba(0,0,0,.35);border:1px solid ${R.c};display:flex;align-items:center;justify-content:center;gap:${eu(6)}"><span style="font:400 ${eu(13)}/1 ${ED_DISP};color:${R.c}">+${pct}%</span><span style="font:800 ${eu(7)}/1 ${ED_SANS};letter-spacing:.16em;color:#fff">DUO PARLAYS</span></span>`;
+   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};bottom:${eu(10)};height:${eu(20)};box-sizing:border-box;border-radius:${eu(10)};background:rgba(0,0,0,.35);border:1px solid ${R.c};display:flex;align-items:center;justify-content:center;gap:${eu(6)}"><span style="font:400 ${eu(13)}/1 ${ED_DISP};color:${R.c}">+${pct}%</span><span style="font:800 ${eu(7)}/1 ${ED_SANS};letter-spacing:.16em;color:#fff">+${DUO_BOOST}% DUO BOOST</span></span>`;
   return edShell(r,s,'ped-d',inner).replace('<span class="tcard ','<span title="'+esc(c.full)+'" role="img" aria-label="'+esc(c.full)+' duo card" class="tcard ')}
 /* v403 (owner): duo cards flip on their own every 5 seconds and when tapped. Each flip keeps turning the same way, lifts the card and fires a ring in its rarity colour. */
 /* v455: two quarter turns instead of one 180 degree turn: turn edge-on, swap the faces while edge-on, turn out. No mirrored face is ever visible, whatever the browser does with backface-visibility. */
@@ -5704,7 +5706,9 @@ const parlEff=(b,gm)=>parlLegs(b,gm).filter(x=>x.r==='won').reduce((o,x)=>o*(+x.
 const parlWin=(b,gm)=>{const st=+b.stake||0;return (st*parlEff(b,gm)-st)*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100)};
 /* v416 (owner): a Duo's parlay boost is bigger than a player card's */
 const DUO_PCT={e:75,l:100,m:150};
-function duoPct(u,id){const r=cardR(u,id);return r?cardRoll(id,r,u)||0:0} /* owner Nov 29: duos roll like player cards */
+/* owner Nov 29: a duo's parlay boost = its rolled card boost (same ranges as player cards) + the flat duo booster */
+const DUO_BOOST=25;
+function duoPct(u,id){const r=cardR(u,id);return r?(cardRoll(id,r,u)||0)+DUO_BOOST:0}
 UI.pl={};
 function parlHTML(cur,L){
   if(!ME.uid||ME.mode==='guest')return '';
@@ -5727,7 +5731,7 @@ function parlHTML(cur,L){
       else{const pm=propMap(),o0=pm[u.l0.id],o1=pm[u.l1.id],od=Math.round((u.l0.s==='o'?o0.over:o0.under)*(u.l1.s==='o'?o1.over:o1.under)*100)/100,stake=Math.min(u.stake||10,Math.floor(bal)),pct=duoPct(ME.uid,id);
         foot=`<div class="bt-stk"><span class="muted">Wager</span>${[5,10,25,50,100].filter(v=>v<=bal).map(v=>`<button class="chip" data-act="plStake" data-d="${esc(id)}" data-v="${v}" aria-pressed="${stake===v}">${v}</button>`).join('')}</div>
           <div class="bt-go"><span>${od.toFixed(2)}x · win <b>${tk(stake*od-stake+(stake*od-stake)*pct/100+stake)}</b> with your +${pct}% duo boost</span><button class="btn" data-act="plGo" data-d="${esc(id)}" ${stake<1?'disabled':''}>Lock in parlay</button></div>`}}
-    return `<article class="gm parl-c" style="--rc:${R.c}"><div class="parl-h">${duoArt(id,r,120)}<div><b>${esc(c.full)}</b><small style="color:${R.c}">${R.n} duo · +${cardRoll(id,r)}% on parlay winnings</small></div></div>${legRow(ks[0],0)}<div class="parl-plus" aria-hidden="true">+</div>${legRow(ks[1],1)}${foot}</article>`};
+    return `<article class="gm parl-c" style="--rc:${R.c}"><div class="parl-h">${duoArt(id,r,120)}<div><b>${esc(c.full)}</b><small style="color:${R.c}">${R.n} duo · +${cardRoll(id,r)}% + ${DUO_BOOST}% duo booster on parlay winnings</small></div></div>${legRow(ks[0],0)}<div class="parl-plus" aria-hidden="true">+</div>${legRow(ks[1],1)}${foot}</article>`};
   return `<section class="card parl">${head}<p class="muted">Both players have to hit. The odds multiply, and your Duo card boosts the winnings.</p><div class="gm-grid">${ok.map(one).join('')}</div></section>`}
 async function parlGo(id){
   const u=UI.pl[id]||{},pm=propMap(),a=u.l0&&pm[u.l0.id],b=u.l1&&pm[u.l1.id];
@@ -6223,7 +6227,7 @@ async function packOpen(type,how,day,team){
       const st=Object.keys(SPEC)[fcRnd(Object.keys(SPEC).length)],pk=P.team?bandPick(players().filter(p=>!p.sample&&!/x$/.test(p.key)&&p.school===team).map(p=>'pc:'+p.key),r):'',cid=P.team?(pk?'sc:'+st+':'+pk.slice(3):''):rollSpec(st,r);
       if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
     if(P.spc){const cid=rollSpec(P.each?Object.keys(SPEC)[i%Object.keys(SPEC).length]:'',r);if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
-    if(P.duo){const cid=team?rollDuoTeam(team):rollDuo();if(cid){const cur=Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
+    if(P.duo){const cid=team?rollDuoTeam(team):rollDuo();if(cid){const dr=duoRar(cid),cur=Object.assign({},cards[cid]),isDup=Object.keys(cur).some(k=>cur[k]);if(isDup)dup+=RAR[dr].dup;else{cur[dr]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r:dr,dup:isDup});continue}}
     if(P.team){const cid=rollTeamCard(team,r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
     if(fcRnd(10000)<(ACH_CHANCE[type]||0)*100){const aid=rollAch();if(aid){const cur=Object.assign({},cards[aid]),isDup=!!cur.x;if(isDup)dup+=RAR.x.dup;else{cur.x=1;cards[aid]=cur;gotCard=true}got.push({card:aid,r:'x',dup:isDup});continue}}
     if(!P.cos&&!P.gear&&(P.cards||fcRnd(100)<CARD_CHANCE)){let cid=rollCard(r);if(P.cards)for(let k=0;!cid&&k<5;k++)cid=rollCard(r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
@@ -7571,7 +7575,7 @@ function topCardsList(){const u=ME.uid,m=cardsOf(u),out=[],ro={x:-1,m:0,l:1,e:2,
     if(id.startsWith('ac:')){if(!m[id].x)return;const a=achParse(id);if(!a)return;out.push({id,r:'x',v:ACH[a.t].pct,t:'+'+ACH[a.t].pct+'%',w:'on his props · '+ACH[a.t].n+' Immortal'});return}
     const r=cardR(u,id);if(!r)return;
     if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st];if(!S)return;out.push({id,r,v:S.pc[r]||0,t:spcLine(st,r),w:S.n+' · '+S.w.charAt(0).toLowerCase()+S.w.slice(1)})}
-    else if(id.startsWith('dc:'))out.push({id,r,v:cardRoll(id,r)||0,t:'+'+(cardRoll(id,r)||0)+'%',w:'on parlays with both players'});
+    else if(id.startsWith('dc:'))out.push({id,r,v:(cardRoll(id,r)||0)+DUO_BOOST,t:'+'+((cardRoll(id,r)||0)+DUO_BOOST)+'%',w:'on parlays with both players (incl. +'+DUO_BOOST+'% duo booster)'});
     else if(id.startsWith('tc:'))out.push({id,r,v:cardRoll(id,r,u)||0,t:'+'+(cardRoll(id,r,u)||0)+'%',w:'on Pick ’em picks on his team'});
     else if(id.startsWith('pc:'))out.push({id,r,v:cardRoll(id,r,u)||0,t:'+'+(cardRoll(id,r,u)||0)+'%',w:'on his props'})});
   return out.sort((a,b)=>b.v-a.v||(ro[a.r]??-1)-(ro[b.r]??-1)||cardInfo(a.id).name.localeCompare(cardInfo(b.id).name))}

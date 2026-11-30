@@ -1824,3 +1824,5 @@ Owner ask: Varsity Bowl progress follows the account to every device, combine ev
 - APP_BUILD='v836 · Nov 29' (owner Nov 29: "how your stat counts against a good/bad team is too high"): opponent factor halved in update_ovr.py and update_ovr_bb.py: 1 + .06 x (opp rating - avg)/SD, clipped .92-1.08 (was .12, .75-1.15). Football overalls rebuilt (all sections). San Diego barely moved (175 players by 1-2) because its season ratings are locked and moves are capped per week.
 
 - APP_BUILD='v837 · Nov 29' (owner Nov 29): School Cup removed from the app (Leagues tile, page and banner, intro line). Code and data kept; old Cup prizes and tokens still count and can be opened in the Locker.
+
+- APP_BUILD='v838 · Nov 29' (owner Nov 29): basketball scores from High School On SI San Diego Section scoreboard (Nov 27-28) + Fox 5 (Nov 24): 17 scheduled games scored, 24 unscheduled section games added. About 65 played games (Nov 18-25) still have no published score. Football: none pending.

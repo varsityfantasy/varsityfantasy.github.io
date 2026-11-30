@@ -1697,6 +1697,10 @@ const up=e=>{if(!ptr.down)return;if(e.button===2||e.pointerId!==ptr.id)return;if
  if(ptr.scr){ptr.scr=false;return}/* the drag that started a scramble is not a juke or dive */
  gesture(p,dx,dy,l,dt)};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
+/* owner Nov 29 (v845): a lost pointerup (finger lifted off the page, a system swipe, tab switch) left ptr.down stuck, so every later touch counted as a second finger: no throw, no move. When no finger is left on the screen, free it. */
+const ptrFree=()=>{if(ptr.down||ptr.multi){ptr.down=false;ptr.multi=false;ptr.aim=null}};
+for(const ev of['touchend','touchcancel'])addEventListener(ev,e=>{if(e.touches&&e.touches.length===0)setTimeout(()=>{ptrFree()},80)},{passive:true});
+addEventListener('blur',ptrFree);document.addEventListener('visibilitychange',()=>{if(document.hidden)ptrFree()});
 addEventListener('pointerdown',()=>{if(G&&!paused&&G.phase==='play'&&G.pl&&G.pl.jb&&!G.pl.jb.res)jbTap()});
 function gesture(p,dx,dy,l,dt){
  if(paused){paused=false;return}

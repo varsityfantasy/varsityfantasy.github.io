@@ -2760,7 +2760,7 @@ function drawPBook(){
  [['stock','STOCK'],['mix','MIX'],['mine','MY PLAYS']].forEach(([k,l],i)=>{const on=PB.auto===k;btn(W-206+i*66,221,62,18,l,()=>{PB.auto=k;pbSave()},{c:on?'#ffd23f':'#2a3346',tc:on?'#14110a':'#8a93a6'})})}
 /* ---- the designer ---- */
 function drawPDraw(){
- if(!PD){SCR='pbook';return}const c=PD.c;
+ if(!PD){SCR='pbook';return}if(PD.pick&&PD.huddle){drawPDPick();return}const c=PD.c;
  menuBg(22);rect(0,0,W,28,'#0d0b07');rect(0,27,W,1,'#f2c230');
  const HU=PD.huddle;
  if(HU)btn(4,6,36,14,'BACK',()=>pbHuddleEnd(false),{c:'#4a5a4c',tc:'#cfe8cf'});
@@ -2781,7 +2781,7 @@ function drawPDraw(){
  btn(6,by,70,18,PD.anim>=0?'STOP':'PREVIEW >',()=>{PD.anim=PD.anim>=0?-1:0;PD.sel=null},{c:'#7dff7d'});
  btn(80,by,40,18,'UNDO',()=>{if(PD.hist.length){PD.c=JSON.parse(PD.hist.pop());PD.dirty=1}},{c:PD.hist.length?'#9fd8ff':'#2a3346',tc:PD.hist.length?'#14110a':'#5a6378'});
  btn(124,by,40,18,'FLIP',()=>{pdPush();pdFlip();PD.dirty=1;pdMsg('FLIPPED')},{c:'#c9b8ff'});
- btn(168,by,52,18,'REMIX',()=>{pdPush();PD.remix=(PD.remix+1)%PLAYS.length;const s=PLAYS[PD.remix];c.k=s.k;c.r=JSON.parse(JSON.stringify(s.r));c.bk={};if(s.hold)s.hold.forEach(k=>{if(s.sc)return;c.bk[k]=1;delete c.r[k]});c.hot=null;c.tr=null;c.mo=null;c.bp={};PD.dirty=1;pdMsg('BASED ON '+s.n)},{c:'#ff9a4a'});
+ if(PD.huddle)btn(168,by,52,18,'PLAYS',()=>pdPickOpen(),{c:'#ff9a4a'});else btn(168,by,52,18,'REMIX',()=>{pdPush();PD.remix=(PD.remix+1)%PLAYS.length;const s=PLAYS[PD.remix];c.k=s.k;c.r=JSON.parse(JSON.stringify(s.r));c.bk={};if(s.hold)s.hold.forEach(k=>{if(s.sc)return;c.bk[k]=1;delete c.r[k]});c.hot=null;c.tr=null;c.mo=null;c.bp={};PD.dirty=1;pdMsg('BASED ON '+s.n)},{c:'#ff9a4a'});
  btn(276,by,34,18,PB.adv?'ADV':'BASIC',()=>{PB.adv=PB.adv?0:1;pbSave();PD.sel=null;pdMsg(PB.adv?'ADVANCED: MOTION, BLOCKS, LINE':'BASIC: ROUTES AND TRICKS')},{c:PB.adv?'#c9b8ff':'#2a3346',tc:PB.adv?'#14110a':'#cfe8cf'});
  btn(224,by,48,18,'CLEAR',()=>{pdPush();c.r={};c.bk={};c.bp={};c.hot=null;c.tr=null;c.mo=null;PD.sel=null;PD.dirty=1},{c:'#ff6b6b'});
  /* side panel */
@@ -2884,10 +2884,10 @@ function pdAnimDraw(B){PD.anim+=1/60;const t=PD.anim,c=PD.c,tr=c.tr,v=62;
 function pdNear(p){let best=null,bd=10;RK.concat(OLK).forEach(k=>{const a=pdAbs(k),d=Math.hypot(p.x-a.st[0],p.y-a.st[1]);if(d<bd){bd=d;best={k,ext:false}}});
  if(!best&&PD.sel){const a=pdAbs(PD.sel);if(a.rt.length){const e=a.rt[a.rt.length-1];if(Math.hypot(p.x-e[0],p.y-e[1])<12)best={k:PD.sel,ext:true}}}return best}
 const pdIn=p=>p.x>=PBB.x&&p.x<=PBB.x+PBB.w&&p.y>=PBB.y&&p.y<=PBB.y+PBB.h;
-addEventListener('pointerdown',e=>{if(G||SCR!=='pdraw'||!PD)return;const p=toC(e);if(!pdIn(p)||hitBtn(p))return;PD.anim=-1;const n=pdNear(p);
+addEventListener('pointerdown',e=>{if(G||SCR!=='pdraw'||!PD||PD.pick)return;const p=toC(e);if(!pdIn(p)||hitBtn(p))return;PD.anim=-1;const n=pdNear(p);
  if(!n||n.k!==PD.c.hot){const c=PD.c;if(c.tr==='give'&&c.gm==='pitch'&&c.hot){const pts=pbRoutePts(c,c.hot),j=pbProj(pts,p.x-PBB.x-PBB.los,p.y-PBB.y),cur=pbPP(c),cp=cur&&[PBB.x+PBB.los+cur.p[0],PBB.y+cur.p[1]];if(j.d<9||(cp&&Math.hypot(p.x-cp[0],p.y-cp[1])<10)){pdPush();c.pp=Math.round(j.at);PD.dirty=1;PD.ppDrag=1;PD.sel=null;return}}}
  if(n){const a=pdAbs(n.k);PD.drag={k:n.k,ext:n.ext,pts:n.ext?[a.rt[a.rt.length-1].slice()]:[a.st.slice()],moved:0,sx:p.x,sy:p.y};PD.sel=n.k}else PD.sel=null});
-addEventListener('pointermove',e=>{if(G||SCR!=='pdraw'||!PD)return;if(PD.ppDrag&&ptr.down){const c=PD.c,p=toC(e),j=pbProj(pbRoutePts(c,c.hot),p.x-PBB.x-PBB.los,p.y-PBB.y);c.pp=Math.round(j.at);return}if(!PD.drag)return;const p=toC(e),d=PD.drag,l=d.pts[d.pts.length-1];
+addEventListener('pointermove',e=>{if(G||SCR!=='pdraw'||!PD||PD.pick)return;if(PD.ppDrag&&ptr.down){const c=PD.c,p=toC(e),j=pbProj(pbRoutePts(c,c.hot),p.x-PBB.x-PBB.los,p.y-PBB.y);c.pp=Math.round(j.at);return}if(!PD.drag)return;const p=toC(e),d=PD.drag,l=d.pts[d.pts.length-1];
  const x=clamp(p.x,PBB.x+2,PBB.x+PBB.w-2),y=clamp(p.y,PBB.y+8,PBB.y+PBB.h-8);d.moved=Math.max(d.moved,Math.hypot(p.x-d.sx,p.y-d.sy));if(Math.hypot(x-l[0],y-l[1])>=3)d.pts.push([x,y])});
 const pdUp=()=>{if(PD)PD.ppDrag=0;if(G||SCR!=='pdraw'||!PD||!PD.drag)return;const d=PD.drag;PD.drag=null;if(d.moved<8||d.pts.length<3)return;
  const c=PD.c,k=d.k,a=pdAbs(k);let pts=pbSimplify(d.pts,4);let eps=4;while(pts.length>(d.ext?5:7)&&eps<30){eps+=2;pts=pbSimplify(d.pts,eps)}
@@ -2903,7 +2903,7 @@ function pbSimplify(P_,eps){if(P_.length<3)return P_.slice();const a=P_[0],b=P_[
  for(let i=1;i<P_.length-1;i++){const q=P_[i],d=Math.abs((b[0]-a[0])*(a[1]-q[1])-(a[0]-q[0])*(b[1]-a[1]))/L;if(d>dm){dm=d;im=i}}
  if(dm>eps){const l=pbSimplify(P_.slice(0,im+1),eps),r=pbSimplify(P_.slice(im),eps);return l.slice(0,-1).concat(r)}return [a,b]}
 /* keyboard renames the play */
-addEventListener('keydown',e=>{if(G||SCR!=='pdraw'||!PD)return;const k=e.key,c=PD.c;
+addEventListener('keydown',e=>{if(G||SCR!=='pdraw'||!PD||PD.pick)return;const k=e.key,c=PD.c;
  if(k==='Backspace'){e.preventDefault();c.n=c.n.slice(0,-1);PD.dirty=1}
  else if(k==='Enter'){pdSave()}
  else if((e.ctrlKey||e.metaKey)&&(k==='z'||k==='Z')){if(PD.hist.length){PD.c=JSON.parse(PD.hist.pop());PD.dirty=1}}
@@ -2963,11 +2963,49 @@ function pbHuddle(){const S=G.pl;if(!S||!P||!P.def)return;const oy=(G.spotY==nul
  const def=P.def.map(d=>{const k=d.role==='cb'?0:d.role==='s'?oy/2:oy;return {r:d.role,x:Math.round(d.x-los),y:Math.round(d.y-k),z:d.zone?{x:Math.round(d.zone.x-los),y:Math.round(d.zone.y-oy/2)}:null,m:d.man&&d.man.key||null,b:!!d.blitz,spy:!!d.spy}});
  PBH={G,P,camX,camT,fx};G=null;P=null;fx=[];
  pdOpen(null);PD.huddle={def,cov:S.cov,blitz:S.blitz,dn:PBH.G.down,tg:Math.max(1,Math.round((PBH.G.fd-PBH.G.los)/YD)),gl:PBH.G.fd>=GOAL,save:0};PD.c.n='TIMEOUT '+pick(PBN2);
- pdMsg('TIMEOUT! DRAW A PLAY TO BEAT THIS LOOK')}
+ pdPickOpen()}
 function pbHuddleEnd(run){const H=PD&&PD.huddle;if(!PBH)return;let pl=null;
- if(run){if(H.save&&!pdSave(true))return;pl=pbPlay(PD.c)}
+ if(run){if(H.save&&!pdSave(true))return;pl=PD.src&&JSON.stringify(PD.c)===PD.srcJ?PD.src:pbPlay(PD.c)}/* untouched premade play: run the original */
  G=PBH.G;P=PBH.P;camX=PBH.camX;camT=PBH.camT;fx=[];PBH=null;PD=null;SCR='game';
  if(pl){G.forceDef={cov:H.cov,blitz:H.blitz};choosePlay(pl);fx.push({t:'BREAK!',x:G.los+20,y:CY-40,l:1,c:'#ffd23f'})}else G.phase='presnap';sfx.whistle()}
+/* timeout play picker (owner Nov 29): after a timeout, pick a premade play (stock or yours) and RUN it as is, or TWEAK it on the board.
+   PD.pick = {tab:0 mine / 1 stock, pg}. PD.src = the original play; if the board is untouched (PD.srcJ), RUN IT runs the original exactly. */
+function pdLoadPlay(pl){const cust=!!pl.cust,orig=cust?PB.plays.find(q=>q.id===pl.id):null;let c;
+ if(orig){c=JSON.parse(JSON.stringify(orig));c.id='u'+Date.now().toString(36)}
+ else{c={id:'u'+Date.now().toString(36),n:pl.n,k:pl.k,r:JSON.parse(JSON.stringify(pl.r||{})),bk:{},bp:{},hot:pl.hot&&RK.includes(pl.hot)?pl.hot:null,on:1,tr:null,mo:null};if(pl.hold&&!pl.sc)pl.hold.forEach(k=>{c.bk[k]=1;delete c.r[k]})}
+ if(!c.bk)c.bk={};if(!c.bp)c.bp={};pbForm(c);PD.c=c;PD.hist=[];PD.sel=null;PD.anim=-1;PD.dirty=0;PD.src=pl;PD.srcJ=JSON.stringify(c);PD.pick=null}
+function pdPickOpen(){const m=pbMine();PD.pick={tab:PD.pick?PD.pick.tab:(m.length?0:1),pg:0};PD.sel=null;PD.anim=-1}
+function drawPDPick(){const HU=PD.huddle,Pk=PD.pick,mine=pbMine().map(pbPlay),tab=mine.length?Pk.tab:1;
+ menuBg(22);rect(0,0,W,28,'#0d0b07');rect(0,27,W,1,'#f2c230');
+ btn(4,6,36,14,'BACK',()=>{if(PD.src||PD.touched){PD.pick=null}else pbHuddleEnd(false)},{c:'#4a5a4c',tc:'#cfe8cf'});
+ const dn=['','1ST','2ND','3RD','4TH'][HU.dn]||'';txt('TIMEOUT - '+dn+' & '+(HU.gl?'GOAL':HU.tg),48,4,'#ff9a5a',1,'l');txt('PICK A PLAY: RUN IT AS IS OR TWEAK IT',48,15,'#fff',1,'l',true);
+ txt('THEY SHOW',W-118,4,'#9fb7a0',1,'l',true);txt(COVN[HU.cov]||HU.cov,W-118,14,'#ff6b6b',1,'l');
+ [['MY PLAYS',0],['STOCK',1]].forEach(([l,i])=>{const on=tab===i;btn(8+i*72,32,68,15,l+(i===0?' '+mine.length:''),()=>{Pk.tab=i;Pk.pg=0},{c:on?'#ffd23f':'#2a3346',tc:on?'#14110a':'#8a93a6'})});
+ btn(W-138,32,130,15,'BLANK BOARD: DRAW IT',()=>{pdPush();PD.c.r={};PD.c.bk={};PD.c.bp={};PD.c.hot=null;PD.c.tr=null;PD.c.mo=null;PD.c.k='pass';PD.c.n='TIMEOUT '+pick(PBN2);PD.src=null;PD.pick=null;PD.touched=1;pdMsg('DRAW A PLAY TO BEAT THIS LOOK')},{c:'#5ff2ff'});
+ const list=tab===0?mine:PLAYS,per=10,np=Math.max(1,Math.ceil(list.length/per));Pk.pg=clamp(Pk.pg,0,np-1);
+ if(tab===0&&!mine.length)txt('NO PLAYS IN YOUR PLAYBOOK YET',W/2,120,'#8fb39a',1,'c',true);
+ list.slice(Pk.pg*per,Pk.pg*per+per).forEach((pl,i)=>{const x=10+(i%5)*92,y=52+Math.floor(i/5)*88,w=88,h=84;
+  btns.push({x,y,w,h:54,fn:()=>{pdLoadPlay(pl);pdMsg(pl.n+': TWEAK IT, THEN RUN IT')}});
+  const c={k:pl.k,r:{},bk:{},hot:pl.hot,mo:pl.mo,tr:pl.tr};RK.forEach(k=>{if(pl.hold&&pl.hold.includes(k)&&pl.cust)c.bk[k]=1;else if(pl.r[k])c.r[k]=pl.r[k]});
+  /* a soft glow on the plays that beat what they are showing */
+  const good=covBeats(pl,HU.cov,HU.blitz);if(good){const a=.35+.25*Math.sin(tNow*4);rect(x-2,y-2,w+4,h+4,'rgba(125,255,125,'+a.toFixed(2)+')')}
+  pbBoard({x,y,w,h:54,los:52,s:w/300,sy:54/FH},c,{});
+  rect(x-1,y+54,w+2,h-53,'#000');rect(x,y+54,w,h-54,pl.k==='run'?'#2a2410':'#10202a');
+  txt(pl.n.length>14?pl.n.slice(0,14):pl.n,x+w/2,y+57,pl.k==='run'?'#ffd23f':'#fff',1,'c',true);
+  btn(x+3,y+67,40,14,'RUN',()=>{pdLoadPlay(pl);pbHuddleEnd(true)},{c:'#7dff7d'});
+  btn(x+45,y+67,40,14,'TWEAK',()=>{pdLoadPlay(pl);pdMsg(pl.n+': TWEAK IT, THEN RUN IT')},{c:'#9fd8ff'})});
+ if(np>1){btn(W/2-60,229,26,15,'<',()=>{Pk.pg--},{c:'#3d4b3f',tc:'#fff'});txt((Pk.pg+1)+'/'+np,W/2,233,'#cfe8cf',1,'c',true);btn(W/2+34,229,26,15,'>',()=>{Pk.pg++},{c:'#3d4b3f',tc:'#fff'})}
+ if(!SET||SET.cov!==false){const a=.5+.3*Math.sin(tNow*3);txt('GREEN = GOOD VS '+(COVN[HU.cov]||'THIS LOOK'),8,233,'rgba(125,255,125,'+a.toFixed(2)+')',1,'l',true)}}
+/* rough read of which plays beat a coverage: deep shots vs single high / blitz, flats and seams vs Cover 3, short vs deep shells, runs vs light boxes */
+function covBeats(pl,cov,blitz){if(SET.cov===false)return false;const R=Object.values(pl.r||{}).filter(r=>r&&r.length);
+ const far=r=>r.reduce((a,p)=>a+p[0],0),deep=R.filter(r=>far(r)>=170).length,short=R.filter(r=>far(r)<=80).length;
+ if(pl.k==='run')return cov==='c2'||cov==='c4';
+ if(blitz||cov==='blitz1'||cov==='blitz3')return short>=2;
+ if(cov==='c2'||cov==='c2m')return deep>=2||short>=3;
+ if(cov==='c3'||cov==='c3m')return short>=2&&deep>=1;
+ if(cov==='c4')return short>=3;
+ if(cov==='man')return R.some(r=>r.length>=2&&Math.abs(r[r.length-1][1])>=30);
+ return false}
 /* their defense on the chalkboard */
 function pbDefDraw(B,H){const X=(x,y)=>[Math.round(B.x+(B.los+x)*B.s),Math.round(B.y+y*B.sy)];
  H.def.forEach(d=>{const [px,py]=X(d.x,d.y),col=d.b?'#ff9a3a':'#ff6b6b';

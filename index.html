@@ -4049,7 +4049,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v827 · Nov 29';
+const APP_BUILD='v828 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5824,7 +5824,7 @@ function edFront(id,r,s){
   const inner=`<span style="position:absolute;inset:0;background:linear-gradient(165deg,${edMix(bg,'#fff',.08)} 0%,${bg} 45%,${deep} 100%)"></span>`
    +`<span style="position:absolute;inset:0;background:radial-gradient(circle,${edA(ink,.07)} ${eu(.7)},transparent ${eu(1)}) 0 0/${eu(4)} ${eu(4)}"></span>`
    +edImg(c.school,`position:absolute;right:${eu(-70)};bottom:${eu(40)};width:${eu(240)};height:${eu(240)};opacity:.10;filter:grayscale(1) ${light?'brightness(0)':'brightness(3)'}`)
-   +`<span style="position:absolute;left:0;top:0;bottom:0;width:${eu(54)};overflow:hidden;background:rgba(0,0,0,.14)"><span style="position:absolute;left:${eu(-121)};top:${eu(160)};width:${eu(296)};transform:rotate(-90deg);font:400 ${eu(52)}/1 ${ED_DISP};color:transparent;-webkit-text-stroke:${eu(1.5)} ${edA(ink,.6)};white-space:nowrap">${esc(lastN(c.name).toUpperCase())}</span></span>`
+   +`<span style="position:absolute;left:0;top:0;bottom:0;width:${eu(54)};overflow:hidden;background:rgba(0,0,0,.14)"><span style="position:absolute;left:${eu(-121)};top:${eu(146)};width:${eu(296)};transform:rotate(-90deg);font:400 ${eu(52)}/1 ${ED_DISP};color:transparent;-webkit-text-stroke:${eu(1.5)} ${edA(ink,.6)};white-space:nowrap">${esc(lastN(c.name).toUpperCase())}</span></span>`
    +`<span style="position:absolute;left:${eu(54)};top:0;bottom:0;width:${eu(4)};background:${ED_FR[r]||ED_FR.c}"></span>`
    +edBand(r)
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(27)};display:flex;justify-content:space-between;align-items:flex-start"><span style="display:block"><span style="display:block;font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">${pw?'★ PLAYER OF THE WEEK':'26/27 SEASON'}</span>`

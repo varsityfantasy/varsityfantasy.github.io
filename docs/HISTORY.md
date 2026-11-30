@@ -1804,3 +1804,5 @@ Owner ask: Varsity Bowl progress follows the account to every device, combine ev
 - Merge only adds: plays joined by id (`mt` stamp, newer wins; `PB.del` tombstones keep deleted plays gone), numbers keep the max, longer arrays win, objects join per key. Not synced: `vs-vb-settings`, `vs-vb-cfg`, `vs-vb-fix`, `vs-vb-wipe/sync/bak`.
 - A reset (`vbReset`, VB_FIX ovr) sets `vs-vb-wipe`; the next sync replaces the cloud copy with local so the reset sticks.
 - Shared device: `vs-vb-sync` = uid of the last synced account. A different account signing in gets its own cloud save; the old local save is parked in `vs-vb-bak` and never merged into the new account.
+
+- APP_BUILD='v828 · Nov 29' (owner Nov 29): Editorial card front: side last name moved up so its first letter is no longer cut off at the bottom.

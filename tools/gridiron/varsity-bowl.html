@@ -1222,7 +1222,7 @@ function drawJB(){const S=G.pl,J=S&&S.jb;if(!J||!S.ball)return;if(S.ball.done&&(
 /* throw it backwards and the QB tucks it and runs */
 function scramble(keep){const S=G.pl,Q=P.qb;if(!S||S.thrown||S.done||S.carrier||S.t<S.snapT)return;S.carrier=Q;Q.ball=true;Q.manual=false;Q.rt=[];Q.ri=0;Q.spd=(60+32*Q.q.spd)*SPD*1.0;Q.f=1;S.qbRan=true;dbScr();if(!keep){ptr.sx=ptr.x;ptr.sy=ptr.y}ptr.t0=performance.now();/* owner Nov 26: he takes off right away, even mid-drop from under center (no backpedal first) */Q.vx=Q.spd*.45;Q.vy=0;Q.cs=.2;fx.push({t:'SCRAMBLE!',x:Q.x,y:Q.y-26,l:.7,c:'#fff'});P.def.forEach(d=>d.fr=Math.min(d.fr,S.t))}
 /* the throw: you aim. The ball flies to the spot you tap (or drag to and release); whoever is there when it lands can catch it */
-/* owner Nov 29: BULLET PASS: hold the pull-back and tap the left side of the screen with a second finger (computer: press B while pulling): a low, fast, flat throw, a little less accurate */
+/* owner Nov 29: BULLET PASS: hold the pull-back and tap anywhere on the screen with a second finger (v850: any spot; it used to be the left half only) (computer: press B while pulling): a low, fast, flat throw, a little less accurate */
 function throwAt(wx,wy,lob,bul){
  const S=G.pl,Q=P.qb;if(!S||S.thrown||S.done||S.carrier||S.tos||S.t<S.snapT+.15||(S.paE&&S.t<S.paE))return;
  S.thrown=true;G.st.att++;psAdd(P.qb.name,'QB','att');
@@ -1691,8 +1691,8 @@ function layout(){const vw=innerWidth,vh=innerHeight;lay.rot=vh>vw*1.05;const aw
 function toC(e){const dx=e.clientX-innerWidth/2,dy=e.clientY-innerHeight/2,s=lay.s;const u=lay.rot?dy/s:dx/s,v=lay.rot?-dx/s:dy/s;return{x:W/2+u,y:H/2+v}}
 function hitBtn(p){for(let i=btns.length-1;i>=0;i--){const b=btns[i];if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)return b}return null}
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('pointerdown',e=>{e.preventDefault();try{window.focus()}catch(_){}if(e.pointerType==='touch'&&ptr.down&&e.pointerId!==ptr.id&&e.clientX<innerWidth/2&&G&&G.phase==='play'&&G.pl&&!G.pl.thrown&&!G.pl.carrier&&G.pl.pl.k==='pass'){ptr.bullet=true;sfx.tap();return}
-if(e.button===2||(e.pointerType==='touch'&&ptr.down&&e.pointerId!==ptr.id)){ptr.multi=true;const S0=G&&G.phase==='play'&&G.pl;if(S0&&S0.carrier&&!S0.done&&!S0.jb)deadLeg(S0.carrier);return}const p=toC(e);ptr.down=true;ptr.bullet=false;ptr.id=e.pointerId;ptr.x=ptr.sx=p.x;ptr.y=ptr.sy=p.y;ptr.t0=performance.now();ptr.moved=0;ptr.scr=false;ptr.hitb=hitBtn(p);ptr.still=performance.now();ptr.lx=p.x;ptr.ly=p.y;ptr.pdn=true;try{cv.setPointerCapture&&0}catch(_){}},{passive:false});
+addEventListener('pointerdown',e=>{e.preventDefault();try{window.focus()}catch(_){}if(e.pointerType==='touch'&&ptr.down&&e.pointerId!==ptr.id&&G&&G.phase==='play'&&G.pl&&!G.pl.thrown&&!G.pl.carrier&&G.pl.pl.k==='pass'){ptr.bullet=true;sfx.tap();return}
+if(e.button===2||(e.pointerType==='touch'&&ptr.down&&e.pointerId!==ptr.id)){ptr.multi=true;const S0=G&&G.phase==='play'&&G.pl;if(S0&&S0.carrier&&!S0.done&&!S0.jb)deadLeg(S0.carrier);return}const p=toC(e);ptr.down=true;ptr.bullet=false;ptr.pt=e.pointerType;ptr.id=e.pointerId;ptr.x=ptr.sx=p.x;ptr.y=ptr.sy=p.y;ptr.t0=performance.now();ptr.moved=0;ptr.scr=false;ptr.hitb=hitBtn(p);ptr.still=performance.now();ptr.lx=p.x;ptr.ly=p.y;ptr.pdn=true;try{cv.setPointerCapture&&0}catch(_){}},{passive:false});
 addEventListener('pointermove',e=>{if(!ptr.down||e.pointerId!==ptr.id)return;const p=toC(e);ptr.x=p.x;ptr.y=p.y;ptr.moved=Math.max(ptr.moved,Math.hypot(p.x-ptr.sx,p.y-ptr.sy));if(G&&G.phase==='presnap'&&G.pl&&G.pl.pl.k==='pass'&&!ptr.hitb&&ptr.moved>10)snap();
  /* owner Nov 25: drag forward (toward the end zone) after the snap and the QB takes off right away; keep holding to steer him */
  {const S=G&&G.phase==='play'&&G.pl;if(S&&!S.thrown&&!S.carrier&&!S.done&&S.pl.k==='pass'&&!ptr.hitb&&S.t>=S.snapT){const ddx=p.x-ptr.sx,ddy=p.y-ptr.sy;if(ddx>14&&ddx>Math.abs(ddy)*.6){ptr.scr=true;scramble(true)}}}if(Math.hypot(p.x-ptr.lx,p.y-ptr.ly)>2){ptr.still=performance.now();ptr.lx=p.x;ptr.ly=p.y}},{passive:false});
@@ -1818,6 +1818,7 @@ function drawWorld(){
  if(!S&&P===null){const x=Math.round(G.los-camX);fball(x,FT+CY-2,0)}
  /* slingshot aim: a dotted arc to where the ball will land, with the catch star there */
  if(ptr.bullet&&ptr.down&&G.phase==='play'&&S&&!S.thrown)txt('BULLET PASS',W/2,24,'#ffb84a',1,'c',true);
+ else if(ptr.pt==='touch'&&ptr.down&&ptr.moved>10&&G.phase==='play'&&S&&!S.thrown&&!S.carrier&&S.pl.k==='pass')txt('TAP 2ND FINGER = BULLET',W/2,24,'#ffe9b0',1,'c',true);
  if(G.phase==='play'&&S&&!S.thrown&&!S.carrier&&!S.done&&S.pl.k==='pass'){const a=aimInfo();if(a&&a.x>=P.qb.x-3){const Q=P.qb,qx=Q.x-camX,qy=FT+Q.y-12,tx=a.x-camX,ty=FT+clamp(a.y,2,FH-2),hh=a.lob?36:14;
    g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.moveTo(Math.round(ptr.sx)+.5,Math.round(ptr.sy)+.5);g.lineTo(Math.round(ptr.x)+.5,Math.round(ptr.y)+.5);g.stroke();rect(ptr.sx-2,ptr.sy-2,4,4,'#fff');
    {const m=Math.max(8,Math.round(a.dist/12));for(let k=1;k<m;k++){const u=k/m;rect(Math.round(qx+(tx-qx)*u),Math.round(qy+12+(ty-qy-12)*u),2,1,'rgba(0,0,0,.45)')}}

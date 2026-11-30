@@ -2963,6 +2963,7 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 .wks-signature .wko-sc2{background:radial-gradient(circle,#ffe9a0 0 1.5px,transparent 2.5px) 0 0/70px 70px;opacity:.6;animation:wksTw 1.6s ease-in-out infinite}
 .wks-fnl .wko-bg{background:linear-gradient(#030914,#0b2c16 70%,#103a1e)}.wks-fnl .wko-sc{background:conic-gradient(from 180deg at 18% -5%,transparent 0 40%,rgba(255,244,190,.45) 46% 54%,transparent 60%),conic-gradient(from 180deg at 82% -5%,transparent 0 40%,rgba(255,244,190,.45) 46% 54%,transparent 60%);animation:wksTw 1.2s ease-in-out infinite}
 .wks-fnl .wko-sc2{background:radial-gradient(circle,#fff 0 3px,transparent 4px) 0 0/34px 40px;-webkit-mask:linear-gradient(#000 0 14%,transparent 18%);opacity:.9}.wks-fnl .wko-lamps{opacity:1}
+.wks-captain .wko-bg{background:radial-gradient(circle at 50% 40%,#0f3b36,#02060a 75%)}.wks-hometurf .wko-bg{background:repeating-linear-gradient(180deg,#2f7a35 0 40px,#276a2d 40px 80px)}
 .wks-headline .wko-bg{background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 6px,transparent 6px 18px),#d8d3c2}.wks-headline .wko-k,.wks-headline .wko-sch,.wks-headline .wko-lb,.wks-headline .wko-sub{color:#14110a;text-shadow:none}.wks-headline .wko-pos,.wks-headline .wko-num{color:#14110a;text-shadow:none;-webkit-text-fill-color:#14110a}
 .wks-headline .wko-sc{background:radial-gradient(circle at 20% 30%,#fff 0 6px,transparent 7px);animation:wksFlash 1.1s steps(1) infinite}.wks-headline .wko-sc2{background:radial-gradient(circle at 78% 62%,#fff 0 6px,transparent 7px);animation:wksFlash 1.1s .5s steps(1) infinite}
 .wks-rivalry .wko-bg{background:linear-gradient(110deg,#5a0a30 0 49.5%,#0a1d5a 50.5%)}.wks-rivalry .wko-sc{background:linear-gradient(110deg,transparent 47%,#fff 49% 51%,transparent 53%);filter:drop-shadow(0 0 22px #fff);animation:wksBolt 1.2s steps(2,end) infinite}
@@ -4060,7 +4061,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v830 · Nov 29';
+const APP_BUILD='v831 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5527,50 +5528,51 @@ const cardsOf=u=>{const c=invOf(u).cards||{},ok=!!((window.OVR_ALL||{})[FG_SPORT
   for(const [id,v] of Object.entries(c)){let x=typeof v==='string'?{[v]:1}:(v||{});const b=ok&&pcBand(id);if(b)x=Object.keys(x).some(k=>x[k])?{[b]:1}:{};o[id]=x}
   _cof.set(c,{ok,o});return o};
 /* owner Nov 29: a special card is never rarer than the player's overall band (Epic 80+, Legendary 87+, Mythic 94+); below 80 it shows as Epic, the lowest special */
-const specCap=(id,r)=>{if(!id||!id.startsWith('sc:')||!SPC_R.includes(r))return r;const o=ovrOf(id.split(':')[2]);if(!o)return r;const b=ovrR(o),mx=b==='m'||b==='x'?'m':b==='l'?'l':'e';return SPC_R.indexOf(r)>SPC_R.indexOf(mx)?mx:r};
+const specCap=(id,r)=>{if(!id||!id.startsWith('sc:')||!SPC_R.includes(r))return r;const o=ovrOf(id.split(':')[2]);if(!o)return r;const b=ovrR(o),mx=b==='x'?'x':b==='m'?'m':b==='l'?'l':'e';return SPC_R.indexOf(r)>SPC_R.indexOf(mx)?mx:r};
 const cardVers=(u,id)=>{const c=cardsOf(u)[id]||{};if(id&&id.startsWith('sc:')){const h=new Set(Object.keys(c).filter(r=>c[r]).map(r=>specCap(id,r)));return RAR_ORD.filter(r=>h.has(r))}return (id&&id.startsWith('pc:')?RAR_ALL:RAR_ORD).filter(r=>c[r])};
 function pcSync(){const u=ME.uid;if(!u||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline'||!S.loaded.picks||!((window.OVR_ALL||{})[FG_SPORT]))return;
   const old=invOf(u),raw=old.cards||{},cards=Object.assign({},raw);let n=0;
-  for(const id of Object.keys(raw)){const m=/^sc:(prizm|fnl):(.+)$/.exec(id);if(!m||!raw[id])continue;cards[id]=null;n++;const pid='pc:'+m[2],b=pcBand(pid);if(b&&!cards[pid])cards[pid]={[b]:1}} /* owner Nov 29: Prizm and Friday Night Lights removed; owned ones become the normal card */
+  for(const id of Object.keys(raw)){const m=/^sc:(prizm|fnl|ticket|streak|arcade):(.+)$/.exec(id);if(!m||!raw[id])continue;cards[id]=null;n++;const pid='pc:'+m[2],b=pcBand(pid);if(b&&!cards[pid])cards[pid]={[b]:1}} /* owner Nov 29: Prizm and Friday Night Lights removed; owned ones become the normal card */
   for(const [id,v] of Object.entries(raw)){const b=pcBand(id);if(!b||!cards[id])continue;const x=typeof v==='string'?{[v]:1}:(v||{});
     const ks=Object.keys(x).filter(k=>x[k]);if(!ks.length||(ks.length===1&&ks[0]===b))continue;const y={};Object.keys(x).forEach(k=>y[k]=0);y[b]=1;cards[id]=y;n++}
-  if(!n)return;S.picks[u]=Object.assign({},S.picks[u],{inv:Object.assign({},old,{cards})});
-  upsert('picks/'+u,{inv:{cards}}).catch(()=>{S.picks[u]=Object.assign({},S.picks[u],{inv:old})})}
+  if(!n)return;const ak=arcBonus(u)-(+old.arcKeep||0),patch={cards};if(ak>0)patch.arcKeep=(+old.arcKeep||0)+ak; /* keep tokens Arcade cards already paid */
+  S.picks[u]=Object.assign({},S.picks[u],{inv:Object.assign({},old,patch)});
+  upsert('picks/'+u,{inv:patch}).catch(()=>{S.picks[u]=Object.assign({},S.picks[u],{inv:old})})}
 const cardR=(u,id)=>{const v=cardVers(u,id);return v.length?v[v.length-1]:''};
 const cardPct=(u,id,ctx)=>{const r=cardR(u,id),sc=id.startsWith('tc:')?id.slice(3):((pByKey(id.slice(3))||{}).school||'');return Math.max(r?cardRoll(id,r,u):0,id.startsWith('pc:')?Math.max(achBest(u,id.slice(3)),specRoll(u,id.slice(3))):0)+(sc?bndBoost(u,sc):0)+(id.startsWith('pc:')?specProp(u,id.slice(3),ctx):id.startsWith('tc:')?specTeam(u,id.slice(3)):0)};
 /* v420 (owner): nine special player cards (ids sc:<style>:<playerKey>, Epic / Legendary / Mythical only). Each style has its own look and its own boost rule.
    Their boost is added on top of the player's normal card. Hot Streak counts his props you won in a row, Playbook only counts on parlay legs,
    Friday Night Lights only on Friday games, Headline only on Overs, Rivalry only when his team is away, Ticket and Signature also touch his team's Pick ’em,
    Arcade pays tokens per daily-challenge day you played. */
-const SPC_R=['e','l','m'];
+const SPC_R=['e','l','m','x'];
 const SPEC={
-  ticket:{n:'Game Ticket',c:'#FF5A4F',pc:{e:40,l:60,m:90},u:'%',w:'Pick ’em picks on his team',d:'Admit one. Boosts your Pick ’em picks on his team’s games.'},
-  streak:{n:'Hot Streak',c:'#FF8A1F',pc:{e:8,l:12,m:16},u:'% per win in a row',w:'His props (up to 5 wins in a row)',d:'Heats up. Each prop of his you have won in a row adds the boost, up to five.'},
-  playbook:{n:'Playbook',c:'#4C8DFF',pc:{e:30,l:45,m:70},u:'%',w:'Parlay legs that have him',d:'Drawn up for parlays. Boosts every parlay that has him in it.'},
-  signature:{n:'Signature',c:'#FFC23D',pc:{e:25,l:40,m:60},u:'%',w:'His props, plus a smaller boost on his team’s Pick ’em',d:'Signed and numbered gold. Boosts his props, and a little on his team’s Pick ’em.'},
-  headline:{n:'Headline',c:'#F4F1E8',pc:{e:45,l:70,m:100},u:'%',w:'Over picks on him',d:'Front page. Boosts your Over picks on him.'},
-  rivalry:{n:'Rivalry',c:'#FF2E88',pc:{e:45,l:70,m:100},u:'%',w:'His props when his team is the road team',d:'Road game energy. Boosts his props when his team travels.'},
-  arcade:{n:'Arcade',c:'#C06BFF',pc:{e:2,l:4,m:8},u:' tokens a day',w:'Every day you play the daily challenge',d:'Insert coin. Pays tokens every day you play the daily challenge.'}};
-const SPEC_TEAM={ticket:null,signature:{e:10,l:15,m:25}};
+  playbook:{n:'Playbook',c:'#4C8DFF',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'IN PARLAYS',w:'Parlays that have him',d:'Drawn up for parlays. Extra boost on every parlay that has him in it.'},
+  signature:{n:'Signature',c:'#FFC23D',pc:{e:5,l:8,m:12,x:15},u:'%',tag:'HIS PROPS',w:'His props, always on',d:'Signed and certified. A little extra on every prop of his, always on.'},
+  headline:{n:'Headline',c:'#E8322E',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'OVER PICKS',w:'Your Over picks on him',d:'Front page. Extra boost on your Over picks on him.'},
+  rivalry:{n:'Rivalry',c:'#FF2E88',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'ROAD GAMES',w:'His props in road games',d:'Main event. Extra boost on his props when his team is on the road.'},
+  captain:{n:'Captain',c:'#2EE6C5',pc:{e:3,l:5,m:7,x:10},u:'%',tag:'TEAMMATES',w:'Every teammate’s props',d:'Wears the C. Every one of his teammates gets an extra boost on their props.'},
+  hometurf:{n:'Home Turf',c:'#9BE15D',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'HOME GAMES',w:'His props in home games',d:'Defend the field. Extra boost on his props when his team is at home.'}};
+const SPEC_TEAM={};const ARC_OLD={e:2,l:4,m:8}; /* owner Nov 29: old Arcade card payout, kept only for the token history (inv.arcKeep) */
 const SPC_CHANCE=14;   /* % of Epic+ cards in ordinary packs that come out as a special card */
 function specRaw(u,st,key){const c=(invOf(u).cards||{})['sc:'+st+':'+key];if(!c)return '';let r='';if(typeof c==='string')r=SPC_R.includes(c)?c:'';else for(const x of SPC_R)if(c[x])r=x;return r?specCap('sc:'+st+':'+key,r):''}
 function specStreak(u,key){const gm=gameMap();let n=0;for(const b of Object.values(propsOf(u)).filter(b=>b&&b.k===key).sort((x,y)=>(+y.at||0)-(+x.at||0))){const res=propResult(b,gm);if(res==='won')n++;else if(res==='lost')break}return Math.min(5,n)}
 function specProp(u,key,ctx){let t=0;const p=pByKey(key),g=ctx&&ctx.game;
-  for(const st of Object.keys(SPEC)){const r=specRaw(u,st,key);if(!r||st==='arcade'||st==='ticket')continue;const v=SPEC[st].pc[r];
+  for(const st of Object.keys(SPEC)){if(st==='captain')continue;const r=specRaw(u,st,key);if(!r)continue;const v=SPEC[st].pc[r]||0;
     if(st==='signature')t+=v;else if(!ctx)continue;
-    else if(st==='streak')t+=v*specStreak(u,key);
     else if(st==='playbook'){if(ctx.parl)t+=v}
     else if(st==='headline'){if(ctx.s==='o')t+=v}
-    else if(st==='rivalry'){if(g&&p&&g.a===p.school)t+=v}}
+    else if(st==='rivalry'){if(g&&p&&g.a===p.school)t+=v}
+    else if(st==='hometurf'){if(g&&p&&g.h===p.school)t+=v}}
+  if(p)for(const id of Object.keys(invOf(u).cards||{})){if(!id.startsWith('sc:captain:'))continue;const k=id.slice(11);if(k===key)continue;const q=pByKey(k);if(!q||q.school!==p.school)continue;const r=specRaw(u,'captain',k);if(r)t+=SPEC.captain.pc[r]||0}
   return t}
-function specTeam(u,school){let t=0;for(const id of Object.keys(invOf(u).cards||{})){if(!id.startsWith('sc:ticket:')&&!id.startsWith('sc:signature:'))continue;const [,st,key]=id.split(':'),p=pByKey(key);if(!p||p.school!==school)continue;const r=specRaw(u,st,key);if(r)t+=st==='ticket'?SPEC.ticket.pc[r]:SPEC_TEAM.signature[r]}return t}
-function arcBonus(u){let t=0;const d=+fgRec(u).days||0;if(!d)return 0;for(const id of Object.keys(invOf(u).cards||{})){if(!id.startsWith('sc:arcade:'))continue;const r=specRaw(u,'arcade',id.split(':')[2]);if(r)t+=SPEC.arcade.pc[r]*d}return t}
+function specTeam(u,school){return 0}
+function arcBonus(u){let t=0;const d=+fgRec(u).days||0;if(!d)return 0;for(const id of Object.keys(invOf(u).cards||{})){if(!id.startsWith('sc:arcade:'))continue;const c=(invOf(u).cards||{})[id];if(!c)continue;let r='';if(typeof c==='string')r=c;else for(const x of ['e','l','m'])if(c[x])r=x;if(ARC_OLD[r])t+=ARC_OLD[r]*d}return t+(+invOf(u).arcKeep||0)}
 const spcLine=(st,r)=>{const S=SPEC[st];return '+'+S.pc[r]+S.u};
 /* v423 (owner): special cards only exist for the top 25 players of each position, ranked by overall (ties by key). Cards people already own stay. */
 const SPC_TOP=25;let _sp25=null;
 function specPool(){const cp=cardPools();if(_sp25&&_sp25.rev===cp.rev)return _sp25.pl;const by={};
   for(const id of cp.pl){const k=id.slice(3),p=pByKey(k);if(!p)continue;const o=ovrOf(k);if(!o)continue;const pos=p.pos==='DEF'?(p.sub||'DEF'):p.pos;(by[pos]=by[pos]||[]).push([o,id])}
-  let pl=[];for(const a of Object.values(by)){a.sort((x,y)=>y[0]-x[0]||(x[1]<y[1]?-1:1));pl=pl.concat(a.slice(0,SPC_TOP).map(x=>x[1]))}
+  let pl=[];for(const a of Object.values(by)){pl=pl.concat(a.map(x=>x[1]))} /* owner Nov 29: every player can come as a special (rarity follows overall, so Epic+ means 80+) */
   if(!pl.length)pl=cp.pl;_sp25={rev:cp.rev,pl};return pl}
 /* owner Nov 29: a special card also gives the random boost of its rarity (like a normal card); the player's best card roll counts, then the special's own effect is added */
 function specRoll(u,key){let b=0;for(const st of Object.keys(SPEC)){const r=specRaw(u,st,key);if(r)b=Math.max(b,cardRoll('sc:'+st+':'+key,r,u))}return b}
@@ -5758,7 +5760,7 @@ function cardInfo(id){if(id.startsWith('dc:'))return duoInfo(id);if(id.startsWit
   if(id.startsWith('tc:')){const t=id.slice(3);return {team:1,name:t,school:t,sub:'Team card'}}
   const p=pByKey(id.slice(3));return p?{team:0,name:p.name,school:p.school,sub:(p.pos==='DEF'?(p.sub||'DEF'):p.pos)+' · '+p.school,key:p.key}:{team:0,name:'Player',school:'',sub:''}}
 /* v423 (owner): single player cards flip in the card view. Front = OVR in the corner, crest, name and school; back = what the card does to your bets. */
-function pcBack(id,r,s){const c=cardInfo(id),R=RAR[r]||RAR.c,sp=c.spc?SPEC[c.spc]:null;if(!sp&&!c.team&&c.key)return edBack(id,r,s);const ln=esc(lastN(c.name)),pct=cardRoll(id,r)||0;
+function pcBack(id,r,s){const c=cardInfo(id),R=RAR[r]||RAR.c,sp=c.spc?SPEC[c.spc]:null;if(!c.team&&c.key)return edBack(id,r,s);const ln=esc(lastN(c.name)),pct=cardRoll(id,r)||0;
   const big='+'+pct+'%',cls=sp?` spc sp-${c.spc}`:'',sk=sp?`--sk:${sp.c};`:'';
   const body=sp
     ?`<b class="pb-k">${esc(sp.n)} · ${esc(spcLine(c.spc,r))}</b><i class="pb-d">+${pct}% on every prop you win on ${ln}, plus: ${esc(sp.d)}</i><span class="pb-w"><small>Special works on</small>${esc(sp.w)}</span>`
@@ -5786,57 +5788,121 @@ const ED_SANS="Jost,var(--f-body,system-ui),sans-serif",ED_DISP="Anton,'Barlow C
 function edImg(sc,st){const u=cutLogo(sc);return u?`<img data-cut="${esc(sc)}" src="${u}" alt="" style="display:block;object-fit:contain;${st}">`:''}
 function edShell(r,s,cls,inner){const R=RAR[r]||RAR.c,g=ED_GLOW[r]||[0,0];
   return `<span class="tcard ped ${cls} pc-${r||'c'}" style="--rc:${R.c};--u:${(s/336).toFixed(4)}px;display:inline-block;box-sizing:border-box;width:${Math.round(s*.72)}px;height:${s}px;padding:${eu(4)};border:0;border-radius:${eu(14)};background:${ED_FR[r]||ED_FR.c};box-shadow:0 ${eu(6)} ${eu(18)} rgba(0,0,0,.45)${g[0]?`,0 0 ${eu(g[0])} ${edA(R.c,g[1])}`:''};overflow:visible;line-height:1;text-align:left;font-style:normal"><span style="position:relative;display:block;width:100%;height:100%;border-radius:${eu(10)};overflow:hidden">${inner}</span></span>`}
-function edBand(r){const R=RAR[r]||RAR.c,d=`<span style="display:block;width:${eu(5)};height:${eu(5)};transform:rotate(45deg);background:#0b0f1a"></span>`;
-  return `<span style="position:absolute;left:0;right:0;top:0;height:${eu(22)};background:${ED_FR[r]||ED_FR.c};display:flex;align-items:center;justify-content:center;gap:${eu(7)};box-shadow:0 ${eu(2)} ${eu(6)} rgba(0,0,0,.3)">${d}<span style="font:800 ${eu(9)}/1 ${ED_SANS};letter-spacing:.36em;color:#0b0f1a">${R.n.toUpperCase()}</span>${d}</span>`}
+function edBand(r,sp){const R=RAR[r]||RAR.c,d=`<span style="display:block;width:${eu(5)};height:${eu(5)};transform:rotate(45deg);background:#0b0f1a"></span>`;
+  const t=sp?`<span style="font:600 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.22em;color:#0b0f1a;white-space:nowrap">${R.n.toUpperCase()} <b style="font:900 ${eu(10)}/1 ${ED_SANS};letter-spacing:.14em">${esc(String(sp).toUpperCase())}</b></span>`:`<span style="font:800 ${eu(9)}/1 ${ED_SANS};letter-spacing:.36em;color:#0b0f1a">${R.n.toUpperCase()}</span>`;
+  return `<span style="position:absolute;left:0;right:0;top:0;height:${eu(22)};background:${ED_FR[r]||ED_FR.c};display:flex;align-items:center;justify-content:center;gap:${eu(7)};box-shadow:0 ${eu(2)} ${eu(6)} rgba(0,0,0,.3)">${d}${t}${d}</span>`}
 const edBar=r=>r==='x'?'linear-gradient(90deg,#7cf3ff,#b28dff,#ff8ad8,#ffe27a)':`linear-gradient(90deg,${edMix((RAR[r]||RAR.c).c,'#000',.25)},${(RAR[r]||RAR.c).c})`;
 function edCols(c){const col=schCol(c.school),bg=col?col[0]:'#1c2335',light=edLum(bg)>.3;return {bg,light,p1:light?'#1c2335':bg}}
+/* owner Nov 29: special cards use the Editorial layout plus their own theme (art in edSpec). */
+let _edN=0;
+const edCr=(a,b)=>{const x=edLum(a),y=edLum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function edStar(cx,cy,R,r0){const p=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r0:R;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return p.join(' ')}
+function edSpec(sp,c,q,bg,light,p1){
+  const uid='e'+(++_edN),col=schCol(c.school)||[bg,'#ffffff'],sch=col[1],trim=edCr(p1,sch)>=2.2?sch:'#ffffff',S=SPEC[sp]||{};
+  const grad=`linear-gradient(165deg,${edMix(bg,'#fff',.08)} 0%,${bg} 45%,${edMix(bg,'#000',.35)} 100%)`,D='position:absolute;';
+  let o={base:grad,layers:'',top:'',ink:light?'#111':'#fff',nTop:98,nSize:112,head:''};
+  if(sp==='playbook'){
+    const w='rgba(235,244,255,.8)',Y='#ffe04a',O=(x,y)=>`<circle cx="${x}" cy="${y}" r="6.5"/>`,X=(x,y)=>`<path d="M${x-6} ${y-6} L${x+6} ${y+6} M${x+6} ${y-6} L${x-6} ${y+6}"/>`;
+    const diag=`<path d="M58 198 H240" stroke-dasharray="3 4" stroke-width="1.2"/>`+[104,124,144,164,184].map(x=>O(x,208)).join('')+O(76,212)+O(144,230)+O(150,252)+[110,138,166,194].map(x=>X(x,178)).join('')+X(84,156)+X(150,128)+X(206,150)
+      +`<path d="M76 205 C76 174, 92 160, 120 152"/><path d="M113 148 L121 152 L114 158"/><path d="M150 245 C170 240, 190 232, 226 230"/><path d="M219 225 L227 230 L219 235"/>`;
+    const hl=`<circle cx="214" cy="210" r="11" stroke="${Y}" stroke-width="2.2"/>${O(214,210)}<path d="M214 203 V170 C214 150, 200 140, 172 136" stroke="${Y}" stroke-width="2.6"/><path d="M180 130 L171 136 L180 142" stroke="${Y}" stroke-width="2.6"/>`;
+    const sv=(op,inner)=>`<svg aria-hidden="true" viewBox="0 0 240 336" preserveAspectRatio="none" style="${D}inset:0;width:100%;height:100%;${op}" fill="none" stroke="${w}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+    o={...o,ink:'#fff',base:'linear-gradient(170deg,#1d4f9a,#143a78 55%,#0c2552)',
+      layers:`<span style="${D}inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px ${eu(12)}),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px ${eu(12)})"></span>`+sv('opacity:.45',diag)+sv('',hl),
+      top:`<span style="${D}left:${eu(64)};top:${eu(102)};padding:${eu(4)} ${eu(6)} ${eu(3)};background:#f5f1e6;box-shadow:0 ${eu(2)} ${eu(4)} rgba(0,0,0,.4);transform:rotate(-5deg);font:400 ${eu(10)}/1 'Permanent Marker',cursive;color:#14306a;white-space:nowrap">TRIPS RT · 24 SPIDER</span>`};
+  }else if(sp==='signature'){
+    const nm=String(c.name||'').split(/\s+/),sig=esc((nm[0]||'')+' '+(nm.length>1?nm[nm.length-1]:''));
+    o={...o,nTop:92,nSize:96,
+      layers:`<span style="${D}inset:0;background:repeating-linear-gradient(120deg,transparent 0 ${eu(30)},rgba(255,215,120,.07) ${eu(30)} ${eu(31)}),linear-gradient(120deg,transparent 30%,rgba(255,230,150,.16) 45%,transparent 58%)"></span><span style="${D}left:${eu(62)};right:${eu(6)};top:${eu(28)};bottom:${eu(6)};border:1px solid rgba(255,215,120,.55);border-radius:${eu(6)}"></span>`,
+      top:`<span style="${D}left:${eu(66)};right:${eu(10)};top:${eu(178)};height:${eu(32)};border-radius:${eu(5)};background:linear-gradient(180deg,#fdfbf5,#efe8d8);border:${eu(1.5)} solid #d6b25a;box-shadow:0 ${eu(3)} ${eu(8)} rgba(0,0,0,.35);overflow:hidden">`
+        +`<span style="${D}left:${eu(6)};right:${eu(6)};bottom:${eu(7)};height:1px;background:rgba(0,0,0,.18)"></span><span style="${D}left:${eu(6)};bottom:${eu(2)};font:800 ${eu(4.5)}/1 ${ED_SANS};letter-spacing:.2em;color:rgba(0,0,0,.45)">CERTIFIED AUTOGRAPH</span>`
+        +`<span style="${D}left:0;right:0;top:0;text-align:center;transform:rotate(-4deg);font:400 ${eu(Math.min(25,Math.floor(255/Math.max(1,sig.length))))}/1.2 'Mr Dafoe',cursive;color:#1f3fa8;white-space:nowrap">${sig}</span></span>`
+        +`<span style="${D}right:${eu(6)};top:${eu(166)};width:${eu(26)};height:${eu(26)};border-radius:50%;background:conic-gradient(#7cf3ff,#b28dff,#ff8ad8,#ffe27a,#7cfcb0,#7cf3ff);box-shadow:0 ${eu(2)} ${eu(4)} rgba(0,0,0,.4),inset 0 0 0 ${eu(2)} rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center"><span style="font:800 ${eu(5.5)}/1.1 ${ED_SANS};letter-spacing:.06em;color:#0b0f1a;text-align:center">AUTH<br>ENTIC</span></span>`};
+  }else if(sp==='headline'){
+    o={...o,ink:'#141210',base:'linear-gradient(170deg,#f4eee0,#e8dfca)',head:`<span style="font:400 ${eu(12)}/1 UnifrakturMaguntia,serif;letter-spacing:0;color:#141210;white-space:nowrap">The Varsity Times</span>`,
+      layers:`<span style="${D}inset:0;background:radial-gradient(circle,rgba(20,18,16,.10) ${eu(.8)},transparent ${eu(1.1)}) 0 0/${eu(4)} ${eu(4)}"></span><span style="${D}left:${eu(68)};right:${eu(12)};top:${eu(30)};bottom:${eu(12)};background:repeating-linear-gradient(90deg,transparent 0 ${eu(52)},rgba(20,18,16,.10) ${eu(52)} ${eu(53)})"></span>`
+        +`<span style="${D}left:${eu(66)};top:${eu(118)};padding:${eu(4)} ${eu(7)};border:${eu(2)} solid #E8322E;color:#E8322E;transform:rotate(-12deg);font:800 ${eu(10)}/1 ${ED_SANS};letter-spacing:.2em">EXTRA!</span>`};
+  }else if(sp==='rivalry'){
+    const zig='polygon(0 0,100% 0,100% 86%,92% 92%,84% 85%,76% 93%,68% 86%,60% 94%,52% 86%,44% 93%,36% 85%,28% 92%,20% 86%,12% 93%,4% 86%,0 90%)',pk=S.c||'#FF2E88';
+    o={...o,ink:'#fff',base:'#101016',
+      layers:`<span style="${D}inset:0;background:radial-gradient(circle,rgba(255,255,255,.05) ${eu(.8)},transparent ${eu(1.2)}) 0 0/${eu(5)} ${eu(5)},radial-gradient(ellipse at 70% 75%,${edA(pk,.28)},transparent 60%)"></span>`
+        +`<span style="${D}left:${eu(-60)};top:${eu(262)};width:${eu(420)};height:${eu(5)};transform:rotate(-14deg);background:repeating-linear-gradient(90deg,#ffd23f 0 ${eu(20)},transparent ${eu(20)} ${eu(36)});opacity:.55"></span>`
+        +`<span style="${D}left:0;right:0;top:0;height:${eu(200)};background:linear-gradient(170deg,${edMix(bg,'#fff',.1)},${bg});clip-path:${zig}"></span><span style="${D}left:0;right:0;top:0;height:${eu(200)};background:repeating-linear-gradient(135deg,rgba(0,0,0,.10) 0 ${eu(6)},transparent ${eu(6)} ${eu(12)});clip-path:${zig}"></span>`
+        +`<span style="${D}left:${eu(58)};right:0;top:${eu(176)};text-align:center;font:400 ${eu(120)}/1 ${ED_DISP};color:transparent;-webkit-text-stroke:${eu(1.5)} ${edA(pk,.55)};letter-spacing:${eu(-2)}">VS</span>`,
+      top:`<span style="${D}left:${eu(64)};top:${eu(188)};display:flex"><span style="padding:${eu(3)} ${eu(9)};background:${pk};transform:skewX(-12deg);font:800 ${eu(8)}/1 ${ED_SANS};letter-spacing:.28em;color:#0b0f1a;box-shadow:0 ${eu(2)} ${eu(6)} rgba(0,0,0,.5)">MAIN EVENT</span></span>`};
+  }else if(sp==='captain'){
+    const yrs=Math.max(1,Math.min(4,(q&&+q.gr)||1)),G='#e3b23c',GD='#8a6512',BK='#111214',t2=edLum(trim)>.12?trim:'#ffffff';
+    const C='M93 5 H20 Q7.5 5 7.5 18 V60 Q7.5 73 20 73 H93 V45 H72 V52 H31 Q28 52 28 49 V23 Q28 20 31 20 H72 V27 H93 Z',edge='M6 3 Q50 1.5 94 3 Q98 3.5 97.5 8 Q98.5 50 97.5 92 Q97 97 92 97.5 Q50 98.5 8 97.5 Q3 97 2.5 92 Q1.5 50 2.5 8 Q3 3.5 6 3 Z';
+    const stars=Array.from({length:yrs},(_,k)=>{const P=edStar(50+(k-(yrs-1)/2)*20.5,86.5,9,3.8);return `<polygon points="${P}" fill="${GD}" transform="translate(.6,.9)"/><polygon points="${P}" fill="url(#em${uid})" stroke="#b8891f" stroke-width=".6" stroke-linejoin="round"/>`}).join('');
+    o={...o,nTop:102,nSize:100,
+      base:`radial-gradient(circle at 1px 1px,rgba(255,255,255,.10) 1px,transparent 1.4px) 0 0/${eu(5)} ${eu(5)},linear-gradient(165deg,${edMix(bg,'#fff',.1)} 0%,${bg} 45%,${edMix(bg,'#000',.4)} 100%)`,
+      layers:`<span style="${D}right:${eu(-40)};top:${eu(-30)};width:${eu(160)};height:${eu(110)};transform:rotate(32deg);background:repeating-linear-gradient(180deg,${edA(t2,.5)} 0 ${eu(6)},transparent ${eu(6)} ${eu(12)});opacity:.55"></span><span style="${D}left:${eu(58)};right:0;bottom:${eu(45)};height:${eu(10)};background:repeating-linear-gradient(180deg,${edA(t2,.5)} 0 ${eu(3)},transparent ${eu(3)} ${eu(7)})"></span>`,
+      top:`<svg aria-hidden="true" viewBox="0 0 100 100" style="${D}left:${eu(59)};top:${eu(104)};width:${eu(69)};height:${eu(69)};filter:drop-shadow(0 ${eu(4)} ${eu(5)} rgba(0,0,0,.6))"><defs><pattern id="tw${uid}" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)"><rect width="2.4" height="2.4" fill="${BK}"/><rect width="2.4" height=".8" fill="rgba(255,255,255,.07)"/></pattern><pattern id="em${uid}" width="5" height="1.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-4)"><rect width="5" height="1.5" fill="${G}"/><rect width="5" height=".45" fill="rgba(110,70,0,.35)"/><rect y=".8" width="5" height=".25" fill="rgba(255,240,190,.45)"/></pattern></defs>`
+        +`<path d="${edge}" fill="url(#tw${uid})" stroke="#050506" stroke-width="4"/><path d="${edge}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3" stroke-dasharray=".7 .9"/><path d="${C}" fill="${GD}" transform="translate(.8,1.2)"/><path d="${C}" fill="url(#em${uid})" stroke="#b8891f" stroke-width="1.2" stroke-linejoin="round"/><path d="${C}" fill="none" stroke="rgba(255,240,190,.55)" stroke-width=".6" transform="translate(-.4,-.5)"/>${stars}</svg>`};
+  }else if(sp==='hometurf'){
+    const ez=eu(78);
+    o={...o,ink:'#fff',base:`repeating-linear-gradient(0deg,#2f7a35 0 ${eu(28)},#276a2d ${eu(28)} ${eu(56)}) 0 calc(100% - ${ez})/100% 100%`,
+      layers:`<span style="${D}left:0;right:0;top:0;bottom:${ez};background:repeating-linear-gradient(0deg,rgba(255,255,255,.4) 0 ${eu(1.5)},transparent ${eu(1.5)} ${eu(56)})"></span>`
+        +[91,135].map(x=>`<span style="${D}left:${eu(x)};top:0;bottom:${ez};width:${eu(6)};background:repeating-linear-gradient(0deg,rgba(255,255,255,.55) 0 ${eu(1.5)},transparent ${eu(1.5)} ${eu(11.2)})"></span>`).join('')
+        +`<span style="${D}left:0;right:0;bottom:0;height:${ez};background:linear-gradient(180deg,${edMix(bg,'#000',.2)},${edMix(bg,'#000',.45)});border-top:${eu(2)} solid rgba(255,255,255,.6)"></span><span style="${D}inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 40%)"></span>`};
+  }
+  return o}
 function edFront(id,r,s){
   const c=cardInfo(id),q=c.key?pByKey(c.key):null,o=ovrOf(c.key),ps=q?(q.pos==='DEF'?(q.sub||'DEF'):q.pos):'',gr=q?(['','FR','SO','JR','SR'][q.gr]||''):'',st=q?(pcStats(q)||[]):[];
-  const {bg,light}=edCols(c),ink=light?'#111':'#fff',sub=edA(ink,.62),line=edA(ink,.22),deep=edMix(bg,'#000',.35),pct=r?cardRoll(id,r):0,dv=poDiv(c.school),pw=!!q&&isPOTW(q);
+  const sp=c.spc&&SPEC[c.spc]?c.spc:'',S=sp?SPEC[sp]:null,{bg,light,p1}=edCols(c),X=sp?edSpec(sp,c,q,bg,light,p1):null;
+  const ink=X?X.ink:(light?'#111':'#fff'),dark=edLum(ink)<.2,sub=edA(ink,.62),line=edA(ink,.22),deep=edMix(bg,'#000',.35),pct=r?cardRoll(id,r):0,dv=poDiv(c.school),pw=!!q&&isPOTW(q);
   const num=ED_FOIL[r]?`background:${ED_FOIL[r]};-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 ${eu(3)} 0 rgba(0,0,0,.25))`:`color:${ink}`;
   const sch=String(c.school||'').toUpperCase()+(dv?' · '+String(dv).replace('Division ','D-'):'');
   const stats=st.length?`<span style="position:absolute;left:${eu(68)};right:${eu(12)};bottom:${eu(11)};display:flex">${st.slice(0,3).map((x,i)=>`${i?`<span style="width:1px;background:${line}"></span>`:''}<span style="flex:1;min-width:0;text-align:center"><span style="display:block;font:400 ${eu(16)}/1 ${ED_DISP};color:${ink}">${esc(String(x[0]))}</span><span style="display:block;font:600 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.12em;color:${sub};margin-top:${eu(4)};white-space:nowrap">${esc(String(x[1]))}</span></span>`).join('')}</span>`:'';
-  const inner=`<span style="position:absolute;inset:0;background:linear-gradient(165deg,${edMix(bg,'#fff',.08)} 0%,${bg} 45%,${deep} 100%)"></span>`
-   +`<span style="position:absolute;inset:0;background:radial-gradient(circle,${edA(ink,.07)} ${eu(.7)},transparent ${eu(1)}) 0 0/${eu(4)} ${eu(4)}"></span>`
-   +edImg(c.school,`position:absolute;right:${eu(-70)};bottom:${eu(40)};width:${eu(240)};height:${eu(240)};opacity:.10;filter:grayscale(1) ${light?'brightness(0)':'brightness(3)'}`)
-   +`<span style="position:absolute;left:0;top:0;bottom:0;width:${eu(54)};overflow:hidden;background:rgba(0,0,0,.14)"><span style="position:absolute;left:${eu(-121)};top:${eu(146)};width:${eu(296)};transform:rotate(-90deg);font:400 ${eu(Math.min(52,Math.floor(300/(Math.max(1,lastN(c.name).length)*.5))))}/1 ${ED_DISP};color:transparent;-webkit-text-stroke:${eu(1.5)} ${edA(ink,.6)};white-space:nowrap">${esc(lastN(c.name).toUpperCase())}</span></span>`
-   +`<span style="position:absolute;left:${eu(54)};top:0;bottom:0;width:${eu(4)};background:${ED_FR[r]||ED_FR.c}"></span>`
-   +edBand(r)
-   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(27)};display:flex;justify-content:space-between;align-items:flex-start"><span style="display:block"><span style="display:block;font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">${pw?'★ PLAYER OF THE WEEK':'26/27 SEASON'}</span>`
+  const nT=X?X.nTop:96,nS=X?X.nSize:122;
+  const inner=(X?`<span style="position:absolute;inset:0;background:${X.base}"></span>`+X.layers
+     :`<span style="position:absolute;inset:0;background:linear-gradient(165deg,${edMix(bg,'#fff',.08)} 0%,${bg} 45%,${deep} 100%)"></span><span style="position:absolute;inset:0;background:radial-gradient(circle,${edA(ink,.07)} ${eu(.7)},transparent ${eu(1)}) 0 0/${eu(4)} ${eu(4)}"></span>`)
+   +edImg(c.school,`position:absolute;right:${eu(-70)};bottom:${eu(40)};width:${eu(240)};height:${eu(240)};opacity:${X?.08:.10};filter:grayscale(1) ${dark?'brightness(0)':'brightness(3)'}`)
+   +`<span style="position:absolute;left:0;top:0;bottom:0;width:${eu(54)};overflow:hidden;background:rgba(0,0,0,${X?.16:.14})"><span style="position:absolute;left:${eu(-121)};top:${eu(146)};width:${eu(296)};transform:rotate(-90deg);font:400 ${eu(Math.min(52,Math.floor(300/(Math.max(1,lastN(c.name).length)*.5))))}/1 ${ED_DISP};color:transparent;-webkit-text-stroke:${eu(1.5)} ${edA(ink,.6)};white-space:nowrap">${esc(lastN(c.name).toUpperCase())}</span></span>`
+   +`<span style="position:absolute;left:${eu(54)};top:0;bottom:0;width:${eu(4)};background:${S?S.c:(ED_FR[r]||ED_FR.c)}"></span>`
+   +edBand(r,S&&S.n)
+   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(27)};display:flex;justify-content:space-between;align-items:flex-start"><span style="display:block"><span style="display:block;font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">${X&&X.head?X.head:pw?'★ PLAYER OF THE WEEK':'26/27 SEASON'}</span>`
    +`<span style="display:block;font:400 ${eu(22)}/1 ${ED_DISP};letter-spacing:.04em;color:${ink};margin-top:${eu(6)}">${esc(ps)}<span style="font:700 ${eu(10)}/1 ${ED_SANS};letter-spacing:.14em;color:${sub};margin-left:${eu(6)}">${gr}</span></span></span>`
    +edImg(c.school,`width:${eu(56)};height:${eu(56)};margin:${eu(-5)} ${eu(-4)} 0 0;filter:drop-shadow(0 ${eu(2)} ${eu(3)} rgba(0,0,0,.3))`)+`</span>`
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(80)};height:1px;background:${line}"></span>`
    +`<span style="position:absolute;left:${eu(68)};top:${eu(87)};font:800 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.22em;color:${sub}">OVERALL</span>`
    +(pct?`<span style="position:absolute;right:${eu(12)};top:${eu(84)};display:flex;align-items:baseline;gap:${eu(4)}"><span style="font:400 ${eu(14)}/1 ${ED_DISP};color:${ink}">+${pct}%</span><span style="font:800 ${eu(7)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">BOOST</span></span>`:'')
-   +`<span style="position:absolute;right:${eu(10)};top:${eu(96)};font:400 ${eu(122)}/1 ${ED_DISP};letter-spacing:${eu(-4)};${num}">${o||'–'}</span>`
-   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(234)};height:1px;background:${line}"></span>`
-   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(242)}"><span style="display:block;font:400 ${eu(Math.min(17,Math.floor(290/Math.max(1,String(c.name||'').length))))}/1 ${ED_DISP};letter-spacing:.04em;color:${ink};white-space:nowrap;overflow:hidden">${esc(String(c.name||'').toUpperCase())}</span>`
+   +`<span style="position:absolute;right:${eu(10)};top:${eu(nT)};font:400 ${eu(nS)}/1 ${ED_DISP};letter-spacing:${eu(-4)};${num}">${o||'–'}</span>`
+   +(X?X.top+`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(212)};height:${eu(17)};box-sizing:border-box;border-radius:${eu(9)};background:${dark?'rgba(0,0,0,.08)':'rgba(0,0,0,.35)'};border:1px solid ${edA(S.c,.8)};display:flex;align-items:center;justify-content:center;gap:${eu(5)}"><span style="font:400 ${eu(11)}/1 ${ED_DISP};color:${dark?edMix(S.c,'#000',.25):S.c}">+${S.pc[r]||0}%</span><span style="font:800 ${eu(7)}/1 ${ED_SANS};letter-spacing:.18em;color:${ink}">${esc(S.tag||'')}</span></span>`:'')
+   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(X?236:234)};height:1px;background:${line}"></span>`
+   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(X?243:242)}"><span style="display:block;font:400 ${eu(Math.min(17,Math.floor(290/Math.max(1,String(c.name||'').length))))}/1 ${ED_DISP};letter-spacing:.04em;color:${ink};white-space:nowrap;overflow:hidden">${esc(String(c.name||'').toUpperCase())}</span>`
    +`<span style="display:block;font:600 ${eu(sch.length>24?6.8:7.5)}/1 ${ED_SANS};letter-spacing:${sch.length>24?'.04em':sch.length>20?'.12em':'.2em'};color:${sub};margin-top:${eu(4)};white-space:nowrap;overflow:hidden">${esc(sch)}</span></span>`
    +stats;
-  return edShell(r,s,'ped-f',inner)}
+  return edShell(r,s,sp?'ped-f spc sp-'+sp:'ped-f',inner)}
 let _edRk=null;
 function edRank(key){if(!_edRk||_edRk.n!==players().length){const m={},by={};players().forEach(p=>{const o=ovrOf(p.key);if(!o)return;const ps=p.pos==='DEF'?(p.sub||'DEF'):p.pos;(by[ps]=by[ps]||[]).push([o,p.key])});
   Object.values(by).forEach(a=>{a.sort((x,y)=>y[0]-x[0]);a.forEach((x,i)=>m[x[1]]=i+1)});_edRk={n:players().length,m}}return _edRk.m[key]||0}
+const ED_TEX={playbook:'repeating-linear-gradient(0deg,rgba(120,170,255,.10) 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,rgba(120,170,255,.10) 0 1px,transparent 1px 12px)',
+  signature:'repeating-linear-gradient(120deg,transparent 0 30px,rgba(255,215,120,.10) 30px 31px)',headline:'radial-gradient(circle,rgba(255,255,255,.07) .8px,transparent 1.1px) 0 0/4px 4px',
+  rivalry:'repeating-linear-gradient(135deg,rgba(255,46,136,.08) 0 6px,transparent 6px 12px)',captain:'radial-gradient(circle at 1px 1px,rgba(255,255,255,.10) 1px,transparent 1.4px) 0 0/5px 5px',
+  hometurf:'repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 1.5px,transparent 1.5px 56px)'};
 function edBack(id,r,s){
-  const c=cardInfo(id),{p1}=edCols(c),base=edMix(p1,'#000',.45),sub='rgba(255,255,255,.6)',line='rgba(255,255,255,.18)',pct=r?cardRoll(id,r):0,bar=edBar(r);
+  const c=cardInfo(id),sp=c.spc&&SPEC[c.spc]?c.spc:'',S=sp?SPEC[sp]:null,{p1}=edCols(c),base=sp==='hometurf'?'#173f1c':sp==='playbook'?'#0f2a55':edMix(p1,'#000',.45),sub='rgba(255,255,255,.6)',line='rgba(255,255,255,.18)',pct=r?cardRoll(id,r):0,bar=edBar(r);
   const num=ED_FOIL[r]?`background:${ED_FOIL[r]};-webkit-background-clip:text;background-clip:text;color:transparent`:'color:#fff';
-  const P=ovrParts(c.key),q=c.key?pByKey(c.key):null,g=!q?[]:(q.games||[]).map((x,i)=>x&&x.stat?[i+1,Math.round(pts(x.stat))]:null).filter(Boolean).slice(-5),mx=Math.max(1,...g.map(x=>x[1]));
+  const P=ovrParts(c.key),q=c.key?pByKey(c.key):null,g=!q?[]:(q.games||[]).map((x,i)=>x&&x.stat?[i+1,Math.round(pts(x.stat))]:null).filter(Boolean).slice(-5),mx=Math.max(1,...g.map(x=>x[1])),ch=sp?42:50;
   const lab=t=>`<span style="display:block;font:800 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.22em;color:${sub}">${t}</span>`,hr=m=>`<span style="display:block;height:1px;background:${line};margin:${m}"></span>`;
-  const bars=P?hr(`${eu(10)} 0 ${eu(8)}`)+lab(`HIS ${P[0]} OVERALL`)+`<span style="display:block;margin-top:${eu(5)}">${[['PER GAME',P[1]],['SEASON',P[2]],['POSITION',P[3]],['SCHEDULE',P[4]]].map(([l,v])=>`<span style="display:flex;align-items:center;gap:${eu(7)};height:${eu(14)}"><span style="width:${eu(52)};font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.14em;color:${sub}">${l}</span><span style="flex:1;height:${eu(5)};border-radius:${eu(3)};background:rgba(255,255,255,.1);overflow:hidden"><span style="display:block;height:100%;width:${Math.max(0,Math.min(100,+v||0))}%;background:${bar}"></span></span><span style="width:${eu(18)};text-align:right;font:400 ${eu(12)}/1 ${ED_DISP};color:#fff">${v}</span></span>`).join('')}</span>`:'';
-  const log=g.length?hr(`${eu(8)} 0 ${eu(7)}`)+lab(`LAST ${g.length} · FANTASY PTS`)+`<span style="display:flex;gap:${eu(4)};height:${eu(50)};margin-top:${eu(5)}">${g.map(([w,v])=>`<span style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:${eu(3)}"><span style="font:400 ${eu(11)}/1 ${ED_DISP};color:#fff">${v}</span><span style="display:block;width:62%;height:${eu(Math.max(3,Math.round(v/mx*26)))};border-radius:${eu(2)} ${eu(2)} 0 0;background:${bar}"></span><span style="font:700 ${eu(6.5)}/1 ${ED_SANS};letter-spacing:.12em;color:${sub}">WK ${w}</span></span>`).join('')}</span>`:'';
+  const bars=P?hr(`${eu(sp?7:10)} 0 ${eu(sp?6:8)}`)+lab(`HIS ${P[0]} OVERALL`)+`<span style="display:block;margin-top:${eu(5)}">${[['PER GAME',P[1]],['SEASON',P[2]],['POSITION',P[3]],['SCHEDULE',P[4]]].map(([l,v])=>`<span style="display:flex;align-items:center;gap:${eu(7)};height:${eu(sp?13:14)}"><span style="width:${eu(52)};font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.14em;color:${sub}">${l}</span><span style="flex:1;height:${eu(5)};border-radius:${eu(3)};background:rgba(255,255,255,.1);overflow:hidden"><span style="display:block;height:100%;width:${Math.max(0,Math.min(100,+v||0))}%;background:${bar}"></span></span><span style="width:${eu(18)};text-align:right;font:400 ${eu(12)}/1 ${ED_DISP};color:#fff">${v}</span></span>`).join('')}</span>`:'';
+  const log=g.length?hr(`${eu(sp?6:8)} 0 ${eu(sp?6:7)}`)+lab(`LAST ${g.length} · FANTASY PTS`)+`<span style="display:flex;gap:${eu(4)};height:${eu(ch)};margin-top:${eu(5)}">${g.map(([w,v])=>`<span style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:${eu(3)}"><span style="font:400 ${eu(11)}/1 ${ED_DISP};color:#fff">${v}</span><span style="display:block;width:62%;height:${eu(Math.max(3,Math.round(v/mx*(ch-24))))};border-radius:${eu(2)} ${eu(2)} 0 0;background:${bar}"></span><span style="font:700 ${eu(6.5)}/1 ${ED_SANS};letter-spacing:.12em;color:${sub}">WK ${w}</span></span>`).join('')}</span>`
+    :hr(`${eu(sp?6:8)} 0 ${eu(sp?6:7)}`)+lab('LAST 5 · FANTASY PTS')+`<span style="display:flex;align-items:center;justify-content:center;height:${eu(ch)};margin-top:${eu(5)};border:1px dashed ${line};border-radius:${eu(6)};font:700 ${eu(8)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">NO GAMES YET</span>`;
+  const special=S?`<span style="display:flex;align-items:center;gap:${eu(7)};margin-top:${eu(6)};padding:${eu(5)} ${eu(8)};border:1px solid ${S.c};border-radius:${eu(7)};background:${edA(S.c,.12)}"><span style="font:400 ${eu(18)}/1 ${ED_DISP};color:${S.c}">+${S.pc[r]||0}%</span><span style="font:700 ${eu(7)}/1.25 ${ED_SANS};letter-spacing:.08em;color:#fff">${esc(String(S.w||'').toUpperCase())}</span></span>`:'';
   const inner=`<span style="position:absolute;inset:0;background:linear-gradient(165deg,${edMix(base,'#fff',.06)},${base} 55%,${edMix(base,'#000',.4)})"></span>`
-   +`<span style="position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.05) ${eu(.7)},transparent ${eu(1)}) 0 0/${eu(4)} ${eu(4)}"></span>`
+   +`<span style="position:absolute;inset:0;background:${sp?ED_TEX[sp].replace(/(\d+(?:\.\d+)?)px/g,(m,n)=>eu(n)):`radial-gradient(circle,rgba(255,255,255,.05) ${eu(.7)},transparent ${eu(1)}) 0 0/${eu(4)} ${eu(4)}`}"></span>`
    +edImg(c.school,`position:absolute;left:50%;top:50%;width:${eu(250)};height:${eu(250)};margin:${eu(-110)} 0 0 ${eu(-100)};opacity:.06;filter:grayscale(1) brightness(3)`)
-   +`<span style="position:absolute;left:0;top:${eu(22)};bottom:0;width:${eu(54)};overflow:hidden;background:rgba(0,0,0,.18)"><span style="position:absolute;left:${eu(-121)};top:${eu(132)};width:${eu(296)};transform:rotate(-90deg);font:400 ${eu(Math.min(30,Math.floor(290/(Math.max(1,String(c.school||'').length)*.56))))}/1 ${ED_DISP};letter-spacing:.08em;color:transparent;-webkit-text-stroke:${eu(1.2)} rgba(255,255,255,.45);white-space:nowrap">${esc(String(c.school||'').toUpperCase())}</span></span>`
-   +`<span style="position:absolute;left:${eu(54)};top:${eu(22)};bottom:0;width:${eu(4)};background:${ED_FR[r]||ED_FR.c}"></span>`
-   +edBand(r)
+   +`<span style="position:absolute;left:0;top:${eu(22)};bottom:0;width:${eu(54)};overflow:hidden;background:rgba(0,0,0,.18)"><span style="position:absolute;left:${eu(-121)};top:${eu(124)};width:${eu(296)};transform:rotate(-90deg);font:400 ${eu(Math.min(30,Math.floor(290/(Math.max(1,String(c.school||'').length)*.56))))}/1 ${ED_DISP};letter-spacing:.08em;color:transparent;-webkit-text-stroke:${eu(1.2)} rgba(255,255,255,.45);white-space:nowrap">${esc(String(c.school||'').toUpperCase())}</span></span>`
+   +`<span style="position:absolute;left:${eu(54)};top:${eu(22)};bottom:0;width:${eu(4)};background:${S?S.c:(ED_FR[r]||ED_FR.c)}"></span>`
+   +edBand(r,S&&S.n)
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(32)}"><span style="display:flex;justify-content:space-between;align-items:center">${lab('YOUR BOOST')}${edImg(c.school,`width:${eu(32)};height:${eu(32)};margin:${eu(-6)} ${eu(-2)} ${eu(-4)} 0`)}</span>`
-   +`<span style="display:block;font:400 ${eu(46)}/1 ${ED_DISP};letter-spacing:${eu(-1)};margin-top:${eu(2)};${num}">+${pct}%</span>`+bars+(log||hr(`${eu(8)} 0 ${eu(7)}`)+lab('LAST 5 · FANTASY PTS')+`<span style="display:flex;align-items:center;justify-content:center;height:${eu(50)};margin-top:${eu(5)};border:1px dashed ${line};border-radius:${eu(6)};font:700 ${eu(8)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">NO GAMES YET</span>`)+`</span>`
+   +`<span style="display:block;font:400 ${eu(sp?40:46)}/1 ${ED_DISP};letter-spacing:${eu(-1)};margin-top:${eu(2)};${num}">+${pct}%</span>`+special+bars+log+`</span>`
    +(()=>{const ps=q?(q.pos==='DEF'?(q.sub||'DEF'):q.pos):'',gr=q?(['','FR','SO','JR','SR'][q.gr]||''):'',rk=c.key?edRank(c.key):0,dv=poDiv(c.school),ser=pcSerial(id,r);
       const t=[[rk?'#'+rk:'–',(ps||'POS')+' RANK'],[gr||'–','CLASS'],ser?[ser.replace('No. ',''),'CARD NO.']:[dv?String(dv).replace('Division ','D-'):'SD','DIVISION']];
       return `<span style="position:absolute;left:${eu(68)};right:${eu(12)};bottom:${eu(10)};display:flex;gap:${eu(5)}">${t.map(([v,l])=>`<span style="flex:1;min-width:0;padding:${eu(6)} 0 ${eu(5)};border-radius:${eu(6)};background:rgba(255,255,255,.07);border:1px solid ${line};text-align:center"><span style="display:block;font:400 ${eu(15)}/1 ${ED_DISP};color:#fff;white-space:nowrap">${esc(String(v))}</span><span style="display:block;font:700 ${eu(6.5)}/1 ${ED_SANS};letter-spacing:.14em;color:${sub};margin-top:${eu(3)};white-space:nowrap">${esc(l)}</span></span>`).join('')}</span>`})();
-  return edShell(r,s,'pc-bk ped-b',inner)}
-function cardArt(id,r,s=54,old){if(id.startsWith('dc:'))return duoArt(id,r,s);if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st]||SPEC.signature,h=cardArt('pc:'+id.split(':')[2],r,s,1);return h.replace('class="tcard pc2 ',`class="tcard pc2 spc sp-${st} `).replace('style="--rc:',`style="--sk:${S.c};--rc:`).replace('<span class="pc-fx">',`<i class="sp-tag">${esc(S.n)}</i><span class="sp-fx"></span><span class="pc-fx">`)}if(id.startsWith('ac:'))return achArt(id,s);const c=cardInfo(id),R=RAR[r]||RAR.c;
+  return edShell(r,s,sp?'pc-bk ped-b spc sp-'+sp:'pc-bk ped-b',inner)}
+function cardArt(id,r,s=54,old){if(id.startsWith('dc:'))return duoArt(id,r,s);if(id.startsWith('sc:')&&SPEC[id.split(':')[1]])return edFront(id,r,s);if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st]||SPEC.signature,h=cardArt('pc:'+id.split(':')[2],r,s,1);return h.replace('class="tcard pc2 ',`class="tcard pc2 spc sp-${st} `).replace('style="--rc:',`style="--sk:${S.c};--rc:`).replace('<span class="pc-fx">',`<i class="sp-tag">${esc(S.n)}</i><span class="sp-fx"></span><span class="pc-fx">`)}if(id.startsWith('ac:'))return achArt(id,s);const c=cardInfo(id),R=RAR[r]||RAR.c;
   if(c.team)return `<span class="tcard ${r==='m'?'tc-m':''}" style="--rc:${R.c};width:${Math.round(s*.72)}px;height:${s}px">${cutImg(c.school,Math.round(s*.56))||slogo(c.school,Math.round(s*.5))}<i>TEAM</i></span>`;
   if(!old&&c.key)return edFront(id,r,s);
   /* v415 player card (shield): OVR (ovr.js, from the OVR sheets), position and class top-left, school crest, last name, and on full-size cards the school and
@@ -6175,7 +6241,8 @@ function pkpBanner(){return pkpOf(ME.uid)?`<section class="card lk-free lk-prize
 /* v425 (owner): every special card style has its own walkout scene (colour, background, moving layer, intro words, title, sound). */
 const WKS={prizm:{c:'#7CF3FF',k0:'Refracting',t:'PRISM PULL!',snd:'shimmer'},ticket:{c:'#FFD24A',k0:'Admit one',t:'GAME TIME!',snd:'ticket'},streak:{c:'#FF8A1F',k0:'He is heating up',t:'ON FIRE!',snd:'fire'},
   playbook:{c:'#4C8DFF',k0:'Drawing it up',t:'TOUCHDOWN CALL!',snd:'whistle'},signature:{c:'#FFC23D',k0:'Signed and sealed',t:'SIGNED!',snd:'chime'},fnl:{c:'#FFE27A',k0:'Under the lights',t:'FRIDAY NIGHT!',snd:'horn'},
-  headline:{c:'#F4F1E8',k0:'Breaking news',t:'EXTRA! EXTRA!',snd:'press'},rivalry:{c:'#FF2E88',k0:'Rivals collide',t:'RIVALRY WEEK!',snd:'clash'},arcade:{c:'#C06BFF',k0:'Insert coin',t:'NEW HIGH SCORE!',snd:'chip'}};
+  headline:{c:'#F4F1E8',k0:'Breaking news',t:'EXTRA! EXTRA!',snd:'press'},rivalry:{c:'#FF2E88',k0:'Rivals collide',t:'RIVALRY WEEK!',snd:'clash'},arcade:{c:'#C06BFF',k0:'Insert coin',t:'NEW HIGH SCORE!',snd:'chip'},
+  captain:{c:'#2EE6C5',k0:'Wearing the C',t:'TEAM CAPTAIN!',snd:'whistle'},hometurf:{c:'#9BE15D',k0:'Defend the field',t:'HOME TURF!',snd:'horn'}};
 function pkWalkout(R,done,X){
   /* X = {p,r,dup}: a Welcome pack walkout for a player card of rarity r (R is null); otherwise R is a Pick 1 of 5 offer */
   const C=X&&X.c,id=X?'':R.o[R.g].split('|')[0],ai=X?{key:C?'':X.p.key,rank:0,pct:X.pct||cardRoll('pc:'+X.p.key,X.r)}:achInfo(id),p=C?{name:C.name,school:C.school}:X?X.p:pByKey(ai.key);if(!p){done();return}

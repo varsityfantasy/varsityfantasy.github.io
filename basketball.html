@@ -4061,7 +4061,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v848 · Nov 29';
+const APP_BUILD='v849 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -12327,6 +12327,29 @@ function subscribe(){
   DB.doc('config/settings').onSnapshot(s=>{S.settings=s.exists?s.data():{};S.loaded.settings=true;touch()},()=>{S.loaded.settings=true;touch()});
   if(ME.uid)DB.doc('data/users/'+ME.uid+'/seen').onSnapshot(s=>{S.seen=s.exists?s.data():null;S.loaded.seen=true;touch()},()=>{S.loaded.seen=true;touch()});
 }
+/* v849 (owner Nov 29): ONLINE MODE of the standalone Varsity Bowl iPhone app. The app opens this page as varsityfantasy.com/?vbapp=1: only a sign-in / account panel and Varsity Bowl are shown (no fantasy app, packs or leagues);
+   signed-in players get their own cards and cloud saves, exactly like Minigames > Varsity Bowl. Panel: PLAY, SIGN OUT, DELETE MY ACCOUNT (App Store rule), BACK TO VARSITY BOWL. sessionStorage 'vs-vbapp' keeps the mode after sign-in reloads. */
+const VBAPP=(()=>{try{if(/[?&]vbapp=1/.test(location.search))sessionStorage.setItem('vs-vbapp','1');return sessionStorage.getItem('vs-vbapp')==='1'}catch(_){return /[?&]vbapp=1/.test(location.search)}})();
+if(VBAPP){document.documentElement.classList.add('vbapp');const st=document.createElement('style');
+  st.textContent='html.vbapp body>header,html.vbapp .mast-mini,html.vbapp main.wrap,html.vbapp .dr,html.vbapp #intro{display:none!important}html.vbapp body{background:#000!important}'
+  +'#vbp{position:fixed;inset:0;z-index:60;background:#05080f;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;font:600 16px/1.4 system-ui,-apple-system,sans-serif}'
+  +'#vbp .b{max-width:360px;width:100%;text-align:center}#vbp img{width:84px;height:84px}#vbp h2{margin:8px 0 4px;font-size:24px;letter-spacing:.04em}#vbp p{margin:0 0 16px;opacity:.75;font-weight:500;font-size:14px;word-break:break-word}'
+  +'#vbp button{display:block;width:100%;margin:8px 0;padding:14px;border-radius:12px;border:0;font:700 16px system-ui;color:#fff;background:#243049}#vbp button.go{background:#2fb344}#vbp button.dl{background:none;color:#ff8d8d;font-size:14px;margin-top:20px}';
+  document.head.appendChild(st)}
+function vbAppBack(){try{sessionStorage.removeItem('vs-vbapp')}catch(_){}
+  const C=window.Capacitor;location.href=C&&C.isNativePlatform&&C.isNativePlatform()?'capacitor://localhost/':'tools/gridiron/varsity-bowl.html?app=1'}
+function vbAppStart(){
+  const live=ME.mode==='live'&&!!ME.uid,p=document.createElement('div');p.id='vbp';
+  p.innerHTML='<div class="b"><img src="logo.png" alt=""><h2>VARSITY BOWL</h2><p>'+(live?'Signed in as '+String(ME.email||'your account').replace(/</g,'&lt;'):'Sign in to play with the cards you pack in Varsity Fantasy.')+'</p>'
+   +(live?'<button class="go" data-vba="play">PLAY WITH MY CARDS</button><button data-vba="back">BACK TO VARSITY BOWL</button><button data-vba="out">SIGN OUT</button><button class="dl" data-act="delProfile">Delete my account</button>'
+   :'<button class="go" data-vba="in">SIGN IN OR CREATE ACCOUNT</button><button data-vba="back">BACK TO VARSITY BOWL</button>')+'</div>';
+  document.body.appendChild(p);
+  p.addEventListener('click',e=>{const t=e.target.closest('[data-vba]');if(!t)return;const a=t.dataset.vba;
+    if(a==='play')vbOpen();else if(a==='back')vbAppBack();else if(a==='out')signOut();else if(a==='in')openAuth()});
+  if(!live){/* the sign-in screen covers the panel for visitors, so it gets its own way back */
+    const bk=document.createElement('button');bk.textContent='< Back to Varsity Bowl';bk.style.cssText='position:fixed;z-index:100;left:12px;top:calc(10px + env(safe-area-inset-top,0px));padding:10px 14px;border-radius:10px;border:0;background:rgba(5,12,30,.8);color:#fff;font:700 14px system-ui';
+    bk.onclick=vbAppBack;document.body.appendChild(bk)}
+  if(live)setTimeout(vbOpen,600)}
 async function boot(){
   /* v314: if the login library did not load with the page, try each source again here (8 s each) before calling the app offline */
   if(NEEDS_SERVER&&!(window.supabase&&window.supabase.createClient)){
@@ -12365,6 +12388,7 @@ async function boot(){
   window.AUTH_READY=true;
   setTimeout(()=>{if(!S.loaded.profiles){S.timeout=true;touch()}},10000);
   subscribe();touch();
+  if(VBAPP)vbAppStart();
 }
 async function newPassword(){const p=prompt('Choose a new password (at least 6 characters)');if(!p)return;const {error}=await SB.auth.updateUser({password:p});say(error?'Could not change the password: '+error.message:'Password updated')}
 

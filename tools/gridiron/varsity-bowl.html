@@ -1873,10 +1873,11 @@ function drawHome(){
  bgHero();rect(0,92,W,H-92,'rgba(0,0,0,.25)');
  logo(8,4);btn(W-70,4,64,14,'SETTINGS',()=>{SCR='settings'},{c:'#3d4b3f'});
  const t=performance.now()/1000,w=148,gap=8,x0=Math.round((W-(3*w+2*gap))/2),y=96,h=88;
- const sa=STANDALONE,xs=sa?Math.round((W-(2*w+gap))/2):x0;
+ const sa=STANDALONE;
  if(!sa)homeTile(x0,y,w,h,'#f2c230',()=>{setMode('cards');SCR='title'},PXH.cards,'MY TEAM','YOUR CARDS',null);
- homeTile(sa?xs:x0+w+gap,y,w,h,'#9fd8ff',()=>{if(schoolList().length){TS.pf=true;if(!CFG.school)CFG.school=schoolList()[0];setMode('school');TS.pf=true;SCR='pick'}else{setMode('cards');SCR='title'}},PXH.school,'MY SCHOOL','86 REAL ROSTERS',null);
- homeTile(sa?xs+w+gap:x0+2*(w+gap),y,w,h,'#ff8b5a',()=>{setMode('cards');SCR='v1'},PXH.vs,'1V1','PLAY A FRIEND','ONLINE');
+ else homeTile(x0,y,w,h,'#f2c230',()=>{location.href='https://varsityfantasy.com/?vbapp=1'},PXH.cards,'ONLINE MODE','YOUR PACKED CARDS','LOGIN');
+ homeTile(x0+w+gap,y,w,h,'#9fd8ff',()=>{if(schoolList().length){TS.pf=true;if(!CFG.school)CFG.school=schoolList()[0];setMode('school');TS.pf=true;SCR='pick'}else{setMode('cards');SCR='title'}},PXH.school,'MY SCHOOL','86 REAL ROSTERS',null);
+ homeTile(x0+2*(w+gap),y,w,h,'#ff8b5a',()=>{setMode('cards');SCR='v1'},PXH.vs,'1V1','PLAY A FRIEND','ONLINE');
  /* QUICK PLAY: wide primary button */
  const qy=y+h+8,qw=3*w+2*gap,qh=40,qc='#58e06a';btns.push({x:x0,y:qy,w:qw,h:qh,fn:()=>{SCR='game';resetGame()}});
  const down=ptr.down&&ptr.hitb&&ptr.hitb.x===x0&&ptr.hitb.y===qy,d=down?2:0;

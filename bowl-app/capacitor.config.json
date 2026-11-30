@@ -5,5 +5,11 @@
   "backgroundColor": "#000000",
   "ios": {
     "contentInset": "never"
+  },
+  "server": {
+    "allowNavigation": [
+      "varsityfantasy.com",
+      "*.supabase.co"
+    ]
   }
 }

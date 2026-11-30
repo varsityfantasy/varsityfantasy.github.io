@@ -28,3 +28,9 @@ Every launch the app checks varsityfantasy.com/sw.js for a newer build number. T
 - App Privacy: "Data Used to Track You" none if you keep non-personalized ads, but "Device ID" and "Advertising Data" are collected by AdMob for third-party advertising: declare them.
 - Review notes (important after the first app's spam rejection): "Varsity Bowl is a separate, original football game with its own gameplay, icon and listing. It is not a copy of or a wrapper around another app of ours. It works offline; online 1v1 is optional. No login required. Player data is used with approval from the schools."
 - Screenshots: landscape iPhone screenshots.
+
+## Online mode (login with your Varsity Fantasy account)
+The ONLINE MODE tile opens varsityfantasy.com/?vbapp=1: a locked-down view with only sign-in and Varsity Bowl (no fantasy app, packs or leagues). Players sign in with the same email and password as Varsity Fantasy, play with the cards they packed there, and their Bowl saves follow the account. The panel also has SIGN OUT and DELETE MY ACCOUNT (Apple requires in-app deletion).
+- Packs are opened in the Varsity Fantasy app; Bowl only uses the cards. Say so in the review notes.
+- Give Apple a **demo account** (email + password with some cards) in App Store Connect > App Review Information.
+- Contact email everywhere: ariborkar@varsityfantasy.com

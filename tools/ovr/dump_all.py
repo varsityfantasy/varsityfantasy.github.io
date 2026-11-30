@@ -28,7 +28,13 @@ with sync_playwright() as p:
     json.dump({'players': g.evaluate('()=>(' + JS + ')(players())'), 'games': g.evaluate('()=>GAMES.games')}, open(OUT + '/san-diego.json', 'w'))
     for s in g.evaluate('()=>Object.keys(SECTIONS).filter(k=>k!==HOME_SEC)'):
         g.wait_for_function('s=>{secPl(s);return !!SECP[s]||!!SBR.err["wk:"+s]}', arg=s, timeout=90000, polling=500)
-        d = g.evaluate('s=>{const S_=SECP[s];if(!S_||S_.tot)return null;delete S_.ov;delete S_.ovr;return{players:(' + JS + ')(S_.list),live:secOvr(s)}}', s)
+        # in chunks: one big transfer of Southern's ~15k players ran the runner's browser out of memory ("Execution context was destroyed")
+        n = g.evaluate('s=>{const S_=SECP[s];if(!S_||S_.tot)return -1;delete S_.ov;delete S_.ovr;return S_.list.length}', s)
+        d = None
+        if n >= 0:
+            pl = []
+            for a in range(0, n, 2000): pl += g.evaluate('([s,a])=>(' + JS + ')(SECP[s].list.slice(a,a+2000))', [s, a])
+            d = {'players': pl, 'live': g.evaluate('s=>secOvr(s)', s)}
         print(s, d and len(d['players']), flush=True)
         if d: json.dump(d, open('%s/%s.json' % (OUT, s), 'w'))
     b.close()

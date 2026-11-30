@@ -46,7 +46,7 @@ def section(sec):
     byname = {low(x[s]): x[s + '_id'] for x in secg.get(sec, []) for s in ('home', 'away')}
     for p in P: sid.setdefault(p['school'], byname.get(low(p['school'])))
     vals = [R[t] for t in sid.values() if t in R]; mu, sdv = (np.mean(vals), np.std(vals) or 1) if vals else (0, 1)
-    om = lambda t: float(np.clip(1 + .12 * (R[t] - mu) / sdv, .75, 1.15)) if t in R else 1.
+    om = lambda t: float(np.clip(1 + .06 * (R[t] - mu) / sdv, .92, 1.08)) if t in R else 1.  # owner Nov 29: halved
     opp, out, ms = {}, set(), collections.defaultdict(list)
     for s, t in sid.items():
         for x in secg.get(sec, []):

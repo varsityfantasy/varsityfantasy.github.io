@@ -109,7 +109,7 @@ def section(sec):
     cut = {p['key']: min(latest, end.get(p['school'], latest)) if locked.get(p['school']) else latest for p in P}
     def run(c):
         R = ratings(c); vals = [R[t] for t in sid.values() if t in R]; mu, sdv = np.mean(vals), np.std(vals) or 1
-        om = lambda t: float(np.clip(1 + .12 * (R.get(t, mu) - mu) / sdv, .75, 1.15)) if t is not None else 1.
+        om = lambda t: float(np.clip(1 + .06 * (R.get(t, mu) - mu) / sdv, .92, 1.08)) if t is not None else 1.  # owner Nov 29: opponent effect halved (was .12, .75-1.15)
         rows = []
         for p in P:
             s = p['school']; G = sched.get(s, {}); mine = {g['w']: g for g in p['g'] if g['w'] <= c}

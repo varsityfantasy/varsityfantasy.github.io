@@ -4050,7 +4050,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v833 · Nov 29';
+const APP_BUILD='v834 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5578,7 +5578,7 @@ const SPEC={
   captain:{n:'Captain',c:'#2EE6C5',pc:{e:3,l:5,m:7,x:10},u:'%',tag:'TEAMMATES',w:'Every teammate’s props',d:'Wears the C. Every one of his teammates gets an extra boost on their props.'},
   hometurf:{n:'Home Turf',c:'#9BE15D',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'HOME GAMES',w:'His props in home games',d:'Defend the field. Extra boost on his props when his team is at home.'}};
 const SPEC_TEAM={};const ARC_OLD={e:2,l:4,m:8}; /* owner Nov 29: old Arcade card payout, kept only for the token history (inv.arcKeep) */
-const SPC_CHANCE=14;   /* % of Epic+ cards in ordinary packs that come out as a special card */
+const SPC_CHANCE=0,SPC_PACK={rookie:1,player:2.5,team:5,cards:10,champs:25};   /* % of Epic+ cards in ordinary packs that come out as a special card */
 function specRaw(u,st,key){const c=(invOf(u).cards||{})['sc:'+st+':'+key];if(!c)return '';let r='';if(typeof c==='string')r=SPC_R.includes(c)?c:'';else for(const x of SPC_R)if(c[x])r=x;return r?specCap('sc:'+st+':'+key,r):''}
 function specStreak(u,key){const gm=gameMap();let n=0;for(const b of Object.values(propsOf(u)).filter(b=>b&&b.k===key).sort((x,y)=>(+y.at||0)-(+x.at||0))){const res=propResult(b,gm);if(res==='won')n++;else if(res==='lost')break}return Math.min(5,n)}
 function specProp(u,key,ctx){let t=0;const p=pByKey(key),g=ctx&&ctx.game;
@@ -5830,6 +5830,7 @@ const edMix=(a,b,t)=>{const A=edHex(a),B=edHex(b);return '#'+A.map((v,i)=>Math.m
 const edLum=h=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};const [r,g,b]=edHex(h);return .2126*f(r)+.7152*f(g)+.0722*f(b)};
 const edA=(h,a)=>{const [r,g,b]=edHex(h);return `rgba(${r},${g},${b},${a})`};
 const eu=n=>`calc(var(--u)*${n})`;
+const edDiv=d=>/open/i.test(String(d||''))?'OPEN':String(d||'').replace('Division ','D-');
 const ED_SANS="Inter,Jost,var(--f-body,system-ui),sans-serif",ED_DISP="Anton,'Barlow Condensed',Impact,sans-serif";
 function edImg(sc,st){const u=cutLogo(sc);return u?`<img data-cut="${esc(sc)}" src="${u}" alt="" style="display:block;object-fit:contain;${st}">`:''}
 function edShell(r,s,cls,inner){const R=RAR[r]||RAR.c,g=ED_GLOW[r]||[0,0];
@@ -5898,12 +5899,12 @@ function edFront(id,r,s){
   const sp=c.spc&&SPEC[c.spc]?c.spc:'',S=sp?SPEC[sp]:null,{bg,light,p1}=edCols(c),X=sp?edSpec(sp,c,q,bg,light,p1):null;
   const ink=X?X.ink:(light?'#111':'#fff'),dark=edLum(ink)<.2,sub=edA(ink,.62),line=edA(ink,.22),deep=edMix(bg,'#000',.35),pct=r?cardRoll(id,r):0,dv=poDiv(c.school),pw=!!q&&isPOTW(q);
   const num=ED_FOIL[r]?`background:${ED_FOIL[r]};-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 ${eu(3)} 0 rgba(0,0,0,.25))`:`color:${ink}`;
-  const sch=String(c.school||'').toUpperCase()+(dv?' · '+String(dv).replace('Division ','D-'):'');
+  const sch=String(c.school||'').toUpperCase()+(dv?' · '+edDiv(dv):'');
   const stats=st.length?`<span style="position:absolute;left:${eu(68)};right:${eu(12)};bottom:${eu(11)};display:flex">${st.slice(0,3).map((x,i)=>`${i?`<span style="width:1px;background:${line}"></span>`:''}<span style="flex:1;min-width:0;text-align:center"><span style="display:block;font:400 ${eu(16)}/1 ${ED_DISP};color:${ink}">${esc(String(x[0]))}</span><span style="display:block;font:600 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.12em;color:${sub};margin-top:${eu(4)};white-space:nowrap">${esc(String(x[1]))}</span></span>`).join('')}</span>`:'';
   const nT=X?X.nTop:96,nS=X?X.nSize:122;
   const inner=(X?`<span style="position:absolute;inset:0;background:${X.base}"></span>`+X.layers
      :`<span style="position:absolute;inset:0;background:linear-gradient(165deg,${edMix(bg,'#fff',.08)} 0%,${bg} 45%,${deep} 100%)"></span><span style="position:absolute;inset:0;background:radial-gradient(circle,${edA(ink,.07)} ${eu(.7)},transparent ${eu(1)}) 0 0/${eu(4)} ${eu(4)}"></span>`)
-   +edImg(c.school,`position:absolute;right:${eu(-70)};bottom:${eu(40)};width:${eu(240)};height:${eu(240)};opacity:${X?.08:.10};filter:grayscale(1) ${dark?'brightness(0)':'brightness(3)'}`)
+   +edImg(c.school,`position:absolute;right:${eu(-70)};bottom:${eu(40)};width:${eu(240)};height:${eu(240)};opacity:${dark?.16:.2};filter:grayscale(1) contrast(1.15);mix-blend-mode:${dark?'multiply':'soft-light'}`)
    +`<span style="position:absolute;left:0;top:0;bottom:0;width:${eu(54)};overflow:hidden;background:rgba(0,0,0,${X?.16:.14})"><span style="position:absolute;left:${eu(-121)};top:${eu(146)};width:${eu(296)};transform:rotate(-90deg);font:400 ${eu(Math.min(52,Math.floor(300/(Math.max(1,lastN(c.name).length)*.5))))}/1 ${ED_DISP};color:transparent;-webkit-text-stroke:${eu(1.5)} ${edA(ink,.6)};white-space:nowrap">${esc(lastN(c.name).toUpperCase())}</span></span>`
    +`<span style="position:absolute;left:${eu(54)};top:0;bottom:0;width:${eu(4)};background:${S?S.c:(ED_FR[r]||ED_FR.c)}"></span>`
    +edBand(r,S&&S.n)
@@ -5938,14 +5939,14 @@ function edBack(id,r,s){
   const special=S?`<span style="display:flex;align-items:center;gap:${eu(7)};margin-top:${eu(6)};padding:${eu(5)} ${eu(8)};border:1px solid ${S.c};border-radius:${eu(7)};background:${edA(S.c,.12)}"><span style="font:400 ${eu(18)}/1 ${ED_DISP};color:${S.c}">+${S.pc[r]||0}%</span><span style="font:700 ${eu(7)}/1.25 ${ED_SANS};letter-spacing:.08em;color:#fff">${esc(String(S.w||'').toUpperCase())}</span></span>`:'';
   const inner=`<span style="position:absolute;inset:0;background:linear-gradient(165deg,${edMix(base,'#fff',.06)},${base} 55%,${edMix(base,'#000',.4)})"></span>`
    +`<span style="position:absolute;inset:0;background:${sp?ED_TEX[sp].replace(/(\d+(?:\.\d+)?)px/g,(m,n)=>eu(n)):`radial-gradient(circle,rgba(255,255,255,.05) ${eu(.7)},transparent ${eu(1)}) 0 0/${eu(4)} ${eu(4)}`}"></span>`
-   +edImg(c.school,`position:absolute;left:50%;top:50%;width:${eu(250)};height:${eu(250)};margin:${eu(-110)} 0 0 ${eu(-100)};opacity:.06;filter:grayscale(1) brightness(3)`)
+   +edImg(c.school,`position:absolute;left:50%;top:50%;width:${eu(250)};height:${eu(250)};margin:${eu(-110)} 0 0 ${eu(-100)};opacity:.18;filter:grayscale(1) contrast(1.15);mix-blend-mode:soft-light`)
    +`<span style="position:absolute;left:0;top:${eu(22)};bottom:0;width:${eu(54)};overflow:hidden;background:rgba(0,0,0,.18)"><span style="position:absolute;left:${eu(-121)};top:${eu(124)};width:${eu(296)};transform:rotate(-90deg);font:400 ${eu(Math.min(30,Math.floor(290/(Math.max(1,String(c.school||'').length)*.56))))}/1 ${ED_DISP};letter-spacing:.08em;color:transparent;-webkit-text-stroke:${eu(1.2)} rgba(255,255,255,.45);white-space:nowrap">${esc(String(c.school||'').toUpperCase())}</span></span>`
    +`<span style="position:absolute;left:${eu(54)};top:${eu(22)};bottom:0;width:${eu(4)};background:${S?S.c:(ED_FR[r]||ED_FR.c)}"></span>`
    +edBand(r,S&&S.n)
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(32)}"><span style="display:flex;justify-content:space-between;align-items:center">${lab('YOUR BOOST')}${edImg(c.school,`width:${eu(32)};height:${eu(32)};margin:${eu(-6)} ${eu(-2)} ${eu(-4)} 0`)}</span>`
    +`<span style="display:block;font:400 ${eu(sp?40:46)}/1 ${ED_DISP};letter-spacing:${eu(-1)};margin-top:${eu(2)};${num}">+${pct}%</span>`+special+bars+log+`</span>`
    +(()=>{const ps=q?(q.pos==='DEF'?(q.sub||'DEF'):q.pos):'',gr=q?(['','FR','SO','JR','SR'][q.gr]||''):'',rk=c.key?edRank(c.key):0,dv=poDiv(c.school),ser=pcSerial(id,r);
-      const t=[[rk?'#'+rk:'–',(ps||'POS')+' RANK'],[gr||'–','CLASS'],ser?[ser.replace('No. ',''),'CARD NO.']:[dv?String(dv).replace('Division ','D-'):'SD','DIVISION']];
+      const t=[[rk?'#'+rk:'–',(ps||'POS')+' RANK'],[gr||'–','CLASS'],ser?[ser.replace('No. ',''),'CARD NO.']:[dv?edDiv(dv):'SD','DIVISION']];
       return `<span style="position:absolute;left:${eu(68)};right:${eu(12)};bottom:${eu(10)};display:flex;gap:${eu(5)}">${t.map(([v,l])=>`<span style="flex:1;min-width:0;padding:${eu(6)} 0 ${eu(5)};border-radius:${eu(6)};background:rgba(255,255,255,.07);border:1px solid ${line};text-align:center"><span style="display:block;font:400 ${eu(15)}/1 ${ED_DISP};color:#fff;white-space:nowrap">${esc(String(v))}</span><span style="display:block;font:700 ${eu(6.5)}/1 ${ED_SANS};letter-spacing:.14em;color:${sub};margin-top:${eu(3)};white-space:nowrap">${esc(l)}</span></span>`).join('')}</span>`})();
   return edShell(r,s,sp?'pc-bk ped-b spc sp-'+sp:'pc-bk ped-b',inner)}
 function cardArt(id,r,s=54,old){if(id.startsWith('dc:'))return duoArt(id,r,s);if(id.startsWith('sc:')&&SPEC[id.split(':')[1]])return edFront(id,r,s);if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st]||SPEC.signature,h=cardArt('pc:'+id.split(':')[2],r,s,1);return h.replace('class="tcard pc2 ',`class="tcard pc2 spc sp-${st} `).replace('style="--rc:',`style="--sk:${S.c};--rc:`).replace('<span class="pc-fx">',`<i class="sp-tag">${esc(S.n)}</i><span class="sp-fx"></span><span class="pc-fx">`)}if(id.startsWith('ac:'))return achArt(id,s);const c=cardInfo(id),R=RAR[r]||RAR.c;
@@ -6185,8 +6186,13 @@ async function packOpen(type,how,day,team){
   if(how==='fclb'&&!fcPrizes(ME.uid).some(x=>String(x.w)===String(day)&&x.type===type)){say('That prize was already opened.');return}
   const v=invOf(ME.uid),it=Object.assign({},v.it),got=[];let dup=0;
   const cards=Object.assign({},v.cards);let gotCard=false;
-  for(let i=0;i<P.c;i++){const r=rollRarity(P.odds,i===P.c-1?P.g:'');
-    if(P.spc||(!P.cos&&!P.gear&&!P.duo&&!P.team&&SPC_R.includes(r)&&fcRnd(100)<SPC_CHANCE)){const cid=rollSpec(P.each?Object.keys(SPEC)[i%Object.keys(SPEC).length]:'',r);if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
+  /* owner Nov 29: chance of a special card is per PACK (at most one), not per card: Rookie 1%, Pro 2.5%, Pick Your Team 5%, Player + Team 10%, Champion 25%. That slot is Epic+ (Immortal 1%). */
+  const spSlot=!P.spc&&fcRnd(10000)<(SPC_PACK[type]||0)*100?fcRnd(P.c):-1;
+  for(let i=0;i<P.c;i++){let r=rollRarity(P.odds,i===P.c-1?P.g:'');
+    if(i===spSlot){r=SPC_R.includes(r)?r:(fcRnd(100)<1?'x':rollRarity({e:73,l:22,m:5}));
+      const st=Object.keys(SPEC)[fcRnd(Object.keys(SPEC).length)],pk=P.team?bandPick(players().filter(p=>!p.sample&&!/x$/.test(p.key)&&p.school===team).map(p=>'pc:'+p.key),r):'',cid=P.team?(pk?'sc:'+st+':'+pk.slice(3):''):rollSpec(st,r);
+      if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
+    if(P.spc){const cid=rollSpec(P.each?Object.keys(SPEC)[i%Object.keys(SPEC).length]:'',r);if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
     if(P.duo){const cid=team?rollDuoTeam(team):rollDuo();if(cid){const cur=Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
     if(P.team){const cid=rollTeamCard(team,r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
     if(fcRnd(10000)<(ACH_CHANCE[type]||0)*100){const aid=rollAch();if(aid){const cur=Object.assign({},cards[aid]),isDup=!!cur.x;if(isDup)dup+=RAR.x.dup;else{cur.x=1;cards[aid]=cur;gotCard=true}got.push({card:aid,r:'x',dup:isDup});continue}}

@@ -1791,3 +1791,5 @@ Owner ask: same animation treatment for punts; options for deep or pooch, both t
 - Reuses `drawKickoff` (k.pt, styles pdeep/pooch, held ball before the kick). Kickoff arcs lowered a little so the ball stays below the top banner. Hooks `__vb.doPunt/puRes`.
 
 - APP_BUILD='v823 · Nov 29' (owner Nov 29): all card animations off everywhere (.tcard and descendants), to stop lag. Static shine stays.
+
+- APP_BUILD='v824 · Nov 29' (owner Nov 29): special cards now also give the rolled boost of their rarity (specRoll; best card roll per player counts) on top of their special effect; card back shows both. Prizm and Friday Night Lights removed from SPEC (7 types left); owned ones turn into the normal card (pcSync sets sc id to null, adds pc card if missing).

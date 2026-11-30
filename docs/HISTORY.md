@@ -1808,3 +1808,5 @@ Owner ask: Varsity Bowl progress follows the account to every device, combine ev
 - APP_BUILD='v828 · Nov 29' (owner Nov 29): Editorial card front: side last name moved up so its first letter is no longer cut off at the bottom.
 
 - APP_BUILD='v829 · Nov 29' (owner Nov 29): Editorial card front never cuts text: long names shrink to fit, long school + division lines tighten their spacing (e.g. MARANATHA CHRISTIAN · D-IV).
+
+- APP_BUILD='v830 · Nov 29' (owner Nov 29): side text on Editorial cards (last name on front, school on back) shrinks to fit so long names are never cut.

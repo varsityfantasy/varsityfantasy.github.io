@@ -1793,3 +1793,5 @@ Owner ask: same animation treatment for punts; options for deep or pooch, both t
 - APP_BUILD='v823 · Nov 29' (owner Nov 29): all card animations off everywhere (.tcard and descendants), to stop lag. Static shine stays.
 
 - APP_BUILD='v824 · Nov 29' (owner Nov 29): special cards now also give the rolled boost of their rarity (specRoll; best card roll per player counts) on top of their special effect; card back shows both. Prizm and Friday Night Lights removed from SPEC (7 types left); owned ones turn into the normal card (pcSync sets sc id to null, adds pc card if missing).
+
+- APP_BUILD='v825 · Nov 29' (owner Nov 29): new "Editorial" player card look (edFront/edBack, ed* helpers before cardArt). Normal player cards only (cardArt pc: + pcBack); special cards still use the old art (cardArt(...,1)), team/duo/earned unchanged. Front: rarity band on top, school-colour body, outlined last name spine, big overall (foil from Epic up), rolled +boost, logo, name, school, 3 stats. Back: boost, overall breakdown bars, last 5 fantasy points; no explanation text. Sizes scale with --u = height/336. Anton font added (fonts/anton-latin-400-normal.woff2 in fonts.css).

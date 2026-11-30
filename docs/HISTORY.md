@@ -1826,3 +1826,5 @@ Owner ask: Varsity Bowl progress follows the account to every device, combine ev
 - APP_BUILD='v837 · Nov 29' (owner Nov 29): School Cup removed from the app (Leagues tile, page and banner, intro line). Code and data kept; old Cup prizes and tokens still count and can be opened in the Locker.
 
 - APP_BUILD='v838 · Nov 29' (owner Nov 29): basketball scores from High School On SI San Diego Section scoreboard (Nov 27-28) + Fox 5 (Nov 24): 17 scheduled games scored, 24 unscheduled section games added. About 65 played games (Nov 18-25) still have no published score. Football: none pending.
+
+- APP_BUILD='v839 · Nov 29' (owner Nov 29, San Diego only): added 16 San Diego basketball team-games (130 player lines, Nov 27-28) to bb_2627_box.txt from data/players/san-diego.bb.json (collected by the daily players workflow). Football: the collector has nothing newer than week 14 (Nov 21), which stats.js already has; the week-15 finals have no box scores yet.

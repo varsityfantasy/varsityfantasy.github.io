@@ -14,7 +14,16 @@ JS = """L=>L.filter(p=>p.key!=='me'&&!p.sample).map(p=>({key:p.key,name:p.name,s
 with sync_playwright() as p:
     kw = dict(args=['--no-sandbox'])
     if os.path.exists('/usr/bin/google-chrome'): kw['executable_path'] = '/usr/bin/google-chrome'
-    b = p.chromium.launch(**kw); g = b.new_page(); g.goto('http://127.0.0.1:%d/%s' % (srv.server_port, PAGE)); g.wait_for_timeout(4000)
+    # owner Nov 29: no service worker (on a fresh GitHub runner it took over and reloaded the page mid-read: "Execution context was destroyed")
+    b = p.chromium.launch(**kw); g = b.new_context(service_workers='block').new_page(); g.goto('http://127.0.0.1:%d/%s' % (srv.server_port, PAGE)); g.wait_for_load_state('load'); g.wait_for_timeout(4000)
+    _ev = g.evaluate
+    def _retry(*a, **k):
+        for n in range(4):
+            try: return _ev(*a, **k)
+            except Exception as e:
+                if 'context was destroyed' not in str(e) or n == 3: raise
+                g.wait_for_load_state('load'); g.wait_for_timeout(4000)
+    g.evaluate = _retry
     json.dump({'players': g.evaluate('()=>(' + JS + ')(players())'), 'games': g.evaluate('()=>GAMES.games')}, open(OUT + '/san-diego.json', 'w'))
     for s in g.evaluate('()=>Object.keys(SECTIONS).filter(k=>k!==HOME_SEC)'):
         g.wait_for_function('s=>{secPl(s);return !!SECP[s]||!!SBR.err["wk:"+s]}', arg=s, timeout=90000, polling=500)

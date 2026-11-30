@@ -2974,11 +2974,15 @@ function pdLoadPlay(pl){const cust=!!pl.cust,orig=cust?PB.plays.find(q=>q.id===p
  if(orig){c=JSON.parse(JSON.stringify(orig));c.id='u'+Date.now().toString(36)}
  else{c={id:'u'+Date.now().toString(36),n:pl.n,k:pl.k,r:JSON.parse(JSON.stringify(pl.r||{})),bk:{},bp:{},hot:pl.hot&&RK.includes(pl.hot)?pl.hot:null,on:1,tr:null,mo:null};if(pl.hold&&!pl.sc)pl.hold.forEach(k=>{c.bk[k]=1;delete c.r[k]})}
  if(!c.bk)c.bk={};if(!c.bp)c.bp={};pbForm(c);PD.c=c;PD.hist=[];PD.sel=null;PD.anim=-1;PD.dirty=0;PD.src=pl;PD.srcJ=JSON.stringify(c);PD.pick=null}
+function pbHuddleKick(k){pbHuddleEnd(false);if(!G)return;G.nofourth=false;if(k==='punt')doPunt();else doFG()}
 function pdPickOpen(){const m=pbMine();PD.pick={tab:PD.pick?PD.pick.tab:(m.length?0:1),pg:0};PD.sel=null;PD.anim=-1}
-function drawPDPick(){const HU=PD.huddle,Pk=PD.pick,mine=pbMine().map(pbPlay),tab=mine.length?Pk.tab:1;
+function drawPDPick(){const HU=PD.huddle,Pk=PD.pick,mine=pbMine().map(pbPlay),tab=mine.length?Pk.tab:1,GG=PBH&&PBH.G,kOK=GG&&!GG.prac&&!GG.twoPt&&!GG.xpk,fdk=GG?Math.round((GOAL-GG.los)/YD)+17:99;
  menuBg(22);rect(0,0,W,28,'#0d0b07');rect(0,27,W,1,'#f2c230');
  btn(4,6,36,14,'BACK',()=>{if(PD.src||PD.touched){PD.pick=null}else pbHuddleEnd(false)},{c:'#4a5a4c',tc:'#cfe8cf'});
- const dn=['','1ST','2ND','3RD','4TH'][HU.dn]||'';txt('TIMEOUT - '+dn+' & '+(HU.gl?'GOAL':HU.tg),48,4,'#ff9a5a',1,'l');txt('PICK A PLAY: RUN IT AS IS OR TWEAK IT',48,15,'#fff',1,'l',true);
+ const dn=['','1ST','2ND','3RD','4TH'][HU.dn]||'';txt('TIMEOUT - '+dn+' & '+(HU.gl?'GOAL':HU.tg),48,4,'#ff9a5a',1,'l');txt(kOK?'GO FOR IT WITH A PLAY, OR KICK IT':'PICK A PLAY: RUN IT AS IS OR TWEAK IT',48,15,'#fff',1,'l',true);
+ /* owner Nov 29: a timeout also gives you the kicking choices: PUNT or KICK FG (GO FOR IT = pick a play below) */
+ if(kOK){btn(156,32,56,15,'PUNT',()=>pbHuddleKick('punt'),{c:'#9fd8ff'});
+  if(fdk<=58)btn(216,32,82,15,'KICK FG '+fdk+' YD',()=>pbHuddleKick('fg'),{c:fdk<=45?'#7dff7d':fdk<=52?'#ffd23f':'#ff9a5a'});else btn(216,32,82,15,'FG OUT OF RANGE',()=>{},{c:'#3a3a3a',tc:'#999'})}
  txt('THEY SHOW',W-118,4,'#9fb7a0',1,'l',true);txt(COVN[HU.cov]||HU.cov,W-118,14,'#ff6b6b',1,'l');
  [['MY PLAYS',0],['STOCK',1]].forEach(([l,i])=>{const on=tab===i;btn(8+i*72,32,68,15,l+(i===0?' '+mine.length:''),()=>{Pk.tab=i;Pk.pg=0},{c:on?'#ffd23f':'#2a3346',tc:on?'#14110a':'#8a93a6'})});
  btn(W-138,32,130,15,'BLANK BOARD: DRAW IT',()=>{pdPush();PD.c.r={};PD.c.bk={};PD.c.bp={};PD.c.hot=null;PD.c.tr=null;PD.c.mo=null;PD.c.k='pass';PD.c.n='TIMEOUT '+pick(PBN2);PD.src=null;PD.pick=null;PD.touched=1;pdMsg('DRAW A PLAY TO BEAT THIS LOOK')},{c:'#5ff2ff'});

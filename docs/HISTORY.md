@@ -1789,3 +1789,5 @@ Owner ask: same animation treatment for punts; options for deep or pooch, both t
 - PUNT button now opens a punt menu (`doPunt`, formation in `G.kt.punt`: 7 linemen + 2 gunners, punter 13 yd back, returner and 10 receivers). DEEP PUNT / POOCH PUNT, then the same two taps as a kickoff (POWER, PLACEMENT) via `koPick/koTap`; `puRes(q,lane,perf)` decides the result.
 - DEEP: spiral (ball points along its path), 31-58 yd net, shank = out of bounds, great timing = fair catch, past the goal line = touchback, else a return. POOCH: end-over-end tumble, high hang time, lands inside the 10 (perfect timing: inside the 5), a gunner downs it, no return.
 - Reuses `drawKickoff` (k.pt, styles pdeep/pooch, held ball before the kick). Kickoff arcs lowered a little so the ball stays below the top banner. Hooks `__vb.doPunt/puRes`.
+
+- APP_BUILD='v823 · Nov 29' (owner Nov 29): all card animations off everywhere (.tcard and descendants), to stop lag. Static shine stays.

@@ -1564,6 +1564,8 @@ select option{background:#0B1730;color:#EAF0F8}
 .lk-note{margin-top:12px}
 /* owner Nov 29: Locker cards page was glitchy; shine stays, no animation */
 .lk-cards *,.lk-cards *::before,.lk-cards *::after{animation:none!important}
+/* owner Nov 29: no moving effects on any card anywhere (lag) */
+.tcard,.tcard::before,.tcard::after,.tcard *,.tcard *::before,.tcard *::after{animation:none!important}
 .lk-cards .duo-foil{background-position:50% 0!important}
 .lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:10px}
 .lk-it{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:inherit;font:inherit;cursor:pointer;text-align:center}
@@ -4047,7 +4049,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v822 · Nov 29';
+const APP_BUILD='v823 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

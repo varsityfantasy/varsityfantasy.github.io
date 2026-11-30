@@ -4061,7 +4061,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v832 · Nov 29';
+const APP_BUILD='v833 · Nov 29';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5497,7 +5497,7 @@ function rollRarity(odds,floor){const ord=RAR_ORD,tot=ord.reduce((a,k)=>a+(+odds
 const CARD_PCT={c:10,u:15,r:25,e:50,l:75,m:100,x:125},CARD_CHANCE=30,BOOST_RNG={c:'5–10',u:'10–20',r:'20–30',e:'30–45',l:'45–65',m:'65–85',x:'85–100'};
 /* owner Nov 29: every card has its own random boost inside its rarity's range (Common 5-10 ... Immortal 85-100). The roll is fixed per account + card (hashed, two draws averaged so the very top of a range is rare). */
 const BOOST_N={c:[5,10],u:[10,20],r:[20,30],e:[30,45],l:[45,65],m:[65,85],x:[85,100]};
-function cardRoll(id,r,u){const b=BOOST_N[r];if(!b)return 0;if(!/^(pc|tc|sc):/.test(id||''))return Math.round((b[0]+b[1])/2);
+function cardRoll(id,r,u){const b=BOOST_N[r];if(!b)return 0;if(!/^(pc|tc|sc|dc):/.test(id||''))return Math.round((b[0]+b[1])/2);
   const q=(u||(typeof ME!=='undefined'&&ME&&ME.uid)||'')+'|'+id,H=k=>{let h=2166136261^k;for(let i=0;i<q.length;i++)h=Math.imul(h^q.charCodeAt(i),16777619)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)/4294967296};
   return Math.round(b[0]+(b[1]-b[0])*(H(1)+H(2))/2)}
 let _cp=null;
@@ -5635,9 +5635,30 @@ function rollDuo(){const a=duoSets().all;return a.length?a[fcRnd(a.length)]:''}
 function duoInfo(id){const [a,b]=duoKeys(id).map(pByKey),A=a||{name:'Player',school:''},B=b||{name:'Player',school:''};
   return {team:0,duo:1,name:lastN(A.name)+' & '+lastN(B.name),full:A.name+' & '+B.name,school:A.school||B.school,sub:A.name+' & '+B.name+' · '+(A.school||B.school),a:A,b:B}}
 const lastN=n=>{const p=String(n||'').trim().split(/\s+/);return p[p.length-1]||''};
-function duoArt(id,r,s=54){const c=duoInfo(id),R=RAR[r]||RAR.e,w=Math.round(s*.72),z=Math.round(s*.4);
-  const face=(p,cl,n)=>`<span class="duo-f ${cl}"><span class="duo-sl"></span><span class="duo-wm">${slogo(p.school,Math.round(s*.6))}</span><span class="duo-tag">DUO<em>${n}/2</em></span><span class="duo-av">${av(p.name,p.school,z)}</span><span class="duo-nm"><b>${esc(lastN(p.name))}</b><small>${esc(p.pos==='DEF'?(p.sub||'DEF'):(p.pos||''))}</small></span><span class="duo-sp"></span><span class="duo-foil"></span></span>`;
-  return `<span class="tc-duo r-${r}" style="--rc:${R.c};width:${w}px;height:${s}px;font-size:${(s/11).toFixed(2)}px" title="${esc(c.full)} · tap to flip" role="img" aria-label="${esc(c.full)} duo card"><span class="duo-tilt"><span class="duo-in">${face(c.a,'fr',1)}${face(c.b,'bk',2)}</span></span></span>`}
+function duoArt(id,r,s=54){
+  /* owner Nov 29: Duo card "Option A, stacked": QB on top, partner below, school medallion and "&" on a slanted stripe. No flip, no animation. */
+  const c=duoInfo(id),[A,B]=duoKeys(id).map(pByKey),pa=A||{name:'Player',school:c.school},pb=B||{name:'Player',school:c.school},{bg,light,p1}=edCols(c),col=schCol(c.school)||[bg,'#ffffff'];
+  const trim=edLum(col[1])>.15?col[1]:'#ffffff',sub='rgba(255,255,255,.62)',R=RAR[r]||RAR.e,pct=r?cardRoll(id,r):0;
+  const num=ED_FOIL[r]?`background:${ED_FOIL[r]};-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 ${eu(3)} 0 rgba(0,0,0,.25))`:'color:#fff';
+  const sp=lastN(pa.name).toUpperCase()+' & '+lastN(pb.name).toUpperCase(),fs=Math.min(44,Math.floor(300/(sp.length*.5)));
+  const pos=q=>q&&q.pos?(q.pos==='DEF'?(q.sub||'DEF'):q.pos):'',gr=q=>q?(['','FR','SO','JR','SR'][q.gr]||''):'';
+  const half=(q,top)=>{const ln=lastN(q.name).toUpperCase(),fn=String(q.name||'').split(/\s+/)[0].toUpperCase(),o=q.key?ovrOf(q.key):0;
+    return `<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(top)};height:${eu(96)}"><span style="display:block;font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.24em;color:${sub}">${esc(pos(q))}${gr(q)?' · '+gr(q):''}</span>`
+     +`<span style="display:block;font:400 ${eu(Math.min(22,Math.floor(128/Math.max(1,ln.length))))}/1 ${ED_DISP};letter-spacing:.03em;color:#fff;margin-top:${eu(5)};white-space:nowrap">${esc(ln)}</span>`
+     +`<span style="display:block;font:600 ${eu(8)}/1 ${ED_SANS};letter-spacing:.14em;color:${sub};margin-top:${eu(4)};white-space:nowrap">${esc(fn)}</span>`
+     +`<span style="position:absolute;right:${eu(-2)};top:${eu(-2)};font:400 ${eu(80)}/1 ${ED_DISP};letter-spacing:${eu(-3)};${num}">${o||'–'}</span></span>`};
+  const inner=`<span style="position:absolute;inset:0;background:linear-gradient(165deg,${edMix(p1,'#fff',.08)} 0%,${p1} 45%,${edMix(p1,'#000',.4)} 100%)"></span>`
+   +`<span style="position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.06) ${eu(.7)},transparent ${eu(1)}) 0 0/${eu(4)} ${eu(4)}"></span>`
+   +`<span style="position:absolute;left:0;right:0;top:${eu(148)};height:${eu(40)};background:linear-gradient(90deg,${edA(trim,0)},${edA(trim,.9)} 30%,${edA(trim,.9)} 70%,${edA(trim,0)});transform:skewY(-8deg);opacity:.9"></span>`
+   +`<span style="position:absolute;left:0;right:0;top:${eu(156)};height:${eu(24)};background:${edMix(p1,'#000',.35)};transform:skewY(-8deg)"></span>`
+   +`<span style="position:absolute;left:0;top:0;bottom:0;width:${eu(54)};overflow:hidden;background:rgba(0,0,0,.18)"><span style="position:absolute;left:${eu(-121)};top:${eu(146)};width:${eu(296)};transform:rotate(-90deg);font:400 ${eu(fs)}/1 ${ED_DISP};color:transparent;-webkit-text-stroke:${eu(1.4)} rgba(255,255,255,.55);white-space:nowrap">${esc(sp)}</span></span>`
+   +`<span style="position:absolute;left:${eu(54)};top:0;bottom:0;width:${eu(4)};background:${ED_FR[r]||ED_FR.e}"></span>`
+   +edBand(r,'Duo')+half(pa,34)
+   +`<span style="position:absolute;left:${eu(118)};top:${eu(138)};width:${eu(58)};height:${eu(58)};box-sizing:border-box;border-radius:50%;background:${edMix(p1,'#000',.5)};border:${eu(3)} solid ${trim};box-shadow:0 ${eu(4)} ${eu(10)} rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center">${edImg(c.school,`width:${eu(40)};height:${eu(40)}`)}</span>`
+   +`<span style="position:absolute;left:${eu(70)};top:${eu(160)};font:400 ${eu(26)}/1 ${ED_DISP};color:${trim};text-shadow:0 ${eu(2)} 0 rgba(0,0,0,.4)">&amp;</span>`
+   +half(pb,200)
+   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};bottom:${eu(10)};height:${eu(20)};box-sizing:border-box;border-radius:${eu(10)};background:rgba(0,0,0,.35);border:1px solid ${R.c};display:flex;align-items:center;justify-content:center;gap:${eu(6)}"><span style="font:400 ${eu(13)}/1 ${ED_DISP};color:${R.c}">+${pct}%</span><span style="font:800 ${eu(7)}/1 ${ED_SANS};letter-spacing:.16em;color:#fff">DUO PARLAYS</span></span>`;
+  return edShell(r,s,'ped-d',inner).replace('<span class="tcard ','<span title="'+esc(c.full)+'" role="img" aria-label="'+esc(c.full)+' duo card" class="tcard ')}
 /* v403 (owner): duo cards flip on their own every 5 seconds and when tapped. Each flip keeps turning the same way, lifts the card and fires a ring in its rarity colour. */
 /* v455: two quarter turns instead of one 180 degree turn: turn edge-on, swap the faces while edge-on, turn out. No mirrored face is ever visible, whatever the browser does with backface-visibility. */
 function turnCard(host,inn,swap){if(!inn||!inn.animate){swap();return}if(host._turning)return;host._turning=1;
@@ -5658,7 +5679,7 @@ const parlEff=(b,gm)=>parlLegs(b,gm).filter(x=>x.r==='won').reduce((o,x)=>o*(+x.
 const parlWin=(b,gm)=>{const st=+b.stake||0;return (st*parlEff(b,gm)-st)*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100)};
 /* v416 (owner): a Duo's parlay boost is bigger than a player card's */
 const DUO_PCT={e:75,l:100,m:150};
-function duoPct(u,id){const r=cardR(u,id);return r?DUO_PCT[r]||0:0}
+function duoPct(u,id){const r=cardR(u,id);return r?cardRoll(id,r,u)||0:0} /* owner Nov 29: duos roll like player cards */
 UI.pl={};
 function parlHTML(cur,L){
   if(!ME.uid||ME.mode==='guest')return '';
@@ -5681,7 +5702,7 @@ function parlHTML(cur,L){
       else{const pm=propMap(),o0=pm[u.l0.id],o1=pm[u.l1.id],od=Math.round((u.l0.s==='o'?o0.over:o0.under)*(u.l1.s==='o'?o1.over:o1.under)*100)/100,stake=Math.min(u.stake||10,Math.floor(bal)),pct=duoPct(ME.uid,id);
         foot=`<div class="bt-stk"><span class="muted">Wager</span>${[5,10,25,50,100].filter(v=>v<=bal).map(v=>`<button class="chip" data-act="plStake" data-d="${esc(id)}" data-v="${v}" aria-pressed="${stake===v}">${v}</button>`).join('')}</div>
           <div class="bt-go"><span>${od.toFixed(2)}x · win <b>${tk(stake*od-stake+(stake*od-stake)*pct/100+stake)}</b> with your +${pct}% duo boost</span><button class="btn" data-act="plGo" data-d="${esc(id)}" ${stake<1?'disabled':''}>Lock in parlay</button></div>`}}
-    return `<article class="gm parl-c" style="--rc:${R.c}"><div class="parl-h">${duoArt(id,r,120)}<div><b>${esc(c.full)}</b><small style="color:${R.c}">${R.n} duo · +${DUO_PCT[r]}% on parlay winnings</small></div></div>${legRow(ks[0],0)}<div class="parl-plus" aria-hidden="true">+</div>${legRow(ks[1],1)}${foot}</article>`};
+    return `<article class="gm parl-c" style="--rc:${R.c}"><div class="parl-h">${duoArt(id,r,120)}<div><b>${esc(c.full)}</b><small style="color:${R.c}">${R.n} duo · +${cardRoll(id,r)}% on parlay winnings</small></div></div>${legRow(ks[0],0)}<div class="parl-plus" aria-hidden="true">+</div>${legRow(ks[1],1)}${foot}</article>`};
   return `<section class="card parl">${head}<p class="muted">Both players have to hit. The odds multiply, and your Duo card boosts the winnings.</p><div class="gm-grid">${ok.map(one).join('')}</div></section>`}
 async function parlGo(id){
   const u=UI.pl[id]||{},pm=propMap(),a=u.l0&&pm[u.l0.id],b=u.l1&&pm[u.l1.id];
@@ -5981,7 +6002,7 @@ function openCard(id,r){closeCard();const c=cardInfo(id),u=ME.uid,ach=id.startsW
   el.innerHTML=`<div class="cv-in" style="--rc:${R.c}"><button type="button" class="cv-x" data-act="cvClose" aria-label="Close">×</button>
     <div class="cv-card">${ach?achArt(id,H):flip?`<span class="pc-flip" style="width:${Math.round(H*.72)}px;height:${H}px" title="Tap to flip"><span class="pc-flipin"><span class="pc-ff">${cardArt(id,r,H)}</span><span class="pc-fb">${pcBack(id,r,H)}</span></span></span>`:cardArt(id,r,H)}</div>
     ${c.key?`<button type="button" class="cv-name" data-act="cvProfile" data-id="${esc(c.key)}"><b>${esc(c.name)}</b><small>${esc(c.sub||'')} · Tap the name for the profile</small></button>`:`<div class="cv-name"><b>${esc(c.name)}</b><small>${c.team?'Team card':esc(c.sub||'')}</small></div>`}
-    <div class="cv-st">${c.team||c.duo?'':`<div><b>${o||'–'}</b><small>Overall</small></div>`}<div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>${c.spc?spcLine(c.spc,r):'+'+(ach?c.pct:c.duo?DUO_PCT[r]||0:cardRoll(id,r)||0)+'%'}</b><small>${c.spc?esc(SPEC[c.spc].n):c.duo?'On parlays':c.team?'On Pick ’em':'On his props'}</small></div></div>
+    <div class="cv-st">${c.team||c.duo?'':`<div><b>${o||'–'}</b><small>Overall</small></div>`}<div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>${c.spc?spcLine(c.spc,r):'+'+(ach?c.pct:c.duo?cardRoll(id,r)||0:cardRoll(id,r)||0)+'%'}</b><small>${c.spc?esc(SPEC[c.spc].n):c.duo?'On parlays':c.team?'On Pick ’em':'On his props'}</small></div></div>
     ${c.spc?`<div class="cv-back"><b>His boost</b><small>${esc(SPEC[c.spc].d)}</small><b>Where it works</b><small>${esc(SPEC[c.spc].w)}</small></div>`:''}
     ${true?'':`<div class="cv-vs" role="group" aria-label="Versions you own">${RAR_ORD.filter(x=>c.spc?SPC_R.includes(x):BOOST_N[x]).map(x=>`<button type="button" class="cv-v ${own.includes(x)?'on':''}" style="--rc:${RAR[x].c}" ${own.includes(x)?`data-act="cvVer" data-r="${x}"`:'disabled'} aria-pressed="${x===r}">${RAR[x].n}</button>`).join('')}</div>`}
     </div>`;   /* v441 (owner): no straight selling a card for tokens; the "Sell this card" button is gone. Cards can still be auctioned or traded in the Transfer Portal. */
@@ -6338,7 +6359,7 @@ function packShow1(P,got,first){
   for(const g of got||[]){if(!g.card||!OR.includes(g.r))continue;let key='',pct=0;
     if(g.card.startsWith('pc:'))key=g.card.slice(3);else if(g.card.startsWith('ac:')){const a=achInfo(g.card);key=a&&a.key;pct=a&&a.pct}
     /* v408 (owner): Duo cards and team cards get the walkout too, so every Epic or better card is a walkout */
-    if(g.card.startsWith('dc:')){const c=duoInfo(g.card);wk.push({r:g.r,dup:g.dup,k:P.n,c:{name:c.full,school:c.school,pos:[c.a,c.b].map(q=>q.key?posOf(q):'').filter(Boolean).join(' + ')||'DUO',k1:'Duo',kind:'duo',on:'on parlays',art:duoArt(g.card,g.r,170),duo:[c.a,c.b]},pct:DUO_PCT[g.r]});continue}
+    if(g.card.startsWith('dc:')){const c=duoInfo(g.card);wk.push({r:g.r,dup:g.dup,k:P.n,c:{name:c.full,school:c.school,pos:[c.a,c.b].map(q=>q.key?posOf(q):'').filter(Boolean).join(' + ')||'DUO',k1:'Duo',kind:'duo',on:'on parlays',art:duoArt(g.card,g.r,170),duo:[c.a,c.b]},pct:cardRoll(g.card,g.r)});continue}
     if(g.card.startsWith('sc:')){const c=cardInfo(g.card),S=SPEC[c.spc];wk.push({r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school,pos:S.n.toUpperCase(),k1:S.n,kind:'special',st:c.spc,on:S.w.toLowerCase(),art:cardArt(g.card,g.r,170)},pct:S.pc[g.r]});continue}
     if(g.card.startsWith('tc:')){const c=cardInfo(g.card);wk.push({r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school||c.name,pos:'TEAM',k1:'Card',kind:'team',on:'on Pick ’em picks',art:cardArt(g.card,g.r,124)}});continue}
     const p=key&&pByKey(key);if(p)wk.push({p,r:g.r,dup:g.dup,pct,k:P.n})}
@@ -6359,7 +6380,7 @@ function packShow0(P,got,wk){
   let tut=false;try{tut=!localStorage.getItem('v_pktut')}catch(_){}
   const bestR=got.reduce((b,g)=>ORD.indexOf(g.r)>ORD.indexOf(b)?g.r:b,'c');
   const face=g=>{const R=RAR[g.r];if(g.card){const c=cardInfo(g.card);
-      return `${cardArt(g.card,g.r,c.ach?66:c.duo?84:58)}${c.duo?'':`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${c.ach?esc(c.line):(c.duo?R.n+' duo':c.spc?R.n+' '+SPEC[c.spc].n:R.n+' '+(c.team?'team':'player')+' card')}</small><em>${g.dup?`Duplicate · +${R.dup} tokens`:c.spc?`${spcLine(c.spc,g.r)} · ${SPEC[c.spc].w}`:`+${c.ach?c.pct:c.duo?DUO_PCT[g.r]:cardRoll(g.card,g.r)}% on ${c.duo?'parlays':c.team?'Pick ’em picks':'his props'}`}</em>`}
+      return `${cardArt(g.card,g.r,c.ach?66:c.duo?84:58)}${c.duo?'':`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${c.ach?esc(c.line):(c.duo?R.n+' duo':c.spc?R.n+' '+SPEC[c.spc].n:R.n+' '+(c.team?'team':'player')+' card')}</small><em>${g.dup?`Duplicate · +${R.dup} tokens`:c.spc?`${spcLine(c.spc,g.r)} · ${SPEC[c.spc].w}`:`+${c.ach?c.pct:c.duo?cardRoll(g.card,g.r):cardRoll(g.card,g.r)}% on ${c.duo?'parlays':c.team?'Pick ’em picks':'his props'}`}</em>`}
     const x=ITEM[g.id];
     return `${itemArt(g.id,54)}<b>${esc(x.n)}</b><small style="color:${R.c}">${R.n}</small>${g.dup?`<em>Duplicate · +${R.dup} tokens</em>`:''}${isCos(g.id)?`<button class="btn sm pko-eq" type="button" data-act="lkEq" data-k="${x.k}" data-v="${g.id}">Equip</button>`:''}`};
   o.innerHTML=`<div class="pko-bg" aria-hidden="true"><i class="pko-rays"></i></div>
@@ -6923,7 +6944,7 @@ function viewLocker(){
     /* v444 (owner): no Sort menu any more: every list of cards is highest overall first (ids0 is already in that order) */
     /* (owner, later the same night): the All list is ordered by what a card returns, best boost first (same value as Top Cards on the Props tab: special = its own boost,
        Duo = DUO_PCT, player and team = CARD_PCT of the best version you own); ties go to the higher overall. The other type chips stay highest overall first. */
-    const bV=id=>{const r=best(id);return id.startsWith('sc:')?((SPEC[id.split(':')[1]]||{pc:{}}).pc[r]||0):id.startsWith('dc:')?(DUO_PCT[r]||0):(cardRoll(id,r)||0)};
+    const bV=id=>{const r=best(id);return id.startsWith('sc:')?((SPEC[id.split(':')[1]]||{pc:{}}).pc[r]||0):id.startsWith('dc:')?(cardRoll(id,r)||0):(cardRoll(id,r)||0)};
     /* v450 (owner): a Sort dropdown on the Cards tab (UI.lkSo); with nothing chosen it keeps the order above (All = best boost first, other chips = highest overall first) */
     const LK_SO=[['','Default'],['boost','Best boost first'],['ovr','Overall, high to low'],['ovrl','Overall, low to high'],['rar','Rarity, best to worst'],['rarl','Rarity, worst to best'],['name','Name, A to Z'],['sch','School, A to Z']],sk=(T==='a'||T==='t'?'rar':'ovr')/* owner Nov 29: All and Teams default to rarity, then overall */,ro={x:-1,m:0,l:1,e:2,r:3,u:4,c:5},nmOf=id=>cardInfo(id).name,schOf=id=>(infos[id].sch[0]||'');
     const byN=(x,y)=>nmOf(x).localeCompare(nmOf(y));
@@ -7482,7 +7503,7 @@ function topCardsList(){const u=ME.uid,m=cardsOf(u),out=[],ro={x:-1,m:0,l:1,e:2,
     if(id.startsWith('ac:')){if(!m[id].x)return;const a=achParse(id);if(!a)return;out.push({id,r:'x',v:ACH[a.t].pct,t:'+'+ACH[a.t].pct+'%',w:'on his props · '+ACH[a.t].n+' Immortal'});return}
     const r=cardR(u,id);if(!r)return;
     if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st];if(!S)return;out.push({id,r,v:S.pc[r]||0,t:spcLine(st,r),w:S.n+' · '+S.w.charAt(0).toLowerCase()+S.w.slice(1)})}
-    else if(id.startsWith('dc:'))out.push({id,r,v:DUO_PCT[r]||0,t:'+'+(DUO_PCT[r]||0)+'%',w:'on parlays with both players'});
+    else if(id.startsWith('dc:'))out.push({id,r,v:cardRoll(id,r)||0,t:'+'+(cardRoll(id,r)||0)+'%',w:'on parlays with both players'});
     else if(id.startsWith('tc:'))out.push({id,r,v:cardRoll(id,r,u)||0,t:'+'+(cardRoll(id,r,u)||0)+'%',w:'on Pick ’em picks on his team'});
     else if(id.startsWith('pc:'))out.push({id,r,v:cardRoll(id,r,u)||0,t:'+'+(cardRoll(id,r,u)||0)+'%',w:'on his props'})});
   return out.sort((a,b)=>b.v-a.v||(ro[a.r]??-1)-(ro[b.r]??-1)||cardInfo(a.id).name.localeCompare(cardInfo(b.id).name))}

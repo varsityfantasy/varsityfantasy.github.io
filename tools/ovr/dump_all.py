@@ -16,7 +16,7 @@ with sync_playwright() as p:
     if os.path.exists('/usr/bin/google-chrome'): kw['executable_path'] = '/usr/bin/google-chrome'
     # owner Nov 29: local files only. On GitHub runners the app could reach the internet and reloaded itself (live data refresh, sign-in library retry),
     # so every read failed with "Execution context was destroyed". Outside requests are blocked, the service worker too.
-    b = p.chromium.launch(**kw); ctx = b.new_context(service_workers='block'); ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('http://127.0.0.1', 'data:', 'blob:')) else r.abort()); g = ctx.new_page(); g.goto('http://127.0.0.1:%d/%s' % (srv.server_port, PAGE)); g.wait_for_load_state('load'); g.wait_for_timeout(4000)
+    b = p.chromium.launch(**kw); ctx = b.new_context(service_workers='block'); ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('http://127.0.0.1', 'data:', 'blob:')) else r.abort()); g = ctx.new_page(); g.on('framenavigated', lambda f: f == g.main_frame and print('NAV', f.url, flush=True)); g.on('console', lambda m: m.type in ('error','warning') and print('CONSOLE', m.type, m.text[:200], flush=True)); g.on('crash', lambda *_: print('PAGE CRASH', flush=True)) g.goto('http://127.0.0.1:%d/%s' % (srv.server_port, PAGE)); g.wait_for_load_state('load'); g.wait_for_timeout(4000)
     _ev = g.evaluate
     def _retry(*a, **k):
         for n in range(4):
@@ -29,7 +29,7 @@ with sync_playwright() as p:
     for s in g.evaluate('()=>Object.keys(SECTIONS).filter(k=>k!==HOME_SEC)'):
         g.wait_for_function('s=>{secPl(s);return !!SECP[s]||!!SBR.err["wk:"+s]}', arg=s, timeout=90000, polling=500)
         d = g.evaluate('s=>{const S_=SECP[s];if(!S_||S_.tot)return null;delete S_.ov;delete S_.ovr;return{players:(' + JS + ')(S_.list),live:secOvr(s)}}', s)
-        print(s, d and len(d['players']))
+        print(s, d and len(d['players']), flush=True)
         if d: json.dump(d, open('%s/%s.json' % (OUT, s), 'w'))
     b.close()
 srv.shutdown(); shutil.rmtree(pv)

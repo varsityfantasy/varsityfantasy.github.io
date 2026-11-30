@@ -14,8 +14,9 @@ JS = """L=>L.filter(p=>p.key!=='me'&&!p.sample).map(p=>({key:p.key,name:p.name,s
 with sync_playwright() as p:
     kw = dict(args=['--no-sandbox'])
     if os.path.exists('/usr/bin/google-chrome'): kw['executable_path'] = '/usr/bin/google-chrome'
-    # owner Nov 29: no service worker (on a fresh GitHub runner it took over and reloaded the page mid-read: "Execution context was destroyed")
-    b = p.chromium.launch(**kw); g = b.new_context(service_workers='block').new_page(); g.goto('http://127.0.0.1:%d/%s' % (srv.server_port, PAGE)); g.wait_for_load_state('load'); g.wait_for_timeout(4000)
+    # owner Nov 29: local files only. On GitHub runners the app could reach the internet and reloaded itself (live data refresh, sign-in library retry),
+    # so every read failed with "Execution context was destroyed". Outside requests are blocked, the service worker too.
+    b = p.chromium.launch(**kw); ctx = b.new_context(service_workers='block'); ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('http://127.0.0.1', 'data:', 'blob:')) else r.abort()); g = ctx.new_page(); g.goto('http://127.0.0.1:%d/%s' % (srv.server_port, PAGE)); g.wait_for_load_state('load'); g.wait_for_timeout(4000)
     _ev = g.evaluate
     def _retry(*a, **k):
         for n in range(4):

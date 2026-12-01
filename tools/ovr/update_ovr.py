@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 D = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
 if not os.path.exists(D + '/san-diego.json'): subprocess.run([sys.executable, 'tools/ovr/dump_all.py', D], check=True)
 STEP, FIRST, PULL, PRIOR_G, NEW, PO_WEEK = 3.5, 5, .15, 4, 62, 12
-_QP = [(0, 99.5), (.002, 98.5), (.010, 94.5), (.030, 89.5), (.080, 84.5), (.180, 79.5), (.450, 69.5), (.750, 60), (1, 45)]   # top share -> rating (~40 players 95+ of 3,900)
+_QP = [(0, 98.4), (.002, 98.4), (.008, 94.5), (.025, 89.5), (.070, 84.5), (.160, 79.5), (.420, 69.5), (.750, 60), (1, 45)]   # owner Dec 1: stricter. 99 is separate: at most N99 per section (8 per 3,900 players)   # top share -> rating (~40 players 95+ of 3,900)
 def QUOTA(p): return float(np.interp(p, [a for a, b in _QP], [b for a, b in _QP]))
 MANUAL99_FILE = 'tools/data/ovr_state.json'
 OUTSIDE = json.load(open('tools/data/outside_teams.json'))['fb']   # hand-set opponents (any team outside a section)
@@ -171,11 +171,11 @@ def section(sec):
             if r['sub'] in ('WR', 'DL'): v -= .3
             if r['sub'] == 'DB': v *= .97
             out[r['key']] = (float(v), [max(1, min(99, int(round(x * 100)))) for x in (A[i], B[i], r['pk'], S[i])])
-        order = sorted(out, key=lambda k: -out[k][0]); n = len(order); j = 0   # owner Dec 1: fixed quotas by rank, so the top stays rare; equal scores share one rating
+        order = sorted(out, key=lambda k: -out[k][0]); n = len(order); j = 0; N99 = max(1, round(8 * n / 3900))   # owner Dec 1: fixed quotas by rank, so the top stays rare; equal scores share one rating
         while j < n:
             e = j
             while e + 1 < n and abs(out[order[e + 1]][0] - out[order[j]][0]) < 1e-9: e += 1
-            for k in order[j:e + 1]: out[k] = (QUOTA((j + e + 1) / 2 / n), out[k][1])
+            for k in order[j:e + 1]: out[k] = (99. if e < N99 else QUOTA((j + e + 1) / 2 / n), out[k][1])   # owner Dec 1: hard cap on 99s
             j = e + 1
         return out
     runs = {c: run(c) for c in set(cut.values())}
@@ -184,7 +184,7 @@ def section(sec):
 js = open('ovr.js').read(); OVR = json.loads(js[js.index('OVR_ALL=') + 8:js.rindex(';')])
 state = json.load(open(MANUAL99_FILE)) if os.path.exists(MANUAL99_FILE) else None
 REBASE = not (state or {}).get('quota')
-man99 = set(state['manual99']) if state else {k for k, v in OVR['fb'].items() if v[0] >= 99}
+man99 = set()   # owner Dec 1: the 99 cap is rank-based now (top 8 per 3,900 players); no hand-picked list
 new_state = {'season': SEASON, 'manual99': sorted(man99), 'quota': 1, 'sections': {}}
 os.makedirs('ovr', exist_ok=True)
 for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):

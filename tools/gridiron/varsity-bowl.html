@@ -1222,7 +1222,8 @@ function drawJB(){const S=G.pl,J=S&&S.jb;if(!J||!S.ball)return;if(S.ball.done&&(
 /* throw it backwards and the QB tucks it and runs */
 function scramble(keep){const S=G.pl,Q=P.qb;if(!S||S.thrown||S.done||S.carrier||S.t<S.snapT)return;S.carrier=Q;Q.ball=true;Q.manual=false;Q.rt=[];Q.ri=0;Q.spd=(60+32*Q.q.spd)*SPD*1.0;Q.f=1;S.qbRan=true;dbScr();if(!keep){ptr.sx=ptr.x;ptr.sy=ptr.y}ptr.t0=performance.now();/* owner Nov 26: he takes off right away, even mid-drop from under center (no backpedal first) */Q.vx=Q.spd*.45;Q.vy=0;Q.cs=.2;fx.push({t:'SCRAMBLE!',x:Q.x,y:Q.y-26,l:.7,c:'#fff'});P.def.forEach(d=>d.fr=Math.min(d.fr,S.t))}
 /* the throw: you aim. The ball flies to the spot you tap (or drag to and release); whoever is there when it lands can catch it */
-/* owner Nov 29: BULLET PASS: hold the pull-back and tap anywhere on the screen with a second finger (v850: any spot; it used to be the left half only) (computer: press B while pulling): a low, fast, flat throw, a little less accurate */
+/* owner Dec 1: while holding the pull-back, each extra-finger tap (computer: B / L) swaps BULLET (flat preview + flat throw) and LOB (high arc), preview shows the arc.
+   owner Nov 29: BULLET PASS: hold the pull-back and tap anywhere on the screen with a second finger (v850: any spot; it used to be the left half only) (computer: press B while pulling): a low, fast, flat throw, a little less accurate */
 function throwAt(wx,wy,lob,bul){
  const S=G.pl,Q=P.qb;if(!S||S.thrown||S.done||S.carrier||S.tos||S.t<S.snapT+.15||(S.paE&&S.t<S.paE))return;
  S.thrown=true;G.st.att++;psAdd(P.qb.name,'QB','att');
@@ -1691,8 +1692,8 @@ function layout(){const vw=innerWidth,vh=innerHeight;lay.rot=vh>vw*1.05;const aw
 function toC(e){const dx=e.clientX-innerWidth/2,dy=e.clientY-innerHeight/2,s=lay.s;const u=lay.rot?dy/s:dx/s,v=lay.rot?-dx/s:dy/s;return{x:W/2+u,y:H/2+v}}
 function hitBtn(p){for(let i=btns.length-1;i>=0;i--){const b=btns[i];if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)return b}return null}
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('pointerdown',e=>{e.preventDefault();try{window.focus()}catch(_){}if(e.pointerType==='touch'&&ptr.down&&e.pointerId!==ptr.id&&G&&G.phase==='play'&&G.pl&&!G.pl.thrown&&!G.pl.carrier&&G.pl.pl.k==='pass'){ptr.bullet=true;sfx.tap();return}
-if(e.button===2||(e.pointerType==='touch'&&ptr.down&&e.pointerId!==ptr.id)){ptr.multi=true;const S0=G&&G.phase==='play'&&G.pl;if(S0&&S0.carrier&&!S0.done&&!S0.jb)deadLeg(S0.carrier);return}const p=toC(e);ptr.down=true;ptr.bullet=false;ptr.pt=e.pointerType;ptr.id=e.pointerId;ptr.x=ptr.sx=p.x;ptr.y=ptr.sy=p.y;ptr.t0=performance.now();ptr.moved=0;ptr.scr=false;ptr.hitb=hitBtn(p);ptr.still=performance.now();ptr.lx=p.x;ptr.ly=p.y;ptr.pdn=true;try{cv.setPointerCapture&&0}catch(_){}},{passive:false});
+addEventListener('pointerdown',e=>{e.preventDefault();try{window.focus()}catch(_){}if(e.pointerType==='touch'&&ptr.down&&e.pointerId!==ptr.id&&G&&G.phase==='play'&&G.pl&&!G.pl.thrown&&!G.pl.carrier&&G.pl.pl.k==='pass'){if(ptr.bullet){ptr.bullet=false;ptr.lob=true}else{ptr.bullet=true;ptr.lob=false}sfx.tap();return}
+if(e.button===2||(e.pointerType==='touch'&&ptr.down&&e.pointerId!==ptr.id)){ptr.multi=true;const S0=G&&G.phase==='play'&&G.pl;if(S0&&S0.carrier&&!S0.done&&!S0.jb)deadLeg(S0.carrier);return}const p=toC(e);ptr.down=true;ptr.bullet=false;ptr.lob=false;ptr.pt=e.pointerType;ptr.id=e.pointerId;ptr.x=ptr.sx=p.x;ptr.y=ptr.sy=p.y;ptr.t0=performance.now();ptr.moved=0;ptr.scr=false;ptr.hitb=hitBtn(p);ptr.still=performance.now();ptr.lx=p.x;ptr.ly=p.y;ptr.pdn=true;try{cv.setPointerCapture&&0}catch(_){}},{passive:false});
 addEventListener('pointermove',e=>{if(!ptr.down||e.pointerId!==ptr.id)return;const p=toC(e);ptr.x=p.x;ptr.y=p.y;ptr.moved=Math.max(ptr.moved,Math.hypot(p.x-ptr.sx,p.y-ptr.sy));if(G&&G.phase==='presnap'&&G.pl&&G.pl.pl.k==='pass'&&!ptr.hitb&&ptr.moved>10)snap();
  /* owner Nov 25: drag forward (toward the end zone) after the snap and the QB takes off right away; keep holding to steer him */
  {const S=G&&G.phase==='play'&&G.pl;if(S&&!S.thrown&&!S.carrier&&!S.done&&S.pl.k==='pass'&&!ptr.hitb&&S.t>=S.snapT){const ddx=p.x-ptr.sx,ddy=p.y-ptr.sy;if(ddx>14&&ddx>Math.abs(ddy)*.6){ptr.scr=true;scramble(true)}}}if(Math.hypot(p.x-ptr.lx,p.y-ptr.ly)>2){ptr.still=performance.now();ptr.lx=p.x;ptr.ly=p.y}},{passive:false});
@@ -1726,10 +1727,10 @@ function gesture(p,dx,dy,l,dt){
 }
 /* pull back like a slingshot: the ball goes the other way, and the harder you pull the farther it goes */
 const MAXTHROW=420,PULLK=3.1;
-function aimInfo(){const Q=P&&P.qb;if(!Q||!ptr.down)return null;const vx=ptr.sx-ptr.x,vy=ptr.sy-ptr.y,l=Math.hypot(vx,vy);if(l<8)return null;const dist=Math.min(MAXTHROW,l*PULLK);return{x:Q.x+vx/l*dist,y:Q.y+vy/l*dist,lob:false,bul:!!ptr.bullet,l,dist,ux:vx/l,uy:vy/l}}
+function aimInfo(){const Q=P&&P.qb;if(!Q||!ptr.down)return null;const vx=ptr.sx-ptr.x,vy=ptr.sy-ptr.y,l=Math.hypot(vx,vy);if(l<8)return null;const dist=Math.min(MAXTHROW,l*PULLK);return{x:Q.x+vx/l*dist,y:Q.y+vy/l*dist,lob:!!ptr.lob,bul:!!ptr.bullet,l,dist,ux:vx/l,uy:vy/l}}
 function advance(){const n=G.next;G.next=null;G.msg=null;if(n)n()}
 function snap(){if(G.phase!=='presnap')return;G.phase='play';if(G.pl&&!G.prac)dbSnap(G.pl.pl.k);if(G.pl){const S=G.pl;S.snapT=.04;if(S.mo){S.snapT=S.mo.T;P.def.forEach(d=>{d.fr+=S.mo.T});fx.push({t:'MOTION',x:S.mo.r.x,y:S.mo.r.y-22,l:.6,c:'#c9b8ff'})}}G.hintN++;sfx.whistle();ptr.hitb=null}
-function onKey(e){if((e.key==='b'||e.key==='B')&&ptr.down)ptr.bullet=true;if(G&&G.phase==='play'&&G.pl&&G.pl.jb&&!G.pl.jb.res&&!paused&&(e.key===' '||e.key==='Enter')){e.preventDefault();jbTap();return}if(G&&G.phase==='meter'&&(e.key===' '||e.key==='Enter')){e.preventDefault();fgTap();return}if(G&&G.phase==='kmeter'&&(e.key===' '||e.key==='Enter')){e.preventDefault();koTap();return}if(G&&G.phase==='presnap'&&(e.key===' '||e.key==='Enter'))snap();
+function onKey(e){if((e.key==='b'||e.key==='B')&&ptr.down){if(ptr.bullet){ptr.bullet=false;ptr.lob=true}else{ptr.bullet=true;ptr.lob=false}}if((e.key==='l'||e.key==='L')&&ptr.down){ptr.lob=!ptr.lob;ptr.bullet=false}if(G&&G.phase==='play'&&G.pl&&G.pl.jb&&!G.pl.jb.res&&!paused&&(e.key===' '||e.key==='Enter')){e.preventDefault();jbTap();return}if(G&&G.phase==='meter'&&(e.key===' '||e.key==='Enter')){e.preventDefault();fgTap();return}if(G&&G.phase==='kmeter'&&(e.key===' '||e.key==='Enter')){e.preventDefault();koTap();return}if(G&&G.phase==='presnap'&&(e.key===' '||e.key==='Enter'))snap();
  /* computer: up / down arrows (or W / S) juke sideways, left arrow (or A) hops back, right arrow (or D) or space dives forward. Phone: swipe up/down to juke, swipe forward (or tap) to dive */
  if(G&&G.phase==='play'&&G.pl&&G.pl.carrier&&!G.pl.done&&!paused){const k=e.key,C=G.pl.carrier;
   if(k==='ArrowUp'||k==='w'||k==='W'){e.preventDefault();juke(C,0,-10)}
@@ -1817,9 +1818,10 @@ function drawWorld(){
  else if(!S&&G.phase!=='play'){}
  if(!S&&P===null){const x=Math.round(G.los-camX);fball(x,FT+CY-2,0)}
  /* slingshot aim: a dotted arc to where the ball will land, with the catch star there */
- if(ptr.bullet&&ptr.down&&G.phase==='play'&&S&&!S.thrown)txt('BULLET PASS',W/2,24,'#ffb84a',1,'c',true);
+ if(ptr.bullet&&ptr.down&&G.phase==='play'&&S&&!S.thrown)txt('BULLET PASS - TAP AGAIN = LOB',W/2,24,'#ffb84a',1,'c',true);
+ else if(ptr.lob&&ptr.down&&G.phase==='play'&&S&&!S.thrown)txt('LOB PASS - TAP AGAIN = BULLET',W/2,24,'#8fd3ff',1,'c',true);
  else if(ptr.pt==='touch'&&ptr.down&&ptr.moved>10&&G.phase==='play'&&S&&!S.thrown&&!S.carrier&&S.pl.k==='pass')txt('TAP 2ND FINGER = BULLET',W/2,24,'#ffe9b0',1,'c',true);
- if(G.phase==='play'&&S&&!S.thrown&&!S.carrier&&!S.done&&S.pl.k==='pass'){const a=aimInfo();if(a&&a.x>=P.qb.x-3){const Q=P.qb,qx=Q.x-camX,qy=FT+Q.y-12,tx=a.x-camX,ty=FT+clamp(a.y,2,FH-2),hh=a.lob?36:14;
+ if(G.phase==='play'&&S&&!S.thrown&&!S.carrier&&!S.done&&S.pl.k==='pass'){const a=aimInfo();if(a&&a.x>=P.qb.x-3){const Q=P.qb,qx=Q.x-camX,qy=FT+Q.y-12,tx=a.x-camX,ty=FT+clamp(a.y,2,FH-2),hh=a.lob?40:a.bul?2:14;
    g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.moveTo(Math.round(ptr.sx)+.5,Math.round(ptr.sy)+.5);g.lineTo(Math.round(ptr.x)+.5,Math.round(ptr.y)+.5);g.stroke();rect(ptr.sx-2,ptr.sy-2,4,4,'#fff');
    {const m=Math.max(8,Math.round(a.dist/12));for(let k=1;k<m;k++){const u=k/m;rect(Math.round(qx+(tx-qx)*u),Math.round(qy+12+(ty-qy-12)*u),2,1,'rgba(0,0,0,.45)')}}
    const n=Math.max(6,Math.round(a.dist/19));for(let k=1;k<n;k++){const u=k/n,dx=qx+(tx-qx)*u,dy=qy+(ty-qy)*u-Math.sin(u*Math.PI)*hh;g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.arc(Math.round(dx)+.5,Math.round(dy)+.5,2.4,0,7);g.fill();g.stroke()}

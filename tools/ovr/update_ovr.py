@@ -18,7 +18,7 @@ MANUAL99_FILE = 'tools/data/ovr_state.json'
 OUTSIDE = json.load(open('tools/data/outside_teams.json'))['fb']   # hand-set opponents (any team outside a section)
 KEY = {'QB': ['passYd', 'passTD', 'rushYd'], 'RB': ['rushYd', 'rushTD', 'recYd'], 'WR': ['recYd', 'rec', 'recTD'], 'TE': ['recYd', 'rec', 'recTD'],
        'DL': ['sack', 'tfl', 'tkl'], 'LB': ['tkl', 'tfl', 'sack'], 'DB': ['tkl', 'dInt', 'pbu'], 'DEF': ['tkl', 'tfl', 'sack', 'dInt'], 'K': ['fgm', 'xpm']}
-DIVM = {'Open Division': 1.10, 'Division I': 1.0, 'Division II': .91, 'Division III': .83, 'Division IV': .75, 'Division V': .68, 'Division V-AA': .60}
+DIVM = {'Open Division': 1.05, 'Division I': 1.0, 'Division II': .96, 'Division III': .92, 'Division IV': .88, 'Division V': .84, 'Division V-AA': .80}   # owner Dec 1: softened (was 1.10 ... .60)
 src = open('index.html').read(); part = src[src.index('const PO_DEFS='):src.index('function buildBrackets')]; DIV = {}
 for ln in part.split('\n'):
     m = re.search(r"(Open Division|Division [IVA-]+)'", ln)

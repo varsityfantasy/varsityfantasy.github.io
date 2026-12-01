@@ -475,6 +475,7 @@ tr.dim td{color:var(--muted)}
 .gopts legend{padding:0;margin-bottom:8px}
 .gopt,.gck{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
 .gck{background:var(--surface2)}
+.lg{display:flex;flex-direction:column;gap:14px;counter-reset:lg}.lg-hero{border-radius:20px;padding:20px;background:linear-gradient(135deg,#1B3C8C,#0E1F4D 70%);border:1px solid rgba(120,160,255,.35);box-shadow:0 8px 28px rgba(20,60,160,.25)}.lg-hero>b{font:900 1.35rem/1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:#FFD25E}.lg-hero ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}.lg-hero li{display:flex;gap:12px;align-items:center;font-size:1rem}.lg-hero li span{flex:none;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:1.1rem}.lg-jump{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.lg-jump button{border:0;cursor:pointer;font-family:inherit;padding:9px 16px;border-radius:999px;background:linear-gradient(135deg,#FFD25E,#FFAE1A);color:#17130A;font-weight:800;font-size:.85rem}.lg-s{border-left:4px solid #2F6BFF;scroll-margin-top:12px}.lg-s h3{display:flex;align-items:center;gap:10px;margin:0}.lg-s h3 i{flex:none;font:900 .85rem/1 var(--f-display);font-style:normal;width:28px;height:28px;border-radius:50%;background:#2F6BFF;color:#fff;display:grid;place-items:center}#lg-t{border-left-color:#FFB21A}#lg-t h3 i{background:#FFB21A;color:#17130A}.lg-s p,.lg-s li{line-height:1.55}.lg-s ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 .au-age{margin-top:2px;padding:10px 12px;align-items:center}.au-age input{margin:0}.rm-lnk{margin:14px 0 4px;text-align:center}.rm-lnk .link{font-size:13px;opacity:.75}.rm-sheet select{width:100%}
 .gopt:has(input:checked){border-color:var(--ink);background:var(--tint)}
 .gopt input,.gck input{margin:3px 0 0;padding:0;border:0;min-height:0;width:18px;height:18px;accent-color:var(--ink);flex:none}
@@ -927,7 +928,7 @@ select option{background:#0B1730;color:#EAF0F8}
 .pk-sum{padding:0 18px 8px;color:var(--muted);font-size:.88rem}.pk-sum b{color:var(--ink)}
 .pill.live{width:auto!important;height:auto!important;border-radius:999px!important;animation:none!important;white-space:nowrap}.qh .pill{flex:none;white-space:nowrap}
 
-/* sign in */
+/* log in */
 .au{max-width:440px}
 .au-brand{display:flex;align-items:center;gap:10px}.au-brand img{width:48px;height:48px;border-radius:12px;background:#050C1A;border:1px solid rgba(90,150,255,.45)}
 .au-brand span{font:900 italic 2rem/1 var(--f-display);letter-spacing:.06em}
@@ -3510,7 +3511,7 @@ const newSec=id=>{const e=document.getElementById(id),v=e&&e.value;return v&&sec
 const SEC_SCH={},SEC_SCH_BUSY={};
 function secSchools(){for(const id in SECTIONS){if(id===HOME_SEC||SEC_SCH[id]||SEC_SCH_BUSY[id])continue;SEC_SCH_BUSY[id]=1;
   fetch('api/v1/sections/'+id+'/'+FG_SPORT+'/teams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{SEC_SCH[id]=[...new Set((j.teams||[]).map(t=>t.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));_nmSch=null;try{if(!$('#gate').hidden&&$('#nm-form')){nmKeep();openName()}}catch(_){}render()}).catch(()=>{SEC_SCH[id]=[]})}}
-/* the section of the signed-in person's team: the one picked at sign-up (profile.sec), else the section whose team list has their school */
+/* the section of the logged-in person's team: the one picked at sign-up (profile.sec), else the section whose team list has their school */
 const mySec=()=>{const p=myProfile();if(!p)return HOME_SEC;if(p.sec&&SECTIONS[p.sec])return p.sec;if(p.school&&!SD_SCHOOLS.includes(p.school)){for(const k in SEC_SCH)if(SEC_SCH[k].includes(p.school))return k}return HOME_SEC};
 /* section chips: your section first */
 const secFirst=ids=>{const m=mySec();return ME&&ME.uid&&myProfile()&&ids.includes(m)?[m,...ids.filter(x=>x!==m)]:ids};
@@ -3758,20 +3759,20 @@ function supaDb(sb){
   const bbp=p=>/^profiles(\/|$)/.test(p)?p:'bb_'+p;
   return{doc:p=>doc(bbp(p)),collection:c=>col(bbp(c))};
 }
-/* sign in / create account screen */
+/* log in / create account screen */
 const AUTH={mode:'in',busy:false,msg:'',err:'',step:1,pin:'',age:false};
 function authHTML(){
   if(AUTH.mode==='admin'){const live=ME.mode==='live'&&ME.uid,two=AUTH.step===2;
     return `<div class="gcard au" role="dialog" aria-modal="true" aria-labelledby="au-t">
     <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
-    <h2 id="au-t">Admin sign in</h2>
+    <h2 id="au-t">Admin log in</h2>
     ${two?`<p class="muted">PIN accepted. Which admin are you signing in as?</p>
     <div class="au-form">${ADMIN_NAMES.map(n=>`<button class="btn" type="button" data-adpick="${n}" ${AUTH.busy?'disabled':''}>${n}</button>`).join('')}
       ${AUTH.err?`<p class="au-err" role="alert">${esc(AUTH.err)}</p>`:''}</div>
     <div class="au-links"><button class="link" data-au="in">Back</button></div>`
     :`<p class="muted">For Varsity admins. Enter the admin PIN, then choose which admin you are.</p>
     <form id="au-admin" class="au-form">
-      ${live?`<p class="muted">Signed in as ${esc(ME.email||'')}.</p>`:''}
+      ${live?`<p class="muted">Logged in as ${esc(ME.email||'')}.</p>`:''}
       <label class="fld"><span>Admin PIN</span><input id="aa-pin" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="## - ## - ####" required></label>
       ${AUTH.err?`<p class="au-err" role="alert">${esc(AUTH.err)}</p>`:''}${AUTH.msg?`<p class="au-ok" role="status">${esc(AUTH.msg)}</p>`:''}
       <button class="btn" type="submit" ${AUTH.busy?'disabled':''}>${AUTH.busy?'One moment…':'Continue'}</button>
@@ -3781,31 +3782,31 @@ function authHTML(){
   const up=AUTH.mode==='up',rs=AUTH.mode==='reset';
   return `<div class="gcard au" role="dialog" aria-modal="true" aria-labelledby="au-t">
     <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
-    <h2 id="au-t">${rs?'Reset your password':up?'Create your account':'Sign in'}</h2>
-    <p class="muted">${rs?'Enter your email and we’ll send you a link to set a new password.':up?'Free to play. Make an account to get started.':(()=>{try{return sessionStorage.getItem('vs-reauth')}catch(_){return null}})()?'Varsity got an update. Sign in again with your email and password to keep playing.':'Sign in to keep playing. Varsity is free.'}</p>
-    ${rs?'':`<div class="au-tabs" role="tablist"><button role="tab" aria-selected="${!up}" data-au="in">Sign in</button><button role="tab" aria-selected="${up}" data-au="up">Create account</button></div>`}
+    <h2 id="au-t">${rs?'Reset your password':up?'Create your account':'Log in'}</h2>
+    <p class="muted">${rs?'Enter your email and we’ll send you a link to set a new password.':up?'Free to play. Make an account to get started.':(()=>{try{return sessionStorage.getItem('vs-reauth')}catch(_){return null}})()?'Varsity got an update. Log in again with your email and password to keep playing.':'Log in to keep playing. Varsity is free.'}</p>
+    ${rs?'':`<div class="au-tabs" role="tablist"><button role="tab" aria-selected="${!up}" data-au="in">Log in</button><button role="tab" aria-selected="${up}" data-au="up">Create account</button></div>`}
     <form id="au-form" class="au-form">
       <label class="fld"><span>Email</span><input id="au-email" type="email" autocomplete="email" required></label>
       ${rs?'':`<label class="fld"><span>Password</span><input id="au-pass" type="password" minlength="6" autocomplete="${up?'new-password':'current-password'}" required></label>`}
       ${up?`<label class="gck au-age"><input type="checkbox" id="au-age" ${AUTH.age?'checked':''} required><span>I am 13 or older and agree to the <a href="#privacy" data-priv>terms and privacy policy</a>.</span></label>`:''}
       ${AUTH.err?`<p class="au-err" role="alert">${esc(AUTH.err)}</p>`:''}${AUTH.msg?`<p class="au-ok" role="status">${esc(AUTH.msg)}</p>`:''}
-      <button class="btn" type="submit" ${AUTH.busy?'disabled':''}>${AUTH.busy?'One moment…':rs?'Send reset link':up?'Create account':'Sign in'}</button>
+      <button class="btn" type="submit" ${AUTH.busy?'disabled':''}>${AUTH.busy?'One moment…':rs?'Send reset link':up?'Create account':'Log in'}</button>
     </form>
-    <div class="au-links">${rs?'<button class="link" data-au="in">Back to sign in</button>':'<button class="link" data-au="reset">Forgot password?</button><button class="link" data-au="admin">Admin sign in</button>'}<a class="link" href="#privacy" data-priv>Privacy</a></div>
+    <div class="au-links">${rs?'<button class="link" data-au="in">Back to log in</button>':'<button class="link" data-au="reset">Forgot password?</button><button class="link" data-au="admin">Admin log in</button>'}<a class="link" href="#privacy" data-priv>Privacy &amp; terms</a></div>
   </div>`;
 }
-/* v322 (owner): no "couldn't open sign-in" popups. If the login library never loaded, quietly try to load it again and reload once it is there. */
+/* v322 (owner): no "couldn't open login" popups. If the login library never loaded, quietly try to load it again and reload once it is there. */
 function libRetry(){if(SB||!NEEDS_SERVER||window.__lr||ME.mode!=='offline')return;let n=0;try{n=+sessionStorage.getItem('vs-lr')||0}catch(_){}if(n>=3)return;window.__lr=true;
   (async()=>{for(const u of ['vendor/supabase.min.js?r='+Date.now(),'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js']){
     await new Promise(r=>{const el=document.createElement('script');el.src=u;el.onload=el.onerror=()=>r();document.head.appendChild(el);setTimeout(r,8000)});
     const ok=!!(window.supabase&&window.supabase.createClient);if(ok){try{sessionStorage.setItem('vs-lr',String(n+1))}catch(_){}location.reload();return}}
     window.__lr=false})()}
-/* v357: route() can ask for the sign-in screen before boot() has made the client. Wait for boot instead of calling
-   libRetry (which reloaded signed-out visitors' page up to 3 times, and forever where sessionStorage is blocked) */
-/* v403 (owner): no sign-in screen until boot() has checked the saved login (AUTH_READY). Before, it opened while that check was still running and stayed up after it found the session, so people signed in 2-4 times */
+/* v357: route() can ask for the login screen before boot() has made the client. Wait for boot instead of calling
+   libRetry (which reloaded logged-out visitors' page up to 3 times, and forever where sessionStorage is blocked) */
+/* v403 (owner): no login screen until boot() has checked the saved login (AUTH_READY). Before, it opened while that check was still running and stayed up after it found the session, so people logged in 2-4 times */
 function openAuth(){if(!SB||!window.AUTH_READY){if(ME.mode==='offline')libRetry();else if(!window.__oaT)window.__oaT=setTimeout(()=>{window.__oaT=0;if(ME.mode==='guest'||ME.mode==='offline')openAuth()},150);return}const g=$('#gate');g.innerHTML=authHTML();g.hidden=false;document.body.style.overflow='hidden';const f=g.querySelector('#au-email');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
 /* v412 (owner): the school and position pick lists (.dd) are drawn on <body>, outside #gate, so this guard swallowed every tap on them and nobody could pick a school; .dd is now allowed. */
-/* v393 (owner): nobody uses the app (tabs, packs, buttons) before sign-in AND the profile step are done: any click outside the sign-in / profile screen reopens it */
+/* v393 (owner): nobody uses the app (tabs, packs, buttons) before login AND the profile step are done: any click outside the login / profile screen reopens it */
 document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest||t.closest('#gate')||t.closest('.dd')||t.closest('[data-priv]')||t.closest('[data-admexit]'))return;
   if(ME.mode==='guest'&&location.hash!=='#privacy'){e.preventDefault();e.stopPropagation();openAuth();return}
   if(mustSetup()&&location.hash!=='#privacy'){e.preventDefault();e.stopPropagation();setupCheck()}}catch(_){}},true);
@@ -3816,9 +3817,9 @@ document.addEventListener('click',e=>{
   if(v==='browse'){if(ME.mode==='guest'){AUTH.mode='in';openAuth();return}try{localStorage.setItem('gf-browse','1')}catch(_){}closeGate();render();return}
   AUTH.mode=v;AUTH.err='';AUTH.msg='';if(v==='admin'){AUTH.step=1;AUTH.pin=''}openAuth();
 });
-/* v508 (owner): admin sign-in needs only the PIN. Signed out: the admin-pin-login function checks the PIN (same 5 wrong tries per 15 minutes), then a shared admin account is signed in. Already signed in: the old PIN check on your own account. */
+/* v508 (owner): admin login needs only the PIN. Logged out: the admin-pin-login function checks the PIN (same 5 wrong tries per 15 minutes), then a shared admin account is logged in. Already logged in: the old PIN check on your own account. */
 async function admFn(body){const r=await fetch(SB_URL+'/functions/v1/admin-pin-login',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(body)});return await r.json()}
-const admMsg=r=>r==='locked'?'Too many wrong tries. Wait 15 minutes and try again.':r==='denied'?'That account is not an admin.':r==='wrong'?'Wrong PIN.':'Could not sign in. Try again.';
+const admMsg=r=>r==='locked'?'Too many wrong tries. Wait 15 minutes and try again.':r==='denied'?'That account is not an admin.':r==='wrong'?'Wrong PIN.':'Could not log in. Try again.';
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='au-admin')return;e.preventDefault();e.stopImmediatePropagation();
   const pin=$('#aa-pin').value;
@@ -3828,7 +3829,7 @@ document.addEventListener('submit',async e=>{
     if(wasIn){const {data,error}=await SB.rpc('admin_verify_pin',{p_pin:pin});if(error)throw error;
       if(data==='ok'){AUTH.pin=pin;AUTH.step=2;AUTH.wasIn=true}else AUTH.err=admMsg(data)}
     else{const j=await admFn({pin});if(j&&j.r==='ok'){AUTH.pin=pin;AUTH.step=2;AUTH.wasIn=false}else AUTH.err=admMsg(j&&j.r)}
-  }catch(err){AUTH.err='Could not sign in. Try again.'}
+  }catch(err){AUTH.err='Could not log in. Try again.'}
   AUTH.busy=false;openAuth();
 },true);
 document.addEventListener('click',async e=>{
@@ -3841,7 +3842,7 @@ document.addEventListener('click',async e=>{
     const {data,error}=await SB.rpc('admin_unlock',{p_username:b.dataset.adpick,p_pin:AUTH.pin});if(error)throw error;
     if(data==='ok'){AUTH.pin='';location.hash='#admin';location.reload();return}
     AUTH.err='That did not work. Start again.';AUTH.step=1}
-  catch(_){AUTH.err='Could not sign in. Try again.';AUTH.step=1}
+  catch(_){AUTH.err='Could not log in. Try again.';AUTH.step=1}
   AUTH.busy=false;openAuth();
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='au-age')AUTH.age=e.target.checked});
@@ -3864,9 +3865,9 @@ document.addEventListener('submit',async e=>{
       /* no email step: sign straight in with the password they just chose */
       const r=await SB.auth.signInWithPassword({email,password:pw});
       if(!r.error){location.reload();return}
-      AUTH.msg='Your account is made. Email confirmation is still switched on in Supabase, so open the link we emailed you, then sign in here.';AUTH.mode='in'}
+      AUTH.msg='Your account is made. Email confirmation is still switched on in Supabase, so open the link we emailed you, then log in here.';AUTH.mode='in'}
     else{const {error}=await SB.auth.signInWithPassword({email,password:pw});if(error)throw error;location.reload();return}
-  }catch(err){const m=(err&&err.message)||'';AUTH.err=/invalid login/i.test(m)?'That email and password don’t match.':/not confirmed/i.test(m)?'Confirm your email first. Check your inbox for the link.':/already registered/i.test(m)?'That email already has an account. Sign in instead.':/password/i.test(m)&&/6/.test(m)?'Use at least 6 characters for your password.':m||'Something went wrong. Try again.'}
+  }catch(err){const m=(err&&err.message)||'';AUTH.err=/invalid login/i.test(m)?'That email and password don’t match.':/not confirmed/i.test(m)?'Confirm your email first. Check your inbox for the link.':/already registered/i.test(m)?'That email already has an account. Log in instead.':/password/i.test(m)&&/6/.test(m)?'Use at least 6 characters for your password.':m||'Something went wrong. Try again.'}
   AUTH.busy=false;openAuth();if($('#au-email'))$('#au-email').value=email;
 },true);
 
@@ -3874,9 +3875,9 @@ document.addEventListener('submit',async e=>{
    The first time someone starts or joins a league, they pick the name friends will see.
    Behind the scenes this makes an anonymous Supabase account that stays on this device. */
 const NM={busy:false,err:'',role:'',sport:''};
-/* v370 (owner): signing in is required, and so is the profile step right after it: a signed-in account with no profile,
+/* v370 (owner): signing in is required, and so is the profile step right after it: a logged-in account with no profile,
    no Player/Fan role or no school can't close it, and it reopens whenever the app draws (touch/route). */
-/* v371 (owner): everyone already in the app redoes the whole process once: devices signed in before REAUTH_AT are signed out
+/* v371 (owner): everyone already in the app redoes the whole process once: devices logged in before REAUTH_AT are logged out
    (boot), and every profile without ob:2 goes through Player/Fan → name, school, position again (nothing pre-picked). */
 const REAUTH_AT=Date.parse('2026-11-09T22:20:00Z'),OB_V=2;
 const obDone=p=>(+((p||{}).ob)||0)>=OB_V;
@@ -3949,13 +3950,13 @@ document.addEventListener('submit',async e=>{
 },true);
 /* v359 (owner): a player's main sport is where the app opens. Once per visit (tab session): if you open the other sport's page,
    it switches to yours. Tapping the sport switch after that is never undone. */
-/* v497 (owner): after sign-in the Players, Stats and Games pages open on the section of the team you picked */
+/* v497 (owner): after login the Players, Stats and Games pages open on the section of the team you picked */
 function secLand(){if(ME.mode!=='live'||!ME.uid||!(S.loaded.profiles||S.profiles[ME.uid])||!myProfile()||!myProfile().school)return;secSchools();const m=mySec();try{localStorage.setItem('vs-sec',m)}catch(_){}if(window.__secLand===m)return;window.__secLand=m;
   if(SECTIONS[m]){UI.psec=m;UI.sb=m;UI.sbtm=null;UI.sbw=null;UI.sbl='ALL';UI.school='ALL';UI.grade=0;if(m!==HOME_SEC)secPl(m);setTimeout(render,0)}}
 function landGo(){const a=document.querySelector('a.sport-opt:not(.on)');if(!a)return;window.__landGo=1;sportCut(a.getAttribute('href'),(a.getAttribute('title')||'').toUpperCase(),{})}
-/* v374 (owner): named accounts that must sign in again and redo the profile step, once (marker saved on the profile as redo[id]) */
+/* v374 (owner): named accounts that must log in again and redo the profile step, once (marker saved on the profile as redo[id]) */
 const REDO=[{id:'is-1',who:/^\s*isaac\s+smedra\s*$/i}];
-/* v379 (owner): put specific accounts on their box-score player's profile. Matched by the sign-in email or a profile name
+/* v379 (owner): put specific accounts on their box-score player's profile. Matched by the login email or a profile name
    within 2 letters; the profile is set (and marked done, so no forced redo/setup) once per account (fx[id]). */
 const PROFILE_FIX=[{id:'is-p1',em:/smedra/i,nm:'isaac smedra',set:{name:'Isaac Smedra',school:"Bishop's",role:'player',sport:'fb',pos:'DEF',posLabel:'DL'},redo:'is-1'},
   {id:'jp-p1',em:/peacock/i,nm:'justin peacock',sn:'peacock',sch:/san diego/i,set:{name:'Justin Peacock',school:'San Diego',role:'player',sport:'fb',pos:'DEF',posLabel:'DL'}},
@@ -3966,7 +3967,7 @@ function profileFix(){if(ME.mode!=='live'||!ME.uid||VA||!S.loaded.profiles||wind
     const np=Object.assign({},p,f.set,{v:2,ob:OB_V,joinedAt:p.joinedAt||NOW(),fx:Object.assign({},p.fx,{[f.id]:1})});
     if(f.redo)np.redo=Object.assign({},p.redo,{[f.redo]:1});
     setDoc('profiles/'+ME.uid,np).then(()=>{/* v717: optional admin message, shown as the 'Message from Varsity' pop-up */if(f.msg){const pk=S.picks[ME.uid]||{},nt={m:f.msg,t:'Player profile linked',at:NOW()},an=Object.assign({},pk.an,{['pf-'+f.id]:nt});S.picks[ME.uid]=Object.assign({},pk,{an});upsert('picks/'+ME.uid,{an}).catch(()=>{})}
-      if(!$('#gate').hidden&&$('#nm-form'))closeGate();say('Signed in as '+f.set.name+', '+f.set.school);render()}).catch(()=>{window.__pfx=0});return}}
+      if(!$('#gate').hidden&&$('#nm-form'))closeGate();say('Logged in as '+f.set.name+', '+f.set.school);render()}).catch(()=>{window.__pfx=0});return}}
 function redoCheck(){if(ME.mode!=='live'||!ME.uid||VA||!S.loaded.profiles||window.__redo)return;const p=myProfile();if(!p)return;
   for(const r of REDO){if(!r.who.test(String(p.name||''))||(p.redo||{})[r.id])continue;window.__redo=1;
     upsert('profiles/'+ME.uid,{ob:0,redo:Object.assign({},p.redo,{[r.id]:1})}).then(()=>{try{sessionStorage.setItem('vs-reauth','1')}catch(_){}return SB.auth.signOut({scope:'local'})}).catch(()=>{}).finally(()=>location.reload());return}}
@@ -4097,7 +4098,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v864 · Dec 1';
+const APP_BUILD='v865 · Dec 1';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -4515,7 +4516,7 @@ function teamKeys(){const o={};for(const g of myGroups()){const ro=lineupOf(g.id
 function statSig(p){const o={};(p.games||[]).forEach((x,i)=>{if(x)o[i+1]=Math.round(pts(x.stat)*10)/10});return o}
 function statSnap(){const o={};for(const k of new Set([...meKeys(),...Object.keys(teamKeys())])){const p=pByKey(k);if(p)o[k]=statSig(p)}return o}
 
-/* ---------- ranking summary for the signed-in player ---------- */
+/* ---------- ranking summary for the logged-in player ---------- */
 function myRanks(me){
   const a=agg(me,UI.scope);
   if(!a.n)return null;
@@ -4923,7 +4924,7 @@ function bkHTML(){
     return `<div class="bk-g ${g.win?'fin':lock?'lk':''}">${btn(g.a,g.sa,g.ga)}${btn(g.h,g.sh,g.gh)}<div class="bk-m">${g.win?(g.pick?(g.pick===g.win?'+'+g.wt:'0'):'No pick'):lock?'Locked':g.pick?'Picked':'+'+g.wt}</div></div>`};
   const br=`<section class="card"><div class="qh"><h3>${esc(d.div)}</h3><span class="muted">${open(d)} to pick</span></div>
     <div class="br" style="--cols:${d.rounds.length}">${d.rounds.map((r,ri)=>`<div class="br-col"><h4>${esc(r.name)} · ${bkWt(r.name)} pt${bkWt(r.name)===1?'':'s'}</h4><div class="br-games" style="--gap:${Math.pow(2,ri)*10}px">${r.games.map(card).join('')}</div></div>`).join('')}</div></section>`;
-  const bar=can?`<div class="pkl-bar"><div><b>${dirty} unsaved ${dirty===1?'pick':'picks'}</b><small class="muted">You can change picks until their round locks.</small></div><div class="btns" style="margin:0"><button class="btn sm ghost" data-act="bkFav">Fill with higher seeds</button><button class="btn sm" data-act="bkSave" ${dirty?'':'disabled'}>${dirty?'Save '+dirty+(dirty===1?' pick':' picks'):'Saved'}</button></div></div>`:`<p class="hint">Sign in to make bracket picks.</p>`;
+  const bar=can?`<div class="pkl-bar"><div><b>${dirty} unsaved ${dirty===1?'pick':'picks'}</b><small class="muted">You can change picks until their round locks.</small></div><div class="btns" style="margin:0"><button class="btn sm ghost" data-act="bkFav">Fill with higher seeds</button><button class="btn sm" data-act="bkSave" ${dirty?'':'disabled'}>${dirty?'Save '+dirty+(dirty===1?' pick':' picks'):'Saved'}</button></div></div>`:`<p class="hint">Log in to make bracket picks.</p>`;
   const board=mgBoard('Bracket leaderboard',rows.map(x=>({u:x.u,v:x.s.p+' pts'})),'No brackets yet. Be the first.');
   return sum+chips+bar+br+board;
 }
@@ -5077,7 +5078,7 @@ function fcHTML(){
       :can&&!S.loaded.picks?`<div class="fc-deal"><p class="muted">Loading your hand…</p></div>`
       :can&&!fcOpen(cw)?fcClosedHTML(cw,false,false)
       :can?`<div class="fc-deal"><p>Your ${FC_DAILY?fcLabel(cw):'week '+cw} hand is waiting.</p>${FC_DAILY?`<p class="muted">Deal by ${esc(new Date(fcClose(cw).replace('T',' ')+':00').toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))}.</p>`:''}<button class="btn" data-act="fcDeal">Deal me in</button></div>`
-      :`<p class="hint">${ME.mode==='guest'?'Sign in to get a hand.':'You have view-only access.'}</p>`}</section>
+      :`<p class="hint">${ME.mode==='guest'?'Log in to get a hand.':'You have view-only access.'}</p>`}</section>
     ${(()=>{if(FC_DAILY||!ME.uid)return '';const ps=Object.keys(fcDoc(ME.uid)).map(Number).filter(n=>n<cw).sort((a,b)=>b-a);if(!ps.length)return '';
       const row=n=>{const hd=fcHand(ME.uid,n),wt=(hd.h||[]).filter(k=>{const p=pByKey(k);return p&&!fcPts(p,n)&&!fcDnp(p,n)}).length,done=fcWeekDone(n);
         const st=done?'Final':wt?'Waiting on '+wt+' '+(wt===1?'stat line':'stat lines'):'Waiting on other hands';
@@ -5106,7 +5107,7 @@ function pklHTML(inL){
       <div class="lg-row"><input id="pkl-code" maxlength="12" placeholder="Invite code" autocomplete="off" aria-label="Invite code"><button class="btn" type="submit">Join</button></div></form></div>`;
   const how=`<p class="muted">Pick every game, one week at a time. Best percentage wins.</p>`;
   const L=myPKL(),g=L.find(x=>x.id===UI.pkli)||L[0];
-  if(!g)return `<section class="card"><h3>Pick ’em league</h3>${how}</section>${can?forms:'<p class="hint">Sign in to start or join a Pick ’em league.</p>'}`;
+  if(!g)return `<section class="card"><h3>Pick ’em league</h3>${how}</section>${can?forms:'<p class="hint">Log in to start or join a Pick ’em league.</p>'}`;
   /* v278: week by week. The league starts with the first week that still had games to play when it was made; the open week is the first one
      with a game not yet final. Finished weeks show your result; the open week is where you pick. */
   const all=(GAMES&&GAMES.games)||[],cw=CURW(),cday=g.createdAt?new Date(g.createdAt).toISOString().slice(0,10):'0000';
@@ -6146,7 +6147,7 @@ function tpCardRow(l,mode){
 function viewPortal(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
   const head=`<div class="head"><h2>Transfer Portal</h2><p>Auction your cards for tokens, bid on other players’ cards, or trade cards with another player. Tokens only, no real money.</p></div>`;
-  if(!can)return head+'<p class="empty">Sign in to use the Transfer Portal.</p>';
+  if(!can)return head+'<p class="empty">Log in to use the Transfer Portal.</p>';
   tpLoad();tpTutMaybe();
   const bal=bank(ME.uid),tab=['browse','mine','sell','trade'].includes(TP.tab)?TP.tab:'browse',now=Date.now(),inTr=TP.tr.filter(x=>x.to_uid===ME.uid&&x.status==='pending').length;
   const tabs=`<div class="lk-seg" role="tablist" aria-label="Transfer Portal">${[['browse','Auctions'],['mine','My bids & listings'],['sell','Sell a card'],['trade','Trades'+(inTr?' ('+inTr+')':'')]].map(([k,l])=>`<button role="tab" data-act="tpTab" data-v="${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
@@ -6952,7 +6953,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 function viewShop(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
   const head=`<div class="head"><h2>Shop</h2><p>Open packs with tokens.</p></div>`;
-  if(!can)return head+'<p class="empty">Sign in to open packs.</p>';
+  if(!can)return head+'<p class="empty">Log in to open packs.</p>';
   const v=invOf(ME.uid),bal=bank(ME.uid),fp=freePacks(ME.uid);
   const top=`<section class="card lk-top"><div><span class="lbl">Your tokens</span><b class="bt-n">${coinIc(ME.uid)}${Math.round(bal)}</b></div><a class="btn ghost sm" href="#locker">My Locker</a><a class="btn sm tp-go" href="#portal">Transfer Portal</a></section>`;
   let body='';
@@ -6980,7 +6981,7 @@ function viewShop(){
 function viewLocker(){
   const can=ME.uid&&ME.mode!=='guest'&&(ME.mode!=='readonly'||!!VA);   /* v522 (owner): admin view-as can open the person's Locker (view only, writes are blocked below) */
   const head=`<div class="head"><h2>My Locker</h2><p>Everything you have pulled. Tap a cosmetic to equip it. Epic+ pulls get a walkout ${ii('walkout')}</p></div>`;
-  if(!can)return head+'<p class="empty">Sign in to keep your items.</p>';
+  if(!can)return head+'<p class="empty">Log in to keep your items.</p>';
   const ownN=cosOwnCount(ME.uid),totN=cosTotal(),cardN=Object.keys(cardsOf(ME.uid)).reduce((n,id)=>n+cardVers(ME.uid,id).length,0)+achOwned(ME.uid).length,pct=Math.min(100,ownN/Math.max(1,totN)*100);
   const v=invOf(ME.uid),bal=bank(ME.uid),fp=freePacks(ME.uid),eq=v.eq||{};
   const BHON=FG_SPORT!=='bb',tab=['cards','cos','boost','bnd'].concat(BHON?['av']:[]).includes(UI.lk)?UI.lk:'cards';   /* v427 (owner): the Locker opens on Cards */
@@ -7160,7 +7161,7 @@ function picksHTML(){
       return `<button class="bt-t ${side===sd?'on':''} ${b&&b.s===sd?'saved':''}" data-act="pkSide" data-g="${esc(id)}" data-s="${sd}" ${locked||b||!can?'disabled':''}>${slogo(n,28)}<b>${esc(n)}</b><span class="bt-o">${odd.toFixed(2)}x</span><small>${pr}% to win</small>${ME.uid?cardTag(ME.uid,'tc:'+n):''}</button>`};
     const od=side?o[side]:0,room=avail+(b?+b.stake:0);
     let foot='';
-    if(!ME.uid||ME.mode==='guest')foot='<p class="muted">Sign in to play Pick ’em.</p>';
+    if(!ME.uid||ME.mode==='guest')foot='<p class="muted">Log in to play Pick ’em.</p>';
     else if(ME.mode==='readonly')foot=b?`<p class="muted">Picked ${esc(b.s==='h'?g.h:g.a)} for ${tk(b.stake)}.</p>`:'';
     else if(gDone(g)&&b)foot=`<p class="bt-fin ${res}"><b>${res==='won'?'Correct':res==='lost'?'Wrong':'Push'}</b> · Final ${esc(g.a)} ${g.as}, ${esc(g.h)} ${g.hs} · ${res==='won'?'+'+tk(b.stake*(b.odds-1)):res==='push'?'stake back':'-'+tk(b.stake)}</p>`
     else if(locked||b)foot=b?`<p class="muted">Locked in: ${esc(b.s==='h'?g.h:g.a)} for ${tk(b.stake)} to win ${tk(b.stake*b.odds)}.</p>`:'<p class="muted">Pick ’em is closed for this game.</p>';
@@ -7380,7 +7381,7 @@ function viewSim(){
     res=`<section class="card sim-res"><div class="sim-gr">${gr}</div><div><h3>${f1(teamPPG(m.c))} PPG <small class="muted">· ${f1(r.total)} season pts</small></h3><p class="muted">Better than ${bt}% of randomly drawn teams. The best possible team scores ${f1(r.max)} points, and you got ${pc}% of that.${my.best&&my.best>=Math.round(r.total*10)/10?` Your best is ${f1(my.best)}.`:''}</p></div>
       <details class="sim-opt"><summary>See the best possible team</summary>${r.best.list.map(x=>`<div class="bt-r"><b>${x.l} · ${esc(x.p.name)}</b><small class="muted">${esc(x.p.school)}</small><b class="d">${f1(simTot(x.p))}</b></div>`).join('')}</details>
       <div class="btns">${m.season?'':'<button class="btn" data-act="simSeason">Simulate a season</button>'}<button class="btn ghost" data-act="simStart">Build another team</button></div></section>`}
-  const act2=m.done?'':`<button class="btn sim-go" data-act="simGo" ${dealing?'disabled':''}><span aria-hidden="true">▶</span> Simulate season<small>Lock in this team and play the season</small></button><div class="bt-go" style="margin-top:10px"><button class="btn ghost" data-act="simReset">Start over</button></div><p class="hint">${m.left.off+m.left.def>0?`You have ${m.left.off} ${m.left.off+m.left.def===1?'respin':'respins'} left. You do not have to use them.`:'No respins left. Simulate your season when you are ready.'}${can?'':' Sign in to save your best team.'}</p>`;
+  const act2=m.done?'':`<button class="btn sim-go" data-act="simGo" ${dealing?'disabled':''}><span aria-hidden="true">▶</span> Simulate season<small>Lock in this team and play the season</small></button><div class="bt-go" style="margin-top:10px"><button class="btn ghost" data-act="simReset">Start over</button></div><p class="hint">${m.left.off+m.left.def>0?`You have ${m.left.off} ${m.left.off+m.left.def===1?'respin':'respins'} left. You do not have to use them.`:'No respins left. Simulate your season when you are ready.'}${can?'':' Log in to save your best team.'}</p>`;
   const stage=m.done&&m.stage==='pick'?simPickHTML(m):m.done&&m.stage==='season'&&m.season?simSeasonHTML(m):'';
   return head+stage+(m.stage==='pick'?'':res)+`<section class="card fc-hero sim-hero${jerseyStyle()}">${bar}<div class="sim-board sim-${tab}">${simSkin(simField(tab))}${HASDEF?`<div class="sim-unit-tag ${tab}">${tab==='def'?'Defense':'Offense'}</div>`:''}${m.c.map(card).join('')}</div>${HASDEF?(tab==='off'?`<button type="button" class="btn sim-next def" data-act="simTab" data-v="def">See your defense <span aria-hidden="true">→</span><small>${unitN('def')} players · ${f1(unitTot('def'))} pts</small></button>`:`<button type="button" class="btn ghost sim-next" data-act="simTab" data-v="off"><span aria-hidden="true">←</span> Back to your offense</button>`):''}${act2}</section>${board}`;
 }
@@ -7604,7 +7605,7 @@ function propsHTML(){
     const id=x.id,b=mine[id],M=PP_MK[x.m],locked=started(x.game),side=UI.sl.legs[id]||(b&&b.s)||'';
     const btn=(sd,t,odd)=>`<button class="bt-t ou ou-${sd} ${side===sd?'on':''} ${b&&b.s===sd?'saved':''}" data-act="slLeg" data-id="${esc(id)}" data-s="${sd}" ${locked||b||!can?'disabled':''}><b>${t} ${fmtN(x.line)}</b><span class="bt-o">${odd.toFixed(2)}x</span><small>${Math.round((sd==='o'?x.po:1-x.po)*100)}% chance</small></button>`;
     const room=bal+(b?+b.stake:0),od=side==='o'?x.over:side==='u'?x.under:0;let foot='';
-    if(!ME.uid||ME.mode==='guest')foot='<p class="muted">Sign in to play.</p>';
+    if(!ME.uid||ME.mode==='guest')foot='<p class="muted">Log in to play.</p>';
     else if(ME.mode==='readonly')foot=b?`<p class="muted">Picked ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)}.</p>`:'';
     else if(locked||b)foot=b?`<p class="muted">Locked in: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)} to win ${tk(b.stake*b.odds)}.</p>`:'<p class="muted">Closed for this game.</p>';
     else if(side)foot='<p class="muted">In your slip below.</p>';
@@ -7728,7 +7729,7 @@ function mkHome(){
   const lob=UI.mk.loc&&UI.mk.loc.status==='live'?`<div class="mk-lb"><div><b>Draft vs AI in progress</b><small class="muted">${UI.mk.loc.size} teams</small></div><button class="btn sm" data-act="mkOpen" data-id="local">Resume</button></div>`:'';
   return `<section class="card"><div class="qh"><h3>Mock draft settings</h3></div>${mkSetChips()}
     <div class="bt-go"><button class="btn" data-act="mkSolo">Draft against AI</button>${can?`<button class="btn ghost" data-act="mkLobby">Open a lobby for others</button>`:''}</div>
-    <p class="muted">Practice only. Nothing here touches your leagues or tokens.${can?'':' Sign in to draft with other people.'}</p></section>
+    <p class="muted">Practice only. Nothing here touches your leagues or tokens.${can?'':' Log in to draft with other people.'}</p></section>
     ${lob||mine.length?`<section class="card"><div class="qh"><h3>Your mock drafts</h3></div>${lob}${mine.slice(0,6).map(m=>row(m,`<button class="btn sm" data-act="mkOpen" data-id="${esc(m.id)}">${m.status==='done'?'Recap':m.status==='live'?'Resume':'Open lobby'}</button>`)).join('')}</section>`:''}
     <section class="card"><div class="qh"><h3>Join a mock draft</h3></div>${open.length?open.map(m=>row(m,`<button class="btn sm" data-act="mkJoin" data-id="${esc(m.id)}" ${can&&Object.keys(m.members||{}).length<m.size?'':'disabled'}>Join</button>`)).join(''):'<p class="muted">No open lobbies right now. Open one and others can join with a tap.</p>'}</section>`;
 }
@@ -7781,20 +7782,21 @@ function mockHTML(){
   return m?mkRoomHTML(m):mkHome();
 }
 
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-lgj]');if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.lgj);if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})},true);
 /* ---------- privacy policy ---------- */
 function viewPrivacy(){
-  const sec=(h,b)=>`<section class="card pv"><h3>${h}</h3>${b}</section>`;
-  return (ME.mode==='guest'?`<p><a class="btn sm" href="#me">← Back to sign in</a></p>`:'')+`<div class="head"><h2>Privacy policy &amp; terms of use</h2><p>Last updated December 1, 2026.</p></div>`+
-  sec('Who we are','<p>Varsity is a free fantasy sports app for San Diego Section high school football and basketball. It has no purchases and no cash prizes. Tokens in the app have no cash value.</p>')+
-  sec('What we collect from you','<ul><li><b>Account:</b> your email address and a password (stored by our sign-in provider, Supabase, never in plain text).</li><li><b>Profile:</b> the display name you pick, and if you choose to add them, your school, position and grade.</li><li><b>What you do in the app:</b> leagues you create or join, draft picks, lineups, trades, league chat messages, predictions and token balances.</li><li><b>Device storage and cookies:</b> Varsity itself sets no tracking cookies. It saves a few small settings on your device (for example, which sport you last viewed, sound and notification choices, and your sign-in session) so the app works. These are needed to run the app, so there is no cookie banner. You can clear them any time in your browser or phone settings.</li><li><b>Notifications:</b> if you turn on push notifications, your device\u2019s notification address is saved so we can send them. You can turn them off at any time.</li><li><b>Ads:</b> Varsity may show ads, including an optional rewarded video in the iPhone app (Google AdMob) and ads on the website (Google AdSense). Google and its partners may use cookies or your device\u2019s advertising ID and basic device data to show and measure ads, under Google\u2019s privacy policy. On iPhone you choose whether to allow tracking, and you can limit ad personalization in your Google ad settings. Apart from ads, Varsity does not set tracking cookies.</li></ul>')+
+  let n=0;const sec=(h,b,id)=>`<section class="card lg-s"${id?` id="${id}"`:''}><h3><i>${++n}</i>${h}</h3>${b}</section>`;
+  return (ME.mode==='guest'?`<p><a class="btn sm" href="#me">← Back to log in</a></p>`:'')+`<div class="head"><h2>Privacy &amp; terms</h2><p>Last updated December 1, 2026.</p></div><div class="lg"><section class="lg-hero"><b>The short version</b><ul><li><span>🔒</span>We only collect what the app needs to work.</li><li><span>🚫</span>We never sell your information.</li><li><span>🎟️</span>Tokens are for fun. They are not money.</li><li><span>🎓</span>You must be 13 or older.</li></ul><div class="lg-jump"><button type="button" data-lgj="lg-p">Privacy policy</button><button type="button" data-lgj="lg-t">Terms of use</button></div></section>`+
+  sec('Who we are','<p>Varsity is a free fantasy sports app for San Diego Section high school football and basketball. It has no purchases and no cash prizes. Tokens in the app have no cash value.</p>','lg-p')+
+  sec('What we collect from you','<ul><li><b>Account:</b> your email address and a password (stored by our login provider, Supabase, never in plain text).</li><li><b>Profile:</b> the display name you pick, and if you choose to add them, your school, position and grade.</li><li><b>What you do in the app:</b> leagues you create or join, draft picks, lineups, trades, league chat messages, predictions and token balances.</li><li><b>Device storage and cookies:</b> Varsity itself sets no tracking cookies. It saves a few small settings on your device (for example, which sport you last viewed, sound and notification choices, and your login session) so the app works. These are needed to run the app, so there is no cookie banner. You can clear them any time in your browser or phone settings.</li><li><b>Notifications:</b> if you turn on push notifications, your device\u2019s notification address is saved so we can send them. You can turn them off at any time.</li><li><b>Ads:</b> Varsity may show ads, including an optional rewarded video in the iPhone app (Google AdMob) and ads on the website (Google AdSense). Google and its partners may use cookies or your device\u2019s advertising ID and basic device data to show and measure ads, under Google\u2019s privacy policy. On iPhone you choose whether to allow tracking, and you can limit ad personalization in your Google ad settings. Apart from ads, Varsity does not set tracking cookies.</li></ul>')+
   sec('Player stats','<p>Player names, schools, positions, grades and game statistics come from publicly reported high school box scores. If you are a player, or a parent or guardian of one, and want a name or stat line removed, contact us and we will remove it.</p><p><button class="btn sm" type="button" data-act="remOpen">Request removal</button></p>')+
   sec('How we use it','<p>Only to run the app: to sign you in, show your leagues and standings, score games and keep leaderboards. We do not sell or rent your information. We do not give advertisers your name, email or league activity; the only data an ad provider receives is what its ad tool collects from your device, as described above.</p>')+
   sec('Who can see what','<p>Your display name, your leagues’ rosters, standings and chat are visible to the other members of those leagues. Leaderboards show display names. Your email address is never shown to other users. Please do not share personal details (phone number, address) in league chat or your display name.</p>')+
-  sec('Where it is stored','<p>Data is stored with Supabase, our database and sign-in provider, in the United States, and protected by access rules so each person can only change their own data and the leagues they belong to.</p>')+
+  sec('Where it is stored','<p>Data is stored with Supabase, our database and login provider, in the United States, and protected by access rules so each person can only change their own data and the leagues they belong to.</p>')+
   sec('Deleting your account','<p>You can delete your account at any time from Settings → <b>Delete my account</b>. This permanently removes your login, profile, picks, lineups and league memberships. Leagues you created pass to another member, or are removed if you were the only one.</p>')+
   sec('Children','<p>Varsity is meant for high school students, parents, coaches and fans aged 13 and older. We do not knowingly collect information from children under 13. If you believe a child under 13 has created an account, contact us and we will delete it.</p>')+
-  sec('Terms of use','<p>By using Varsity you agree to these terms. If you do not agree, please do not use the app.</p><ul><li><b>Age:</b> you must be 13 or older. If you are under 18, use Varsity with a parent or guardian\u2019s permission.</li><li><b>Your account:</b> give accurate information, keep your password private, and tell us if someone else gets into your account. You are responsible for what happens on it.</li><li><b>Be a good teammate:</b> no harassment, bullying, hate, sexual content, threats, spam, or sharing other people\u2019s private information. No cheating, multiple accounts to gain an edge, or trying to break, scrape or hack the app. We may remove content or suspend accounts that break these rules.</li><li><b>Free to play, no money:</b> Varsity has no purchases and no cash prizes. Tokens, cards and rewards are for fun only, have no cash value, cannot be sold or traded for money, and may be changed or reset.</li><li><b>Stats and scores:</b> player information comes from public sources and may contain mistakes or be delayed. Scoring may be corrected after the fact. We do not guarantee any result.</li><li><b>Not affiliated:</b> Varsity is an independent project. It is not endorsed by or affiliated with any school, athletic association or league. School names and logos belong to their owners and are shown to identify teams.</li><li><b>Your content:</b> you keep what you write (like chat messages), and give us permission to display it in the app to the people it is meant for.</li><li><b>As is:</b> the app is provided \u201cas is\u201d without promises that it will always be available or error-free. To the fullest extent the law allows, Varsity is not liable for losses from using it.</li><li><b>Ending things:</b> you can delete your account any time (see above). We can suspend or remove accounts that break these terms, or change or end the app.</li></ul>')+
-  sec('Changes and contact','<p>If this policy or these terms change, we will update the date at the top. Questions or removal requests: <b>varsityfantasysupport@gmail.com</b>.</p>');
+  sec('Terms of use','<p>By using Varsity you agree to these terms. If you do not agree, please do not use the app.</p><ul><li><b>Age:</b> you must be 13 or older. If you are under 18, use Varsity with a parent or guardian\u2019s permission.</li><li><b>Your account:</b> give accurate information, keep your password private, and tell us if someone else gets into your account. You are responsible for what happens on it.</li><li><b>Be a good teammate:</b> no harassment, bullying, hate, sexual content, threats, spam, or sharing other people\u2019s private information. No cheating, multiple accounts to gain an edge, or trying to break, scrape or hack the app. We may remove content or suspend accounts that break these rules.</li><li><b>Free to play, no money:</b> Varsity has no purchases and no cash prizes. Tokens, cards and rewards are for fun only, have no cash value, cannot be sold or traded for money, and may be changed or reset.</li><li><b>Stats and scores:</b> player information comes from public sources and may contain mistakes or be delayed. Scoring may be corrected after the fact. We do not guarantee any result.</li><li><b>Not affiliated:</b> Varsity is an independent project. It is not endorsed by or affiliated with any school, athletic association or league. School names and logos belong to their owners and are shown to identify teams.</li><li><b>Your content:</b> you keep what you write (like chat messages), and give us permission to display it in the app to the people it is meant for.</li><li><b>As is:</b> the app is provided \u201cas is\u201d without promises that it will always be available or error-free. To the fullest extent the law allows, Varsity is not liable for losses from using it.</li><li><b>Ending things:</b> you can delete your account any time (see above). We can suspend or remove accounts that break these terms, or change or end the app.</li></ul>','lg-t')+
+  sec('Changes and contact','<p>If this policy or these terms change, we will update the date at the top. Questions or removal requests: <b>varsityfantasysupport@gmail.com</b>.</p>')+'</div>';
 }
 /* the description under each page title lives behind a small "i" button */
 function bbPre(){
@@ -7926,7 +7928,7 @@ const dgRank=(g,day)=>Object.keys(S.picks).map(u=>({u,d:dgOf(u,g,day)})).filter(
 const dgOk=()=>!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline';
 function dgPut(g,o){const u=ME.uid,all=Object.assign({},(S.picks[u]||{}).dg,{[g]:o});S.picks[u]=Object.assign({},S.picks[u],{dg:all});return upsert('picks/'+u,{dg:all})}
 async function dgBegin(g){
-  if(!dgOk()){say('Sign in to play the daily challenge');return false}
+  if(!dgOk()){say('Log in to play the daily challenge');return false}
   if(!dgLeft(g)){say('You’ve used today’s tries. A new draw tomorrow.');return false}
   const r=dgRec(ME.uid,g),t=TODAY(),c=r.d===t?r:{d:t,tries:0,x:0,adt:0,best:0,at:0};
   try{await dgPut(g,{...c,d:t,tries:(+c.tries||0)+1,h:r.h||{}})}catch(_){say('That did not save. Try again.');return false}
@@ -7950,7 +7952,7 @@ function dgCard(g){
   return `<section class="card fg-card"><h3>${dgNm(g)}</h3>${dgSeg(g)}<p class="fg-note">${g==='sim'?'Same starting players for everyone':'Same schools to spin for everyone'} · ${DG_TRIES} tries, best counts.</p>
     <p class="fg-prize">Daily prizes: <b>1st</b> ${esc(PACKS.player.n)} · <b>2nd–3rd</b> ${esc(PACKS.rookie.n)} · <b>Top 50%</b> +${LB_TOK} tokens${pz?` <a href="#shop"><b>You have a prize waiting →</b></a>`:''}</p>
     <div class="fc-bar" style="grid-template-columns:repeat(3,1fr)"><div><small>Your best today</small><b>${d&&d.best?f1(d.best):'–'}</b></div><div><small>Tries left</small><b>${left} of ${DG_TRIES}</b></div><div><small>Streak</small><b>${sk} ${sk===1?'day':'days'}</b></div></div>
-    <div class="fc-deal">${left?`<button class="btn" data-act="dgPlay" data-v="${g}">Play today’s challenge</button>`:more+`<button class="btn ghost" data-act="dgm" data-v="${g}|free">Play Unlimited</button>`}</div>${can?'':'<p class="hint">Sign in to save your scores and get on the leaderboards.</p>'}</section>`+mgBoard('Today’s leaderboard',rows,'No one has played today’s draw yet. Be the first.')}
+    <div class="fc-deal">${left?`<button class="btn" data-act="dgPlay" data-v="${g}">Play today’s challenge</button>`:more+`<button class="btn ghost" data-act="dgm" data-v="${g}|free">Play Unlimited</button>`}</div>${can?'':'<p class="hint">Log in to save your scores and get on the leaderboards.</p>'}</section>`+mgBoard('Today’s leaderboard',rows,'No one has played today’s draw yet. Be the first.')}
 /* v320 (owner): basketball 5 Card Draw pays tokens only to the top 25% (football and the other boards keep the top half) */
 const FC_TOP=()=>FC_DAILY?.25:.5,lbTopFc=(i,n)=>i>=3&&i<Math.floor(n*FC_TOP());   /* i = 0-based place; top 50% minus the three pack places */
 /* prizes and the Cup run by calendar week: in basketball a week's score is the sum of that week's daily hands */
@@ -8029,7 +8031,7 @@ function lbTokClaim(){if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mo
   const add={};due.forEach(x=>{add[x.k]=x.amt||LB_TOK});S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{lbt:Object.assign({},lbtOf(ME.uid),add)});
   upsert('picks/'+ME.uid,{lbt:add}).then(()=>{say(`+${due.reduce((a,x)=>a+(x.amt||LB_TOK),0)} tokens · ${due.length===1?due[0].why:due.length+' rewards'}`);render(true)},()=>{lbtPend=''})}
 /* ---------- School Cup (v306) ----------
-   Every signed-in player with a school earns points for it from free, skill-based games only (nothing that costs tokens):
+   Every logged-in player with a school earns points for it from free, skill-based games only (nothing that costs tokens):
    5 Card Draw (up to 50 a week: your hand's points against the best 5 players that week), Cup Pick 'em (+2 right, -1 wrong),
    the daily Field Goal / Hoops (up to 10 a day: 1 point per 4 score) and Ring Chaser wins (+2, against the AI or another school).
    No cap on total points. A school's weekly score = average of its top 10 active members (a school needs 3 active members to score).
@@ -8099,7 +8101,7 @@ function cupHTML(){
     <li><span>You earn points for your school by playing the free games: tap <b>Win your team points</b>.</span></li>
     <li><span>A school’s score is the average of its top ${CUP_TOP} players’ points. It needs ${CUP_MIN} players to count.</span></li>
     <li><span>Winning schools’ active players get <b>${CUP_TOK} tokens</b>. Each school’s top scorer gets a ${esc(PACKS.player.n)}.</span></li></ol></div></section>`;
-  const nos=!can?`<p class="hint">Sign in to earn points for your school.</p>`:!my?`<section class="card"><b>Pick your school first</b><p class="muted">Your points count for the school on your profile. Add it on the Me tab.</p><a class="btn sm" href="#me">Go to Me</a></section>`:'';
+  const nos=!can?`<p class="hint">Log in to earn points for your school.</p>`:!my?`<section class="card"><b>Pick your school first</b><p class="muted">Your points count for the school on your profile. Add it on the Me tab.</p><a class="btn sm" href="#me">Go to Me</a></section>`:'';
   let mine='';
   if(my){const P=cupPts(ME.uid,w),row=B[my],rank=Object.values(B).filter(x=>x.ok).sort((a,b)=>b.score-a.score).findIndex(x=>x.s===my)+1;
     mine=`<section class="card cup-me"><div class="qh"><h3>${slogo(my,26)} ${esc(my)}</h3><span class="muted">${row&&row.ok?`#${rank} this week`:'Not on the board yet'}</span></div>
@@ -8177,7 +8179,7 @@ function fgHTML(){
       <div class="fc-deal"><button class="btn" data-act="fgPlay" data-v="free">Play</button></div>`;
     board=mgBoard('All-time best runs',rows,'No one is on the board yet. Play a run to be first.');
   }
-  return `<section class="card fg-card"><h3>${name}</h3>${seg}${body}${can?'':'<p class="hint">Sign in to save your scores and get on the leaderboards.</p>'}</section>`+board;
+  return `<section class="card fg-card"><h3>${name}</h3>${seg}${body}${can?'':'<p class="hint">Log in to save your scores and get on the leaderboards.</p>'}</section>`+board;
 }
 const fgTime=s=>{s=Math.max(0,s||0);const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)};
 /* Field Goal / Hoops zones: a new look as the run goes on, like Geometry Dash levels. Colours fade between zones (fgMix).
@@ -8717,7 +8719,7 @@ function rcHTML(){
   if(!m&&dgMode('rc')==='daily')return dgCard('rc');
   if(!m)return `<section class="card rc-card"><h3>Ring Chaser</h3>${dgSeg('rc')}
     <p class="muted">Spin a school, pick a player. Best lineup wins.</p>
-    ${myBar}<div class="fc-deal">${ready?play:'<p class="hint">Ring Chaser opens once players have stats.</p>'}</div>${can?'':'<p class="hint">Sign in to save your record and play online.</p>'}</section>`+board;
+    ${myBar}<div class="fc-deal">${ready?play:'<p class="hint">Ring Chaser opens once players have stats.</p>'}</div>${can?'':'<p class="hint">Log in to save your record and play online.</p>'}</section>`+board;
   const score=`<div class="rc-vs"><div class="${m.done&&m.res==='w'?'win':''}"><small>You · pts/game</small><b>${f1(m.done?m.total:rcSum(m.me))}</b></div><span>vs</span><div class="${m.done&&m.res==='l'?'win':''}"><small>AI · pts/game</small><b>${f1(m.done?m.aiTotal:rcSum(m.ai))}</b></div></div>`;
   const teams=`<div class="rc-two"><section class="card"><div class="qh"><h3>Your lineup</h3><span class="muted">${f1(rcSum(m.me))} pts/game</span></div>${rcSlots(m.me)}${m.done?'':'<button class="btn sm ghost rc-quit" data-act="rcQuit">Quit</button>'}</section>
     <section class="card"><div class="qh"><h3>AI lineup</h3><span class="muted">${f1(rcSum(m.ai))} pts/game</span></div>${rcSlots(m.ai)}</section></div>`;
@@ -9031,7 +9033,7 @@ function rcoHTML(){
 function hbHTML(){const can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline',bal=can?bank(ME.uid):0,my=hbRec(ME.uid||'');
   /* v555 (owner): no wager chips here any more. You are matched first, then one of you offers a wager and the other accepts, raises or declines (inside the game, hoops-battle v50). */
   return `<section class="card rc-card"><div class="qh"><h3>Hoops Battle</h3>${can&&(my.w||my.l)?`<span class="muted">${my.w||0}-${my.l||0}${my.wn?` · ${my.wn>0?'+':''}${my.wn} tokens`:''}</span>`:''}</div><p class="muted" style="text-align:center">One-on-one. Hold JUMP to shoot, time it at the top for a perfect release. Dunk on a jumper to knock him down.</p>
-  ${can?`<div class="rco-wg pick"><p><b>Wagers happen after you are matched.</b></p><small class="muted">One of you offers tokens (or a free game). The other can accept, raise it, or decline. Winner takes the tokens. You have ${Math.round(bal)}.</small></div>`:'<p class="hint" style="text-align:center">Sign in to wager tokens.</p>'}
+  ${can?`<div class="rco-wg pick"><p><b>Wagers happen after you are matched.</b></p><small class="muted">One of you offers tokens (or a free game). The other can accept, raise it, or decline. Winner takes the tokens. You have ${Math.round(bal)}.</small></div>`:'<p class="hint" style="text-align:center">Log in to wager tokens.</p>'}
   <div class="rco-modes" style="margin-top:10px"><button class="btn" data-act="hbOpen" data-m="find">Find an opponent</button><button class="btn ghost" data-act="hbOpen" data-m="ai">Play the AI</button></div></section>`}
 const HB={live:null};
 async function hbRecord(mid,w,win){
@@ -9081,7 +9083,7 @@ function vbTeams(){
 function vbHTML(){const r=vbRec(),can=!!ME.uid&&ME.mode!=='guest';
   return `<section class="card rc-card"><div class="qh"><h3>Varsity Bowl</h3>${r.w||r.l||r.t?`<span class="muted">${r.w||0}-${r.l||0}${r.t?'-'+r.t:''}</span>`:''}</div>
   <p class="muted" style="text-align:center">A football game from above. Play as any San Diego school, or build a team from your own cards and train their attributes. Every play is a random pass concept. Pull back like a slingshot to snap and throw (or tap your running back for a handoff): the farther you pull, the farther it goes, and you aim by direction. After a catch, drag to run, flick to juke, tap to dive. Kick the extra point or go for 2. Play a quick game, or a season with playoffs. The better your cards, the faster, surer and tougher your players are.</p>
-  ${can?'':'<p class="hint" style="text-align:center">Sign in to play with your own cards. You will play with a demo team.</p>'}
+  ${can?'':'<p class="hint" style="text-align:center">Log in to play with your own cards. You will play with a demo team.</p>'}
   <div class="rco-modes" style="margin-top:10px"><button class="btn" data-act="vbOpen">Play</button></div>
   <p class="hint" style="text-align:center;margin-top:8px">Best played with your phone turned sideways.</p></section>`}
 /* v820 (owner Nov 29): Varsity Bowl saves follow the account. Everything the game keeps in localStorage (playbook, career, training, seasons, lineups, builds, drills, film, win record) is
@@ -9127,7 +9129,7 @@ function vbSync(write){
     if(pj!==JSON.stringify(ck))await ref.set({k:out,at:Date.now(),v:1});
     if(write!==false)try{localStorage.setItem('vs-vb-sync',uid)}catch(_){}
     VBS.did=1;return true}catch(e){return false}finally{VBS.busy=null}})()}
-/* when the app opens and you are signed in: join this device's save with your account's save (once per page load), and push when the page is hidden */
+/* when the app opens and you are logged in: join this device's save with your account's save (once per page load), and push when the page is hidden */
 setInterval(()=>{if(!VBS.did&&!VBS.busy&&ME.mode==='live'&&ME.uid&&!document.querySelector('.vbx'))vbSync(true)},4000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&VBS.did&&!VBS.busy)vbSync(!document.querySelector('.vbx'))});
 setInterval(()=>{if(document.querySelector('.vbx')&&VBS.did&&!VBS.busy)vbSync(false)},30000);
@@ -9177,7 +9179,7 @@ const MGI=(()=>{const w=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</sv
 const SEC_URL='data/sections/';
 const SBR={idx:null,data:{},busy:{},err:{}};
 UI.sb=HOME_SEC;UI.psec='ALL';
-/* v613 (owner: the app showed every section for ~10 s after opening): a signed-in device starts on the section it landed on last time, so nothing heavy loads for All sections first */
+/* v613 (owner: the app showed every section for ~10 s after opening): a logged-in device starts on the section it landed on last time, so nothing heavy loads for All sections first */
 try{const c=localStorage.getItem('vs-sec');if(c&&SECTIONS[c]&&localStorage.getItem('varsity-auth')){UI.psec=c;UI.sb=c}}catch(_){}
 UI.sbt='sched';UI.sbw=null;UI.sbl='ALL';UI.sbtm=null;
 function sbFetch(key,url,done,id){if(SBR.busy[key]||SBR.err[key])return;SBR.busy[key]=1;
@@ -9543,7 +9545,7 @@ function viewHub(){
       <div><span class="lbl">School</span>${pr.school?`<p class="sch">${slogo(pr.school,28)}<b>${esc(pr.school)}</b></p><p class="muted">${esc((POS_ALL.find(x=>x[0]===(pr.posLabel||pr.pos))||[0,pr.posLabel||pr.pos||''])[1])}</p>`:'<p class="muted">Not set. Add your school to see your own stats on Me.</p>'}</div></div>
       <div class="btns"><button class="btn ghost" data-act="toGroups">Go to my leagues</button><button class="btn ghost" data-act="consent">Edit profile</button></div>
       <div class="danger-row"><div><b>Delete my profile</b><p class="muted">Removes your profile, your lineups and you from every league. This cannot be undone.</p></div><button class="btn danger" data-act="delProfile">Delete my profile</button></div></section>`
-    :`<section class="card"><h3>${ME.mode==='guest'?'Make an account to play':'Pick your name'}</h3><p>${ME.mode==='guest'?'Anyone can browse stats. To build lineups and play in leagues, sign in or create a free account.':'Last step: choose the name your leagues will see.'}</p><div class="btns"><button class="btn" data-act="consent">${ME.mode==='guest'?'Sign in or create account':'Pick a name'}</button></div></section>`;
+    :`<section class="card"><h3>${ME.mode==='guest'?'Make an account to play':'Pick your name'}</h3><p>${ME.mode==='guest'?'Anyone can browse stats. To build lineups and play in leagues, log in or create a free account.':'Last step: choose the name your leagues will see.'}</p><div class="btns"><button class="btn" data-act="consent">${ME.mode==='guest'?'Log in or create account':'Pick a name'}</button></div></section>`;
   return head+acct;
 }
 
@@ -10432,7 +10434,7 @@ function viewMe(){
   const head=`<div class="head"><h2>Me</h2><p>Your stats and where you rank.</p></div>`;
   if(pr&&pr.role==='player'&&pr.sport&&pr.sport!==FG_SPORT){const o=document.querySelector('a.sport-opt:not(.on)');return head+`<p class="empty">Your player profile is for ${pr.sport==='bb'?'basketball':'football'}. Your own stats are on Varsity ${pr.sport==='bb'?'Basketball':'Football'}.</p><div class="btns">${o?`<a class="btn" href="${esc(o.getAttribute('href'))}" data-sw="1">Go to ${pr.sport==='bb'?'basketball':'football'}</a>`:''}<button class="btn ghost" data-act="consent">Edit profile</button></div>`}
   if(pr&&pr.role==='player'&&pr.school&&!FIELDS[pr.pos])return head+`<p class="empty">Box scores don’t track stats for ${esc((POS_ALL.find(x=>x[0]===pr.posLabel)||[0,'your position'])[1].toLowerCase())} players, so there’s no fantasy stat line for you. You can still build lineups and play in leagues.</p><div class="btns"><button class="btn ghost" data-act="consent">Edit profile</button></div>`;
-  if(!pr||pr.role!=='player'||!pr.school)return head+`<p class="empty">Play high school basketball? Add your school and position to see your own stats and where you rank.</p><div class="btns"><button class="btn" data-act="consent">${pr?'Add my school':ME.mode==='guest'?'Sign in to get started':'Get started'}</button></div>`;
+  if(!pr||pr.role!=='player'||!pr.school)return head+`<p class="empty">Play high school basketball? Add your school and position to see your own stats and where you rank.</p><div class="btns"><button class="btn" data-act="consent">${pr?'Add my school':ME.mode==='guest'?'Log in to get started':'Get started'}</button></div>`;
   const me=meP()||{key:ME.uid,uid:ME.uid,name:pr.name,school:pr.school,pos:pr.pos,games:Array(WEEKS).fill(null)};
   avLoad();
   const info=myRanks(me);
@@ -10905,7 +10907,7 @@ async function gateWithdraw(){
 }
 
 /* ---------- usage tracking: how long people spend on the app ----------
-   Each signed-in person's own private doc data/users/<uid>/usage (only they and the admins can read it):
+   Each logged-in person's own private doc data/users/<uid>/usage (only they and the admins can read it):
    {first, last, dev, days:{'YYYY-MM-DD':seconds}, ses:{day:opens}, ads:{day:sponsor videos}}.
    Time only counts while the app is on screen and the person has touched it in the last 2 minutes. */
 const USE={doc:null,loading:false,tick:0,lastAct:Date.now(),dirty:false};
@@ -11497,7 +11499,7 @@ function dashWeekly(D,X){const N=7,days=[...Array(14)].map((_,i)=>dKey(new Date(
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-ann]');if(!b||!ME.admin)return;const k=b.dataset.ann;
   if(k==='copy'){const t=($('#adm-weekly')||{}).textContent||'';try{await navigator.clipboard.writeText(t);say('Copied')}catch(_){say('Could not copy')}return}
   if(k==='post'||k==='remove'){let ok=false;try{ok=!!(await SB.rpc('is_admin')).data}catch(_){}
-    if(!ok){ME.admin=false;say('Your admin unlock expired. Tap Admin sign in and enter your PIN again.');return}}
+    if(!ok){ME.admin=false;say('Your admin unlock expired. Tap Admin log in and enter your PIN again.');return}}
   if(k==='post'){const text=($('#ann-text').value||'').trim();if(!text){say('Write a message first');return}const d=+$('#ann-days').value,ann={id:'a'+Date.now().toString(36),text,kind:$('#ann-kind').value,at:NOW(),until:d?Date.now()+d*864e5:null,by:ME.uid};
     if(await act(()=>upsert('config/settings',{ann}),'Announcement posted')){S.settings=Object.assign({},S.settings,{ann});render()}}
   if(k==='remove'){if(!confirm('Remove the announcement for everyone?'))return;if(await act(()=>upsert('config/settings',{ann:{id:'',text:''}}),'Announcement removed')){S.settings=Object.assign({},S.settings,{ann:{id:'',text:''}});render()}}});
@@ -11548,7 +11550,7 @@ async function adLoad(){
 const adWhen=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
 function viewAdmin(){
   if(ME.mode==='demo'&&ME.admin&&AD.rows===null)AD.rows=[];
-  if(!ME.uid||(ME.mode!=='live'&&ME.mode!=='demo'))return `<div class="head"><h2>Admin systems</h2><p>Sign in, then use Settings → Admin sign in.</p></div>`;
+  if(!ME.uid||(ME.mode!=='live'&&ME.mode!=='demo'))return `<div class="head"><h2>Admin systems</h2><p>Log in, then use Settings → Admin log in.</p></div>`;
   if(!ME.admin)return `<div class="head"><h2>Admin systems</h2><p>Enter your admin account and PIN to unlock the admin tools.</p></div>
     <section class="card"><form id="ad-unlock" class="au-form"><label class="fld"><span>Admin PIN</span><input id="ad-pin" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="## - ## - ####" required></label><p class="au-err" id="ad-err" role="alert" hidden></p><button class="btn" type="submit">Continue</button></form></section>`;
   if(AD.rows===null)adLoad();
@@ -11562,7 +11564,7 @@ function viewAdmin(){
   const detail=sel?(()=>{const p=sel.p||{},lg=leagues(sel.uid),g=S.games[sel.uid],lines=g&&g.weeks?Object.keys(g.weeks).length:0;
     return `<section class="card"><div class="qh"><h3>${esc(p.name||'No profile yet')}${sel.is_admin?' <span class="ad-tag">Admin</span>':''}</h3><button class="btn sm ghost" data-ad="close">Close</button></div>
     <div class="ad-grid"><div><small>Email</small>${esc(sel.email||'none')}</div><div><small>Role</small>${esc(p.role||'none')}</div><div><small>School</small>${esc(p.school||'none')}</div><div><small>Position</small>${esc(p.pos||'none')}</div>
-    <div><small>Joined</small>${adWhen(sel.created_at)}</div><div><small>Last sign in</small>${adWhen(sel.last_sign_in_at)}</div><div><small>Email confirmed</small>${sel.confirmed?'Yes':'No'}</div><div><small>Leagues</small>${lg.length?esc(lg.map(x=>x.name||'League').join(', ')):'none'}</div><div><small>Stat weeks entered</small>${lines}</div>${(()=>{const u=(DASH.use||{})[sel.uid];if(!u)return '<div><small>App opens</small>'+(sel.last_sign_in_at?'1+ (not counted before Nov 16)':'0')+'</div><div><small>Total time on app</small>not recorded before Nov 16</div>';let t=0,n=0;for(const d in u.days)t+=+u.days[d]||0;for(const d in u.ses)n+=+u.ses[d]||0;return `<div><small>App opens</small>${n.toLocaleString()}</div><div><small>Total time on app</small>${fmtExact(t)}</div><div><small>Days used</small>${Object.keys(u.days).filter(d=>u.days[d]||u.ses[d]).length}</div>`})()}</div>${admWhere(sel.uid)}
+    <div><small>Joined</small>${adWhen(sel.created_at)}</div><div><small>Last log in</small>${adWhen(sel.last_sign_in_at)}</div><div><small>Email confirmed</small>${sel.confirmed?'Yes':'No'}</div><div><small>Leagues</small>${lg.length?esc(lg.map(x=>x.name||'League').join(', ')):'none'}</div><div><small>Stat weeks entered</small>${lines}</div>${(()=>{const u=(DASH.use||{})[sel.uid];if(!u)return '<div><small>App opens</small>'+(sel.last_sign_in_at?'1+ (not counted before Nov 16)':'0')+'</div><div><small>Total time on app</small>not recorded before Nov 16</div>';let t=0,n=0;for(const d in u.days)t+=+u.days[d]||0;for(const d in u.ses)n+=+u.ses[d]||0;return `<div><small>App opens</small>${n.toLocaleString()}</div><div><small>Total time on app</small>${fmtExact(t)}</div><div><small>Days used</small>${Object.keys(u.days).filter(d=>u.days[d]||u.ses[d]).length}</div>`})()}</div>${admWhere(sel.uid)}
     ${sel.uid!==(VA?VA.real:ME.uid)?`<div class="btns"><button class="btn sm" data-ad="viewas" data-id="${esc(sel.uid)}">View the app as ${esc(p.name||'this person')}</button></div><p class="muted">Opens the whole app exactly as they see it. It is view only, so nothing is changed on their account.</p>`:''}
     ${sel.p&&!sel.is_admin?`<div class="btns"><label class="fld" style="max-width:220px"><span>School</span><input id="ad-school" value="${esc(p.school||'')}"></label><button class="btn sm" data-ad="saveSchool" data-id="${esc(sel.uid)}">Save school</button></div>`:''}
     ${sel.is_admin||sel.uid===ME.uid?'':`<div class="btns"><button class="btn sm ghost" data-ad="remove" data-id="${esc(sel.uid)}">Remove this member</button></div><p class="muted">Removing deletes their profile, stats, lineups and login. It cannot be undone.</p>`}</section>`})():'';
@@ -11734,7 +11736,7 @@ function route(){
   UI.view=viewOK(v)?v:'league';
   SHEET=false;closePlayer();closeNotes();render();window.scrollTo(0,0);guestGate();
 }
-/* v311: signed-out visitors only see the sign-in screen (and the privacy policy) */
+/* v311: logged-out visitors only see the login screen (and the privacy policy) */
 function guestGate(){if(!window.AUTH_READY&&NEEDS_SERVER)return;if(ME.mode==='live'){try{setupCheck()}catch(_){}return}if(ME.mode!=='guest')return;if(location.hash==='#privacy')closeGate();else if($('#gate').hidden)openAuth()}
 window.addEventListener('hashchange',route);
 /* phones: swipe a player card (or notifications) down to close it. Works when the sheet is scrolled to the top. */
@@ -12277,7 +12279,7 @@ function stakeOk(total,bal){bal=Math.max(1,bal==null?bank(ME.uid):bal);if(!(tota
   return new Promise(res=>confirmBox('Lock in '+Math.round(total)+' tokens?',`That is ${Math.min(100,Math.round(total/bal*100))}% of your ${Math.round(bal)} tokens. Wagers can’t be taken back once they are locked in.`,'Lock it in',()=>res(true)))}
 /* v321: removal requests. A player, parent/guardian or coach asks for a name or stat line to come out. Saved in the sender's own doc data/users/<uid>/removal; admins see them under Problems > Removal requests. */
 function remSheet(n,sc){const c=$('#cfm');if(!c)return;
-  if(!ME.uid||ME.mode==='guest'){c.innerHTML=`<div class="gcard tok-sheet" role="dialog" aria-modal="true" aria-labelledby="rm-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="rm-t">Request removal</h2><p class="muted">Sign in to send a request, or use the contact email on the privacy page.</p><div class="gbtns"><button class="btn ghost" data-c="no">Close</button></div></div>`;c.hidden=false;return}
+  if(!ME.uid||ME.mode==='guest'){c.innerHTML=`<div class="gcard tok-sheet" role="dialog" aria-modal="true" aria-labelledby="rm-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="rm-t">Request removal</h2><p class="muted">Log in to send a request, or use the contact email on the privacy page.</p><div class="gbtns"><button class="btn ghost" data-c="no">Close</button></div></div>`;c.hidden=false;return}
   c.innerHTML=`<div class="gcard tok-sheet rm-sheet" role="dialog" aria-modal="true" aria-labelledby="rm-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="rm-t">Request removal</h2>
     <p class="muted">Ask for a player’s name and stats to be taken out of Varsity. We remove them once we check the request.</p>
     <label class="fld"><span>Player name</span><input id="rm-n" maxlength="60" value="${esc(n||'')}" autocomplete="off"></label>
@@ -12344,7 +12346,7 @@ document.addEventListener('click',e=>{
 /* ---------- start ---------- */
 /* position overrides for signed-up players too, so a profile created as WR reads as QB everywhere */
 function fixProfilePos(p){if(p&&p.role==='player'&&String(p.name||'').trim().toLowerCase()==='amaree maye'&&p.school==='Bishop\'s'){void 0}}
-/* v574 (owner: "it takes ~10 s before it knows it is my account"): signed-in accounts start loading right after the saved sign-in is read (before the admin checks),
+/* v574 (owner: "it takes ~10 s before it knows it is my account"): logged-in accounts start loading right after the saved login is read (before the admin checks),
    and your OWN profile and picks documents are fetched on their own first (two tiny queries), so your name, tokens and Locker show at once instead of waiting
    for the whole league's profiles and picks (everybody's data, the slow part). The full collections still replace them when they arrive. */
 async function meFirst(){const u=ME.uid;if(!u||ME.mode!=='live'||!DB)return;
@@ -12364,8 +12366,8 @@ function subscribe(){
   DB.doc('config/settings').onSnapshot(s=>{S.settings=s.exists?s.data():{};S.loaded.settings=true;touch()},()=>{S.loaded.settings=true;touch()});
   if(ME.uid)DB.doc('data/users/'+ME.uid+'/seen').onSnapshot(s=>{S.seen=s.exists?s.data():null;S.loaded.seen=true;touch()},()=>{S.loaded.seen=true;touch()});
 }
-/* v849 (owner Nov 29): ONLINE MODE of the standalone Varsity Bowl iPhone app. The app opens this page as varsityfantasy.com/?vbapp=1: only a sign-in / account panel and Varsity Bowl are shown (no fantasy app, packs or leagues);
-   signed-in players get their own cards and cloud saves, exactly like Minigames > Varsity Bowl. Panel: PLAY, SIGN OUT, DELETE MY ACCOUNT (App Store rule), BACK TO VARSITY BOWL. sessionStorage 'vs-vbapp' keeps the mode after sign-in reloads. */
+/* v849 (owner Nov 29): ONLINE MODE of the standalone Varsity Bowl iPhone app. The app opens this page as varsityfantasy.com/?vbapp=1: only a login / account panel and Varsity Bowl are shown (no fantasy app, packs or leagues);
+   logged-in players get their own cards and cloud saves, exactly like Minigames > Varsity Bowl. Panel: PLAY, LOG OUT, DELETE MY ACCOUNT (App Store rule), BACK TO VARSITY BOWL. sessionStorage 'vs-vbapp' keeps the mode after login reloads. */
 const VBAPP=(()=>{try{if(/[?&]vbapp=1/.test(location.search))sessionStorage.setItem('vs-vbapp','1');return sessionStorage.getItem('vs-vbapp')==='1'}catch(_){return /[?&]vbapp=1/.test(location.search)}})();
 if(VBAPP){document.documentElement.classList.add('vbapp');const st=document.createElement('style');
   st.textContent='html.vbapp body>header,html.vbapp .mast-mini,html.vbapp main.wrap,html.vbapp .dr,html.vbapp #intro{display:none!important}html.vbapp body{background:#000!important}'
@@ -12377,13 +12379,13 @@ function vbAppBack(){try{sessionStorage.removeItem('vs-vbapp')}catch(_){}
   const C=window.Capacitor;location.href=C&&C.isNativePlatform&&C.isNativePlatform()?'capacitor://localhost/':'tools/gridiron/varsity-bowl.html?app=1'}
 function vbAppStart(){
   const live=ME.mode==='live'&&!!ME.uid,p=document.createElement('div');p.id='vbp';
-  p.innerHTML='<div class="b"><img src="logo.png" alt=""><h2>VARSITY BOWL</h2><p>'+(live?'Signed in as '+String(ME.email||'your account').replace(/</g,'&lt;'):'Sign in to play with the cards you pack in Varsity Fantasy.')+'</p>'
-   +(live?'<button class="go" data-vba="play">PLAY WITH MY CARDS</button><button data-vba="back">BACK TO VARSITY BOWL</button><button data-vba="out">SIGN OUT</button><button class="dl" data-act="delProfile">Delete my account</button>'
-   :'<button class="go" data-vba="in">SIGN IN OR CREATE ACCOUNT</button><button data-vba="back">BACK TO VARSITY BOWL</button>')+'</div>';
+  p.innerHTML='<div class="b"><img src="logo.png" alt=""><h2>VARSITY BOWL</h2><p>'+(live?'Logged in as '+String(ME.email||'your account').replace(/</g,'&lt;'):'Log in to play with the cards you pack in Varsity Fantasy.')+'</p>'
+   +(live?'<button class="go" data-vba="play">PLAY WITH MY CARDS</button><button data-vba="back">BACK TO VARSITY BOWL</button><button data-vba="out">LOG OUT</button><button class="dl" data-act="delProfile">Delete my account</button>'
+   :'<button class="go" data-vba="in">LOG IN OR CREATE ACCOUNT</button><button data-vba="back">BACK TO VARSITY BOWL</button>')+'</div>';
   document.body.appendChild(p);
   p.addEventListener('click',e=>{const t=e.target.closest('[data-vba]');if(!t)return;const a=t.dataset.vba;
     if(a==='play')vbOpen();else if(a==='back')vbAppBack();else if(a==='out')signOut();else if(a==='in')openAuth()});
-  if(!live){/* the sign-in screen covers the panel for visitors, so it gets its own way back */
+  if(!live){/* the login screen covers the panel for visitors, so it gets its own way back */
     const bk=document.createElement('button');bk.textContent='< Back to Varsity Bowl';bk.style.cssText='position:fixed;z-index:100;left:12px;top:calc(10px + env(safe-area-inset-top,0px));padding:10px 14px;border-radius:10px;border:0;background:rgba(5,12,30,.8);color:#fff;font:700 14px system-ui';
     bk.onclick=vbAppBack;document.body.appendChild(bk)}
   if(live)setTimeout(vbOpen,600)}
@@ -12397,14 +12399,14 @@ async function boot(){
   if(window.supabase&&window.supabase.createClient){
     SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'varsity-auth'}});
     DB=supaDb(SB);
-    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}   /* v397: ask the browser not to clear the saved sign-in */
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}   /* v397: ask the browser not to clear the saved login */
     let session=null;try{session=(await SB.auth.getSession()).data.session}catch(_){}
-    /* v605 (owner: stay signed in on a device): getSession() comes back empty when the saved sign-in's 1-hour token has run out and the refresh call fails (weak signal on open, app waking up), and the app then showed the sign-in screen although the device still holds a good refresh token. Retry the refresh a few times before treating the person as signed out; only a refresh token the server rejects ends the sign-in. */
+    /* v605 (owner: stay logged in on a device): getSession() comes back empty when the saved login's 1-hour token has run out and the refresh call fails (weak signal on open, app waking up), and the app then showed the login screen although the device still holds a good refresh token. Retry the refresh a few times before treating the person as logged out; only a refresh token the server rejects ends the login. */
     if(!session){let rt=null;try{const v=JSON.parse(localStorage.getItem('varsity-auth')||'null');rt=v&&(v.refresh_token||(v.currentSession&&v.currentSession.refresh_token))}catch(_){}
       for(let i=0;rt&&!session&&i<4;i++){if(i)await new Promise(r=>setTimeout(r,[0,1000,2500,5000][i]));
         try{const {data,error}=await SB.auth.refreshSession({refresh_token:rt});if(data&&data.session){session=data.session;break}
           if(error&&error.status&&error.status>=400&&error.status<500)break}catch(_){}}}
-    /* v371: a session from a sign-in before REAUTH_AT is signed out once on this device, so everyone signs in again with email + password */
+    /* v371: a session from a login before REAUTH_AT is logged out once on this device, so everyone signs in again with email + password */
     if(session&&session.user&&session.user.last_sign_in_at&&Date.parse(session.user.last_sign_in_at)<REAUTH_AT){try{await SB.auth.signOut({scope:'local'})}catch(_){}session=null;try{sessionStorage.setItem('vs-reauth','1')}catch(_){}}
     let earlyOn=false;try{earlyOn=!!session&&!sessionStorage.getItem('varsity-viewas')}catch(_){}
     if(session){ME.uid=session.user.id;ME.email=session.user.email;ME.created=Date.parse(session.user.created_at)||0;ME.mode='live';if(earlyOn){meFirst();subscribe()}/* v574: data starts loading now, not after the admin checks */ /* v544 (owner: refresh was slow for admins): the two admin checks run together, and the admin lists start loading right away instead of after the whole app has loaded */
@@ -12671,15 +12673,15 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
     m=document.createElement('div');m.className='setm';m.setAttribute('role','menu');
     m.innerHTML='<h4>Settings</h4>'+
       '<a role="menuitem" href="#account">Account information</a>'+
-      '<button role="menuitem" data-act="consent">'+(joined?'Edit profile':ME.mode==='guest'?'Sign in or create account':'Pick a name')+'</button>'+
+      '<button role="menuitem" data-act="consent">'+(joined?'Edit profile':ME.mode==='guest'?'Log in or create account':'Pick a name')+'</button>'+
       '<button role="menuitem" data-act="ntSettings">Notification settings</button>'+
       '<button role="menuitem" data-act="tutOpen">How Varsity works</button>'+
-      (ME.admin?'<a role="menuitem" href="#admin">Admin systems</a><a role="menuitem" href="#controls">Admin controls</a>':'<button role="menuitem" id="sm-admin">Admin sign in</button>')+
+      (ME.admin?'<a role="menuitem" href="#admin">Admin systems</a><a role="menuitem" href="#controls">Admin controls</a>':'<button role="menuitem" id="sm-admin">Admin log in</button>')+
       '<hr><div class="setv" aria-hidden="true">Version '+APP_BUILD+'</div>'+
       '<a role="menuitem" href="#privacy">Privacy &amp; terms</a>'+
       '<button role="menuitem" data-act="remOpen">Request player removal</button>'+
       (joined||ME.mode==='live'?'<hr><button role="menuitem" class="dz" data-act="delProfile">Delete my account</button>':'')+
-      (ME.mode==='live'?'<hr><button role="menuitem" id="sm-out">Sign out'+(ME.email?' <small style="opacity:.6;margin-left:auto">'+esc(ME.email)+'</small>':'')+'</button>':'');
+      (ME.mode==='live'?'<hr><button role="menuitem" id="sm-out">Log out'+(ME.email?' <small style="opacity:.6;margin-left:auto">'+esc(ME.email)+'</small>':'')+'</button>':'');
     document.body.appendChild(m);g.setAttribute('aria-expanded','true');
     const r=g.getBoundingClientRect();m.style.top=(r.bottom+8)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';
     m.addEventListener('click',e=>{if(e.target.closest('#sm-out'))signOut();if(e.target.closest('#sm-admin')){AUTH.mode='admin';AUTH.step=1;AUTH.pin='';AUTH.err='';AUTH.msg='';openAuth()}setTimeout(close,0)});
@@ -12944,7 +12946,7 @@ function runInvite(){if(INV_T)return;let p=null;try{p=JSON.parse(localStorage.ge
   if(!p||!p.c||Date.now()-p.at>3*864e5){try{localStorage.removeItem('vs-invite')}catch(_){}return}
   INV_T=setInterval(async()=>{
     if(ME.mode==='offline')return;
-    if(ME.mode==='guest'||(ME.uid&&S.loaded.profiles&&!myProfile())){if(!INV_GATE){INV_GATE=true;say('Sign in to join the league');openGate()}return}
+    if(ME.mode==='guest'||(ME.uid&&S.loaded.profiles&&!myProfile())){if(!INV_GATE){INV_GATE=true;say('Log in to join the league');openGate()}return}
     if(!ME.uid||!S.loaded.profiles||!S.loaded.groups||!myProfile())return;
     clearInterval(INV_T);INV_T=null;try{localStorage.removeItem('vs-invite')}catch(_){}
     if(location.hash!=='#groups')location.hash='groups';

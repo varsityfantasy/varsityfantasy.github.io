@@ -4074,7 +4074,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v874 · Dec 1';
+const APP_BUILD='v875 · Dec 1';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -13023,9 +13023,9 @@ const __introRun=()=>{
     const tris=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=P[j][i],b=P[j][i+1],c=P[j+1][i+1],d=P[j+1][i];if(rnd()<.5){tris.push([a,b,c],[a,c,d])}else{tris.push([a,b,d],[b,c,d])}}
     const sh=[];tris.forEach(t=>{const gx=(t[0][0]+t[1][0]+t[2][0])/3,gy=(t[0][1]+t[1][1]+t[2][1])/3;let m=al(gx,gy);t.forEach(v=>{m=Math.max(m,al(gx+(v[0]-gx)*.6,gy+(v[1]-gy)*.6))});if(m<40)return;
       const hx=(gx-128)*K,hy=(gy-128)*K,d=Math.hypot(hx,hy)/(S*.5),r=R*(.3+.7*rnd());
-      sh.push({gx,gy,v:t.map(v=>[(v[0]-gx)*1.05,(v[1]-gy)*1.05]),hx,hy,d,r,a0:rnd()*6.283,w:(1.5+rnd()*1.3)*(1.35-.55*r/R),rot0:rnd()*6.283,sp:(rnd()-.5)*9,f0:rnd()*6.283,fs:3+rnd()*4,dl:d*.42+rnd()*.12,z:0})});
+      sh.push({gx,gy,v:t.map(v=>[(v[0]-gx)*1.05,(v[1]-gy)*1.05]),hx,hy,d,r,a0:rnd()*6.283,w:(1.5+rnd()*1.3)*(1.35-.55*r/R),rot0:rnd()*6.283,sp:(rnd()-.5)*9,f0:rnd()*6.283,fs:3+rnd()*4,dl:d*.8+rnd()*.15,z:0})});
     const dust=[];for(let i=0;i<46;i++)dust.push({x:rnd()*W,y:rnd()*H,r:.6+rnd()*1.8,s:.15+rnd()*.5,p:rnd()*6.283});
-    const T_CONV=2.1,DUR=.95,T_SNAP=T_CONV+.42+.12+DUR+.05;
+    const T_CONV=2.0,DUR=1.5,T_SNAP=T_CONV+.95+DUR+.05;
     const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out3=t=>1-Math.pow(1-t,3),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
     const sparks=[];for(let i=0;i<34;i++){const an=rnd()*6.283;sparks.push({an,v:.5+rnd()*1.1,l:.35+rnd()*.5,c:i%3?'255,236,170':'170,210,255'})}
     const lg=document.createElement('canvas');lg.width=lg.height=Math.round(S*dpr);const lx=lg.getContext('2d');

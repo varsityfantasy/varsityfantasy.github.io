@@ -58,6 +58,23 @@ for a in sd['games']:
     NAME.setdefault(h, a['h']); NAME.setdefault(v, a['a'])
     if a.get('hs') is not None: ALL.setdefault((a['d'], frozenset((h, v))), (h, v, a['hs'], a['as']))
 _rc = {}
+# owner Dec 1: team strength comes from MaxPreps rating (tools/data/maxpreps_ca_<season>.json, one scale for every California section; refresh weekly in season).
+# Each game's stats are weighted by the opponent's latest rating; teams MaxPreps does not list (out of state, 8-man) get my results-only rating mapped onto the MaxPreps scale.
+_mf = 'tools/data/maxpreps_ca_%d.json' % SEASON
+MP = json.load(open(_mf))['teams'] if os.path.exists(_mf) else None
+if MP:
+    _all = np.array([v[0] for d_ in MP.values() for v in d_.values()]); MPMU, MPSD = float(_all.mean()), float(_all.std())
+    _cnt = collections.defaultdict(collections.Counter)
+    for s_, L_ in secg.items():
+        for x_ in L_:
+            for k_ in ('home_id', 'away_id'): _cnt[x_[k_]][s_] += 1
+    _sec = {t_: c_.most_common(1)[0][0] for t_, c_ in _cnt.items()}
+    _idx = {sec_: {low(n_): v_[0] for n_, v_ in d_.items()} for sec_, d_ in MP.items()}
+    def mp_rating(t):
+        d_ = _idx.get(_sec.get(t, ''), {}); n_ = low(NAME.get(t, ''))
+        if n_ in d_: return d_[n_]
+        c_ = [v_ for k_, v_ in d_.items() if n_ and len(n_) >= 6 and (k_.startswith(n_[:8]) or n_.startswith(k_[:8]))]
+        return c_[0] if len(c_) == 1 else None
 _pf = 'tools/data/team_ratings_%d.json' % (SEASON - 1)
 PRIOR = {x['id']: x['p'] for x in json.load(open(_pf))['teams']} if os.path.exists(_pf) else {}
 def ratings(week):
@@ -69,6 +86,11 @@ def ratings(week):
         P = {t: PRIOR.get(t, 0.) for t in res}; K = 8 if PRIOR else 2   # owner Dec 1: last season's rating (tools/ovr/team_ratings.py) counts as K=8 games, so a 1-0 Division V team stays below a 0-1 Division I team
         R = {t: fixed.get(t, P[t]) for t in res}
         for _ in range(60): R = {t: fixed[t] if t in fixed else (K * P[t] + sum(m + R[o] for o, m in v)) / (len(v) + K) for t, v in res.items()}
+        if MP:   # map onto the MaxPreps scale
+            got = {t: mp_rating(t) for t in R}; pairs = [(R[t], g) for t, g in got.items() if g is not None]
+            sl, ic = np.polyfit([p[0] for p in pairs], [p[1] for p in pairs], 1)
+            R = {t: (got[t] if got[t] is not None else float(ic + sl * R[t])) for t in R}
+            if week == 1 or not hasattr(ratings, 'told'): ratings.told = 1; print('maxpreps matched %d of %d teams (fit %.2f x + %.1f)' % (len(pairs), len(R), sl, ic))
         _rc[week] = R
     return _rc[week]
 def pctiles(v):
@@ -113,7 +135,7 @@ def section(sec):
         for g in p['g']: boxed[p['school']].add(g['w'])
     cut = {p['key']: min(latest, end.get(p['school'], latest)) if locked.get(p['school']) else latest for p in P}
     def run(c):
-        R = ratings(c); vals = [R[t] for t in sid.values() if t in R]; mu, sdv = np.mean(vals), np.std(vals) or 1
+        R = ratings(c); vals = [R[t] for t in sid.values() if t in R]; mu, sdv = (MPMU, MPSD) if MP else (np.mean(vals), np.std(vals) or 1)
         om = lambda t: float(np.clip(1 + .11 * (R.get(t, mu) - mu) / sdv, .85, 1.15)) if t is not None else 1.  # owner Dec 1: harder schedule earns more, softer schedule earns less (was .06, .92-1.08)
         rows = []
         for p in P:

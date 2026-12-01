@@ -111,7 +111,7 @@ def section(sec):
     cut = {p['key']: min(latest, end.get(p['school'], latest)) if locked.get(p['school']) else latest for p in P}
     def run(c):
         R = ratings(c); vals = [R[t] for t in sid.values() if t in R]; mu, sdv = np.mean(vals), np.std(vals) or 1
-        om = lambda t: float(np.clip(1 + .06 * (R.get(t, mu) - mu) / sdv, .92, 1.08)) if t is not None else 1.  # owner Nov 29: opponent effect halved (was .12, .75-1.15)
+        om = lambda t: float(np.clip(1 + .11 * (R.get(t, mu) - mu) / sdv, .85, 1.15)) if t is not None else 1.  # owner Dec 1: harder schedule earns more, softer schedule earns less (was .06, .92-1.08)
         rows = []
         for p in P:
             s = p['school']; G = sched.get(s, {}); mine = {g['w']: g for g in p['g'] if g['w'] <= c}
@@ -126,7 +126,7 @@ def section(sec):
                     if isinstance(v, (int, float)): st[k] += v * m
             ms = [om(g[0]) for w, g in G.items() if w <= c and g[1]]
             dm = DIVM[DIV[AL.get(s, s)]] - .85 if home and AL.get(s, s) in DIV else 0
-            rows.append(dict(key=p['key'], school=s, sub=p['sub'], tot=tot, n=n, st=st, lvl=.75 * ((np.mean(ms) if ms else 1) - 1) + .25 * dm))
+            rows.append(dict(key=p['key'], school=s, sub=p['sub'], tot=tot, n=n, st=st, lvl=(np.mean(ms) if ms else 1) - 1))   # owner Dec 1: schedule strength only; no credit for the team's own division/strength
         if not any(r['tot'] for r in rows): return {}
         grp = collections.defaultdict(list)
         for r in rows: grp[r['sub']].append(r)
@@ -144,7 +144,7 @@ def section(sec):
             if r['sub'] == 'QB': v += 3
             if r['sub'] in ('WR', 'DL'): v -= .3
             if r['sub'] == 'DB': v *= .97
-            v += 15.4 * (r['lvl'] - ml)
+            v += 30 * (r['lvl'] - ml)
             out[r['key']] = (float(v), [max(1, min(99, int(round(x * 100)))) for x in (A[i], B[i], r['pk'], S[i])])
         order = sorted(out, key=lambda k: -out[k][0]); n = len(order)   # v794 (owner, Dec 1): fixed quotas by rank, so the top stays rare
         for j, k in enumerate(order): out[k] = (QUOTA((j + .5) / n), out[k][1])

@@ -1863,3 +1863,4 @@ Owner ask: Varsity Bowl progress follows the account to every device, combine ev
 - APP_BUILD='v868 · Dec 1' (owner): stadium lights behind the log in card (two light banks with soft beams, CSS only, .gate:has(.gcard.au)).
 - APP_BUILD='v869 · Dec 1' (owner): stadium lights redone as two drawn SVG light towers (lamp panel, pole, soft beams) instead of CSS dots; v868 version looked cheap.
 - APP_BUILD='v870 · Dec 1' (owner): light-tower beams kept inside the image so they fade out instead of ending in a hard edge on wide screens.
+- APP_BUILD='v871 · Dec 1' (owner): log in card back to the original design (v866-v870 restyle, field header and stadium lights removed). Wording 'Log in', 'Privacy & terms' link and the terms checkbox stay.

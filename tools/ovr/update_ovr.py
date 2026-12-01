@@ -58,14 +58,17 @@ for a in sd['games']:
     NAME.setdefault(h, a['h']); NAME.setdefault(v, a['a'])
     if a.get('hs') is not None: ALL.setdefault((a['d'], frozenset((h, v))), (h, v, a['hs'], a['as']))
 _rc = {}
+_pf = 'tools/data/team_ratings_%d.json' % (SEASON - 1)
+PRIOR = {x['id']: x['p'] for x in json.load(open(_pf))['teams']} if os.path.exists(_pf) else {}
 def ratings(week):
     if week not in _rc:
         res = collections.defaultdict(list)
         for (d, _), (h, a, hs, as_) in ALL.items():
             if wk(d) <= week: m = max(-28, min(28, hs - as_)); res[h].append((a, m)); res[a].append((h, -m))
         fixed = {t: v for t in res for n, v in OUTSIDE.items() if NAME.get(t) == n}
-        R = {t: fixed.get(t, 0.) for t in res}
-        for _ in range(60): R = {t: fixed[t] if t in fixed else sum(m + R[o] for o, m in v) / (len(v) + 2) for t, v in res.items()}
+        P = {t: PRIOR.get(t, 0.) for t in res}; K = 8 if PRIOR else 2   # owner Dec 1: last season's rating (tools/ovr/team_ratings.py) counts as K=8 games, so a 1-0 Division V team stays below a 0-1 Division I team
+        R = {t: fixed.get(t, P[t]) for t in res}
+        for _ in range(60): R = {t: fixed[t] if t in fixed else (K * P[t] + sum(m + R[o] for o, m in v)) / (len(v) + K) for t, v in res.items()}
         _rc[week] = R
     return _rc[week]
 def pctiles(v):

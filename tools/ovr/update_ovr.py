@@ -118,7 +118,7 @@ def section(sec):
             if not mine: continue
             weeks = sorted(set(mine) | {w for w in boxed[s] if w <= min(c, end.get(s, c)) and (w in G)})
             tot = 0; st = collections.Counter(); n = 0
-            dmult = DIVM[DIV[AL.get(s, s)]] if home and AL.get(s, s) in DIV else 1.   # owner Dec 1: stats in a harder division are worth more
+            dmult = 1.   # owner Dec 1: NO division weighting (divisions are only set at the playoffs, ratings change weekly); level comes from each opponent's results rating only
             for w in weeks:
                 g = mine.get(w); n += g['n'] if g else 1
                 if not g: continue

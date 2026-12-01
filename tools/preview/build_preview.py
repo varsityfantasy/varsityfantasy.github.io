@@ -11,6 +11,8 @@ logo = b64('logo.png', 'image/png')
 html = html.replace('src="logo.png"', f'src="{logo}"').replace("g.src='logo.png'", f"g.src='{logo}'")
 for js in ('logos.js', 'games.js', 'stats.js', 'ovr.js'):
     src = open(f"{root}/{js}", encoding='utf-8').read().replace('</script', '<\\/script')
+    if js == 'logos.js':   # logos are files in logos/ since the size cut; previews are single files, so put them back as data URLs
+        src = re.sub(r'"(logos/[^"]+\.webp)"', lambda m: '"' + b64(m.group(1), 'image/webp') + '"', src)
     html = re.sub(r'<script src="' + re.escape(js) + r'"[^>]*></script>', lambda m: '<script>' + src + '</script>', html, count=1)
 html = re.sub(r'<link rel="(manifest|icon|apple-touch-icon)"[^>]*>', '', html)
 open(out, 'w', encoding='utf-8').write(html)

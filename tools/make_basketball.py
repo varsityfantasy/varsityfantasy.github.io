@@ -364,7 +364,7 @@ GAMES_JS = """<script>
   window.BB_CUR=Math.max(P+1,Math.min(W,P+1+wk));
   window.BB_PRIOR=%(prior_ratings)s;
   window.BB_RANK=%(rank)s; window.BB_TOP10=%(top10)s; window.BB_NOSTAT=%(nostat)s; window.BB_PST=%(pst)s;
-  window.VARSITY_GAMES={games:G,brackets:[],bracketName:'CIF San Diego Section playoffs'};
+  window.VARSITY_GAMES={games:G,brackets:[],bracketName:'Playoffs'};
 })();
 </script>"""
 
@@ -418,7 +418,7 @@ def transform(s, mp, games, seeds, teams, prior):
             GAMES_JS % dict(games=json.dumps(g2, separators=(',', ':')), prior=PRIOR, first=PRIOR + 1, weeks=weeks,
                             start=START.isoformat(), sy=START.year, sm=START.month - 1, sd=START.day,
                             prior_ratings=json.dumps(prior, separators=(',', ':')), rank=json.dumps(rank, separators=(',', ':')), top10=json.dumps(top10), nostat=json.dumps(nostat), pst=json.dumps(pst, separators=(',', ':'))))
-    s = rep(s, '<span class="muted">CIF San Diego Section playoffs</span></div>${bracketHTML(d)}', '<span class="muted">Projected from last season</span></div>${bracketHTML(d)}')
+    s = rep(s, '<span class="muted">Playoffs</span></div>${bracketHTML(d)}', '<span class="muted">Projected from last season</span></div>${bracketHTML(d)}')
     s = rep(s, 'const WEEKS=12;', 'const WEEKS=%d;' % weeks)
     s = rep(s, 'const PO_FROM=12;', 'const PO_FROM=99;')
     # 5 Card Draw is daily in basketball: a hand per game day, only players whose team plays that day
@@ -508,7 +508,7 @@ def transform(s, mp, games, seeds, teams, prior):
 
     s = rep(s, "const POSF=['ALL','QB','RB','WR','TE','K','DL','LB','DB'];", "const POSF=['ALL','PG','SG','SF','PF','C'];")
     s = rep(s, "POSF=['ALL','QB','RB','WR','TE','K','DL','LB','DB'],pos=UI.mk.pos", "POSF=['ALL','PG','SG','SF','PF','C'],pos=UI.mk.pos")   # v361: the mock draft's position chips too
-    s = rep(s, "San Diego high school fantasy football", "San Diego high school fantasy basketball")
+    s = rep(s, "High school fantasy football", "High school fantasy basketball")
     s = rep(s, "p.pos='QB';p.posLabel='QB'", "void 0")
     s = rep(s, "Default roster: 1 QB, 2 RB, 2 WR, 1 TE, 1 FLEX, 1 DL, 1 LB, 1 DB, 1 K and 3 bench spots.", "Default roster: 1 PG, 1 SG, 1 SF, 1 PF, 1 C, 1 FLEX and 3 bench spots.")
     s = rep(s, "const FG_SPORT='fb';", "const FG_SPORT='bb';")

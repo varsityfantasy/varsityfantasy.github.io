@@ -34,7 +34,7 @@
 
 
 ## Daily score update
-- The Claude scheduled task "Varsity scores and stats (8am + 10pm)" is PAUSED (owner, Nov 26 2026: saving purchased credits). Do not check scores or box scores, and do not turn it back on, unless the owner asks. it finds final scores in news scoreboards (High School On SI, local papers) and adds them with `tools/add_scores.py`. It does not scrape MaxPreps: from the cloud MaxPreps pages come back about a year stale, and automated scraping breaks their terms.
+- The Claude scheduled task "Varsity scores and stats (8am + 10pm)" was PAUSED Nov 26; owner turned it back on Dec 1 2026 as "Varsity scores and box scores (daily 10:30pm)": once a day at 10:30pm Pacific, only games that already passed. it finds final scores in news scoreboards (High School On SI, local papers) and adds them with `tools/add_scores.py`. It does not scrape MaxPreps: from the cloud MaxPreps pages come back about a year stale, and automated scraping breaks their terms.
 - `tools/add_scores.py` (read its docstring): input lines `fb|YYYY-MM-DD|home|hs|away|as|source`; fills scores for scheduled games, adds unscheduled games that involve a San Diego Section school, reports CONFLICT/SKIPPED and never guesses. `--pending` lists played games with no score, `--names fb|bb` lists team names, `--dry-run` previews. Other spellings go in `tools/data/team_aliases.txt`.
 - Player props only cover games in `games.js` with no score (`propCands`/`gDone`): every time a score comes in, also add the next round's games so props move to the upcoming games (owner, Nov 24, v711).
 - Football scores live in `games.js`; basketball scores are a trailing `64-58` (home first) on a line of `tools/data/bb_2627_games.txt`, read by `load_games()` and passed through to `basketball.html`.

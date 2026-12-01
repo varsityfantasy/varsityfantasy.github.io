@@ -938,27 +938,17 @@ select option{background:#0B1730;color:#EAF0F8}
 .au-err{color:var(--neg);font-size:.9rem}.au-ok{color:var(--pos);font-size:.9rem}
 .au-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .au-links .link{all:unset;cursor:pointer;color:#BFD3FF;font-weight:600;font-size:.9rem}.au-links .link:hover{color:#fff;text-decoration:underline}
-/* v866 (owner): nicer log in / create account card. Scoped to .gcard.au, so no other pop-up changes. */
-.gate:has(.gcard.au){background:radial-gradient(ellipse at 50% -10%,rgba(47,107,255,.45),transparent 60%),radial-gradient(ellipse at 90% 100%,rgba(255,178,26,.18),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 64px),#050B16}
-.gcard.au{position:relative;overflow:hidden;padding:28px 24px 22px;border-radius:26px;gap:14px;background:linear-gradient(165deg,#10224A 0%,#0A1530 55%,#08112A 100%);border:1px solid rgba(120,160,255,.28);box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset,0 0 80px rgba(47,107,255,.18)}
-.gcard.au::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#2F6BFF,#FFD25E,#FFAE1A)}
-.gcard.au .au-brand img{width:54px;height:54px;border-radius:15px;box-shadow:0 0 0 2px rgba(255,210,94,.55),0 6px 22px rgba(47,107,255,.55)}
-.gcard.au .au-brand span{font-size:2.2rem;background:linear-gradient(180deg,#fff,#BFD3FF);-webkit-background-clip:text;background-clip:text;color:transparent}
-.au-chips{display:flex;gap:6px;flex-wrap:nowrap;margin-top:-2px}.au-chips span{font-size:.66rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#DCE7FF}
-.gcard.au h2{font-size:2rem;margin-top:4px}
-.gcard.au .muted{color:#A9B9DA}
-.gcard.au .au-tabs{background:rgba(5,11,22,.6);border-color:rgba(120,160,255,.25);padding:5px}
-.gcard.au .au-tabs button{padding:11px 6px;transition:background .15s,color .15s}
-.gcard.au .au-tabs button[aria-selected="true"]{background:linear-gradient(135deg,#FFD25E,#FFAE1A);color:#17130A;box-shadow:0 4px 14px rgba(255,178,26,.35)}
-.gcard.au .fld span{color:#9FB2DA;font-size:.74rem;letter-spacing:.08em}
-.gcard.au .fld input{background:rgba(5,11,22,.7);border:1.5px solid rgba(120,160,255,.28);border-radius:14px;padding:14px 15px;font-size:1rem;color:#fff;transition:border-color .15s,box-shadow .15s}
-.gcard.au .fld input:focus{outline:0;border-color:#FFD25E;box-shadow:0 0 0 4px rgba(255,210,94,.18)}
-.gcard.au .au-age{background:rgba(255,255,255,.05);border-color:rgba(120,160,255,.2);border-radius:14px}
-.gcard.au .au-age a{color:#FFD25E}
-.gcard.au .au-form .btn{padding:15px;font-size:1.05rem;border-radius:16px;box-shadow:0 8px 24px rgba(255,178,26,.35);transition:transform .12s,box-shadow .12s}
-.gcard.au .au-form .btn:active{transform:translateY(1px) scale(.99)}
-.gcard.au .au-links{margin-top:2px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
-.gcard.au .au-links .link{color:#9FB2DA}.gcard.au .au-links .link:hover{color:#FFD25E}
+/* v867 (owner): log in / create account card, calmer: the app's own field-marking header, solid card, plain inputs. Scoped to .gcard.au. */
+.gcard.au{padding:0 24px 22px;overflow:hidden;gap:14px;border:1px solid var(--line);border-radius:20px}
+.gcard.au .au-brand{margin:0 -24px 4px;padding:18px 24px;background:linear-gradient(#1B6B34,#14522A);position:relative;border-bottom:3px solid rgba(255,255,255,.55)}
+.gcard.au .au-brand::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 2px,transparent 2px 11%) 5% 0/100% 100% repeat-x}
+.gcard.au .au-brand img,.gcard.au .au-brand span{position:relative;z-index:1}
+.gcard.au h2{font-size:1.9rem;margin-top:8px}
+.gcard.au .au-tabs button{padding:11px 6px}
+.gcard.au .fld input{border-radius:12px;padding:13px 14px;font-size:1rem}
+.gcard.au .fld input:focus{outline:0;border-color:#2F6BFF;box-shadow:0 0 0 3px rgba(47,107,255,.3)}
+.gcard.au .au-form .btn{padding:14px;font-size:1.05rem}
+.gcard.au .au-links{padding-top:12px;border-top:1px solid var(--line)}
 
 /* ================= iPhone layout ================= */
 
@@ -3791,7 +3781,6 @@ function authHTML(){
   const up=AUTH.mode==='up',rs=AUTH.mode==='reset';
   return `<div class="gcard au" role="dialog" aria-modal="true" aria-labelledby="au-t">
     <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
-    ${rs?'':'<div class="au-chips"><span>🏈 Football</span><span>🏀 Basketball</span><span>San Diego</span></div>'}
     <h2 id="au-t">${rs?'Reset your password':up?'Create your account':'Log in'}</h2>
     <p class="muted">${rs?'Enter your email and we’ll send you a link to set a new password.':up?'Free to play. Make an account to get started.':(()=>{try{return sessionStorage.getItem('vs-reauth')}catch(_){return null}})()?'Varsity got an update. Log in again with your email and password to keep playing.':'Log in to keep playing. Varsity is free.'}</p>
     ${rs?'':`<div class="au-tabs" role="tablist"><button role="tab" aria-selected="${!up}" data-au="in">Log in</button><button role="tab" aria-selected="${up}" data-au="up">Create account</button></div>`}
@@ -4108,7 +4097,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v866 · Dec 1';
+const APP_BUILD='v867 · Dec 1';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -4696,7 +4685,7 @@ function viewSched(head){
     const d=brs.find(b=>b.div===UI.gdiv)||brs[0];
     return head+`<div class="tools">${tabs}</div>
       <div class="chips gm-divs" role="group" aria-label="Division">${brs.map(b=>`<button class="chip" data-act="gdiv" data-v="${esc(b.div)}" aria-pressed="${b===d}">${esc(b.div)}</button>`).join('')}</div>
-      <section class="card"><div class="qh"><h3>${esc(d.div)}</h3><span class="muted">${esc(GAMES.bracketName||'CIF San Diego Section playoffs')}</span></div>${bracketHTML(d)}</section>`;
+      <section class="card"><div class="qh"><h3>${esc(d.div)}</h3><span class="muted">${esc(GAMES.bracketName||'Playoffs')}</span></div>${bracketHTML(d)}</section>`;
   }
   let list=gs.filter(g=>g.w===w);
   if(UI.gschool!=='ALL')list=list.filter(g=>g.h===UI.gschool||g.a===UI.gschool);
@@ -4738,7 +4727,7 @@ function refClaim(){
   refPend=true;const r={by,at:NOW()};
   S.profiles[ME.uid]=Object.assign({},p,{ref:r});_rf.at=0;
   upsert('profiles/'+ME.uid,{ref:r}).then(()=>{done();say(`+${REF_PAY} tokens · ${nm(by)} invited you`);render(true)},()=>{refPend=false;S.profiles[ME.uid]=p;_rf.at=0})}
-function refShare(){const m=`Join me on Varsity, the free fantasy game for San Diego high school sports. Sign up with my link and we both get ${REF_PAY} tokens: ${refLink()}`;
+function refShare(){const m=`Join me on Varsity, the free fantasy game for high school sports. Sign up with my link and we both get ${REF_PAY} tokens: ${refLink()}`;
   if(navigator.share){navigator.share({title:'Varsity',text:m}).catch(()=>{});return}
   if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){location.href='sms:?&body='+encodeURIComponent(m);return}
   copyText(m,'Invite message copied. Paste it into a text.')}
@@ -4921,7 +4910,7 @@ function playoffsHTML(){
   if(BK_ON&&UI.gpo==='ch')return tog+bkHTML();
   const brs=buildBrackets(),d=brs.find(b=>b.div===UI.gdiv)||brs[0];
   return tog+`<div class="chips gm-divs" role="group" aria-label="Division">${brs.map(b=>`<button class="chip" data-act="gdiv" data-v="${esc(b.div)}" aria-pressed="${b===d}">${esc(b.div)}</button>`).join('')}</div>
-    <section class="card"><div class="qh"><h3>${esc(d.div)}</h3><span class="muted">CIF San Diego Section playoffs</span></div>${bracketHTML(d)}</section>`;
+    <section class="card"><div class="qh"><h3>${esc(d.div)}</h3><span class="muted">Playoffs</span></div>${bracketHTML(d)}</section>`;
 }
 /* ---------- Playoff Bracket Challenge (v310) ----------
    Free: pick the winner of every playoff game in every division (Games tab → Playoff bracket → Bracket Challenge). Later rounds use your own
@@ -5540,14 +5529,14 @@ function shareDraw(k,me,info){
   x.restore();
   const yS=top+(lines.length-1)*lh+90;
   x.fillStyle=D.sub;x.font=`600 46px ${D.font==='serif'?serif:body}`;x.fillText(`${me.pos} · ${me.school}`,L,yS);
-  x.font=`600 40px ${body}`;x.fillText(`#${info.section.pos.rank} of ${info.section.pos.of} ${posNm(me)}s in the San Diego section`,L,yS+64);
+  x.font=`600 40px ${body}`;x.fillText(`#${info.section.pos.rank} of ${info.section.pos.of} ${posNm(me)}s in the section`,L,yS+64);
   /* boxed stats */
   const bx=[[f1(info.a.n?info.a.v/info.a.n:0),'PER GAME'],['#'+info.section.pos.rank,'SECTION'],['#'+info.school.pos.rank,'AT SCHOOL']];
   const gap=24,bw=(TW-gap*2)/3,bh=190,by=iy+ih-bh-(D.frame?60:120);
   bx.forEach(([v,l],i)=>{const X=L+i*(bw+gap);x.fillStyle=D.box||'rgba(0,0,0,.25)';x.beginPath();x.roundRect?x.roundRect(X,by,bw,bh,D.square?0:28):x.rect(X,by,bw,bh);x.fill();
     if(D.bs){x.strokeStyle=D.bs;x.lineWidth=D.thick?8:3;x.stroke()}
     x.textAlign='center';x.fillStyle=D.num;x.font=`900 92px ${FN}`;x.fillText(v,X+bw/2,by+108);x.fillStyle=D.sub;x.font=`700 30px ${body}`;x.fillText(l,X+bw/2,by+160);x.textAlign='left'});
-  x.fillStyle=D.sub;x.globalAlpha=.75;x.font=`700 26px ${body}`;x.textAlign='center';x.fillText('VARSITY · SAN DIEGO · approved stats only',W/2,D.frame&&D.inner?H-110:H-50);x.globalAlpha=1;x.textAlign='left';
+  x.fillStyle=D.sub;x.globalAlpha=.75;x.font=`700 26px ${body}`;x.textAlign='center';x.fillText('VARSITY · approved stats only',W/2,D.frame&&D.inner?H-110:H-50);x.globalAlpha=1;x.textAlign='left';
   if(D.frame&&D.inner){x.fillStyle='#2a3a6a';x.font=`italic 700 54px "Segoe Print","Comic Sans MS",cursive`;x.textAlign='center';x.fillText('best season yet!',W/2,H-160);x.textAlign='left'}
   return new Promise(r=>c.toBlob(b=>r(b),'image/png'));
 }
@@ -5999,7 +5988,7 @@ function edTeam(id,r,s){
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(30)};display:flex;justify-content:space-between"><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">26/27 SEASON</span><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">TEAM CARD</span></span>`
    +(src?`<img data-cut="${esc(sc)}" data-cuthi="${esc(sc)}"${hi?' data-hi="1"':''} src="${src}" alt="" style="position:absolute;left:${eu(64)};top:${eu(40)};width:${eu(168)};height:${eu(168)};object-fit:contain;filter:drop-shadow(0 ${eu(10)} ${eu(16)} rgba(0,0,0,.55))">`:'')
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(214)};text-align:center"><span style="display:block;font:400 ${eu(Math.min(24,Math.floor(300/Math.max(1,SC.length))))}/1 ${ED_DISP};letter-spacing:.04em;color:#fff;white-space:nowrap">${esc(SC)}</span>`
-   +`<span style="display:block;font:600 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub};margin-top:${eu(5)}">${dv?esc(edDiv(dv))+' · ':''}SAN DIEGO SECTION</span></span>`
+   +`<span style="display:block;font:600 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub};margin-top:${eu(5)}">${dv?esc(edDiv(dv))+' · ':''}HIGH SCHOOL</span></span>`
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(254)};display:flex;gap:${eu(5)}">${tiles}</span>`
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};bottom:${eu(10)};height:${eu(20)};box-sizing:border-box;border-radius:${eu(10)};background:rgba(0,0,0,.35);border:1px solid ${R.c};display:flex;align-items:center;justify-content:center;gap:${eu(6)}"><span style="font:400 ${eu(13)}/1 ${ED_DISP};color:${R.c}">+${pct}%</span><span style="font:800 ${eu(7)}/1 ${ED_SANS};letter-spacing:.16em;color:#fff">ON THEIR PICK ’EM</span></span>`;
   return edShell(r,s,'ped-t',inner)}
@@ -7839,7 +7828,7 @@ function mockHTML(){
 function viewPrivacy(){
   const sec=(h,b)=>`<section class="card pv"><h3>${h}</h3>${b}</section>`;
   return (ME.mode==='guest'?`<p><a class="btn sm" href="#me">← Back to log in</a></p>`:'')+`<div class="head"><h2>Privacy policy &amp; terms of use</h2><p>Last updated December 1, 2026.</p></div>`+
-  sec('Who we are','<p>Varsity is a free fantasy sports app for San Diego Section high school football and basketball. It has no purchases and no cash prizes. Tokens in the app have no cash value.</p>')+
+  sec('Who we are','<p>Varsity is a free fantasy sports app for high school football and basketball. It has no purchases and no cash prizes. Tokens in the app have no cash value.</p>')+
   sec('What we collect from you','<ul><li><b>Account:</b> your email address and a password (stored by our login provider, Supabase, never in plain text).</li><li><b>Profile:</b> the display name you pick, and if you choose to add them, your school, position and grade.</li><li><b>What you do in the app:</b> leagues you create or join, draft picks, lineups, trades, league chat messages, predictions and token balances.</li><li><b>Device storage and cookies:</b> Varsity itself sets no tracking cookies. It saves a few small settings on your device (for example, which sport you last viewed, sound and notification choices, and your login session) so the app works. These are needed to run the app, so there is no cookie banner. You can clear them any time in your browser or phone settings.</li><li><b>Notifications:</b> if you turn on push notifications, your device\u2019s notification address is saved so we can send them. You can turn them off at any time.</li><li><b>Ads:</b> Varsity may show ads, including an optional rewarded video in the iPhone app (Google AdMob) and ads on the website (Google AdSense). Google and its partners may use cookies or your device\u2019s advertising ID and basic device data to show and measure ads, under Google\u2019s privacy policy. On iPhone you choose whether to allow tracking, and you can limit ad personalization in your Google ad settings. Apart from ads, Varsity does not set tracking cookies.</li></ul>')+
   sec('Player stats','<p>Player names, schools, positions, grades and game statistics come from publicly reported high school box scores. If you are a player, or a parent or guardian of one, and want a name or stat line removed, contact us and we will remove it.</p><p><button class="btn sm" type="button" data-act="remOpen">Request removal</button></p>')+
   sec('How we use it','<p>Only to run the app: to sign you in, show your leagues and standings, score games and keep leaderboards. We do not sell or rent your information. We do not give advertisers your name, email or league activity; the only data an ad provider receives is what its ad tool collects from your device, as described above.</p>')+
@@ -7882,7 +7871,7 @@ async function playerCardBlob(p){
   let rg=g.createRadialGradient(W*.85,0,0,W*.85,0,W);rg.addColorStop(0,'rgba(47,107,255,.45)');rg.addColorStop(1,'rgba(47,107,255,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=3;for(let x=90;x<W;x+=150){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
   g.fillStyle='#fff';g.font=F(900,74,1);g.textBaseline='alphabetic';g.fillText('VARSITY',90,170);
-  g.fillStyle='#FFC23D';g.font=F(800,34);g.fillText('SAN DIEGO SECTION · 2026',90,225);
+  g.fillStyle='#FFC23D';g.font=F(800,34);g.fillText('VARSITY · 2026',90,225);
   const src=(window.SCHOOL_LOGOS||{})[p.school];
   if(src){try{const im=new Image();im.src=src;await im.decode();g.save();g.beginPath();g.arc(W/2,450,170,0,7);g.fillStyle='#fff';g.fill();g.clip();const k=Math.min(290/im.width,290/im.height);g.drawImage(im,W/2-im.width*k/2,450-im.height*k/2,im.width*k,im.height*k);g.restore()}catch(_){}}
   else{g.beginPath();g.arc(W/2,450,170,0,7);g.fillStyle='#1B2E47';g.fill();g.fillStyle='#fff';g.font=F(800,140);g.textAlign='center';g.fillText(String(p.school||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2),W/2,500);g.textAlign='left'}
@@ -8174,7 +8163,7 @@ function cupHTML(){
       <div class="cup-stake">Winning school: <b>${CUP_TOK} tokens</b> each · Top scorer at both: <b>${esc(PACKS.player.n)}</b></div>
       <div class="cup-act">${winBtn}${invBtn}</div>${winPanel}</section>`};
   const mu=my?(mm.length?mm.map(heroOf).join(''):`<section class="card cup-hero bye"><div class="cup-rib"><b>BYE WEEK</b><span>${esc(my)} has no game</span></div><p class="cup-line">No rival this week, but every point still counts toward the season.</p><div class="cup-act">${winBtn}${invBtn}</div>${winPanel}</section>`)
-    :`<section class="card cup-hero bye"><div class="cup-rib"><b>SCHOOL CUP</b><span>Which school runs San Diego?</span></div><p class="cup-line">Win points for your school, beat its rival every week, and climb the standings.</p><div class="cup-act">${winBtn}</div>${winPanel}</section>`;
+    :`<section class="card cup-hero bye"><div class="cup-rib"><b>SCHOOL CUP</b><span>Which school runs the section?</span></div><p class="cup-line">Win points for your school, beat its rival every week, and climb the standings.</p><div class="cup-act">${winBtn}</div>${winPanel}</section>`;
   const rows=Object.values(B).filter(x=>x.ok).sort((a,b)=>b.score-a.score||b.n-a.n);
   const sea={};W.forEach(x=>Object.values(cupBoard(x)).forEach(r=>{if(r.ok){const o=sea[r.s]=sea[r.s]||{s:r.s,score:0,n:0,k:0};o.score+=r.score;o.k++}}));
   const srows=Object.values(sea).sort((a,b)=>b.score-a.score);
@@ -9127,7 +9116,7 @@ function vbTeams(){
   return {team,opps,school:sc}}
 function vbHTML(){const r=vbRec(),can=!!ME.uid&&ME.mode!=='guest';
   return `<section class="card rc-card"><div class="qh"><h3>Varsity Bowl</h3>${r.w||r.l||r.t?`<span class="muted">${r.w||0}-${r.l||0}${r.t?'-'+r.t:''}</span>`:''}</div>
-  <p class="muted" style="text-align:center">A football game from above. Play as any San Diego school, or build a team from your own cards and train their attributes. Every play is a random pass concept. Pull back like a slingshot to snap and throw (or tap your running back for a handoff): the farther you pull, the farther it goes, and you aim by direction. After a catch, drag to run, flick to juke, tap to dive. Kick the extra point or go for 2. Play a quick game, or a season with playoffs. The better your cards, the faster, surer and tougher your players are.</p>
+  <p class="muted" style="text-align:center">A football game from above. Play as any school, or build a team from your own cards and train their attributes. Every play is a random pass concept. Pull back like a slingshot to snap and throw (or tap your running back for a handoff): the farther you pull, the farther it goes, and you aim by direction. After a catch, drag to run, flick to juke, tap to dive. Kick the extra point or go for 2. Play a quick game, or a season with playoffs. The better your cards, the faster, surer and tougher your players are.</p>
   ${can?'':'<p class="hint" style="text-align:center">Log in to play with your own cards. You will play with a demo team.</p>'}
   <div class="rco-modes" style="margin-top:10px"><button class="btn" data-act="vbOpen">Play</button></div>
   <p class="hint" style="text-align:center;margin-top:8px">Best played with your phone turned sideways.</p></section>`}
@@ -10547,7 +10536,7 @@ function viewMe(){
       ${meSides().length>1?`<div class="side-sw"><small>You play both ways. Pick which profile to view. Each one has its own stats and rankings.</small><div class="chips" role="group" aria-label="Profile">${meSides().map(p=>`<button class="chip" data-act="meSide" data-v="${esc(p.key)}" aria-pressed="${me.key===p.key}">${esc(p.pos==='DEF'?(p.sub||'DEF'):p.pos)}</button>`).join('')}</div></div>`:''}
       ${info?`<div class="big"><div><span class="lbl">${UI.scope==='season'?'Season pts':'Week pts'}</span><b>${f1(info.a.v)}</b></div><div><span class="lbl">Games</span><b>${info.a.n}</b></div><div><span class="lbl">Per game</span><b>${f1(info.a.v/info.a.n)}</b></div></div>`:''}
       <div class="tools bare">${scopeSel('scope3',UI.rank==='prev')}${rankSw()}</div>
-    <div class="me-cmp rk-poster${rkDE?' rk-sk':''}"${rkDE?` style="${rkSkin(rkDE)}"`:''}><div class="rk-top"><span class="rk-tag">VARSITY</span><span class="rk-h">How you compare</span></div>${info?`<div class="rk-hero"><small>${esc(me.school)} · ${esc(me.sub||me.pos)}</small><b>#${info.section.pos.rank}</b><span>of ${info.section.pos.of} ${PW}s in the San Diego section</span></div><div class="rk-cols"><div><b>${f1(info.a.v)}</b><small>${UI.scope==='season'?'Season pts':'Week pts'}</small></div><div><b>${f1(info.a.v/info.a.n)}</b><small>Per game</small></div><div><b>#${info.school.pos.rank}</b><small>of ${info.school.pos.of} at school</small></div></div>`:''}${ranks}</div>
+    <div class="me-cmp rk-poster${rkDE?' rk-sk':''}"${rkDE?` style="${rkSkin(rkDE)}"`:''}><div class="rk-top"><span class="rk-tag">VARSITY</span><span class="rk-h">How you compare</span></div>${info?`<div class="rk-hero"><small>${esc(me.school)} · ${esc(me.sub||me.pos)}</small><b>#${info.section.pos.rank}</b><span>of ${info.section.pos.of} ${PW}s in the section</span></div><div class="rk-cols"><div><b>${f1(info.a.v)}</b><small>${UI.scope==='season'?'Season pts':'Week pts'}</small></div><div><b>${f1(info.a.v/info.a.n)}</b><small>Per game</small></div><div><b>#${info.school.pos.rank}</b><small>of ${info.school.pos.of} at school</small></div></div>`:''}${ranks}</div>
   </section>
   ${weekCard}
   ${avgCard}
@@ -10837,7 +10826,7 @@ function maybeInitSeen(){
 /* ---------- share card ---------- */
 function rankText(info,me){
   const per=UI.scope==='season'?'this season':'in week '+UI.scope;
-  return `I’m #${info.section.all.rank} of ${info.section.all.of} in the San Diego section on Varsity with ${f1(info.a.v)} fantasy points ${per}, and #${info.school.all.rank} of ${info.school.all.of} at ${me.school}.`;
+  return `I’m #${info.section.all.rank} of ${info.section.all.of} in the section on Varsity with ${f1(info.a.v)} fantasy points ${per}, and #${info.school.all.rank} of ${info.school.all.of} at ${me.school}.`;
 }
 /* v277: show the finished card as a real picture first. Phones: press and hold it to Save to Photos, or tap Save / Share (a fresh tap, so the
    share sheet gets the image with its preview). Computers: Download saves the PNG. */
@@ -10864,11 +10853,11 @@ function cardBlob(info,me){
     const F=(w,s,f)=>`${w} ${s}px ${f}`,disp='"Barlow Condensed","Arial Narrow",Arial,sans-serif',body='Manrope,system-ui,Arial,sans-serif';
     x.fillStyle='#fff';x.textBaseline='alphabetic';
     x.font=F(800,64,disp);x.fillText('VARSITY',72,120);
-    x.font=F(500,30,body);x.fillStyle='rgba(255,255,255,.85)';x.fillText('San Diego high school fantasy football',72,168);
+    x.font=F(500,30,body);x.fillStyle='rgba(255,255,255,.85)';x.fillText('High school fantasy football',72,168);
     x.fillStyle='#fff';x.font=F(800,76,body);x.fillText(me.name.slice(0,26),72,330);
     x.font=F(500,38,body);x.fillStyle='rgba(255,255,255,.9)';x.fillText(`${me.school} · ${me.pos}`,72,384);
     x.fillStyle='#FFC21A';x.font=F(800,380,disp);x.fillText('#'+info.section.pos.rank,66,720);
-    x.fillStyle='#fff';x.font=F(600,48,body);x.fillText(`of ${info.section.pos.of} ${posNm(me)}s in the San Diego section`,72,790);
+    x.fillStyle='#fff';x.font=F(600,48,body);x.fillText(`of ${info.section.pos.of} ${posNm(me)}s in the section`,72,790);
     const cols=[[f1(info.a.v),UI.scope==='season'?'Season points':'Week points'],[f1(info.a.v/info.a.n),'Per game'],['#'+info.school.pos.rank+' of '+info.school.pos.of,posNm(me)+'s at '+me.school.slice(0,16)]];
     cols.forEach((cc,i)=>{const cx=72+i*320;x.fillStyle='#fff';x.font=F(800,64,disp);x.fillText(cc[0],cx,930);x.fillStyle='rgba(255,255,255,.8)';x.font=F(500,28,body);x.fillText(cc[1],cx,972)});
     x.fillStyle='rgba(255,255,255,.7)';x.font=F(500,24,body);x.fillText('Approved stats only',72,1030);

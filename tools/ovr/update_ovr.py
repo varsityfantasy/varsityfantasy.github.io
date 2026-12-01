@@ -118,10 +118,11 @@ def section(sec):
             if not mine: continue
             weeks = sorted(set(mine) | {w for w in boxed[s] if w <= min(c, end.get(s, c)) and (w in G)})
             tot = 0; st = collections.Counter(); n = 0
+            dmult = DIVM[DIV[AL.get(s, s)]] if home and AL.get(s, s) in DIV else 1.   # owner Dec 1: stats in a harder division are worth more
             for w in weeks:
                 g = mine.get(w); n += g['n'] if g else 1
                 if not g: continue
-                m = om(G[w][0] if w in G else None); tot += g['f'] * m
+                m = om(G[w][0] if w in G else None) * dmult; tot += g['f'] * m
                 for k, v in g['st'].items():
                     if isinstance(v, (int, float)): st[k] += v * m
             ms = [om(g[0]) for w, g in G.items() if w <= c and g[1]]
@@ -144,10 +145,13 @@ def section(sec):
             if r['sub'] == 'QB': v += 3
             if r['sub'] in ('WR', 'DL'): v -= .3
             if r['sub'] == 'DB': v *= .97
-            v += 30 * (r['lvl'] - ml)
             out[r['key']] = (float(v), [max(1, min(99, int(round(x * 100)))) for x in (A[i], B[i], r['pk'], S[i])])
-        order = sorted(out, key=lambda k: -out[k][0]); n = len(order)   # v794 (owner, Dec 1): fixed quotas by rank, so the top stays rare
-        for j, k in enumerate(order): out[k] = (QUOTA((j + .5) / n), out[k][1])
+        order = sorted(out, key=lambda k: -out[k][0]); n = len(order); j = 0   # owner Dec 1: fixed quotas by rank, so the top stays rare; equal scores share one rating
+        while j < n:
+            e = j
+            while e + 1 < n and abs(out[order[e + 1]][0] - out[order[j]][0]) < 1e-9: e += 1
+            for k in order[j:e + 1]: out[k] = (QUOTA((j + e + 1) / 2 / n), out[k][1])
+            j = e + 1
         return out
     runs = {c: run(c) for c in set(cut.values())}
     target = {p['key']: runs[cut[p['key']]][p['key']] for p in P if p['key'] in runs[cut[p['key']]]}

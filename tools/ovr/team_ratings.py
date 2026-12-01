@@ -26,5 +26,16 @@ for (d, _), (h, a, hs, as_) in ALL.items():
 r = sl.spsolve((sp.csr_matrix((vals, (rows, cols)), shape=(n, n)) + LAM * sp.identity(n)).tocsc(), b); r -= r.mean()
 out = [dict(id=t, name=NAME.get(t, str(t)), sec=sec.get(t, ''), w=rec[t][0], l=rec[t][1], t=rec[t][2], r=round(float(r[ix[t]]), 2), g=sum(rec[t]), p=round(float(r[ix[t]]) * CARRY * sum(rec[t]) / (sum(rec[t]) + 3), 2)) for t in ids]
 out.sort(key=lambda x: -x['r'])
+# owner Dec 1: head-to-head tiebreak. Teams within TIE rating points are ordered by who won their game(s) against each other.
+TIE = 3; h2h = collections.defaultdict(int)
+for (d, _), (h, a, hs, as_) in ALL.items():
+    if hs != as_: h2h[(h, a)] += 1 if hs > as_ else -1; h2h[(a, h)] += -1 if hs > as_ else 1
+for _ in range(10):   # a team that beat a higher-ranked team within TIE points moves just above it
+    sw = False
+    for i in range(len(out)):
+        for j in range(i + 1, len(out)):
+            if out[i]['r'] - out[j]['r'] > TIE: break
+            if h2h[(out[j]['id'], out[i]['id'])] > 0: out.insert(i, out.pop(j)); sw = True; break
+    if not sw: break
 json.dump(dict(season=SEASON, cap=CAP, ridge=LAM, carry=CARRY, teams=out), open('tools/data/team_ratings_%d.json' % SEASON, 'w'), separators=(',', ':'))
 big = [x for x in out if x['g'] >= 5]; print(SEASON, len(out), len(big)); [print(i + 1, x['name'], x['sec'], '%d-%d' % (x['w'], x['l']), x['r']) for i, x in enumerate(big[:12])]

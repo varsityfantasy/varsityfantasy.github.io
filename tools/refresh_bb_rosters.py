@@ -30,10 +30,10 @@ def main():
     sch = json.load(open(os.path.join(ROOT, 'data', 'sections', 'san-diego.json')))['schools']
     sid = {}
     for s in sch:
-        u = (s.get('urls') or {}).get('bb')
-        m = u and re.search(r'/ca/[^/]+/([^/]+)/basketball/', u)
-        if m:
-            sid[m.group(1)] = s['id']
+        for u in (s.get('urls') or {}).values():   # any sport's link has the same school slug (the bb link is sometimes missing)
+            m = re.search(r'/ca/[^/]+/([^/]+)/[a-z-]+/', u or '')
+            if m:
+                sid.setdefault(m.group(1), s['id'])
     store = json.load(open(os.path.join(ROOT, 'data', 'rosters', 'san-diego.bb.json')))['players']
     by = collections.defaultdict(list)
     for v in store.values():

@@ -136,7 +136,7 @@ def section(sec):
     cut = {p['key']: min(latest, end.get(p['school'], latest)) if locked.get(p['school']) else latest for p in P}
     def run(c):
         R = ratings(c); vals = [R[t] for t in sid.values() if t in R]; mu, sdv = (MPMU, MPSD) if MP else (np.mean(vals), np.std(vals) or 1)
-        om = lambda t: float(np.clip(1 + .11 * (R.get(t, mu) - mu) / sdv, .85, 1.15)) if t is not None else 1.  # owner Dec 1: harder schedule earns more, softer schedule earns less (was .06, .92-1.08)
+        om = lambda t: float(np.clip(1 + .22 * (R.get(t, mu) - mu) / sdv, .70, 1.30)) if t is not None else 1.  # owner Dec 1: harder schedule earns more, softer schedule earns less (was .06, .92-1.08)
         rows = []
         for p in P:
             s = p['school']; G = sched.get(s, {}); mine = {g['w']: g for g in p['g'] if g['w'] <= c}

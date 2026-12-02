@@ -1789,13 +1789,14 @@ function goalpost(gx,dir){const x=Math.round(gx-camX);if(x<-50||x>W+50)return;di
 function drawWorld(){
  goalpost(GPX,1);goalpost(FL-GPX,-1);
  /* LOS and first down lines */
- const lx=G.los-camX,fx2=G.fd-camX;
- if(G.fd<GOAL){rect(fx2-1,FT,2,FH,'#ffe600')}   /* owner Nov 26: inside the 10 it is goal to go: no line into the end zone */
+ const sv=spV(),lx=(sv?sv.los:G.los)-camX,fx2=(sv?sv.fd:G.fd)-camX;
+ if((sv?sv.fd:G.fd)<GOAL){rect(fx2-1,FT,2,FH,'#ffe600')}   /* owner Nov 26: inside the 10 it is goal to go: no line into the end zone */
  rect(lx-1,FT,2,FH,'#2f6bff');
  /* owner Nov 26: when a line has scrolled off the screen (a kick return runs away from the spot) it stays on the edge as a tag until the play is over */
  const edgeTag=(x,c,lab,by)=>{const left=x<0,w=tw3(lab)+4,bx=left?1:W-w-2;rect(bx-1,by-1,w+2,8,'#000');rect(bx,by,w,6,c);txt3(lab,bx+2,by+1,'#000')};
  if(lx<-2||lx>W+2)edgeTag(lx,'#2f6bff','LOS',FT+26);
- if(G.fd<GOAL&&(fx2<-2||fx2>W+2))edgeTag(fx2,'#ffe600','1ST',FT+36);
+ if((sv?sv.fd:G.fd)<GOAL&&(fx2<-2||fx2>W+2))edgeTag(fx2,'#ffe600','1ST',FT+36);
+ if(sv)return drawSpec(sv);
  if(!P)return;
  if((G.phase==='presnap'||G.phase==='play')&&G.pl&&!G.pl.thrown&&!G.pl.carrier&&!G.pl.done)P.rc.forEach(r=>{if(r.real&&G.phase==='presnap')return;const x=Math.round(r.x-camX)+.5,y=Math.round(FT+r.y+2)+.5;g.lineWidth=2;g.strokeStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(x,y+1,8,3.5,0,0,7);g.stroke();g.strokeStyle=r.rcol||'#fff';g.beginPath();g.ellipse(x,y,8,3.5,0,0,7);g.stroke()});
  const list=[...P.all];list.sort((a,b)=>a.y-b.y);
@@ -1991,7 +1992,7 @@ const NETV={role:'',code:'',ch:null,bc:null,sb:null,st:'',err:'',last:0,opp:null
 const VQ=new URLSearchParams(location.search),LOCALNET=VQ.get('local')==='1';
 function vHello(){return{n:String(CFG.team.n||'MY TEAM').slice(0,14),s:CFG.team.s||'',c1:CFG.team.c1,c2:CFG.team.c2,df:Math.round(CFG.ros.df||64)}}
 function vTx(o){try{if(NETV.bc)NETV.bc.postMessage(o);else if(NETV.ch)NETV.ch.send({type:'broadcast',event:'v',payload:o})}catch(_){}}
-function vClose(){clearInterval(NETV.tm);try{if(NETV.bc)NETV.bc.close()}catch(_){}try{if(NETV.sb&&NETV.ch)NETV.sb.removeChannel(NETV.ch)}catch(_){}Object.assign(NETV,{bc:null,ch:null,sb:null,st:'',err:'',opp:null,role:''})}
+function vClose(){clearInterval(NETV.tm);clearInterval(NETV.sp);try{if(NETV.bc)NETV.bc.close()}catch(_){}try{if(NETV.sb&&NETV.ch)NETV.sb.removeChannel(NETV.ch)}catch(_){}Object.assign(NETV,{bc:null,ch:null,sb:null,st:'',err:'',opp:null,role:''})}
 async function vLib(){if(window.supabase&&window.supabase.createClient)return true;
  for(const u of ['../../vendor/supabase.min.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js']){
   const ok=await new Promise(r=>{const x=document.createElement('script');x.src=u;x.onload=()=>r(true);x.onerror=()=>r(false);document.head.appendChild(x)});if(ok&&window.supabase&&window.supabase.createClient)return true}return false}
@@ -2008,6 +2009,7 @@ function vMsg(m){NETV.last=performance.now();
  else if(m.k==='start'&&NETV.role==='guest'&&!NETV.opp){NETV.opp=m.h;startVersus(m.first)}
  else if(!G||!G.vs)return;
  else if(m.k==='st'){G.vs.st=m}
+ else if(m.k==='sp'){G.vs.sp=spIn(m,G.vs.sp);camT=clamp(FL-m.cam-W,0,FL-W)}
  else if(m.k==='ho')vsReceive(m);
  else if(m.k==='half'){vsSync(m);vsHalf(false)}
  else if(m.k==='end'){vsSync(m);G.vs.fin=1;G.over=true;toFinal()}
@@ -2016,7 +2018,8 @@ function vsSync(m){G.score=[m.sc[1],m.sc[0]];G.q=m.q;G.clock=m.clock;G.gap=0}
 function startVersus(first){const h=NETV.opp;SCR='game';resetGame({opp:{n:h.n,s:h.s,c1:h.c1,c2:h.c2},nokick:true});
  G.oppO=clamp(Math.round(h.df||64),40,99);G.vs={role:NETV.role,first,hasBall:first===NETV.role,st:null,gone:false,fin:0};
  if(!G.vs.hasBall){G.phase='wait';P=null}
- clearInterval(NETV.tm);NETV.last=performance.now();
+ clearInterval(NETV.tm);clearInterval(NETV.sp);NETV.last=performance.now();
+ NETV.sp=setInterval(spSend,100);
  NETV.tm=setInterval(()=>{if(!G||!G.vs){clearInterval(NETV.tm);return}
   if(G.vs.hasBall&&G.phase!=='final')vTx({k:'st',d:G.down,tg:Math.max(1,Math.round((G.fd-G.los)/YD)),l:Math.round((G.los-EZ)/YD),q:G.q,clock:Math.round(G.clock),sc:G.score.slice(),ph:G.phase});else vTx({k:'ping'});
   if(performance.now()-NETV.last>25000&&!G.vs.gone&&G.phase!=='final')G.vs.gone=true},1000)}
@@ -2035,7 +2038,30 @@ function vsReceive(m){vsSync(m);const v=G.vs;v.hasBall=true;v.st=null;G.turnover
 function vsHalf(send){if(send){G.half=false;G.q=3;G.clock=CFG.ql;G.aud=3;vTx({k:'half',sc:G.score.slice(),q:3,clock:Math.round(G.clock)})}
  G.aud=3;G.phase='banner';G.banner='HALFTIME';G.sub=TEAMS[0].n+' '+G.score[0]+'  '+TEAMS[1].n+' '+G.score[1];P=null;
  G.next=()=>{const v=G.vs;v.hasBall=v.role!==v.first;if(v.hasBall){G.los=EZ+25*YD;setFD();toSelect()}else{G.phase='wait';P=null}}}
+/* SPECTATE (owner Dec 1): the player waiting for the ball watches the friend's drive live. The friend's game sends ~10 snapshots a second
+   (every player, the ball, LOS and first-down line, camera); the watcher mirrors the field (x -> FL-x, sides swapped) so the friend attacks toward the watcher's own end zone. */
+function spBall(){const S=G.pl;if(!S)return null;
+ if(S.ball&&!S.ball.done){const b=S.ball;return[Math.round(b.x),Math.round(b.y),Math.round(b.z||0),Math.round(Math.atan2(b.ty-b.fy,b.tx-b.fx)*.6*100)/100]}
+ if(S.ball&&S.ball.drop)return[Math.round(S.ball.x),Math.round(S.ball.y)-1,0,.3];
+ if(S.tos)return[Math.round(S.tos.x),Math.round(S.tos.y),Math.round(S.tos.z||0),Math.round(S.tos.t*14*100)/100];
+ if(!S.carrier&&!S.thrown&&P&&P.qb){const sn=S.t>=S.snapT||S.sg;return[Math.round(sn?P.qb.x:G.los-3),Math.round(sn?P.qb.y:CY)-3,0,0]}
+ return null}
+function spSend(){if(!G||!G.vs||!G.vs.hasBall||!P||!P.all||!['presnap','play','result'].includes(G.phase)||G.pl&&G.pl.ko)return;
+ const r=n=>Math.round((n||0)*10)/10;
+ vTx({k:'sp',los:Math.round(G.los),fd:Math.round(G.fd),ph:G.phase,cam:Math.round(camX),b:spBall(),
+  p:P.all.map(q=>[q.role,q.side,r(q.x),r(q.y),q.f||1,r(q.vx),r(q.vy),r(q.air),q.pose||0,q.ball?1:0,q.down?1:0,q.dive?1:0,q.trip?1:0,r(q.rot),r(q.dcT),q.kneel?1:0])})}
+function spIn(m,old){const o=old&&old.p&&old.p.length===m.p.length?old.p:null;
+ const p=m.p.map((a,i)=>{const t={role:a[0],side:1-a[1],tx:FL-a[2],ty:a[3],f:-a[4],vx:-a[5],vy:a[6],air:a[7],pose:a[8],ball:!!a[9],down:!!a[10],dive:!!a[11],trip:!!a[12],rot:-a[13],dcT:a[14],kneel:!!a[15],skin:SKIN[i%SKIN.length],ph:o?o[i].ph:i*1.7};
+  if(o&&Math.abs(o[i].x-t.tx)<70&&Math.abs(o[i].y-t.ty)<70){t.x=o[i].x;t.y=o[i].y}else{t.x=t.tx;t.y=t.ty}return t});
+ return{t:performance.now(),los:FL-m.los,fd:FL-m.fd,ph:m.ph,p,b:m.b?[FL-m.b[0],m.b[1],m.b[2],-m.b[3]]:null}}
+function spV(){const v=G&&G.vs&&G.vs.sp;return v&&G.phase==='wait'&&performance.now()-v.t<900?v:null}
+function drawSpec(v){
+ for(const q of v.p){q.x+=(q.tx-q.x)*.35;q.y+=(q.ty-q.y)*.35;if(Math.hypot(q.vx,q.vy)>8)q.ph+=.08}
+ [...v.p].sort((a,b)=>a.y-b.y).forEach(q=>drawPlayer(q));
+ if(v.b){const x=Math.round(v.b[0]-camX),y=Math.round(FT+v.b[1]);rect(x-4,y-1,8,3,'rgba(0,0,0,.35)');fball(x,y-Math.round(v.b[2]),v.b[3])}}
 function drawWait(){const v=G.vs,s=v&&v.st;
+ if(spV()){rect(0,14,W,22,'rgba(0,0,0,.55)');txt('WATCHING '+TEAMS[1].n.slice(0,12)+' DRIVE',W/2,18,'#ffd23f',1,'c');
+  if(s)txt(ordn(s.d)+' & '+s.tg+'  '+(s.l>50?'OPP '+(100-s.l):'OWN '+s.l),W/2,28,'#fff',1,'c');return}
  rect(0,14,W,H-14,'rgba(0,0,0,.78)');txt(TEAMS[1].n.slice(0,14)+' HAVE THE BALL',W/2,30,'#ffd23f',2,'c');
  txt('YOUR FRIEND IS ON OFFENSE',W/2,56,'#cfe8cf',1,'c');
  if(s){const q=s.q===5?'OT':['','1ST','2ND','3RD','4TH'][s.q]+' QTR',m=Math.floor(s.clock/60),sec=Math.floor(s.clock%60);

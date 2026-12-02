@@ -2913,6 +2913,24 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 @keyframes duoGlow{0%,100%{box-shadow:0 0 1.2em color-mix(in srgb,var(--rc) 60%,transparent),0 .5em 1em rgba(0,0,0,.5)}50%{box-shadow:0 0 2.6em var(--rc),0 0 .8em #fff,0 .5em 1em rgba(0,0,0,.5)}}
 @media (prefers-reduced-motion:reduce){.tc-duo .duo-tilt,.tc-duo .duo-av::before,.tc-duo .duo-foil,.tc-duo .duo-sp,.tc-duo.r-m .duo-f,.tc-duo.pop,.tc-duo.pop::after{animation:none}.tc-duo .duo-in{animation:none}}
 .lk-duo .lk-art,.pko-pack.lk-duo .pko-pk{background:linear-gradient(135deg,#B48CFF 0%,#5B2BD9 48%,#FFC23D 52%,#C2281E 100%);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+/* v891 (owner): shop packs look like real foil packs: tall wrapper, zig-zag crimped top and bottom, ridged seals, foil sheen sweep, VARSITY wordmark */
+.lk-packs .lk-pack .lk-art{position:relative;overflow:hidden;width:132px;height:196px;margin:6px auto 4px;border-radius:0;clip-path:polygon(0.00% 0%,5.56% 2.8%,11.11% 0%,16.67% 2.8%,22.22% 0%,27.78% 2.8%,33.33% 0%,38.89% 2.8%,44.44% 0%,50.00% 2.8%,55.56% 0%,61.11% 2.8%,66.67% 0%,72.22% 2.8%,77.78% 0%,83.33% 2.8%,88.89% 0%,94.44% 2.8%,100.00% 0%,100.00% 100%,94.44% 97.2%,88.89% 100%,83.33% 97.2%,77.78% 100%,72.22% 97.2%,66.67% 100%,61.11% 97.2%,55.56% 100%,50.00% 97.2%,44.44% 100%,38.89% 97.2%,33.33% 100%,27.78% 97.2%,22.22% 100%,16.67% 97.2%,11.11% 100%,5.56% 97.2%,0.00% 100%);font-size:2.7rem;justify-content:center;gap:2px;transition:transform .25s}
+.lk-packs .lk-pack:hover .lk-art{transform:translateY(-4px) rotate(-2deg) scale(1.04)}
+.lk-packs .lk-pack .lk-art::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 2px,rgba(0,0,0,.28) 2px 4px,transparent 4px 7px) 0 0/100% 24px no-repeat,
+  repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 2px,rgba(0,0,0,.28) 2px 4px,transparent 4px 7px) 0 100%/100% 24px no-repeat,
+  linear-gradient(90deg,rgba(0,0,0,.38),transparent 16%,transparent 84%,rgba(0,0,0,.42)),
+  radial-gradient(70% 44% at 50% 52%,rgba(0,0,0,.34),transparent 72%),
+  linear-gradient(112deg,transparent 38%,rgba(255,255,255,.55) 50%,transparent 62%) 0 0/300% 100%;
+  animation:lkSheen 4.5s ease-in-out infinite}
+.lk-packs .lk-pack .lk-art::after{content:'VARSITY \2605';position:absolute;left:0;right:0;top:38px;text-align:center;font:900 .62rem var(--f-display,inherit);letter-spacing:.3em;color:#fff;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+.lk-packs .lk-pack .lk-art>*{position:relative;z-index:1;margin-top:10px}
+.lk-packs .lk-pack .lk-art small{margin-top:0;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.35);opacity:1}
+.lk-packs .lk-pack.lk-champs .lk-art::after{color:#2A1C00;text-shadow:none}
+.lk-packs .lk-pack.lk-champs .lk-art small{background:rgba(42,28,0,.18)}
+.lk-spot .lk-art{background:conic-gradient(from 210deg at 50% 60%,#FF6BD6,#7CF3FF,#7DFFB0,#FFF27A,#FF9A6B,#FF6BD6)}
+@keyframes lkSheen{0%,20%{background-position:0 0,0 100%,0 0,0 0,0% 0}70%,100%{background-position:0 0,0 100%,0 0,0 0,100% 0}}
+@media (prefers-reduced-motion:reduce){.lk-packs .lk-pack .lk-art::before{animation:none}.lk-packs .lk-pack:hover .lk-art{transform:none}}
 .parl-c{border:1px solid color-mix(in srgb,var(--rc) 55%,transparent)}.parl-h{display:flex;gap:10px;align-items:center;margin-bottom:8px}.parl-h small{display:block}
 .parl-leg{display:flex;flex-direction:column;gap:6px}.parl-who{display:flex;gap:8px;align-items:center}.parl-plus{text-align:center;font:900 1.1rem/1 var(--f-display,inherit);color:var(--rc);margin:4px 0}
 /* v555 (owner): the parlay amount box reads as a field you type in, not another chip */
@@ -4076,7 +4094,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v890 · Dec 2';
+const APP_BUILD='v891 · Dec 2';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

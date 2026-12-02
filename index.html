@@ -3565,7 +3565,9 @@ const T10W=(p,h)=>{const a=T10(p);return a?`<span class="nmt">${h}${a}</span>`:h
 /* v494: grad year next to the grade (a Sr in the 2026-27 season graduates in 2027) */
 const gYr=g=>g>=1&&g<=4?2031-g:0,gLbl=g=>g>=1&&g<=4?`${GRL[g]} \u2019${String(gYr(g)).slice(2)}`:'';
 const gtag=p=>p&&p.gr?`<span class="gr" title="Class of ${gYr(p.gr)}">${gLbl(p.gr)}</span>`:'';
-const MPW=MP?Math.max(WEEKS,+((/Week\s+(\d+)/.exec(MP.through||'')||[])[1])||0):WEEKS; /* v511: stats can run past WEEKS (week 13 playoffs) */
+/* v889 (owner Dec 2): the 'through' label in stats.js said Week 14 while it already held week 15 stat lines, so week-15 hands never saw their stats and 5 Card Draw / props waited. The newest week that has data now counts, whatever the label says. */
+const MPDW=MP?(()=>{let m=0;for(const p of MP.players)for(const k in p.w){if(+k>m)m=+k}return m})():0;
+const MPW=MP?Math.max(WEEKS,+((/Week\s+(\d+)/.exec(MP.through||'')||[])[1])||0,MPDW):WEEKS; /* v511: stats can run past WEEKS (week 13 playoffs) */
 /* v512 (owner): football weeks PO_FROM+ are called Playoffs (1, 2); basketball sets PO_FROM=99 */
 const PO_FROM=12;
 const WKL=(w,short)=>w>=PO_FROM?'Playoffs '+(w-PO_FROM+1):(short?'Wk ':'Week ')+w;
@@ -4074,7 +4076,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v889 · Dec 2';
+const APP_BUILD='v890 · Dec 2';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -7526,7 +7528,7 @@ function propCands(){
   return list;
 }
 const propMap=()=>{propCands();return _ppC.map};
-const _mpThrough=()=>{const m=/Week\s+(\d+)/.exec((window.MAXPREPS&&MAXPREPS.through)||'');return m?+m[1]:0};
+const _mpThrough=()=>{const m=/Week\s+(\d+)/.exec((window.MAXPREPS&&MAXPREPS.through)||'');return Math.max(m?+m[1]:0,window.MAXPREPS?MPDW:0)};
 function propActual(b){const p=pByKey(b.k),x=p&&p.games[b.w-1],M=PP_MK[b.m];
   if(BBPP&&x&&M){const g=gameMap()[b.g],d=g&&g.d,L=x.gl&&x.gl.length?x.gl:[x],y=d?L.find(y=>(y.d||x.d)===d)||(L.length===1&&!(L[0].d||x.d)?L[0]:null):(L.length===1?L[0]:null);return y?+M.f(y.stat)||0:null}
   return x&&M?+M.f(x.stat)||0:null}

@@ -266,14 +266,10 @@ const PLAYS=[
  {id:'wheel',n:'WHEEL',k:'pass',r:{rb:[[12,28],[60,44],[210,44]],wr1:[[110,0],[116,-70]],wr0:[[130,0],[118,12]],wr2:[[80,0],[176,56]],te:[[50,0],[44,-8]]}},
  {id:'comeback',n:'COMEBACK',k:'pass',r:{wr0:[[150,0],[132,-20]],wr1:[[150,0],[132,20]],wr2:[[100,0],[106,52]],te:[[12,20],[44,34]],rb:[[12,-20],[44,-40]]}},
  {id:'screen',n:'RB SCREEN',k:'pass',sc:1,hold:['rb'],r:{rb:[[-2,26],[22,46]],wr0:[[70,0],[150,0]],wr1:[[70,0],[150,0]],wr2:[[36,0],[56,10]],te:[[40,0]]}},
- {id:'dive',n:'INSIDE RUN',k:'run',r:{rb:[[26,-10],[110,-10]],wr0:[[60,0]],wr1:[[60,0]],wr2:[[50,0]]}},
- {id:'sweep',n:'SWEEP LEFT',k:'run',r:{rb:[[10,-30],[58,-58],[110,-58]],wr0:[[60,0]],wr1:[[60,0]],wr2:[[50,0]]}},
- {id:'sweepb',n:'SWEEP RIGHT',k:'run',r:{rb:[[10,14],[56,38],[110,38]],wr0:[[60,0]],wr1:[[60,0]],wr2:[[50,0]]}},
- {id:'draw',n:'DRAW',k:'run',draw:1,r:{rb:[[44,0],[110,0]],wr0:[[110,0],[190,0]],wr1:[[110,0],[190,0]],wr2:[[100,0],[160,0]]}},
  {id:'bubble',n:'BUBBLE SCREEN',k:'pass',r:{wr2:[[-6,-10],[26,-26]],wr0:[[60,0],[100,0]],wr1:[[110,0],[186,0]],te:[[40,0],[56,6]],rb:[[10,16],[40,40]]}}
 ];
 const randPass=ex=>{const a=PLAYS.filter(p=>p.k==='pass'&&p!==ex);return a[Math.floor(Math.random()*a.length)]};
-const RUNS=PLAYS.filter(p=>p.k==='run');
+const RUNS=[];/* owner Dec 2: no designed runs in the game any more; every play is a pass play (the QB can still scramble, receivers run after the catch) */
 const RK=['wr0','wr1','wr2','te','rb'];
 
 /* ---------- game state ---------- */
@@ -670,6 +666,9 @@ function kickAng(tk){const ez=v=>v*v*(3-2*v);
  return 2.0-1.8*ez(Math.min(1,(tk-.18)/.42))}
 function kickBody(p,x,y,f,T,K,D,PD,SH,SK,SKD,HL,HD){
  const L=(x0,y0,x1,y1,w,c)=>{g.lineCap='butt';g.strokeStyle=OUTL;g.lineWidth=w+2;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
+ if(p.kneel&&p.ball){/* owner Dec 2: taking a knee: upright, one knee down, ball held to the chest, head down */
+  parts(x,y,f,[[-9,-3,9,3,T.p],[-10,-2,3,2,SH],[-1,-9,6,3,PD],[3,-6,3,6,T.p],[3,-1,5,2,SH],[-4,-19,9,10,T.j],[-4,-19,9,1,K],[-4,-10,9,1,D],[-1,-15,2,2,T.a],[2,-17,4,2,SK],[2,-14,4,2,SKD]]);
+  helmetR(x+f*3,y-23,f,T,HL,HD,SK);fball(x+f*7,y-14,f>0?-.8:.8,1);return}
  if(p.kneel){
   parts(x,y,f,[[-9,-3,9,3,T.p],[-10,-2,3,2,SH],[-1,-9,6,3,PD],[3,-6,3,6,T.p],[3,-1,5,2,SH],
    [-4,-19,9,10,T.j],[-4,-19,9,1,K],[-4,-10,9,1,D],[-1,-15,2,2,T.a],[3,-17,9,2,SK],[4,-14,8,2,SKD]]);
@@ -1674,6 +1673,7 @@ function startOpp(yl,why){
  const mo=Math.round(CFG.ros.df||64),oo=G.oppO,ds=CFG.ros.dsub||{dl:mo,lb:mo,db:mo};
  const diff=(oo-mo)/100,field=(yl-25)/100;
  const AB=oppAb();let td=clamp(.2+field*.55+diff*.7-(ds.lb-mo)*.004-(AB.zdl?.05:0),.06,.7),fg=clamp(.2+field*.3,.05,.4),to=clamp(.1-diff*.2+((ds.db+ds.dl)/2-mo)*.003+(AB.zlb?.05:0)+(AB.zdb?.06:0),.04,.3);
+ {const lead=G.score[0]-G.score[1];if(lead>3&&(G.ot||(G.q>=4&&G.clock<60)))fg=0}/* owner Dec 2: a team that needs a touchdown never settles for a field goal in overtime (or the last minute) */
  const r=Math.random();let out='punt';if(r<td)out='td';else if(r<td+fg)out='fg';else if(r<td+fg+to)out='turnover';
  /* play by play (owner, Nov 24): simulate the drive down by down so the key plays can be shown (big gains, sacks, TFLs, 3rd downs, the finish) */
  const pb=rnd(11,17);let D=oppSim(yl,out);
@@ -1741,7 +1741,7 @@ function gesture(p,dx,dy,l,dt){
   {const cp=G.curPlay;if(cp&&cp.k==='run'&&cp.mo&&l<14){const now=performance.now();if(G.tapT&&now-G.tapT<380){G.tapT=0;snap();return}G.tapT=now;return}}
   /* owner Nov 26: tap a player (not the RB, his tap is the handoff) to show or hide his name tag */
   if(P&&l<14){const hit=[P.qb,P.te,P.wr0,P.wr1,P.wr2].filter(Boolean).map(q=>({q,d:Math.hypot(p.x+camX-q.x,p.y-FT-q.y+5)})).filter(o=>o.d<14).sort((a,b)=>a.d-b.d)[0];if(hit&&!(R&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<hit.d)){const q=hit.q;G.tags=G.tags||{};const cur=G.tags[q.name]!=null?G.tags[q.name]:true;G.tags[q.name]=!cur;return}}
-  if(R&&l<14&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<22){if(G.curPlay&&G.curPlay.k==='run'){snap();return}const run=pick(RUNS);setupPlay(run);G.curPlay=run;snap()}return}
+  if(R&&l<14&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<22){return}return}
  if(ph==='play'){const S=G.pl;
   if(S.done)return;
   if(S.jb&&!S.jb.res)return;
@@ -2758,7 +2758,7 @@ function drawOff(){const wd=SS.wd,nx=wd.nx,I=nx.info,mi=wdMe(wd),st=wdStand(wd),
    Screens: SCR 'pbook' (the binder) and 'pdraw' (the chalkboard designer). In a game, PLAYBOOK in the pre-snap opens the 'select' phase
    (tabs MY PLAYS / STOCK) and the play caller (toSelect) uses pbAuto(): STOCK, MIX (half yours) or MY PLAYS. */
 const PBK='vs-vb-pbook',PBMAX=16;
-const PB=Object.assign({plays:[],auto:'mix',adv:0},loadJ(PBK));if(!Array.isArray(PB.plays))PB.plays=[];
+const PB=Object.assign({plays:[],auto:'mix',adv:0},loadJ(PBK));if(!Array.isArray(PB.plays))PB.plays=[];PB.plays.forEach(c=>{if(c&&c.k==='run'){c.k='pass';if(['give','toss','option','reverse','jet'].includes(c.tr)){c.tr=null;c.hot=null}}});/* owner Dec 2: your saved run plays become pass plays */
 const pbSave=()=>saveJ(PBK,PB);
 const PBL={wr0:'X',wr1:'Z',wr2:'H',te:'Y',rb:'RB'},PBC={wr0:'#5ff2ff',wr1:'#ff6bd6',wr2:'#a6ff4d',te:'#ff9a3a',rb:'#ffd23f'};
 /* where everyone lines up, relative to the line of scrimmage (shotgun, as in setupPlay) */
@@ -2928,7 +2928,7 @@ function drawPDraw(){
  if(!HU){btn(160,8,52,14,'NEW NAME',()=>{c.n=pbName();PD.dirty=1},{c:'#3d4b3f',tc:'#cfe8cf'});
   btn(216,8,104,14,'FORM: '+(c.fm||'SPREAD'),()=>{pdPush();const nf=PBFN[(Math.max(0,PBFN.indexOf(c.fm||'SPREAD'))+1)%PBFN.length];c.fm=nf==='SPREAD'?null:nf;pbForm(c);if(c.mo&&c.mo.p)c.mo.p=pbMoP(c.mo.k,c.mo.t);c.pp=null;PD.dirty=1;pdMsg('FORMATION: '+nf)},{c:c.fm?'#ffd23f':'#2a3346',tc:c.fm?'#14110a':'#cfe8cf'})}
  
- [['pass','PASS'],['run','RUN']].forEach(([k,l],i)=>{const on=c.k===k;btn(W-110+i*52,6,48,16,l,()=>{if(c.k!==k){pdPush();c.k=k;c.tr=null;PD.dirty=1;if(k==='run'&&!(c.r.rb&&c.r.rb.length)){c.r.rb=PBQR.DIVE();delete c.bk.rb}if(k==='run'&&c.hot==='rb')c.hot=null}},{c:on?(k==='run'?'#ffd23f':'#5ff2ff'):'#2a3346',tc:on?'#14110a':'#8a93a6'})});
+ [['pass','PASS']].forEach(([k,l],i)=>{const on=c.k===k;btn(W-110+i*52,6,48,16,l,()=>{if(c.k!==k){pdPush();c.k=k;c.tr=null;PD.dirty=1;if(k==='run'&&!(c.r.rb&&c.r.rb.length)){c.r.rb=PBQR.DIVE();delete c.bk.rb}if(k==='run'&&c.hot==='rb')c.hot=null}},{c:on?(k==='run'?'#ffd23f':'#5ff2ff'):'#2a3346',tc:on?'#14110a':'#8a93a6'})});
  /* the board */
  const B=pdBoardB();
  if(PD.anim>=0){pbBoard(B,c,{big:true,sel:'__',noqb:1});pdAnimDraw(B)}else pbBoard(B,c,{big:true,sel:PD.sel});

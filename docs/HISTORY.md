@@ -1889,3 +1889,4 @@ Owner ask: Varsity Bowl progress follows the account to every device, combine ev
 - v891 (owner, Dec 2): Shop packs now look like foil packs (tall wrapper, zig-zag crimped ends, ridged seals, sheen sweep, VARSITY wordmark); Spotlight pack got a prism colour (it had none). CSS only, index.html.
 - v892 (owner, Dec 2): each Shop pack has its own design (pattern, emblem, name on the pack, crimps, sheen). CSS + LKN names in index.html.
 - v893 (owner, Dec 2): Shop packs redone: one illustration per pack matching its contents (card fans by tier, sleeve + back plate, helmet, trophy, spotlight holo card, linked duo cards, laurel star, crown + gold cards); lkArt() in index.html.
+- v894 (owner, Dec 2): week 15 football stats added to stats.js (Nov 27-28 games: Hoover, Morse, St. Augustine, Oceanside, University City, Valley Center, Maranatha, Torrey Pines). MaxPreps has no box score for San Diego and Poway, so those players still have no line.

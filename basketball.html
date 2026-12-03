@@ -6375,6 +6375,7 @@ const WKS={prizm:{c:'#7CF3FF',k0:'Refracting',t:'PRISM PULL!',snd:'shimmer'},tic
   headline:{c:'#F4F1E8',k0:'Breaking news',t:'EXTRA! EXTRA!',snd:'press'},rivalry:{c:'#FF2E88',k0:'Rivals collide',t:'RIVALRY WEEK!',snd:'clash'},arcade:{c:'#C06BFF',k0:'Insert coin',t:'NEW HIGH SCORE!',snd:'chip'},
   captain:{c:'#2EE6C5',k0:'Wearing the C',t:'TEAM CAPTAIN!',snd:'whistle'},hometurf:{c:'#9BE15D',k0:'Defend the field',t:'HOME TURF!',snd:'horn'}};
 function pkWalkout(R,done,X){
+  if(X&&!X.c&&!X.p){try{done&&done()}catch(_){}return}   /* v897: an entry with no player or card would crash on X.p.key (error log); skip its walkout */
   /* X = {p,r,dup}: a Welcome pack walkout for a player card of rarity r (R is null); otherwise R is a Pick 1 of 5 offer */
   const C=X&&X.c,id=X?'':R.o[R.g].split('|')[0],ai=X?{key:C?'':X.p.key,rank:0,pct:X.pct||cardRoll('pc:'+X.p.key,X.r)}:achInfo(id),p=C?{name:C.name,school:C.school}:X?X.p:pByKey(ai.key);if(!p){done();return}
   let st=C?{n:0,big:'+'+ai.pct+'%',l:C.on,sub:'Card boost'}:pkStat(ai.key,ai.rank);if(!C&&X&&st.big==='#0')st={n:0,big:'+'+ai.pct+'%',l:'on his props',sub:'Card boost'};
@@ -10685,7 +10686,7 @@ let SHEET=false;
 function sheetPush(){if(SHEET)return;try{history.pushState({sheet:1},'',location.href);SHEET=true}catch(_){}}
 function sheetClose(){if(SHEET){try{history.back();return}catch(_){SHEET=false}}closePlayer();closeNotes()}
 window.addEventListener('popstate',()=>{if(SHEET){SHEET=false;closePlayer();closeNotes()}});
-function closePlayer(){closeCard();const d=$('#drawer');d.hidden=true;d.innerHTML='';delete d.dataset.id}
+function closePlayer(){closeCard();const d=$('#drawer');if(!d)return;d.hidden=true;d.innerHTML='';delete d.dataset.id}   /* v897: null-safe (error log: '#drawer' missing on some devices) */
 /* live refresh of an open player card: unchanged -> leave it alone; changed -> redraw but keep the scroll position (no focus jump) */
 function refreshDrawer(){const d=$('#drawer');if(!d.hidden&&d.dataset.id){const p=pByKey(d.dataset.id);if(!p){closePlayer();return}
   const h=drawerHTML(p);if(h===d.__html)return;const sp=d.querySelector('.dp'),y=sp?sp.scrollTop:0;d.innerHTML=h;d.__html=h;const np=d.querySelector('.dp');if(np){np.style.animation='none';np.scrollTop=y}}}
@@ -10793,7 +10794,7 @@ function openNotes(){
   d.hidden=false;const c=$('#nclose');if(c)c.focus();
   sheetPush();
 }
-function closeNotes(){UI.notifView=null;const d=$('#notif');d.hidden=true;d.innerHTML=''}
+function closeNotes(){UI.notifView=null;const d=$('#notif');if(!d)return;d.hidden=true;d.innerHTML=''}
 function writeSeen(){
   if(!ME.uid||ME.mode==='readonly')return Promise.resolve();
   return setDoc('data/users/'+ME.uid+'/seen',{at:NOW(),ranks:fgRanks(),members:memberSets(),week:CURW(),st:statSnap()});
@@ -11746,7 +11747,7 @@ function touch(){
   /* a refresh that lands mid-swipe waits until the finger is up and the page has stopped scrolling */
   const go=()=>{if(FINGER||Date.now()-LASTSCROLL<350){setTimeout(go,250);return}
     rq=false;let v=UI.view;chrome(v);if(document.querySelector('.hbx,.vbx')){dirty=true;return}   /* v468: no page rebuild behind a running Hoops Battle: the game iframe shares this thread, so a rebuild froze the match for a moment (flushed in hbOpen's done) */
-    if(typing()){if(document.activeElement.id==='chat-in')refreshChat();dirty=true;return}render(true);if(!$('#drawer').hidden)refreshDrawer()};
+    if(typing()){if(document.activeElement.id==='chat-in')refreshChat();dirty=true;return}render(true);if($('#drawer')&&!$('#drawer').hidden)refreshDrawer()};
   requestAnimationFrame(go);
 }
 let FINGER=false,LASTSCROLL=0;
@@ -12295,7 +12296,7 @@ $('#gate').addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
-  if(!$('#notif').hidden||!$('#drawer').hidden)sheetClose();
+  if(($('#notif')&&!$('#notif').hidden)||($('#drawer')&&!$('#drawer').hidden))sheetClose();
 });
 
 

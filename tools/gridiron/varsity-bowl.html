@@ -673,7 +673,7 @@ function kickBody(p,x,y,f,T,K,D,PD,SH,SK,SKD,HL,HD){
  if(p.kneel){
   parts(x,y,f,[[-9,-3,9,3,T.p],[-10,-2,3,2,SH],[-1,-9,6,3,PD],[3,-6,3,6,T.p],[3,-1,5,2,SH],
    [-4,-19,9,10,T.j],[-4,-19,9,1,K],[-4,-10,9,1,D],[-1,-15,2,2,T.a],[3,-17,9,2,SK],[4,-14,8,2,SKD]]);
-  helmetR(x+f*2,y-24,f,T,HL,HD,SK);return}
+  helmetR(x+f*2,y-24,f,T,HL,HD,SK);if(p.ball)fball(x+f*10,y-15,f>0?-.3:.3,1);return}
  const tk=p.kP,th=kickAng(tk),bend=tk<-.08?.6:tk<0?.6*(-tk/.08):tk<.18?0:.5*Math.min(1,(tk-.18)/.42),
   lean=(tk<-.08?-.12:tk<0?0:tk<.2?.2:.07)*f,hx=x,hy=y-11;
  const a=th*.8-.1,b=th*1.15-bend,kx=hx+f*Math.sin(a)*6,ky=hy+Math.cos(a)*6,fx=kx+f*Math.sin(b)*6,fy=ky+Math.cos(b)*6;
@@ -898,7 +898,7 @@ function setupPlay(pl){
  S.dp=dbPlan(pl);S.blitz=pl.k==='pass'&&Math.random()<S.dp.bz;const fD=G.forceDef;G.forceDef=null;if(fD)S.blitz=fD.blitz;
  const olo=rosOl();
  P={ol:[],dl:[],lb:[],cb:[],s:[],rc:[],all:[]};
- for(let i=0;i<5;i++)P.ol.push(mkP('ol',0,los-7,CY-34+i*17,olo,'OL'));
+ for(let i=0;i<5;i++)P.ol.push(mkP('ol',0,los-7,CY-28+i*14,olo,'OL'))/* owner Dec 2: linemen packed in (was 17 apart); they drift out a little once the play starts */;
  S.sg=pl.tr==='give'||Math.random()<.5;/* v781: a drawn handoff always comes from the gun, so the mesh spot is where you drew it */P.qb=mkP('qb',0,los-(S.sg?46:15),CY,R.qb.o,R.qb.n);setQ(P.qb,R.qb);P.qb.spd=(44+24*P.qb.q.spd)*SPD;
  /* owner Nov 27: RB right beside the QB in the gun, a step behind him under center */P.rb=mkP('rb',0,S.sg?los-46:los-34,S.sg?CY+16:CY+18,R.rb.o,R.rb.n);P.te=mkP('te',0,los-4,CY+50,R.te.o,R.te.n);
  P.wr0=mkP('wr',0,los-3,14,R.wr[0].o,R.wr[0].n);P.wr1=mkP('wr',0,los-3,FH-14,R.wr[1].o,R.wr[1].n);P.wr2=mkP('wr',0,los-12,38,R.wr[2].o,R.wr[2].n);setQ(P.rb,R.rb);setQ(P.te,R.te);setQ(P.wr0,R.wr[0]);setQ(P.wr1,R.wr[1]);setQ(P.wr2,R.wr[2]);
@@ -1016,6 +1016,7 @@ function retStep(dt){const S=G.pl;if(S.ko)return koStep(dt);if(S.done){S.end-=dt
  stepDef(dt);if(!S.done)tackles(dt);
  camT=C.x-190;stepAnim(dt)}
 function retEnd(S,kind,x){if(S.done)return;if(kind==='tackle'){try{tackleFx(S.carrier)}catch(_){}}S.done=true;S.end=1.2;S.res=kind;const r=S.ret,C=S.carrier;P.def.forEach(d=>d.blk=null);
+ if(C&&(kind==='fair'||kind==='tb'||(S.ezCatch&&x<EZ&&kind!=='fair'))){C.kneel=true;C.vx=C.vy=0;C.dive=0;C.pose=null;C.air=0}/* owner Dec 2: fair catch / end-zone kneel: one knee down, no dive */
  const t=Math.round(S.t+3);let txt1,col='#fff',sub='';
  if(kind==='td'&&C&&C.tkT==null){C.rin=.9;C.rdir=C.f<0?-1:1;C.vx=C.vy=0}if(kind==='td'){G.score[0]+=6;G.st.td++;sfx.td();txt1=(r.k==='kick'?'KICKOFF':'PUNT')+' RETURN TD!';col='#ffe14a';sub='YOU TOOK IT ALL THE WAY';G.afterTd=true;G.turnover=null}
  else if(kind==='fumble'){const yl=clamp(Math.round((x-EZ)/YD),1,99);txt1='FUMBLE ON THE RETURN!';col='#ff5a5a';G.turnover=x;sfx.bad();G.los=x}
@@ -1059,7 +1060,7 @@ function juke(C,dx,dy,back){if(G&&G.pl&&G.pl.ko)return;if(C.dive>0||C.hurT>0||C.
   if(Math.random()<p){d.imm=.6;d.slow=.7;d.vx*=.2;d.vy*=.2;fooled++}}
  if(fooled)fx.push({t:fooled>1?'DOUBLE JUKE!':'JUKED HIM!',x:C.x,y:C.y-24,l:.6,c:'#9fd8ff'});else C.slow=Math.max(C.slow,.3);
  sfx.tap()}
-function dive(C){if(G&&G.pl&&G.pl.ko)return;if(G&&G.pl&&G.pl.pl.k==='ret'&&C.ball&&C.x<EZ&&!G.pl.done){C.vx=C.vy=0;C.down=1;fx.push({t:'TAKE A KNEE',x:C.x,y:C.y-24,l:1,c:'#fff'});retEnd(G.pl,'tb',C.x);return}if(C.dive>0||C.jk>0||C.hurT>0||C.trkT>0)return;C.dive=.26;C.manual=true;fx.push({t:'DIVE',x:C.x,y:C.y-24,l:.6,c:'#fff'})}
+function dive(C){if(G&&G.pl&&G.pl.ko)return;if(G&&G.pl&&G.pl.pl.k==='ret'&&C.ball&&C.x<EZ&&!G.pl.done){C.vx=C.vy=0;C.kneel=true;fx.push({t:'TAKE A KNEE',x:C.x,y:C.y-24,l:1,c:'#fff'});retEnd(G.pl,'tb',C.x);return}if(C.dive>0||C.jk>0||C.hurT>0||C.trkT>0)return;C.dive=.26;C.manual=true;fx.push({t:'DIVE',x:C.x,y:C.y-24,l:.6,c:'#fff'})}
 
 
 /* ================= owner Nov 27: signature moves (double tap) ================= */
@@ -1335,7 +1336,7 @@ function stepPlay(dt){
  const olFree=C&&((C!==P.qb&&(S.catchX!==undefined||C.x>G.los+2*YD))||(C===P.qb&&S.qbRan));
  if(olFree&&!S.olRel){S.olRel=1;P.dl.forEach(d=>{if(d.fr>t)d.fr=t+.25})}
  P.ol.forEach((o,i)=>{if(o.bp&&sn&&!olFree){if(!o.spd||o.spd<40*SPD)o.spd=(54+16*(o.q&&o.q.spd||.4))*SPD;bkStep(o,S,dt);o.ph+=.05;return}if(olFree){if(!o.spd||o.spd<40*SPD)o.spd=(54+16*(o.q&&o.q.spd||.4))*SPD;blockStep(o,C,dt,170,true);o.ph+=.05;return}const d=P.dl[OLP[i]];if(S.pl.k==='pass'&&sn&&d){const px=o.x,py=o.y;if(d.fr>t&&!S.carrier){o.x+=(d.x-9-o.x)*Math.min(1,7*dt);o.y+=(d.y-o.y)*Math.min(1,5*dt)}else{o.x+=(o.x0-3-o.x)*0;}o.vx=(o.x-px)/dt;o.vy=(o.y-py)/dt;o.f=1;return}
-  o.vx=0;o.vy=0;const adv=S.pl.k==='run'&&sn?Math.min(14,(t-S.snapT)*14):Math.min(2,(t-S.snapT)*3);o.x=o.x0+(sn?adv:0)})
+  o.vx=0;o.vy=0;const adv=S.pl.k==='run'&&sn?Math.min(14,(t-S.snapT)*14):Math.min(2,(t-S.snapT)*3);o.x=o.x0+(sn?adv:0);if(sn)o.y=o.y0+(i-2)*Math.min(3,Math.max(0,t-S.snapT)*4)})
  stepDef(dt);
  /* the ball in the air */
  if(S.ball&&!S.ball.done&&!S.ball.drop&&S.tgt&&!S.tgt.jmpT&&!S.jb){const b=S.ball,r=S.tgt,left=b.T-b.t,dd=dst(r,{x:b.tx,y:b.ty});
@@ -2762,7 +2763,7 @@ const PBL={wr0:'X',wr1:'Z',wr2:'H',te:'Y',rb:'RB'},PBC={wr0:'#5ff2ff',wr1:'#ff6b
 /* where everyone lines up, relative to the line of scrimmage (shotgun, as in setupPlay) */
 const PBF={wr0:[-3,14],wr1:[-3,FH-14],wr2:[-12,38],te:[-4,CY+50],rb:[-46,CY+16]};
 /* owner Nov 28 (v778): the five linemen can move too (pulls, climbs, screen releases). c.bp = block paths for linemen and for anyone set to BLOCK */
-const OLK=['ol0','ol1','ol2','ol3','ol4'];OLK.forEach((k,i)=>{PBF[k]=[-7,CY-34+i*17];PBL[k]=['LT','LG','C','RG','RT'][i];PBC[k]='#f4f1e6'});
+const OLK=['ol0','ol1','ol2','ol3','ol4'];OLK.forEach((k,i)=>{PBF[k]=[-7,CY-28+i*14];PBL[k]=['LT','LG','C','RG','RT'][i];PBC[k]='#f4f1e6'});
 /* owner Nov 28 (v785): formations. Only the five skill spots move (offsets from the line: [x, y]); c.fm names one, none = spread. */
 const PBF0={};RK.forEach(k=>PBF0[k]=PBF[k].slice());
 const mir=f=>{const o={};RK.forEach(k=>o[k]=[f[k][0],FH-f[k][1]]);return o};
@@ -3216,13 +3217,14 @@ function drawPresnap(){
  /* owner Nov 28: hot read star from your drawn play, the play's name, and PLAYBOOK to call any play */
  if(pl.hot&&P[pl.hot]){const h=P[pl.hot],hx=Math.round(h.x-camX)+(h.real?9:0),hy=Math.round(FT+h.y)-22+Math.round(Math.sin(tNow*5)*1.5);pxi(PX.star,hx-3,hy,1,'#000');pxi(PX.star,hx-4,hy-1,1,'#ffe14a')}
  if(run&&pl.mo){const a=.6+.4*Math.sin(tNow*5);rect(W/2-70,H-34,140,12,'rgba(0,0,0,.6)');txt('DOUBLE TAP TO START THE MOTION',W/2,H-31,'rgba(201,184,255,'+a.toFixed(2)+')',1,'c',true)}
- btn(W-112,22,104,16,'PLAYBOOK',()=>{G.phase='select';G.pbPg=0},{c:'#5ff2ff'});
- {const nm=(G.prac&&PBT?'TESTING: ':'')+pl.n+(pl.tr&&PBTRN[pl.tr]?' - '+PBTRN[pl.tr]:'');const w=tw(nm)+8;rect(W-118-w,23,w,13,'rgba(0,0,0,.6)');txt(nm,W-122,26,pl.cust?'#5ff2ff':'#fff',1,'r',true)}
+ const bx=G.twoPt?8:W-112;/* owner Dec 2: on a 2-point try the end zone fills the right of the screen, so the buttons move left and stop hiding the routes */
+ btn(bx,22,104,16,'PLAYBOOK',()=>{G.phase='select';G.pbPg=0},{c:'#5ff2ff'});
+ {const nm=(G.prac&&PBT?'TESTING: ':'')+pl.n+(pl.tr&&PBTRN[pl.tr]?' - '+PBTRN[pl.tr]:'');const w=tw(nm)+8;if(G.twoPt){rect(bx,102,w,13,'rgba(0,0,0,.6)');txt(nm,bx+4,105,pl.cust?'#5ff2ff':'#fff',1,'l',true)}else{rect(W-118-w,23,w,13,'rgba(0,0,0,.6)');txt(nm,W-122,26,pl.cust?'#5ff2ff':'#fff',1,'r',true)}}
  const au=G.prac?99:G.aud,to=G.prac?99:G.to[0];
- btn(W-112,42,104,16,au>0?'AUDIBLE'+(G.prac?'':' ('+au+')'):'NO AUDIBLES LEFT',()=>{if(au>0){if(!G.prac)G.aud--;choosePlay(randPass(G.curPlay))}},{c:au>0?'#0a0d08':'#3a3a3a',tc:au>0?'#fff':'#999'});
+ btn(bx,42,104,16,au>0?'AUDIBLE'+(G.prac?'':' ('+au+')'):'NO AUDIBLES LEFT',()=>{if(au>0){if(!G.prac)G.aud--;choosePlay(randPass(G.curPlay))}},{c:au>0?'#0a0d08':'#3a3a3a',tc:au>0?'#fff':'#999'});
  const can=to>0&&!G.vs;
  /* owner Nov 28 (v783): a timeout stops the clock and opens the chalkboard with their defense on it */
- btn(W-112,62,104,16,to<=0?'NO TIMEOUTS LEFT':G.vs?(G.gap>0?'TIMEOUT ('+to+')':'CLOCK STOPPED'):'TIMEOUT: DRAW'+(G.prac?'':' ('+to+')'),()=>{if(G.vs){if(to>0&&G.gap>0){G.to[0]--;G.clock=Math.min(CFG.ql,G.clock+G.gap);G.gap=0;fx.push({t:'TIMEOUT',x:G.los+10,y:20,l:1,c:'#ffd23f'});sfx.whistle()}return}if(can){if(!G.prac)G.to[0]--;G.clock=Math.min(CFG.ql,G.clock+G.gap);G.gap=0;sfx.whistle();pbHuddle()}},{c:can||(G.vs&&to>0&&G.gap>0)?'#8a1c1c':'#3a3a3a',tc:can?'#fff':'#999'})
+ btn(bx,62,104,16,to<=0?'NO TIMEOUTS LEFT':G.vs?(G.gap>0?'TIMEOUT ('+to+')':'CLOCK STOPPED'):'TIMEOUT: DRAW'+(G.prac?'':' ('+to+')'),()=>{if(G.vs){if(to>0&&G.gap>0){G.to[0]--;G.clock=Math.min(CFG.ql,G.clock+G.gap);G.gap=0;fx.push({t:'TIMEOUT',x:G.los+10,y:20,l:1,c:'#ffd23f'});sfx.whistle()}return}if(can){if(!G.prac)G.to[0]--;G.clock=Math.min(CFG.ql,G.clock+G.gap);G.gap=0;sfx.whistle();pbHuddle()}},{c:can||(G.vs&&to>0&&G.gap>0)?'#8a1c1c':'#3a3a3a',tc:can?'#fff':'#999'})
  /* owner Nov 27: under a minute left in the 2nd or 4th quarter and inside their 50, you can kick a field goal on any down */
  if(!G.prac&&!G.twoPt&&!G.vs&&(G.q===2||G.q===4)&&G.clock<60&&G.los>=EZ+50*YD){const fd=fgDist();btn(W-112,82,104,18,'KICK FG '+fd+' YD',()=>{doFG()},{c:fd<=45?'#7dff7d':fd<=52?'#ffd23f':'#ff9a5a'})}}
 /* settings (owner Nov 27): controls = phone touch or computer keyboard + mouse. Saved in localStorage 'vs-vb-settings'.

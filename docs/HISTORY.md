@@ -1906,3 +1906,5 @@ A new player card that beats a starter in your Varsity Bowl lineup (best OVR per
 
 ## v909 (Dec 3): upgrade arrows above the card + Equip button
 Pack reveal: the green arrows now sit above the flipped card, with an Equip button below it. Equip swaps the card into the saved Varsity Bowl lineup (localStorage vs-vb-lineup .cards) in place of the weakest starter at that spot, or adds it if the spot is not full. With no saved lineup the game already auto-picks the best, so the button only confirms.
+
+## v910 (Dec 3): pack upgrade arrows are three stacked chevrons above the card (Madden style)

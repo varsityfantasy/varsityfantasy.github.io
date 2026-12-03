@@ -82,12 +82,12 @@
 .st-seg button.ds-tab[aria-pressed=true] b{background:none;color:#2A1700}
 .st-seg button.ds-tab[aria-pressed=true] .ds-ic{color:#2A1700;filter:none}
 @media (prefers-reduced-motion:reduce){.st-seg button.ds-tab .ds-ic path{animation:none!important}.pw-body{animation:none}}
-.pko-c.up{margin:24px 0 34px}.pko-c:not(.fl) .pko-up,.pko-c:not(.fl) .pko-eqb{display:none}
-.pko-c .pko-up{position:absolute;top:-22px;left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:3px;pointer-events:none;z-index:4}
-.pko-up i{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:14px solid #2fe36b;filter:drop-shadow(0 0 4px #2fe36b);animation:pkoUp 1s ease-in-out infinite}
-.pko-up i:nth-child(1){animation-delay:.3s}.pko-up i:nth-child(2){animation-delay:.15s;margin-bottom:5px}
+.pko-c.up{margin:40px 0 34px}.pko-c:not(.fl) .pko-up,.pko-c:not(.fl) .pko-eqb{display:none}
+.pko-c .pko-up{position:absolute;top:-36px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:4}
+.pko-up i{width:26px;height:9px;background:#2fe36b;clip-path:polygon(50% 0,100% 100%,80% 100%,50% 40%,20% 100%,0 100%);filter:drop-shadow(0 0 3px #2fe36b);animation:pkoUp 1s ease-in-out infinite}
+.pko-up i:nth-child(1){animation-delay:.3s}.pko-up i:nth-child(2){animation-delay:.15s}
 .pko-c .pko-eqb{position:absolute;bottom:-32px;left:50%;transform:translateX(-50%);z-index:4;background:#2fe36b;color:#06240f;border:0;font-weight:800;padding:5px 14px;white-space:nowrap}
-@keyframes pkoUp{0%,100%{transform:translateY(2px);opacity:.6}50%{transform:translateY(-3px);opacity:1}}
+@keyframes pkoUp{0%,100%{opacity:.65}50%{opacity:1}}
 </style>
 <title>Varsity Basketball</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -4106,7 +4106,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v909 · Dec 3';
+const APP_BUILD='v910 · Dec 3';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

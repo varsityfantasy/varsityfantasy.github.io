@@ -268,10 +268,14 @@ const PLAYS=[
  {id:'wheel',fm:'SPLIT BACKS',n:'WHEEL',k:'pass',r:{rb:[[12,28],[60,44],[210,44]],wr1:[[110,0],[116,-70]],wr0:[[130,0],[118,12]],wr2:[[80,0],[176,56]],te:[[50,0],[44,-8]]}},
  {id:'comeback',fm:'OFFSET R',n:'COMEBACK',k:'pass',r:{wr0:[[150,0],[132,-20]],wr1:[[150,0],[132,20]],wr2:[[100,0],[106,52]],te:[[12,20],[44,34]],rb:[[12,-20],[44,-40]]}},
  {id:'screen',n:'RB SCREEN',k:'pass',sc:1,hold:['rb'],r:{rb:[[-2,26],[22,46]],wr0:[[70,0],[150,0]],wr1:[[70,0],[150,0]],wr2:[[36,0],[56,10]],te:[[40,0]]}},
+ {id:'dive',n:'INSIDE RUN',k:'run',r:{rb:[[26,-10],[110,-10]],wr0:[[60,0]],wr1:[[60,0]],wr2:[[50,0]]}},
+ {id:'sweep',n:'SWEEP LEFT',k:'run',r:{rb:[[10,-30],[58,-58],[110,-58]],wr0:[[60,0]],wr1:[[60,0]],wr2:[[50,0]]}},
+ {id:'sweepb',n:'SWEEP RIGHT',k:'run',r:{rb:[[10,14],[56,38],[110,38]],wr0:[[60,0]],wr1:[[60,0]],wr2:[[50,0]]}},
+ {id:'draw',n:'DRAW',k:'run',draw:1,r:{rb:[[44,0],[110,0]],wr0:[[110,0],[190,0]],wr1:[[110,0],[190,0]],wr2:[[100,0],[160,0]]}},
  {id:'bubble',n:'BUBBLE SCREEN',k:'pass',r:{wr2:[[-6,-10],[26,-26]],wr0:[[60,0],[100,0]],wr1:[[110,0],[186,0]],te:[[40,0],[56,6]],rb:[[10,16],[40,40]]}}
 ];
 const randPass=ex=>{const a=PLAYS.filter(p=>p.k==='pass'&&p!==ex);return a[Math.floor(Math.random()*a.length)]};
-const RUNS=[];/* owner Dec 2: no designed runs in the game any more; every play is a pass play (the QB can still scramble, receivers run after the catch) */
+const RUNS=PLAYS.filter(p=>p.k==='run');/* owner Dec 3: runs are back as a choice: with the RB in the backfield (not in EMPTY) tap him before the snap to hand off; the passing play stays called */
 const RK=['wr0','wr1','wr2','te','rb'];
 
 /* ---------- game state ---------- */
@@ -564,7 +568,7 @@ function toSelect(){const fourth=G.down===4&&!G.nofourth&&!G.prac;G.nofourth=fal
 function drawField(){
  g.fillStyle='#000';g.fillRect(0,0,W,H);
  /* stands */
- for(let y=14;y<30;y+=2){for(let x=-(Math.floor(camX)%6)-6;x<W;x+=3){const wx=Math.floor((x+camX)/3),h=((wx*73856093)^(y*19349663))>>>0,v=h%11;const c=v<2?'#c9423c':v<4?'#3d6ad8':v<6?'#e8d9a0':v<8?'#2b3345':'#444b5e';if(G&&G.cheer>0){const jy=-Math.round(Math.abs(Math.sin(tNow*9+wx*.9+y*.35))*Math.min(1,G.cheer)*4);rect(x,y+jy,3,2,c);if(v%2===0)rect(x+(v%4===0?-1:3),y+jy-2,1,3,'#e8b890')}else rect(x,y,3,2,c)}}
+ for(let y=14;y<30;y+=2){for(let x=-(Math.floor(camX)%6)-6;x<W;x+=3){const wx=Math.floor((x+camX)/3),h=((wx*73856093)^(y*19349663))>>>0,v=h%11;const c=v<2?'#c9423c':v<4?'#3d6ad8':v<6?'#e8d9a0':v<8?'#2b3345':'#444b5e';if(G&&G.cheerP){const jy=-Math.round(Math.abs(Math.sin(tNow*9+wx*.9+y*.35))*4);rect(x,y+jy,3,2,c);if(v%2===0)rect(x+(v%4===0?-1:3),y+jy-2,1,3,'#e8b890')}else rect(x,y,3,2,c)}}
  rect(0,30,W,FT-30,'#1f6a2a');rect(0,30,W,2,'#2b2f3d');
  /* sidelines figures */
  for(let i=0;i<30;i++){const wx=i*52+13;if(wx-camX<-8||wx-camX>W+8)continue;const x=wx-camX,y=33+((i*7)%4);rect(x,y,3,5,i%3?'#e8e8e8':TEAMS[i%2].j);rect(x,y-2,3,2,'#c68642')}
@@ -1745,7 +1749,7 @@ function gesture(p,dx,dy,l,dt){
   {const cp=G.curPlay;if(cp&&cp.k==='run'&&cp.mo&&l<14){const now=performance.now();if(G.tapT&&now-G.tapT<380){G.tapT=0;snap();return}G.tapT=now;return}}
   /* owner Nov 26: tap a player (not the RB, his tap is the handoff) to show or hide his name tag */
   if(P&&l<14){const hit=[P.qb,P.te,P.wr0,P.wr1,P.wr2].filter(Boolean).map(q=>({q,d:Math.hypot(p.x+camX-q.x,p.y-FT-q.y+5)})).filter(o=>o.d<14).sort((a,b)=>a.d-b.d)[0];if(hit&&!(R&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<hit.d)){const q=hit.q;G.tags=G.tags||{};const cur=G.tags[q.name]!=null?G.tags[q.name]:true;G.tags[q.name]=!cur;return}}
-  if(R&&l<14&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<22){return}return}
+  if(R&&l<14&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<22){const cp=G.curPlay;if(cp&&cp.fm==='EMPTY'||R.x>G.los-4)return;if(cp&&cp.k==='run'){snap();return}const run=pick(RUNS);setupPlay(run);G.curPlay=run;snap()}return}
  if(ph==='play'){const S=G.pl;
   if(S.done)return;
   if(S.jb&&!S.jb.res)return;
@@ -1760,7 +1764,7 @@ function gesture(p,dx,dy,l,dt){
 const MAXTHROW=420,PULLK=3.1;
 function aimInfo(){const Q=P&&P.qb;if(!Q||!ptr.down)return null;const vx=ptr.sx-ptr.x,vy=ptr.sy-ptr.y,l=Math.hypot(vx,vy);if(l<8)return null;const dist=Math.min(MAXTHROW,l*PULLK);return{x:Q.x+vx/l*dist,y:Q.y+vy/l*dist,lob:!!ptr.lob,bul:!!ptr.bullet,l,dist,ux:vx/l,uy:vy/l}}
 function advance(){const n=G.next;G.next=null;G.msg=null;if(n)n()}
-function snap(){if(G.phase!=='presnap')return;G.phase='play';if(G.pl&&!G.prac)dbSnap(G.pl.pl.k);if(G.pl){const S=G.pl;S.snapT=.04;if(S.mo){S.snapT=S.mo.T;P.def.forEach(d=>{d.fr+=S.mo.T});fx.push({t:'MOTION',x:S.mo.r.x,y:S.mo.r.y-22,l:.6,c:'#c9b8ff'})}}G.hintN++;sfx.whistle();ptr.hitb=null}
+function snap(){if(G.phase!=='presnap')return;G.phase='play';G.cheerP=0;if(G.pl&&!G.prac)dbSnap(G.pl.pl.k);if(G.pl){const S=G.pl;S.snapT=.04;if(S.mo){S.snapT=S.mo.T;P.def.forEach(d=>{d.fr+=S.mo.T});fx.push({t:'MOTION',x:S.mo.r.x,y:S.mo.r.y-22,l:.6,c:'#c9b8ff'})}}G.hintN++;sfx.whistle();ptr.hitb=null}
 function onKey(e){if((e.key==='b'||e.key==='B')&&ptr.down){if(ptr.bullet){ptr.bullet=false;ptr.lob=true}else{ptr.bullet=true;ptr.lob=false}}if((e.key==='l'||e.key==='L')&&ptr.down){ptr.lob=!ptr.lob;ptr.bullet=false}if(G&&G.phase==='play'&&G.pl&&G.pl.jb&&!G.pl.jb.res&&!paused&&(e.key===' '||e.key==='Enter')){e.preventDefault();jbTap();return}if(G&&G.phase==='meter'&&(e.key===' '||e.key==='Enter')){e.preventDefault();fgTap();return}if(G&&G.phase==='kmeter'&&(e.key===' '||e.key==='Enter')){e.preventDefault();koTap();return}if(G&&G.phase==='presnap'&&(e.key===' '||e.key==='Enter'))snap();
  /* computer: up / down arrows (or W / S) juke sideways, left arrow (or A) hops back, right arrow (or D) or space dives forward. Phone: swipe up/down to juke, swipe forward (or tap) to dive */
  if(G&&G.phase==='play'&&G.pl&&G.pl.carrier&&!G.pl.done&&!paused){const k=e.key,C=G.pl.carrier;
@@ -1835,7 +1839,7 @@ function drawWorld(){
  const S=G.pl,C=S&&S.carrier;
 
  /* owner Nov 26: Retro Bowl style star on the ground under each of YOUR lineup players on the field (not walk-ons), before the snap: a crisp pixel star, dark outline, gold fill, light top */
- if(P&&(G.phase==='select'||G.phase==='presnap'||(G.phase==='play'&&S&&S.pl&&S.pl.k!=='ret'&&!S.done&&S.t<S.snapT))){[P.qb,P.rb,P.te,P.wr0,P.wr1,P.wr2].forEach(p=>{if(!p||!p.real)return;const sx=Math.round(p.x-camX)-8,sy=Math.round(p.y+FT)-4;
+ if(P&&(G.phase==='select'||G.phase==='presnap'||((G.phase==='play'||G.phase==='result')&&S&&S.pl&&S.pl.k!=='ret'))){/* owner Dec 3: the stars stay under the players the whole play */[P.qb,P.rb,P.te,P.wr0,P.wr1,P.wr2].forEach(p=>{if(!p||!p.real)return;const sx=Math.round(p.x-camX)-8,sy=Math.round(p.y+FT)-4;
   [[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>pxi(GSTAR,sx+a,sy+b,1,'#3a2400'));pxi(GSTAR,sx,sy,1,'#ffc400');pxi(GSTAR_HI,sx,sy,1,'#fff09a')});
   /* owner Dec 2: stars under the defensive stars too (real lineup players or rated 85+), red so you can tell them from yours */
   if(P.def)P.def.forEach(p=>{if(!p||!(p.real||p.o>=85))return;const sx=Math.round(p.x-camX)-8,sy=Math.round(p.y+FT)-4;[[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>pxi(GSTAR,sx+a,sy+b,1,'#3a0a06'));pxi(GSTAR,sx,sy,1,'#ff5a46');pxi(GSTAR_HI,sx,sy,1,'#ffc0b4')})}
@@ -3449,12 +3453,13 @@ function drawKickoff(k){
    else if(n>7)[[3,.9,.28],[6,1.8,.14]].forEach(([b,da,al])=>{const q=k.tr[n-1-b];g.save();g.globalAlpha=al;fball(Math.round(q[0]-camX),Math.round(FT+q[1]-q[2]-2),spin-da);g.restore()})}
   if(k.tr)k.tr.forEach((q,i,A)=>{const a=(i+1)/A.length*.5;rect(Math.round(q[0]-camX),Math.round(FT+q[1]-q[2]-2),2,2,'rgba(255,255,255,'+a+')')});
   fball(sx,sy-Math.round(z)-2,t<0?-.9:spin)}
- if(t>0&&u<1&&!k.oob){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(W/2-100,36,200,13);txt('DIST '+Math.max(0,Math.round((x-from)/YD))+' YD',W/2-52,39,'#fff',1,'c',true);txt('HANG '+(tt).toFixed(1)+' S',W/2+52,39,'#fff',1,'c',true)}
+ if(t>0&&u<1&&!k.oob){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(W/2-100,36,200,13);txt('DIST '+Math.max(0,Math.round((x-from)/YD))+' YD',W/2-52,39,'#fff',1,'c',true)}
  rect(0,14,W,16,'rgba(0,0,0,.5)');txt(k.pt?'PUNT - '+(st==='pdeep'?'DEEP SPIRAL':'POOCH'):'KICKOFF - '+(dp?'DEEP':st==='squib'?'SQUIB':'ONSIDE'),W/2,18,'#fff',1,'c');
  if(done){rect(0,H-44,W,28,'rgba(0,0,0,.72)');txt(k.lab,W/2,H-38,'#fff',2,'c');if(t>T+rd+1.3&&!k.go){k.go=true;const a=k.after;G.kick=null;R.ball=false;R.pose=null;if(G.over)return toFinal();a()}}}
 function drawKick(){
  const k=G.kick;if(k.kind==='ko')return drawKickoff(k);
- const u=Math.min(1,Math.max(0,k.t)/k.T);let x=k.from+(k.to-k.from)*u,z=Math.sin(u*Math.PI)*k.h,yy=k.y0!=null?k.y0+(k.y1-k.y0)*u:CY,spin=u*9;
+ /* owner Dec 3: FG/XP: the ball sits on the kicker's foot for a moment and is pushed off (it was leaving the instant of contact and looked like it was just flying) */
+ const kw=Math.max(0,k.t),tw=k.kind==='fg'&&!k.blkd?(kw<.12?.12*Math.pow(kw/.12,1.7):kw):kw,u=Math.min(1,tw/k.T);let x=k.from+(k.to-k.from)*u,z=Math.sin(u*Math.PI)*k.h,yy=k.y0!=null?k.y0+(k.y1-k.y0)*u:CY,spin=u*9;
  if(k.pk){const w=Math.pow(u,k.pk);z=k.h*4*w*(1-w);spin=u*30;
   if(!k.fx0&&k.t>=0){k.fx0=1;burst(k.from,yy,6);grass(k.from,yy,10);dust(k.from,yy,8,'#d8c9a0');sfx.hit&&sfx.hit()}   /* contact: a pop of turf and a flash */
   k.sl=(k.ok&&u>k.pu-.06&&u<k.pu+.08)?.4:1;   /* slow motion as it goes through */
@@ -3469,7 +3474,7 @@ function drawKick(){
  if(k.kf)k.kf.forEach(p=>{if(p.side&&k.t>.2){p.x-=10*(1/60);p.ph+=.1}drawPlayer(p)});
  else{if(!k.ks){k.ks=[mkP('k',0,k.from-40,CY,70,'K'),mkP('h',0,k.from-10,CY,70,'H')];k.ks.forEach(p=>p.f=1)}
   if(k.kind==='fg'&&!k.blkd){const K0=k.ks[0],H0=k.ks[1],yk=k.y0!=null?k.y0:CY,ru=Math.max(0,Math.min(1,(k.t+.55)/.33));
-   K0.x=k.from-40+33*ru+(k.t>0?Math.min(1,k.t/.3)*14:0);K0.y=yk-24+14*ru;K0.f=1;K0.ph+=k.t<-.22?.3:0;K0.kP=k.t>-.22&&k.t<.7?k.t:null;H0.x=k.from-10;H0.y=yk+2;H0.f=1;H0.kneel=k.t<.45}
+   K0.x=k.from-47+33*ru+(k.t>0?Math.min(1,k.t/.3)*14:0);K0.y=yk-22+27*ru+(k.t>0?Math.min(1,k.t/.3)*-3:0);K0.f=1;K0.ph+=k.t<-.22?.3:0;K0.kP=k.t>-.22&&k.t<.7?k.t:null;H0.x=k.from-9;H0.y=yk-1;H0.f=1;H0.kneel=k.t<.45}
   if(k.t<.75||k.kind==='ko')k.ks.forEach(p=>drawPlayer(p))}
  if(k.cov){const r=Math.min(1,k.t/(k.T*1.2));k.cov.forEach((p,i)=>{p.x=k.from-6+(k.to-k.from)*r*(.82+.02*i);p.y+=((k.y1||CY)-p.y)*.004*(i%3+1);p.ph+=.22;drawPlayer(p)})}
  if(k.rt)k.rt.forEach(p=>{if(u>.15){p.x+=(k.to-p.x)*.004;p.ph+=.15}drawPlayer(p)});
@@ -3560,7 +3565,7 @@ function rpDraw(){const bl=Math.floor(tNow*2)%2===0;
  const y=H-14;rect(0,y,W,12,'rgba(0,0,0,.7)');txt('TAP TO SKIP',W/2,y+2,'#ffe14a',1,'c',true)}
 function update(dt){
   if(RP.on){if(!paused)rpTick(dt);return}
-  if(G&&G.score){if(G.cheer>0)G.cheer-=dt;if(G._s0==null)G._s0=G.score[0];if(G.score[0]>G._s0){if(G.score[0]-G._s0>=2)G.cheer=3.6;G._s0=G.score[0]}else G._s0=G.score[0]}/* owner Dec 2: the fans jump and cheer when you score a TD or field goal */
+  if(G&&G.score){if(G._s0==null)G._s0=G.score[0];if(G.score[0]>G._s0){if(G.score[0]-G._s0>=2)G.cheerP=1;G._s0=G.score[0]}else G._s0=G.score[0]}/* owner Dec 2: the fans jump and cheer when you score a TD or field goal. Dec 3: it lasts until the next play starts (snap or kick), not a timer */
   if(G&&!paused){
    stepPT(dt);if(G.shk>0)G.shk=Math.max(0,G.shk-dt);if(G.aud2&&G.aud2.l>0)G.aud2.l-=dt;if(G.zb&&G.zb.l>0)G.zb.l-=dt;
    if(G.phase==='play'&&G.pl&&!G.pl.done&&!G.ot&&!G.prac&&!G.over&&!G.vs){const S=G.pl;if(!S.ko&&(S.t>=S.snapT||S.pick)&&G.clock>0){const d=Math.min(dt,G.clock);G.clock-=d;G.live=(G.live||0)+d}}
@@ -3572,7 +3577,7 @@ function update(dt){
    else if(G.phase==='presnap'&&P){P.all.forEach(p=>{p.vx=0;p.vy=0})}
    else if(G.phase==='result'){G.rt+=dt;if(G.pl)stepAnim(dt);if(G.pl&&G.pl.res)stepDef2(dt);if(G.pl)runInStep(dt)}
    else if(G.phase==='opp')G.camOpp+=dt;
-   else if(G.phase==='kick'&&G.kick)G.kick.t+=dt*(G.kick.sl||1);
+   else if(G.phase==='kick'&&G.kick){G.kick.t+=dt*(G.kick.sl||1);if(G.kick.t>0)G.cheerP=0}
    else if(G.phase==='meter'){const M=G.meter;if(!M.done){if(M.st===0){M.pw+=M.pd*M.psp*dt;if(M.pw>=1){M.pw=1;M.pd=-1}if(M.pw<=0){M.pw=0;M.pd=1}}else{M.a+=M.ad*M.asp*dt;if(M.a>=M.a0+.42){M.a=M.a0+.42;M.ad=-1}if(M.a<=M.a0-.42){M.a=M.a0-.42;M.ad=1}}}}}try{if(paused||!G)return;rpRec(dt);if(G.phase==='result'&&G.rt>=1.0&&rpPending()&&!(G.pl&&G.pl.carrier&&G.pl.carrier.rin>0))rpStart()}catch(e){console.error(e)}}
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow=now/1000;
  try{const sl=G&&G.phase==='play'&&G.slow?G.slow:1;update(dt*sl);if(!paused)jbStep(dt);draw()}catch(err){console.error(err);try{g.fillStyle='#f66';g.fillRect(0,0,4,4)}catch(_){}}

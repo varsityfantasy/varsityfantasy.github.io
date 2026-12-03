@@ -1908,3 +1908,10 @@ A new player card that beats a starter in your Varsity Bowl lineup (best OVR per
 Pack reveal: the green arrows now sit above the flipped card, with an Equip button below it. Equip swaps the card into the saved Varsity Bowl lineup (localStorage vs-vb-lineup .cards) in place of the weakest starter at that spot, or adds it if the spot is not full. With no saved lineup the game already auto-picks the best, so the button only confirms.
 
 ## v910 (Dec 3): pack upgrade arrows are three stacked chevrons above the card (Madden style)
+
+## v911 (Dec 3): Varsity Bowl runs back, cheering by play, kick contact, stars all play
+- RB tap before the snap = run again (RUNS restored: inside, sweep L/R, draw), not in EMPTY or when the RB is not in the backfield; passing play stays the default call.
+- Removed the HANG readout from kickoffs and punts.
+- Fans cheer until the next play (snap or kick) starts, no timer (G.cheerP).
+- FG/XP: ball rests on the foot at contact then is pushed off (time-warp first 0.12 s), kicker no longer stacks on the holder.
+- Your stars and the red defender stars stay under the players through the whole play and the result.

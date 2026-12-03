@@ -251,20 +251,20 @@ function nameTags(){const S=G.pl;let al=1;if(G.phase==='play'&&S)al=clamp((S.sna
 const PS=.78;
 /* plays (owner, Nov 19): real concepts with spacing; every receiver finishes in his own part of the field (tools: /tmp check, min 34 px apart) */
 const PLAYS=[
- {id:'fourv',n:'FOUR VERTS',k:'pass',r:{wr0:[[220,0]],wr1:[[220,0]],wr2:[[30,0],[200,18]],te:[[30,0],[200,-18]],rb:[[12,18],[38,30]]}},
+ {id:'fourv',fm:'TRIPS R',n:'FOUR VERTS',k:'pass',r:{wr0:[[220,0]],wr1:[[220,0]],wr2:[[30,0],[200,-4]],te:[[30,0],[200,-16]],rb:[[12,18],[38,30]]}},
  {id:'smash',n:'SMASH',k:'pass',r:{wr0:[[64,0],[56,0]],wr2:[[96,0],[180,-26]],wr1:[[64,0],[56,0]],te:[[90,0],[174,36]],rb:[[12,-20],[44,-44]]}},
  {id:'mesh',n:'MESH',k:'pass',r:{wr2:[[20,0],[46,36],[100,96]],te:[[20,0],[46,-36],[100,-72]],wr0:[[110,0],[206,56]],wr1:[[110,0],[194,10]],rb:[[12,18],[38,30]]}},
- {id:'stick',n:'STICK',k:'pass',r:{wr2:[[66,0],[62,-22]],wr0:[[220,0]],te:[[12,20],[44,40]],wr1:[[30,0],[94,-56]],rb:[[12,-20],[44,-60]]}},
- {id:'dagger',n:'DAGGER',k:'pass',r:{wr2:[[30,0],[200,30]],wr0:[[150,0],[156,70]],wr1:[[90,0],[186,-56]],te:[[70,0],[64,-8]],rb:[[12,18],[38,30]]}},
- {id:'flood',n:'FLOOD',k:'pass',r:{wr0:[[220,0]],wr2:[[120,0],[126,-26]],rb:[[12,-20],[44,-74]],wr1:[[130,0],[136,-60]],te:[[60,0],[54,-8]]}},
- {id:'slants',n:'SLANTS',k:'pass',r:{wr0:[[30,0],[94,56]],wr2:[[50,0],[56,-26]],wr1:[[40,0],[104,-56]],te:[[66,0],[60,-8]],rb:[[12,18],[38,30]]}},
- {id:'curlflat',n:'CURL-FLAT',k:'pass',r:{wr0:[[120,0],[108,12]],wr1:[[120,0],[108,-12]],wr2:[[40,0],[46,-24]],te:[[12,20],[44,36]],rb:[[12,-20],[44,-30]]}},
- {id:'snag',n:'SNAG',k:'pass',r:{wr0:[[100,0],[184,-6]],wr2:[[60,0],[54,8]],wr1:[[220,0]],te:[[12,-20],[44,-40]],rb:[[12,18],[38,30]]}},
+ {id:'stick',fm:'TRIPS L',n:'STICK',k:'pass',r:{wr2:[[66,0],[62,-22]],wr0:[[220,0]],te:[[12,20],[44,40]],wr1:[[30,0],[94,-56]],rb:[[12,-20],[44,-60]]}},
+ {id:'dagger',fm:'SPLIT BACKS',n:'DAGGER',k:'pass',r:{wr2:[[30,0],[200,30]],wr0:[[150,0],[156,70]],wr1:[[90,0],[186,-56]],te:[[70,0],[64,-8]],rb:[[12,18],[38,30]]}},
+ {id:'flood',fm:'OFFSET R',n:'FLOOD',k:'pass',r:{wr0:[[220,0]],wr2:[[120,0],[126,-4]],rb:[[12,-20],[44,-74]],wr1:[[130,0],[136,-60]],te:[[60,0],[54,-8]]}},
+ {id:'slants',fm:'TRIPS R',n:'SLANTS',k:'pass',r:{wr0:[[30,0],[94,56]],wr2:[[50,0],[56,6]],wr1:[[40,0],[104,-40]],te:[[66,0],[60,-18]],rb:[[12,18],[38,30]]}},
+ {id:'curlflat',fm:'SPLIT BACKS',n:'CURL-FLAT',k:'pass',r:{wr0:[[120,0],[108,12]],wr1:[[120,0],[108,-12]],wr2:[[40,0],[46,20]],te:[[12,10],[44,14]],rb:[[12,16],[44,26]]}},
+ {id:'snag',fm:'TRIPS L',n:'SNAG',k:'pass',r:{wr0:[[100,0],[184,-6]],wr2:[[60,0],[54,8]],wr1:[[220,0]],te:[[12,-20],[44,-40]],rb:[[12,18],[38,30]]}},
  {id:'ycross',n:'Y-CROSS',k:'pass',r:{te:[[40,0],[80,-30],[170,-74]],wr2:[[220,0]],wr0:[[140,0],[122,-20]],wr1:[[100,0],[196,-56]],rb:[[12,20],[44,40]]}},
- {id:'pashot',n:'PLAY ACTION SHOT',k:'pass',r:{wr0:[[130,0],[226,56]],wr1:[[220,0]],wr2:[[90,0],[96,50]],te:[[60,0],[66,30]],rb:[[12,18],[38,30]]}},
- {id:'hitchseam',n:'HITCH-SEAM',k:'pass',r:{wr0:[[70,0],[62,0]],wr1:[[70,0],[62,0]],wr2:[[30,0],[200,18]],te:[[30,0],[200,-18]],rb:[[12,18],[38,30]]}},
- {id:'wheel',n:'WHEEL',k:'pass',r:{rb:[[12,28],[60,44],[210,44]],wr1:[[110,0],[116,-70]],wr0:[[130,0],[118,12]],wr2:[[80,0],[176,56]],te:[[50,0],[44,-8]]}},
- {id:'comeback',n:'COMEBACK',k:'pass',r:{wr0:[[150,0],[132,-20]],wr1:[[150,0],[132,20]],wr2:[[100,0],[106,52]],te:[[12,20],[44,34]],rb:[[12,-20],[44,-40]]}},
+ {id:'pashot',fm:'OFFSET L',n:'PLAY ACTION SHOT',k:'pass',r:{wr0:[[130,0],[226,56]],wr1:[[220,0]],wr2:[[90,0],[96,50]],te:[[60,0],[66,30]],rb:[[12,18],[38,30]]}},
+ {id:'hitchseam',fm:'EMPTY',n:'HITCH-SEAM',k:'pass',r:{wr0:[[70,0],[62,0]],wr1:[[70,0],[62,0]],wr2:[[30,0],[200,18]],te:[[30,0],[200,-18]],rb:[[12,18],[38,30]]}},
+ {id:'wheel',fm:'SPLIT BACKS',n:'WHEEL',k:'pass',r:{rb:[[12,28],[60,44],[210,44]],wr1:[[110,0],[116,-70]],wr0:[[130,0],[118,12]],wr2:[[80,0],[176,56]],te:[[50,0],[44,-8]]}},
+ {id:'comeback',fm:'OFFSET R',n:'COMEBACK',k:'pass',r:{wr0:[[150,0],[132,-20]],wr1:[[150,0],[132,20]],wr2:[[100,0],[106,52]],te:[[12,20],[44,34]],rb:[[12,-20],[44,-40]]}},
  {id:'screen',n:'RB SCREEN',k:'pass',sc:1,hold:['rb'],r:{rb:[[-2,26],[22,46]],wr0:[[70,0],[150,0]],wr1:[[70,0],[150,0]],wr2:[[36,0],[56,10]],te:[[40,0]]}},
  {id:'bubble',n:'BUBBLE SCREEN',k:'pass',r:{wr2:[[-6,-10],[26,-26]],wr0:[[60,0],[100,0]],wr1:[[110,0],[186,0]],te:[[40,0],[56,6]],rb:[[10,16],[40,40]]}}
 ];
@@ -474,7 +474,7 @@ function ssCareer(r,i){const c=car(),win=r.me>r.op,riv=i<SS.reg&&ssRiv(i),po=i>=
  let star=null,sv=-1,goat=null;Object.values(r.ps||{}).forEach(e=>{const k=byN[e.n];if(!k)return;const q=e.s||{},v=(q.passTD||0)*4+((q.rushTD||0)+(q.recTD||0))*6+((q.passYd||0)+(q.rushYd||0)+(q.recYd||0))/20+(q.sack||0)*4+(q.dInt||0)*6+(q.tkl||0)+(q.fgm||0)*2;if(v>sv){sv=v;star=k}if((q.int||0)>=2)goat=k});
  if(star)morAdd(star,6);if(goat)morAdd(goat,-6);
  SS.inj=SS.inj||{};for(const k in SS.inj){SS.inj[k]--;if(SS.inj[k]<=0)delete SS.inj[k]}
- const md=c.fac.md||0,hurt=[];if(!SS.done)act.forEach(k=>{if(SS.inj[k]||hurt.length>=2)return;if(Math.random()<.035-.006*md){const n=Math.max(1,1+Math.floor(Math.random()*3)-(md>=3?1:0));SS.inj[k]=n;hurt.push([k,n])}});
+ const md=c.fac.md||0,hurt=[];if(!SS.done)act.forEach(k=>{if(SS.inj[k]||hurt.length>=1)return;if(Math.random()<.011-.002*md){const n=Math.max(1,1+(Math.random()<.3?1:0)+(Math.random()<.1?1:0)-(md>=3?1:0));/* owner Dec 2: injuries were far too common (3.5% a player a game, up to 3 games): now about 1%, usually 1 game, at most one hurt a game */SS.inj[k]=n;hurt.push([k,n])}});
  SS.press={q:pressQ(win,riv,star,goat,hurt),L,cp,hurt,ch:r.ch?1:0,chT:ssChal(i).t,sim:!!r.sim};carSave();applyTeam()}
 const pnm=k=>{const x=fullPool().find(r=>r.key===k);return x?shortN(x.n):'YOUR STAR'};
 function pressQ(win,riv,star,goat,hurt){
@@ -1003,7 +1003,7 @@ function blockStep(b,T,dt,reach,behind){b.dead=Math.max(0,(b.dead||0)-dt);
  if(b.dead>0){moveTo(b,T.x,b.y,b.spd*.5,dt);return}
  if(!b.tg||b.tg.blk||b.tg.imm>0){let best=null,bd=1e9;P.def.forEach(d=>{if(d.blk||(d.tgBy&&d.tgBy!==b&&d.tgBy.tg===d&&!d.tgBy.eng)||(!behind&&d.x<T.x-30)||Math.hypot(d.x-T.x,d.y-T.y)>(reach||140)||(behind&&Math.hypot(d.x-b.x,d.y-b.y)>60&&d.x<T.x-30))return;const q=Math.hypot(d.x-b.x,d.y-b.y)+Math.hypot(d.x-T.x,d.y-T.y)*.6;if(q<bd){bd=q;best=d}});b.tg=best;if(best)best.tgBy=b}
  if(b.tg){moveTo(b,b.tg.x-8,b.tg.y+(T.y-b.tg.y)*.15,b.spd,dt);b.f=b.vx>=0?1:-1;if(Math.hypot(b.tg.x-b.x,b.tg.y-b.y)<13&&!b.tg.blk){b.eng=b.tg;b.tg.blk=b;b.et=0}}
- else moveTo(b,T.x+20,T.y+(b.y>T.y?24:-24),b.spd*.8,dt)}
+ else{const sl=Math.abs(Math.round((b.y0||b.y)/7)+(b.role==='ol'?3:0))%5;moveTo(b,T.x+10+(sl%3)*13,clamp(T.y+(sl-2)*22,6,FH-6),b.spd*.8,dt)}/* owner Dec 2: each blocker takes his own lane instead of all piling at the catch */}
 function retStep(dt){const S=G.pl;if(S.ko)return koStep(dt);if(S.done){S.end-=dt;stepAnim(dt);return}
  S.t+=dt;const C=S.carrier;
  if(S.t>=S.snapT){carrierMove(C,dt);
@@ -1239,7 +1239,7 @@ function drawJB(){const S=G.pl,J=S&&S.jb;if(!J||!S.ball)return;if(S.ball.done&&(
  for(let i=1;i<10;i++)rect(bx+Math.round(bw*i/10),by+bh-3,1,3,'rgba(0,0,0,.35)');
  const mx=Math.round(bx+J.pos*bw);rect(mx-2,by-5,5,bh+10,'#000');rect(mx-1,by-4,3,bh+8,J.res==='hit'?'#7dff7d':J.res==='near'?'#ffd23a':J.res==='miss'?'#ff6b6b':'#fff')}
 /* throw it backwards and the QB tucks it and runs */
-function scramble(keep){const S=G.pl,Q=P.qb;if(!S||S.thrown||S.done||S.carrier||S.t<S.snapT)return;S.carrier=Q;Q.ball=true;Q.manual=false;Q.rt=[];Q.ri=0;Q.spd=(60+32*Q.q.spd)*SPD*1.0;Q.f=1;S.qbRan=true;dbScr();if(!keep){ptr.sx=ptr.x;ptr.sy=ptr.y}ptr.t0=performance.now();/* owner Nov 26: he takes off right away, even mid-drop from under center (no backpedal first) */Q.vx=Q.spd*.45;Q.vy=0;Q.cs=.2;fx.push({t:'SCRAMBLE!',x:Q.x,y:Q.y-26,l:.7,c:'#fff'});P.def.forEach(d=>d.fr=Math.min(d.fr,S.t))}
+function scramble(keep){const S=G.pl,Q=P.qb;if(!S||S.thrown||S.done||S.carrier||S.t<S.snapT)return;S.carrier=Q;Q.ball=true;Q.manual=false;Q.rt=[];Q.ri=0;Q.spd=(60+32*Q.q.spd)*SPD*1.0;Q.f=1;S.qbRan=true;dbScr();if(!keep){ptr.sx=ptr.x;ptr.sy=ptr.y}ptr.t0=performance.now();/* owner Nov 26: he takes off right away, even mid-drop from under center (no backpedal first) */Q.vx=Q.spd*.45;Q.vy=0;Q.cs=.2;Q.imm=Math.max(Q.imm||0,.9);fx.push({t:'SCRAMBLE!',x:Q.x,y:Q.y-26,l:.7,c:'#fff'});P.def.forEach(d=>d.fr=Math.min(d.fr,S.t+.3))/* owner Dec 2: a scramble no longer gets him tackled the instant he takes off: a beat of room, and defenders react a moment later */}
 /* the throw: you aim. The ball flies to the spot you tap (or drag to and release); whoever is there when it lands can catch it */
 /* owner Dec 1: while holding the pull-back, each extra-finger tap (computer: B / L) swaps BULLET (flat preview + flat throw) and LOB (high arc), preview shows the arc.
    owner Nov 29: BULLET PASS: hold the pull-back and tap anywhere on the screen with a second finger (v850: any spot; it used to be the left half only) (computer: press B while pulling): a low, fast, flat throw, a little less accurate */
@@ -1319,7 +1319,9 @@ function stepPlay(dt){
    if(C===P.qb&&S.qbRan&&S.pl.tr==='option'&&r.key==='rb'){/* the pitch man trails the QB */const sd=Math.sign((C.rt[C.rt.length-1]||C).y-C.y0)||1;moveTo(r,C.x-10,clamp(C.y+30*sd,6,FH-6),r.spd*1.1,dt);r.ph+=.1;return}
    if(C===P.qb&&S.qbRan){blockStep(r,C,dt,160,true);r.ph+=.05;return}
    if(r.blkr&&!S.thrown){bkStep(r,S,dt);r.ph+=.05;return}
-   runRoute(r,dt)})}
+   runRoute(r,dt)});rcSep()}
+/* owner Dec 2: receivers never stack on top of each other: any two skill players closer than 15 px are eased apart */
+function rcSep(){const L=P.rc;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.eng||b.eng||a.down||b.down)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=15)continue;if(d<.5){dx=i%2?1:-1;dy=.6;d=1}const k=(15-d)*.18/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k;a.y=clamp(a.y,4,FH-4);b.y=clamp(b.y,4,FH-4)}}
  /* handoff */
  if(S.pl.k==='run'&&!S.handed&&t>=S.snapT+S.hoT&&!S.thrown&&!PBTOSS[S.pl.tr]){S.handed=true;ptr.sx=ptr.x;ptr.sy=ptr.y;const rb=S.bc;if(S.pl.tr==='reverse')S.lock=rb;S.carrier=rb;rb.ball=true;rb.manual=false;rb.spd=(64+32*rb.q.spd)*SPD*1.0;G.pl.runF=true;P.def.forEach(d=>{d.fr=Math.min(d.fr,t+(d.role==='dl'?rnd(.15,.45):rnd(.05,.35)))});fx.push({t:'HANDOFF',x:rb.x,y:rb.y-24,l:.5,c:'#fff'})}
  trickStep(S,t,dt);
@@ -1843,7 +1845,7 @@ function drawWorld(){
  if(S&&S.ball&&!S.ball.done){const b=S.ball,x=Math.round(b.x-camX),y=Math.round(FT+b.y);rect(x-4,y-1,8,3,'rgba(0,0,0,.35)');let bx=x,yy=y-Math.round(b.z);{const Q=P&&P.qb;if(Q&&b.t<.14){const k=b.t/.14,qx=Math.round(Q.x-camX)+(k<.5?-3:5),qy=Math.round(FT+Q.y)-(k<.5?27:20);bx=Math.round(qx+(x-qx)*k);yy=Math.round(qy+(yy-qy)*k)}}fball(bx,yy,Math.atan2(b.ty-b.fy,b.tx-b.fx)*.6)}
  else if(S&&S.ball&&S.ball.drop){const b=S.ball,x=Math.round(b.x-camX),y=Math.round(FT+b.y);fball(x,y-1,.3)}
  else if(S&&S.tos){const o=S.tos,x=Math.round(o.x-camX),y=Math.round(FT+o.y);rect(x-3,y-1,6,2,'rgba(0,0,0,.35)');fball(x,y-Math.round(o.z),o.t*14)}
- else if(S&&!S.carrier&&!S.thrown&&P){const Q=P.qb,sn=S.t>=S.snapT||S.sg,x=Math.round((sn?Q.x:G.los-3)-camX),y=Math.round(FT+(sn?Q.y:CY));fball(x,y-3,0)}
+ else if(S&&!S.carrier&&!S.thrown&&P){const Q=P.qb,sn=S.t>=S.snapT||S.sg,x=Math.round((sn?Q.x:G.los-3)-camX),y=Math.round(FT+(sn?Q.y:CY));if(sn&&!(Q.thrT>0))fball(x+(Q.f<0?-6:6),y-14,Q.f<0?.8:-.8,1);else if(!sn)fball(x,y-3,0)}/* owner Dec 2: the QB holds it at his chest, not at his feet */
  else if(!S&&G.phase!=='play'){}
  if(!S&&P===null){const x=Math.round(G.los-camX);fball(x,FT+CY-2,0)}
  /* slingshot aim: a dotted arc to where the ball will land, with the catch star there */
@@ -2769,11 +2771,14 @@ const OLK=['ol0','ol1','ol2','ol3','ol4'];OLK.forEach((k,i)=>{PBF[k]=[-7,CY-28+i
 const PBF0={};RK.forEach(k=>PBF0[k]=PBF[k].slice());
 const mir=f=>{const o={};RK.forEach(k=>o[k]=[f[k][0],FH-f[k][1]]);return o};
 const PBFM={SPREAD:PBF0,
- 'TRIPS R':{wr0:[-3,14],wr1:[-3,176],wr2:[-10,160],te:[-4,CY+50],rb:[-46,CY-16]},
- 'BUNCH R':{wr0:[-3,14],wr1:[-3,160],wr2:[-9,172],te:[-10,148],rb:[-46,CY-16]},
- 'EMPTY':{wr0:[-3,14],wr2:[-10,38],wr1:[-3,176],te:[-10,160],rb:[-22,146]}};
-PBFM['TRIPS L']=mir(PBFM['TRIPS R']);PBFM['BUNCH L']=mir(PBFM['BUNCH R']);PBFM['TRIPS L'].rb=[-46,CY+16];PBFM['BUNCH L'].rb=[-46,CY+16];
-const PBFN=['SPREAD','TRIPS R','TRIPS L','BUNCH R','BUNCH L','EMPTY'];
+ 'TRIPS R':{wr0:[-3,14],wr1:[-3,178],wr2:[-9,154],te:[-4,130],rb:[-46,CY-16]},
+ 'BUNCH R':{wr0:[-3,14],wr1:[-3,180],wr2:[-9,158],te:[-8,138],rb:[-46,CY-16]},
+ 'EMPTY':{wr0:[-3,14],wr2:[-10,42],wr1:[-3,178],te:[-10,152],rb:[-6,128]},
+ /* owner Dec 2: two backs. The TE lines up as the second back (H-back) and runs routes like a receiver */
+ 'SPLIT BACKS':{wr0:[-3,14],wr2:[-10,44],wr1:[-3,176],te:[-44,CY-23],rb:[-44,CY+23]},
+ 'OFFSET R':{wr0:[-3,14],wr1:[-3,178],wr2:[-9,156],te:[-34,CY-26],rb:[-50,CY+20]}};
+PBFM['OFFSET L']=mir(PBFM['OFFSET R']);PBFM['TRIPS L']=mir(PBFM['TRIPS R']);PBFM['BUNCH L']=mir(PBFM['BUNCH R']);PBFM['TRIPS L'].rb=[-46,CY+16];PBFM['BUNCH L'].rb=[-46,CY+16];
+const PBFN=['SPREAD','TRIPS R','TRIPS L','BUNCH R','BUNCH L','EMPTY','SPLIT BACKS','OFFSET R','OFFSET L'];
 const pbForm=c=>{const f=PBFM[c&&c.fm]||PBF0;RK.forEach(k=>{PBF[k]=f[k].slice()})};
 const PBQO={'PULL UP':()=>[[-8,0],[-10,-64],[34,-84]],'PULL DN':()=>[[-8,0],[-10,64],[34,84]],CLIMB:()=>[[56,0]],'SCREEN UP':()=>[[22,-40],[52,-52]],'SCREEN DN':()=>[[22,40],[52,52]],'KICK OUT':s=>[[-6,0],[2,-50*s],[20,-90*s]]};
 const PBQB={CRACK:s=>[[18,34*s]],'LEAD UP':s=>[[34,-6*s],[90,-10*s]],'PASS PRO':()=>[[-14,0]],STALK:s=>[[44,0]]};
@@ -3537,11 +3542,10 @@ function rpApply(){const R=RP.R,n=R.fr.length;let i=0;while(i<n-1&&R.T[i]<RP.t)i
 function rpTick(dt){if(!RP.on)return;if(!rpOk()||G.rec!==RP.R||G.phase!=='result'){rpEnd();return}
  const R=RP.R,end=R.T[R.T.length-1];if(RP.t>=end){RP.hold+=dt;if(RP.hold>.9){RP.t=0;RP.hold=0}}else RP.t+=dt}
 function rpDraw(){const bl=Math.floor(tNow*2)%2===0;
- rect(0,0,W,H,'rgba(30,60,130,.16)');for(let y=0;y<H;y+=3)rect(0,y,W,1,'rgba(0,0,0,.13)');
- const bc=bl?'#ff3b3b':'#b01818';rect(0,0,W,3,bc);rect(0,H-3,W,3,bc);rect(0,0,3,H,bc);rect(W-3,0,3,H,bc);
- const w=tw('INSTANT REPLAY',2)+30,x=Math.round(W/2-w/2);rect(x,40,w,20,'rgba(0,0,0,.82)');rect(x,40,w,2,'#ff3b3b');rect(x,58,w,2,'#ff3b3b');
- if(bl)rect(x+8,46,8,8,'#ff3b3b');txt('INSTANT REPLAY',x+22,45,'#fff',2,'l',true);
- const y=H-16;rect(0,y,W,13,'rgba(0,0,0,.7)');txt('TAP TO SKIP',W/2,y+3,'#ffe14a',1,'c',true)}
+ rect(0,0,W,H,'rgba(30,60,130,.14)');for(let y=0;y<H;y+=3)rect(0,y,W,1,'rgba(0,0,0,.12)');
+ const bc=bl?'#ff3b3b':'#b01818';rect(0,0,W,2,bc);rect(0,H-2,W,2,bc);rect(0,0,2,H,bc);rect(W-2,0,2,H,bc);
+ const w=tw('REPLAY',1)+20;rect(6,31,w,9,'rgba(0,0,0,.85)');if(bl)rect(10,33,5,5,'#ff3b3b');txt('REPLAY',19,32,'#fff',1,'l',true);
+ const y=H-14;rect(0,y,W,12,'rgba(0,0,0,.7)');txt('TAP TO SKIP',W/2,y+2,'#ffe14a',1,'c',true)}
 function update(dt){
   if(RP.on){if(!paused)rpTick(dt);return}
   if(G&&G.score){if(G.cheer>0)G.cheer-=dt;if(G._s0==null)G._s0=G.score[0];if(G.score[0]>G._s0){if(G.score[0]-G._s0>=2)G.cheer=3.6;G._s0=G.score[0]}else G._s0=G.score[0]}/* owner Dec 2: the fans jump and cheer when you score a TD or field goal */

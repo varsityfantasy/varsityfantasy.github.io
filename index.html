@@ -82,6 +82,11 @@
 .st-seg button.ds-tab[aria-pressed=true] b{background:none;color:#2A1700}
 .st-seg button.ds-tab[aria-pressed=true] .ds-ic{color:#2A1700;filter:none}
 @media (prefers-reduced-motion:reduce){.st-seg button.ds-tab .ds-ic path{animation:none!important}.pw-body{animation:none}}
+.pko-up{position:absolute;top:8px;left:6px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:3}
+.pko-up i{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:14px solid #2fe36b;filter:drop-shadow(0 0 4px #2fe36b);animation:pkoUp 1s ease-in-out infinite}
+.pko-up i:nth-child(1){animation-delay:.3s}.pko-up i:nth-child(2){animation-delay:.15s}
+.pko-front .pko-up b{font:800 8px/1 system-ui,sans-serif;letter-spacing:.06em;color:#06240f;background:#2fe36b;border-radius:5px;padding:2px 4px;margin-top:2px}
+@keyframes pkoUp{0%,100%{transform:translateY(2px);opacity:.6}50%{transform:translateY(-3px);opacity:1}}
 </style>
 <title>Varsity</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -4089,7 +4094,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v907 · Dec 3';
+const APP_BUILD='v908 · Dec 3';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -6515,6 +6520,11 @@ function packShow0(P,got,wk){
   /* v507: first pack ever on this device gets a how-to (a finger that swipes the tear line) until it is ripped */
   let tut=false;try{tut=!localStorage.getItem('v_pktut')}catch(_){}
   const bestR=got.reduce((b,g)=>ORD.indexOf(g.r)>ORD.indexOf(b)?g.r:b,'c');
+  /* v908 (owner Dec 3): a new player card that beats a starter in your Varsity Bowl lineup (best OVR per spot) gets green up arrows when it is flipped */
+  const upg=new Set();try{const NEED={QB:1,RB:1,WR:3,TE:1,K:1,DL:4,LB:3,DB:4},pool=vbRoster().pool,fresh=new Set(got.filter(g=>g.card&&!g.dup).map(g=>g.card));
+    for(const g of got){if(!g.card||g.dup||!g.card.startsWith('pc:'))continue;const me=pool.find(x=>x.key===g.card);if(!me||!NEED[me.slot])continue;
+      const st=pool.filter(x=>x.slot===me.slot&&!fresh.has(x.key)).sort((x,y)=>y.o-x.o).slice(0,NEED[me.slot]);
+      if(st.length<NEED[me.slot]||me.o>st[st.length-1].o)upg.add(g.card)}}catch(_){}
   const face=g=>{const R=RAR[g.r];if(g.card){const c=cardInfo(g.card);
       return `${cardArt(g.card,g.r,c.ach?66:c.duo?84:58)}${c.duo?'':`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${c.ach?esc(c.line):(c.duo?R.n+' duo':c.spc?R.n+' '+SPEC[c.spc].n:R.n+' '+(c.team?'team':'player')+' card')}</small><em>${g.dup?`Duplicate · +${R.dup} tokens`:c.spc?`${spcLine(c.spc,g.r)} · ${SPEC[c.spc].w}`:`+${c.ach?c.pct:c.duo?cardRoll(g.card,g.r):cardRoll(g.card,g.r)}% on ${c.duo?'parlays':c.team?'Pick ’em picks':'his props'}`}</em>`}
     const x=ITEM[g.id];
@@ -6523,7 +6533,7 @@ function packShow0(P,got,wk){
     <div class="pko-pack lk-${key}${tut?' tut':''}" role="button" tabindex="0" aria-label="Open the ${esc(P.n)}"><div class="pko-wrap"><div class="pko-pk"><i class="pko-foil"></i><i class="pko-tear"></i><b>${esc(P.n)}</b><small>${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}</small><span>V</span></div><i class="pko-leak"></i><div class="pko-lid pko-pk" aria-hidden="true"><i class="pko-foil"></i></div><i class="pko-flash"></i><i class="pko-pts"></i>${tut&&!calm?'<i class="pko-hand"><b></b></i>':''}</div>
       ${tut?`<div class="pko-tut"><b>Your first pack</b><small>${calm?'Tap the pack to open it.':'Put your finger on the dotted line and swipe across to rip the top off.'}</small></div>`:''}<p class="pko-hint">${calm?'Tap to open':tut?'Swipe → along the dotted line':'Swipe across the top to rip it open'}</p></div>
     <div class="pko-in" hidden><h2>${esc(P.n)}</h2><p class="pko-hint">Tap a card to flip it</p><div class="pko-cards">${got.map((g,i)=>`<div class="pko-c r-${g.r}" style="--rc:${RAR[g.r].c};--i:${i}" tabindex="0" role="button" aria-label="Flip card ${i+1}">
-      <div class="pko-in3"><div class="pko-f pko-back"><span>V</span><i class="pko-aura"></i></div><div class="pko-f pko-front">${face(g)}<i class="pko-shine"></i></div></div><i class="pko-burst"></i><i class="pko-pts"></i></div>`).join('')}</div>
+      <div class="pko-in3"><div class="pko-f pko-back"><span>V</span><i class="pko-aura"></i></div><div class="pko-f pko-front">${face(g)}${upg.has(g.card)?'<span class="pko-up" title="Upgrade for your Varsity Bowl team"><i></i><i></i><i></i></span>':''}<i class="pko-shine"></i></div></div><i class="pko-burst"></i><i class="pko-pts"></i></div>`).join('')}</div>
     <div class="pko-btns"><button class="btn pko-all" type="button">Flip all</button><button class="btn ghost pko-ok" type="button">Done</button></div></div>`;
   document.body.appendChild(o);document.documentElement.style.overflow='hidden';
   const pack=o.querySelector('.pko-pack'),inn=o.querySelector('.pko-in');

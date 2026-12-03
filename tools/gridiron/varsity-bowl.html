@@ -268,14 +268,28 @@ const PLAYS=[
  {id:'wheel',fm:'SPLIT BACKS',n:'WHEEL',k:'pass',r:{rb:[[12,28],[60,44],[210,44]],wr1:[[110,0],[116,-70]],wr0:[[130,0],[118,12]],wr2:[[80,0],[176,56]],te:[[50,0],[44,-8]]}},
  {id:'comeback',fm:'OFFSET R',n:'COMEBACK',k:'pass',r:{wr0:[[150,0],[132,-20]],wr1:[[150,0],[132,20]],wr2:[[100,0],[106,52]],te:[[12,20],[44,34]],rb:[[12,-20],[44,-40]]}},
  {id:'screen',n:'RB SCREEN',k:'pass',sc:1,hold:['rb'],r:{rb:[[-2,26],[22,46]],wr0:[[70,0],[150,0]],wr1:[[70,0],[150,0]],wr2:[[36,0],[56,10]],te:[[40,0]]}},
- {id:'dive',n:'INSIDE RUN',k:'run',r:{rb:[[26,-10],[110,-10]],wr0:[[60,0]],wr1:[[60,0]],wr2:[[50,0]]}},
- {id:'sweep',n:'SWEEP LEFT',k:'run',r:{rb:[[10,-30],[58,-58],[110,-58]],wr0:[[60,0]],wr1:[[60,0]],wr2:[[50,0]]}},
- {id:'sweepb',n:'SWEEP RIGHT',k:'run',r:{rb:[[10,14],[56,38],[110,38]],wr0:[[60,0]],wr1:[[60,0]],wr2:[[50,0]]}},
- {id:'draw',n:'DRAW',k:'run',draw:1,r:{rb:[[44,0],[110,0]],wr0:[[110,0],[190,0]],wr1:[[110,0],[190,0]],wr2:[[100,0],[160,0]]}},
  {id:'bubble',n:'BUBBLE SCREEN',k:'pass',r:{wr2:[[-6,-10],[26,-26]],wr0:[[60,0],[100,0]],wr1:[[110,0],[186,0]],te:[[40,0],[56,6]],rb:[[10,16],[40,40]]}}
 ];
 const randPass=ex=>{const a=PLAYS.filter(p=>p.k==='pass'&&p!==ex);return a[Math.floor(Math.random()*a.length)]};
-const RUNS=PLAYS.filter(p=>p.k==='run');/* owner Dec 3: runs are back as a choice: with the RB in the backfield (not in EMPTY) tap him before the snap to hand off; the passing play stays called */
+/* owner Dec 3: a different run for every formation. Tap the RB before the snap: the run is picked to fit where the backs line up (zone, counter, toss, draw, power, iso) and its path shows in white.
+   Routes are offsets from the RB's spot (x forward, y down). Each base run has a mirror; fms = the formations it fits. */
+const RUNS=[];{
+ const mir=a=>a.map(q=>[q[0],-q[1]]),mf=f=>f.replace(' R',' L').replace('OFFSET L','OFFSET L'),flip=f=>f.endsWith(' R')?f.slice(0,-2)+' L':f.endsWith(' L')?f.slice(0,-2)+' R':f;
+ const wr=()=>({wr0:[[60,0]],wr1:[[60,0]],wr2:[[50,0]]});
+ const base=[
+  ['izone','INSIDE ZONE',[[22,-4],[50,-10],[110,-10]],null,['SPREAD','SPLIT BACKS','OFFSET R','OFFSET L','BUNCH R','BUNCH L','TRIPS R','TRIPS L'],0],
+  ['ozone','OUTSIDE ZONE',[[14,-16],[48,-36],[110,-44]],null,['SPREAD','TRIPS R','BUNCH R','SPLIT BACKS','OFFSET L'],1],
+  ['counter','COUNTER',[[-6,12],[10,16],[40,-6],[110,-16]],null,['SPREAD','OFFSET R','SPLIT BACKS','BUNCH R','TRIPS R'],1],
+  ['toss','TOSS SWEEP',[[12,-30],[54,-54],[120,-58]],'toss',['SPREAD','TRIPS R','BUNCH R','SPLIT BACKS','OFFSET L','OFFSET R'],1],
+  ['draw','DRAW',[[44,0],[110,0]],null,['SPREAD','TRIPS R','TRIPS L','BUNCH R','BUNCH L','OFFSET R','OFFSET L'],0],
+  ['power','POWER',[[8,-6],[30,-30],[110,-34]],null,['OFFSET R','SPLIT BACKS'],1],
+  ['iso','ISO',[[26,0],[110,0]],null,['SPLIT BACKS','SPREAD'],0]];
+ base.forEach(([id,n,rb,tr,fms,m])=>{
+  const mk=(id,n,rb,fms)=>{const p={id,n,k:'run',r:Object.assign({rb},wr()),fms};if(tr)p.tr=tr;if(id==='draw')p.draw=1;return p};
+  RUNS.push(mk(id,n,rb,fms));
+  if(m){const f2=[...new Set(fms.map(flip))];RUNS.push(mk(id+'m',n,mir(rb),f2))}
+ })}
+const pickRun=fm=>{const f=fm||'SPREAD',a=RUNS.filter(r=>r.fms.includes(f));return Object.assign({},pick(a.length?a:RUNS),{fm:fm||undefined})};/* owner Dec 3: runs are back as a choice: with the RB in the backfield (not in EMPTY) tap him before the snap to hand off; the passing play stays called */
 const RK=['wr0','wr1','wr2','te','rb'];
 
 /* ---------- game state ---------- */
@@ -909,7 +923,7 @@ function setupPlay(pl){
  /* owner Nov 27: RB right beside the QB in the gun, a step behind him under center */P.rb=mkP('rb',0,S.sg?los-46:los-34,S.sg?CY+16:CY+18,R.rb.o,R.rb.n);P.te=mkP('te',0,los-4,CY+50,R.te.o,R.te.n);
  P.wr0=mkP('wr',0,los-3,14,R.wr[0].o,R.wr[0].n);P.wr1=mkP('wr',0,los-3,FH-14,R.wr[1].o,R.wr[1].n);P.wr2=mkP('wr',0,los-12,38,R.wr[2].o,R.wr[2].n);setQ(P.rb,R.rb);setQ(P.te,R.te);setQ(P.wr0,R.wr[0]);setQ(P.wr1,R.wr[1]);setQ(P.wr2,R.wr[2]);
  if(pl.fm&&typeof PBFM!=='undefined'&&PBFM[pl.fm])RK.forEach(k=>{const f=PBFM[pl.fm][k],r=P[k];if(f&&r){r.x=r.x0=los+f[0];r.y=r.y0=f[1]}});/* v785: drawn formation */
- P.rc=[P.wr0,P.wr1,P.wr2,P.te,P.rb];P.rc.forEach((r,i)=>r.rcol=RCOL[i]);
+ P.rc=[P.wr0,P.wr1,P.wr2,P.te,P.rb];P.rc.forEach((r,i)=>r.rcol=RCOL[i]);if(pl.k==='run'){const bk=P[pl.bc||'rb'];if(bk)bk.rcol='#f4f1e6'}
  P.rc.forEach((r,i)=>{r.key=RK[i];r.spd=(r.key==='rb'?62+32*r.q.spd:r.key==='te'?58+30*r.q.spd:62+32*r.q.spd)*SPD;r.rt=(pl.r[r.key]||[]).map(q=>({x:r.x0+q[0]*.95,y:clamp(r.y0+q[1]*.95,8,FH-8)}));r.ext=!(pl.k==='run'&&r.key!==(pl.bc||'rb'))&&!(pl.hold&&pl.hold.includes(r.key))&&r.key!=='rb'||(r.key==='rb'&&pl.k==='pass'&&!(pl.hold&&pl.hold.includes('rb')));{const a=r.rt.length>=2?r.rt[r.rt.length-2]:{x:r.x0,y:r.y0},b=r.rt.length?r.rt[r.rt.length-1]:{x:r.x0+1,y:r.y0},n=Math.hypot(b.x-a.x,b.y-a.y)||1;r.dx=(b.x-a.x)/n;r.dy=(b.y-a.y)/n}});
  /* owner Nov 28 (playbook v778): pre-snap MOTION. The man in motion runs his motion path after you snap it (the snap comes when he gets there),
     his route starts where the motion ends. S.bc = who gets the ball on a run (jet sweep: the motion man). */
@@ -1749,7 +1763,7 @@ function gesture(p,dx,dy,l,dt){
   {const cp=G.curPlay;if(cp&&cp.k==='run'&&cp.mo&&l<14){const now=performance.now();if(G.tapT&&now-G.tapT<380){G.tapT=0;snap();return}G.tapT=now;return}}
   /* owner Nov 26: tap a player (not the RB, his tap is the handoff) to show or hide his name tag */
   if(P&&l<14){const hit=[P.qb,P.te,P.wr0,P.wr1,P.wr2].filter(Boolean).map(q=>({q,d:Math.hypot(p.x+camX-q.x,p.y-FT-q.y+5)})).filter(o=>o.d<14).sort((a,b)=>a.d-b.d)[0];if(hit&&!(R&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<hit.d)){const q=hit.q;G.tags=G.tags||{};const cur=G.tags[q.name]!=null?G.tags[q.name]:true;G.tags[q.name]=!cur;return}}
-  if(R&&l<14&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<22){const cp=G.curPlay;if(cp&&cp.fm==='EMPTY'||R.x>G.los-4)return;if(cp&&cp.k==='run'){snap();return}const run=pick(RUNS);setupPlay(run);G.curPlay=run;snap()}return}
+  if(R&&l<14&&Math.hypot(p.x+camX-R.x,p.y-FT-R.y)<22){const cp=G.curPlay;if(cp&&cp.fm==='EMPTY'||R.x>G.los-4)return;if(cp&&cp.k==='run'){snap();return}const run=G.runPick||pickRun(cp&&cp.fm);setupPlay(run);G.curPlay=run;snap()}return}
  if(ph==='play'){const S=G.pl;
   if(S.done)return;
   if(S.jb&&!S.jb.res)return;
@@ -3217,7 +3231,7 @@ function drawSelect(){
   txt(pl.n.length>14?pl.n.slice(0,14):pl.n,x+w/2,y+64,pl.k==='run'?'#ffd23f':'#fff',1,'c',true);txt(pl.tr&&PBTRN[pl.tr]?PBTRN[pl.tr]:pl.k==='run'?'RUN':'PASS',x+w/2,y+75,pl.tr?'#ff9a4a':'#8fb39a',1,'c',true)});
  if(np>1){btn(W/2-60,226,26,16,'<',()=>{G.pbPg--},{c:'#3d4b3f',tc:'#fff'});txt((G.pbPg+1)+'/'+np,W/2,231,'#cfe8cf',1,'c',true);btn(W/2+34,226,26,16,'>',()=>{G.pbPg++},{c:'#3d4b3f',tc:'#fff'})}
  }
-function choosePlay(pl){const was=G.phase==='presnap';setupPlay(pl);G.phase='presnap';G.curPlay=pl;if(!was)G.pcl=25}
+function choosePlay(pl){const was=G.phase==='presnap';setupPlay(pl);G.phase='presnap';G.curPlay=pl;G.runPick=pl.k==='pass'&&pl.fm!=='EMPTY'?pickRun(pl.fm):null;if(!was)G.pcl=25}
 function drawFourth(){
  rect(0,14,W,H-14,'rgba(0,0,0,.6)');txt('4TH DOWN',W/2,34,'#f2c230',3,'c');
  const dist=Math.max(1,Math.round((G.fd-G.los)/YD));if(G.fd>=GOAL)txt('GOAL TO GO',W/2,64,'#fff',1,'c');else txt(dist+' YARD'+(dist>1?'S':'')+' TO GO',W/2,64,'#fff',1,'c');
@@ -3235,6 +3249,8 @@ function drawPresnap(){
  /* v778: block paths (pulling linemen, lead blockers) in white with a T where they hit */
  [...P.ol,...P.rc].forEach(o=>{if(!o.bp||!o.bp.length)return;const q=[[o.x-camX,FT+o.y]].concat(o.bp.map(p=>[p.x-camX,FT+p.y]));g.lineJoin='round';g.beginPath();g.moveTo(q[0][0],q[0][1]);q.slice(1).forEach(p=>g.lineTo(p[0],p[1]));g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=4;g.stroke();g.strokeStyle='#f4f1e6';g.lineWidth=2;g.stroke();
   const n=q.length,a=Math.atan2(q[n-1][1]-q[n-2][1],q[n-1][0]-q[n-2][0]),px=-Math.sin(a)*5,py=Math.cos(a)*5;g.beginPath();g.moveTo(q[n-1][0]-px,q[n-1][1]-py);g.lineTo(q[n-1][0]+px,q[n-1][1]+py);g.lineWidth=2.5;g.stroke();g.lineJoin='miter'});
+ /* owner Dec 3: the RB's run path in white (what happens if you tap him); his pass route stays yellow */
+ {const rp=G.runPick;if(pl.k==='pass'&&rp&&P.rb){const r=P.rb,pts=[[r.x-camX+(r.real?9:0),FT+r.y]].concat((rp.r.rb||[]).map(q=>[r.x0+q[0]*.95-camX,FT+clamp(r.y0+q[1]*.95,8,FH-8)]));routeDraw(pts,'#f4f1e6')}}
  nameTags();
  /* owner Nov 28: hot read star from your drawn play, the play's name, and PLAYBOOK to call any play */
  if(pl.hot&&P[pl.hot]){const h=P[pl.hot],hx=Math.round(h.x-camX)+(h.real?9:0),hy=Math.round(FT+h.y)-22+Math.round(Math.sin(tNow*5)*1.5);pxi(PX.star,hx-3,hy,1,'#000');pxi(PX.star,hx-4,hy-1,1,'#ffe14a')}

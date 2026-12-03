@@ -1917,3 +1917,6 @@ Pack reveal: the green arrows now sit above the flipped card, with an Equip butt
 - Your stars and the red defender stars stay under the players through the whole play and the result.
 
 ## v912 (Dec 3): Varsity Bowl replays go slow-mo (quarter speed) around the catch, then ease back to full speed
+
+## v913 (Dec 3): Varsity Bowl runs fit the formation, white run path
+RUNS is now a catalog (inside zone, outside zone, counter, toss sweep, draw, power, iso, with mirrors) tagged by the formations they fit (fms). pickRun(fm) picks one when the pass play is chosen (G.runPick); the RB tap uses it. The RB's run path is drawn in white next to his yellow pass route; a called run shows the RB path in white. Toss uses the existing tr:'toss' pitch.

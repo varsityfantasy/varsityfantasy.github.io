@@ -3552,12 +3552,12 @@ function rpSnap(){const S=G.pl;return{pl:P.all.map(p=>{const o={};for(const k in
 function rpRec(dt){if(!rpOk()||RP.on||(G.phase!=='play'&&G.phase!=='result'))return;let R=G.rec;
  if(!R||R.pl!==G.pl){if(G.phase!=='play')return;R=G.rec={pl:G.pl,fr:[],T:[],t:0,los:G.los,fd:G.fd,stop:false}}
  if(R.stop||R.fr.length>2600)return;R.t+=dt;R.fr.push(rpSnap());R.T.push(R.t)}
-function rpStart(){const R=G.rec,S=G.pl;R.stop=true;RP={on:true,t:0,hold:0,R,bk:P.all.map(p=>Object.assign({},p)),sv:{ball:S.ball,tos:S.tos,car:S.carrier,thrown:S.thrown,t:S.t},fx,camX,camT,los:G.los,fd:G.fd,pt:PT.splice(0),ptr:0};fx=[];G.los=R.los;G.fd=R.fd}
+function rpStart(){const R=G.rec,S=G.pl;R.stop=true;if(R.cT===undefined){R.cT=null;for(let i=1;i<R.fr.length;i++){const f=R.fr[i];if(f.thrown&&f.car&&(!R.fr[i-1].car||R.fr[i-1].car!==f.car)){R.cT=R.T[i];break}}}RP={on:true,t:0,hold:0,R,bk:P.all.map(p=>Object.assign({},p)),sv:{ball:S.ball,tos:S.tos,car:S.carrier,thrown:S.thrown,t:S.t},fx,camX,camT,los:G.los,fd:G.fd,pt:PT.splice(0),ptr:0};fx=[];G.los=R.los;G.fd=R.fd}
 function rpEnd(){if(!RP.on)return;try{if(P&&P.all)P.all.forEach((p,i)=>Object.assign(p,RP.bk[i]));const S=G&&G.pl;if(S)Object.assign(S,RP.sv);fx=RP.fx;camX=RP.camX;camT=RP.camT;if(G){G.los=RP.los;G.fd=RP.fd}PT.length=0;PT.push(...RP.pt)}catch(e){console.error(e)}RP={on:false}}
 function rpApply(){const R=RP.R,n=R.fr.length;let i=0;while(i<n-1&&R.T[i]<RP.t)i++;const f=R.fr[i],S=G.pl;
  P.all.forEach((p,k)=>{const o=f.pl[k];if(!o)return;for(const key in p){const v=p[key];if(!(key in o)&&(v===null||typeof v==='number'||typeof v==='string'||typeof v==='boolean'))delete p[key]}Object.assign(p,o)});S.ball=f.ball;S.tos=f.tos;S.carrier=f.car;S.thrown=f.thrown;S.t=f.t;camX=f.cam;camT=f.cam}
 function rpTick(dt){if(!RP.on)return;if(!rpOk()||G.rec!==RP.R||G.phase!=='result'){rpEnd();return}
- const R=RP.R,end=R.T[R.T.length-1];if(RP.t>=end){RP.hold+=dt;if(RP.hold>.9){RP.t=0;RP.hold=0}}else RP.t+=dt}
+ const R=RP.R,end=R.T[R.T.length-1];if(RP.t>=end){RP.hold+=dt;if(RP.hold>.9){RP.t=0;RP.hold=0}}else{/* owner Dec 3: slow motion around the catch, easing back up to full speed */let sp=1;if(R.cT!=null){const d=Math.abs(RP.t-R.cT-.15)-.35;sp=clamp(.25+Math.max(0,d)/.35*.75,.25,1)}RP.t+=dt*sp}}
 function rpDraw(){const bl=Math.floor(tNow*2)%2===0;
  rect(0,0,W,H,'rgba(30,60,130,.14)');for(let y=0;y<H;y+=3)rect(0,y,W,1,'rgba(0,0,0,.12)');
  const bc=bl?'#ff3b3b':'#b01818';rect(0,0,W,2,bc);rect(0,H-2,W,2,bc);rect(0,0,2,H,bc);rect(W-2,0,2,H,bc);

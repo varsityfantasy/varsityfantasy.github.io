@@ -1915,3 +1915,5 @@ Pack reveal: the green arrows now sit above the flipped card, with an Equip butt
 - Fans cheer until the next play (snap or kick) starts, no timer (G.cheerP).
 - FG/XP: ball rests on the foot at contact then is pushed off (time-warp first 0.12 s), kicker no longer stacks on the holder.
 - Your stars and the red defender stars stay under the players through the whole play and the result.
+
+## v912 (Dec 3): Varsity Bowl replays go slow-mo (quarter speed) around the catch, then ease back to full speed

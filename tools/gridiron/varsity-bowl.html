@@ -191,6 +191,8 @@ function buildRoster(list,keys,mod){
  const av=(a,w)=>a.reduce((t,e)=>t+AT.DF.reduce((x,k,i)=>x+(w[k]||0)*e.at[k],0),0)/a.length;
  ros.dsub={dl:av(ros.dl,{str:.4,tkl:.35,spd:.25}),lb:av(ros.lb,{tkl:.5,str:.2,spd:.15,sta:.15}),db:av(ros.db,{spd:.45,tkl:.3,sta:.15,str:.1})};
  ros.df=Math.round(ros.dsub.dl*.3+ros.dsub.lb*.3+ros.dsub.db*.4);return ros}
+/* owner Dec 2: QUICK MATCH = your best possible team (no injuries, no morale) or any school. QMB: use the best lineup; QMP: picking a school for a quick match; QMR: what to put back afterwards */
+let QMB=false,QMP=false,QMR=null;
 const LKEY='vs-vb-lineup';CFG.lu=loadJ(LKEY);
 /* owner Nov 26: every spot on the field can be filled now (7 offense incl. K + 11 defense = 18); it was 9 active players */
 const luCap=()=>18,luId=()=>CFG.mode==='cards'?'cards':'s:'+CFG.school;
@@ -210,13 +212,13 @@ const schOv=sc=>{const a=schoolPool(sc).map(x=>x.o).sort((x,y)=>y-x).slice(0,11)
 function applyTeam(){
  if(CFG.mode==='school'&&!(VBD&&VBD.schools[CFG.school]))CFG.mode='cards';
  try{ssLoad()}catch(_){}
- CFG.ros=buildRoster(fullPool(),curLineup().filter(k=>!injOf(k)),carMod);
+ CFG.ros=QMB?buildRoster(fullPool(),defKeys(fullPool()),null):buildRoster(fullPool(),curLineup().filter(k=>!injOf(k)),carMod);
  if(CFG.mode==='school'){const d=VBD.schools[CFG.school];CFG.team={n:nmS(CFG.school),s:CFG.school,c1:d.c[0],c2:d.c[1]}}
  else if(CFG.cardTeam)CFG.team=CFG.cardTeam;
  else CFG.team=SAMPLE_TEAM;
  const mine=CFG.mode==='school'?CFG.school:CFG.cardSchool;
  if(VBD){const o=schoolList().filter(x=>x!==mine).map(x=>({n:nmS(x),s:x,c1:VBD.schools[x].c[0],c2:VBD.schools[x].c[1],ov:schOv(x)}));if(o.length)CFG.opps=o}
- saveJ(CKEY,{mode:CFG.mode,school:CFG.school,chosen:!!CFG.chosen})}
+ if(!QMB)saveJ(CKEY,{mode:CFG.mode,school:CFG.school,chosen:!!CFG.chosen})}
 (()=>{const c=loadJ(CKEY),sl=schoolList();CFG.school=sl.includes(c.school)?c.school:(sl.includes('Carlsbad')?'Carlsbad':sl[0]||'');CFG.mode=(c.mode==='cards'&&!STANDALONE)?'cards':'school';CFG.chosen=!!c.chosen;applyTeam()})();
 
 
@@ -1778,7 +1780,7 @@ function panel(x,y,w,h,c){rect(x-2,y-2,w+4,h+4,'#000');rect(x-1,y-1,w+2,h+2,'#4b
 function draw(){
  btns=[];
  if(!G&&PBT){PBT=null;if(PD)SCR='pdraw'}
- if(!G){SCR==='intro'?drawIntro():SCR==='sbox'&&SBOX?drawSBox():SCR==='offs'&&SS&&SS.wd&&SS.wd.nx?drawOff():SCR==='season'&&SS?(SS.press?drawPress():drawSeason()):SCR==='fac'?drawFac():SCR==='team'?drawTeam():SCR==='lineup'?drawLineup():SCR==='lcmp'?drawLcmp():SCR==='drill'?drawDrill():SCR==='pick'?drawPick():SCR==='home'?drawHome():SCR==='settings'?drawSettings():SCR==='pbook'?drawPBook():SCR==='pdraw'?drawPDraw():SCR==='v1'?drawV1():SCR==='v1host'?drawV1Host():SCR==='v1join'?drawV1Join():drawTitle();return}
+ if(!G){SCR==='intro'?drawIntro():SCR==='qm'?drawQm():SCR==='sbox'&&SBOX?drawSBox():SCR==='offs'&&SS&&SS.wd&&SS.wd.nx?drawOff():SCR==='season'&&SS?(SS.press?drawPress():drawSeason()):SCR==='fac'?drawFac():SCR==='team'?drawTeam():SCR==='lineup'?drawLineup():SCR==='lcmp'?drawLcmp():SCR==='drill'?drawDrill():SCR==='pick'?drawPick():SCR==='home'?drawHome():SCR==='settings'?drawSettings():SCR==='pbook'?drawPBook():SCR==='pdraw'?drawPDraw():SCR==='v1'?drawV1():SCR==='v1host'?drawV1Host():SCR==='v1join'?drawV1Join():drawTitle();return}
  const ph=G.phase;
  if(RP.on)rpApply();
  camX+=(clamp(camT,0,FL-W)-camX)*.14;camX=clamp(camX,0,FL-W);
@@ -1834,7 +1836,9 @@ function drawWorld(){
 
  /* owner Nov 26: Retro Bowl style star on the ground under each of YOUR lineup players on the field (not walk-ons), before the snap: a crisp pixel star, dark outline, gold fill, light top */
  if(P&&(G.phase==='select'||G.phase==='presnap'||(G.phase==='play'&&S&&S.pl&&S.pl.k!=='ret'&&!S.done&&S.t<S.snapT))){[P.qb,P.rb,P.te,P.wr0,P.wr1,P.wr2].forEach(p=>{if(!p||!p.real)return;const sx=Math.round(p.x-camX)-8,sy=Math.round(p.y+FT)-4;
-  [[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>pxi(GSTAR,sx+a,sy+b,1,'#3a2400'));pxi(GSTAR,sx,sy,1,'#ffc400');pxi(GSTAR_HI,sx,sy,1,'#fff09a')})}
+  [[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>pxi(GSTAR,sx+a,sy+b,1,'#3a2400'));pxi(GSTAR,sx,sy,1,'#ffc400');pxi(GSTAR_HI,sx,sy,1,'#fff09a')});
+  /* owner Dec 2: stars under the defensive stars too (real lineup players or rated 85+), red so you can tell them from yours */
+  if(P.def)P.def.forEach(p=>{if(!p||!(p.real||p.o>=85))return;const sx=Math.round(p.x-camX)-8,sy=Math.round(p.y+FT)-4;[[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>pxi(GSTAR,sx+a,sy+b,1,'#3a0a06'));pxi(GSTAR,sx,sy,1,'#ff5a46');pxi(GSTAR_HI,sx,sy,1,'#ffc0b4')})}
  /* owner Nov 27: read cue. A faint ring under defenders the moves can beat: orange = running straight at you (juke / dead leg), blue = beside you (stiff arm) */
  if(G.phase==='play'&&S&&C&&C.ball&&!S.done&&!S.ko&&P&&P.def)P.def.forEach(d=>{if(!alive(d))return;const t=thr(d,C),dx=(d.x-C.x)*(C.f||1);let col=null;if(t.dd<36&&t.sp>40&&t.cl>.75)col='255,150,40';else if(t.dd<22&&dx>-10&&dx<9&&Math.abs(d.y-C.y)>=4)col='120,200,255';if(!col)return;const x=Math.round(d.x-camX)+.5,y=Math.round(FT+d.y+2)+.5;g.lineWidth=1.5;g.strokeStyle='rgba('+col+',.55)';g.beginPath();g.ellipse(x,y,8,3.5,0,0,7);g.stroke()});
  dbDrawUnder(S);
@@ -1999,7 +2003,15 @@ function drawIntro(){
  if(IN.out!=null){const k=Math.min(1,(t-IN.out)/.28);rect(0,0,W,H,'rgba(0,0,0,'+k+')')}
 }
 /* INTRO-END */
+function qmGo(mode,sc){QMR={mode:CFG.mode,school:CFG.school};QMB=true;if(mode==='school'&&sc){CFG.mode='school';CFG.school=sc}else if(!STANDALONE){CFG.mode='cards'}applyTeam();SCR='game';resetGame()}
+function drawQm(){bgHero();rect(0,0,W,H,'rgba(0,0,0,.55)');btn(4,4,36,14,'BACK',()=>{SCR='home'},{c:'#4a5a4c',tc:'#cfe8cf'});
+ txt('QUICK MATCH',W/2,26,'#58e06a',2,'c',true);txt('ONE GAME. NO INJURIES: YOUR BEST PLAYERS ARE ALWAYS IN',W/2,48,'#cfe8cf',1,'c',true);
+ const w=210,h=96,gap=14,x0=Math.round((W-2*w-gap)/2),y=70;
+ const tile=(x,col,t1,t2,t3,fn)=>{btn(x,y,w,h,'',fn,{c:col});txt(t1,x+w/2,y+22,'#10140c',2,'c',true);txt(t2,x+w/2,y+52,'#10140c',1,'c',true);txt(t3,x+w/2,y+66,'#2b3320',1,'c',true)};
+ tile(x0,'#f2c230','MY TEAM',STANDALONE?CFG.school.slice(0,24).toUpperCase():(CFG.cardTeam?String(CFG.cardTeam.n||'YOUR CARDS').slice(0,24).toUpperCase():'YOUR CARDS'),'BEST LINEUP, FULL STRENGTH',()=>qmGo('cards'));
+ tile(x0+w+gap,'#9fd8ff','PICK A SCHOOL','PLAY AS ANY OF '+schoolList().length+' SCHOOLS','THEIR BEST PLAYERS',()=>{if(!schoolList().length)return;QMP=true;TS.pf=false;TS.back='home';SCR='pick'})}
 function drawHome(){
+ if(QMB){QMB=false;if(QMR){CFG.mode=QMR.mode;CFG.school=QMR.school;QMR=null}applyTeam()}/* quick match is over: back to your own team */
  bgHero();rect(0,92,W,H-92,'rgba(0,0,0,.25)');
  logo(8,4);btn(W-70,4,64,14,'SETTINGS',()=>{SCR='settings'},{c:'#3d4b3f'});
  const t=performance.now()/1000,w=148,gap=8,x0=Math.round((W-(3*w+2*gap))/2),y=96,h=88;
@@ -2009,12 +2021,12 @@ function drawHome(){
  homeTile(x0+w+gap,y,w,h,'#9fd8ff',()=>{if(schoolList().length){TS.pf=true;if(!CFG.school)CFG.school=schoolList()[0];setMode('school');TS.pf=true;SCR='pick'}else{setMode('cards');SCR='title'}},PXH.school,'MY SCHOOL','86 REAL ROSTERS',null);
  homeTile(x0+2*(w+gap),y,w,h,'#ff8b5a',()=>{setMode('cards');SCR='v1'},PXH.vs,'1V1','PLAY A FRIEND','ONLINE');
  /* QUICK PLAY: wide primary button */
- const qy=y+h+8,qw=3*w+2*gap,qh=40,qc='#58e06a';btns.push({x:x0,y:qy,w:qw,h:qh,fn:()=>{SCR='game';resetGame()}});
+ const qy=y+h+8,qw=3*w+2*gap,qh=40,qc='#58e06a';btns.push({x:x0,y:qy,w:qw,h:qh,fn:()=>{SCR='qm'}});
  const down=ptr.down&&ptr.hitb&&ptr.hitb.x===x0&&ptr.hitb.y===qy,d=down?2:0;
  rect(x0-1,qy-1,qw+2,qh+2,'#000');rect(x0,qy+qh-4,qw,4,sh(qc,-.45));rect(x0,qy+d,qw,qh-4,qc);rect(x0,qy+d,qw,2,sh(qc,.5));
  rect(x0-1,qy-1,2,2,'#000');rect(x0+qw-1,qy-1,2,2,'#000');rect(x0-1,qy+qh-1,2,2,'#000');rect(x0+qw-1,qy+qh-1,2,2,'#000');
  pxi(PX.ball,x0+13,qy+d+9,2,'rgba(0,0,0,.3)');pxi(PX.ball,x0+12,qy+d+8,2,'#7a3d12');pxi(PX.lace,x0+12,qy+d+8,2,'#fff');
- txt('QUICK MATCH',x0+42,qy+d+7,'#0d2410',2,'l',true);txt('ONE GAME WITH YOUR TEAM, RIGHT NOW',x0+42,qy+d+24,sh(qc,-.6),1,'l',true);
+ txt('QUICK MATCH',x0+42,qy+d+7,'#0d2410',2,'l',true);txt('ONE GAME: YOUR BEST TEAM OR ANY SCHOOL',x0+42,qy+d+24,sh(qc,-.6),1,'l',true);
  const pulse=Math.round((Math.sin(t*4)+1)*2);pxi(['#....','##...','###..','####.','###..','##...','#....'],x0+qw-24+pulse,qy+d+11,2,'#0d2410');
 }
 /* ---------- 1v1: drive by drive against a friend ---------- */
@@ -2654,10 +2666,10 @@ addEventListener('wheel',e=>{if(!G&&SCR==='lineup'&&LU.tab==='T'){LU.ts=(LU.ts||
 function luOpen(back,key){LU.back=back;LU.sw=null;LU.sel=null;LU.flip=null;LU.drag=null;LU.bx=0;LU.msg='';if(key){for(const t of ['O','D']){const q=LUF[t].find(q=>{const e=luEnt(q[0],q[1]);return e&&e.key===key});if(q){LU.tab=t;LU.sel=q[0]+q[1];LU.flip=key;break}}}SCR='lineup'}
 function drawPick(){
  bgPlain();const L=schoolList(),RH=22,vis=8,max=Math.max(0,L.length*RH-vis*RH);TS.pk=clamp(TS.pk,0,max);
- btn(4,4,36,14,'BACK',()=>{SCR=TS.pf?'home':TS.back==='lineup'?'lineup':'team';TS.pf=false},{c:'#4a5a4c',tc:'#cfe8cf'});txt('PICK YOUR SCHOOL',W/2,8,'#f2c230',1,'c');txt(L.length+' SCHOOLS · DRAG TO SCROLL',W-8,8,'#7f9a80',1,'r',true);
+ btn(4,4,36,14,'BACK',()=>{if(QMP){QMP=false;SCR='qm';return}SCR=TS.pf?'home':TS.back==='lineup'?'lineup':'team';TS.pf=false},{c:'#4a5a4c',tc:'#cfe8cf'});txt(QMP?'QUICK MATCH: PLAY AS WHICH SCHOOL?':'PICK YOUR SCHOOL',W/2,8,'#f2c230',1,'c');txt(L.length+' SCHOOLS · DRAG TO SCROLL',W-8,8,'#7f9a80',1,'r',true);
  panel(60,26,360,vis*RH+4,'rgba(0,0,0,.6)');
  const i0=Math.floor(TS.pk/RH);for(let i=i0;i<Math.min(L.length,i0+vis+1);i++){const y=28+i*RH-TS.pk;if(y<26||y>26+vis*RH-4)continue;const sc=L[i],on=sc===CFG.school;
-  btns.push({x:60,y:y-1,w:360,h:RH,fn:()=>{CFG.school=sc;CFG.chosen=true;applyTeam();SCR=TS.pf?'title':TS.back==='lineup'?'lineup':'team';TS.pf=false}});if(on)rect(61,y-1,358,RH-1,'rgba(242,194,48,.3)');
+  btns.push({x:60,y:y-1,w:360,h:RH,fn:()=>{if(QMP){QMP=false;qmGo('school',sc);return}CFG.school=sc;CFG.chosen=true;applyTeam();SCR=TS.pf?'title':TS.back==='lineup'?'lineup':'team';TS.pf=false}});if(on)rect(61,y-1,358,RH-1,'rgba(242,194,48,.3)');
   const c=VBD.schools[sc].c;lgo(sc,66,y+1,18,1);rect(92,y+5,8,8,c[0]);rect(101,y+5,8,8,c[1]);txt(sc.slice(0,38),118,y+6,on?'#ffd23f':'#fff',1);txt(String(Math.round(schOv(sc))),412,y+6,'#9fb7a0',1,'r')}
  if(max>0){const h=Math.max(16,(vis*RH)*(vis*RH)/(L.length*RH)),yy=28+(vis*RH-h)*TS.pk/max;rect(424,28,3,vis*RH,'#0b0f18');rect(424,yy,3,h,'#9fd8ff')}}
 addEventListener('pointermove',e=>{if(G||SCR!=='pick'||!ptr.down)return;const p=toC(e);if(TS.ly!=null)TS.pk-=p.y-TS.ly;TS.ly=p.y});

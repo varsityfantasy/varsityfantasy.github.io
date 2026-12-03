@@ -7327,7 +7327,7 @@ function simField(tab){
 }
 
 /* ---- play a season as a school ---- */
-const SIM_PO=['Round of 16','Quarterfinal','Semifinal','Final'],SIM_GAMES=10;
+const SIM_PO=['Round of 16','Quarterfinal','Semifinal','Final'],SIM_GAMES=82;
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const SIM_SD=11;
 function simScore(mu){
@@ -7345,15 +7345,15 @@ function simRun(school){
   /* always a 10-game regular season: the school's real regular-season games (playoff games left out), and any open weeks
      filled with the closest-rated schools it did not play */
   const sched=((GAMES&&GAMES.games)||[]).filter(g=>(g.h===school||g.a===school)&&g.k!=='P').sort((a,b)=>(a.w-b.w)||(a.d<b.d?-1:a.d>b.d?1:0))
-    .map(g=>({w:g.w,opp:g.h===school?g.a:g.h,home:g.h===school}));
-  if(false){const used=new Set([school,...sched.map(x=>x.opp)]),weeks=new Set(sched.map(x=>x.w));
+    .slice(0,SIM_GAMES).map(g=>({w:g.w,opp:g.h===school?g.a:g.h,home:g.h===school}));
+  if(sched.length<SIM_GAMES){const used=new Set([school,...sched.map(x=>x.opp)]),weeks=new Set(sched.map(x=>x.w));
     const near=simSchools().filter(x=>!used.has(x)&&R.r[x]!=null).sort((a,b)=>Math.abs((R.r[a]||0)-mine)-Math.abs((R.r[b]||0)-mine));
     let wk=1,i=0;while(sched.length<SIM_GAMES&&i<near.length){while(weeks.has(wk))wk++;weeks.add(wk);sched.push({w:wk,opp:near[i++],home:sched.length%2===0,add:true})}
     sched.sort((a,b)=>a.w-b.w)}
   const games=sched.map(g=>{const {home,opp}=g,mu=K*(mine-(R.r[opp]||0)+(home?R.H:-R.H))+bonus,[a,b]=simScore(mu),win=a>b;
     W+=win?1:0;L+=win?0:1;PF+=a;PA+=b;return {w:g.w,opp,home,a,b,win,add:!!g.add}});
-  const n=games.length,qual=n>0&&W>=Math.max(4,Math.ceil(n*.55));
-  const po=[];let title=false,out=null;
+  const n=games.length,qual=false;
+  const po=[];let title=L===0&&n>=SIM_GAMES,out=null;
   if(qual){
     const pool=simSchools().filter(x=>x!==school);const pick=[11,7,3,0].map(i=>pool[Math.min(i,pool.length-1)]);
     for(let r=0;r<4;r++){const opp=pick[r],mu=K*(mine-(R.r[opp]||0))+bonus,[a,b]=simScore(mu),win=a>b;po.push({round:SIM_PO[r],opp,a,b,win});if(!win){out=SIM_PO[r];break}}
@@ -7370,19 +7370,19 @@ function simChamp(school,W,L,line){
   for(let i=0;i<70;i++){const x=Math.random()*100,d=(1.8+Math.random()*2.2).toFixed(2),dl=(Math.random()*1.2).toFixed(2),r=Math.round(Math.random()*720-360),w=6+Math.random()*7;
     conf+=`<i style="left:${x}%;width:${w.toFixed(0)}px;height:${(w*.45).toFixed(0)}px;background:${cols[i%cols.length]};animation-duration:${d}s;animation-delay:${dl}s;--r:${r}deg"></i>`}
   let fw='';for(let i=0;i<5;i++){const x=10+Math.random()*80,y=10+Math.random()*35,dl=(.3+i*.5).toFixed(2);fw+=`<b class="champ-fw" style="left:${x}%;top:${y}%;animation-delay:${dl}s;--c:${cols[i%cols.length]}"></b>`}
-  o.innerHTML=`<div class="champ-rays"></div>${fw}<div class="champ-conf">${conf}</div><div class="champ-in"><div class="champ-tr"></div><div class="champ-logo">${slogo(school,64)}</div><h2>Champions!</h2><p>${line?esc(line):`${esc(school)} · ${W}-${L} · won the playoffs`}</p><small>Tap to close</small></div>`;
+  o.innerHTML=`<div class="champ-rays"></div>${fw}<div class="champ-conf">${conf}</div><div class="champ-in"><div class="champ-tr"></div><div class="champ-logo">${slogo(school,64)}</div><h2>82-0!</h2><p>${line?esc(line):`${esc(school)} · ${W}-${L} · a perfect season`}</p><small>Tap to close</small></div>`;
   document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate([60,40,60,40,160])}catch(_){}
   const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),350)};o.addEventListener('click',close);setTimeout(()=>{if(o.isConnected)close()},6500);
 }
 function simSeasonHTML(m){
   const s=m.season,sp=Math.round(s.bonus*10)/10;
-  const verdict=s.title?'League champions':s.qual?'Lost in the '+s.out.toLowerCase():'Missed the playoffs';
+  const verdict=s.title?'Perfect season!':s.W+' wins, '+s.L+' losses';
   const row=(lab,opp,a,b,win)=>`<div class="bt-r ${win?'won':'lost'}"><b>${lab}${esc(opp)}</b><small class="muted">${win?'W':'L'} ${a}-${b}</small></div>`;
   return `<section class="card sim-season"><div class="qh"><h3>${slogo(s.school,26)} ${esc(s.school)} season</h3></div>
     <div class="btns" style="margin:4px 0 10px"><button class="btn" data-act="simStart">Build another team</button></div>   <!-- v614 (owner): at the top of the season record -->
     <div class="fc-bar"><div><small>Record</small><b>${s.W}-${s.L}</b></div><div><small>Points</small><b>${s.PF}-${s.PA}</b></div><div><small>Result</small><b style="font-size:1rem;line-height:1.2">${verdict}</b></div></div>
-    <p class="muted">Your drafted team gives ${esc(s.school)} ${sp>=0?'+':''}${f1(sp)} points per game on top of their real rating. Games follow their real regular-season schedule, simulated from team ratings.</p>
-    ${s.games.map(g=>row(WKL(g.w,1)+' · '+(g.home?'vs ':'at '),g.opp,g.a,g.b,g.win)).join('')}
+    <p class="muted">Your drafted team gives ${esc(s.school)} ${sp>=0?'+':''}${f1(sp)} points per game on top of their real rating. An 82-game season: their real schedule first, the rest filled with similar teams, simulated from team ratings. Go 82-0 for a perfect season.</p>
+    <details class="sim-all"><summary>All ${s.games.length} games</summary>${s.games.map((g,i)=>row('G'+(i+1)+' · '+(g.home?'vs ':'at '),g.opp,g.a,g.b,g.win)).join('')}</details>
     ${s.po.length?`<div class="qh" style="margin-top:12px"><h3>Playoffs</h3></div>${s.po.map(p=>row(p.round+' · vs ',p.opp,p.a,p.b,p.win)).join('')}`:''}
 </section>`;
 }
@@ -7414,7 +7414,7 @@ function viewSim(){
     res=`<section class="card sim-res"><div class="sim-gr">${gr}</div><div><h3>${f1(teamPPG(m.c))} PPG <small class="muted">· ${f1(r.total)} season pts</small></h3><p class="muted">Better than ${bt}% of randomly drawn teams. The best possible team scores ${f1(r.max)} points, and you got ${pc}% of that.${my.best&&my.best>=Math.round(r.total*10)/10?` Your best is ${f1(my.best)}.`:''}</p></div>
       <details class="sim-opt"><summary>See the best possible team</summary>${r.best.list.map(x=>`<div class="bt-r"><b>${x.l} · ${esc(x.p.name)}</b><small class="muted">${esc(x.p.school)}</small><b class="d">${f1(simTot(x.p))}</b></div>`).join('')}</details>
       <div class="btns">${m.season?'':'<button class="btn" data-act="simSeason">Simulate a season</button>'}<button class="btn ghost" data-act="simStart">Build another team</button></div></section>`}
-  const act2=m.done?'':`<button class="btn sim-go" data-act="simGo" ${dealing?'disabled':''}><span aria-hidden="true">▶</span> Simulate season<small>Lock in this team and play the season</small></button><div class="bt-go" style="margin-top:10px"><button class="btn ghost" data-act="simReset">Start over</button></div><p class="hint">${m.left.off+m.left.def>0?`You have ${m.left.off} ${m.left.off+m.left.def===1?'respin':'respins'} left. You do not have to use them.`:'No respins left. Simulate your season when you are ready.'}${can?'':' Log in to save your best team.'}</p>`;
+  const act2=m.done?'':`<button class="btn sim-go" data-act="simGo" ${dealing?'disabled':''}><span aria-hidden="true">▶</span> Simulate season<small>Lock in this team and play an ${SIM_GAMES}-game season</small></button><div class="bt-go" style="margin-top:10px"><button class="btn ghost" data-act="simReset">Start over</button></div><p class="hint">${m.left.off+m.left.def>0?`You have ${m.left.off} ${m.left.off+m.left.def===1?'respin':'respins'} left. You do not have to use them.`:'No respins left. Simulate your season when you are ready.'}${can?'':' Log in to save your best team.'}</p>`;
   const stage=m.done&&m.stage==='pick'?simPickHTML(m):m.done&&m.stage==='season'&&m.season?simSeasonHTML(m):'';
   return head+stage+(m.stage==='pick'?'':res)+`<section class="card fc-hero sim-hero${jerseyStyle()}">${bar}<div class="sim-board sim-${tab}">${simSkin(simField(tab))}${HASDEF?`<div class="sim-unit-tag ${tab}">${tab==='def'?'Defense':'Offense'}</div>`:''}${m.c.map(card).join('')}</div>${HASDEF?(tab==='off'?`<button type="button" class="btn sim-next def" data-act="simTab" data-v="def">See your defense <span aria-hidden="true">→</span><small>${unitN('def')} players · ${f1(unitTot('def'))} pts</small></button>`:`<button type="button" class="btn ghost sim-next" data-act="simTab" data-v="off"><span aria-hidden="true">←</span> Back to your offense</button>`):''}${act2}</section>${board}`;
 }

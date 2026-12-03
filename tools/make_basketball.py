@@ -611,12 +611,21 @@ const SIM_COL={PG:'#E65B28',SG:'#2868E8',SF:'#079B82',PF:'#9655D8',C:'#E0455B',G
     s = rep(s, "const HASDEF=SIM_SLOTS.some(x=>SIM_UNIT(x.k)==='def'),tab=UI.simTab==='def'&&HASDEF?'def':'off',", "const HASDEF=false,tab='off',")
     # 7-player teams: older 5-player bests don't count (rules version 3)
     s = rep(s, "const SIM_V=2,simRec=", "const SIM_V=3,simRec=")
-    # season = the school's real regular-season schedule, every game (football caps at 10 and fills open weeks)
+    # v894 (owner): 82-0 = an 82-game season, no playoffs. The school's real regular-season games first (all of them), then the
+    # rest filled with similar-rated schools up to 82. The result is the record; 82-0 is a perfect season.
     s = rep(s, "g.k!=='P'&&g.w<=11).sort(", "g.k!=='P').sort(")
-    s = rep(s, ".slice(0,SIM_GAMES).map(g=>({w:g.w,", ".map(g=>({w:g.w,")
-    s = rep(s, "if(sched.length<SIM_GAMES){", "if(false){")
-    s = rep(s, "Ten regular-season games: their real schedule, with any open weeks filled by similar teams, simulated from team ratings.", "Games follow their real regular-season schedule, simulated from team ratings.")
-    s = rep(s, "Lock in this team and play a ${SIM_GAMES}-game season", "Lock in this team and play the season")
+    s = rep(s, "SIM_PO=['Round of 16','Quarterfinal','Semifinal','Final'],SIM_GAMES=10;", "SIM_PO=['Round of 16','Quarterfinal','Semifinal','Final'],SIM_GAMES=82;")
+    s = rep(s, "qual=n>0&&W>=Math.max(4,Math.ceil(n*.55));", "qual=false;")
+    s = rep(s, "const po=[];let title=false,out=null;", "const po=[];let title=L===0&&n>=SIM_GAMES,out=null;")
+    s = rep(s, "${esc(school)} · ${W}-${L} · won the playoffs", "${esc(school)} · ${W}-${L} · a perfect season")
+    s = rep(s, "<h2>Champions!</h2>", "<h2>82-0!</h2>")
+    s = rep(s, "const verdict=s.title?'League champions':s.qual?'Lost in the '+s.out.toLowerCase():'Missed the playoffs';",
+            "const verdict=s.title?'Perfect season!':s.W+' wins, '+s.L+' losses';")
+    s = rep(s, "Ten regular-season games: their real schedule, with any open weeks filled by similar teams, simulated from team ratings.",
+            "An 82-game season: their real schedule first, the rest filled with similar teams, simulated from team ratings. Go 82-0 for a perfect season.")
+    s = rep(s, "${s.games.map(g=>row(WKL(g.w,1)+' · '+(g.home?'vs ':'at '),g.opp,g.a,g.b,g.win)).join('')}",
+            "<details class=\"sim-all\"><summary>All ${s.games.length} games</summary>${s.games.map((g,i)=>row('G'+(i+1)+' · '+(g.home?'vs ':'at '),g.opp,g.a,g.b,g.win)).join('')}</details>")
+    s = rep(s, "Lock in this team and play a ${SIM_GAMES}-game season", "Lock in this team and play an ${SIM_GAMES}-game season")
     s = rep(s, "const LB_TOK=100,FC_LB_START=12,", "const LB_TOK=100,FC_LB_START=1,")
     s = rep(s, "const CUP_START=13,", "const CUP_START=0,")
     s = rep(s, "const BK_ON=true;", "const BK_ON=false;")

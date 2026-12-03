@@ -82,10 +82,11 @@
 .st-seg button.ds-tab[aria-pressed=true] b{background:none;color:#2A1700}
 .st-seg button.ds-tab[aria-pressed=true] .ds-ic{color:#2A1700;filter:none}
 @media (prefers-reduced-motion:reduce){.st-seg button.ds-tab .ds-ic path{animation:none!important}.pw-body{animation:none}}
-.pko-up{position:absolute;top:8px;left:6px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;z-index:3}
+.pko-c.up{margin:24px 0 34px}.pko-c:not(.fl) .pko-up,.pko-c:not(.fl) .pko-eqb{display:none}
+.pko-c .pko-up{position:absolute;top:-22px;left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:3px;pointer-events:none;z-index:4}
 .pko-up i{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:14px solid #2fe36b;filter:drop-shadow(0 0 4px #2fe36b);animation:pkoUp 1s ease-in-out infinite}
-.pko-up i:nth-child(1){animation-delay:.3s}.pko-up i:nth-child(2){animation-delay:.15s}
-.pko-front .pko-up b{font:800 8px/1 system-ui,sans-serif;letter-spacing:.06em;color:#06240f;background:#2fe36b;border-radius:5px;padding:2px 4px;margin-top:2px}
+.pko-up i:nth-child(1){animation-delay:.3s}.pko-up i:nth-child(2){animation-delay:.15s;margin-bottom:5px}
+.pko-c .pko-eqb{position:absolute;bottom:-32px;left:50%;transform:translateX(-50%);z-index:4;background:#2fe36b;color:#06240f;border:0;font-weight:800;padding:5px 14px;white-space:nowrap}
 @keyframes pkoUp{0%,100%{transform:translateY(2px);opacity:.6}50%{transform:translateY(-3px);opacity:1}}
 </style>
 <title>Varsity</title>
@@ -4094,7 +4095,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v908 · Dec 3';
+const APP_BUILD='v909 · Dec 3';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -6532,8 +6533,8 @@ function packShow0(P,got,wk){
   o.innerHTML=`<div class="pko-bg" aria-hidden="true"><i class="pko-rays"></i></div>
     <div class="pko-pack lk-${key}${tut?' tut':''}" role="button" tabindex="0" aria-label="Open the ${esc(P.n)}"><div class="pko-wrap"><div class="pko-pk"><i class="pko-foil"></i><i class="pko-tear"></i><b>${esc(P.n)}</b><small>${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}</small><span>V</span></div><i class="pko-leak"></i><div class="pko-lid pko-pk" aria-hidden="true"><i class="pko-foil"></i></div><i class="pko-flash"></i><i class="pko-pts"></i>${tut&&!calm?'<i class="pko-hand"><b></b></i>':''}</div>
       ${tut?`<div class="pko-tut"><b>Your first pack</b><small>${calm?'Tap the pack to open it.':'Put your finger on the dotted line and swipe across to rip the top off.'}</small></div>`:''}<p class="pko-hint">${calm?'Tap to open':tut?'Swipe → along the dotted line':'Swipe across the top to rip it open'}</p></div>
-    <div class="pko-in" hidden><h2>${esc(P.n)}</h2><p class="pko-hint">Tap a card to flip it</p><div class="pko-cards">${got.map((g,i)=>`<div class="pko-c r-${g.r}" style="--rc:${RAR[g.r].c};--i:${i}" tabindex="0" role="button" aria-label="Flip card ${i+1}">
-      <div class="pko-in3"><div class="pko-f pko-back"><span>V</span><i class="pko-aura"></i></div><div class="pko-f pko-front">${face(g)}${upg.has(g.card)?'<span class="pko-up" title="Upgrade for your Varsity Bowl team"><i></i><i></i><i></i></span>':''}<i class="pko-shine"></i></div></div><i class="pko-burst"></i><i class="pko-pts"></i></div>`).join('')}</div>
+    <div class="pko-in" hidden><h2>${esc(P.n)}</h2><p class="pko-hint">Tap a card to flip it</p><div class="pko-cards">${got.map((g,i)=>`<div class="pko-c r-${g.r}${upg.has(g.card)?' up':''}" style="--rc:${RAR[g.r].c};--i:${i}" tabindex="0" role="button" aria-label="Flip card ${i+1}">
+      <div class="pko-in3"><div class="pko-f pko-back"><span>V</span><i class="pko-aura"></i></div><div class="pko-f pko-front">${face(g)}<i class="pko-shine"></i></div></div><i class="pko-burst"></i><i class="pko-pts"></i>${upg.has(g.card)?`<span class="pko-up"><i></i><i></i><i></i></span><button class="btn sm pko-eqb" type="button" data-k="${esc(g.card)}">Equip</button>`:''}</div>`).join('')}</div>
     <div class="pko-btns"><button class="btn pko-all" type="button">Flip all</button><button class="btn ghost pko-ok" type="button">Done</button></div></div>`;
   document.body.appendChild(o);document.documentElement.style.overflow='hidden';
   const pack=o.querySelector('.pko-pack'),inn=o.querySelector('.pko-in');
@@ -6558,6 +6559,12 @@ function packShow0(P,got,wk){
     const up=()=>{if(sx==null||ripped)return;sx=null;pack.classList.remove('held');tl.style.setProperty('--tp',0);pack.style.setProperty('--tp',0);if(!moved){pack.classList.remove('nudge');void pack.offsetWidth;pack.classList.add('nudge')}};
     pack.addEventListener('pointerup',up);pack.addEventListener('pointercancel',up)}
   pack.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rip()}});
+  /* v909: Equip puts the card into your saved Varsity Bowl lineup in place of your weakest starter at that spot (with no saved lineup the game already picks the best, so it only confirms) */
+  o.querySelectorAll('.pko-eqb').forEach(bt=>bt.addEventListener('click',e=>{e.stopPropagation();const k=bt.dataset.k;
+    try{const pool=vbRoster().pool,me=pool.find(x=>x.key===k);let lu={};try{lu=JSON.parse(localStorage.getItem('vs-vb-lineup')||'{}')||{}}catch(_){}
+      const arr=lu.cards;if(Array.isArray(arr)&&me&&!arr.includes(k)){const NEED={QB:1,RB:1,WR:3,TE:1,K:1,DL:4,LB:3,DB:4},same=arr.map(x=>pool.find(r=>r.key===x)).filter(r=>r&&r.slot===me.slot).sort((a,b)=>a.o-b.o);
+        if(same.length>=NEED[me.slot]){const i=arr.indexOf(same[0].key);arr[i]=k}else arr.push(k);lu.cards=arr;localStorage.setItem('vs-vb-lineup',JSON.stringify(lu))}
+      bt.textContent='Equipped ✓';bt.disabled=true;try{SFX.tick&&SFX.tick()}catch(_){}}catch(_){bt.textContent='Try in Varsity Bowl'}}));
   const cards=[...o.querySelectorAll('.pko-c')],allB=o.querySelector('.pko-all'),okB=o.querySelector('.pko-ok');
   const left=()=>cards.filter(c=>!c.classList.contains('fl')).length;
   const sync=()=>{if(!left()){allB.hidden=true;okB.classList.remove('ghost');okB.textContent='Nice';o.querySelector('.pko-in .pko-hint').textContent='All cards revealed'}};

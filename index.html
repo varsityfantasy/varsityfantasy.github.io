@@ -3317,9 +3317,9 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 .mast-tick{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}
 /* gold is for main actions: active sport = blue, Shop / Locker = teal */
 .sport-opt.on{background:linear-gradient(135deg,#1F4FD1,#2F6BFF);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.3)}
-.hdr-shop,.mast .hdr-shop,.mast-mini .hdr-shop{background:linear-gradient(135deg,#1769A6,#087F91);color:#fff;border-color:#7FD3E0!important}
+.hdr-shop,.mast .hdr-shop,.mast-mini .hdr-shop{background:linear-gradient(135deg,#2DD4E8,#0FA3C4);color:#031a22;border-color:#C4F5FC!important}
 @keyframes hdrShopGlow{0%,100%{box-shadow:0 0 8px rgba(60,190,210,.45)}50%{box-shadow:0 0 16px 2px rgba(60,190,210,.75)}}
-.hdr-lkb{border-color:rgba(127,211,224,.75);background:rgba(8,127,145,.35)}
+.hdr-lkb{border-color:#C4F5FC;background:linear-gradient(135deg,#2DD4E8,#0FA3C4);color:#031a22}
 .me-tile.sh{background:linear-gradient(145deg,#0E8FA3,#0B4F73 80%);color:#fff}
 /* welcome button: soft gold glow instead of an expanding ring */
 @keyframes wpSoft{0%,100%{box-shadow:0 0 14px 1px rgba(255,194,61,.35),0 8px 20px -10px rgba(255,170,30,.6),inset 0 1px 0 rgba(255,255,255,.65)}50%{box-shadow:0 0 28px 5px rgba(255,194,61,.55),0 8px 20px -10px rgba(255,170,30,.6),inset 0 1px 0 rgba(255,255,255,.65)}}
@@ -4179,7 +4179,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v914 · Dec 3';
+const APP_BUILD='v915 · Dec 3';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -4928,7 +4928,7 @@ function rwHTML(){
   const have=rwOf(ME.uid),done=rwList().filter(([k])=>have[k]).length;
   if(done>=rwList().length)return '';   /* owner: starter rewards show only on the Me tab, and only until every one is done */
   return `<div class="rw"><div class="rw-h"><b>Starter rewards</b><small class="muted">${done} of ${rwList().length} · +${RW_PAY} each</small></div>
-    <ul>${rwList().map(([k,l])=>`<li class="${have[k]?'ok':''}"><span class="rw-c" aria-hidden="true">${have[k]?'✓':''}</span><span>${esc(l)}</span><b>+${RW_PAY}</b></li>`).join('')}</ul></div>`}
+    <ul>${rwList().filter(([k])=>!have[k]).map(([k,l])=>`<li><span class="rw-c" aria-hidden="true"></span><span>${esc(l)}</span><b>+${RW_PAY}</b></li>`).join('')}</ul></div>`}
 function standingsHTML(gs,school){
   const t={};
   gs.filter(gDone).forEach(g=>{[[g.h,g.hs,g.as,true],[g.a,g.as,g.hs,false]].forEach(([n,f,a,hm])=>{if(!SD_SCHOOLS.includes(n))return;const x=t[n]=t[n]||{n,w:0,l:0,t:0,pf:0,pa:0};x.pf+=f;x.pa+=a;const fr=fRes(g,hm);if(fr?fr>0:f>a)x.w++;else if(fr?fr<0:f<a)x.l++;else x.t++})});
@@ -6439,11 +6439,11 @@ function lkSeen(){try{return new Set(JSON.parse(localStorage.getItem(lkSeenKey()
 function lkUnseen(u){const k=lkBetKeys(u),s=lkSeen();return{pk:k.pk.filter(x=>!s.has(x)),pp:k.pp.filter(x=>!s.has(x))}}
 function lkMarkSeen(which){if(!ME.uid)return;const s=lkSeen();let ch=false;lkBetKeys(ME.uid)[which].forEach(x=>{if(!s.has(x)){s.add(x);ch=true}});
   if(ch){try{localStorage.setItem(lkSeenKey(),JSON.stringify([...s]))}catch(_){}}}
-function lkCount(){if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly')return 0;const b=lkUnseen(ME.uid);return lkPacksWaiting(ME.uid)+b.pk.length+b.pp.length}
+function lkCount(){if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly')return 0;const b=lkUnseen(ME.uid);return (spCan()?1:0)+lkPacksWaiting(ME.uid)+b.pk.length+b.pp.length}
 /* what is new, at the top of the Locker */
 function lkNote(){const u=ME.uid,pk=lkPacksWaiting(u),b=lkUnseen(u),nb=b.pk.length+b.pp.length;
   const row=(t,sub,btn)=>`<section class="card lk-free lk-nt"><div><b>${t}</b><small class="muted">${sub}</small></div>${btn}</section>`;
-  return (pk?row(`${pk} ${pk===1?'pack is':'packs are'} waiting to be opened`,'Open them in the Shop.','<button class="btn" data-act="lkOpenPk">Open packs</button>'):'')
+  return (spCan()?row('Your Welcome pack is waiting','Pick a team and open it when you are ready.','<button class="btn" data-act="spOpen">Open Welcome pack</button>'):'')+(pk?row(`${pk} ${pk===1?'pack is':'packs are'} waiting to be opened`,'Open them in the Shop.','<button class="btn" data-act="lkOpenPk">Open packs</button>'):'')
     +(nb?row(`${nb} ${nb===1?'bet has':'bets have'} a result`,'Settled since you last looked.','<button class="btn" data-act="lkBets">See results</button>'):'')}
 /* v910 (owner): the Locker's 'Open packs' button opens the next waiting pack itself (same order as the Shop lists them) instead of sending you to the Shop */
 function lkOpenNext(){const u=ME.uid;if(!u)return;
@@ -10623,9 +10623,11 @@ function viewMe(){const h=viewMe0(),rw=rwHTML();return rw?h.replace('</div>','</
 function viewMe0(){
   const pr=myProfile();
   const head=`<div class="head"><h2>Me</h2><p>Your stats and where you rank.</p></div>`;
-  if(pr&&pr.role==='player'&&pr.sport&&pr.sport!==FG_SPORT){const o=document.querySelector('a.sport-opt:not(.on)');return head+`<p class="empty">Your player profile is for ${pr.sport==='bb'?'basketball':'football'}. Your own stats are on Varsity ${pr.sport==='bb'?'Basketball':'Football'}.</p><div class="btns">${o?`<a class="btn" href="${esc(o.getAttribute('href'))}" data-sw="1">Go to ${pr.sport==='bb'?'basketball':'football'}</a>`:''}<button class="btn ghost" data-act="consent">Edit profile</button></div>`}
-  if(pr&&pr.role==='player'&&pr.school&&!FIELDS[pr.pos])return head+`<p class="empty">Box scores don’t track stats for ${esc((POS_ALL.find(x=>x[0]===pr.posLabel)||[0,'your position'])[1].toLowerCase())} players, so there’s no fantasy stat line for you. You can still build lineups and play in leagues.</p><div class="btns"><button class="btn ghost" data-act="consent">Edit profile</button></div>`;
-  if(!pr||pr.role!=='player'||!pr.school)return head+`<p class="empty">Play high school football? Add your school and position to see your own stats and where you rank.</p><div class="btns"><button class="btn" data-act="consent">${pr?'Add my school':ME.mode==='guest'?'Log in to get started':'Get started'}</button></div>`;
+  const lks=`<div class="me-lks"><a class="me-tile lk" href="#locker"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3" width="17" height="17.5" rx="1.8"/><path d="M12 3v17.5M6.3 6.8h2.9M14.8 6.8h2.9M6.3 9.2h2.9M14.8 9.2h2.9M9.6 13.5v2.5M14.4 13.5v2.5M6 20.5v1.3M18 20.5v1.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><b>My Locker</b><small>Your cards &amp; gear. Tap to equip.</small><span class="mt-go" aria-hidden="true">Open ›</span></a>
+  <a class="me-tile sh" href="#shop">${freePacks(ME.uid)?`<span class="mt-bd">${freePacks(ME.uid)} FREE</span>`:''}<svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1 11H5zM8 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><b>Shop</b><small>${freePacks(ME.uid)?(invOf(ME.uid).fr||{}).st?'Free '+(freePacks(ME.uid)===1?'pack':'packs')+' waiting. Open now!':'Welcome pack waiting. Open now!':'Open packs, pull stars.'}</small><span class="mt-go" aria-hidden="true">Open ›</span></a></div>`;
+  if(pr&&pr.role==='player'&&pr.sport&&pr.sport!==FG_SPORT){const o=document.querySelector('a.sport-opt:not(.on)');return head+lks+`<p class="empty">Your player profile is for ${pr.sport==='bb'?'basketball':'football'}. Your own stats are on Varsity ${pr.sport==='bb'?'Basketball':'Football'}.</p><div class="btns">${o?`<a class="btn" href="${esc(o.getAttribute('href'))}" data-sw="1">Go to ${pr.sport==='bb'?'basketball':'football'}</a>`:''}<button class="btn ghost" data-act="consent">Edit profile</button></div>`}
+  if(pr&&pr.role==='player'&&pr.school&&!FIELDS[pr.pos])return head+lks+`<p class="empty">Box scores don’t track stats for ${esc((POS_ALL.find(x=>x[0]===pr.posLabel)||[0,'your position'])[1].toLowerCase())} players, so there’s no fantasy stat line for you. You can still build lineups and play in leagues.</p><div class="btns"><button class="btn ghost" data-act="consent">Edit profile</button></div>`;
+  if(!pr||pr.role!=='player'||!pr.school)return head+lks+`<p class="empty">Play high school football? Add your school and position to see your own stats and where you rank.</p><div class="btns"><button class="btn" data-act="consent">${pr?'Add my school':ME.mode==='guest'?'Log in to get started':'Get started'}</button></div>`;
   const me=meP()||{key:ME.uid,uid:ME.uid,name:pr.name,school:pr.school,pos:pr.pos,games:Array(WEEKS).fill(null)};
   avLoad();
   const info=myRanks(me);
@@ -10675,8 +10677,7 @@ function viewMe0(){
   }else ranks=`<p class="hint me-empty">${noGames?'No games counted yet. Your stats will show up after your next game is scored.':'No games in this period. Pick another period above to see your rank.'}</p>`;
   const wk=UI.meEntry.week;
   return head+`
-  <div class="me-lks"><a class="me-tile lk" href="#locker"><svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3" width="17" height="17.5" rx="1.8"/><path d="M12 3v17.5M6.3 6.8h2.9M14.8 6.8h2.9M6.3 9.2h2.9M14.8 9.2h2.9M9.6 13.5v2.5M14.4 13.5v2.5M6 20.5v1.3M18 20.5v1.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><b>My Locker</b><small>Your cards &amp; gear. Tap to equip.</small><span class="mt-go" aria-hidden="true">Open ›</span></a>
-  <a class="me-tile sh" href="#shop">${freePacks(ME.uid)?`<span class="mt-bd">${freePacks(ME.uid)} FREE</span>`:''}<svg class="mt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1 11H5zM8 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><b>Shop</b><small>${freePacks(ME.uid)?(invOf(ME.uid).fr||{}).st?'Free '+(freePacks(ME.uid)===1?'pack':'packs')+' waiting. Open now!':'Welcome pack waiting. Open now!':'Open packs, pull stars.'}</small><span class="mt-go" aria-hidden="true">Open ›</span></a></div>
+  ${lks}
   <section class="card me-pro ${eqOf(ME.uid,'banner')?'has-bn':''}">${eqOf(ME.uid,'banner')?`<div class="me-bn bn ${eqOf(ME.uid,'banner')}" style="${cosStyle(eqOf(ME.uid,'banner'))}" aria-hidden="true"></div>`:''}
     <div class="me-top">${av(pr.name,pr.school,56,ME.uid)}<div class="me-id"><h3>${nmC(ME.uid,esc(pr.name))}</h3>${titleOf(ME.uid)?`<span class="ti r-${ITEM[eqOf(ME.uid,'title')].r}">${esc(titleOf(ME.uid))}</span>`:''}<span class="muted">${esc(pr.school)}</span>${(()=>{const L=meSides(),lab=p=>esc(p.pos==='DEF'?(p.sub||'DEF'):p.pos);return L.length>1?`<div class="me-pos" role="group" aria-label="Profile"><span class="me-two">TWO-WAY</span>${L.map(p=>`<button type="button" class="me-pp" data-act="meSide" data-v="${esc(p.key)}" aria-pressed="${me.key===p.key}">${lab(p)}</button>`).join('')}</div>`:`<div class="me-pos"><span class="me-pp on">${lab(me)}</span></div>`})()}</div><button class="btn sm ghost" data-act="meEdit" aria-expanded="${!!UI.meEdit}">${UI.meEdit?'Done':'Edit'}</button></div>
     ${UI.meEdit?`<div class="pform">
@@ -11857,7 +11858,7 @@ const browsing=()=>{try{return localStorage.getItem('gf-browse')==='1'}catch(_){
 function needJoin(what){if(myProfile())return false;openGate();return true}
 function touch(){
   _rev++;
-  maybeInitSeen();stWatchNew();rwClaim();try{refClaim()}catch(_){}try{pushSync()}catch(_){}try{lbTokClaim()}catch(_){}try{banCheck()}catch(_){}try{pcSync()}catch(_){}try{if(ME.admin&&AD.rows===null&&!AD.loading)adLoad();if(ME.admin&&DASH.use===null&&!DASH.loading)dashLoad()}catch(_){}try{secLand()}catch(_){}try{profileFix()}catch(_){}if(window.__pfx===1&&!(myProfile()||{}).fx)return;try{redoCheck()}catch(_){}if(window.__redo)return;try{landCheck()}catch(_){}try{setupCheck()}catch(_){}if(!window.__landGo&&!mustSetup()){try{tutMaybe()}catch(_){}if(!window.__tutOpen){try{giftPopup()}catch(_){}try{anPopup()}catch(_){}try{annPopup()}catch(_){}try{tpPromoMaybe()}catch(_){}try{spRevoke()}catch(_){}try{cardFix()}catch(_){}try{wpMaybe()}catch(_){}try{spMaybe()}catch(_){}}}if(!window.__tutOpen){try{pushAskMaybe()}catch(_){}}try{bndClaim()}catch(_){}
+  maybeInitSeen();stWatchNew();rwClaim();try{refClaim()}catch(_){}try{pushSync()}catch(_){}try{lbTokClaim()}catch(_){}try{banCheck()}catch(_){}try{pcSync()}catch(_){}try{if(ME.admin&&AD.rows===null&&!AD.loading)adLoad();if(ME.admin&&DASH.use===null&&!DASH.loading)dashLoad()}catch(_){}try{secLand()}catch(_){}try{profileFix()}catch(_){}if(window.__pfx===1&&!(myProfile()||{}).fx)return;try{redoCheck()}catch(_){}if(window.__redo)return;try{landCheck()}catch(_){}try{setupCheck()}catch(_){}if(!window.__landGo&&!mustSetup()){try{tutMaybe()}catch(_){}if(!window.__tutOpen){try{giftPopup()}catch(_){}try{anPopup()}catch(_){}try{annPopup()}catch(_){}try{tpPromoMaybe()}catch(_){}try{spRevoke()}catch(_){}try{cardFix()}catch(_){}try{wpMaybe()}catch(_){}}}if(!window.__tutOpen){try{pushAskMaybe()}catch(_){}}try{bndClaim()}catch(_){}
   if(ME.mode==='guest'){if(AUTH.mode==='admin'&&!AUTH.step)AUTH.mode='in';guestGate()}
   if(!gateChecked&&S.loaded.profiles){gateChecked=true;if((ME.mode==='demo'&&!browsing()||ME.mode==='live')&&!myProfile())openGate()}
   if(rq)return;rq=true;

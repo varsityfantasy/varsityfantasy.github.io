@@ -4190,7 +4190,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v915 · Dec 3';
+const APP_BUILD='v916 · Dec 3';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5661,7 +5661,7 @@ function cardRoll(id,r,u){const b=BOOST_N[r];if(!b)return 0;if(!/^(pc|tc|sc|dc):
   const q=(u||(typeof ME!=='undefined'&&ME&&ME.uid)||'')+'|'+id,H=k=>{let h=2166136261^k;for(let i=0;i<q.length;i++)h=Math.imul(h^q.charCodeAt(i),16777619)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)/4294967296};
   return Math.round(b[0]+(b[1]-b[0])*(H(1)+H(2))/2)}
 /* v910 (owner): the first time a card % shows, one short line says what it is. The % is saved on your pick/prop when you lock it in and raises the TOKENS you win if that pick wins (cardPct / .cb); it is not fantasy points. */
-const PCT_NOTE='The % is a bonus on your token winnings (not points) when a pick or prop on this player or team wins.';
+const PCT_NOTE='<b>These cards are your Varsity Bowl team.</b> Open Varsity Bowl › My Team and your best players start automatically. The % is a bonus on your token winnings (not points) when a pick or prop on this player or team wins.';
 let _pnSess=0;const pctNew=()=>{try{return !localStorage.getItem('v_pctnote')&&!_pnSess}catch(_){return false}},pctMark=()=>{_pnSess=1;try{localStorage.setItem('v_pctnote','1')}catch(_){}};
 let _cp=null;
 function cardPools(){

@@ -1937,3 +1937,4 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 
 ## v923 (Dec 4): Varsity Bowl kicks: the FG/XP kicker and holder are now animated (holder kneels beside the ball, kicker runs up and swings through it, ball pops off the foot with a hop), camera stays on the kick unit until the ball leaves; your own kickoff team lines up spread across the field like the kick-return coverage.
 - v924: Varsity Bowl kicks: faster FG flight through the uprights, bigger ball, kicker/holder animate; own kickoff now a real run (coverage sprints, returner tackled).
+- v925: Varsity Bowl: scrambles nerfed, handoffs snap faster, two-back sets let you hand off to either back (different run each).

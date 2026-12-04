@@ -443,7 +443,7 @@ def transform(s, mp, games, seeds, teams, prior):
     s = rep(s, ".sort((a,b)=>b.a.v-a.a.v).slice(0,16)", ".sort((a,b)=>b.a.v-a.a.v||((window.BB_RANK||{})[b.p.key]||0)-((window.BB_RANK||{})[a.p.key]||0)).slice(0,16)")
     s = re.sub(r"\$\{((?:x\.)?a)\.n\} \$\{\1\.n===1\?'game':'games'\}", lambda m: "${PRE()?0:%s.n} ${!PRE()&&%s.n===1?'game':'games'}" % (m.group(1), m.group(1)), s)
     s = rep(s, '<span class="lbl">Games</span><b>${info.a.n}</b>', '<span class="lbl">Games</span><b>${PRE()?0:info.a.n}</b>')
-    s = rep(s, 'Average over your ${info.a.n} approved ${info.a.n===1?', 'Average over your ${PRE()?0:info.a.n} approved ${!PRE()&&info.a.n===1?')
+    s = rep(s, 'Average over your ${info.a.n} ${info.a.n===1?', 'Average over your ${PRE()?0:info.a.n} ${!PRE()&&info.a.n===1?')
     s = rep(s, "const isT10=p=>{if(!p||!p.key)return false;", "const isT10=p=>{if(!p||!p.key)return false;if(!p.ext&&PRE())return (window.BB_TOP10||[]).includes(p.key);")
     s = rep(s, ".filter(x=>x.a.n>0).sort((x,y)=>metric(y.a)-metric(x.a));", ".sort((x,y)=>metric(y.a)-metric(x.a)||((window.BB_RANK||{})[y.p.key]||0)-((window.BB_RANK||{})[x.p.key]||0)||x.p.name.localeCompare(y.p.name));   /* v587 (owner): every rostered player is listed, even before his team has played */")
     s = rep(s, "if(fin.length<20){_rg={r:{},H:0,s:12};return _rg}",
@@ -510,7 +510,7 @@ def transform(s, mp, games, seeds, teams, prior):
     s = rep(s, "POSF=['ALL','QB','RB','WR','TE','K','DL','LB','DB'],pos=UI.mk.pos", "POSF=['ALL','PG','SG','SF','PF','C'],pos=UI.mk.pos")   # v361: the mock draft's position chips too
     s = rep(s, "High school fantasy football", "High school fantasy basketball")
     s = rep(s, "p.pos='QB';p.posLabel='QB'", "void 0")
-    s = rep(s, "Default roster: 1 QB, 2 RB, 2 WR, 1 TE, 1 FLEX, 1 DL, 1 LB, 1 DB, 1 K and 3 bench spots.", "Default roster: 1 PG, 1 SG, 1 SF, 1 PF, 1 C, 1 FLEX and 3 bench spots.")
+    # (owner design pass: the snake draft blurb no longer lists the roster, so no replacement needed)
     s = rep(s, "const FG_SPORT='fb';", "const FG_SPORT='bb';")
     s = rep(s, "Over or under on a player’s stats.", "Over or under on a player’s points, rebounds and assists.")
     s = rep(s, "Build your team opens once players have at least 2 games of stats.", "Build your team opens once the season is underway (it starts Nov 14) and players have at least 2 games of stats.")

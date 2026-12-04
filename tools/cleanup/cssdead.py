@@ -113,7 +113,7 @@ others=src
 for f in ['tools/make_basketball.py','tools/preview/make_newuser_preview.py','tools/preview/make_previews.py','games.js','sw.js']:
     others+=open(ROOT+f).read()
 # text outside style blocks only
-nost=re.sub(r'<style[^>]*>.*?</style>','',others,flags=re.S)
+nost=re.sub(r'<style[^>]*>.*?</style>','',src,flags=re.S)+others[len(src):]
 def token_used(t):
     if re.search(r'(?<![\w-])'+re.escape(t)+r'(?![\w-])',nost):return True
     # dynamic class built from a prefix: rar-${r}, 'pos '+x, "x-"+y

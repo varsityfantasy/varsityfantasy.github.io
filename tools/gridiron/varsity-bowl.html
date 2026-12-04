@@ -184,10 +184,18 @@ function autoKeys(list){const by={};list.forEach(r=>(by[r.slot]=by[r.slot]||[]).
 function buildRoster(list,keys,mod){
  if(!keys)keys=autoKeys(list);const act=[];keys.forEach(k=>{const r=list.find(x=>x.key===k);if(r&&!act.includes(r))act.push(r)});
  const by={},left=[];act.forEach(r=>(by[r.slot]=by[r.slot]||[]).push(r));
- const pick={};SORD.forEach(sl=>{const a=(by[sl]||[]).slice().sort((x,y)=>y.o-x.o);pick[sl]=a.slice(0,NEED[sl]);left.push(...a.slice(NEED[sl]))});left.sort((x,y)=>y.o-x.o);
- ['DB','LB','DL','WR','TE','RB','QB'].forEach(sl=>{while(pick[sl].length<NEED[sl]){const i=left.findIndex(r=>sideOf(r.slot)===sideOf(sl));if(i<0)break;const r=left.splice(i,1)[0];pick[sl].push(Object.assign({},r,{slot:sl,o:Math.max(AMIN,r.o-(sl==='QB'?15:6)),oop:r.slot}))}});
- const get=(sl,i0)=>{const a=pick[sl].map(mkEnt);while(a.length<NEED[sl])a.push(mkEnt({slot:sl,n:FILLN[(i0+a.length)%FILLN.length],o:sl==='K'?45:WALK,key:'f:'+sl+a.length,walk:1}));a.forEach((e,i)=>{if(pick[sl][i]&&pick[sl][i].oop)e.oop=pick[sl][i].oop;if(mod)mod(e)});return a};
+ /* owner Dec 4: five skill spots (RB, TE, 3 WR) next to the QB. An active second RB or second TE is a real starter, not an out-of-position filler: 2 RB = the double-back set (he lines up as the H-back and the TE moves out to a receiver spot), 2 TE = the second TE lines up out wide. Each one takes a WR spot. */
+ const srt=sl=>(by[sl]||[]).slice().sort((x,y)=>y.o-x.o),xRB=srt('RB').length>1?1:0,xTE=srt('TE').length>1?1:0,N=Object.assign({},NEED,{WR:3-xRB-xTE});
+ const pick={},ex={rb:null,te:null};SORD.forEach(sl=>{const a=srt(sl);pick[sl]=a.slice(0,N[sl]);left.push(...a.slice(pick[sl].length))});
+ if(xRB){ex.rb=srt('RB')[1];left.splice(left.indexOf(ex.rb),1)}if(xTE){ex.te=srt('TE')[1];left.splice(left.indexOf(ex.te),1)}
+ left.sort((x,y)=>y.o-x.o);
+ ['DB','LB','DL','WR','TE','RB','QB'].forEach(sl=>{while(pick[sl].length<N[sl]){const i=left.findIndex(r=>sideOf(r.slot)===sideOf(sl));if(i<0)break;const r=left.splice(i,1)[0];pick[sl].push(Object.assign({},r,{slot:sl,o:Math.max(AMIN,r.o-(sl==='QB'?15:6)),oop:r.slot}))}});
+ const get=(sl,i0)=>{const a=pick[sl].map(mkEnt);while(a.length<N[sl])a.push(mkEnt({slot:sl,n:FILLN[(i0+a.length)%FILLN.length],o:sl==='K'?45:WALK,key:'f:'+sl+a.length,walk:1}));a.forEach((e,i)=>{if(pick[sl][i]&&pick[sl][i].oop)e.oop=pick[sl][i].oop;if(mod)mod(e)});return a};
  const ros={qb:get('QB',0)[0],rb:get('RB',1)[0],wr:get('WR',2),te:get('TE',5)[0],k:get('K',6)[0],dl:get('DL',1),lb:get('LB',3),db:get('DB',5)};
+ if(ex.rb||ex.te){const mk=r=>{const e=mkEnt(r);if(mod)mod(e);return e};
+  if(ex.rb){const b=mk(ex.rb);ros.wr.push(ros.te);ros.te=b}
+  if(ex.te)ros.wr.push(mk(ex.te));
+  ros.twoBack=!!ex.rb}
  const av=(a,w)=>a.reduce((t,e)=>t+AT.DF.reduce((x,k,i)=>x+(w[k]||0)*e.at[k],0),0)/a.length;
  ros.dsub={dl:av(ros.dl,{str:.4,tkl:.35,spd:.25}),lb:av(ros.lb,{tkl:.5,str:.2,spd:.15,sta:.15}),db:av(ros.db,{spd:.45,tkl:.3,sta:.15,str:.1})};
  ros.df=Math.round(ros.dsub.dl*.3+ros.dsub.lb*.3+ros.dsub.db*.4);return ros}
@@ -2839,7 +2847,7 @@ const pbMine=()=>PB.plays.filter(p=>p.on!==0);
 /* auto play call between downs */
 function pbAuto(ex){const m=pbMine(),mode=m.length?PB.auto:'stock';
  /* owner Nov 29: random every time, from stock plays (passes AND runs), your plays, or both; never the same play twice in a row */
- const st=()=>{const a=PLAYS.filter(p=>p!==ex&&!(ex&&ex.id&&p.id===ex.id));return pick(a)};
+ const st=()=>{const a=PLAYS.filter(p=>p!==ex&&!(ex&&ex.id&&p.id===ex.id)),two=(CFG.ros||{}).twoBack&&Math.random()<.6,b=two?a.filter(p=>/^(SPLIT BACKS|OFFSET)/.test(p.fm||'')):[];return pick(b.length?b:a)};/* owner Dec 4: two real backs = the double-back sets come up more often */
  const my=()=>{const a=m.length>1?m.filter(c=>!ex||c.id!==ex.id):m;return pbPlay(pick(a))};
  return mode==='stock'?st():mode==='mine'?my():(Math.random()<.5?st():my())}
 /* quick routes: s = +1 toward the middle of the field for this player, -1 toward his sideline */

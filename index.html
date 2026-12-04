@@ -3492,7 +3492,7 @@ function secLogos(id){if(SECLOGO[id]||SECLOGO_BUSY[id])return;SECLOGO_BUSY[id]=1
   fetch('api/v1/sections/'+id+'/logos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const m={};Object.entries(j.logos||{}).forEach(([n,q])=>{m[n]=j.base+q+'&width=96&height=96'});SECLOGO[id]=m;if(Object.keys(m).length&&typeof render==='function')render()}).catch(()=>{SECLOGO[id]={}})}
 const logoSec=()=>{try{const v=UI.view==='games'?UI.sb:UI.view==='league'?UI.psec:'';return v&&v!=='ALL'&&SECTIONS[v]?v:HOME_SEC}catch(_){return''}};
 const logoFor=s=>{const L=window.SCHOOL_LOGOS||{},c=logoSec(),sec=()=>{if(!c)return'';if(!SECLOGO[c]){secLogos(c);return''}return SECLOGO[c][s]||''};
-  if(c&&c!==HOME_SEC)return sec();return L[s]||L[LOGO_ALIAS[s]]||sec()};
+  if(c&&c!==HOME_SEC)return sec();return L[s]||L[LOGO_ALIAS[s]]||L[SCH_PL[s]]||L[String(s).replace(/[’‘`]/g,"'")]||L[SCH_PL[String(s).replace(/[’‘`]/g,"'")]]||sec()};
 /* v780 (owner): every 2026 San Diego champion gets a gold crown + ring on its logo, everywhere. Champion = winner of a division's last game when that game is the only one on the last date and has a score (football only; basketball has no games.js) */
 let _chK=null,_chM={};
 function champOf(sc){try{sc=SCH_CAN[sc]||sc;const G=(window.VARSITY_GAMES||{}).games;if(!G)return'';if(_chK!==G||_chK.length!==G.length||_chM.n!==G.length){_chK=G;const by={},m={n:G.length};G.forEach(g=>{if(g.k==='P'&&g.dv)(by[g.dv]=by[g.dv]||[]).push(g)});Object.entries(by).forEach(([dv,a])=>{const d=a.reduce((x,g)=>g.d>x?g.d:x,''),f=a.filter(g=>g.d===d);if(f.length!==1)return;const g=f[0];if(g.hs==null||g.as==null||g.hs===g.as)return;m[g.hs>g.as?g.h:g.a]=dv});_chM=m}
@@ -4179,7 +4179,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v920 · Dec 4';
+const APP_BUILD='v921 · Dec 4';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -4260,7 +4260,9 @@ function players(){
   _pl={rev:_rev,list,map:Object.fromEntries(list.map(p=>[p.key,p]))};
   return list;
 }
-const pByKey=k=>{players();return k?(_pl.map[k]||secByKey(k)):undefined};
+/* players who left a roster (graduated) keep their saved cards: MAXPREPS.gone = {key:[name,school,pos]} (written by make_basketball.py), shown as a normal card, never the blank 'Player' one */
+const _goneP={};function goneByKey(k){const g=window.MAXPREPS&&MAXPREPS.gone&&MAXPREPS.gone[k];if(!g)return;return _goneP[k]||(_goneP[k]={key:k,name:g[0],school:g[1],pos:g[2]||'G',sub:g[2]||'G',sample:false,gr:4,games:[],alum:1})}
+const pByKey=k=>{players();return k?(_pl.map[k]||secByKey(k)||goneByKey(k)):undefined};
 const scoped=(p,scope)=>scope==='season'?p.games.filter(Boolean):[p.games[scope-1]].filter(Boolean);
 function agg(p,scope){
   /* memoised per player for the current data revision (the Stats tab calls this thousands of times per render) */

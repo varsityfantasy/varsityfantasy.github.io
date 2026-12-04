@@ -281,6 +281,9 @@ def build_data():
                         rows.append(x)
                         n_keep += 1
             t['rows'] = rows
+            # players who left the roster (graduated or not listed): their saved cards still need a name and school
+            kept_k = {nkey(x['n']) for x in rows}
+            t['gone'] = [x for k, x in prev.items() if k not in kept_k]
             n_ros += 1
         else:
             t['rows'] = [x for x in old if x['g'] != 4]
@@ -334,6 +337,13 @@ def build_data():
                     w[wk] = [sum(r['s'][j] for r in gl) for j in range(7)] + [len(gl)]
                 pl['gm'] = gm
             players.append(pl)
+    gone = {}
+    have_ids = {str(pl['id']) for pl in players}
+    for t in real:
+        for x in t.get('gone', []):
+            i = ids.get(t['name'] + '|' + nkey(x['n']))
+            if i and str(i) not in have_ids:
+                gone['mp' + str(i)] = [x['n'], t['name'], x.get('p') or x.get('pos') or '']
     if os.environ.get('BB_IDS_RO') is None:
         json.dump(ids, open(IDS_FILE, 'w'), sort_keys=True, indent=0)
     # hidden preseason order: last season's fantasy points under the current scoring, weighted by games played.
@@ -352,6 +362,14 @@ def build_data():
     mp['rank'] = rank
     mp['pst'] = pst
     mp['nostat'] = nostat
+    # players from earlier builds that no source lists any more (recovered from old basketball.html builds): tools/data/bb_gone_extra.json {id: [name, school, pos]}
+    try:
+        for i, v in json.load(open(os.path.join(os.path.dirname(IDS_FILE), 'data', 'bb_gone_extra.json') if False else os.path.join(os.path.dirname(IDS_FILE), 'bb_gone_extra.json'))).items():
+            if i not in have_ids and 'mp' + i not in gone:
+                gone['mp' + i] = v
+    except OSError:
+        pass
+    mp['gone'] = gone
     return mp, games, seeds, TEAMS, prior
 
 

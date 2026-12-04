@@ -1930,3 +1930,5 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 
 ## v917 (Dec 3): daily tasks list now starts with 'Share your rank card to Instagram'.
 - v918 (scheduled update, Dec 3): 7 basketball finals (MaxPreps scores from the section collector) and 14 basketball box-score team-games (125 lines). Football: nothing pending. players-bb collector triggered. Not filled: Dec 1 Kearny-Fallbrook and Scripps Ranch-Mt. Carmel (collector has them scored on Dec 2, 63-50 and 63-67; schedule says Dec 1).
+
+## v921 (Dec 4): saved basketball cards of players no longer on a roster (graduated) show as normal new-design cards with their real name and school (MAXPREPS.gone, 161 players; tools/data/bb_gone_extra.json recovers 48 from old builds) instead of a blank 'Player' card. logoFor also finds logos by alias/curly apostrophe (O'Farrell team card). No logo image exists for Bostonia Global, Chula Vista Learning Community Charter, King-Chavez Community (bb) and Palomar (fb).

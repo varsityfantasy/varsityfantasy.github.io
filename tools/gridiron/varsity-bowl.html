@@ -1549,7 +1549,7 @@ function doPunt(){P=null;G.pl=null;fx=[];G.spotY=CY;const r=puSim();G.puLast=r;b
 const KOT={deep:{c:.9,sp:1.15,n:'DEEP KICK',d:'TOUCHBACK IF YOU NAIL IT'},squib:{c:.55,sp:1.35,n:'SQUIB KICK',d:'LOW BOUNCER, SHORT RETURN'},onside:{c:.3,sp:1.7,n:'ONSIDE KICK',d:'RISKY: WIN THE BALL BACK'},pdeep:{c:.85,sp:1.15,n:'DEEP PUNT',d:'SPIRAL FOR DISTANCE, THEY RETURN IT'},pooch:{c:.5,sp:1.5,n:'POOCH PUNT',d:'HIGH, END OVER END, PINNED DEEP'}};
 function koStart(yd){P=null;G.pl=null;fx=[];G.los=EZ+(yd||35)*YD;G.spotY=CY;camT=G.los-170;G.phase='kmenu';G.ko={};
  /* full units on the field: 10 on your kick line plus the kicker (11), and their 11: five up front, three, two and the returner deep */
- const x=G.los,kt=G.kt={kick:[],rcv:[]};for(let i=0;i<10;i++){const p=mkP('dl',0,x-4,CY-90+i*20,60,'');p.f=1;kt.kick.push(p)}
+ const x=G.los,kt=G.kt={kick:[],rcv:[]};for(let i=0;i<10;i++){const k=i<5?i:i+1,p=mkP('dl',0,x-9+(k%2?7:-7),clamp(FH*(k+.5)/11,8,FH-8),60,'');p.f=1;kt.kick.push(p)}   /* owner Dec 4: spread across the field like their kick team on a return */
  kt.k=mkP('k',0,x-24,CY,70,'K');kt.k.f=1;
  [[10,-60],[10,-30],[10,0],[10,30],[10,60],[19,-50],[19,0],[19,50],[28,-25],[28,25]].forEach(([d,y])=>{const p=mkP('ol',1,x+d*YD,CY+y,60,'');p.f=-1;kt.rcv.push(p)});
  kt.ret=mkP('wr',1,x+44*YD,CY,60,'');kt.ret.f=-1}
@@ -3476,6 +3476,7 @@ function drawKick(){
  const kw=Math.max(0,k.t),tw=k.kind==='fg'&&!k.blkd?(kw<.12?.12*Math.pow(kw/.12,1.7):kw):kw,u=Math.min(1,tw/k.T);let x=k.from+(k.to-k.from)*u,z=Math.sin(u*Math.PI)*k.h,yy=k.y0!=null?k.y0+(k.y1-k.y0)*u:CY,spin=u*9;
  if(k.pk){const w=Math.pow(u,k.pk);z=k.h*4*w*(1-w);spin=u*30;
   if(!k.fx0&&k.t>=0){k.fx0=1;burst(k.from,yy,6);grass(k.from,yy,10);dust(k.from,yy,8,'#d8c9a0');sfx.hit&&sfx.hit()}   /* contact: a pop of turf and a flash */
+  if(!k.blkd&&k.t>=0)z+=k.h*.3*Math.sin(Math.PI*Math.max(0,Math.min(1,u/.22)));   /* owner Dec 4: it jumps off the foot instead of sliding along the grass */
   k.sl=(k.ok&&u>k.pu-.06&&u<k.pu+.08)?.4:1;   /* slow motion as it goes through */
   if(k.ok&&!k.fx1&&u>=k.pu){k.fx1=1;burst(x,yy,z);if(k.pow)fx.push({t:'SPLIT THE UPRIGHTS!',x:x-40,y:yy-z-24,l:1.1,c:'#ffe14a'})}
   if(u<1){(k.tr=k.tr||[]).push([x,yy,z]);if(k.tr.length>16)k.tr.shift()}}
@@ -3484,7 +3485,12 @@ function drawKick(){
  if(k.blkd){const B=k.blkd;if(!B.bp&&k.kf){let bd=1e9;k.kf.forEach(p=>{if(p.rush){const d=Math.abs(p.y-B.cy)+Math.abs(p.x-B.cx)*.5;if(d<bd){bd=d;B.bp=p}}});if(B.bp){B.bx=B.bp.x;B.by=B.bp.y}}
   const bp=B.bp,lt=Math.min(1,k.t/.2);if(bp){bp.x=B.bx+(B.cx+3-B.bx)*lt;bp.y=B.by+(B.cy-B.by)*lt;bp.f=-1;bp.pose='blk';bp.air=k.t<.7?Math.sin(Math.min(1,k.t/.7)*Math.PI)*9:0;if(k.t>.9)bp.pose=null}
   const c1=.18;if(k.t<c1){const v=k.t/c1;x=k.from+(B.cx-k.from)*v;yy=k.y0+(B.cy-k.y0)*v;z=4+12*v}else{if(!B.hit){B.hit=1;sfx.hit();fx.push({t:'BLOCKED!',x:B.cx,y:B.cy-40,l:1,c:'#ff5a5a'})}const v=k.t-c1;x=B.cx-34*v;yy=B.cy+B.sd*26*v;z=16+26*v-70*v*v;if(z<0){const v2=v-(13/35);z=Math.abs(8*Math.sin(v2*7))*Math.max(0,1-v2*1.5)}spin=k.t*22}}
- camT=k.kind==='fg'?clamp(Math.min(x-200,GPX-W+60),0,FL-W):x-190;
+ camT=k.kind==='fg'?clamp(Math.min(Math.max(x-200,k.from-130),GPX-W+60),0,FL-W):x-190;   /* owner Dec 4: the camera stays on the kick unit until the ball has really left (it used to whip away with the ball) */
+ /* owner Dec 4: the kicker and holder in the field-goal / extra-point unit were never animated, so the ball just left the holder. Now the holder kneels beside the ball, the kicker runs up from behind and swings through it, and the ball pops off his foot. */
+ if(k.kf&&k.kind==='fg'){const kk=k.kf.find(p=>p.role==='k'),hh=k.kf.find(p=>p.role==='h'),yk=k.y0!=null?k.y0:CY;
+  if(kk&&hh){if(k.kst==null){k.kst=[kk.x,kk.y]}const ru=Math.max(0,Math.min(1,(k.t+.55)/.33)),e=ru*ru*(3-2*ru);
+   kk.x=k.kst[0]+(k.from-11-k.kst[0])*e+(k.t>0?Math.min(1,k.t/.3)*13:0);kk.y=k.kst[1]+(yk-k.kst[1])*e;kk.f=1;kk.ph+=k.t<-.22?.3:0;kk.kP=k.t>-.22&&k.t<.7?k.t:null;
+   hh.x=k.from-2;hh.y=yk+9;hh.f=1;hh.ball=false;hh.kneel=k.t<.45}}
  if(k.kf)k.kf.forEach(p=>{if(p.side&&k.t>.2){p.x-=10*(1/60);p.ph+=.1}drawPlayer(p)});
  else{if(!k.ks){k.ks=[mkP('k',0,k.from-40,CY,70,'K'),mkP('h',0,k.from-10,CY,70,'H')];k.ks.forEach(p=>p.f=1)}
   if(k.kind==='fg'&&!k.blkd){const K0=k.ks[0],H0=k.ks[1],yk=k.y0!=null?k.y0:CY,ru=Math.max(0,Math.min(1,(k.t+.55)/.33));

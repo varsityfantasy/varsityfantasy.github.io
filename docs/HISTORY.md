@@ -1929,5 +1929,4 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 ## v916 (Dec 3): first pack note now says the cards are your Varsity Bowl My Team (best players start automatically).
 
 ## v917 (Dec 3): daily tasks list now starts with 'Share your rank card to Instagram'.
-- v
-v918 (scheduled update, Dec 3): 5 basketball finals (MaxPreps scores from the section collector) and 14 basketball box-score team-games (125 lines). Football: nothing pending. players-bb collector triggered. Not filled: Dec 1 Kearny-Fallbrook and Scripps Ranch-Mt. Carmel (collector has them scored on Dec 2, 63-50 and 63-67; schedule says Dec 1).
+- v918 (scheduled update, Dec 3): 5 basketball finals (MaxPreps scores from the section collector) and 14 basketball box-score team-games (125 lines). Football: nothing pending. players-bb collector triggered. Not filled: Dec 1 Kearny-Fallbrook and Scripps Ranch-Mt. Carmel (collector has them scored on Dec 2, 63-50 and 63-67; schedule says Dec 1).

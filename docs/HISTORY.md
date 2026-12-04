@@ -1927,3 +1927,5 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 ## v915 (Dec 3): starter rewards show only undone items; header Shop/Locker brighter cyan; Me tab shows Locker/Shop tiles even without a profile; Welcome pack no longer pops up on join, it waits in the Locker (banner + badge).
 
 ## v916 (Dec 3): first pack note now says the cards are your Varsity Bowl My Team (best players start automatically).
+
+## v917 (Dec 3): daily tasks list now starts with 'Share your rank card to Instagram'.

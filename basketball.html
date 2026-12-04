@@ -4190,7 +4190,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v916 · Dec 3';
+const APP_BUILD='v917 · Dec 3';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -8176,9 +8176,9 @@ function dtMark(keys){
   add.forEach(x=>{k[x]=1});const pay=add.reduce((a,x)=>a+dtPay(x),0);const nx={d:t,k,t:(+o.t||0)+pay};
   S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{dt:nx});
   upsert('picks/'+ME.uid,{dt:nx}).then(()=>{say(`+${pay} tokens · daily task${add.length>1?'s':''}: ${add.map(x=>DT_TASKS.find(y=>y[0]===x)[1]).join(', ')}`);render(true)},()=>{S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{dt:o})})}
-function dtHTML(){const d=dtDone(ME.uid),dl=dlyOf(ME.uid).d===TODAY(),n=DT_TASKS.filter(x=>d[x[0]]).length+(dl?1:0);
+function dtHTML(){const d=dtDone(ME.uid),dl=dlyOf(ME.uid).d===TODAY(),ig1=(k=>`<li class="${d[k]?'ok':''}"><span class="rw-c" aria-hidden="true">${d[k]?'✓':''}</span><span>${esc(DT_TASKS.find(x=>x[0]===k)[1])}</span><b>+${dtPay(k)}</b></li>`)('ig'),n=DT_TASKS.filter(x=>d[x[0]]).length+(dl?1:0);
   return `<div class="rw"><div class="rw-h"><b>Daily tasks</b><small class="muted">${n} of ${DT_TASKS.length+1} today · resets daily</small></div>
-    <ul><li class="${dl?'ok':''}"><span class="rw-c" aria-hidden="true">${dl?'✓':''}</span><span>Daily bonus: play any game</span><b>+${DLY_PAY}</b></li>${DT_TASKS.map(([k,l])=>`<li class="${d[k]?'ok':''}"><span class="rw-c" aria-hidden="true">${d[k]?'✓':''}</span><span>${esc(l)}</span><b>+${dtPay(k)}</b></li>`).join('')}</ul></div>`}
+    <ul>${ig1}<li class="${dl?'ok':''}"><span class="rw-c" aria-hidden="true">${dl?'✓':''}</span><span>Daily bonus: play any game</span><b>+${DLY_PAY}</b></li>${DT_TASKS.filter(x=>x[0]!=='ig').map(([k,l])=>`<li class="${d[k]?'ok':''}"><span class="rw-c" aria-hidden="true">${d[k]?'✓':''}</span><span>${esc(l)}</span><b>+${dtPay(k)}</b></li>`).join('')}</ul></div>`}
 function dlyOf(u){return ((S.picks[u]||{}).dly)||{}}
 function dlyBonus(u){const d=dlyOf(u);return d.t!=null?+d.t||0:50*(+d.n||0)}
 let dlyPend='';

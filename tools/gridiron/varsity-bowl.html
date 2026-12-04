@@ -1565,12 +1565,12 @@ function koRes(q,lane,perf){const t=G.ko.t,from=G.los,y1=CY+(lane-.5)*110;let to
  if(t==='deep'){
   if(q>=.8){lab='TOUCHBACK';yl=25;tb=true;to=GOAL+rnd(14,46)+(perf?rnd(20,50):0)}
   else if(q<.2){lab='OUT OF BOUNDS';yl=40;oob=true;to=from+rnd(32,42)*YD;yy1=CY+(lane>.5?1:-1)*(FH/2-3)}
-  else{yl=Math.round(34-q*10+rnd(-3,3));lab='RETURNED TO THEIR '+yl;const L=clamp(rnd(2,12),2,yl-6);to=GOAL-L*YD;fin=GOAL-yl*YD;rd=Math.abs(to-fin)/150+.25}
-  const dd=(to-from)/YD;T=1.0+dd*.025;h=clamp((to-from)*(oob?.11:.14),48,104);if(perf)lab='BOOMER! TOUCHBACK'}
+  else{yl=Math.round(34-q*10+rnd(-3,3));lab='RETURNED TO THEIR '+yl;const L=clamp(rnd(2,12),2,yl-6);to=GOAL-L*YD;fin=GOAL-yl*YD;rd=Math.abs(to-fin)/100+.4}
+  const dd=(to-from)/YD;T=1.6+dd*.025;h=clamp((to-from)*(oob?.11:.14),48,104);if(perf)lab='BOOMER! TOUCHBACK'}   /* owner Dec 4: a real hang time, and the coverage runs at a believable speed */
  else if(t==='squib'){
   if(q<.2){lab='MISHIT, THEY START AT THEIR 40';yl=40}else{yl=Math.round(34-q*12+rnd(-2,2));lab='SQUIB DOWNED AT THEIR '+yl}
   if(perf){lab='PERFECT SQUIB, DOWNED AT THEIR 18';yl=18}
-  to=GOAL-yl*YD;T=.75+(to-from)/YD*.03;h=13;rd=.55}
+  to=GOAL-yl*YD;T=1.3+(to-from)/YD*.04;h=13;rd=1.0}
  else{to=from+rnd(11,14)*YD;T=1.2;h=26;rec=Math.random()<.05+.5*q*q;lab=rec?'ONSIDE KICK RECOVERED!':'THEY RECOVER THE ONSIDE KICK';yl=Math.round(rnd(48,55));yy1=CY+(lane-.5)*60;rd=.5}
  G.phase='kick';G.kick={kind:'ko',sty:t,from,to,t:-.55,T,h,lab,y0:CY,y1:yy1,tb,oob,rec,rd,fin:fin!=null?fin:to,cov:G.kt.kick,rt:G.kt.rcv,ks:[G.kt.k],ret:G.kt.ret};G.ko=null;
  G.kick.after=()=>{if(rec){G.los=EZ+47*YD;G.spotY=CY;setFD();toSelect()}else{G.koGo=true;startOpp(yl,'KICKOFF')}}}
@@ -1608,7 +1608,7 @@ function fgTap(){const M=G.meter;if(!M||M.done||performance.now()-M.t0<250)retur
 function kAb(){const e=CFG.ros&&CFG.ros.k,a=abOf(e);if(!a)return {m:1};const z=G.zn&&G.zn[e.key]&&G.zn[e.key].on&&a.t==='xf',cl=G.q>=4&&!G.prac;return {m:1+(cl?.25:0)+(z?.5:0),z,cl,a,e}}
 /* owner Nov 27: a good kick clears the posts high (a barely-there kick between the crossbar and the tops, a strong one well above them) and sails out over the stadium.
    r = power over what the distance needs (1 to 1.5): the arc's height goes 40 to 96, and its peak sits right over the uprights */
-function fgArc(k,r){k.h=40+56*clamp((r-1)/.45,0,1);const pu=clamp((GPX-k.from)/(k.to-k.from),.3,.95);k.pu=pu;k.pk=Math.log(.55)/Math.log(pu);k.pow=r>=1.28}
+function fgArc(k,r){const zp=24+22*clamp((r-1)/.45,0,1);k.h=zp/.59;const pu=clamp((GPX-k.from)/(k.to-k.from),.3,.95);k.pu=pu;k.pk=Math.log(.82)/Math.log(pu);k.pow=r>=1.28}   /* owner Dec 4: it goes THROUGH the uprights: between the crossbar (14) and the tips (52), on its way down */
 /* owner Nov 27: timing help. The angles that split the uprights (same width fgResolve uses): [low, high] */
 function aimZone(M){const d=fgDist(),hw=Math.max(3,GPW*(.8+.35*kq('acc'))-Math.max(0,(d-30)*.05)),L=GPX-M.hx;return [Math.atan((CY-hw*kAb().m-M.ky)/L),Math.atan((CY+hw*kAb().m-M.ky)/L)]}
 function fgResolve(){const M=G.meter,dist=fgDist();G.kn=(G.kn||0)+1;
@@ -1620,13 +1620,13 @@ function fgResolve(){const M=G.meter,dist=fgDist();G.kn=(G.kn||0)+1;
  if(ok&&Math.abs(yAt-CY)>hw0)fx.push({t:KA.z?'X-FACTOR: ICE VEINS':'CLUTCH LEG!',x:GPX,y:CY-50,l:1.4,c:KA.z?'#ff9a3f':'#ffd23f'});
  {const kn=CFG.ros.k.n;if(G.xpk){psAdd(kn,'K','xpa');if(ok)psAdd(kn,'K','xpm')}else{psAdd(kn,'K','fga');if(ok)psAdd(kn,'K','fgm')}}
  const lab=ok?"IT'S GOOD!":short?'SHORT!':(yAt<CY?'WIDE LEFT':'WIDE RIGHT');
- const k={kind:'fg',from:M.hx,to:short?M.hx+reach*YD*.95:GPX+90,y0:M.ky,y1:short?M.ky+Math.tan(M.a)*reach*YD*.95:M.ky+Math.tan(M.a)*(GPX+90-M.hx),t:-.55,T:short?1.1:1.9,h:short?34:48,ok,lab,dist,kf:G.kf};
+ const k={kind:'fg',from:M.hx,to:short?M.hx+reach*YD*.95:GPX+90,y0:M.ky,y1:short?M.ky+Math.tan(M.a)*reach*YD*.95:M.ky+Math.tan(M.a)*(GPX+90-M.hx),t:-.55,T:short?.85:1.2,h:short?44:60,ok,lab,dist,kf:G.kf};   /* owner Dec 4: a real kick: leaves the foot fast and sails through quickly */
  if(!short)fgArc(k,clamp(reach/dist,1,1.5));
  G.phase='kick';G.kick=k;G.kf=null;
  if(G.xpk){G.xpk=false;k.after=()=>{if(ok)G.score[0]+=1;if(G.over)return toFinal();startOpp(25,'KICKOFF')};return}
  k.after=()=>{if(ok){G.score[0]+=3;startOpp(25,'KICKOFF')}else{startOpp(fgMissYl(G.los),'MISSED FG')}};burn(6)}
 function fgSettle(acc){const dist=fgDist();G.kn=(G.kn||0)+1;let p=.99-(.0175-.009*kq('rng'))*Math.max(0,dist-18)+(kq('acc')-.5)*.14-kTire();p*=.55+.45*acc;p=clamp(p,.04,.985);const ok=Math.random()<p;
- const from=G.los,to=FL-16;G.phase='kick';G.kick={kind:'fg',from,to,t:-.55,T:1.5,h:44,ok,lab:ok?'FIELD GOAL IS GOOD! +3':'NO GOOD',dist:dist};if(ok){const k=G.kick;k.to=GPX+90;k.T=1.9;fgArc(k,1+.5*clamp(1-(dist-25)/30,0,1))}
+ const from=G.los,to=FL-16;G.phase='kick';G.kick={kind:'fg',from,to,t:-.55,T:1.5,h:44,ok,lab:ok?'FIELD GOAL IS GOOD! +3':'NO GOOD',dist:dist};if(ok){const k=G.kick;k.to=GPX+90;k.T=1.2;fgArc(k,1+.5*clamp(1-(dist-25)/30,0,1))}
  G.kick.after=()=>{if(ok){G.score[0]+=3;startOpp(25,'KICKOFF')}else{startOpp(fgMissYl(G.los),'MISSED FG')}};burn(6)}
 
 /* ---------- the opponent's drive (simulated) ---------- */
@@ -3431,11 +3431,16 @@ function drawKickoff(k){
  const T=k.T,rd=k.rd,w=cl((t-T)/Math.max(rd,.5),0,1),ws=sm(w),done=t>=T+rd;
  /* kicker: run-up, strike, follow through */
  const kk=k.ks[0];kk.x=from-60+53*ru+(t>0?koSm(cl(t/.4,0,1))*18:0);kk.y=CY;kk.f=1;kk.ph+=(t<-.22)?.3:0;kk.kP=t>-.22&&t<.7?t:null;
- /* hands team: runs up with the kicker, then sprints down the field and closes on the ball carrier */
- k.cov.forEach((p,i)=>{const c0=k.c0[i],r=cl(tt/(T*1.1),0,1);let px=c0[0]+14*ru+(Math.min(to,GOAL+60)-c0[0])*r*(.86+.015*i),py=c0[1]+(k.y1-c0[1])*r*(.18+.1*(i%3));
-  px=Math.min(px,to-8-i*2);if(t>T){const tx=(k.fin||to)+9+(i*7)%26,ty=(k.car?k.car.y:k.y1)+(i-4.5)*5;const e=sm(cl((t-T)/Math.max(rd,.6),0,1));px+=(tx-px)*e;py+=(ty-py)*e}
+ /* owner Dec 4: the hands team RUNS: each man sprints downfield at his own steady speed (set so the lead man reaches the returner just as he is brought down), funnels toward the ball, then wraps up the returner. The returner is worked out first so they can chase him. */
+ const TT=T+rd,fin0=(k.fin!=null?k.fin:to);
+ let rx,ry;{const R0=k.ret;if(dp&&!k.oob){const e=sm(cl(tt/(T*.9),0,1));rx=k.rs[0]+(to-k.rs[0])*e;ry=k.rs[1]+(k.y1-k.rs[1])*e;if(u>=1&&k.fin!==to){rx=to+(k.fin-to)*ws;ry=k.y1+(CY-k.y1)*.35*ws+Math.sin(w*Math.PI*2)*11}}else{rx=to;ry=k.y1}}
+ if(!k.cvv){k.cvv=k.cov.map((p,i)=>{const c0=k.c0[i],tx=fin0+9+(i*7)%26;return Math.max(40,(tx-c0[0]-14)/Math.max(.8,TT))*(i===k.lead?1:.8+.15*((i*5)%7)/6)});
+  let bd=1e9;k.lead=0;k.cov.forEach((p,i)=>{const d=Math.abs(k.c0[i][1]-k.y1);if(d<bd){bd=d;k.lead=i}});k.cvv[k.lead]=Math.max(40,(fin0+9-k.c0[k.lead][0]-14)/Math.max(.8,TT))}
+ k.cov.forEach((p,i)=>{const c0=k.c0[i],lead=i===k.lead,v=k.cvv[i],run=Math.max(0,t+.3);let px=c0[0]+14*ru+v*run,py=c0[1]+(ry-c0[1])*sm(cl(tt/Math.max(.5,TT),0,1))*(lead?.97:.3+.35*((i*3)%5)/4);
+  if(!done)px=Math.min(px,rx-7-(lead?0:5+i*2));
+  if(done){const e=sm(cl((t-TT)/.5,0,1)),sx2=fin0+9+(i*7)%26-18,sy2=ry+(i-4.5)*5;px+=(Math.min(px,rx+6+(i%3)*4)-px)*e;py+=(sy2-py)*e*.5}
   if(p===k.car){px=k.cs[0]+(to-k.cs[0])*sm(cl(u*1.05,0,1));py=k.cs[1]+(k.y1-k.cs[1])*sm(cl(u*1.05,0,1))}
-  p.x=px;p.y=py;p.f=1;if(t>=-.4&&!(t>T+rd))p.ph+=.24});
+  p.x=px;p.y=clamp(py,8,FH-8);p.f=1;p.moving=!done;if(t>=-.4&&!(t>TT))p.ph+=.2+Math.min(.1,v/900)});
  /* receiving team: backpedals into a wall around the catch (squib/onside: breaks to the ball), then blocks while the return runs */
  const catchX=dp&&!k.oob?to:to;
  k.rt.forEach((p,i)=>{const r0=k.r0[i],s=sm(cl(tt/(T*.85),0,1));let tx,ty;
@@ -3449,6 +3454,7 @@ function drawKickoff(k){
  if(dp){const e=sm(cl(tt/(T*.9),0,1));let px=k.rs[0]+(to-k.rs[0])*e,py=k.rs[1]+(k.y1-k.rs[1])*e;
   if(!k.oob&&u>=1&&k.fin!==to){px=to+(k.fin-to)*ws;py=k.y1+(CY-k.y1)*.35*ws+Math.sin(w*Math.PI*2)*11}
   R.x=px;R.y=py;R.f=-1;if(tt>0&&!(u>=1&&(k.tb||done)))R.ph+=.2;R.pose=(!k.oob&&u>.78&&u<1)?'up':null;if(!k.oob&&u>=1)R.ball=true}
+ if(dp&&!k.oob&&u>=1){const e=sm(cl((t-TT)/.4,0,1));R.rot=-Math.PI*.5*e;R.air=Math.sin(e*Math.PI)*2;if(t>TT-.25)k.cov.forEach((p,i)=>{if(Math.hypot(p.x-R.x,p.y-R.y)<46)p.pose='reach'})}   /* the tackle: the first men there wrap him up and he goes down */
  if(k.car&&k.car!==R&&u>=1){k.car.ball=true;k.car.pose=null;if(k.car.f===undefined)k.car.f=-1}
  if(k.car&&k.car!==R&&u>.8&&u<1)k.car.pose='reach';
  if(k.car&&done&&!k.tk){k.tk=1;burst(k.car.x,k.car.y,8);if(dp&&k.fin!==to)sfx.hit&&sfx.hit()}
@@ -3473,7 +3479,7 @@ function drawKickoff(k){
 function drawKick(){
  const k=G.kick;if(k.kind==='ko')return drawKickoff(k);
  /* owner Dec 3: FG/XP: the ball sits on the kicker's foot for a moment and is pushed off (it was leaving the instant of contact and looked like it was just flying) */
- const kw=Math.max(0,k.t),tw=k.kind==='fg'&&!k.blkd?(kw<.12?.12*Math.pow(kw/.12,1.7):kw):kw,u=Math.min(1,tw/k.T);let x=k.from+(k.to-k.from)*u,z=Math.sin(u*Math.PI)*k.h,yy=k.y0!=null?k.y0+(k.y1-k.y0)*u:CY,spin=u*9;
+ const kw=Math.max(0,k.t),tw=kw,u=Math.min(1,tw/k.T);let x=k.from+(k.to-k.from)*u,z=Math.sin(u*Math.PI)*k.h,yy=k.y0!=null?k.y0+(k.y1-k.y0)*u:CY,spin=u*9;
  if(k.pk){const w=Math.pow(u,k.pk);z=k.h*4*w*(1-w);spin=u*30;
   if(!k.fx0&&k.t>=0){k.fx0=1;burst(k.from,yy,6);grass(k.from,yy,10);dust(k.from,yy,8,'#d8c9a0');sfx.hit&&sfx.hit()}   /* contact: a pop of turf and a flash */
   if(!k.blkd&&k.t>=0)z+=k.h*.3*Math.sin(Math.PI*Math.max(0,Math.min(1,u/.22)));   /* owner Dec 4: it jumps off the foot instead of sliding along the grass */
@@ -3502,7 +3508,7 @@ function drawKick(){
  if(k.kind==='ko'&&k.ks){const kk=k.ks[0];kk.x=Math.min(k.from-3,k.from-24+k.t*90);kk.ph+=.25}
  const sx=Math.round(x-camX),sy=Math.round(FT+yy);rect(sx-3,sy,6,3,'rgba(0,0,0,.35)');
  if(k.tr)k.tr.forEach((q,i,A)=>{const a=(i+1)/A.length*.55;rect(Math.round(q[0]-camX),Math.round(FT+q[1]-q[2]-2),2,2,(k.pow?'rgba(255,225,74,':'rgba(255,255,255,')+a+')')});
- fball(sx,sy-Math.round(z)-2,spin);
+ fball(sx,sy-Math.round(z)-2,spin,k.kind==='fg'&&k.t>=0?1.5:1);
  if(k.kind!=='fg'){rect(0,14,W,16,'rgba(0,0,0,.5)');txt(k.kind==='punt'?'PUNT':'KICK',W/2,18,'#fff',1,'c')}
  if(u>=1){rect(0,H-44,W,28,'rgba(0,0,0,.72)');txt(k.lab,W/2,H-38,k.kind==='fg'?(k.ok?'#ffe14a':'#ff5a5a'):'#fff',2,'c');if(k.t>k.T+1.3&&!k.go){k.go=true;const a=k.after;G.kick=null;if(G.over)return toFinal();a()}}}
 function drawMeter(){

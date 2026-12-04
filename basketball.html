@@ -3458,7 +3458,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
             var files={};L.forEach(function(f,i){files[f]=x[i]});
             if(L.some(function(f){return typeof files[f]!=='string'||!files[f]}))return;/* v-ota: every listed file must have arrived whole, or nothing is swapped */
             for(var f in files)if(/\.html$/.test(f)&&files[f].indexOf('</html>')<0)return;
-            if(files['index.html'].indexOf('APP_BUILD=')<0)return;
+            if(files['index.html'].indexOf('APP_BUILD=924')<0)return;
             return put('pk',{ver:m[1],files:files});
           })})})}).catch(function(){})}
   setTimeout(check,6000);
@@ -4190,7 +4190,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v923 · Dec 4';
+const APP_BUILD=924'v923 · Dec 4';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

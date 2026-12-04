@@ -1936,3 +1936,4 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 ## v922 (Dec 4): Varsity Bowl: an active second RB or second TE is a real starter (double-back set; the TE moves to a receiver spot; 2 TE puts the second TE out wide), and with two backs the double-back formations come up much more often. Default lineup stays 1 QB, 1 RB, 1 TE, 3 WR + 4 DL, 3 LB, 4 DB, no linemen.
 
 ## v923 (Dec 4): Varsity Bowl kicks: the FG/XP kicker and holder are now animated (holder kneels beside the ball, kicker runs up and swings through it, ball pops off the foot with a hop), camera stays on the kick unit until the ball leaves; your own kickoff team lines up spread across the field like the kick-return coverage.
+- v924: Varsity Bowl kicks: faster FG flight through the uprights, bigger ball, kicker/holder animate; own kickoff now a real run (coverage sprints, returner tackled).

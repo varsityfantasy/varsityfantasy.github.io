@@ -15,6 +15,7 @@
 | Sign-up, tutorial, first session | onboarding-designer |
 | Basketball-only | basketball-engineer |
 | Scores | scores-clerk |
+| Wrong/missing schedules, kickoff times | schedule-steward |
 | Schools, aliases, logos | roster-data-steward |
 | Player stats | stats-data-steward, ovr-analyst |
 | Accounts, SQL | backend-guardian |

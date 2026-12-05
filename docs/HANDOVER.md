@@ -39,3 +39,7 @@ Blunt, informal, sometimes frustrated by slow or floaty animations. Wants things
 - Autonomy: fix, test, ship; ask interactive clarifying questions when it helps. Poor quality/effort is what makes him angry.
 - Extra agents wanted: Bowl camera/HUD, accessibility and small phones (both added).
 - Agents/skills live in `.claude/agents` (32) and `.claude/skills` (34); router in `docs/ROUTING.md`.
+- Slow/buggy: owner rarely notices it but wants NO user to notice (performance-engineer, accessibility-small-phones).
+- Data problems that hit most: missing players or logos, wrong schedules, missing scores (cards-engineer, roster-data-steward, schedule-steward, scores-clerk).
+- Discovery: word of mouth/school plus Instagram posts about games and certain players (@varsity fantasy Instagram). Likely drop-off: right after the first pack (owner unsure, no analytics yet): onboarding-designer should measure/guess taps and clarity from sign-up to first Bowl game.
+- Agents now 33 (schedule-steward added).

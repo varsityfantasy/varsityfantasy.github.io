@@ -32,3 +32,10 @@ Playwright with `/usr/bin/google-chrome --no-sandbox`. Build a preview with `pyt
 
 ## Owner style
 Blunt, informal, sometimes frustrated by slow or floaty animations. Wants things to look like real football (real speed, real tackles). Wants a one or two sentence summary of what changed, plus anything he should know. Declined ideas live in CLAUDE.md "Rules to keep".
+
+## Owner answers (Dec 5)
+- Pain points: Bowl animations, Bowl gameplay feel, data problems, slow/buggy app.
+- Priority next month: get more users (onboarding, sharing, social, notifications).
+- Autonomy: fix, test, ship; ask interactive clarifying questions when it helps. Poor quality/effort is what makes him angry.
+- Extra agents wanted: Bowl camera/HUD, accessibility and small phones (both added).
+- Agents/skills live in `.claude/agents` (32) and `.claude/skills` (34); router in `docs/ROUTING.md`.

@@ -26,6 +26,7 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 ## Standing preferences from the owner
 - After each change: commit and push to `main`. Do NOT send preview files after app changes (owner, Nov 9 2026): only send them (`make_previews.py`, then SendUserFile both `varsity-basketball.html` and `varsity-football.html`) when the owner asks for them.
 - The owner also has a private artifact page with both previews: https://claude.ai/artifact/2xj2HfG4M4WiKrj7TnxFmL (slug `0fe0f16f-75c5-4b8c-a206-03dac0615e2b`; the files are `index.html` = basketball, `varsity-basketball.html`, `varsity-football.html`). Republish it with the new preview files after changes if asked to show it in the side panel.
+- Agents/skills work mode (owner, Dec 5): fix, test, ship; but ask the owner clarifying questions with AskUserQuestion whenever insight would help (he welcomes them). Quality and effort must be high: he gets angry at sloppy work, not at questions. Priority this month: get more users. Top pain points: Bowl animations, Bowl feel, data problems, slow/buggy app.
 - Short replies. Say what changed in one or two sentences, mention anything the owner should know.
 - No approval step (owner, Nov 6 2026): make the change, test it, ship it. (Earlier the owner wanted a picture before each change; that is withdrawn.)
 - Test changes in a browser (Playwright with `/usr/bin/google-chrome --no-sandbox`, open a preview file) before shipping.
@@ -44,5 +45,5 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 - `docs/HANDOVER.md`: catch-up for a fresh session (recent work, open items, checklist).
 - `docs/SCORES_TASK.md`: the daily score-update scheduled task prompt. Scheduled tasks are per account: recreate it on a new account.
 - `.claude/skills/`: saved skills (ship-release, bowl-qa-harness, game-feel-check, bowl-kicking, ...). Use them; `tools/gridiron/qa/` holds the Bowl test harness.
-- `.claude/agents/` (30 niche agents) and `docs/ROUTING.md` (which agents to send for which problem). When the owner reports something to fix, route with that table, send only the 1-3 that fit, then release-manager ships.
+- `.claude/agents/` (32 niche agents) and `docs/ROUTING.md` (which agents to send for which problem). When the owner reports something to fix, route with that table, send only the 1-3 that fit, then release-manager ships.
 - `docs/HISTORY.md`: one note per version (append new notes there, not here).

@@ -22,6 +22,8 @@
 | Slow/heavy | performance-engineer |
 | Not sure what is broken | qa-tester |
 | Looks off | ui-designer |
+| Camera, scoreboard/HUD, on-screen text in the Bowl | bowl-camera-hud |
+| Small phones, fit, readability | accessibility-small-phones |
 | Social, growth | growth-marketer |
 | Data license, partners | partnerships-drafter |
 | Legal/company questions | legal-prep-assistant |

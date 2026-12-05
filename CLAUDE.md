@@ -43,4 +43,5 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 - `docs/NOTES.md`: accounts/profiles, basketball decisions, other sections, daily score update, MaxPreps, marketing, owner-only to-dos.
 - `docs/HANDOVER.md`: catch-up for a fresh session (recent work, open items, checklist).
 - `docs/SCORES_TASK.md`: the daily score-update scheduled task prompt. Scheduled tasks are per account: recreate it on a new account.
+- `.claude/skills/`: saved skills (ship-release, bowl-qa-harness, game-feel-check, bowl-kicking, ...). Use them; `tools/gridiron/qa/` holds the Bowl test harness.
 - `docs/HISTORY.md`: one note per version (append new notes there, not here).

@@ -1938,3 +1938,5 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 ## v923 (Dec 4): Varsity Bowl kicks: the FG/XP kicker and holder are now animated (holder kneels beside the ball, kicker runs up and swings through it, ball pops off the foot with a hop), camera stays on the kick unit until the ball leaves; your own kickoff team lines up spread across the field like the kick-return coverage.
 - v924: Varsity Bowl kicks: faster FG flight through the uprights, bigger ball, kicker/holder animate; own kickoff now a real run (coverage sprints, returner tackled).
 - v925: Varsity Bowl: scrambles nerfed, handoffs snap faster, two-back sets let you hand off to either back (different run each).
+
+## v927 (Dec 4, scheduled score update): 51 pending basketball games scored, plus finals not in the schedule, from the section collector (MaxPreps) and High School On SI / MaxPreps scoreboards (St. Joseph at Lakeside Dec 4 left out: sources disagree). Football state regionals added: Cathedral Catholic 24-7, Valley Center 28-14, Xavier Prep over Hoover 23-8. 10 team box scores added; players-bb collector triggered.

@@ -41,4 +41,5 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 
 ## Where details are
 - `docs/NOTES.md`: accounts/profiles, basketball decisions, other sections, daily score update, MaxPreps, marketing, owner-only to-dos.
+- `docs/HANDOVER.md`: catch-up for a fresh session (recent work, open items, checklist).
 - `docs/HISTORY.md`: one note per version (append new notes there, not here).

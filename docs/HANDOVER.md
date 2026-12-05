@@ -43,3 +43,12 @@ Blunt, informal, sometimes frustrated by slow or floaty animations. Wants things
 - Data problems that hit most: missing players or logos, wrong schedules, missing scores (cards-engineer, roster-data-steward, schedule-steward, scores-clerk).
 - Discovery: word of mouth/school plus Instagram posts about games and certain players (@varsity fantasy Instagram). Likely drop-off: right after the first pack (owner unsure, no analytics yet): onboarding-designer should measure/guess taps and clarity from sign-up to first Bowl game.
 - Agents now 33 (schedule-steward added).
+
+## Dashboard plan (owner answers, Dec 5) - NOT BUILT YET
+Use agent `dashboard-analyst` + skill `owner-dashboard`. An admin dashboard and `tools/sql/owner_brief.sql` already exist (sign-ups, active users, minutes, tabs, packs, errors, leagues).
+Add (counts only, no personal data, admin accounts excluded, SQL delivered as a file for the owner to run):
+1. First-session steps: first pack opened, first Bowl game started, first Bowl game finished.
+2. Return visits: share of users back on day 1 and day 7.
+3. Where users come from: which link/Instagram post/school brought them (a source tag on the link; counts per source).
+Reporting the owner chose: a weekly plain-language summary (what grew, what dropped, one suggestion) AND alerts on big changes (sign-ups or errors spike/drop). Not on-demand only.
+Alerts/weekly summary need a scheduled task on the new account (see docs/SCORES_TASK.md for how tasks are recreated); keep each run short to save credits.

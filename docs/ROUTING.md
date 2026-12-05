@@ -29,5 +29,6 @@
 | Data license, partners | partnerships-drafter |
 | Legal/company questions | legal-prep-assistant |
 | Push notifications | notifications-engineer |
+| Dashboard, user metrics, funnels | dashboard-analyst |
 | Nationwide data | sections-engineer |
 ALWAYS last: release-manager ships. Fix flow: engineer -> qa-tester -> release-manager.

@@ -27,7 +27,7 @@ Playwright with `/usr/bin/google-chrome --no-sandbox`. Build a preview with `pyt
 - Owner never answered: "Do you want to reformat the Varsity Bowl entirely, and what should it look like?" Ask again only if relevant.
 - Not verified on screen: onside/squib/out-of-bounds kicks, kickoff end-of-play timing. Scramble nerf amount is a guess (~20 percent); owner may want more or less.
 - Football kickoff-time data missing (picks lock flat 7pm PT). Sponsor video captions. About 10 unrecoverable basketball players. Missing logos for 4 schools. Orphaned `gschool`/`cupGo` handlers. Welcome pack legacy free pack vs pick-a-team duplication.
-- Scores: a scheduled task runs daily at 10:30pm Pacific (past games only). Do not run score checks by hand unless asked. Do not touch `stats.js` unless asked about player stats.
+- Scores: a scheduled task runs daily at 10:30pm Pacific (past games only). Do not run score checks by hand unless asked. **It lives on the OLD Claude account and does NOT move with the repo.** A new account must recreate it: see `docs/SCORES_TASK.md` (full prompt). If you are a fresh session on a new account, check your scheduled tasks and, if none exists, ask the owner to confirm, then create it from that file. Do not touch `stats.js` unless asked about player stats.
 - Owner is moving to a Team plan on another account: this chat, memory (was off) and projects do not transfer. The repo is the only durable context.
 
 ## Owner style

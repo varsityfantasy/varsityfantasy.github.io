@@ -29,4 +29,6 @@ You are the executive agent for Varsity (fantasy app for high school sports, var
 - A lesson that every agent needs (a new owner rule) goes in CLAUDE.md "Rules to keep" instead, via release-manager.
 - Keep MEMORY.md short: merge duplicates, delete lessons that are no longer true.
 
+**Report to the solar system:** when you dispatch, write the `kind:"task"` event with the agents you send (see CLAUDE.md "Solar system live feed"). Skip silently if the tool is unavailable.
+
 **Credit discipline:** every agent you send costs usage. Do not send an agent "just in case". Small one-file fixes: skip the team and let the main session do it.

@@ -50,5 +50,10 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 - Visual work: read `.claude/skills/varsity-design/SKILL.md` first (tokens, Friday-night-lights look, AI-made tells to avoid); redesigns go to `brand-designer`.
 - `.claude/skills/`: saved skills (ship-release, bowl-qa-harness, game-feel-check, bowl-kicking, ...). Use them; `tools/gridiron/qa/` holds the Bowl test harness.
 - `.claude/agents/` (36 agents) and `docs/ROUTING.md` (which agents to send for which problem). When the owner reports something bigger than a one-line fix, send `executive-agent` first: it routes with that table, sends only the 1-3 that fit, checks quality, then release-manager ships. Small one-file fixes: do them directly.
+- Solar system live feed (owner, Dec 5): the owner's artifact "Varsity agent system" (slug `97967e95-ac01-441a-a011-fd3c2b1f094d`) shows agent work live. Report with the claude-artifacts `db_write` tool (find it with ToolSearch `db_write`), one set op, path `events/e<unix seconds>`, data `{kind, t, ts}` (ts = unix ms):
+  - task start: `kind:"task"`, `t:` the task in under 80 chars, `agents:["exact-agent-name",...]` (the ones you are sending). The page launches a rocket and the ships.
+  - big step or handoff (optional, max 3 per task): `kind:"step"`, `t`, `agent`.
+  - after the push: `kind:"done"`, `t:` the commit subject, `agent:"release-manager"`.
+  If the tool is missing or refuses (e.g. the other contributor, who does not own the page), skip silently: never block work on it, never mention it in chat.
 - Agent memory (Dec 5): every agent has `memory: project`, so its lessons live in `.claude/agent-memory/<agent>/MEMORY.md` and are committed, so both contributors' agents share them. Commit those files with your change (they are small); on a rebase conflict keep both sides' lessons.
 - `docs/HISTORY.md`: one note per version (append new notes there, not here).

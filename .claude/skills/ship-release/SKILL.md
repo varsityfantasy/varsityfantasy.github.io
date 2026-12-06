@@ -13,4 +13,5 @@ description: Ship any Varsity change safely: version bump, basketball rebuild, c
 7. `git add` explicit paths only: sw.js index.html basketball.html docs/HISTORY.md docs/DOCMAP.md + the files you changed. Add `ovr/*.json`, `ovr.js` and `tools/data/ovr_state.json` only when you rebuilt overalls.
 8. Commit with the attribution trailers from the session reminder, then `git pull --rebase --autostash`, then `git push`.
 9. A NEW code file the iOS app loads must be in `ota-files.txt` (see ios-ota-update).
-10. Reply in 1-2 sentences: what changed, anything the owner must know. Do NOT send preview files unless asked.
+10. After the push, report `kind:"done"` with the commit subject to the solar system (CLAUDE.md "Solar system live feed"); skip silently if the tool is unavailable.
+11. Reply in 1-2 sentences: what changed, anything the owner must know. Do NOT send preview files unless asked.

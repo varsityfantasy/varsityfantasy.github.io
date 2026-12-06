@@ -5,7 +5,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 ## Docs
 | File | Size | What is in it | When | How |
 |---|---|---|---|---|
-| `CLAUDE.md` | 9 KB | Rules, workflow, owner preferences, 'Rules to keep' | Every session, first | Read whole (small) |
+| `CLAUDE.md` | 10 KB | Rules, workflow, owner preferences, 'Rules to keep' | Every session, first | Read whole (small) |
 | `docs/HANDOVER.md` | 7 KB | Catch-up: recent work, open items, owner answers, dashboard plan | Fresh session / new account | Read whole (small) |
 | `docs/ROUTING.md` | 2 KB | Which agent fixes which problem | Before sending agents | Read whole (small) |
 | `docs/DOCMAP.md` | 7 KB | This index | Before opening any other doc or big file | Read whole |

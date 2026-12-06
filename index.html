@@ -1131,21 +1131,7 @@ select option{background:#0B1730;color:#EAF0F8}
 @media (max-width:759px){.br{grid-template-columns:repeat(var(--cols),78vw);scroll-snap-type:x mandatory}.br-col{scroll-snap-align:start}.gm-grid{grid-template-columns:1fr}}
 
 /* draft room */
-.dr-top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
-.dr-timer{min-width:150px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.dr-timer b{font:900 2.4rem/1 var(--f-display);color:#fff;font-variant-numeric:tabular-nums}
-.dr-timer i{display:block;width:150px;height:8px;border-radius:999px;background:#13284D;overflow:hidden}.dr-timer i span{display:block;height:100%;background:linear-gradient(90deg,#2F6BFF,#FFC23D);transition:width 1s linear}
-.dr-timer.low b{color:#FF6B6B;animation:drPulse 1s ease-in-out infinite}.dr-timer.low i span{background:#FF6B6B}
-@keyframes drPulse{50%{transform:scale(1.08)}}
-.dr-needs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}.dr-needs small{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-right:4px}
-.dr-auto{display:inline-flex;gap:6px;align-items:center;margin-left:auto;font-size:.85rem;font-weight:600;color:#BFD3FF;cursor:pointer}.dr-auto input{accent-color:#FFC23D}
 .dr-snd{all:unset;cursor:pointer;font-size:.8rem;font-weight:700;color:#BFD3FF;padding:5px 10px;border-radius:999px;border:1px solid var(--line)}
-.dr-tabs,.dr-pos{margin:8px 0;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.dr-tabs .chip,.dr-pos .chip{flex:none}
-.dr-best{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.dr-best li{display:grid;grid-template-columns:1.6rem 36px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
-.dr-rk{font:900 1rem var(--f-display);color:var(--muted)}
-.dr-best .lt{display:flex;flex-direction:column;min-width:0}.dr-best .lt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dr-best .lt i{font-style:normal;font-size:.78rem;color:var(--muted);display:flex;gap:6px;align-items:center}
-.dr-best .pv{display:flex;flex-direction:column;align-items:flex-end}.dr-best .pv b{font:900 1.2rem/1 var(--f-display)}.dr-best .pv small{font-size:.68rem;color:var(--muted)}
 .dr-set{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:8px 0}
 .dboard{border-collapse:separate;border-spacing:4px;min-width:100%}.dboard th{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:4px 6px;white-space:nowrap}
 .dboard td{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-width:120px;height:52px;vertical-align:top;font-size:.8rem}
@@ -1167,7 +1153,176 @@ select option{background:#0B1730;color:#EAF0F8}
 @media (prefers-reduced-motion:no-preference){#dr-ann .an>*{animation:anIn .5s cubic-bezier(.2,.9,.3,1.2) both}#dr-ann .an>*:nth-child(2){animation-delay:.12s}#dr-ann .an>*:nth-child(3){animation-delay:.3s}#dr-ann .an>*:nth-child(4){animation-delay:.5s}}
 @keyframes anIn{from{opacity:0;transform:translateY(24px) scale(.9)}}
 .dr-confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:160;pointer-events:none;border-radius:2px}
-@media (max-width:759px){.dr-best li{grid-template-columns:1.2rem 32px minmax(0,1fr) auto;row-gap:6px}.dr-best li .btn{grid-column:3/5;justify-self:end}.dr-auto{margin-left:0}.dr-timer{align-items:flex-start}}
+/* draft room, full screen (step 2, mock-up draft-A6-app). Its own layer over the app with its own bottom tabs. */
+html.dx-on,html.dx-on body{overflow:hidden!important}
+html.dx-on #toast{bottom:calc(190px + env(safe-area-inset-bottom,0px))!important}   /* app toasts clear the Draft button and the pick note */
+#dx{position:fixed;inset:0;z-index:66;background:var(--bg);color:var(--ink);font-family:var(--f-body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#dx button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;margin:0}
+#dx button:focus-visible,#dx [tabindex]:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+#dx-in{position:relative;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.dx-ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dx-top{flex:none;padding:4px 16px 0}
+.dx-hd{display:flex;align-items:center;gap:6px;height:48px}
+.dx-bk{width:32px;height:40px;margin-left:-8px!important;display:grid;place-items:center;color:var(--muted)!important}
+.dx-t{flex:1;min-width:0}
+.dx-t b{display:block;font:800 19px/1.05 var(--f-display);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-t small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.dx-ap{display:flex;align-items:center;gap:8px;font-size:13px!important;color:var(--muted)!important;height:40px}
+.dx-tg{width:36px;height:22px;border-radius:11px;background:var(--tint);position:relative;flex:none;transition:background .15s}
+.dx-tg::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:left .15s}
+.dx-tg.on{background:var(--accent)}.dx-tg.on::after{left:17px;background:#fff}
+/* the clock: gold when it's you, calm navy when someone else is picking */
+.dx-otc{margin-top:6px;background:rgba(255,194,61,.10);box-shadow:inset 0 0 0 1px rgba(255,194,61,.28);border-radius:14px;overflow:hidden}
+.dx-otc .r{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px}
+.dx-otc .who,.dx-wb .who{flex:1;min-width:0}
+.dx-otc strong{display:block;font:800 26px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+.dx-otc small{display:block;font:500 13px/1.3 var(--f-body);margin-top:5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-otc .clk{font:900 48px/1 var(--f-display);font-variant-numeric:tabular-nums;padding:4px 4px 0;color:var(--ink)}
+.dx-otc .clk.low,.dx-wb .clk.low{color:var(--neg)}
+.dx-tb{height:3px;background:rgba(255,194,61,.12)}.dx-tb i{display:block;height:100%;background:rgba(255,194,61,.6);transition:width .25s linear}
+.dx-wb{margin-top:6px;background:var(--surface2);border-radius:14px;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;padding:0 16px}
+.dx-wb .who{padding:10px 0}
+.dx-wb small{display:block;font-size:13px;color:var(--muted)}
+.dx-wb b{display:block;font:800 22px/1.05 var(--f-display);text-transform:uppercase;letter-spacing:.01em;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-wb .clk{font:800 38px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.dx-wb .nc{font-size:13px;color:var(--muted)}
+.dx-wb .dx-tb{flex-basis:calc(100% + 32px);margin:0 -16px;background:var(--line)}.dx-wb .dx-tb i{background:var(--muted)}
+/* pick strip */
+.dx-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 2px}
+.dx-ce{height:52px;border-radius:10px;background:var(--surface);padding:8px 9px 0;display:flex;flex-direction:column;gap:6px;min-width:0;overflow:hidden}
+.dx-ce small{font:500 12px/1 var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-ce>span{display:flex;align-items:center;min-width:0;font:700 15px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.dx-ce>span em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.dx-ce .dxp{width:22px;font-size:11px;margin-right:5px}
+.dx-ce.next>span{color:var(--muted)}
+.dx-ce.now.gold{box-shadow:inset 0 0 0 1.5px var(--accent)}.dx-ce.now.gold small,.dx-ce.now.gold>span{color:var(--accent)}
+.dx-ce.now.blue{box-shadow:inset 0 0 0 1.5px var(--bar)}
+.dx-ce.mine{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,194,61,.45)}.dx-ce.mine small{color:var(--accent)}
+/* position chip: solid, one size everywhere */
+.dxp{display:inline-block;flex:none;min-width:24px;text-align:center;font:800 12px/1 var(--f-display);letter-spacing:.03em;padding:3px 2px 2px;border-radius:4px;margin-right:6px;color:#0b1220;background:var(--df)}
+.dxp.QB{color:#1a0d05;background:var(--qb)}.dxp.RB{color:#04201b;background:var(--rb)}.dxp.WR{color:#06142b;background:var(--wr)}.dxp.TE{color:#1b0b2e;background:var(--te)}.dxp.K{color:#221b05;background:#D9C27A}
+.dxp.PG{color:#1a0d05;background:var(--qb)}.dxp.SG{color:#06142b;background:var(--wr)}.dxp.SF{color:#04201b;background:var(--rb)}.dxp.PF{color:#1b0b2e;background:var(--te)}.dxp.C{color:#2a0a10;background:#FF8FA3}
+/* scrolling area */
+.dx-body{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 16px 20px}
+.dx-body.has-db{padding-bottom:84px}
+.dx-body.t-bd{overflow:auto;padding:10px 0 20px}
+.dx-flt{display:flex;align-items:center;justify-content:space-between;margin-top:10px;height:34px}
+.dx-seg{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;margin-right:8px;-webkit-mask-image:linear-gradient(90deg,#000 86%,transparent);mask-image:linear-gradient(90deg,#000 86%,transparent)}
+.dx-seg::-webkit-scrollbar{display:none}
+.dx-seg.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 86%,transparent)}
+.dx-seg button{flex:none;font:700 15px/1 var(--f-display)!important;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)!important;padding:8px 9px 7px!important;border-radius:8px}
+.dx-seg button.on{color:var(--ink)!important;background:var(--tint)!important}
+.dx-seg button:last-child{margin-right:24px!important}
+.dx-sr{width:34px;height:34px;display:grid;place-items:center;color:var(--muted)!important;flex:none}
+.dx-flt.srch input{flex:1;min-width:0;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 15px var(--f-body);padding:0 10px;margin-right:6px}
+.dx-flt.srch input:focus{outline:none;border-color:var(--bar)}
+.dx-flt.srch input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.dx-th,.dx-ls .dx-r{display:grid;grid-template-columns:28px 28px minmax(0,1fr) 36px 48px 80px;align-items:center}
+.dx-th{position:sticky;top:0;z-index:2;height:30px;margin:8px -16px 0;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line);font:700 12px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dx-th .dx-nm{grid-column:2/4}.dx-th .dx-ad,.dx-th .dx-pt{text-align:right}.dx-th .dx-pt.on{color:var(--ink)}
+.dx-ls{list-style:none;margin:0 -16px;padding:0}
+.dx-ls .dx-r{height:56px;padding:0 16px;border-bottom:1px solid rgba(26,45,82,.6);cursor:pointer}
+.dx-ls .dx-r.sel{background:rgba(47,107,255,.13);border-bottom-color:transparent}
+.dx-ls .dx-r.nofit .dx-nm,.dx-ls .dx-r.nofit .dx-pt{opacity:.45}
+.dx-ls .dx-rk{font:500 13px/1 var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums}
+.dx-lgb{width:28px;height:28px;display:block;border-radius:50%}
+.dx-lg{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#fff;flex:none;display:block}
+.dx-lgi{display:grid;place-items:center;background:var(--tint);color:var(--muted);font:700 11px/1 var(--f-display)}
+#dx .dx-nm{min-width:0;padding-left:10px}
+#dx .dx-nm b{display:block;font:500 15px/1.25 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dx .dx-nm small{display:flex;align-items:center;font-size:13px;color:var(--muted);margin-top:3px;white-space:nowrap;min-width:0}
+#dx .dx-nm small span:last-child{overflow:hidden;text-overflow:ellipsis}
+.dx-ls .dx-ad{text-align:right;font:500 14px/1 var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums}
+.dx-ls .dx-pt{text-align:right;font:800 20px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.dx-qb{justify-self:end;height:28px;padding:0 10px!important;border-radius:999px;box-shadow:inset 0 0 0 1px #2B4271;color:var(--muted)!important;font:600 12px/28px var(--f-body)!important;white-space:nowrap}
+.dx-qb.on{box-shadow:none;background:rgba(255,194,61,.12)!important;color:var(--accent)!important}
+.dx-ls .dx-yp{display:flex;height:30px;padding:0 16px;position:relative;justify-content:center;align-items:center}
+.dx-ls .dx-yp::before{content:"";position:absolute;left:16px;right:16px;top:50%;height:1px;background:var(--accent);opacity:.7}
+.dx-ls .dx-yp span{position:relative;background:var(--bg);padding:0 10px;font:800 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.dx-empty,.dx-more{padding:22px 16px;color:var(--muted);font-size:14px;text-align:center}
+.dx-more{font-size:13px;padding:14px 16px}
+/* sticky draft button */
+.dx-dbar{position:absolute;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));padding:16px 16px 12px;background:linear-gradient(rgba(5,12,26,0),var(--bg) 40%);pointer-events:none}
+.dx-dbtn{pointer-events:auto;width:100%;height:48px;border-radius:12px;background:var(--accent)!important;color:var(--accent-ink)!important;font:800 19px/1 var(--f-display)!important;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px!important}
+.dx-dbtn:disabled{background:var(--tint)!important;color:var(--muted)!important;cursor:default}
+/* queue */
+.dx-qh,.dx-rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 4px}
+#dx h2{font:800 italic 20px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;margin:0;white-space:nowrap}
+.dx-qh span,.dx-rh span{font-size:13px;color:var(--muted);text-align:right}
+.dx-ql{list-style:none;margin:0 -16px;padding:0}
+.dx-qi{display:flex;align-items:center;gap:10px;height:64px;padding:0 10px 0 16px;border-bottom:1px solid rgba(26,45,82,.6);background:var(--bg);position:relative}
+.dx-qi.drag{z-index:3;background:var(--surface2);box-shadow:0 10px 24px -8px rgba(0,0,0,.8);transition:none!important}
+.dx-ql.dragging .dx-qi:not(.drag){transition:transform .15s}
+.dx-qi .dg{color:#5C6F92;margin-left:-4px;width:28px;height:44px;display:grid;place-items:center;cursor:grab;touch-action:none;flex:none}
+.dx-qi .n{width:12px;font:800 17px/1 var(--f-display);color:var(--muted);text-align:center;font-variant-numeric:tabular-nums;flex:none}
+.dx-qi .dx-nm{flex:1;padding-left:0!important}
+.dx-qi.nofit .dx-nm{opacity:.45}
+.dx-ch{font:800 20px/1 var(--f-display);font-variant-numeric:tabular-nums;width:48px;text-align:right;flex:none}
+.dx-ch.hi{color:var(--pos)}.dx-ch.lo{color:var(--neg)}
+.dx-qd{height:30px;padding:0 12px!important;border-radius:999px;background:var(--accent)!important;color:var(--accent-ink)!important;font:800 14px/30px var(--f-display)!important;text-transform:uppercase;letter-spacing:.04em;flex:none}
+.dx-qd:disabled{background:var(--tint)!important;color:var(--muted)!important}
+.dx-x{width:30px;height:36px;display:grid;place-items:center;color:#5C6F92!important;flex:none}.dx-x .dx-ic{width:16px;height:16px}
+.dx-hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.dx-qe{font-size:14px;color:var(--muted);margin:14px 0 0;line-height:1.45}.dx-qe b{color:var(--ink);font-weight:600}
+.dx-auto{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--surface)}
+.dx-auto p{flex:1;margin:0;font:400 13px/1.4 var(--f-body);color:var(--muted)}
+.dx-auto p b{display:block;font:500 15px/1.3 var(--f-body);color:var(--ink);margin-bottom:2px}
+.dx-tgl{width:44px;height:26px;border-radius:13px;background:var(--tint)!important;position:relative;flex:none}
+.dx-tgl::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:left .15s}
+.dx-tgl.on{background:var(--accent)!important}.dx-tgl.on::after{left:21px;background:#fff}
+/* board */
+.dx-bdw{padding:0 16px}
+.dx-bd{border-collapse:separate;border-spacing:4px;margin:0 -4px}
+.dx-bd th{font:700 12px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 4px;white-space:nowrap;text-align:left;position:sticky;top:0;background:var(--bg);z-index:1}
+.dx-bd th.me{color:var(--accent)}
+.dx-bd tbody th{position:sticky;left:0;z-index:1;padding-right:6px}
+.dx-bd thead th:first-child{left:0;z-index:2}
+.dx-bd td{min-width:96px;max-width:96px;height:56px;vertical-align:top;background:var(--surface);border-radius:8px;padding:6px 7px}
+.dx-bd td small{display:block;font:500 11px/1 var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums}
+.dx-bd td span{display:flex;align-items:center;margin-top:5px;min-width:0}
+.dx-bd td span .dxp{width:22px;min-width:22px;font-size:11px;margin-right:5px}
+.dx-bd td b{font:700 14px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-bd td i{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dx-bd td.me{box-shadow:inset 0 0 0 1px rgba(255,194,61,.35)}
+.dx-bd td.up{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.dx-bd td.up.me{box-shadow:inset 0 0 0 1px rgba(255,194,61,.35)}
+.dx-bd td.now{background:rgba(47,107,255,.13);box-shadow:inset 0 0 0 1.5px var(--bar)}
+.dx-bd td.now em{display:block;margin-top:6px;font:800 13px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em;font-style:normal}
+/* rosters */
+.dx-tms{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}
+.dx-tms::-webkit-scrollbar{display:none}
+.dx-tms button{flex:none;height:32px;padding:0 12px!important;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font:700 14px/32px var(--f-display)!important;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)!important}
+.dx-tms button.on{background:var(--tint)!important;box-shadow:none;color:var(--ink)!important}
+.dx-rl{list-style:none;margin:0 -16px;padding:0}
+.dx-rl li{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-bottom:1px solid rgba(26,45,82,.6)}
+.dx-rl .dx-sl{width:42px;flex:none;font:700 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dx-rl .dx-nm{flex:1;padding-left:0!important}
+.dx-rl .dx-pt{font:800 20px/1 var(--f-display);font-variant-numeric:tabular-nums}
+.dx-rl li.em .op{color:#5C6F92;font-size:14px}
+.dx-rs{margin:16px 0 2px;font:700 12px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+/* the room's own tabs */
+.dx-dt{flex:none;display:flex;height:calc(58px + env(safe-area-inset-bottom,0px));padding:9px 8px env(safe-area-inset-bottom,0px);background:var(--bg);border-top:1px solid var(--line)}
+.dx-dt button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;color:#7487A8!important;font:700 13px/1 var(--f-display)!important;text-transform:uppercase;letter-spacing:.06em}
+.dx-dt .dx-ic{width:24px;height:24px}
+.dx-dt button>span{display:flex;align-items:center;gap:4px}
+.dx-dt i{font-style:normal;font:700 11px/1 var(--f-display);background:var(--tint);color:var(--ink);border-radius:8px;padding:2px 5px 1px;letter-spacing:0}
+.dx-dt button.on{color:var(--accent)!important}.dx-dt button.on .dx-ic{stroke-width:2.1}
+/* a new pick: a small note over the top of the list. Never blocks a tap, never covers the clock. */
+#dx-ban{position:fixed;left:50%;transform:translate(-50%,6px);width:min(358px,calc(100% - 32px));z-index:3;display:flex;align-items:center;gap:6px;min-width:0;padding:9px 12px;border-radius:10px;background:var(--surface2);box-shadow:0 8px 20px -8px rgba(0,0,0,.8),inset 0 0 0 1px var(--line);font-size:13px;color:var(--muted);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s}
+#dx-ban.show{opacity:1;transform:translate(-50%,0)}
+#dx-ban b{font:800 14px/1 var(--f-display);color:var(--ink);letter-spacing:.02em}
+#dx-ban .nmx{overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+#dx-ban .dxp{margin:0 0 0 2px}
+#dx-ban small{margin-left:auto;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+/* walk-ups in the draft room: a banner, not a full screen */
+#dr-ann.mini{inset:auto;left:50%;transform:translateX(-50%);width:min(358px,calc(100% - 32px));height:76px;border-radius:14px;overflow:hidden;pointer-events:none;z-index:150;box-shadow:0 10px 24px -8px rgba(0,0,0,.8)}
+#dr-ann.mini .an{gap:4px;padding:10px}
+#dr-ann.mini .an-k{font-size:.7rem}
+#dr-ann.mini .an-t{font-size:1.6rem;text-shadow:none}
+@media (prefers-reduced-motion:reduce){#dx *,#dx-ban{transition:none!important}}
+/* the card on the league page that brings you back into the room */
+.dx-en{margin:8px 0 12px;color:var(--muted)}.dx-en b{color:var(--ink)}
+.dx-eb{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
 /* header: a navy, royal and sky blue field with a glass stat ticker running through the middle */
 .mast{
@@ -1850,7 +2005,6 @@ select option{background:#0B1730;color:#EAF0F8}
 
 .mk-row{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .mk-lb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.mk-lb small{display:block;font-size:.76rem}
-.mk-rec{list-style:none;margin:10px 0 0;padding:0;font-size:.8rem;color:var(--muted)}
 
 /* phones: the big banner scrolls away and a slim bar (logo, week, settings) slides in at the top */
 .mast-mini{display:none}
@@ -8035,16 +8189,18 @@ async function mkWrite(m,i,pk){
   try{await upsert('mocks/'+m.id,{picks:{[i]:pk}})}catch(_){say('That pick did not save. Try again.')}
 }
 function mkTick(){
-  if(location.hash!=='#minigames'||UI.mtab!=='mock')return;
+  if(!((UI.view==='minigames'&&UI.mtab==='mock')||(UI.view==='groups'&&UI.ltab==='mock')))return;   /* 5B: mocks live under Fantasy too (the hash check left AI teams stuck there) */
   const m=mkGet();if(!m||m.status!=='live')return;
   const di=mkInfo(m);if(di.status!=='live')return;
   const picks=di.picks,last=picks.length?picks[picks.length-1].at:(m.startedAt||NOW()),el=NOW()-last,cl=m.clock||0;
-  const left=cl?Math.max(0,cl-Math.floor(el/1000)):null,e=document.getElementById('mk-left');
-  if(e&&left!==null){e.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');const tm=e.closest('.dr-timer');if(tm)tm.classList.toggle('low',left<=10)}
+  const left=cl?Math.max(0,cl-Math.floor(el/1000)):null;
   const bot=di.t.startsWith('ai'),key=m.id+'|'+di.i;
   if(UI.mk.busy===key)return;
-  if((bot&&el>=900)||(!bot&&cl&&el>=cl*1000+(m.local?0:1500))){
-    const k=mkChoice(m,di.t,di.i,bot?m.level:'best');if(!k)return;
+  const mine=di.t===mkMe();
+  /* your own clock runs out (or Autopick is on): your queue first. Someone else's: their best player, a moment later so their own app goes first */
+  if((bot&&el>=900)||(!bot&&cl&&el>=cl*1000+(m.local||mine?0:1500))||(mine&&UI.mk.auto&&el>=700)){
+    let k=null;if(mine){const ro=mkRoster(m,mkMe()),qp=dxQueueFirst('mk:'+m.id,mkMe(),mkTaken(m),p=>ro.open.some(s=>slotOk(s,p)));if(qp)k=qp.key}
+    k=k||mkChoice(m,di.t,di.i,bot?m.level:'best');if(!k)return;
     UI.mk.busy=key;mkWrite(m,di.i,{t:di.t,key:k,at:NOW(),...(bot?{}:{auto:true})}).finally(()=>{UI.mk.busy=''});
   }
 }
@@ -8095,19 +8251,9 @@ function mkRoomHTML(m){
       <div class="bt-go">${m.local?`<button class="btn" data-act="mkAgain">Draft again</button>`:''}${back}</div>
       <h4>Your team</h4>${mkTeamHTML(m,mkMe())}<details><summary>See the full draft board</summary>${mkBoard(m,di)}</details></section>`;
   }
-  const me=di.t===mkMe(),ro=mkRoster(m,mkMe()),cl=m.clock||0,last=di.picks.length?di.picks[di.picks.length-1].at:(m.startedAt||NOW()),left=cl?Math.max(0,cl-Math.floor((NOW()-last)/1000)):null;
-  const myI=(()=>{const n=di.order.length;for(let k=1;k<n*2+2;k++){const i=di.i+k;if(i>=di.total)return null;const r=Math.floor(i/n),j=i%n;if((r%2===0?di.order[j]:di.order[n-1-j])===mkMe())return k}return null})();
-  const taken=mkTaken(m),POSF=['ALL','QB','RB','WR','TE','K','DL','LB','DB'],pos=UI.mk.pos,tab=UI.mk.tab;
-  const best=mkPool().filter(x=>!taken.has(x.p.key)&&posMatch(x.p,pos)&&ro.open.some(s=>slotOk(s,x.p))).slice(0,15);
-  const rec=di.picks.slice(-4).reverse().map(x=>{const pl=pByKey(x.key);return pl?`<li><b>${esc(mkName(x.t,m))}</b> took ${pb(pl.pos,pl.sub)} <b>${esc(pl.name)}</b>${x.auto?' <small class="muted">(auto)</small>':''}</li>`:''}).join('');
-  return `<section class="card lg-draft ${me?'turn':''}"><div class="qh"><h3>${esc(m.name||'Mock draft')}</h3><span class="pill live">Round ${di.round} of ${mkSlots(m).length} · Pick ${di.i+1} of ${di.total}</span></div>
-    <div class="dr-top"><div class="lg-clock">${av(mkName(di.t,m),di.t,56)}<div><small>On the clock</small><b>${me?'You’re up!':esc(mkName(di.t,m))}</b><span class="muted">${me?'Pick a player below.':myI===null?'You’re done drafting.':myI===1?'You’re up next!':`You pick in ${myI-1} ${myI-1===1?'pick':'picks'}.`}</span></div></div>
-      ${cl?`<div class="dr-timer ${left!==null&&left<=10?'low':''}"><b id="mk-left">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></div>`:''}</div>
-    <div class="dr-needs"><small>Your open spots</small>${ro.open.length?ro.open.map(s=>`<span class="pos ${s.bench?'BN':s.elig[0]==='DEF'?'DEF':s.elig.length>1?'FLEX':s.elig[0]}">${s.label}</span>`).join(''):'<span class="muted">Your roster is full</span>'}</div>
-    <div class="chips dr-tabs" role="tablist">${[['best','Best available'],['board','Draft board'],['team','My team']].map(([v,l])=>`<button class="chip" data-act="mkTab" data-v="${v}" aria-pressed="${tab===v}">${l}</button>`).join('')}</div>
-    ${tab==='board'?mkBoard(m,di):tab==='team'?mkTeamHTML(m,mkMe()):`<div class="chips dr-pos">${POSF.map(x=>`<button class="chip" data-act="mkPos" data-v="${x}" aria-pressed="${pos===x}">${x==='ALL'?'All':x}</button>`).join('')}</div>
-      <ol class="dr-best">${best.map((x,k)=>`<li><span class="dr-rk">${k+1}</span>${av(x.p.name,x.p.school,36)}<span class="lt">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}<i>${pb(x.p.pos,x.p.sub)}<span>${slogo(x.p.school)}${esc(x.p.school)}</span></i></span><span class="muted">${f1(x.s)} pts</span>${me?`<button class="btn sm" data-act="mkPick" data-key="${esc(x.p.key)}">Draft</button>`:''}</li>`).join('')||'<li class="muted">No one left at that position.</li>'}</ol><ul class="mk-rec">${rec}</ul>`}
-    <div class="bt-go">${back}</div></section>`;
+  /* live: the draft itself happens in the full-screen room (dxMount); people watching someone else's mock see this */
+  return `<section class="card lg-draft"><div class="qh"><h3>${esc(m.name||'Mock draft')}</h3><span class="pill live">Round ${di.round} of ${mkSlots(m).length} · Pick ${di.i+1} of ${di.total}</span></div>
+    <p class="dx-en">On the clock: <b>${esc(mkName(di.t,m))}</b>.</p><div class="bt-go">${back}</div></section>`;
 }
 function mockHTML(){
   const m=mkGet();
@@ -10609,7 +10755,6 @@ function viewGroups0(){
 
 /* ---------- draft room ----------
    Pick clock, best available, a big board, team needs, autopick, and a broadcast-style "the pick is in" moment. */
-UI.dpos='ALL';UI.dtab='best';
 const DCLOCK=[[60,'1 min'],[90,'90 sec'],[120,'2 min'],[0,'No clock']];
 const ordinal=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
 function pickStart(g,di){const last=di.picks[di.picks.length-1];return last?last.at:(g.draft&&g.draft.startedAt)||NOW()}
@@ -10680,28 +10825,316 @@ function draftRoomHTML(g){
         :`<p class="hint">Waiting for ${esc(nm(g.ownerId))} to start the draft. Keep this page open: you’ll hear a sound when you’re up.</p>`}
       ${soundToggle()}</section>`;
   }
-  const me=di.uid===ME.uid,left=clockLeft(g,di),c=(g.draft&&g.draft.clock)||0,until=picksUntil(di,ME.uid),auto=!!(g.draft.auto&&g.draft.auto[ME.uid]);
-  const needs=openSlots(g,ME.uid);
-  const pos=UI.dpos,best=bestAvail(g,pos,12);
-  const POSF=['ALL','QB','RB','WR','TE','K','DL','LB','DB'];
-  const last=di.picks.slice(-5).reverse();
-  return `<section class="card lg-draft ${me?'turn':''}">
-    <div class="qh"><h3>Draft room</h3><span class="pill live">Round ${di.round} of ${R} · Pick ${di.i+1} of ${di.total}</span></div>
-    <div class="dr-top">
-      <div class="lg-clock">${av(nm(di.uid),di.uid,56)}<div><small>On the clock</small><b>${me?'You’re up!':esc(nm(di.uid))}</b>
-        <span class="muted">${me?'Pick from Best available or tap an open spot in your lineup.':until===null?'You’re done drafting.':until===1?'You’re up next!':`You pick in ${until} ${until===1?'pick':'picks'}.`}</span></div></div>
-      ${c?`<div class="dr-timer ${left!==null&&left<=15?'low':''}" data-clock="${c}" data-start="${pickStart(g,di)}"><b id="dr-left">${Math.floor((left||0)/60)}:${String((left||0)%60).padStart(2,'0')}</b><i><span style="width:${left===null?0:left/c*100}%"></span></i></div>`:''}
-    </div>
-    <div class="dr-needs"><small>Your open spots</small>${needs.length?needs.map(s=>`<span class="pos ${s.bench?'BN':s.elig[0]==='DEF'?'DEF':s.elig.length>1?'FLEX':s.elig[0]}">${s.label}</span>`).join(''):'<span class="muted">Your roster is full</span>'}
-      <label class="dr-auto"><input type="checkbox" data-act="dAuto" ${auto?'checked':''}> Autopick for me</label>${soundToggle()}</div>
-    <div class="chips dr-tabs" role="tablist"><button class="chip" data-act="dtab" data-v="best" aria-pressed="${UI.dtab==='best'}">Best available</button><button class="chip" data-act="dtab" data-v="board" aria-pressed="${UI.dtab==='board'}">Draft board</button><button class="chip" data-act="dtab" data-v="log" aria-pressed="${UI.dtab==='log'}">Recent picks</button></div>
-    ${UI.dtab==='board'?boardHTML(g,di):UI.dtab==='log'?
-      `<ol class="lg-picks">${last.map(x=>{const pl=pByKey(x.key);return `<li><span class="muted">#${di.picks.indexOf(x)+1}</span><b>${esc(x.uid===ME.uid?'You':nm(x.uid))}</b><span>took</span>${pl?`${pb(pl.pos,pl.sub)}${T10W(pl,`<b>${esc(pl.name)}</b>`)}<span class="muted">${esc(pl.school)}</span>`:'a player'}${x.auto?'<span class="muted">(autopick)</span>':''}</li>`}).join('')||'<li class="muted">No picks yet</li>'}</ol>`:
-      `<div class="chips dr-pos">${POSF.map(x=>`<button class="chip" data-act="dpos" data-v="${x}" aria-pressed="${pos===x}">${x==='ALL'?'All':x}</button>`).join('')}</div>
-       <ol class="dr-best">${best.map((x,k)=>{const fit=me&&needs.find(s=>slotOk(s,x.p));return `<li><span class="dr-rk">${k+1}</span>${av(x.p.name,x.p.school,36)}<span class="lt">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}<i>${pb(x.p.pos,x.p.sub)}<span>${slogo(x.p.school)}${esc(x.p.school)}</span></i></span><span class="pv"><b>${f1(x.v)}</b><small>proj · ${f1(x.s)} season</small></span>${me?`<button class="btn sm" data-act="dPick" data-key="${esc(x.p.key)}" ${fit?'':'disabled title="No open spot for this position"'}>Draft</button>`:`<button class="btn sm ghost" data-act="player" data-id="${esc(x.p.key)}">View</button>`}</li>`}).join('')}</ol>`}
-  </section>`;
+  /* live: the draft happens in the full-screen room (dxMount). This card brings you back to it after you leave it. */
+  const me=di.uid===ME.uid,until=picksUntil(di,ME.uid),inL=!!g.members[ME.uid];
+  return `<section class="card lg-draft dx-entry ${me?'turn':''}"><div class="qh"><h3>Draft room</h3><span class="pill live">Round ${di.round} of ${R} · Pick ${di.i+1} of ${di.total}</span></div>
+    <p class="dx-en">${me?'<b>You’re on the clock.</b>':`On the clock: <b>${esc(nm(di.uid))}</b>.`} ${me||!inL?'':until===null?'You’re done drafting.':until===1?'You’re up next.':`You pick in ${until} picks.`}</p>
+    <div class="dx-eb">${inL?`<button class="btn" data-act="dxOpen" data-k="lg" data-id="${esc(g.id)}">${me?'Make your pick':'Open the draft room'}</button>`:''}${soundToggle()}</div></section>`;
 }
 function soundToggle(){const on=sndOn();return `<button class="dr-snd" data-act="dSound" aria-pressed="${on}" title="Draft sounds">${on?'🔊 Sound on':'🔇 Sound off'}</button>`}
+/* ---------- draft room, full screen (step 2): one room for league drafts and mock drafts ----------
+   Own bottom tabs (Players, Queue, Board, Rosters), a pick strip, "your pick" markers down the list, and a queue
+   that autopick uses. The queue lives on this device (localStorage), per person and per draft. */
+const DX_POSF=['ALL','QB','RB','WR','TE','FLEX','DL','LB','DB','K'];
+const DX_FLEX=['RB','WR','TE'];
+UI.dx={id:null};UI.dxHide={};
+const dxPosOk=(p,f)=>f==='ALL'||(f==='FLEX'?DX_FLEX.includes(p.pos):posMatch(p,f));
+const dxPosL=p=>p.pos==='DEF'?(['CB','S','DB'].includes(p.sub)?'DB':p.sub==='DL'||p.sub==='LB'?p.sub:'DEF'):p.pos;
+const dxChip=p=>`<span class="dxp ${p.pos==='DEF'?'DF':esc(p.pos)}">${esc(dxPosL(p))}</span>`;
+const dxLogo=p=>{const u=logoFor(p.school);return u?`<img class="dx-lg" src="${u}" alt="" width="28" height="28" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`:`<span class="dx-lg dx-lgi">${esc(String(p.school||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span>`};
+const dxLast=p=>{const w=String(p.name||'').trim().split(/\s+/);let k=w.length-1;if(k>0&&/^(jr|sr|ii|iii|iv)\.?$/i.test(w[k]))k--;return w[Math.max(0,k)]};
+const dxClk=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const DXI={back:'<path d="M15 5l-7 7 7 7"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',drag:'<path d="M6 9h12M6 15h12"/>',
+  pl:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M18.5 8v6M15.5 11h6"/>',q:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  bd:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  ro:'<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 3.5h6v3H9zM8.5 11h7M8.5 15h5"/>'};
+const dxIc=k=>`<svg class="dx-ic" viewBox="0 0 24 24" aria-hidden="true">${DXI[k]}</svg>`;
+
+/* what the room shows, the same shape for a league draft and a mock draft (null when no room is open) */
+function dxModel(){
+  const v=UI.view;
+  if(v==='groups'&&UI.ltab!=='mock'&&UI.lgk!=='pk'){
+    const g0=typeof curGroup==='function'&&curGroup();if(!g0||lgMode(g0)!=='draft'||!g0.members||!g0.members[ME.uid]||UI.dxHide[g0.id])return null;
+    const g=S.groups[g0.id]?Object.assign({id:g0.id},S.groups[g0.id]):g0,di=draftInfo(g);if(di.status!=='live')return null;
+    const SL=slotsOf(g),taken=draftedSet(g);di.picks.forEach(x=>x&&taken.add(x.key));
+    return{kind:'lg',key:'lg:'+g.id,g,name:g.name,me:ME.uid,order:di.order,n:di.order.length,R:SL.length,total:di.total,i:di.i,on:di.uid,
+      picks:di.picks.map(x=>({t:x.uid,key:x.key,auto:!!x.auto})),taken,clock:(g.draft&&g.draft.clock)||0,start:pickStart(g,di),
+      auto:!!(g.draft&&g.draft.auto&&g.draft.auto[ME.uid]),ai:()=>false,tname:t=>t===ME.uid?'You':nm(t),
+      pool:()=>lgPool(g).filter(p=>SL.some(s=>slotOk(s,p))),
+      roster:t=>{const ro=lineupOf(g.id,t);return SL.map(s=>({s,key:pByKey(ro[s.k])?ro[s.k]:null}))},
+      canPick:ME.mode!=='readonly'&&ME.mode!=='guest'};
+  }
+  if((v==='groups'&&UI.ltab==='mock')||(v==='minigames'&&UI.mtab==='mock')){
+    const m=typeof mkGet==='function'&&mkGet();if(!m)return null;const di=mkInfo(m),me=mkMe();
+    if(di.status!=='live'||!di.order.includes(me))return null;
+    const SL=mkSlots(m);
+    return{kind:'mk',key:'mk:'+m.id,m,name:m.local?'Mock draft':(m.name||'Mock draft'),me,order:di.order,n:di.order.length,R:SL.length,total:di.total,i:di.i,on:di.t,
+      picks:di.picks.map(x=>({t:x.t,key:x.key,auto:!!x.auto})),taken:mkTaken(m),clock:m.clock||0,start:di.picks.length?di.picks[di.picks.length-1].at:(m.startedAt||NOW()),
+      auto:!!UI.mk.auto,ai:t=>String(t).startsWith('ai'),tname:t=>mkName(t,m),
+      pool:()=>mkPool().map(x=>x.p).filter(p=>SL.some(s=>slotOk(s,p))),
+      roster:t=>{const ro=mkRoster(m,t);return ro.slots.map(s=>({s,key:ro.used[s.k]||null}))},
+      canPick:true};
+  }
+  return null;
+}
+const dxOwner=(M,j)=>{const r=Math.floor(j/M.n),k=j%M.n;return r%2===0?M.order[k]:M.order[M.n-1-k]};
+const dxMine=M=>{const a=[];for(let j=M.i;j<M.total;j++)if(dxOwner(M,j)===M.me)a.push(j);return a};
+const dxRP=(M,j)=>`R${Math.floor(j/M.n)+1}, P${j%M.n+1}`;
+const dxLeft=M=>M.clock?Math.max(0,M.clock-Math.floor((NOW()-M.start)/1000)):null;
+const dxFull=(M,t)=>t===M.me?'You':String(M.tname(t)).replace(/ \(AI\)$/,'');
+const dxShort=(M,t)=>{const s=dxFull(M,t);return s.length<=9?s:s.split(/\s+/)[0]};
+const dxOpen=M=>M._open||(M._open=M.roster(M.me).filter(x=>!x.key).map(x=>x.s));
+const dxFits=(M,p)=>dxOpen(M).some(s=>slotOk(s,p));
+
+/* RK: rank by projected points (PTS). ADP: where the player is expected to go, by points per game weighted by games
+   played (the same value the AI teams draft by), so it can differ from RK. Both stay fixed through the draft. */
+let _dxR=null;
+function dxRanks(M){
+  const pool=M.pool(),ck=M.key+'|'+pool.length+'|'+nextWeek()+'|'+Math.floor(Date.now()/6e5);   /* stats can land mid-draft: refresh every 10 minutes */
+  if(_dxR&&_dxR.ck===ck)return _dxR;
+  const BR=window.BB_RANK||{};
+  const rows=pool.map(p=>{const a=agg(p,'season'),n=a.n||0,ppg=n?a.v/n:0;return{p,pts:proj(p).pts||0,dv:ppg*(.5+.5*Math.min(n,8)/8),br:BR[p.key]||0}});
+  rows.slice().sort((a,b)=>(b.dv-a.dv)||(b.br-a.br)||(b.pts-a.pts)||a.p.name.localeCompare(b.p.name)).forEach((r,i)=>{r.adp=i+1});
+  rows.sort((a,b)=>(b.pts-a.pts)||(a.adp-b.adp));rows.forEach((r,i)=>{r.rk=i+1});
+  return _dxR={ck,rows,by:new Map(rows.map(r=>[r.p.key,r]))};
+}
+
+/* the queue: an ordered list of player keys on this device. Drafted players drop out of it. */
+const DXQ='vs-dq:';
+const dxQKey=(me,dk)=>DXQ+me+':'+dk;
+function dxQRaw(me,dk){try{const o=JSON.parse(localStorage.getItem(dxQKey(me,dk))||'null');return o&&Array.isArray(o.q)?o:{q:[],auto:true}}catch(_){return{q:[],auto:true}}}
+function dxQSave(me,dk,o){try{o.t=Date.now();localStorage.setItem(dxQKey(me,dk),JSON.stringify({q:o.q.slice(0,80),auto:o.auto!==false,t:o.t}));
+  if(Math.random()<.2)for(let k=localStorage.length-1;k>=0;k--){const n=localStorage.key(k);if(n&&n.startsWith(DXQ)){try{const x=JSON.parse(localStorage.getItem(n));if(!x||Date.now()-(x.t||0)>30*864e5)localStorage.removeItem(n)}catch(_){localStorage.removeItem(n)}}}}catch(_){}}
+/* autopick's choice from the queue: the top queued player still on the board who fits an open spot (null if none, or if Draft from queue is off) */
+function dxQueueFirst(dk,me,taken,fits){const o=dxQRaw(me,dk);if(o.auto===false)return null;for(const k of o.q){if(taken.has(k))continue;const p=pByKey(k);if(p&&fits(p))return p}return null}
+function dxQueue(M){const o=dxQRaw(M.me,M.key),R=dxRanks(M),q=o.q.filter(k=>!M.taken.has(k)&&R.by.has(k));
+  if(q.length!==o.q.length){o.q=q;dxQSave(M.me,M.key,o)}return{q,auto:o.auto!==false}}
+
+/* chance a player is still there at your next pick: his place among the players left (by ADP) against the picks
+   made before yours, on a soft curve (a logistic), since other teams don't draft by ADP exactly */
+function dxChance(aPos,k){if(k<=0)return 1;const s=Math.max(1.2,.8+.25*k);return 1/(1+Math.exp(-(aPos-k-.5)/s))}
+
+function dxNeeds(M){
+  const open=dxOpen(M);if(!open.length)return 'Your roster is full';
+  const st=open.filter(s=>!s.bench);
+  if(!st.length)return `${open.length} bench ${open.length===1?'spot':'spots'} left`;
+  const L=[...new Set(st.map(s=>s.label))];
+  if(L.length<=3)return 'Needs a '+(L.length===1?L[0]:L.slice(0,-1).join(', ')+' and '+L[L.length-1]);
+  const more=st.filter(s=>!L.slice(0,3).includes(s.label)).length;
+  return `Needs a ${L.slice(0,3).join(', ')} and ${more} more`;
+}
+
+function dxStrip(M,mine){
+  const i=M.i,myTurn=M.on===M.me,nx=mine.find(j=>j>i);
+  let c=myTurn||nx===i+1||nx==null?[i-2,i-1,i,i+1]:[i-1,i,i+1,nx];
+  while(c[0]<0)c=c.slice(1).concat([Math.max(...c)+1]);
+  c=c.filter(j=>j<M.total);
+  return `<div class="dx-strip">${c.map(j=>{const t=dxOwner(M,j),me=t===M.me,lab=`<small>${j+1} ${esc(dxShort(M,t))}</small>`;
+    if(j<i){const x=M.picks[j],p=x&&pByKey(x.key);return `<div class="dx-ce done">${lab}<span>${p?dxChip(p)+`<em>${esc(dxLast(p))}</em>`:'Pick'}</span></div>`}
+    if(j===i)return `<div class="dx-ce now ${me?'gold':'blue'}">${lab}<span>Picking</span></div>`;
+    if(me)return `<div class="dx-ce mine">${lab}<span>${j===i+1?'Up next':`R${Math.floor(j/M.n)+1} · in ${j-i}`}</span></div>`;
+    return `<div class="dx-ce next">${lab}<span>${j===i+1?'Up next':'R'+(Math.floor(j/M.n)+1)}</span></div>`}).join('')}</div>`;
+}
+
+function dxPlayers(M,R,Q,mine){
+  const U=UI.dx,myTurn=M.on===M.me,qpos=new Map(Q.q.map((k,n)=>[k,n+1]));
+  const avail=R.rows.filter(r=>!M.taken.has(r.p.key));
+  const ql=(U.q||'').trim().toLowerCase();
+  const list=avail.filter(r=>dxPosOk(r.p,U.pos)&&(!ql||r.p.name.toLowerCase().includes(ql)||String(r.p.school).toLowerCase().includes(ql)));
+  const full=U.pos==='ALL'&&!ql,cap=full?Math.min(400,Math.max(80,M.total-M.i+30)):150,shown=list.slice(0,cap);
+  /* your future picks, marked where they fall: after the players the teams ahead of you are expected to take */
+  const marks=new Map();if(full)mine.filter(j=>j>M.i).forEach(j=>{const k=j-M.i;if(k<=shown.length)marks.set(k,j)});
+  const sel=myTurn?dxSelKey(M,R,Q):null;
+  let rows='';
+  shown.forEach((r,k)=>{
+    if(marks.has(k))rows+=dxMark(M,marks.get(k));
+    const p=r.p,qn=qpos.get(p.key),fit=!myTurn||dxFits(M,p);
+    rows+=`<li class="dx-r${p.key===sel?' sel':''}${fit?'':' nofit'}" data-act="dxRow" data-key="${esc(p.key)}" tabindex="0">
+      <span class="dx-rk">${r.rk}</span><button class="dx-lgb" data-act="player" data-id="${esc(p.key)}" aria-label="Open ${esc(p.name)}’s card">${dxLogo(p)}</button>
+      <div class="dx-nm"><b>${esc(p.name)}</b><small>${dxChip(p)}<span>${esc(p.school)}</span></small></div>
+      <span class="dx-ad">${r.adp}</span><span class="dx-pt">${r.pts?f1(r.pts):'–'}</span>
+      <button class="dx-qb${qn?' on':''}" data-act="dxQ" data-key="${esc(p.key)}" aria-label="${qn?'Remove '+esc(p.name)+' from your queue':'Add '+esc(p.name)+' to your queue'}">${qn?'Queued '+qn:'Queue'}</button></li>`});
+  if(marks.has(shown.length))rows+=dxMark(M,marks.get(shown.length));
+  const POS=DX_POSF.map(x=>`<button class="${U.pos===x?'on':''}" data-act="dxPos" data-v="${x}" aria-pressed="${U.pos===x}">${x==='ALL'?'All':x==='FLEX'?'Flex':x}</button>`).join('');
+  const flt=U.srch?`<div class="dx-flt srch"><input id="dx-q" type="search" placeholder="Search players or schools" value="${esc(U.q||'')}" autocomplete="off" enterkeyhint="search" aria-label="Search players or schools"><button class="dx-sr" data-act="dxSrch" aria-label="Close search">${dxIc('x')}</button></div>`
+    :`<div class="dx-flt"><div class="dx-seg" role="group" aria-label="Position">${POS}</div><button class="dx-sr" data-act="dxSrch" aria-label="Search players">${dxIc('search')}</button></div>`;
+  const empty=!shown.length?`<li class="dx-empty">${ql?`No one left matches “${esc(U.q)}”.`:U.pos==='ALL'?'Everyone has been drafted.':`No ${U.pos==='FLEX'?'flex players':U.pos+'s'} left.`}</li>`:'';
+  const more=list.length>shown.length?`<li class="dx-more">${list.length-shown.length} more. Search or filter to find them.</li>`:'';
+  return `${flt}<div class="dx-th"><span class="dx-rk">Rk</span><span class="dx-nm">Player</span><span class="dx-ad">ADP</span><span class="dx-pt on">Pts</span><span></span></div><ol class="dx-ls">${rows}${empty}${more}</ol>`;
+}
+const dxMark=(M,j)=>`<li class="dx-yp"><span>Your pick · ${dxRP(M,j)} (#${j+1})</span></li>`;
+/* the player the Draft button takes: the one you tapped, else your top queued player who fits, else the best one who fits */
+function dxSelKey(M,R,Q){
+  const ok=k=>k&&!M.taken.has(k)&&R.by.has(k);
+  if(ok(UI.dx.sel))return UI.dx.sel;
+  const q=Q.q.find(k=>ok(k)&&dxFits(M,pByKey(k)));if(q)return q;
+  const b=R.rows.find(r=>!M.taken.has(r.p.key)&&dxFits(M,r.p));return b?b.p.key:null;
+}
+
+function dxQueueTab(M,R,Q,mine){
+  const myTurn=M.on===M.me,nx=mine.find(j=>j>M.i),k=nx==null?null:nx-M.i;
+  const byAdp=R.rows.filter(r=>!M.taken.has(r.p.key)).sort((a,b)=>a.adp-b.adp),apos=new Map(byAdp.map((r,n)=>[r.p.key,n+1]));
+  const items=Q.q.map((key,n)=>{const r=R.by.get(key),p=r.p,fit=dxFits(M,p);
+    let right;
+    if(myTurn)right=`<button class="dx-qd" data-act="dxDraft" data-key="${esc(key)}" ${fit&&M.canPick?'':'disabled'}>Draft</button>`;
+    else if(k==null)right='<span class="dx-ch">–</span>';
+    else{const c=dxChance(apos.get(key)||1,k),pc=Math.max(1,Math.min(99,Math.round(c*100)));right=`<span class="dx-ch ${pc>=50?'hi':'lo'}">${pc}%</span>`}
+    return `<li class="dx-qi${fit?'':' nofit'}" data-key="${esc(key)}"><span class="dg" data-drag="${n}" role="button" tabindex="0" aria-label="Move ${esc(p.name)} (arrow keys)">${dxIc('drag')}</span><span class="n">${n+1}</span>
+      <button class="dx-lgb" data-act="player" data-id="${esc(key)}" aria-label="Open ${esc(p.name)}’s card">${dxLogo(p)}</button>
+      <div class="dx-nm"><b>${esc(p.name)}</b><small>${dxChip(p)}<span>${esc(p.school)} · ${r.pts?f1(r.pts):'0.0'} pts</span></small></div>${right}
+      <button class="dx-x" data-act="dxQDel" data-key="${esc(key)}" aria-label="Remove ${esc(p.name)} from your queue">${dxIc('x')}</button></li>`}).join('');
+  const sub=myTurn?'You’re on the clock':nx==null?'You have no picks left':`Chance he’s there at #${nx+1}`;
+  return `<div class="dx-qh"><h2>Your queue</h2><span>${sub}</span></div>
+    ${Q.q.length?`<ol class="dx-ql" id="dx-ql">${items}</ol><p class="dx-hint">Drag to reorder. Chances update after every pick.</p>`
+      :`<p class="dx-qe">Your queue is empty. Tap <b>Queue</b> on any player in Players to line him up.</p>`}
+    <div class="dx-auto"><p><b>Draft from queue</b>If your clock runs out or Autopick is on, we take your top queued player who’s still on the board.</p>
+      <button class="dx-tgl${Q.auto?' on':''}" data-act="dxQAuto" role="switch" aria-checked="${Q.auto}" aria-label="Draft from queue"></button></div>`;
+}
+
+function dxBoard(M){
+  const n=M.n;let rows='';
+  for(let r=0;r<M.R;r++){let c='';
+    for(let k=0;k<n;k++){const j=r*n+(r%2===0?k:n-1-k),x=M.picks[j],p=x&&pByKey(x.key),t=M.order[k];
+      c+=j===M.i?`<td class="now"><small>#${j+1}</small><em>On the clock</em></td>`
+        :p?`<td class="${t===M.me?'me':''}"><small>#${j+1}${x.auto?' · auto':''}</small><span>${dxChip(p)}<b>${esc(dxLast(p))}</b></span><i>${esc(p.school)}</i></td>`
+        :`<td class="up${t===M.me?' me':''}"><small>#${j+1}</small></td>`}
+    rows+=`<tr><th>R${r+1}</th>${c}</tr>`}
+  return `<div class="dx-bdw"><table class="dx-bd"><thead><tr><th></th>${M.order.map(t=>`<th class="${t===M.me?'me':''}">${esc(dxShort(M,t))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function dxRosters(M,R,mine){
+  const t=M.order.includes(UI.dx.team)?UI.dx.team:M.me,ro=M.roster(t),fill=ro.filter(x=>x.key).length;
+  const chips=`<div class="dx-tms" role="group" aria-label="Team">${M.order.map(u=>`<button class="${u===t?'on':''}" data-act="dxTeam" data-v="${esc(u)}" aria-pressed="${u===t}">${esc(dxShort(M,u))}</button>`).join('')}</div>`;
+  const row=x=>{const p=x.key&&pByKey(x.key),r=p&&R.by.get(p.key);
+    return p?`<li><span class="dx-sl">${esc(x.s.label)}</span><button class="dx-lgb" data-act="player" data-id="${esc(p.key)}" aria-label="Open ${esc(p.name)}’s card">${dxLogo(p)}</button><div class="dx-nm"><b>${esc(p.name)}</b><small>${dxChip(p)}<span>${esc(p.school)}</span></small></div><span class="dx-pt">${r&&r.pts?f1(r.pts):'–'}</span></li>`
+      :`<li class="em"><span class="dx-sl">${esc(x.s.label)}</span><span class="op">Open</span></li>`};
+  const st=ro.filter(x=>!x.s.bench),bn=ro.filter(x=>x.s.bench),tp=st.reduce((a,x)=>{const r=x.key&&R.by.get(x.key);return a+(r?r.pts:0)},0);
+  const nxt=t===M.me?(mine.find(j=>j>=M.i)):(()=>{for(let j=M.i;j<M.total;j++)if(dxOwner(M,j)===t)return j})();
+  return chips+`<div class="dx-rh"><h2>${esc(t===M.me?'Your team':dxFull(M,t))}</h2><span>${fill} of ${ro.length} filled${nxt!=null?` · ${nxt===M.i?'picking now':'next pick #'+(nxt+1)}`:''}</span></div>
+    <ol class="dx-rl">${st.map(row).join('')}</ol>${bn.length?`<div class="dx-rs">Bench</div><ol class="dx-rl">${bn.map(row).join('')}</ol>`:''}
+    <p class="dx-hint">Starters project to ${f1(tp)} points a game.</p>`;
+}
+
+function dxHTML(M){
+  const U=UI.dx,myTurn=M.on===M.me,left=dxLeft(M),R=dxRanks(M),Q=dxQueue(M),mine=dxMine(M);
+  const pct=M.clock&&left!=null?Math.max(0,Math.min(100,left/M.clock*100)):0;
+  const head=`<header class="dx-hd"><button class="dx-bk" data-act="dxBack" aria-label="Leave the draft room">${dxIc('back')}</button>
+    <div class="dx-t"><b>${esc(M.name)}</b><small>Round ${Math.floor(M.i/M.n)+1}, pick ${M.i+1} of ${M.total}</small></div>
+    <button class="dx-ap" data-act="dxAuto" role="switch" aria-checked="${M.auto}">Autopick<span class="dx-tg${M.auto?' on':''}"></span></button></header>`;
+  const clk=M.clock?`<span class="clk${myTurn&&left<=10?' low':''}" id="dx-clk">${dxClk(left)}</span>`:'';
+  const bar=M.clock?`<div class="dx-tb"><i id="dx-bar" style="width:${pct.toFixed(1)}%"></i></div>`:'';
+  const panel=myTurn?`<section class="dx-otc" aria-live="polite"><div class="r"><div class="who"><strong>You’re up</strong><small>${esc(dxNeeds(M))}${M.clock?'':' · no pick clock'}</small></div>${clk}</div>${bar}</section>`
+    :`<section class="dx-wb"><div class="who"><small>On the clock${M.ai(M.on)?' · AI team':''}</small><b>${esc(dxFull(M,M.on))}</b></div>${clk||'<span class="nc">No clock</span>'}${bar}</section>`;
+  const tab=U.tab||'pl';
+  const body=tab==='q'?dxQueueTab(M,R,Q,mine):tab==='bd'?dxBoard(M):tab==='ro'?dxRosters(M,R,mine):dxPlayers(M,R,Q,mine);
+  let dbar='';
+  if(myTurn&&tab==='pl'){const k=dxSelKey(M,R,Q),p=k&&pByKey(k),fit=p&&dxFits(M,p);
+    dbar=`<div class="dx-dbar"><button class="dx-dbtn" data-act="dxDraft" data-key="${esc(k||'')}" ${p&&fit&&M.canPick?'':'disabled'}>${p?(fit?'Draft '+esc(p.name):'No open spot for a '+esc(dxPosL(p))):'No players left'}</button></div>`}
+  const T=[['pl','Players','pl'],['q','Queue','q'],['bd','Board','bd'],['ro','Rosters','ro']];
+  const nav=`<nav class="dx-dt" aria-label="Draft room">${T.map(([v,l,ic])=>`<button class="${tab===v?'on':''}" data-act="dxTab" data-v="${v}" aria-current="${tab===v?'page':'false'}">${dxIc(ic)}<span>${l}${v==='q'&&Q.q.length?`<i>${Q.q.length}</i>`:''}</span></button>`).join('')}</nav>`;
+  return `<div class="dx-top">${head}${panel}${dxStrip(M,mine)}</div><div class="dx-body t-${tab}${dbar?' has-db':''}">${body}</div>${dbar}${nav}`;
+}
+
+/* mount: the room is its own layer over the app (outside #main), redrawn after every render(); the list keeps its scroll */
+let _dxH='',_dxM=null,_dxDrag=false,_dxView='',_dxSeen={};
+function dxMount(){
+  let M=null;try{M=dxModel()}catch(e){console.error(e)}
+  let el=document.getElementById('dx');
+  _dxM=M;
+  if(!M){if(el){el.remove();_dxH='';const b=document.getElementById('dr-ann');if(b&&b.classList.contains('mini'))b.remove()}document.documentElement.classList.remove('dx-on');return}
+  if(UI.dx.id!==M.key){UI.dx={id:M.key,tab:'pl',pos:'ALL',q:'',srch:false,sel:null,team:M.me};_dxH=''}
+  if(!el){el=document.createElement('div');el.id='dx';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Draft room');el.innerHTML='<div id="dx-in"></div>';document.body.appendChild(el)}
+  document.documentElement.classList.add('dx-on');
+  dxNotice(M);
+  if(_dxDrag)return;
+  const h=dxHTML(M);if(h===_dxH)return;_dxH=h;
+  const inn=el.querySelector('#dx-in'),b=inn.querySelector('.dx-body'),st=b?b.scrollTop:0,sg=inn.querySelector('.dx-seg'),sx=sg?sg.scrollLeft:-1;
+  const ae=document.activeElement,fid=ae&&inn.contains(ae)&&ae.id,ss=fid&&ae.selectionStart!=null?ae.selectionStart:null;
+  const vk=[UI.dx.tab,UI.dx.pos,UI.dx.q,UI.dx.team].join('|'),same=vk===_dxView;_dxView=vk;
+  inn.innerHTML=h;
+  const b2=inn.querySelector('.dx-body');if(b2&&same)b2.scrollTop=st;
+  const sg2=inn.querySelector('.dx-seg');if(sg2){if(sx>=0)sg2.scrollLeft=sx;const on=sg2.querySelector('.on');if(on){const L=on.offsetLeft-sg2.offsetLeft;if(L<sg2.scrollLeft||L+on.offsetWidth>sg2.scrollLeft+sg2.clientWidth-30)sg2.scrollLeft=Math.max(0,L-40)}}
+  if(sg2){const f=()=>sg2.classList.toggle('fl',sg2.scrollLeft>4);f();sg2.addEventListener('scroll',f,{passive:true})}
+  /* the board opens on the pick being made */
+  if(UI.dx.tab==='bd'&&!same&&b2){const c=inn.querySelector('.dx-bd td.now');if(c){const r=c.getBoundingClientRect(),br=b2.getBoundingClientRect();
+    b2.scrollLeft=Math.max(0,b2.scrollLeft+r.left-br.left-(br.width-r.width)/2);b2.scrollTop=Math.max(0,b2.scrollTop+r.top-br.top-90)}}
+  const tm=inn.querySelector('.dx-tms .on');if(tm&&!same)tm.scrollIntoView({block:'nearest',inline:'center'});
+  {const bn=document.getElementById('dx-ban');if(bn)bn.style.bottom=dxBottom()+'px';const an=document.getElementById('dr-ann');if(an&&an.classList.contains('mini'))an.style.bottom=dxBottom()+'px'}
+  if(fid){const f=document.getElementById(fid);if(f){f.focus({preventScroll:true});if(ss!=null&&f.setSelectionRange)try{f.setSelectionRange(ss,ss)}catch(_){}}}
+}
+/* a new pick shows as a small strip over the top of the list for a moment: it never covers your clock or blocks a tap */
+function dxNotice(M){
+  const n=M.picks.length,prev=_dxSeen[M.key];_dxSeen[M.key]=n;
+  if(prev==null||n<=prev)return;
+  const x=M.picks[n-1],p=x&&pByKey(x.key);if(!p)return;
+  dxBanner(`<b>#${n}</b><span>${esc(dxFull(M,x.t))} took</span>${dxChip(p)}<b class="nmx">${esc(p.name)}</b>${x.auto?'<small>auto</small>':''}`);
+}
+function dxBanner(html){
+  const el=document.getElementById('dx');if(!el)return;
+  let b=document.getElementById('dx-ban');if(!b){b=document.createElement('div');b.id='dx-ban';b.setAttribute('role','status');el.appendChild(b)}
+  b.style.bottom=dxBottom()+'px';
+  b.innerHTML=html;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');
+  clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),2600);
+}
+window.dxIsOpen=()=>!!document.getElementById('dx');
+/* notes sit just above the Draft button (or the room's tabs): the clock and the filters at the top stay clear */
+window.dxBottom=()=>{const el=document.getElementById('dx'),a=el&&(el.querySelector('.dx-dbtn')||el.querySelector('.dx-dt'));return a?Math.round(innerHeight-a.getBoundingClientRect().top+8):90};
+/* the clock and its bar run on their own, so nothing redraws every second */
+setInterval(()=>{const M=_dxM;if(!M||!M.clock)return;const e=document.getElementById('dx-clk');if(!e)return;const l=dxLeft(M);
+  e.textContent=dxClk(l);e.classList.toggle('low',M.on===M.me&&l<=10);const b=document.getElementById('dx-bar');if(b)b.style.width=(l/M.clock*100).toFixed(1)+'%'},250);
+
+async function dxDraftKey(M,key,btn){
+  if(M.on!==M.me){say('It is not your pick yet.');return}
+  if(!M.canPick){say('Log in to draft.');return}
+  const p=pByKey(key);if(!p||M.taken.has(key)){say('That player is gone. Pick another.');return}
+  if(!dxFits(M,p)){say('No open spot for a '+dxPosL(p)+'.');return}
+  if(btn)btn.disabled=true;UI.dx.sel=null;
+  if(M.kind==='lg'){const s=openSlots(M.g,ME.uid).find(x=>slotOk(x,p));await window.draftPick(M.g,s.k,key)}
+  else await mkWrite(M.m,M.i,{t:M.me,key,at:NOW()});
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest&&e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='dxOpen'){if(t.dataset.k==='lg'){delete UI.dxHide[t.dataset.id];render()}return}
+  if(!a.startsWith('dx'))return;
+  const M=_dxM;if(!M)return;const U=UI.dx;
+  if(a==='dxTab'){U.tab=t.dataset.v;dxMount()}
+  else if(a==='dxPos'){U.pos=t.dataset.v;dxMount()}
+  else if(a==='dxSrch'){U.srch=!U.srch;if(!U.srch)U.q='';dxMount();if(U.srch){const f=document.getElementById('dx-q');if(f)f.focus()}}
+  else if(a==='dxRow'){if(M.on===M.me){U.sel=t.dataset.key;dxMount()}else openPlayer(t.dataset.key)}
+  else if(a==='dxQ'){const o=dxQRaw(M.me,M.key),k=t.dataset.key,i=o.q.indexOf(k);if(i>=0)o.q.splice(i,1);else o.q.push(k);dxQSave(M.me,M.key,o);dxMount()}
+  else if(a==='dxQDel'){const o=dxQRaw(M.me,M.key);o.q=o.q.filter(k=>k!==t.dataset.key);dxQSave(M.me,M.key,o);dxMount()}
+  else if(a==='dxQAuto'){const o=dxQRaw(M.me,M.key);o.auto=o.auto===false;dxQSave(M.me,M.key,o);dxMount();say(o.auto?'Autopick takes your queue first.':'Autopick takes the best player for your open spots.')}
+  else if(a==='dxAuto'){
+    if(M.kind==='mk'){UI.mk.auto=!UI.mk.auto;dxMount();say(UI.mk.auto?'Autopick is on.':'Autopick is off.')}
+    else{if(!M.canPick)return;const on=!M.auto;await act(()=>upsert('groups/'+M.g.id,{draft:{auto:{[ME.uid]:on}}}),on?'Autopick is on. Varsity picks from your queue, then the best player for your open spots.':'Autopick is off')}}
+  else if(a==='dxDraft'){await dxDraftKey(M,t.dataset.key,t)}
+  else if(a==='dxTeam'){U.team=t.dataset.v;dxMount()}
+  else if(a==='dxBack'){if(M.kind==='lg'){UI.dxHide[M.g.id]=true}else{UI.mk.id=null}render()}
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(!t||!t.closest||!t.closest('#dx'))return;
+  if(t.classList.contains('dx-r')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click();return}
+  if(t.dataset&&t.dataset.drag!=null&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const M=_dxM;if(!M)return;
+    const o=dxQRaw(M.me,M.key),Q=dxQueue(M).q,i=+t.dataset.drag,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=Q.length)return;
+    const a=Q.slice();[a[i],a[j]]=[a[j],a[i]];o.q=a;dxQSave(M.me,M.key,o);dxMount();const h=document.querySelector(`#dx [data-drag="${j}"]`);if(h)h.focus()}
+});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='dx-q'){UI.dx.q=e.target.value;dxMount()}});
+/* drag to reorder the queue: the handle follows your finger (or mouse); rows slide out of the way; the order saves on release */
+document.addEventListener('pointerdown',e=>{
+  const h=e.target.closest&&e.target.closest('#dx [data-drag]');if(!h||e.button>0)return;
+  const li=h.closest('li'),ol=li&&li.parentNode,M=_dxM;if(!li||!M)return;
+  e.preventDefault();
+  const items=[...ol.children],from=items.indexOf(li),H=li.getBoundingClientRect().height,y0=e.clientY;let to=from;
+  _dxDrag=true;li.classList.add('drag');ol.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(_){}
+  const mv=ev=>{const dy=ev.clientY-y0;li.style.transform=`translateY(${dy}px)`;
+    to=Math.max(0,Math.min(items.length-1,from+Math.round(dy/H)));
+    items.forEach((x,k)=>{if(x===li)return;const s=from<to&&k>from&&k<=to?-H:from>to&&k<from&&k>=to?H:0;x.style.transform=s?`translateY(${s}px)`:''})};
+  const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);
+    _dxDrag=false;
+    if(to!==from){const Q=dxQueue(M).q.slice(),[k]=Q.splice(from,1);Q.splice(to,0,k);const o=dxQRaw(M.me,M.key);o.q=Q;dxQSave(M.me,M.key,o)}
+    _dxH='';dxMount()};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
+});
 /* ---------- scoring rules ---------- */
 function viewScoring(){
   const item=(k,label,note)=>`<li><span>${label}${note?`<small>${note}</small>`:''}</span><b class="${PTS[k]<0?'neg':''}">${PTS[k]>0?'+':'−'}${Math.abs(PTS[k])}</b></li>`;
@@ -11992,7 +12425,7 @@ function render(bg){
   const V={portal:viewPortal,shop:viewShop,locker:viewLocker,team:viewTeam,league:viewLeague,groups:viewGroups,games:viewGames,minigames:viewMini,simulate:viewSim,me:viewMeAll,account:viewAccount,desk:viewDesk,controls:viewControls,scoring:viewScoring,privacy:viewPrivacy,admin:viewAdmin};
   let v=UI.view;
   const html=V[v]();
-  if(bg===true&&html===LAST_HTML&&v===LAST_V){chrome(v);return}
+  if(bg===true&&html===LAST_HTML&&v===LAST_V){chrome(v);try{dxMount()}catch(_){}return}
   LAST_HTML=html;LAST_V=v;
   /* redraws keep your place (10-0 respins used to jump the page up ~60 px: the description line showed for a moment, then folded away) */
   const y0=scrollY,cr0=document.querySelector('#main .lk-catrow'),crx=cr0?cr0.scrollLeft:-1;
@@ -12009,6 +12442,7 @@ function render(bg){
   if(v==='minigames'&&ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'){try{if(UI.mtab==='picks')lkMarkSeen('pk');else if(UI.mtab==='props'||UI.mtab==='spread')lkMarkSeen('pp')}catch(_){}}
   chrome(v);
   try{bhMount()}catch(_){}
+  try{dxMount()}catch(e){console.error(e)}
 }
 const typing=()=>{const a=document.activeElement;return a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&($('#main').contains(a))};
 let rq=false,dirty=false,gateChecked=false;
@@ -12266,7 +12700,7 @@ document.addEventListener('click',async e=>{
   else if(a==='mkSet'){const f=t.dataset.f;UI.mk.set[f]=f==='level'?t.dataset.v:+t.dataset.v;render()}
   else if(a==='mkSolo'||a==='mkAgain'){const S0=a==='mkAgain'?UI.mk.loc:UI.mk.set,n=S0.size,teams=[mkMe(),...Array.from({length:n-1},(_,i)=>'ai'+(i+1))];
     for(let i=teams.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[teams[i],teams[j]]=[teams[j],teams[i]]}
-    UI.mk.loc={id:'local-'+NOW(),local:true,name:'Mock draft vs AI',ownerId:mkMe(),status:'live',size:n,rounds:S0.rounds,level:S0.level,clock:S0.clock,order:teams,picks:{},startedAt:NOW()};UI.mk.id='local';UI.mk.tab='best';UI.mk.pos='ALL';render()}
+    UI.mk.auto=false;UI.mk.loc={id:'local-'+NOW(),local:true,name:'Mock draft vs AI',ownerId:mkMe(),status:'live',size:n,rounds:S0.rounds,level:S0.level,clock:S0.clock,order:teams,picks:{},startedAt:NOW()};UI.mk.id='local';UI.mk.tab='best';UI.mk.pos='ALL';render()}
   else if(a==='mkLobby'){if(needJoin('open a mock draft'))return;const q=UI.mk.set;
     try{const ref=await DB.collection('mocks').add({name:nm(ME.uid)+'’s mock draft',ownerId:ME.uid,createdAt:NOW(),status:'lobby',size:q.size,rounds:q.rounds,level:q.level,clock:q.clock,members:{[ME.uid]:NOW()},picks:{}});UI.mk.id=ref.id;UI.mk.tab='best';render()}
     catch(e){say(e&&e.code==='invalid_argument'?'Drafting with other people is not switched on yet. Draft against AI for now.':'Could not open a lobby. Try again.')}}
@@ -13356,6 +13790,7 @@ const __introRun=()=>{
   window.sndTick=()=>{if(!sndOn())return;tone(1200,0,.06,'square',.03)};
 
   const ann=(cls,html,ms)=>{const old=document.getElementById('dr-ann');if(old)old.remove();const d=document.createElement('div');d.id='dr-ann';d.className=cls;d.innerHTML=`<div class="an">${html}</div>`;
+    if(/\bmini\b/.test(cls))d.style.bottom=(window.dxIsOpen&&dxIsOpen()?dxBottom():90)+'px';
     document.body.appendChild(d);const x=()=>d.remove();d.addEventListener('click',x);setTimeout(x,ms)};
   const confetti=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const C=['#FFC23D','#2F6BFF','#fff','#4ADE9A','#9FC4FF'];
     for(let i=0;i<70;i++){const c=document.createElement('i');c.className='dr-confetti';c.style.left=Math.random()*100+'vw';c.style.background=C[i%C.length];document.body.appendChild(c);
@@ -13368,31 +13803,37 @@ const __introRun=()=>{
     const key=g.id,prev=seen[key];
     const cur={n:(di.picks||[]).length,status:di.status,uid:di.uid};
     if(prev){
-      /* a new pick: the broadcast moment */
-      if(cur.n>prev.n&&di.picks){const x=di.picks[cur.n-1],pl=pByKey(x.key),n=di.order.length,r=Math.floor((cur.n-1)/n)+1;
-        if(pl){sndPick();ann('',`<div class="an-k">The pick is in</div><div class="an-t">${esc(x.uid===ME.uid?'Your pick':nm(x.uid))}</div><div class="an-sub">Round ${r}, pick ${cur.n} overall${x.auto?' · autopick':''}</div><div class="an-p">${av(pl.name,pl.school,84)}<b>${esc(pl.name)}</b><span>${pb(pl.pos,pl.sub)}${slogo(pl.school)}${esc(pl.school)} · ${f1(agg(pl,'season').v)} pts this season</span></div>`,3200)}}
-      /* your turn */
+      /* a new pick: a chime and a small note (step 2: no more full-screen "the pick is in", it hid your clock for 3 seconds).
+         Inside the draft room the note is the strip over the list (dxNotice); outside it, a toast. */
+      if(cur.n>prev.n&&di.picks){const x=di.picks[cur.n-1],pl=pByKey(x.key);
+        if(pl){sndPick();if(!(window.dxIsOpen&&dxIsOpen()))say(`Pick ${cur.n}: ${x.uid===ME.uid?'You':nm(x.uid)} took ${pl.name}${x.auto?' (autopick)':''}`)}}
+      /* your turn: the draft room opens (if you had left it) and its gold "You're up" panel is the alert */
       if(cur.status==='live'&&cur.uid===ME.uid&&(prev.uid!==ME.uid||prev.status!=='live')){
-        setTimeout(()=>{sndClock();const wu=walkupOf(ME.uid);ann('clock '+wu,walkupFx(wu)+`<div class="an-k">Round ${di.round} · Pick ${di.i+1}</div><div class="an-t">You’re on the clock</div><div class="an-sub">${(fresh.draft&&fresh.draft.clock)?`You have ${fresh.draft.clock>=120?'2 minutes':fresh.draft.clock+' seconds'}.`:'Take your time.'} Tap to pick.</div>`,2600);
-          if(navigator.vibrate)try{navigator.vibrate([120,80,120])}catch(_){}
-          document.title='⏰ Your pick! · Varsity';setTimeout(()=>{document.title='Varsity'},8000)},cur.n>prev.n?3300:0)}
-      /* someone else's walk-up: everyone sees it for a few seconds when they go on the clock */
+        if(UI.dxHide[g.id]){delete UI.dxHide[g.id];render()}
+        sndClock();const wu=walkupOf(ME.uid);
+        if(wu)ann('clock mini '+wu,walkupFx(wu)+`<div class="an-k">Round ${di.round} · Pick ${di.i+1}</div><div class="an-t">You’re on the clock</div>`,2400);
+        if(navigator.vibrate)try{navigator.vibrate([120,80,120])}catch(_){}
+        document.title='⏰ Your pick! · Varsity';setTimeout(()=>{document.title='Varsity'},8000)}
+      /* someone else's walk-up: a small banner that never blocks the screen */
       else if(cur.status==='live'&&cur.uid&&cur.uid!==ME.uid&&(prev.uid!==cur.uid||prev.status!=='live')&&walkupOf(cur.uid)){const wu=walkupOf(cur.uid);
-        setTimeout(()=>{ann('clock '+wu,walkupFx(wu)+`<div class="an-k">Round ${di.round} · Pick ${di.i+1}</div><div class="an-t">${esc(nm(cur.uid))}</div><div class="an-sub">is on the clock</div>`,2600)},cur.n>prev.n?3300:0)}
+        ann('clock mini '+wu,walkupFx(wu)+`<div class="an-k">Round ${di.round} · Pick ${di.i+1}</div><div class="an-t">${esc(nm(cur.uid))}</div>`,2400)}
       /* the draft is over */
-      if(cur.status==='done'&&prev.status==='live'){setTimeout(()=>{sndPick();confetti();ann('',`<div class="an-k">Draft complete</div><div class="an-t">That’s a wrap</div><div class="an-sub">Check your draft grade in the recap.</div>`,3000)},3400)}
+      if(cur.status==='done'&&prev.status==='live'){setTimeout(()=>{confetti();ann('',`<div class="an-k">Draft complete</div><div class="an-t">That’s a wrap</div><div class="an-sub">Check your draft grade in the recap.</div>`,3000)},600)}
     }
     seen[key]=cur;
     if(di.status!=='live')return;
     /* the clock */
-    const left=clockLeft(fresh,di),el=document.getElementById('dr-left');
-    if(el&&left!==null){el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');const bar=el.parentNode.querySelector('i span');if(bar)bar.style.width=(left/fresh.draft.clock*100)+'%';el.parentNode.classList.toggle('low',left<=15);if(di.uid===ME.uid&&left<=10&&left>0)sndTick()}
+    const left=clockLeft(fresh,di);   /* the draft room shows the clock (dxMount); this keeps the last-10-seconds tick */
+    if(di.uid===ME.uid&&left!==null&&left<=10&&left>0)sndTick();
     /* autopick: when the clock runs out, or right away if you turned autopick on.
        Your own app picks for you; if you're away, the league creator's app picks for you a few seconds later. */
     const auto=fresh.draft.auto&&fresh.draft.auto[di.uid];
     const late=left!==null&&left<=0,veryLate=left!==null&&(NOW()-pickStart(fresh,di))/1000>(fresh.draft.clock+6);
     const mine=di.uid===ME.uid&&(auto||late),forOther=di.uid!==ME.uid&&fresh.ownerId===ME.uid&&(veryLate||(auto&&(NOW()-pickStart(fresh,di))>4000));
-    if((mine||forOther)&&!busy){const c=autoChoice(fresh,di.uid);if(!c)return;busy=true;
+    if((mine||forOther)&&!busy){
+      /* your own pick: your queue first (Draft from queue), then the best player for an open spot */
+      let c=null;if(di.uid===ME.uid&&typeof dxQueueFirst==='function'){const op=openSlots(fresh,ME.uid),qp=dxQueueFirst('lg:'+g.id,ME.uid,draftedSet(fresh),p=>op.some(s=>slotOk(s,p)));if(qp)c={p:qp,s:op.find(s=>slotOk(s,qp))}}
+      c=c||autoChoice(fresh,di.uid);if(!c)return;busy=true;
       act(()=>upsert('groups/'+g.id,{draft:{picks:{[di.i]:{uid:di.uid,key:c.p.key,slot:c.s.k,at:NOW(),auto:true}}}})).finally(()=>{setTimeout(()=>{busy=false},1500)})}
   }
   setInterval(tick,1000);
@@ -13400,15 +13841,9 @@ const __introRun=()=>{
 
   document.addEventListener('click',async e=>{
     const t=e.target.closest&&e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
-    if(a==='dtab'){UI.dtab=t.dataset.v;render()}
-    else if(a==='dpos'){UI.dpos=t.dataset.v;render()}
-    else if(a==='dSound'){try{localStorage.setItem('vs-snd',sndOn()?'off':'on')}catch(_){}if(sndOn())sndClock();render()}
-    else if(a==='dPick'){const g=curGroup();if(!g)return;const p=pByKey(t.dataset.key);const s=openSlots(g,ME.uid).find(x=>slotOk(x,p));if(!s){say('No open spot for that position');return}t.disabled=true;await draftPick(g,s.k,p.key)}
+    if(a==='dSound'){try{localStorage.setItem('vs-snd',sndOn()?'off':'on')}catch(_){}if(sndOn())sndClock();render()}
   });
-  document.addEventListener('change',async e=>{
-    const t=e.target;if(!t||t.dataset.act!=='dAuto')return;const g=curGroup();if(!g)return;
-    await act(()=>upsert('groups/'+g.id,{draft:{auto:{[ME.uid]:t.checked}}}),t.checked?'Autopick is on. Varsity will pick the best player for your open spots.':'Autopick is off');
-  });
+
 })();
 </script>
 </body></html>

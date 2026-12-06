@@ -524,8 +524,8 @@ def transform(s, mp, games, seeds, teams, prior):
     # (v333: the team page roster is one list, best to worst, so it needs no position names)
     s = rep(s, "const SHORT={", "const SHORT={pts:'Pts',reb:'Reb',ast:'Ast',stl:'Stl',blk:'Blk',tov:'TO',")
 
-    s = rep(s, "const POSF=['ALL','QB','RB','WR','TE','K','DL','LB','DB'];", "const POSF=['ALL','PG','SG','SF','PF','C'];")
-    s = rep(s, "POSF=['ALL','QB','RB','WR','TE','K','DL','LB','DB'],pos=UI.mk.pos", "POSF=['ALL','PG','SG','SF','PF','C'],pos=UI.mk.pos")   # v361: the mock draft's position chips too
+    # step 2 draft room: one position filter row for league and mock drafts (no Flex filter: basketball's FLEX takes any position)
+    s = rep(s, "const DX_POSF=['ALL','QB','RB','WR','TE','FLEX','DL','LB','DB','K'];", "const DX_POSF=['ALL','PG','SG','SF','PF','C'];")
     s = rep(s, "High school fantasy football", "High school fantasy basketball")
     s = rep(s, "p.pos='QB';p.posLabel='QB'", "void 0")
     # (owner design pass: the snake draft blurb no longer lists the roster, so no replacement needed)

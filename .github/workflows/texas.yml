@@ -1,22 +1,24 @@
 name: States from Supabase (Texas, Florida, ...)
-# Every 30 minutes: every state the crawler fills (Supabase rebuilds the stalest section every 3 min): pull the Texas exports Supabase builds from the crawler's mp schema (tools/sections/from_supabase.py),
-# rebuild api/v1 and publish. Own concurrency group so it never waits behind the long MaxPreps collectors.
+# Publishes every state the crawler fills in Supabase (tools/sections/from_supabase.py -> build_api.py -> push), every 20 minutes.
+# GitHub's scheduler runs hours late on this repo, so one run loops for ~5.5 h and then starts the next run itself
+# (workflow_dispatch from GITHUB_TOKEN is allowed to start a run). The schedule is only a backup restart if the chain ever breaks.
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '7 */3 * * *'
   push:
     branches: [main]
-    paths: ['.github/triggers/texas', 'tools/sections/from_supabase.py']
+    paths: ['.github/triggers/texas', 'tools/sections/from_supabase.py', '.github/workflows/texas.yml']
   workflow_dispatch:
 concurrency:
   group: varsity-texas
   cancel-in-progress: false
 permissions:
   contents: write
+  actions: write
 jobs:
-  texas:
+  states:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,17 +26,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Pull Texas, rebuild the API, publish
+      - name: Pull from Supabase, rebuild the API, publish (every 20 min, ~5.5 h)
         run: |
-          git config user.name "varsity-texas"
+          git config user.name "varsity-states"
           git config user.email "actions@users.noreply.github.com"
-          for try in 1 2 3; do
-            git fetch -q origin main && git reset -q --hard origin/main
-            python3 -I tools/sections/from_supabase.py || exit 1
-            python3 -I tools/sections/build_api.py
-            git add -A data/sections data/players data/rosters api
-            if git diff --cached --quiet; then echo "no change"; exit 0; fi
-            git commit -q -m "Texas data update from Supabase" && git push -q origin HEAD:main && exit 0
-            echo "push raced another commit, retrying"; sleep 5
+          publish() {
+            for try in 1 2 3; do
+              git fetch -q origin main && git reset -q --hard origin/main
+              python3 -I tools/sections/from_supabase.py || return 1
+              python3 -I tools/sections/build_api.py > /dev/null
+              git add -A data/sections data/players data/rosters api
+              if git diff --cached --quiet; then echo "no change"; return 0; fi
+              git commit -q -m "State data update from Supabase" && git push -q origin HEAD:main && return 0
+              echo "push raced another commit, retrying"; sleep 10
+            done
+            return 1
+          }
+          START=$(date +%s)
+          while :; do
+            publish || echo "publish failed this round"
+            [ $(( $(date +%s) - START )) -gt 19500 ] && break
+            sleep 1200
           done
-          exit 1
+      - name: Start the next run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run texas.yml --ref main -R "$GITHUB_REPOSITORY"

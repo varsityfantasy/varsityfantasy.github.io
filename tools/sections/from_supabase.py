@@ -49,7 +49,16 @@ def main(argv=None):
     idx_p = D('sections', 'index.json')
     idx = json.load(open(idx_p, encoding='utf-8')) if os.path.exists(idx_p) else {'sections': {}}
     wrote = 0
-    secs = rpc('mp_export_sections') or []   # every state's sections Supabase knows about (Texas, Florida, ...)
+    secs = [e for e in (rpc('mp_export_sections') or []) if (e.get('schools') or 0) >= 10]   # every state's sections (Texas, Florida, ...); skip stubs
+    keep = {e['section'] for e in secs}
+    # a section Supabase no longer lists (renamed or merged by the crawler) is removed, so the app never shows a dead one
+    for sid, x in list(idx['sections'].items()):
+        if isinstance(x, dict) and x.get('state') and x.get('state') != 'CA' and sid not in keep:
+            del idx['sections'][sid]
+            for f in [D('sections', sid + '.json')] + [D(d, '%s.%s.json' % (sid, sp)) for d in ('players', 'rosters') for sp in ('fb', 'bb')]:
+                if os.path.exists(f):
+                    os.remove(f)
+            print('%s: no longer in Supabase, removed' % sid)
     for e in secs:
         sid, name, st, st_name = e['section'], e['name'], e['state'], e['state_name']
         full = FULL.get(sid) or '%s %s' % (st_name, name)

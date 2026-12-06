@@ -1966,3 +1966,4 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 - v947: secmap.js loaded with a version tag so a stale cached copy can't hide new sections
 - v948: each map region gets its own tint so sections read as separate shaded areas
 - v949: section map regions back to plain navy (no per-region colors)
+- (Dec 6, later) Any state, not just Texas: SQL view `mp.v_schools` (Texas keeps Regions I-IV + Private; other states get one section per MaxPreps section name, sections under 40 schools pooled into `<st>-other`), registry `mp.v_export_sections` (RPC `mp_export_sections`), and ONE pg_cron job `mp_refresh_next` (every 3 min, `call mp.refresh_next()`) that rebuilds the stalest section+sport. from_supabase.py publishes every state in the registry, so Florida (or any state) appears in the app as soon as the crawler writes it.

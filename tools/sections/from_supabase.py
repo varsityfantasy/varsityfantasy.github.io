@@ -1,4 +1,4 @@
-"""Texas (and later any state) from Supabase into the files the app and build_api.py read.
+"""Every state the crawler has filled (Texas, Florida, ...) from Supabase into the files the app and build_api.py read.
 
     python3 tools/sections/from_supabase.py [--root .]
 
@@ -7,21 +7,17 @@ hour by pg_cron, one job per section+sport, read with the public RPC `mp_export_
   data/sections/<id>.json            schools + games (both sports), sections_lib format
   data/players/<id>.<sport>.json     player totals + per-game lines (players.py format 2)
   data/rosters/<id>.<sport>.json     [full name, class, positions, school id] by career id (rosters.py format)
-  data/sections/index.json           adds each section with "state": "TX" so the app lists it under Texas (secAdd in index.html)
+  data/sections/index.json           adds each section with its "state" (TX, FL, ...) so the app lists it under that state (secAdd in index.html)
 Then run build_api.py. A section whose export is not built yet is skipped and keeps its old files. Needs network to supabase.co
 (GitHub Actions has it; the claude.ai workspace does not)."""
 import argparse, json, os, sys, urllib.request, datetime
 
 URL = 'https://urdkamhsdjhzhrjwzyoq.supabase.co/rest/v1/rpc/'
 KEY = 'sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb'   # same public key the app uses
-STATE, STATE_NAME = 'TX', 'Texas'
-SECTIONS = [  # id, short name, full name
-    ('tx-region-1', 'Region I', 'UIL Region I'),
-    ('tx-region-2', 'Region II', 'UIL Region II'),
-    ('tx-region-3', 'Region III', 'UIL Region III'),
-    ('tx-region-4', 'Region IV', 'UIL Region IV'),
-    ('tx-private', 'Private & Other', 'Texas Private & Other (TAPPS, SPC, independents)'),
-]
+FULL = {  # nicer full names where we know them; anything else is '<state name> <section name>'
+    'tx-region-1': 'UIL Region I', 'tx-region-2': 'UIL Region II', 'tx-region-3': 'UIL Region III', 'tx-region-4': 'UIL Region IV',
+    'tx-private': 'Texas Private & Other (TAPPS, SPC, independents)',
+}
 
 
 def rpc(fn, **args):
@@ -50,7 +46,13 @@ def main(argv=None):
     idx_p = D('sections', 'index.json')
     idx = json.load(open(idx_p, encoding='utf-8')) if os.path.exists(idx_p) else {'sections': {}}
     wrote = 0
-    for sid, name, full in SECTIONS:
+    secs = rpc('mp_export_sections') or []   # every state's sections Supabase knows about (Texas, Florida, ...)
+    for e in secs:
+        sid, name, st, st_name = e['section'], e['name'], e['state'], e['state_name']
+        full = FULL.get(sid) or '%s %s' % (st_name, name)
+        if not e.get('built'):
+            print('%s: not built yet, skipped' % sid)
+            continue
         ex = {}
         for sp in ('fb', 'bb'):
             body = rpc('mp_export_text', p_sec=sid, p_sport=sp)   # the export as pre-rendered JSON text (fast to serve)
@@ -78,13 +80,13 @@ def main(argv=None):
             put(D('players', '%s.%s.json' % (sid, sp)), {'fmt': 2, 'section': sid, 'sport': sp, 'synced': synced, 'players': pl})
             put(D('rosters', '%s.%s.json' % (sid, sp)), {'section': sid, 'sport': sp, 'synced': synced, 'players': e.get('rosters') or {}})
             counts[sp] = (len(e['games']), sum(1 for g in e['games'] if g.get('hs') is not None), len(pl))
-        idx['sections'][sid] = {'name': name, 'full': full, 'state': STATE, 'state_name': STATE_NAME, 'status': 'off',   # 'off' = viewable, leagues 'coming soon' until section players are draftable
+        idx['sections'][sid] = {'name': name, 'full': full, 'state': st, 'state_name': st_name, 'status': 'off',   # 'off' = viewable, leagues 'coming soon' until section players are draftable
                                 'schools': len(schools), 'games': len(games), 'played': sum(1 for g in games if g.get('hs') is not None)}
         print('%s: %d schools, %s' % (sid, len(schools), ', '.join('%s %d games (%d final) %d players' % ((sp,) + c) for sp, c in counts.items())))
         wrote += 1
     idx['updated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     put(idx_p, idx)
-    print('texas: %d sections written' % wrote)
+    print('supabase: %d sections written (%s)' % (wrote, ', '.join(sorted({e['state'] for e in secs}))))
     return 0 if wrote else 1
 
 

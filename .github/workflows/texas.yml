@@ -1,5 +1,5 @@
-name: Texas from Supabase
-# Every 30 minutes (Supabase rebuilds each export hourly): pull the Texas exports Supabase builds from the crawler's mp schema (tools/sections/from_supabase.py),
+name: States from Supabase (Texas, Florida, ...)
+# Every 30 minutes: every state the crawler fills (Supabase rebuilds the stalest section every 3 min): pull the Texas exports Supabase builds from the crawler's mp schema (tools/sections/from_supabase.py),
 # rebuild api/v1 and publish. Own concurrency group so it never waits behind the long MaxPreps collectors.
 on:
   schedule:

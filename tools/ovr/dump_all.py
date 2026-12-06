@@ -27,6 +27,7 @@ with sync_playwright() as p:
     g.evaluate = _retry
     json.dump({'players': g.evaluate('()=>(' + JS + ')(players())'), 'games': g.evaluate('()=>GAMES.games')}, open(OUT + '/san-diego.json', 'w'))
     # v952: the app adds every non-CA section from data/sections/index.json (secAdd) a moment after load; wait for them, or only the 9 hand-listed CA sections get dumped
+    g.evaluate('()=>{try{sbIdx()}catch(e){}return 1}')   # football page opens on #me, which never asks for the section index
     try: g.wait_for_function('()=>Object.keys(SECTIONS).length>12', timeout=60000)
     except Exception: print('warning: no extra sections registered', flush=True)
     g.wait_for_timeout(2000)

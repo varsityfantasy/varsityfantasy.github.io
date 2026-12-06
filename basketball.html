@@ -606,6 +606,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .pod .av{outline:3px solid rgba(255,255,255,.72);box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .pod small{font-size:.75rem}
 /* expanded competition tools */
+.rk-pvw{margin:16px 0 0}.rk-pvw h3{margin:0 0 10px}
+.rk-pv{display:block;width:100%;max-width:340px;margin:0 auto 6px;padding:0;border:0;background:none;cursor:pointer;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px -14px rgba(0,0,0,.7)}
+.rk-pv img{display:block;width:100%;height:auto}
+.rk-pv-ld{display:flex;align-items:center;justify-content:center;aspect-ratio:1080/1400;background:var(--surface2,#0c1a33);color:var(--mut,#9fb0c8);font-weight:600}
+.rk-pv:focus-visible{outline:3px solid #FFC23D;outline-offset:3px}
+.rk-more{margin:16px 0 8px;font-size:1rem}
+.rk-pvw .rank-cta{margin-top:12px}
 .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.metric{border:1px solid var(--line);border-radius:14px;padding:13px}.metric b{display:block;font:800 1.5rem var(--f-display)}.metric small{color:var(--muted)}.trend-up{color:var(--pos)}.trend-down{color:var(--neg)}.matchup{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;margin-top:9px}.matchup .side{display:flex;align-items:center;gap:9px}.matchup .side:last-child{justify-content:flex-end;text-align:right}.matchup .score{font:800 1.25rem var(--f-display)}.matchup .vs{color:var(--muted);font-weight:800}.notice-list{display:grid;gap:8px}.notice-item{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}.notice-item small{display:block;color:var(--muted)}.night-game{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid var(--line)}.night-game:last-child{border:0}.status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--pos);margin-right:7px}.status-dot.wait{background:var(--accent)}.share-preview{background:linear-gradient(135deg,#12315a,#2878b3);color:white;border-radius:16px;padding:20px;text-align:center}.share-preview b{font:800 2.3rem var(--f-display);display:block;color:#ffc21a}
 @media(max-width:620px){.matchup{gap:6px}.matchup .side{font-size:.86rem}.matchup .score{font-size:1rem}}
 
@@ -4247,7 +4254,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v941 · Dec 5';
+const APP_BUILD='v942 · Dec 5';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -10669,8 +10676,11 @@ function viewMe0(){
   if(info){
     const mc=(label,c)=>`<div class="metric"><small>${label}</small><b>#${fmtK(c.rank)}</b><small>of ${fmtK(c.of)} ${c.of===1?'player':'players'}</small></div>`;
     const rkSk=ME.uid&&eqOf(ME.uid,'share'),rkD=rkSk&&SHARE[rkSk.slice(3)]?SHARE[rkSk.slice(3)][2]:null;
-    const rkLive=rkD?`<div class="rk-live" style="${shCss(rkD)};${rkD.border?'border-color:'+rkD.border+';':''}--rn:${rkD.num||'#fff'};--rs:${rkD.sub||rkD.ink}"><div class="rk-lh"><b>${esc(me.name)}</b><span>${esc(me.school)} · ${PW}</span></div><div class="rk-lg"><div><b>#${info.school.pos.rank}</b><small>${PW}s at school</small></div><div><b>#${info.school.all.rank}</b><small>at school</small></div><div><b>#${info.section.pos.rank}</b><small>${PW}s in section</small></div><div><b>#${info.section.all.rank}</b><small>in section</small></div></div></div>`:'';
-    ranks=rkLive+`<div class="metric-grid">${mc('Among '+PW+'s at '+esc(me.school),info.school.pos)}${mc('Overall at '+esc(me.school),info.school.all)}${mc('Among '+PW+'s in the section',info.section.pos)}${mc('Overall in the section',info.section.all)}${info.nat?mc('Among '+PW+'s nationally',info.nat.pos)+mc('Overall nationally',info.nat.all):'<div class="metric"><small>Nationally</small><b>…</b><small>loading every section</small></div>'}</div>
+    /* v942 (owner): real share-image preview (the exact PNG Save / Share makes), then only the ranks the card does not show */
+    const pvKey=JSON.stringify([ME.uid,rkSk||'',UI.scope,UI.rank,info.section.pos.rank,info.section.pos.of,info.school.pos.rank,info.school.pos.of,f1(info.a.v),info.a.n,me.name,me.school,me.pos]);
+    const pvHit=RKP.k===pvKey&&RKP.u;if(!pvHit)setTimeout(()=>rkPvFill(pvKey,info,me),0);
+    ranks=`<button class="rk-pv" type="button" data-act="share" aria-label="Save or share your rank card">${pvHit?`<img src="${RKP.u}" alt="Your rank card, as it looks when you share it">`:'<span class="rk-pv-ld">Drawing your card…</span>'}</button>
+      <h4 class="rk-more">More ranks</h4><div class="metric-grid">${mc('Overall at '+esc(me.school),info.school.all)}${mc('Overall in the section',info.section.all)}${info.nat?mc('Among '+PW+'s nationally',info.nat.pos)+mc('Overall nationally',info.nat.all):'<div class="metric"><small>Nationally</small><b>…</b><small>loading every section</small></div>'}</div>
       <button class="rank-cta" type="button" data-act="share"><span class="rank-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 15l2 2 4-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rank-cta-t"><b>Save your rank card</b><small>Show it off on your story</small></span><span class="rank-cta-go" aria-hidden="true">→</span></button>`;
     const brow=(x,i)=>`<div class="row ${x.p.key===me.key?'me':''}"><span class="rk">${i+1}</span>${av(x.p.name,x.p.school,40)}<span class="who"><b>${esc(x.p.name)}${x.p.key===me.key?' (you)':''}</b><i>${pb(x.p.pos)}<span>${slogo(x.p.school)}${esc(x.p.school)}</span>${vtag(x.p,x.a)}</i></span><span class="ln">${line(x.p.pos,x.a.s)}</span><span class="pt"><b>${bigV(x.a)}</b><small>${subV(x.a)}</small></span></div>`;
     const schPos=info.pool.filter(x=>x.p.school===me.school&&posK(x.p)===posK(me)),secPos=info.pool.filter(x=>posK(x.p)===posK(me));
@@ -10716,7 +10726,7 @@ function viewMe0(){
       </div>`:''}
       ${info?`<div class="big"><div><span class="lbl">${UI.scope==='season'?'Season pts':'Week pts'}</span><b>${f1(info.a.v)}</b></div><div><span class="lbl">Games</span><b>${PRE()?0:info.a.n}</b></div><div><span class="lbl">Per game</span><b>${f1(info.a.v/info.a.n)}</b></div></div>`:''}
       ${noGames?'':`<div class="tools bare">${scopeSel('scope3',UI.rank==='prev')}${rankSw()}</div>`}
-    <div class="me-cmp rk-poster${rkDE?' rk-sk':''}"${rkDE?` style="${rkSkin(rkDE)}"`:''}><div class="rk-top"><span class="rk-tag">VARSITY</span><span class="rk-h">How you compare</span></div>${info?`<div class="rk-hero"><small>${esc(me.school)} · ${esc(me.sub||me.pos)}</small><b>#${fmtK(info.section.pos.rank)}</b><span>of ${fmtK(info.section.pos.of)} ${PW}s in the section</span></div><div class="rk-cols"><div><b>${f1(info.a.v)}</b><small>${UI.scope==='season'?'Season pts':'Week pts'}</small></div><div><b>${f1(info.a.v/info.a.n)}</b><small>Per game</small></div><div><b>#${fmtK(info.school.pos.rank)}</b><small>of ${fmtK(info.school.pos.of)} at school</small></div></div>`:''}${ranks}</div>
+    ${info?`<div class="me-cmp rk-pvw"><h3>How you compare</h3>${ranks}</div>`:`<div class="me-cmp rk-poster${rkDE?' rk-sk':''}"${rkDE?` style="${rkSkin(rkDE)}"`:''}><div class="rk-top"><span class="rk-tag">VARSITY</span><span class="rk-h">How you compare</span></div>${info?`<div class="rk-hero"><small>${esc(me.school)} · ${esc(me.sub||me.pos)}</small><b>#${fmtK(info.section.pos.rank)}</b><span>of ${fmtK(info.section.pos.of)} ${PW}s in the section</span></div><div class="rk-cols"><div><b>${f1(info.a.v)}</b><small>${UI.scope==='season'?'Season pts':'Week pts'}</small></div><div><b>${f1(info.a.v/info.a.n)}</b><small>Per game</small></div><div><b>#${fmtK(info.school.pos.rank)}</b><small>of ${fmtK(info.school.pos.of)} at school</small></div></div>`:''}${ranks}</div>`}
   </section>
   ${weekCard}
   ${avgCard}
@@ -11019,6 +11029,9 @@ function cardPreview(blob,fn,title){
   const sh=o.querySelector('.shp-sh');if(sh)sh.onclick=async()=>{let ok=false;try{await navigator.share({files:[file],title:title||'Varsity'});ok=true}catch(_){}if(ok){if(fn==='varsity-rank.png')dtMark(['ig']);else shPay()}};
   o.querySelector('.shp-dl').onclick=async()=>{if(DL){try{await DL.save({filename:fn,data:blob});say('Saved to your device')}catch(_){}}else{const l=document.createElement('a');l.href=url;l.download=fn;document.body.appendChild(l);l.click();l.remove();say('Saved')}};
 }
+/* Me tab: the rank card preview is the real share PNG, cached so re-renders do not redraw it */
+const RKP={k:'',u:'',p:''};
+function rkPvFill(key,info,me){if(RKP.p===key)return;RKP.p=key;Promise.resolve(cardBlob(info,me)).then(b=>{if(RKP.p!==key||!b)return;if(RKP.u)URL.revokeObjectURL(RKP.u);RKP.k=key;RKP.u=URL.createObjectURL(b);RKP.p='';const el=document.querySelector('.rk-pv');if(el){el.textContent='';const im=new Image();im.src=RKP.u;im.alt='Your rank card, as it looks when you share it';el.appendChild(im)}}).catch(()=>{RKP.p='';const el=document.querySelector('.rk-pv .rk-pv-ld');if(el)el.textContent='Tap to make your rank card'})}
 function cardBlob(info,me){
   {const sk=ME.uid&&eqOf(ME.uid,'share');if(sk&&SHARE[sk.slice(3)])return shareDraw(sk.slice(3),me,info)}
   return new Promise(res=>{

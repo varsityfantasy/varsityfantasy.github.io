@@ -1954,3 +1954,4 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 
 - Dec 5 (daily scores): synced 16 basketball box team-games (126 player lines). No new final scores found (web search returned nothing for Nov 18-Dec 5).
 - Dec 5 (no app change, no version bump): added executive-agent (routes, checks quality, hands to release-manager) and brand-designer agents, varsity-design skill (tokens + AI-made tells to avoid), memory: project on all 36 agents (.claude/agent-memory/), docs/DOCMAP.md + tools/docmap/make_docmap.py index for cheap doc lookups; CLAUDE.md, ROUTING.md, ship-release, big-file-navigation updated.
+- v942: Me tab 'How you compare' now shows the real share image (the exact PNG Save / Share makes, in the equipped card style) instead of a CSS imitation; below it 'More ranks' lists only the ranks not on the card (overall at school, overall in section, nationally). Tap the card to share.

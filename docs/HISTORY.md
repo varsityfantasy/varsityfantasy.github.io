@@ -1965,3 +1965,4 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 - v946: Texas section map (4 UIL regions + Private & Other callout)
 - v947: secmap.js loaded with a version tag so a stale cached copy can't hide new sections
 - v948: each map region gets its own tint so sections read as separate shaded areas
+- v949: section map regions back to plain navy (no per-region colors)

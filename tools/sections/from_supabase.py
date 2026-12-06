@@ -63,6 +63,8 @@ def main(argv=None):
         schools = next(iter(ex.values()))['schools']
         for s in schools:
             s['section'] = full
+        for sp in ex:   # a game with no name for one side (MaxPreps 'TBA') is unusable: drop it
+            ex[sp]['games'] = [g for g in ex[sp]['games'] if g.get('home') and g.get('away') and g.get('date')]
         games = [g for sp in ('fb', 'bb') if sp in ex for g in ex[sp]['games']]
         put(D('sections', sid + '.json'), {'section': sid, 'synced': synced, 'source': 'supabase', 'partial': True,
                                            'schools': schools, 'games': games, 'players': [], 'lines': [], 'brackets': []})

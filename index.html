@@ -3626,11 +3626,11 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 const stBadge=st=>{usMapLoad();const m=window.US_MAP&&US_MAP[st];return `<div class="usm-bar">${m?`<svg viewBox="${m[2].join(' ')}" aria-hidden="true"><path d="${m[1]}"/></svg>`:''}<div class="usm-nm"><small>State</small><b>${esc(STATES[st])}</b></div><button class="btn sm ghost" data-usmchg="1">Change state</button></div>`};
 function secMapLoad(){if(window.SEC_MAP||window.__scm)return;window.__scm=1;const sc=document.createElement('script');sc.src='secmap.js?v='+encodeURIComponent(APP_BUILD);sc.onload=()=>render();sc.onerror=()=>{window.__scm=0};document.head.appendChild(sc)}
 /* the picked state split into its sections (secmap.js: SEC_MAP[state][section] = {d: path, c: label point} or {pin: [x,y]} for city sections); tap a region to pick it. A state with no entry in SEC_MAP keeps the Section dropdown. */
-const secMapHTML=(act,st,L,cur)=>{secMapLoad();const SM=window.SEC_MAP&&SEC_MAP[st],M=window.US_MAP&&US_MAP[st];if(!M||!window.SEC_MAP)return '';if(!SM)return stWholeHTML(act,st,L,cur,M);
+const secMapHTML=(act,st,L,cur)=>{secMapLoad();const SM=window.SEC_MAP&&SEC_MAP[st],M=window.US_MAP&&US_MAP[st];if(!M||!window.SEC_MAP)return '';if(!SM||!L.some(x=>SM[x[0]]))return stWholeHTML(act,st,L,cur,M);
   const bb=M[2],pad=Math.max(bb[2],bb[3])*.05,vb=(SM._v||[bb[0]-pad,bb[1]-pad,bb[2]+2*pad,bb[3]+2*pad]).map(v=>+v.toFixed(1)).join(' '),anim=window.__smSt!==st;window.__smSt=st;
   const ids=L.map(x=>x[0]).filter(v=>SM[v]),tt=id=>esc(SECTIONS[id].full)+(secLive(id)?'':' · coming soon'),cls=id=>(secLive(id)?' live':'')+(cur===id?' sel':'');let n=0;
   const regs=ids.filter(id=>SM[id].d).map(id=>`<path d="${SM[id].d}" style="--i:${n++}" class="${cls(id).trim()}" data-secpick="${id}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(SECTIONS[id].name)}"><title>${tt(id)}</title></path>`).join('');
-  const labs=ids.filter(id=>SM[id].d&&SM[id].c&&!SM[id].co).map(id=>`<text x="${SM[id].c[0]}" y="${SM[id].c[1]}">${esc(SECTIONS[id].name)}</text>`).join('');
+  const labs=ids.filter(id=>SM[id].d&&SM[id].c&&!SM[id].co).map(id=>`<text x="${SM[id].c[0]}" y="${SM[id].c[1]}"${SM._f?` style="font-size:${SM._f}px"`:''}>${esc(SECTIONS[id].name)}</text>`).join('');
   /* small or narrow sections (city sections, coastal strips) get a big tappable label in the open space beside the state, joined to their spot by a thin line */
   const cos=ids.filter(id=>SM[id].co&&(SM[id].a||SM[id].pin||SM[id].c)).map(id=>{const o=SM[id],nm=SECTIONS[id].name,w=Math.round(nm.length*4.3+14),x=o.co[0]-w,y=o.co[1],a=o.a||o.pin||o.c;return `<g class="co${cls(id)}" style="--i:${n++}" data-secpick="${id}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(nm)}"><title>${tt(id)}</title><line x1="${o.co[0]}" y1="${y}" x2="${a[0]}" y2="${a[1]}"/><circle class="ring" cx="${a[0]}" cy="${a[1]}" r="${o.d?2.4:(o.r||(id==='la-city'?7:3.2))}"/><circle class="dot${o.d?'':' zone'}" cx="${a[0]}" cy="${a[1]}" r="${o.d?2.3:(o.r||(id==='la-city'?7:3.2))}"/><rect x="${x}" y="${y-8}" width="${w}" height="16" rx="8"/><text x="${x+w/2}" y="${y+2.6}">${esc(nm)}</text></g>`}).join('');
   const all=L.filter(x=>x[0]==='ALL').map(([v,l])=>`<button class="btn sm${cur===v?'':' ghost'}" data-secpick="${v}" data-sa="${act}">${esc(l)}</button>`).join('');
@@ -3651,7 +3651,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   setTimeout(go,110)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.dataset&&e.target.dataset.secpick&&e.target.tagName.toLowerCase()!=='button'){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 const secList=(act,L,cur)=>`<div class="secl" role="group" aria-label="Section">${L.map(([v,l],i)=>`<button type="button" class="secl-b${v==='ALL'?' all':''}${v!=='ALL'&&secLive(v)?' live':''}${cur===v?' sel':''}" style="--i:${i}" data-secpick="${v}" data-sa="${act}"${cur===v?' aria-pressed="true"':''}><span>${esc(l)}</span>${v==='ALL'?'<small>Every section</small>':`<small>${secLive(v)?'Live':'Coming soon'}</small>`}</button>`).join('')}</div>`;
-const stSecDD=(act,list,cur)=>{if(cur==='ALL'&&act==='psec'&&UI.pst&&!stHas().includes(UI.pst))return '';const st=curSt(cur),L=list.filter(([v])=>v==='ALL'?(st===secSt(HOME_SEC)||stSecs(st).length>1):secSt(v)===st).map(([v,l])=>[v,v==='ALL'?'All of '+STATES[st]:l]),rv=UI.rv;UI.rv=0;return `<div class="st-row${rv?' rv':''}">${stBadge(st)}${secMapHTML(act,st,L,cur)||''}${(()=>{const SM=window.SEC_MAP&&SEC_MAP[st],W=!SM&&window.SEC_MAP&&window.US_MAP&&US_MAP[st]?stWhole(st,L):'',R=L.filter(([v])=>!(SM&&SM[v])&&v!==W&&(v!=='ALL'||!SM));return R.length?secList(act,R,cur):''})()}</div>`};/* v943 (owner): sections are picked from a list of tap buttons (no dropdown, no map); every section of the state is listed. secMapHTML (map split into sections) is kept but not used */
+const stSecDD=(act,list,cur)=>{if(cur==='ALL'&&act==='psec'&&UI.pst&&!stHas().includes(UI.pst))return '';const st=curSt(cur),L=list.filter(([v])=>v==='ALL'?(st===secSt(HOME_SEC)||stSecs(st).length>1):secSt(v)===st).map(([v,l])=>[v,v==='ALL'?'All of '+STATES[st]:l]),rv=UI.rv;UI.rv=0;return `<div class="st-row${rv?' rv':''}">${stBadge(st)}${secMapHTML(act,st,L,cur)||''}${(()=>{const SM0=window.SEC_MAP&&SEC_MAP[st],SM=SM0&&L.some(x=>SM0[x[0]])?SM0:null,W=!SM&&window.SEC_MAP&&window.US_MAP&&US_MAP[st]?stWhole(st,L):'',R=L.filter(([v])=>!(SM&&SM[v])&&v!==W&&(v!=='ALL'||!SM));return R.length?secList(act,R,cur):''})()}</div>`};/* v943 (owner): sections are picked from a list of tap buttons (no dropdown, no map); every section of the state is listed. secMapHTML (map split into sections) is kept but not used */
 /* every player in the country: San Diego plus each section loaded so far */
 let _apl=null,_t10A=null;const _apl_k=()=>{allPl();return _apl.k};
 function allPl(){const st=curSt('ALL'),ids=Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&SECP[id]&&secSt(id)===st),k=_rev+'|'+st+'|'+ids.join(',');
@@ -4257,7 +4257,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v952 · Dec 6';
+const APP_BUILD='v953 · Dec 6';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -9455,7 +9455,7 @@ UI.sbt='sched';UI.sbw=null;UI.sbl='ALL';UI.sbtm=null;
 function sbFetch(key,url,done,id){if(SBR.busy[key]||SBR.err[key])return;SBR.busy[key]=1;
   fetch(url,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(done).catch(()=>{SBR.err[key]=1}).finally(()=>{delete SBR.busy[key];if(!id||UI.sb===id)render()})}
 function sbIdx(){if(!SBR.idx)sbFetch('idx',SEC_URL+'index.json',j=>{SBR.idx=j&&j.sections?j:{sections:{}};secAdd(SBR.idx)});return SBR.idx}
-function sbData(id){const d=SBR.data[id];if(!d)sbFetch(id,SEC_URL+id+'.json',j=>{SBR.data[id]=sbPrep(j)},id);return d}
+function sbData(id){if(id&&id[0]==='*')return stMerge(id,'d');const d=SBR.data[id];if(!d)sbFetch(id,SEC_URL+id+'.json',j=>{SBR.data[id]=sbPrep(j)},id);return d}
 /* one pass over a section's games for this sport: per-team records, the schools that play this sport, the Monday of each game's week */
 function sbPrep(j){
   const games=(j.games||[]).filter(g=>g.sport===FG_SPORT).map(g=>Object.assign({wk:g.date?sbMon(g.date):''},g));
@@ -9475,7 +9475,16 @@ function sbChips(){
 }
 /* players of one section: every player in the API file (api/v1/sections/<id>/<sport>/players.json), loaded when you open it. Same layout as the San Diego Players tab: search, position chips, school filter, podium, ranked rows, Show more. */
 SBR.pl={};SBR.pn=10;UI.sbq='';UI.sbpos='ALL';UI.sbsch='ALL';
-function sbPlayers(id){const d=SBR.pl[id];if(!d)sbFetch('pl:'+id,'api/v1/sections/'+id+'/'+FG_SPORT+'/players.json',j=>{SBR.pl[id]=j&&j.players?j:{players:[],columns:[],total:0}});return d}
+/* v953: '*TX' = every section of a state merged into one, for the Stats and Deep Stats of "All of <state>". undefined while any section is still loading */
+const secFullNm=id=>id&&id[0]==='*'?'All of '+(STATES[id.slice(1)]||id.slice(1)):SECTIONS[id].full;
+function stMerge(id,k){const ids=stSecs(id.slice(1)),ps=ids.map(x=>k==='d'?sbData(x):sbPlayers(x)),ek=x=>k==='d'?x:'pl:'+x;
+  if(ids.some((x,i)=>!ps[i]&&!SBR.err[ek(x)]))return undefined;const ok=ps.filter(Boolean),C=SBR.agg=SBR.agg||{},c=C[id+k];
+  if(c&&c.ps.length===ok.length&&c.ps.every((p,i)=>p===ok[i]))return c.v;if(!ok.length){SBR.err[ek(id)]=1;return undefined}
+  const sum=f=>ok.reduce((a,x)=>a+(x[f]||0),0);
+  const v=k==='d'?{section:id,synced:ok[0].synced,partial:ok.some(d=>d.partial),brackets:{},games:[].concat(...ok.map(d=>d.games)),teams:Object.assign({},...ok.map(d=>d.teams)),nSchools:sum('nSchools'),played:sum('played')}
+    :{columns:ok[0].columns,players:[].concat(...ok.map(p=>p.players)).sort((a,b)=>(b[4]||0)-(a[4]||0)),total:sum('total')};
+  C[id+k]={ps:ok,v};return v}
+function sbPlayers(id){if(id&&id[0]==='*')return stMerge(id,'p');const d=SBR.pl[id];if(!d)sbFetch('pl:'+id,'api/v1/sections/'+id+'/'+FG_SPORT+'/players.json',j=>{SBR.pl[id]=j&&j.players?j:{players:[],columns:[],total:0}});return d}
 const SB_POS=['ALL','QB','RB','WR','K','DEF'];
 function sbPlList(D){
   const q=UI.sbq.trim().toLowerCase(),keys=D.columns.slice(5);
@@ -9610,8 +9619,8 @@ function sbTeams(D){
 /* Stats tab for a section: built from its players.json, same cards as the San Diego Stats tab (no weekly trends: the API has season totals) */
 function sbSecStats(id){
   const P=sbPlayers(id),sec=SECTIONS[id];
-  if(!P)return SBR.err['pl:'+id]?`<p class="empty">Stats for the ${esc(sec.full)} are coming soon.</p>`:secLoad('Crunching the stats',id);
-  if(!P.players.length)return `<p class="empty">Stats for the ${esc(sec.full)} are coming soon.</p>`;
+  if(!P)return SBR.err['pl:'+id]?`<p class="empty">Stats for the ${esc(secFullNm(id))} are coming soon.</p>`:secLoad('Crunching the stats',id);
+  if(!P.players.length)return `<p class="empty">Stats for the ${esc(secFullNm(id))} are coming soon.</p>`;
   const keys=P.columns.slice(5),rows=P.players.map(r=>({r,s:Object.fromEntries(keys.map((k,j)=>[k,r[5+j]||0])),fp:r[4],n:r[3]||1}));
   const POS=['QB','RB','WR','K','DEF'],pos=POS.includes(UI.sbx.pos)?UI.sbx.pos:'QB',per=UI.sbx.per;
   const tile=(v,l)=>`<div class="sx-tile"><div class="sx-tb"><b>${v}</b><small>${l}</small></div></div>`;
@@ -9637,9 +9646,9 @@ function sbSecStats(id){
 function sbOverall(id){
   const sec=SECTIONS[id],ix=sbIdx();
   if(!ix)return secLoad('Tallying the numbers',id);
-  if(!(ix.sections[id]||{}).games&&!SBR.data[id]&&id!==HOME_SEC)return `<p class="empty">Overall numbers for the ${esc(sec.full)} are coming soon.</p>`;
+  if(id[0]!=='*'&&!(ix.sections[id]||{}).games&&!SBR.data[id]&&id!==HOME_SEC)return `<p class="empty">Overall numbers for the ${esc(secFullNm(id))} are coming soon.</p>`;
   const D=sbData(id);
-  if(!D)return SBR.err[id]?`<p class="empty">Overall numbers for the ${esc(sec.full)} are coming soon.</p>`:secLoad('Tallying the numbers',id);
+  if(!D)return SBR.err[id]?`<p class="empty">Overall numbers for the ${esc(secFullNm(id))} are coming soon.</p>`:secLoad('Tallying the numbers',id);
   const fin=D.games.filter(g=>g.hs!=null&&g.as!=null);
   if(!fin.length)return `<section class="card sx-empty"><b>Overall numbers start after the first games.</b><span>Top teams, best offense and defense and the biggest games fill in here as scores come in.</span></section>`;
   const gp=t=>t.w+t.l+t.t,min=Object.values(D.teams).filter(t=>gp(t)>=3).length>=8?3:1;
@@ -10032,9 +10041,9 @@ function viewLeague(){
   if(xr&&secTot(xs)){UI.scope='season';if(UI.rank==='prev')UI.rank='total'}
   const fN=(UI.scope!=='season'?1:0)+(UI.school!=='ALL'?1:0)+(UI.grade?1:0);
   const secRow=stSecDD('psec',(()=>{const L=[['ALL','All sections']].concat(Object.values(SECTIONS).map(x=>[x.id,x.name])),m=mySec();return ME&&ME.uid&&myProfile()&&SECTIONS[m]?[L[0],L.find(x=>x[0]===m),...L.slice(1).filter(x=>x[0]!==m)]:L})(),UI.psec);
-  const secId=UI.psec==='ALL'?allSec():UI.psec;
-  if(UI.stab==='overall')return `<div class="head"><h2>Deep Stats</h2><p>${esc(SECTIONS[secId].full)}: teams, scoring and the biggest games.</p></div>${seg}${secRow}${sbOverall(secId)}`;
-  if(UI.stab==='stats')return `<div class="head"><h2>Stats</h2><p>${secId===HOME_SEC?'Leaders, hot streaks and top teams.':esc(SECTIONS[secId].full)+': leaders by position and top teams.'}</p></div>${seg}${secRow}${secId===HOME_SEC||xr?(xr?hotHTML(xs,true):'')+statsHTML():xst==='loading'?secLoad('Crunching the stats',secId):sbSecStats(secId)}`;
+  const secId=UI.psec==='ALL'?(curSt('ALL')===secSt(HOME_SEC)?HOME_SEC:'*'+curSt('ALL')):UI.psec;
+  if(UI.stab==='overall')return `<div class="head"><h2>Deep Stats</h2><p>${esc(secFullNm(secId))}: teams, scoring and the biggest games.</p></div>${seg}${secRow}${sbOverall(secId)}`;
+  if(UI.stab==='stats')return `<div class="head"><h2>Stats</h2><p>${secId===HOME_SEC?'Leaders, hot streaks and top teams.':esc(secFullNm(secId))+': leaders by position and top teams.'}</p></div>${seg}${secRow}${secId===HOME_SEC||xr?(xr?hotHTML(xs,true):'')+statsHTML():xst==='loading'?secLoad('Crunching the stats',secId):sbSecStats(secId)}`;
   if(xs&&!xr&&xst==='loading')return `<div class="head"><h2>Players</h2><p>${esc(SECTIONS[xs].full)}, ranked by fantasy points.</p></div>${seg}${secRow}${secLoad('Rounding up players',xs)}`;
   if(xs&&!xr)return `<div class="head"><h2>Players</h2><p>${esc(SECTIONS[UI.psec].full)}, ranked by fantasy points.</p></div>${seg}${secRow}${sbPlayersHTML(UI.psec)}`;
   return `<div class="head"><h2>Players</h2><p>${UI.psec==="ALL"?"Every player in "+esc(STATES[curSt('ALL')])+", ranked by fantasy points."+(allLoading()?" Loading "+allLoading()+" more "+(allLoading()===1?"section":"sections")+"…":""):esc(SECTIONS[UI.psec].full)+", ranked by fantasy points."}</p></div>
@@ -12116,7 +12125,7 @@ document.addEventListener('click',async e=>{
   else if(a==='sbxPer'){UI.sbx.per=t.dataset.v==='1';render()}
   else if(a==='sbpos'){UI.sbpos=t.dataset.v;SBR.pn=10;render()}
   else if(a==='sbw'){UI.sbw=t.dataset.v;render()}
-  else if(a==='sbteam'){UI.sbtm=t.dataset.id||null;UI.ttab='roster';render();scrollTo(0,0)}
+  else if(a==='sbteam'){UI.sbtm=t.dataset.id||null;if(UI.view==='league'&&UI.psec==='ALL'&&UI.sbtm){const h=stSecs(curSt('ALL')).find(x=>SBR.data[x]&&SBR.data[x].teams[UI.sbtm]);if(h)UI.sb=h}UI.ttab='roster';render();scrollTo(0,0)}
   else if(a==='secteam'){/* v503: a section team opened from a player sheet */if(typeof SHEET!=='undefined'&&SHEET){SHEET=false}try{closePlayer();closeNotes()}catch(_){}UI.sb=t.dataset.sec;UI.sbtm=t.dataset.id;UI.ttab='roster';UI.sbw=null;UI.sbl='ALL';if(location.hash==='#games')render();else location.hash='#games';scrollTo(0,0)}
   else if(a==='gtab'){UI.gtab=t.dataset.v;render()}
   else if(a==='cmpPick'){const sd=+t.dataset.s,pl=vpl().filter(x=>x.mp&&x.key!==t.dataset.id);

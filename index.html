@@ -3617,7 +3617,7 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.dataset&&e.target.dataset.usm&&e.target.tagName.toLowerCase()==='path'){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /* the picked state (its shape, name, Change state), then a Section dropdown holding only that state's sections */
 const stBadge=st=>{usMapLoad();const m=window.US_MAP&&US_MAP[st];return `<div class="usm-bar">${m?`<svg viewBox="${m[2].join(' ')}" aria-hidden="true"><path d="${m[1]}"/></svg>`:''}<div class="usm-nm"><small>State</small><b>${esc(STATES[st])}</b></div><button class="btn sm ghost" data-usmchg="1">Change state</button></div>`};
-function secMapLoad(){if(window.SEC_MAP||window.__scm)return;window.__scm=1;const sc=document.createElement('script');sc.src='secmap.js';sc.onload=()=>render();sc.onerror=()=>{window.__scm=0};document.head.appendChild(sc)}
+function secMapLoad(){if(window.SEC_MAP||window.__scm)return;window.__scm=1;const sc=document.createElement('script');sc.src='secmap.js?v='+encodeURIComponent(APP_BUILD);sc.onload=()=>render();sc.onerror=()=>{window.__scm=0};document.head.appendChild(sc)}
 /* the picked state split into its sections (secmap.js: SEC_MAP[state][section] = {d: path, c: label point} or {pin: [x,y]} for city sections); tap a region to pick it. A state with no entry in SEC_MAP keeps the Section dropdown. */
 const secMapHTML=(act,st,L,cur)=>{secMapLoad();const SM=window.SEC_MAP&&SEC_MAP[st],M=window.US_MAP&&US_MAP[st];if(!SM||!M)return '';
   const bb=M[2],pad=Math.max(bb[2],bb[3])*.05,vb=(SM._v||[bb[0]-pad,bb[1]-pad,bb[2]+2*pad,bb[3]+2*pad]).map(v=>+v.toFixed(1)).join(' '),anim=window.__smSt!==st;window.__smSt=st;
@@ -4244,7 +4244,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v946 · Dec 6';
+const APP_BUILD='v947 · Dec 6';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

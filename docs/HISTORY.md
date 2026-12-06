@@ -1953,3 +1953,4 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 - v940 (Dec 6, owner): after the state is picked on the US map, the Section picker is the plain dropdown again (all sections listed, LA City and Oakland included). The map split into sections (secmap.js, `secMapHTML`) is kept in the code but no longer used.
 
 - Dec 5 (daily scores): synced 16 basketball box team-games (126 player lines). No new final scores found (web search returned nothing for Nov 18-Dec 5).
+- Dec 5 (no app change, no version bump): added executive-agent (routes, checks quality, hands to release-manager) and brand-designer agents, varsity-design skill (tokens + AI-made tells to avoid), memory: project on all 36 agents (.claude/agent-memory/), docs/DOCMAP.md + tools/docmap/make_docmap.py index for cheap doc lookups; CLAUDE.md, ROUTING.md, ship-release, big-file-navigation updated.

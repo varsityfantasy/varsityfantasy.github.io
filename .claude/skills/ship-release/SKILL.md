@@ -9,8 +9,8 @@ description: Ship any Varsity change safely: version bump, basketball rebuild, c
 3. `python3 tools/make_basketball.py` (basketball.html is GENERATED, never hand-edit).
 4. `python3 tools/preview/check_syntax.py` must say ok for index.html and basketball.html. If the Bowl changed, also syntax-check it (`node --check` on its inline script).
 5. `wc -c sw.js` must not be 0. `grep -c "<<<<<<<" basketball.html tools/make_basketball.py sw.js index.html` must print 0 for each.
-6. Append ONE line to `docs/HISTORY.md`: `- vNNN: what changed`. (Never open the whole file.)
-7. `git add` explicit paths only: sw.js index.html basketball.html docs/HISTORY.md + the files you changed. Add `ovr/*.json`, `ovr.js` and `tools/data/ovr_state.json` only when you rebuilt overalls.
+6. Append ONE line to `docs/HISTORY.md`: `- vNNN: what changed`. (Never open the whole file.) Then `python3 tools/docmap/make_docmap.py` so docs/DOCMAP.md points at the new note.
+7. `git add` explicit paths only: sw.js index.html basketball.html docs/HISTORY.md docs/DOCMAP.md + the files you changed. Add `ovr/*.json`, `ovr.js` and `tools/data/ovr_state.json` only when you rebuilt overalls.
 8. Commit with the attribution trailers from the session reminder, then `git pull --rebase --autostash`, then `git push`.
 9. A NEW code file the iOS app loads must be in `ota-files.txt` (see ios-ota-update).
 10. Reply in 1-2 sentences: what changed, anything the owner must know. Do NOT send preview files unless asked.

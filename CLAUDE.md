@@ -43,9 +43,12 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 - OVERALL STANDARD (owner, Dec 5, v933): every football section's overalls come from `tools/ovr/update_ovr.py` with 65% position key stats per game / 25% fantasy ppg / 10% fantasy season total (all within position, then ranked section-wide); opponent strength 90% vs section average + 10% vs the player's own team; QB +3, DB +3.0 flat (equal points, not a percent). Do not change without asking. The nightly `overalls.yml` workflow uses this script.
 
 ## Where details are
+- `docs/DOCMAP.md` (GENERATED, read this before any other doc): every doc and big file, what is in it, a `sed -n` line for each NOTES/HANDOVER section, and a topic index into HISTORY.md (newest versions with line numbers). Rebuild with `python3 tools/docmap/make_docmap.py` whenever a doc changes.
 - `docs/NOTES.md`: accounts/profiles, basketball decisions, other sections, daily score update, MaxPreps, marketing, owner-only to-dos.
 - `docs/HANDOVER.md`: catch-up for a fresh session (recent work, open items, checklist).
 - `docs/SCORES_TASK.md`: the daily score-update scheduled task prompt. Scheduled tasks are per account: recreate it on a new account.
+- Visual work: read `.claude/skills/varsity-design/SKILL.md` first (tokens, Friday-night-lights look, AI-made tells to avoid); redesigns go to `brand-designer`.
 - `.claude/skills/`: saved skills (ship-release, bowl-qa-harness, game-feel-check, bowl-kicking, ...). Use them; `tools/gridiron/qa/` holds the Bowl test harness.
-- `.claude/agents/` (34 niche agents) and `docs/ROUTING.md` (which agents to send for which problem). When the owner reports something to fix, route with that table, send only the 1-3 that fit, then release-manager ships.
+- `.claude/agents/` (36 agents) and `docs/ROUTING.md` (which agents to send for which problem). When the owner reports something bigger than a one-line fix, send `executive-agent` first: it routes with that table, sends only the 1-3 that fit, checks quality, then release-manager ships. Small one-file fixes: do them directly.
+- Agent memory (Dec 5): every agent has `memory: project`, so its lessons live in `.claude/agent-memory/<agent>/MEMORY.md` and are committed, so both contributors' agents share them. Commit those files with your change (they are small); on a rebase conflict keep both sides' lessons.
 - `docs/HISTORY.md`: one note per version (append new notes there, not here).

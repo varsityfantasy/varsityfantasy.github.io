@@ -1,4 +1,4 @@
-# Who to send (router). Send only the 1-3 that fit; do not run them all.
+# Who to send (router). executive-agent uses this table for any job bigger than a one-line fix. Send only the 1-3 that fit; do not run them all.
 | Problem | Send |
 |---|---|
 | Kick/FG/XP/kickoff looks wrong | kicking-engineer, then bowl-qa-tester |
@@ -22,7 +22,8 @@
 | iOS/OTA | ios-engineer |
 | Slow/heavy | performance-engineer |
 | Not sure what is broken | qa-tester |
-| Looks off | ui-designer |
+| Looks off (small fix) | ui-designer |
+| Redesign, new screen, looks generic or AI-made, share image, marketing page | brand-designer |
 | Camera, scoreboard/HUD, on-screen text in the Bowl | bowl-camera-hud |
 | Small phones, fit, readability | accessibility-small-phones |
 | Social, growth | growth-marketer |
@@ -31,4 +32,5 @@
 | Push notifications | notifications-engineer |
 | Dashboard, user metrics, funnels | dashboard-analyst |
 | Nationwide data | sections-engineer |
-ALWAYS last: release-manager ships. Fix flow: engineer -> qa-tester -> release-manager.
+| Anything multi-step, or not sure who | executive-agent (it routes, checks quality, ships) |
+ALWAYS last: release-manager ships. Fix flow: executive-agent -> engineer -> qa-tester -> release-manager.

@@ -1940,3 +1940,4 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 - v925: Varsity Bowl: scrambles nerfed, handoffs snap faster, two-back sets let you hand off to either back (different run each).
 
 ## v927 (Dec 4, scheduled score update): 51 pending basketball games scored, plus finals not in the schedule, from the section collector (MaxPreps) and High School On SI / MaxPreps scoreboards (St. Joseph at Lakeside Dec 4 left out: sources disagree). Football state regionals added: Cathedral Catholic 24-7, Valley Center 28-14, Xavier Prep over Hoover 23-8. 10 team box scores added; players-bb collector triggered.
+- v932: removed the avatar leftovers: back plates and arm sleeves are no longer cosmetics (not in the shop, Cosmetics tab or counts) and the Accessories pack is hidden (owner, avatar is gone).

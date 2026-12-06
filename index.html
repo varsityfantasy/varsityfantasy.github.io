@@ -4179,7 +4179,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v931 · Dec 5';
+const APP_BUILD='v932 · Dec 5';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5471,10 +5471,10 @@ const BH_K=['bhSleeve','bhPlate'];
     add({id:'bhp_t_'+k,k:'bhPlate',r,n:`Northfield "${txt}" back plate`,d:`A back plate that says ${txt}.`,bh:{c,c2,d:'solid',txt}});
 })();
 const ITEM=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
-const COS_K=['ball','frame','banner','name','cback','bubble','title','badge','theme','coin','icon','share','walkup','crest','lineup','field','jersey','bhSleeve','bhPlate'];
+const COS_K=['ball','frame','banner','name','cback','bubble','title','badge','theme','coin','icon','share','walkup','crest','lineup','field','jersey'];   /* owner Dec 5: avatar is gone, so back plates and arm sleeves (bhSleeve, bhPlate) are no longer cosmetics: not in the shop, Cosmetics tab or counts */
 const PACKS={
   /* v400 (owner): Accessories pack: 3 pieces of bobblehead gear (arm sleeves, back plates), nothing else */
-  gear:{n:'Accessories pack',c:3,tok:300,odds:{c:40,u:30,r:18,e:8,l:3,m:1},g:'',gear:1},
+  gear:{n:'Accessories pack',c:3,tok:300,odds:{c:40,u:30,r:18,e:8,l:3,m:1},g:'',gear:1,off:1},   /* owner Dec 5: avatar removed, so no Accessories pack (kept defined for packs people already own) */
   /* v420 (owner): Spotlight pack: special player cards only (Prizm, Game Ticket, Hot Streak, Playbook, Signature, Friday Night Lights, Headline, Rivalry, Arcade) */
   spot:{n:'Spotlight pack',c:3,tok:1800,odds:{e:70,l:24,m:6},g:'',cards:1,spc:1},
   /* v421 (owner): Special Edition pack: one card of every special style (9 cards). Gift only. */

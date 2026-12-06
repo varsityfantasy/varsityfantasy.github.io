@@ -201,7 +201,9 @@ def main(argv=None):
         for s in SPORTS:
             np = build_players(sec['section'], s, a.players, a.out, a.rosters, {sc['id']: sc['name'] for sc in sec.get('schools', [])})
             if np:
-                (info.get(s) or info.setdefault(s, {'teams': 0, 'games': 0, 'played': 0, 'weeks': 0}))['players'] = np
+                if not info.get(s):   # build_sport gives None for a sport with no games yet (key exists, value None): replace it, don't setdefault
+                    info[s] = {'teams': 0, 'games': 0, 'played': 0, 'weeks': 0}
+                info[s]['players'] = np
         info = {s: v for s, v in info.items() if v}
         # logos.json: {school name: logo path}. The app shows https://image.maxpreps.io/school-mascot/<path>&width=96&height=96
         logos = {}

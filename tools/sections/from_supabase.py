@@ -3,7 +3,7 @@
     python3 tools/sections/from_supabase.py [--root .]
 
 The crawler fills the `mp` schema in Supabase. Supabase turns each section + sport into one export (mp.build_export, refreshed every
-15 minutes by pg_cron, read with the public RPC `mp_export`). This script fetches those exports with the app's publishable key and writes:
+hour by pg_cron, one job per section+sport, read with the public RPC `mp_export_text`). This script fetches those exports with the app's publishable key and writes:
   data/sections/<id>.json            schools + games (both sports), sections_lib format
   data/players/<id>.<sport>.json     player totals + per-game lines (players.py format 2)
   data/rosters/<id>.<sport>.json     [full name, class, positions, school id] by career id (rosters.py format)
@@ -51,7 +51,10 @@ def main(argv=None):
     idx = json.load(open(idx_p, encoding='utf-8')) if os.path.exists(idx_p) else {'sections': {}}
     wrote = 0
     for sid, name, full in SECTIONS:
-        ex = {sp: rpc('mp_export', p_sec=sid, p_sport=sp) for sp in ('fb', 'bb')}
+        ex = {}
+        for sp in ('fb', 'bb'):
+            body = rpc('mp_export_text', p_sec=sid, p_sport=sp)   # the export as pre-rendered JSON text (fast to serve)
+            ex[sp] = json.loads(body) if isinstance(body, str) else body
         ex = {sp: e for sp, e in ex.items() if e}
         if not ex:
             print('%s: no export yet, skipped' % sid)

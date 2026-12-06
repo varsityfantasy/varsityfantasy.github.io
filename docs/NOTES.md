@@ -59,4 +59,4 @@ Use Claude in Chrome. `javascript_tool` output is cut off at about 1 KB and bloc
 - Fill the `[contact email]` placeholder on the privacy page; allow host urdkamhsdjhzhrjwzyoq.supabase.co in claude.ai network settings (owner brief).
 
 ## Texas (Dec 6)
-- Source is Supabase (`mp` schema, filled by the owner's crawler), not MaxPreps pages. Flow: pg_cron -> mp.export_cache -> RPC mp_export -> texas.yml (every 15 min) -> data/ + api/v1. Never edit tx-* files by hand; they are overwritten. Section mapping lives in the SQL view mp.v_tx_schools.
+- Source is Supabase (`mp` schema, filled by the owner's crawler), not MaxPreps pages. Flow: pg_cron -> mp.export_cache -> RPC mp_export_text -> texas.yml (every 30 min) -> data/ + api/v1. Never edit tx-* files by hand; they are overwritten. Section mapping lives in the SQL view mp.v_tx_schools.

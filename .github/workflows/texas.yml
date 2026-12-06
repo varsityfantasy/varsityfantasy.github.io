@@ -1,9 +1,9 @@
 name: Texas from Supabase
-# Every 15 minutes: pull the Texas exports Supabase builds from the crawler's mp schema (tools/sections/from_supabase.py),
+# Every 30 minutes (Supabase rebuilds each export hourly): pull the Texas exports Supabase builds from the crawler's mp schema (tools/sections/from_supabase.py),
 # rebuild api/v1 and publish. Own concurrency group so it never waits behind the long MaxPreps collectors.
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '7,37 * * * *'
   push:
     branches: [main]
     paths: ['.github/triggers/texas', 'tools/sections/from_supabase.py']

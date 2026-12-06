@@ -3404,6 +3404,106 @@ body:not([data-view="league"]) .mast-tick,body:not([data-view="league"]) .mast-y
 @media (max-width:359px){.mast-ttl{font-size:1.45rem}.mast .logo{display:none!important}}
 /* matchup scoreboard: whoever leads shows in gold */
 .lg-side .lg-sc.lg-lead{color:#FFC23D}
+/* 5B step 2: Fantasy home (league switcher pill, scoreboard, compact lineup, other leagues, empty state, draft entry) */
+.fz-bar{display:flex;align-items:center;gap:8px;min-width:0}
+.fz-bar svg,.fz-lu svg,.fz-more svg,.fz-lr svg,.fz-opts svg,.fz-menu svg,.fz-acts svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fz-sww{position:relative;flex:1 1 auto;min-width:0;display:flex}
+.fz-sw{display:inline-flex;align-items:center;gap:7px;max-width:100%;height:36px;padding:0 12px 0 14px;border-radius:18px;border:0;background:var(--surface2);color:var(--ink);font:500 14px/1 var(--f-body);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.fz-sw>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fz-sw em{font:700 12px/1 var(--f-display);font-style:normal;letter-spacing:.04em;color:var(--muted);background:var(--tint);border-radius:8px;padding:3px 6px 2px}
+.fz-sw svg{color:var(--muted);transition:transform .15s}.fz-sw[aria-expanded="true"] svg{transform:rotate(180deg)}
+.fz-chip{display:inline-flex;align-items:center;gap:6px;flex:none;height:36px;padding:0 13px;border-radius:18px;border:0;background:none;box-shadow:inset 0 0 0 1px #2B4271;color:var(--ink);font:700 14px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.fz-chip svg{color:var(--muted)}
+.fz-chip:active,.fz-sw:active{transform:scale(.97)}
+.fz-bk{padding-left:9px}
+.fz-now{margin-left:auto;font:800 italic 15px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.fz-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:30;width:min(340px,calc(100vw - 32px));max-height:min(62vh,520px);overflow:auto;padding:6px;border-radius:14px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line),0 18px 40px -12px rgba(0,0,0,.8)}
+.fz-ms{display:grid;padding:4px 0}
+.fz-ms>span{font:700 12px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px}
+.fz-mi{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.fz-mi>span{flex:1;min-width:0}
+.fz-mi b{display:block;font:500 15px/1.25 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fz-mi small{display:block;font:400 12.5px/1.3 var(--f-body);color:var(--muted)}
+.fz-mi svg{color:#5C6F92}.fz-mi.on{background:var(--tint)}.fz-mi.on svg{color:var(--accent)}
+.fz-mf{display:flex;gap:8px;flex-wrap:wrap;padding:8px 6px 4px;border-top:1px solid var(--line);margin-top:4px}
+.fz-meta{display:flex;justify-content:space-between;gap:10px;font:500 13px/1.2 var(--f-body);color:var(--muted)}
+.fz-meta span:last-child{text-align:right}
+/* scoreboard */
+.fz-mu{background:var(--surface);border-radius:16px;padding:12px 16px 14px;box-shadow:inset 0 0 0 1px rgba(26,45,82,.7)}
+.fz-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;margin-top:12px}
+.fz-tm{min-width:0}
+.fz-tm .fz-n{display:block;font:900 46px/.9 var(--f-display);font-variant-numeric:tabular-nums;margin-bottom:8px;color:var(--accent)}
+.fz-tm b{display:flex;align-items:center;gap:6px;min-width:0;font:800 16px/1.05 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.fz-tm b>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fz-tm b .av,.fz-tm b .crest,.fz-tm b>:first-child:not(span){flex:none}
+.fz-tm small{display:block;font:400 13px/1.2 var(--f-body);color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fz-tm.op{text-align:right}.fz-tm.op .fz-n{color:#C3CDDD}.fz-tm.op b{flex-direction:row-reverse}
+.fz-tm.bye b{justify-content:flex-end;font-size:20px;color:var(--muted)}
+.fz-v{font:700 13px/1 var(--f-display);color:var(--muted);letter-spacing:.08em;padding:0 8px 26px}
+.fz-pb{display:flex;gap:2px;height:4px;border-radius:2px;overflow:hidden;margin-top:12px}
+.fz-pb i{background:rgba(255,194,61,.7)}.fz-pb u{flex:1;background:var(--line)}
+.fz-foot{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font:400 13px/1.2 var(--f-body);color:var(--muted)}
+.fz-foot .up{color:var(--ink)}
+.fz-msg{margin:10px 0 0;font:400 14px/1.45 var(--f-body);color:var(--muted)}
+.fz-ib{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.fz-ib .btn{flex:1 1 auto}
+/* draft entry card */
+.fz-dr{background:var(--surface);border-radius:16px;padding:12px 16px 16px;box-shadow:inset 0 0 0 1px rgba(26,45,82,.7)}
+.fz-dr.turn{box-shadow:inset 0 0 0 1.5px rgba(255,194,61,.55)}
+.fz-dr h3{margin:10px 0 4px;font:900 italic 28px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.fz-dr.turn h3{color:var(--accent)}
+.fz-dr p{margin:0 0 14px;font:400 14px/1.4 var(--f-body);color:var(--muted)}
+.fz-go{width:100%;height:46px;border-radius:12px;font-size:18px}
+/* section heading */
+.fz-sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 6px}
+.fz-sh h2{margin:0;font:800 italic 18px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.fz-sh span{font:500 13px/1 var(--f-body);color:var(--muted)}
+.fz-sh .live{color:var(--bar)}
+/* compact lineup */
+.fz-lu{list-style:none;margin:0;padding:0}
+.fz-lu li{border-bottom:1px solid rgba(26,45,82,.6)}
+.fz-lu li:last-child{border-bottom:0}
+.fz-row,.fz-e{display:grid;grid-template-columns:40px 28px minmax(0,1fr) auto;align-items:center;width:100%;min-height:54px;padding:6px 0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.fz-e{cursor:default}.fz-e.on{padding:6px 12px;margin:0 -12px;width:auto;border-radius:12px;background:rgba(255,194,61,.07)}.fz-e:not(.on) .fz-nm b{color:var(--muted)}
+.fz-ps{display:inline-block;width:30px;text-align:center;font:800 12px/1 var(--f-display);letter-spacing:.03em;padding:3px 0 2px;border-radius:4px;color:#0d1626;background:#7F8DA6}
+.fz-ps.QB{background:var(--qb);color:#1a0d05}.fz-ps.RB{background:var(--rb);color:#04201b}.fz-ps.WR{background:var(--wr);color:#06142b}.fz-ps.TE{background:var(--te);color:#1b0b2e}.fz-ps.DEF{background:var(--df);color:#0b1220}.fz-ps.K{background:#E8C766;color:#1E1400}
+.fz-ps.PG{background:var(--qb);color:#1a0d05}.fz-ps.SG{background:var(--wr);color:#06142b}.fz-ps.SF{background:var(--rb);color:#04201b}.fz-ps.PF{background:var(--te);color:#1b0b2e}.fz-ps.C{background:#FF8F8F;color:#2a0707}
+.fz-lg{width:28px;height:28px;border-radius:50%;object-fit:contain;background:#fff;flex:none}
+.fz-ini{display:block;background:var(--tint)}
+.fz-slot{width:28px;height:28px;border-radius:50%;border:1.5px dashed #4A6191;box-sizing:border-box}
+.fz-nm{min-width:0;padding-left:10px}
+.fz-nm b{display:block;font:500 15px/1.25 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fz-nm small{display:block;font:400 13px/1.25 var(--f-body);color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fz-pj{padding-left:8px;font:800 19px/1 var(--f-display);font-variant-numeric:tabular-nums;text-align:right;color:#C3CDDD}
+.fz-pj.in{color:var(--ink)}
+.fz-pj small{display:block;font:500 11px/1 var(--f-body);color:var(--muted);margin-top:3px}
+.fz-add{margin-left:8px;height:32px;padding:0 14px;border:0;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:800 15px/32px var(--f-display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.fz-add:active{transform:scale(.96)}
+.fz-more{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:11px 14px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.fz-more>span{flex:1;min-width:0}.fz-more b{display:block;font:500 15px/1.2 var(--f-body)}.fz-more small{display:block;font:400 13px/1.3 var(--f-body);color:var(--muted)}
+.fz-more svg,.fz-lr>svg,.fz-opts button>svg{color:#5C6F92}
+/* other leagues and the empty state's options */
+.fz-ol{display:grid;gap:8px}
+.fz-lr,.fz-opts button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.fz-oi{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--tint);color:#B9C6DB;flex:none}
+.fz-oi svg{width:18px;height:18px}
+.fz-ot{flex:1;min-width:0}
+.fz-lr .fz-ot b{display:block;font:800 17px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fz-ot small{display:block;font:400 13px/1.3 var(--f-body);color:var(--muted);margin-top:3px}
+.fz-cd{font:800 22px/1 var(--f-display);font-variant-numeric:tabular-nums;text-align:right;text-transform:uppercase}
+.fz-cd.live{color:var(--bar)}
+.fz-cd small{display:block;font:500 11px/1 var(--f-body);text-transform:none;color:var(--muted);margin-top:3px}
+.fz-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fz-c2>.card{margin-top:20px}
+.fz-full{margin-top:18px}
+.fz-none{background:var(--surface);border-radius:16px;padding:18px 16px 16px;box-shadow:inset 0 0 0 1px rgba(26,45,82,.7)}
+.fz-none h2{margin:0 0 6px;font:900 italic 30px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.fz-none p{margin:0 0 16px;font:400 15px/1.45 var(--f-body);color:var(--muted)}
+.fz-opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fz-opts .fz-ot b{display:block;font:500 15px/1.25 var(--f-body)}
+@media (hover:hover){.fz-row:hover,.fz-lr:hover,.fz-more:hover,.fz-opts button:hover{filter:brightness(1.12)}.fz-mi:hover{background:var(--tint)}}
+@media (min-width:900px){.fz-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}.fz-c2>.fz-sh:first-child{margin-top:0}.fz-c1>.fz-full:first-child{margin-top:0}}
+@media (max-width:759px){#main>.fz-top{margin-top:-12px}}
+@media (prefers-reduced-motion:reduce){.fz-sw svg{transition:none}.fz-chip:active,.fz-sw:active,.fz-add:active{transform:none}}
 </style>
 <header class="mast">
   <div class="wrap mast-in">
@@ -10513,21 +10613,62 @@ function matchupsHTML(g){
     <div class="wks" role="group" aria-label="Week">${Array.from({length:cw-sw+1},(_,i)=>sw+i).map(x=>`<button class="chip" data-act="mweek" data-w="${x}" aria-pressed="${x===w}">Wk ${x}</button>`).join('')}</div>
     <div>${rows||'<p class="muted">No matchups this week.</p>'}</div><p class="muted">${w>=PO_W0&&poBuild(g)?'These are playoff games. Open the Playoffs card for the full bracket.':'Each week you face one other member. The higher lineup total wins.'}</p></section>`;
 }
-/* Leagues tab: My leagues and Mock Draft (moved here from Minigames) */
+/* Fantasy tab (5B step 2): a league switcher pill and compact actions on top, then the league home.
+   Mock drafts open from the "Mock draft" chip; School Cup was removed (owner Nov 29; old prizes open in the Locker). */
+const FZI=(()=>{const w=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;return {
+  caret:w('<path d="M7 10l5 5 5-5"/>'),back:w('<path d="M15 5l-7 7 7 7"/>'),chev:w('<path d="M9 5l7 7-7 7"/>'),
+  plus:w('<path d="M12 5v14M5 12h14"/>'),key:w('<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2"/>'),
+  mock:w('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/>'),
+  team:w('<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 19c.4-3.6 2.8-5.5 5.5-5.5s5.1 1.9 5.5 5.5M14.5 14.2c.8-.5 1.7-.7 2.5-.7 2.3 0 4 1.5 4.5 4.5"/>'),
+  check:w('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}})();
 function viewGroups(){
   if(UI.ltab==='pkl'){UI.ltab='leagues';UI.lgk='pk'}
-  const L=UI.ltab==='mock'?'mock':'leagues';
-  const LGI=(()=>{const w=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;return {
-    leagues:w('<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 19c.4-3.6 2.8-5.5 5.5-5.5s5.1 1.9 5.5 5.5M14.5 14.2c.8-.5 1.7-.7 2.5-.7 2.3 0 4 1.5 4.5 4.5"/>'),
-    cup:w('<path d="M12 2.8l7 2.6v6c0 4.4-3 7.6-7 9.4-4-1.8-7-5-7-9.4v-6z"/><path d="M12 8l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="currentColor" stroke="none"/>'),
-    mock:w('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/>')}})();
-  const seg=`<div class="mg-tiles lg-tiles" role="group" aria-label="Leagues">${[['leagues','My leagues',LGI.leagues,'#2F6BFF'],['mock','Mock Draft',LGI.mock,'#7A4DFF']].map(([v,l,ic,c])=>`<button class="mg-tile" style="--tc:${c}" data-act="ltab" data-v="${v}" aria-pressed="${v===L}"><span class="mg-ti" aria-hidden="true">${ic}</span><b>${l}</b></button>`).join('')}</div>`;
-  /* owner Nov 29: School Cup removed (old prizes can still be opened in the Locker) */
-  if(false)return `<div class="head"><h2>School Cup</h2><p>Your school against every other school. Free games only.</p></div>`+seg+cupHTML();
-  if(L==='mock')return `<div class="head"><h2>Mock Draft</h2><p>Practice drafting. It never touches your leagues or tokens.</p></div>`+seg+mockHTML();
-  const h=viewGroups0(),i=h.indexOf('</div>',h.indexOf('<div class="head"'));
-  const bn='';   /* owner Nov 29: School Cup removed */
-  return h.indexOf('<div class="head"')===0&&i>0?h.slice(0,i+6)+seg+bn+h.slice(i+6):seg+bn+h;
+  if(UI.ltab==='mock')return `<div class="head"><h2>Mock Draft</h2><p>Practice drafting. It never touches your leagues or tokens.</p></div>
+    <div class="fz-bar fz-top"><button class="fz-chip fz-bk" data-act="ltab" data-v="leagues">${FZI.back}My leagues</button><span class="fz-now">Mock draft</span></div>`+mockHTML();
+  return viewGroups0();
+}
+/* a team's slot chip, logo and this week's line for the compact lineup on the league home */
+document.addEventListener('click',e=>{if(UI.lgMenu&&e.target&&e.target.closest&&!e.target.closest('.fz-sww')){UI.lgMenu=false;render(true)}});
+const fzPosCls=p=>p?(p.pos==='DEF'?'DEF':p.pos):'';
+const fzLogo=s=>{const u=logoFor(s);return u?`<img class="fz-lg" src="${u}" alt="" width="28" height="28" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'fz-lg fz-ini'}))">`:'<span class="fz-lg fz-ini" aria-hidden="true"></span>'};
+/* a school's games in week w (basketball can have two or three): [] when that week's schedule is listed without one, null when unknown */
+function fzWkGames(s,w){if(!GAMES||!GAMES.games)return null;let any=false;const out=[];for(const x of GAMES.games){if(x.w!==w)continue;any=true;if(x.h===s||x.a===s)out.push(x)}return any?out.sort((a,b)=>a.d<b.d?-1:1):null}
+/* this week's points for a starter: the real score once stats are in, 0 with no game this week, else the projection */
+const fzWkPts=(p,w)=>{if(p.games[w-1])return pts(p.games[w-1].stat);const gs=fzWkGames(p.school,w);return gs&&!gs.length?0:(proj(p).pts||0)};
+function fzGameLine(p,w){
+  /* this week's real game: "at Mt. Carmel, Fri" before it, "vs Del Norte, final" after; "2 games, final" for a basketball week */
+  const s=p.school,gs=fzWkGames(s,w),done=x=>x.hs!=null&&x.as!=null;
+  if(gs&&gs.length){const nx=gs.find(x=>!done(x)),gm=nx||gs[gs.length-1],home=gm.h===s;
+    if(!nx&&gs.length>1)return `${gs.length} games, final`;
+    const day=nx?new Date(gm.d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'}):'';
+    return `${home?'vs':'at'} ${esc(home?gm.a:gm.h)}, ${nx?day:'final'}${nx&&gs.length>1?` (${gs.length} games)`:''}`}
+  if(p.games[w-1])return 'Played week '+w;
+  if(gs&&!gs.length)return 'No game this week';
+  const i=proj(p).info;if(!i)return esc(s);if(i.bye)return 'No game this week';
+  const day=String(i.date||'').split(',')[0];
+  return `${i.home?'vs':'at'} ${esc(i.opp)}${day?', '+esc(day):''}`;
+}
+/* the best player you could put in an empty spot right now: undrafted in a snake league, affordable in a budget one */
+function fzBestFA(g,uid,s){
+  const mode=lgMode(g),ro=lineupOf(g.id,uid),mine=new Set(Object.values(ro).filter(Boolean));
+  const taken=mode==='budget'?mine:draftedSet(g),cap=mode==='budget'?budgetFor(g,uid,s.k):Infinity;
+  let best=null,bv=-1;
+  for(const p of lgPool(g)){if(taken.has(p.key)||!slotOk(s,p))continue;if(mode==='budget'&&priceOf(p)>cap)continue;
+    const v=proj(p).pts||0;if(v>bv){bv=v;best=p}}
+  return best;
+}
+function fzLineupHTML(g,uid){
+  const cw=CURW(),ro=lineupOf(g.id,uid),mine=uid===ME.uid&&ME.mode!=='readonly',mode=lgMode(g),di=draftInfo(g);
+  const canAdd=mine&&(mode==='budget'||di.status==='done');   /* during the draft, picks happen in the draft room */
+  const ST=slotsOf(g).filter(s=>!s.bench);
+  const rows=ST.map(s=>{
+    const p=pByKey(ro[s.k]),lab=s.k==='FLEX'?'FLX':s.label;
+    if(!p){const fa=canAdd?fzBestFA(g,uid,s):null,what=s.k==='FLEX'?'Flex':s.label;
+      return `<li class="fz-e${canAdd?' on':''}"><span class="fz-ps">${esc(lab)}</span><span class="fz-slot" aria-hidden="true"></span><div class="fz-nm"><b>${esc(what)} is empty</b><small>${canAdd?(fa?`Best free agent: ${esc(fa.name)}, ${f1(proj(fa).pts)}`:'Pick anyone who fits this spot'):mode==='draft'&&di.status!=='done'?'Fills during the draft':'Empty'}</small></div>${canAdd?`<button class="fz-add" data-act="lgPick" data-slot="${s.k}" aria-label="Add a player at ${esc(what)}">Add</button>`:''}</li>`}
+    const gm=p.games[cw-1],v=f1(fzWkPts(p,cw));
+    return `<li><button class="fz-row" data-act="player" data-id="${esc(p.key)}"><span class="fz-ps ${fzPosCls(p)}">${esc(lab)}</span>${fzLogo(p.school)}<span class="fz-nm"><b>${esc(p.name)}</b><small>${fzGameLine(p,cw)}</small></span><span class="fz-pj${gm?' in':''}">${v}<small>${gm?'pts':'proj'}</small></span></button></li>`;
+  }).join('');
+  return `<ol class="fz-lu">${rows}</ol>`;
 }
 function viewGroups0(){
   const gs=myGroups(),g=curGroup();if(g&&lgSec(g)!==HOME_SEC)secPl(lgSec(g));
@@ -10544,19 +10685,26 @@ function viewGroups0(){
       <div class="lg-row"><input id="join-code" maxlength="12" placeholder="Invite code, like FNL-7Q2K" autocomplete="off" aria-label="Invite code" value="${esc(UI.joinCode||'')}"><button class="btn" type="submit">Join</button></div></form>`;
   const pks=myPKL(),pkMode=!!pks.length&&(UI.lgk==='pk'||!g),pkg=pkMode?(pks.find(x=>x.id===UI.pkli)||pks[0]):null;if(pkg)UI.pkli=pkg.id;
   const fmt=x=>x.mode==='budget'?'Budget':'Snake draft',curId=pkMode?(pkg&&pkg.id):(g&&g.id),curL=pkMode?pkg:g,tot=gs.length+pks.length;
-  const tabsOld=`<div class="lg-tabs" role="tablist" aria-label="Your leagues">${gs.map(x=>`<button class="gtab" role="tab" aria-selected="${!pkMode&&g&&x.id===g.id}" data-act="group" data-id="${esc(x.id)}">${esc(x.name)}<small>${Object.keys(x.members).length} ${Object.keys(x.members).length===1?'team':'teams'} · ${esc(SECTIONS[lgSec(x)].name)}</small></button>`).join('')}${pks.map(x=>`<button class="gtab" role="tab" aria-selected="${!!pkg&&x.id===pkg.id}" data-act="pklSel" data-v="${esc(x.id)}">${esc(x.name)}<small>Pick ’em · ${Object.keys(x.members).length} ${Object.keys(x.members).length===1?'player':'players'} · ${esc(SECTIONS[lgSec(x)].name)}</small></button>`).join('')}</div>`;
   const rankOf=x=>{try{const st=standingsOf(x),i=st.findIndex(y=>y.uid===ME.uid);return i>=0?`You’re #${i+1} of ${st.length}`:''}catch(_){return ''}};
-  const row=(x,kind)=>{const n=Object.keys(x.members).length,on=x.id===curId&&(kind==='pk')===!!pkMode;return `<button class="lg-row2 ${on?'on':''}" data-act="${kind==='pk'?'pklSel':'group'}" ${kind==='pk'?`data-v="${esc(x.id)}"`:`data-id="${esc(x.id)}"`}><span><b>${esc(x.name)}</b><small>${n} ${kind==='pk'?(n===1?'player':'players'):(n===1?'team':'teams')}${kind==='pk'?'':(rankOf(x)?' · '+rankOf(x):'')}</small></span>${on?'<em>Open</em>':'<i>›</i>'}</button>`};
-  const sect=(t,list,kind)=>list.length?`<div class="lg-sec"><span class="lbl">${t} · ${list.length}</span>${list.map(x=>row(x,kind)).join('')}</div>`:'';
-  const switcher=`<div class="lg-sw-wrap"><button class="lg-sw" data-act="lgMenu" aria-expanded="${!!UI.lgMenu}"><span><small>Open league</small><b>${curL?esc(curL.name):'Choose a league'}</b></span><em>${tot} leagues</em><i>${UI.lgMenu?'▴':'▾'}</i></button>${UI.lgMenu?`<div class="card lg-menu">${sect('Snake draft',gs.filter(x=>x.mode!=='budget'),'')}${sect('Budget',gs.filter(x=>x.mode==='budget'),'')}${sect('Pick ’em',pks,'pk')}</div>`:''}</div>`;
-  const topRow=`<div class="lg-top">
-      ${tot>=3?switcher:tabsOld}
-      <div class="lg-new"><button class="btn sm ${UI.lgp==='new'?'':'ghost'}" data-act="lgPanel" data-v="new">+ New league</button><button class="btn sm ${UI.lgp==='join'?'':'ghost'}" data-act="lgPanel" data-v="join">Join with code</button></div>
-    </div>
-    ${UI.lgp==='new'?newForm:UI.lgp==='join'?joinForm:''}`;
+  /* 5B: one pill opens every league (and New league / Join with code); Mock draft is a chip beside it */
+  const lp=UI.lgp||(!g&&!pkMode&&UI.joinCode?'join':null);
+  const mrow=(x,kind)=>{const n=Object.keys(x.members).length,on=x.id===curId&&(kind==='pk')===!!pkMode,rk=kind==='pk'?'':rankOf(x);
+    return `<button class="fz-mi${on?' on':''}" role="menuitem" data-act="${kind==='pk'?'pklSel':'group'}" ${kind==='pk'?`data-v="${esc(x.id)}"`:`data-id="${esc(x.id)}"`}><span><b>${esc(x.name)}</b><small>${kind==='pk'?'Pick ’em':fmt(x)} · ${n} ${kind==='pk'?(n===1?'player':'players'):(n===1?'team':'teams')}${rk?' · '+rk:''}</small></span>${on?FZI.check:FZI.chev}</button>`};
+  const msec=(t,list,kind)=>list.length?`<div class="fz-ms"><span>${t}</span>${list.map(x=>mrow(x,kind)).join('')}</div>`:'';
+  const menu=UI.lgMenu?`<div class="fz-menu" role="menu" aria-label="Your leagues">${msec('Snake draft',gs.filter(x=>x.mode!=='budget'),'')}${msec('Budget',gs.filter(x=>x.mode==='budget'),'')}${msec('Pick ’em',pks,'pk')}
+      <div class="fz-mf"><button class="fz-chip" data-act="lgPanel" data-v="new">${FZI.plus}New league</button><button class="fz-chip" data-act="lgPanel" data-v="join">${FZI.key}Join with code</button></div></div>`:'';
+  const topRow=`<div class="fz-bar fz-top">${tot?`<div class="fz-sww"><button class="fz-sw" data-act="lgMenu" aria-haspopup="menu" aria-expanded="${!!UI.lgMenu}"><span>${curL?esc(curL.name):'Choose a league'}</span>${tot>1?`<em aria-label="${tot} leagues">${tot}</em>`:''}${FZI.caret}</button>${menu}</div>`:''}<button class="fz-chip" data-act="ltab" data-v="mock">${FZI.mock}Mock draft</button></div>
+    ${lp==='new'?newForm:lp==='join'?joinForm:''}`;
   if(pkMode)return `<div class="head"><h2>My leagues</h2><p>Pick every winner. Best accuracy wins.</p></div>`+topRow+pklHTML(true);
   if(!g)return `<div class="head"><h2>My leagues</h2><p>Build a lineup and face a friend every week.</p></div>
-    <div class="two">${newForm}${joinForm}</div>`;
+    ${lp==='new'?`<div class="fz-bar fz-top"><button class="fz-chip fz-bk" data-act="lgPanel" data-v="new">${FZI.back}Back</button><span class="fz-now">New league</span></div>`:`<section class="fz-none"><h2>No league yet</h2><p>Draft real ${GAME_L==='Game'?'San Diego':'San Diego'} players with your friends, set a lineup and play one of them every week.</p>
+      <button class="btn fz-go" data-act="lgPanel" data-v="new">Start a league</button></section>`}
+    ${lp==='new'?newForm:''}
+    <ul class="fz-opts">
+      <li><button data-act="lgPanel" data-v="join" aria-expanded="${lp==='join'}"><span class="fz-oi">${FZI.key}</span><span class="fz-ot"><b>Join with code</b><small>Paste the invite code a friend sent you</small></span>${FZI.chev}</button></li>
+      <li><button data-act="ltab" data-v="mock"><span class="fz-oi">${FZI.mock}</span><span class="fz-ot"><b>Try a mock draft</b><small>Practice against AI teams. It never counts.</small></span>${FZI.chev}</button></li>
+    </ul>
+    ${lp==='join'?joinForm:''}`;
   const ids=Object.keys(g.members),cw=CURW(),mem=UI.member&&g.members[UI.member]?UI.member:ME.uid;
   const st=standingsOf(g),myI=st.findIndex(x=>x.uid===ME.uid),me=st[myI];
   const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
@@ -10564,28 +10712,60 @@ function viewGroups0(){
   const po=poBuild(g),poW=po&&cw>=PO_W0,pr=lgPairs(g,cw).find(p=>p.includes(ME.uid));
   const opp=pr?(pr[0]===ME.uid?pr[1]:pr[0]):null;
   const mySc=lineupWeek(g.id,ME.uid,cw),opSc=opp?lineupWeek(g.id,opp,cw):0;
-  const side=(u,sc,r,ld)=>`<div class="lg-side ${r?'r':''}">${crestOr(u,52)}<b>${nmC(u,esc(u===ME.uid?'You':nm(u)))}</b><small>${(()=>{const x=st.find(y=>y.uid===u);return x?`${x.rec.w}-${x.rec.l}${x.rec.t?'-'+x.rec.t:''}`:''})()}</small><span class="lg-sc${ld?' lg-lead':''}">${f1(sc)}</span></div>`;
   const poGm=poW?poGameOf(po,ME.uid,cw):null,poRd=poGm?po.rounds[poGm.round].n:'',poIn=poW&&po.seeds.includes(ME.uid);
   const poMsg=!poW?'':poIn?(poGm&&poGm.a&&poGm.b?'':po.byes.includes(ME.uid)&&cw===PO_W0?'You have a first-round bye. Your next game is week '+(PO_W0+1)+'.':poGm?'Waiting for your opponent to be decided.':'Your season is over.'):'Your team missed the playoffs. Follow the bracket below.';
-  const matchup=poW&&!(pr&&opp)?`<section class="card lg-vs wait"><div><h3>Week ${cw} · Playoffs</h3><p class="muted">${esc(poMsg)}</p></div></section>`:ids.length<2?`<section class="card lg-vs wait"><div><h3>Week ${cw} matchup</h3><p class="muted">You need at least one opponent. Send your friends the invite code <b class="lg-code">${esc(g.code)}</b> and matchups start right away.</p></div><div class="lg-wbtn"><button class="btn" data-act="smsInv" data-gid="${esc(g.id)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>Text invite</button><button class="btn ghost" data-act="copy" data-code="${esc(g.code)}">Copy invite code</button></div></section>`
-    :`<section class="card lg-vs"><div class="qh"><h3>${poW?'Week '+cw+' · '+esc(poRd):'Week '+cw+' matchup'}</h3><span class="pill live">${poW?(poGm&&poGm.done?'Final':poGm&&poGm.ready===false?'Waiting for stats':'Playoffs'):'This week'}</span></div>
-      <div class="lg-vsrow">${side(ME.uid,mySc,false,!!opp&&mySc>opSc)}<span class="lg-v">VS</span>${opp?side(opp,opSc,true,opSc>mySc):`<div class="lg-side r"><b>Bye week</b><small>No opponent this week</small></div>`}</div>
-      <p class="muted">Projected: <b>You ${f1(lineupProj(g.id,ME.uid))}</b>${opp?` · <b>${esc(nm(opp))} ${f1(lineupProj(g.id,opp))}</b>`:''}. Scores fill in as week ${cw} box scores are posted.</p></section>`;
+  /* 5B scoreboard: this week's score (yours in gold), records and places, and a projected-final bar.
+     Projected final = points already in plus the projection for every starter still to play. */
+  const fzFin=u=>{const ro=lineupOf(g.id,u);let t=0;for(const s of slotsFor(g.id)){const p=pByKey(ro[s.k]);if(p)t+=fzWkPts(p,cw)}return Math.round(t*10)/10};
+  const fzPlayed=u=>{const ro=lineupOf(g.id,u),ps=slotsFor(g.id).map(s=>pByKey(ro[s.k])).filter(Boolean);return [ps.filter(p=>p.games[cw-1]).length,ps.length]};
+  const fzRec=u=>{const x=st.find(y=>y.uid===u);return x?`${x.rec.w}-${x.rec.l}${x.rec.t?'-'+x.rec.t:''}`:''};
+  const fzPlc=u=>{const i=st.findIndex(y=>y.uid===u);return i>=0?ordinal(i+1)+' of '+st.length:''};
+  const fzSide=(u,sc,op)=>`<div class="fz-tm${op?' op':''}"><span class="fz-n">${f1(sc)}</span><b>${crestOr(u,22)}<span>${nmC(u,esc(u===ME.uid?(nm(u)==='Former member'?'You':nm(u)):nm(u)))}</span></b><small>${[u===ME.uid?'You':'',fzRec(u),fzPlc(u)].filter(Boolean).join(' · ')}</small></div>`;
+  const wkLbl=poW?'Week '+cw+' · '+esc(poRd||'Playoffs'):'Week '+cw;
+  const invBtns=`<div class="fz-ib"><button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button><button class="btn ghost" data-act="copy" data-code="${esc(g.code)}">Copy code ${esc(g.code)}</button></div>`;
+  const matchup=(()=>{
+    if(poW&&!(pr&&opp))return `<section class="fz-mu"><div class="fz-meta"><span>${wkLbl}</span><span>Playoffs</span></div><p class="fz-msg">${esc(poMsg)}</p></section>`;
+    if(ids.length<2)return `<section class="fz-mu"><div class="fz-meta"><span>${wkLbl}</span><span>Waiting for teams</span></div><p class="fz-msg">You need at least one opponent. Send your friends the invite code <b class="lg-code">${esc(g.code)}</b> and matchups start right away.</p>${invBtns}</section>`;
+    const [pl,pn]=fzPlayed(ME.uid),fin=poGm&&poGm.done;
+    const right=fin?'Final':poW&&poGm&&poGm.ready===false?'Waiting for stats':`${pl} of ${pn} played`;
+    if(!opp)return `<section class="fz-mu"><div class="fz-meta"><span>${wkLbl}</span><span>${right}</span></div><div class="fz-vs">${fzSide(ME.uid,mySc)}<span class="fz-v"></span><div class="fz-tm op bye"><b>Bye week</b><small>No opponent this week</small></div></div></section>`;
+    const pf=fzFin(ME.uid),pa=fzFin(opp),d=Math.round((pf-pa)*10)/10,sh=pf+pa>0?Math.round(pf/(pf+pa)*100):50;
+    return `<section class="fz-mu"><div class="fz-meta"><span>${wkLbl}</span><span>${right}</span></div>
+      <div class="fz-vs">${fzSide(ME.uid,mySc)}<span class="fz-v">VS</span>${fzSide(opp,opSc,1)}</div>
+      <div class="fz-pb" role="img" aria-label="Projected final: you ${f1(pf)}, ${esc(nm(opp))} ${f1(pa)}"><i style="width:${sh}%"></i><u></u></div>
+      <div class="fz-foot"><span>Projected final ${f1(pf)} to ${f1(pa)}</span><span${d>0?' class="up"':''}>${d>0?'You by '+f1(d):d<0?esc(nm(opp).split(' ')[0])+' by '+f1(-d):'Dead even'}</span></div></section>`;
+  })();
   const standings=`<section class="card"><div class="qh"><h3>Standings</h3><span class="muted">${ids.length} ${ids.length===1?'team':'teams'}</span></div>
     <div class="scroll"><table class="lg-tbl"><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>PF</th><th>${UI.scope==='season'?'Season':'Wk '+UI.scope}</th></tr></thead><tbody>
     ${st.map((x,i)=>`<tr class="${x.uid===ME.uid?'me':''} ${po&&i===po.q-1?'po-cut':''} ${x.uid===mem?'sel':''} ${eqOf(x.uid,'banner')?'bn bn-tr '+eqOf(x.uid,'banner'):''}" style="${eqOf(x.uid,'banner')?cosStyle(eqOf(x.uid,'banner')):''}" data-act="member" data-m="${esc(x.uid)}" tabindex="0"><td class="rk">${i+1}</td><td><span class="lg-tm">${crestOr(x.uid,30)}<b>${nmC(x.uid,esc(nm(x.uid)))}</b>${x.uid===ME.uid?'<em>you</em>':''}${po&&po.seeds.includes(x.uid)?`<em class="po-tag">${po.byes.includes(x.uid)?'BYE':'PO'}</em>`:''}</span></td><td>${x.rec.w}-${x.rec.l}${x.rec.t?'-'+x.rec.t:''}</td><td>${f1(x.rec.pf)}</td><td><b>${f1(x.t)}</b></td></tr>`).join('')}
     </tbody></table></div><p class="muted">${po?`Records count the regular season (through week ${PO_W0-1}). The top ${po.q} make the playoffs.`:'Records count finished weeks since the league started.'} Tap a team to see its lineup.</p></section>`;
   const own=g.ownerId===ME.uid;
-  /* 5B: the league home leads with this week's matchup and your lineup (the draft room first while the draft is on) */
-  const drH=draftRoomHTML(g),drDone=draftInfo(g).status==='done';
+  /* 5B league home: draft entry card while the draft is on (the draft room opens from it), then the scoreboard,
+     a compact lineup (Manage lineup opens the full editor: bench, swaps, past weeks), your other leagues and the standings */
+  const drH=draftRoomHTML(g),drI=draftInfo(g),drDone=drI.status==='done';
+  if(!drDone&&drH&&UI.lgDraft===g.id)return `${topRow}<div class="fz-bar"><button class="fz-chip fz-bk" data-act="lgDraftOpen" data-v="">${FZI.back}League home</button><span class="fz-now">Draft room</span></div>${drH}`;
+  const myT=drI.status==='live'&&drI.uid===ME.uid,pu=drI.status==='live'?picksUntil(drI,ME.uid):null,nIn=ids.length;
+  const drCard=drDone||!drH?'':`<section class="fz-dr${myT?' turn':''}"><div class="fz-meta"><span>${drI.status==='live'?`Draft live · Round ${drI.round} of ${slotsOf(g).length}`:'Snake draft'}</span><span>${drI.status==='live'?`Pick ${drI.i+1} of ${drI.total}`:`${nIn} ${nIn===1?'team':'teams'} in`}</span></div>
+      <h3>${myT?'You’re on the clock':drI.status==='live'?esc(nm(drI.uid))+' is picking':'Draft not started'}</h3>
+      <p>${myT?'Make your pick before the clock runs out.':drI.status==='live'?(pu===1?'You pick after this one.':pu?`Your pick is ${pu} picks away.`:'Follow every pick in the draft room.'):own?'Start the draft when everyone is in. Send the invite code to fill the league.':esc(nm(g.ownerId))+' starts the draft when everyone is in.'}</p>
+      <button class="btn fz-go" data-act="lgDraftOpen" data-v="${esc(g.id)}">${myT?'Pick now':drI.status==='live'?'Open draft room':'Open draft lobby'}</button></section>`;
+  const SL0=slotsOf(g),ST0=SL0.filter(s=>!s.bench),ro0=lineupOf(g.id,ME.uid),nSet=ST0.filter(s=>pByKey(ro0[s.k])).length,hasB=SL0.some(s=>s.bench);
+  const luSec=mem!==ME.uid||UI.luFull?`<section class="card fz-full"><div class="qh"><h3>${mem===ME.uid?'Your lineup':esc(nm(mem))+'’s lineup'}</h3>${mem!==ME.uid?`<button class="btn sm ghost" data-act="member" data-m="${esc(ME.uid)}">Back to mine</button>`:`<button class="btn sm ghost" data-act="lgFull">Done</button>`}</div>
+        <div class="tools bare">${scopeSel('scope2')}</div>${lineupHTML(g,mem)}</section>`
+    :`<div class="fz-sh"><h2>Lineup</h2><span>${nSet} of ${ST0.length} set</span></div>${fzLineupHTML(g,ME.uid)}
+      <button class="fz-more" data-act="lgFull"><span><b>Manage lineup</b><small>${[lgMode(g)==='budget'?'Budget':'',hasB?'Bench':'','swaps','past weeks'].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase())}</small></span>${FZI.chev}</button>`;
+  const oth=[...gs.filter(x=>x.id!==g.id).map(x=>[x,'']),...pks.map(x=>[x,'pk'])];
+  const othRow=([x,k])=>{const n=Object.keys(x.members).length;let big='',sm='';
+    if(k!=='pk'){const d=draftInfo(x);
+      if(lgMode(x)==='draft'&&d.status!=='done'){big=d.status==='live'?'Live':'Draft';sm=d.status==='live'?'draft now':'not started'}
+      else{try{const s2=standingsOf(x),i=s2.findIndex(y=>y.uid===ME.uid);if(i>=0){big=ordinal(i+1);sm='of '+s2.length}}catch(_){}}}
+    return `<button class="fz-lr" data-act="${k==='pk'?'pklSel':'group'}" ${k==='pk'?`data-v="${esc(x.id)}"`:`data-id="${esc(x.id)}"`}><span class="fz-oi">${FZI.team}</span><span class="fz-ot"><b>${esc(x.name)}</b><small>${k==='pk'?'Pick ’em':fmt(x)} · ${n} ${k==='pk'?(n===1?'player':'players'):(n===1?'team':'teams')}</small></span>${big?`<span class="fz-cd${big==='Live'?' live':''}">${big}<small>${sm}</small></span>`:FZI.chev}</button>`};
+  const othSec=`<div class="fz-sh"><h2>${oth.length===1?'Your other league':oth.length?'Your other leagues':'More leagues'}</h2>${oth.some(([x,k])=>k!=='pk'&&draftInfo(x).status==='live')?'<span class="live">Draft live</span>':''}</div>
+    ${oth.length?`<div class="fz-ol">${oth.map(othRow).join('')}</div>`:''}
+    <div class="fz-acts"><button class="fz-chip" data-act="lgPanel" data-v="new">${FZI.plus}New league</button><button class="fz-chip" data-act="lgPanel" data-v="join">${FZI.key}Join with code</button></div>`;
   return `${topRow}
-    ${drDone?'':drH}
-    ${matchup}
-    <div class="lg-grid">
-      <section class="card"><div class="qh"><h3>${mem===ME.uid?'Your lineup':esc(nm(mem))+'’s lineup'}</h3>${mem!==ME.uid?`<button class="btn sm ghost" data-act="member" data-m="${esc(ME.uid)}">Back to mine</button>`:''}</div>
-        <div class="tools bare">${scopeSel('scope2')}</div>${lineupHTML(g,mem)}</section>
-      ${standings}
-    </div>
+    ${drCard}
+    <div class="fz-main"><div class="fz-c1">${drDone||!drH?matchup:''}${luSec}</div><div class="fz-c2">${othSec}${standings}</div></div>
     <section class="lg-hero">
       <div class="lg-hl"><span class="lbl">League</span><h2>${esc(g.name)}</h2><p>${lgMode(g)==='budget'?'Budget league · '+money(capOf(g))+' cap':'Snake draft league'+(draftInfo(g).status==='done'?' · Draft complete, free agency open':draftInfo(g).status==='live'?' · Draft in progress':' · Draft not started')} · ${ids.length} ${ids.length===1?'team':'teams'} · Week ${cw}${own?' · You run this league':''}</p></div>
       <div class="lg-stats">
@@ -12154,6 +12334,8 @@ document.addEventListener('click',async e=>{
   else if(a==='toGroups')location.hash='#groups';
   else if(a==='rank'){UI.rank=t.dataset.v;render()}
   else if(a==='lgMenu'){UI.lgMenu=!UI.lgMenu;render(true)}
+  else if(a==='lgDraftOpen'){UI.lgDraft=t.dataset.v||null;UI.lgMenu=false;render();window.scrollTo(0,0)}
+  else if(a==='lgFull'){UI.luFull=!UI.luFull;render(true)}
   else if(a==='group'){UI.lgMenu=false;UI.gi=id;UI.member=null;UI.lgk='';render()}
   else if(a==='member'){UI.member=t.dataset.m;render()}
   else if(a==='mweek'){UI.mw=+t.dataset.w;render()}
@@ -12205,7 +12387,7 @@ document.addEventListener('click',async e=>{
   else if(a==='info'){const h=t.closest('.head'),pop=h&&h.querySelector('.ib-pop');if(pop){pop.hidden=!pop.hidden;t.setAttribute('aria-expanded',String(!pop.hidden))}}
   else if(a==='lgSet'){UI.lgSet=!UI.lgSet;render()}
   else if(a==='mtab'){UI.mtab=t.dataset.v==='predict'?(propCands().length?'props':'picks'):t.dataset.v;render()}
-  else if(a==='ltab'){UI.ltab=t.dataset.v;render()}
+  else if(a==='ltab'){UI.ltab=t.dataset.v;UI.lgMenu=false;render();window.scrollTo(0,0)}
   else if(a==='cupGo'){UI.ltab='leagues';location.hash='#groups'}
   else if(a==='fgPlay'){if(t.dataset.v==='free'&&UI.fgm!=='free'){UI.fgm='free';render()}fgOpen(t.dataset.v)}
   else if(a==='fgm'){UI.fgm=t.dataset.v;UI.mgMore=false;UI.mgN=0;render()}
@@ -13137,7 +13319,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   document.addEventListener('keydown',e=>{if(pk&&e.key==='Escape')closePk();if(sk&&e.key==='Escape')closeSk()});
   document.addEventListener('click',async e=>{
     const t=e.target.closest&&e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
-    if(a==='lgPanel'){UI.lgp=UI.lgp===t.dataset.v?null:t.dataset.v;render();const f=document.querySelector(UI.lgp==='new'?'#new-name':'#join-code');if(f)f.focus()}
+    if(a==='lgPanel'){UI.lgp=UI.lgp===t.dataset.v?null:t.dataset.v;UI.lgMenu=false;render();const f=document.querySelector(UI.lgp==='new'?'#new-name':'#join-code');if(f)f.focus()}
     else if(a==='lgPick'){if(typeof needJoin==='function'&&needJoin('build a lineup'))return;openPk(t.dataset.slot)}
     else if(a==='lgClear'){await setSlot(t.dataset.slot,null)}
     else if(a==='budFill'||a==='budBest'){const g=curGroup();if(!g)return;

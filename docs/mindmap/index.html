@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Varsity: the map</title>
+<style>
+:root{--bg:#f6f4ee;--fg:#1c2230;--mut:#5d6677;--card:#fff;--line:#c9c4b4;--ink:#1c2230;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--fg:#e8ebf2;--mut:#9aa4b8;--card:#19212f;--line:#34405a;--ink:#e8ebf2}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:14px 18px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:18px;margin:0;letter-spacing:.02em}header p{margin:0;color:var(--mut);font-size:12.5px;flex:1 1 260px}
+input{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);width:200px;font:inherit}
+#wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;padding:0 12px 16px}
+@media(max-width:900px){#wrap{grid-template-columns:1fr}}
+#map{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.leaf rect{fill:var(--card);stroke-width:1.6}.leaf text{fill:var(--fg);font-size:11.5px}.leaf{cursor:pointer}
+.leaf:hover rect,.leaf.sel rect{fill-opacity:1;stroke-width:3}.leaf.dim{opacity:.18}
+.br{cursor:pointer}.br text{fill:#fff;font-size:13px;font-weight:700}.br.dim{opacity:.35}
+.cx{fill:none;stroke:var(--mut);stroke-dasharray:4 4;stroke-width:1.4;opacity:.55}.cx.on{opacity:1;stroke-width:2.4;stroke:#e0562f}
+.sp{stroke-width:2;fill:none;opacity:.55}
+#panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:sticky;top:8px;align-self:start;max-height:92vh;overflow:auto}
+#panel h2{margin:0 0 2px;font-size:16px}.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;color:#fff;margin-bottom:8px}
+#panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 0 3px}
+#panel code{font:12px ui-monospace,Menlo,monospace;background:rgba(127,127,127,.15);padding:1px 5px;border-radius:5px}
+#panel ul{margin:0;padding-left:18px}#panel li{margin:2px 0}.lk{cursor:pointer;text-decoration:underline;color:#2f6fed}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:0 18px 10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style></head><body>
+<header><h1>VARSITY: map of everything</h1><p>Click any box for where it lives, what it touches, the traps, and which agent owns it. Dashed lines are hidden connections: click a box to light up its own.</p><input id="q" placeholder="search (kick, roster, sw.js...)"></header>
+<div class="legend" id="lg"></div>
+<div id="wrap"><div id="map"><svg id="svg" viewBox="0 0 1240 960" role="img" aria-label="Mind map of the Varsity project: eight branches around the center, with dashed cross-links between related parts"></svg></div>
+<aside id="panel"><h2>Start anywhere</h2><p style="color:var(--mut)">Pick a branch or a box. The panel shows exactly what to open, what else it affects, and the mistakes to avoid. Find things with <code>grep -n "name"</code>, never by opening the big files.</p></aside></div>
+<script>
+const B=[
+{id:'bowl',n:'Varsity Bowl',c:'#d9482b',ag:'Gameplay agents',file:'tools/gridiron/varsity-bowl.html',L:[
+ {id:'kick',n:'Kicking',w:['doFG','fgTap','fgResolve','fgArc','drawKick','koStart','koRes','drawKickoff'],x:['roster','qa'],g:['Kicks only advance when draw() runs: tests must call update(1/60);draw()','Ball must pass between crossbar (h14) and upright tips (h52)','Kickoff coverage uses the same speeds as the kick-return sim: keep them consistent'],a:'Kicking agent'},
+ {id:'run',n:'Run game',w:['snap','scramble','handoff block in update (hoT)','tackleFx','tkStep','flick/juke/truck'],x:['play','def'],g:['Scramble was nerfed in v925 (speed x.8): owner may want more or less','Handoff delay hoT is .3s (.55 on draws)','Two-back: second back is P.te, tap either before the snap'],a:'Run-game agent'},
+ {id:'pass',n:'Pass game',w:['throwAt','gesture','routes in setupPlay','catch timing minigame'],x:['play','def'],g:['Backward drag = scramble only on release','Routes use P.rc and RK=[wr0,wr1,wr2,te,rb]'],a:'Pass-game agent'},
+ {id:'def',n:'Defense AI',w:['RUN_PUR pursuit','coverage/man/zone','blitz and D.brk','dl/lb/cb/s roles'],x:['run','pass'],g:['Defenders react fr (free time) after handoff: tune with care','Football defense scoring is fixed by the owner (see rules)'],a:'Defense-AI agent'},
+ {id:'play',n:'Playbook',w:['PLAYS','RUNS and pickRun(fm,bk,not)','PBFM formations','pbAuto','choosePlay'],x:['roster','run'],g:['pickRun now takes a back and an excluded id','twoBack bias lives in pbAuto'],a:'Playbook agent'},
+ {id:'roster',n:'Roster / My Team',w:['buildRoster','ros.twoBack','NEED / SORD','mkEnt'],x:['cards','kick','play'],g:['11 D (4DL,3LB,4DB), 1QB, 1-2RB, 1-2TE, 3WR (no OL)','Second RB lines up as H-back in the TE slot'],a:'Roster agent'},
+ {id:'bal',n:'Balance',w:['RUNT.tfl','difficulty CFG.lvl','scoring tables'],x:['run','def'],g:['Simulate hundreds of drives before changing a number','Report yards/play before and after'],a:'Balance agent'}]},
+{id:'app',n:'Football app',c:'#2f6fed',ag:'App agents',file:'index.html (1.6 MB: never open whole)',L:[
+ {id:'cards',n:'Cards & packs',w:['packShow / packShow1','lkPacksWaiting','pkStat','pByKey / goneByKey','logoFor'],x:['ovr','roster'],g:['Pack card backs never glow; Epic+ gets the full-screen reveal','"Player" cards = players missing from the roster: fixed by the gone-players map','Cards feed My Team in the Bowl: the first-pack screen says so'],a:'Cards agent'},
+ {id:'lock',n:'Locker / Shop / Me',w:['shopHTML','shopToday','lkNote','lkCount','freePacks','spCan'],x:['cards','task'],g:['Me tab shows Locker and Shop even without a profile','Welcome pack sits in the Locker (not auto granted)','No real-money prices anywhere'],a:'Locker agent'},
+ {id:'lg',n:'Leagues & lineups',w:['lineupAt','lineupWeek','lineupProj','slotsFor'],x:['acct'],g:['Two-way players: each card scores only its own side'],a:'Leagues agent'},
+ {id:'rk',n:'Stats & ranks',w:['myRanks','natRanks','statSnap','edRank','pcStats'],x:['stats'],g:['On the rise / Cooling off show exactly 5 people each','Never open stats.js unless asked about player stats'],a:'Stats agent'},
+ {id:'task',n:'Tasks & tokens',w:['tokRows','bkRank','refBonus','ig1 daily task'],x:['lock'],g:['Wagers are final once saved; All in asks once','Tokens have no cash value; no purchases or gambling'],a:'Economy agent'},
+ {id:'onb',n:'Onboarding',w:['tutNeed','tpTutMaybe','tpPromoMaybe','sign-up flow'],x:['acct'],g:['13+ box at sign-up','Signed-out visitors see only sign-in on the real site (previews = demo mode)','make_newuser_preview.py runs the real sign-up with a fake Supabase'],a:'Onboarding agent'}]},
+{id:'bb',n:'Basketball',c:'#e08a00',ag:'App agents',file:'basketball.html (GENERATED)',L:[
+ {id:'mkbb',n:'make_basketball.py',w:['tools/make_basketball.py','string replacements on index.html','t["gone"] / mp["gone"]'],x:['app'],g:['NEVER edit basketball.html by hand','After any index.html change: run it and commit both files'],a:'Basketball-build agent'},
+ {id:'bbd',n:'Basketball data',w:['tools/data/bb_2526_players.txt','tools/data/bb_2627_games.txt','tools/data/bb_gone_extra.json','bb_2627_box.txt'],x:['scores'],g:['Scores are a trailing 64-58 (home first) on the game line','~10 players unrecoverable, 4 schools missing logos']}]},
+{id:'data',n:'Data',c:'#2a9d6f',ag:'Data agents',file:'games.js, stats.js, ovr.js, logos.js',L:[
+ {id:'scores',n:'Scores',w:['tools/add_scores.py','games.js','team_aliases.txt','daily 10:30pm task'],x:['bbd','sched'],g:['Past games only; never guess a score','Scheduled task lives on the OLD account: see docs/SCORES_TASK.md','Castle = Castle Park alias is wrong for MaxPreps'],a:'Scores agent'},
+ {id:'sched',n:'Schedules',w:['games.js (filled v335)','bb_2627_games.txt','kickoff times (missing)'],x:['scores'],g:['Football picks lock flat 7pm PT: real kickoff times not loaded'],a:'Schedule agent'},
+ {id:'roster2',n:'Rosters & schools',w:['team_aliases.txt','logos.js','8-man teams removed','tools/refresh_bb_rosters.py'],x:['cards'],g:['St. Joseph, Francis Parker and other 8-man teams are removed on purpose'],a:'Roster-data agent'},
+ {id:'stats',n:'Player stats',w:['stats.js (window.MAXPREPS)','tools/fb_boxscores/merge.py','sync_bb_box.py'],x:['rk','ovr'],g:['MaxPreps scraping risk: see Business branch','Only open stats.js when asked about player stats'],a:'Stats-data agent'},
+ {id:'ovr',n:'OVR',w:['ovr.js (OVR_ALL)','tools/ovr/update_ovr.py','update_ovr_bb.py','ovr/*.json'],x:['cards','stats'],g:['Shipped v933: 25% ppg / 10% total / 65% position stats; opp 90% avg + 10% own team; QB +3, DB +3.0 flat','Never copy make_ovr.py football output over ovr.js'],a:'OVR agent'},
+ {id:'ci',n:'Automation',w:['.github/workflows: collect, players, overalls, push','.github/triggers/players-bb'],x:['scores','stats'],g:['Push a trigger file to run the collector; queue holds one waiting run'],a:'Data agents'}]},
+{id:'acct',n:'Accounts & backend',c:'#8a4fd6',ag:'Backend agent',file:'Supabase + tools/sql + api/',L:[
+ {id:'sb',n:'Supabase',w:['accounts, profiles, leagues','tools/sql','api/','tools/functions'],x:['lg','onb'],g:['Never touch accounts or Supabase data from automated tasks'],a:'Backend agent'},
+ {id:'prof',n:'Profiles',w:['myProfile','profileFix','secLand','docs/NOTES.md accounts section'],x:['onb'],g:['Orphaned handlers gschool / cupGo still in code'],a:'Backend agent'},
+ {id:'priv',n:'Privacy & minors',w:['13+ checkbox','no real-money features','data minimization'],x:['biz'],g:['Many users are minors: keep data collection minimal'],a:'Legal-prep'}]},
+{id:'rel',n:'Release & platform',c:'#0f8fa8',ag:'Release agent',file:'sw.js, ota-files.txt, native/',L:[
+ {id:'ship',n:'Ship checklist',w:['bump sw.js CACHE','bump APP_BUILD (a STRING)','make_basketball.py','check_syntax.py','conflict grep','wc -c sw.js','HISTORY.md note','pull --rebase, push'],x:['mkbb'],g:['APP_BUILD is const APP_BUILD=\'v925 · Dec 4\' : keep the quotes','Another contributor pushes: take max+1 on version conflict','Never commit ovr/*.json'],a:'Release agent'},
+ {id:'ios',n:'iOS / OTA',w:['ota-files.txt','native/launcher.html','OTA block in index.html'],x:['ship'],g:['A NEW code file must be added to ota-files.txt or the app never gets it'],a:'iOS agent'},
+ {id:'pwa',n:'PWA / hosting',w:['sw.js','manifest.webmanifest','CNAME (varsityfantasy.com)','fonts / cardfonts.css'],x:['ship'],g:['Repo must stay named varsityfantasy.github.io for Pages','cardfonts.css is 250 KB: never open']},
+ {id:'prev',n:'Previews',w:['tools/preview/make_previews.py','make_newuser_preview.py','check_syntax.py'],x:['qa'],g:['Do NOT send previews after app changes unless the owner asks']}]},
+{id:'q',n:'Quality: no mistakes',c:'#c23a6f',ag:'QA agent',file:'process',L:[
+ {id:'qa',n:'QA click-through',w:['Playwright + /usr/bin/google-chrome --no-sandbox','open preview, run flows, read errors'],x:['kick','ship'],g:['Test visual changes in a browser before shipping','Run 100+ random plays after Bowl changes'],a:'QA agent'},
+ {id:'rules',n:'Owner rules',w:['CLAUDE.md "Rules to keep"','Declined list'],x:['ship'],g:['Do not do declined items without asking','Short replies, no approval step, push every change'],a:'Every agent'},
+ {id:'feel',n:'Game-feel checklist',w:['speed, direction, real tackles','no floating, no teleporting'],x:['kick','run'],g:['Check against the list BEFORE showing the owner'],a:'Gameplay agents'},
+ {id:'tok',n:'Credit discipline',w:['grep -n, sed -n, | cut -c1-200','never cat big files'],x:['ship'],g:['Big files: index.html, stats.js, games.js, ovr.js, HISTORY.md, NOTES.md'],a:'Everyone'}]},
+{id:'biz',n:'Growth & business',c:'#6b7a1f',ag:'Growth agents',file:'tools/social, ads, docs',L:[
+ {id:'grow',n:'Growth',w:['tools/social','ads/ and ads.txt','share rank card (first daily task)','referrals (refBonus)'],x:['task'],g:['Goal: as many users as fast as possible; revenue second'],a:'Growth agent'},
+ {id:'data2',n:'Data license',w:['MaxPreps / PlayOn license ask','ScoreStream quote','coach/school-submitted stats'],x:['stats'],g:['MaxPreps scraping breaks their terms: build a backup source'],a:'Partnerships'},
+ {id:'legal',n:'Legal & company',w:['LLC with an adult','who owns app + domain','minor contract rules'],x:['priv'],g:['Ask a lawyer; I am not one'],a:'Legal-prep'},
+ {id:'exit',n:'Exit plan',w:['sell the business','buyers want users + clean data','$1M+ is not automatic'],x:['data2'],g:['Dependency on one data source lowers the price'],a:'Advisor prep'}]}];
+const X=[['roster','cards','My Team feeds the Bowl'],['stats','ovr','stats feed overalls'],['ovr','cards','overalls show on cards'],['app','mkbb','football is the source of truth for basketball'],['scores','bbd','scores land in basketball data'],['ship','ios','OTA needs sw.js bump'],['kick','qa','kicks must be tested via draw()'],['data2','stats','license decides if stats survive'],['priv','onb','minors shape sign-up'],['roster2','cards','roster fixes change cards']];
+const svg=document.getElementById('svg'),NS='http://www.w3.org/2000/svg',cx=620,cy=480;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const pos={},node={},byId={};
+B.forEach(b=>b.L.forEach(l=>{byId[l.id]=l;l.b=b}));
+const lines=el('g',{}),cxg=el('g',{}),nodes=el('g',{});
+const N=B.reduce((t,b)=>t+b.L.length,0);let k=0;
+B.forEach(b=>{const as=[];b.L.forEach(l=>{const a=-Math.PI/2+(k+.5)*2*Math.PI/N,r=(k%2&&Math.abs(Math.cos(a))<.62)?.8:1;l.ang=a;l.x0=cx+470*r*Math.cos(a);l.y0=cy+395*r*Math.sin(a);as.push(a);k++});
+ const m=(as[0]+as[as.length-1])/2;b.px=cx+195*Math.cos(m);b.py=cy+180*Math.sin(m)});
+B.forEach(b=>{el('line',{x1:cx,y1:cy,x2:b.px,y2:b.py,stroke:b.c,'stroke-width':4,opacity:.7},lines);
+ b.L.forEach(l=>{el('path',{d:`M${b.px},${b.py} Q${(b.px+l.x0)/2},${(b.py+l.y0)/2} ${l.x0},${l.y0}`,stroke:b.c,class:'sp'},lines)})});
+X.forEach(([a,b,t])=>{const A=byId[a]||B.find(z=>z.id===a),C=byId[b]||B.find(z=>z.id===b);if(!A||!C)return;const x1=A.x0??A.px,y1=A.y0??A.py,x2=C.x0??C.px,y2=C.y0??C.py;
+ const p=el('path',{d:`M${x1},${y1} Q${cx+(x1+x2-2*cx)*.12},${cy+(y1+y2-2*cy)*.12} ${x2},${y2}`,class:'cx'},cxg);p.dataset.a=a;p.dataset.b=b;const ti=document.createElementNS(NS,'title');ti.textContent=t;p.appendChild(ti)});
+const c=el('g',{class:'br'},nodes);el('circle',{cx,cy,r:62,fill:'#12233f'},c);el('text',{x:cx,y:cy-4,'text-anchor':'middle',fill:'#fff','font-size':20,'font-weight':800},c).textContent='VARSITY';el('text',{x:cx,y:cy+16,'text-anchor':'middle',fill:'#9fd0ff','font-size':11},c).textContent='fantasy HS sports';
+c.onclick=()=>home();
+B.forEach(b=>{const g=el('g',{class:'br'},nodes);const w=b.n.length*8+30;el('rect',{x:b.px-w/2,y:b.py-17,width:w,height:34,rx:17,fill:b.c},g);el('text',{x:b.px,y:b.py+5,'text-anchor':'middle'},g).textContent=b.n;g.onclick=()=>showB(b);b.g=g;
+ b.L.forEach(l=>{const g=el('g',{class:'leaf'},nodes),w=l.n.length*6.6+22,right=Math.cos(l.ang)>=0,x=l.x0+(Math.abs(Math.cos(l.ang))<.25?-w/2:right?-4:-w+4);
+ el('rect',{x,y:l.y0-12,width:w,height:24,rx:8,stroke:b.c,'fill-opacity':.96},g);el('text',{x:x+11,y:l.y0+4},g).textContent=l.n;g.onclick=()=>showL(l);l.el=g})});
+const panel=document.getElementById('panel');let cur=null;
+function lg(){document.getElementById('lg').innerHTML=B.map(b=>`<span><i style="background:${b.c}"></i>${b.n}</span>`).join('')}lg();
+function home(){cur=null;sel(null);panel.innerHTML='<h2>Start anywhere</h2><p style="color:var(--mut)">Pick a branch or a box.</p>'}
+function sel(l){document.querySelectorAll('.leaf').forEach(g=>g.classList.remove('sel'));document.querySelectorAll('.cx').forEach(p=>p.classList.remove('on'));if(l){l.el.classList.add('sel');document.querySelectorAll('.cx').forEach(p=>{if(p.dataset.a===l.id||p.dataset.b===l.id)p.classList.add('on')})}}
+function showB(b){sel(null);panel.innerHTML=`<span class="tag" style="background:${b.c}">branch</span><h2>${b.n}</h2><h3>Main file</h3><code>${b.file}</code><h3>Owner</h3>${b.ag}<h3>Parts</h3><ul>${b.L.map(l=>`<li><span class="lk" data-l="${l.id}">${l.n}</span></li>`).join('')}</ul>`;bind()}
+function showL(l){sel(l);const b=l.b,links=X.filter(([a,c])=>a===l.id||c===l.id).map(([a,c,t])=>{const o=a===l.id?c:a;return`<li><span class="lk" data-l="${o}">${(byId[o]||B.find(z=>z.id===o)||{n:o}).n}</span>: ${t}</li>`}).join('');
+ const rel=(l.x||[]).filter(i=>byId[i]).map(i=>`<span class="lk" data-l="${i}">${byId[i].n}</span>`).join(', ');
+ panel.innerHTML=`<span class="tag" style="background:${b.c}">${b.n}</span><h2>${l.n}</h2><h3>Where to look (grep these)</h3><ul>${l.w.map(w=>`<li><code>${w}</code></li>`).join('')}</ul>${links?`<h3>Hidden connections</h3><ul>${links}</ul>`:''}${rel?`<h3>Also touches</h3>${rel}`:''}<h3>Traps (avoid mistakes)</h3><ul>${l.g.map(g=>`<li>${g}</li>`).join('')}</ul><h3>Owner agent</h3>${l.a||b.ag}`;bind()}
+function bind(){panel.querySelectorAll('[data-l]').forEach(s=>s.onclick=()=>{const i=s.dataset.l;byId[i]?showL(byId[i]):0})}
+document.getElementById('q').oninput=e=>{const v=e.target.value.toLowerCase().trim();B.forEach(b=>{let any=false;b.L.forEach(l=>{const hit=!v||(l.n+l.w.join(' ')+l.g.join(' ')+(l.a||'')).toLowerCase().includes(v);l.el.classList[hit?'remove':'add']('dim');if(hit)any=true});b.g.classList[any||!v?'remove':'add']('dim')})};
+</script></body></html>

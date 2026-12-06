@@ -1974,3 +1974,8 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 - `lgPool(g)` (index.html, next to `lgSec`): a league draws its draft/pick/auto-build pool from its own section (`secPl`), San Diego leagues still use `players()`. Used by `bestAvail`, the autopick loop, `autoBuild` and the lineup picker. `priceOf` prices section players within their own section (`_prcX`).
 - All non-CA sections in `data/sections/index.json` and the 9 other CA sections in `SECTIONS` are now `status:'live'`; `from_supabase.py` writes 'live'. Owner approved (Dec 6): all sections, same football scoring.
 - Not done: real OVR for non-CA players, leagues' pick 'em/props still use San Diego games, `lgPool` only covers football draft/lineup paths (minigames, packs unchanged).
+
+## v952 (Dec 6 2026): every state on the map, All of <state> everywhere
+- Every state with sections in data/sections/index.json gets a tappable map automatically: states with a county split in secmap.js (CA, TX, FL) draw their sections; any other state (AZ, GA, NV, UT, and new crawler states) draws its whole outline (`stWholeHTML`): one section = that section, several = "All of <state>" with the sections as buttons below.
+- 'ALL' now means the picked state (`curSt('ALL')` uses `UI.pst`, restored from localStorage vs-st), so every state with 2+ sections has "All of <state>" and opens on it; `allSec()` is the stand-in section for Stats/Deep Stats/Games (San Diego at home, else first live non-private/other section).
+- State names fall back to `ST_NAMES` when Supabase sends only the abbreviation (Utah came in as 'UT').

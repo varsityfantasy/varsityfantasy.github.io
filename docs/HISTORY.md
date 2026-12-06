@@ -1957,3 +1957,4 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 - v942: Me tab 'How you compare' now shows the real share image (the exact PNG Save / Share makes, in the equipped card style) instead of a CSS imitation; below it 'More ranks' lists only the ranks not on the card (overall at school, overall in section, nationally). Tap the card to share.
 - v943 (Dec 6, owner): no dropdown for sections: after the state map, sections are a list of tap buttons (All of <state> first on Players, Live / Coming soon under each name).
 - v944: section picker is the state map again (v939 style) with list only for sections missing from the map
+- v945: small city sections (LA City, Oakland, SF) drawn as visible zones on the map

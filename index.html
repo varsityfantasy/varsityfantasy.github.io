@@ -4179,7 +4179,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v932 · Dec 5';
+const APP_BUILD='v933 · Dec 5';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -6193,7 +6193,7 @@ const cutImg=(sc,z)=>{const u=cutLogo(sc);return u?`<img class="lg-cut" data-cut
 const ovrOf=k=>{const v=k&&((window.OVR_ALL||{})[FG_SPORT]||{})[k];if(!v&&typeof k==='string'&&k[0]==='x')return secOvrOf(k);return v?+(Array.isArray(v)?v[0]:v)||0:0};
 /* v491 overall for every section player, worked out in the app with the make_ovr.py recipe: points per game (pulled toward the position
    average, 2 games) and season total, each measured against his own position and ranked against everyone, plus his rank in the position's
-   key stats (weights .376 / .282 / .282). OVR = 70 + 11 x normal score, QB +3, WR and DL -0.3, DB x0.97, kept in 45-99, at most 8 at 99. */
+   key stats. Weights 25% fantasy pts/game, 10% fantasy season total, 65% position key stats/game (all within position). Opponent strength: 90% vs section average, 10% vs own team. OVR = 70 + 11 x normal score, QB +3, WR and DL -0.3, DB +3.0 flat, kept in 45-99, at most 8 at 99. */
 const _ninv=p=>{p=Math.min(1-1e-9,Math.max(1e-9,p));const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];
   if(p<.02425){const q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
   if(p>1-.02425){const q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}

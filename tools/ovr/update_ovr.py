@@ -1,7 +1,7 @@
 """Football overalls, all 10 sections (owner, Nov 28 2026, v788). usage: python3 tools/ovr/update_ovr.py   (needs numpy, scipy, playwright)
 Writes the fb part of ovr.js (San Diego; bb untouched), ovr/<section>.json and tools/data/ovr_state.json. Then bump APP_BUILD + sw.js CACHE.
 Rules: team ratings from all results; each game's stats weighted by that opponent (scaled within the player's section); players ranked only in
-their section; 60% per game / 30% position stats per game / 10% season total; no game = bye; teammates have stats but he has none = 0; a team
+their section; 25% fantasy points per game / 10% fantasy season total / 65% position stats per game (owner Dec 5); no game = bye; teammates have stats but he has none = 0; a team
 with no stats = skipped; no limit on 99s; playoff loss (week 12+) or finished schedule locks the rating; moves at most 3.5 per new week (first run: 5 from the
 old live number); new season starts 15% of the way back to average and counts like 4 games (new players 62); The owner's manual
 99s stay 99. Seniors are NOT removed (owner will say when). Do not run make_ovr.py's football output over this."""
@@ -137,6 +137,8 @@ def section(sec):
     def run(c):
         R = ratings(c); vals = [R[t] for t in sid.values() if t in R]; mu, sdv = np.mean(vals), (np.std(vals) or 1)  # owner Dec 1: compare to own section only
         om = lambda t: float(np.clip(1 + .22 * (R.get(t, mu) - mu) / sdv, .70, 1.30)) if t is not None else 1.  # owner Dec 1: harder schedule earns more, softer schedule earns less (was .06, .92-1.08)
+        REL = .10   # owner Dec 5: 10% of the opponent-strength multiplier compares the opponent with the player's own team, 90% with the section average
+        omr = lambda t, me: om(t) if (t is None or me is None or me not in R) else float(np.clip((1 - REL) * (1 + .22 * (R.get(t, mu) - mu) / sdv) + REL * (1 + .22 * (R.get(t, mu) - R[me]) / sdv), .70, 1.30))
         rows = []
         for p in P:
             s = p['school']; G = sched.get(s, {}); mine = {g['w']: g for g in p['g'] if g['w'] <= c}
@@ -147,7 +149,7 @@ def section(sec):
             for w in weeks:
                 g = mine.get(w); n += g['n'] if g else 1
                 if not g: continue
-                m = om(G[w][0] if w in G else None) * dmult; tot += g['f'] * m
+                m = omr(G[w][0] if w in G else None, sid.get(s)) * dmult; tot += g['f'] * m
                 for k, v in g['st'].items():
                     if isinstance(v, (int, float)): st[k] += v * m
             ms = [om(g[0]) for w, g in G.items() if w <= c and g[1]]
@@ -163,13 +165,13 @@ def section(sec):
             for i, r in enumerate(L):
                 r['za'] = (a[i] - a.mean()) / (a.std() or 1); r['zb'] = (b[i] - b.mean()) / (b.std() or 1); r['pk'] = kp[i]
         A = pctiles([r['za'] for r in rows]); B = pctiles([r['zb'] for r in rows])
-        w = [.6 * A[i] + .1 * B[i] + .3 * r['pk'] for i, r in enumerate(rows)]; C = pctiles(w); ml = np.mean([r['lvl'] for r in rows]); S = pctiles([r['lvl'] for r in rows])
+        w = [.25 * A[i] + .1 * B[i] + .65 * r["pk"] for i, r in enumerate(rows)]; C = pctiles(w); ml = np.mean([r['lvl'] for r in rows]); S = pctiles([r['lvl'] for r in rows])
         out = {}
         for i, r in enumerate(rows):
             v = 70 + 11 * norm.ppf(min(C[i], 1 - .5 / len(rows)))
             if r['sub'] == 'QB': v += 3
             if r['sub'] in ('WR', 'DL'): v -= .3
-            if r['sub'] == 'DB': v *= .97
+            if r['sub'] == 'DB': v += 3.0   # owner Dec 5: equal boost for every DB (+3.0 points = 4% of a 75 rating); was x0.97, which hurt high ratings more
             out[r['key']] = (float(v), [max(1, min(99, int(round(x * 100)))) for x in (A[i], B[i], r['pk'], S[i])])
         order = sorted(out, key=lambda k: -out[k][0]); n = len(order); j = 0; N99 = max(1, round(8 * n / 3900))   # owner Dec 1: fixed quotas by rank, so the top stays rare; equal scores share one rating
         while j < n:

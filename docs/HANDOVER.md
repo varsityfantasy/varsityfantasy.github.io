@@ -52,3 +52,5 @@ Add (counts only, no personal data, admin accounts excluded, SQL delivered as a 
 3. Where users come from: which link/Instagram post/school brought them (a source tag on the link; counts per source).
 Reporting the owner chose: a weekly plain-language summary (what grew, what dropped, one suggestion) AND alerts on big changes (sign-ups or errors spike/drop). Not on-demand only.
 Alerts/weekly summary need a scheduled task on the new account (see docs/SCORES_TASK.md for how tasks are recreated); keep each run short to save credits.
+
+- Overalls (v933, Dec 5): weights 25% fantasy ppg / 10% season total / 65% position key stats, all within position then ranked section-wide; opponent strength 90% vs section avg + 10% vs own team; QB +3, DB +3.0 flat. Ranks are shared, so boosts ripple to other positions (owner was told; a DB-only separate ranking was offered, undecided).

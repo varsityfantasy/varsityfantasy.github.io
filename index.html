@@ -3500,7 +3500,7 @@ const SCH_PL=Object.assign({"O'Farrell":"O'Farrell Charter"},LOGO_ALIAS),SCH_CAN
 /* other sections: logo addresses come from api/v1/sections/<id>/logos.json (MaxPreps mascot images, 96 px), loaded when that section is on screen */
 const SECLOGO={},SECLOGO_BUSY={};
 function secLogos(id){if(SECLOGO[id]||SECLOGO_BUSY[id])return;SECLOGO_BUSY[id]=1;
-  fetch('api/v1/sections/'+id+'/logos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const m={};Object.entries(j.logos||{}).forEach(([n,q])=>{m[n]=j.base+q+'&width=96&height=96'});SECLOGO[id]=m;if(Object.keys(m).length&&typeof render==='function')render()}).catch(()=>{SECLOGO[id]={}})}
+  sxfetch('api/v1/sections/'+id+'/logos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const m={};Object.entries(j.logos||{}).forEach(([n,q])=>{m[n]=j.base+q+'&width=96&height=96'});SECLOGO[id]=m;if(Object.keys(m).length&&typeof render==='function')render()}).catch(()=>{SECLOGO[id]={}})}
 const logoSec=()=>{try{const v=UI.view==='games'?UI.sb:UI.view==='league'?UI.psec:'';return v&&v!=='ALL'&&SECTIONS[v]?v:HOME_SEC}catch(_){return''}};
 const logoFor=s=>{const L=window.SCHOOL_LOGOS||{},c=logoSec(),sec=()=>{if(!c)return'';if(!SECLOGO[c]){secLogos(c);return''}return SECLOGO[c][s]||''};
   if(c&&c!==HOME_SEC)return sec();return L[s]||L[LOGO_ALIAS[s]]||L[SCH_PL[s]]||L[String(s).replace(/[’‘`]/g,"'")]||L[SCH_PL[String(s).replace(/[’‘`]/g,"'")]]||sec()};
@@ -3595,7 +3595,7 @@ const newSec=id=>{const e=document.getElementById(id),v=e&&e.value;return v&&sec
 /* v497 (owner): every section's school list (teams.json) so the sign-up team picker covers all sections; kept apart from SECTIONS[].schools so San Diego players are never moved by a shared school name */
 const SEC_SCH={},SEC_SCH_BUSY={};
 function secSchools(){for(const id in SECTIONS){if(id===HOME_SEC||SEC_SCH[id]||SEC_SCH_BUSY[id])continue;SEC_SCH_BUSY[id]=1;
-  fetch('api/v1/sections/'+id+'/'+FG_SPORT+'/teams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{SEC_SCH[id]=[...new Set((j.teams||[]).map(t=>t.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));_nmSch=null;try{if(!$('#gate').hidden&&$('#nm-form')){nmKeep();openName()}}catch(_){}render()}).catch(()=>{SEC_SCH[id]=[]})}}
+  sxfetch('api/v1/sections/'+id+'/'+FG_SPORT+'/teams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{SEC_SCH[id]=[...new Set((j.teams||[]).map(t=>t.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));_nmSch=null;try{if(!$('#gate').hidden&&$('#nm-form')){nmKeep();openName()}}catch(_){}render()}).catch(()=>{SEC_SCH[id]=[]})}}
 /* the section of the logged-in person's team: the one picked at sign-up (profile.sec), else the section whose team list has their school */
 const mySec=()=>{const p=myProfile();if(!p)return HOME_SEC;if(p.sec&&SECTIONS[p.sec])return p.sec;if(p.school&&!SD_SCHOOLS.includes(p.school)){for(const k in SEC_SCH)if(SEC_SCH[k].includes(p.school))return k}return HOME_SEC};
 /* section chips: your section first */
@@ -3799,7 +3799,7 @@ function secBuildTot(j,sec){
 /* the section's players, or null while loading / when its weekly file is not there yet (secState tells which) */
 function secPl(id){if(!id||id===HOME_SEC||!SECTIONS[id])return null;if(SECP[id])return SECP[id];
   const k='wk:'+id;if(SBR.busy[k]||SBR.err[k])return null;SBR.busy[k]=1;
-  const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)),base='api/v1/sections/'+id+'/'+FG_SPORT+'/';
+  const get=u=>sxfetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)),base='api/v1/sections/'+id+'/'+FG_SPORT+'/';
   get(base+'weekly.json').then(j=>{const b=secBuild(j,id);if(!b)throw 0;return get('ovr/'+(FG_SPORT==='fb'?'':'bb-')+id+'.json').then(o=>{b.ov=o.ovr;b.end=o.end;return b},()=>b)}).catch(()=>get(base+'players.json').then(j=>{const b=secBuildTot(j,id);if(!b)throw 0;return b}))
     .then(b=>{SECP[id]=b}).catch(()=>{SBR.err[k]=1}).finally(()=>{delete SBR.busy[k];secRender()});return null}
 /* several sections can finish within a moment of each other (the national rank loads all of them): one redraw for the lot */
@@ -4257,7 +4257,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v958 · Dec 6';
+const APP_BUILD='v959 · Dec 6';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -9447,14 +9447,18 @@ const MGI=(()=>{const w=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</sv
 /* ---------- v481 section browser: every other California section, read-only (schedule, scores, standings, teams) ----------
    Data is the JSON the collector commits to data/sections/ (index.json + one file per section). It is loaded only when you open a section, never at start-up, and it never touches GAMES, picks, wagers or leagues. San Diego keeps its full app. */
 const SEC_URL='data/sections/';
+/* v959: non-California section files (api/v1/sections/<id>/..., ovr/<id>.json, data/sections/<id>.json, plus index.json) live in Supabase Storage, refreshed every few minutes by the states job; if Storage fails the same path on this site is tried */
+const SX_BASE='https://urdkamhsdjhzhrjwzyoq.supabase.co/storage/v1/object/public/sections/';
+const sxu=u=>{const m=/^(?:api\/v1\/sections\/|ovr\/(?:bb-)?|data\/sections\/)([a-z]{2}-[a-z0-9-]+?)(?:\/|\.json)/.exec(u),c=m&&SECTIONS[m[1]];return c&&c.state&&c.state!=='CA'?SX_BASE+u:u};
+const sxfetch=(u,o)=>{const x=sxu(u);return x===u?fetch(u,o):fetch(x,o).then(r=>r.ok?r:fetch(u,o),()=>fetch(u,o))};
 const SBR={idx:null,data:{},busy:{},err:{}};
 UI.sb=HOME_SEC;UI.psec='ALL';try{UI.pst=localStorage.getItem('vs-st')||''}catch(_){}
 /* v613 (owner: the app showed every section for ~10 s after opening): a logged-in device starts on the section it landed on last time, so nothing heavy loads for All sections first */
 try{const c=localStorage.getItem('vs-sec');if(c&&SECTIONS[c]&&localStorage.getItem('varsity-auth')){UI.psec=c;UI.sb=c}}catch(_){}
 UI.sbt='sched';UI.sbw=null;UI.sbl='ALL';UI.sbtm=null;
 function sbFetch(key,url,done,id){if(SBR.busy[key]||SBR.err[key])return;SBR.busy[key]=1;
-  fetch(url,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(done).catch(()=>{SBR.err[key]=1}).finally(()=>{delete SBR.busy[key];if(!id||UI.sb===id)render()})}
-function sbIdx(){if(!SBR.idx)sbFetch('idx',SEC_URL+'index.json',j=>{SBR.idx=j&&j.sections?j:{sections:{}};secAdd(SBR.idx)});return SBR.idx}
+  sxfetch(url,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(done).catch(()=>{SBR.err[key]=1}).finally(()=>{delete SBR.busy[key];if(!id||UI.sb===id)render()})}
+function sbIdx(){if(!SBR.idx)sbFetch('idx',SEC_URL+'index.json',j=>{SBR.idx=j&&j.sections?j:{sections:{}};secAdd(SBR.idx);fetch(SX_BASE+'index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(x=>{if(x&&x.sections){Object.assign(SBR.idx.sections,x.sections);secAdd(SBR.idx);render()}}).catch(()=>{})});return SBR.idx}
 function sbData(id){if(id&&id[0]==='*')return stMerge(id,'d');const d=SBR.data[id];if(!d)sbFetch(id,SEC_URL+id+'.json',j=>{SBR.data[id]=sbPrep(j)},id);return d}
 /* one pass over a section's games for this sport: per-team records, the schools that play this sport, the Monday of each game's week */
 function sbPrep(j){

@@ -26,7 +26,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Pull from Supabase, rebuild the API, publish (every ~10 min, ~5.5 h)
+      - name: Pull from Supabase, rebuild the API, publish (every few min, ~5.5 h)
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
         run: |
           git config user.name "varsity-states"
           git config user.email "actions@users.noreply.github.com"
@@ -35,6 +37,10 @@ jobs:
               git fetch -q origin main && git reset -q --hard origin/main
               python3 -I tools/sections/from_supabase.py || return 1
               python3 -I tools/sections/build_api.py > /dev/null
+              if [ -n "$SUPABASE_SERVICE_KEY" ]; then   # v959: new states go to Supabase Storage (no commit, no Pages build); git only if the upload fails
+                if python3 -I tools/sections/upload_storage.py; then return 0; fi
+                echo "storage upload failed, publishing through git instead"
+              fi
               git add -A data/sections data/players data/rosters api
               if git diff --cached --quiet; then echo "no change"; return 0; fi
               git commit -q -m "State data update from Supabase" && git push -q origin HEAD:main && return 0
@@ -46,7 +52,7 @@ jobs:
           while :; do
             publish || echo "publish failed this round"
             [ $(( $(date +%s) - START )) -gt 19500 ] && break
-            sleep 420
+            sleep 60
           done
       - name: Start the next run
         if: always()

@@ -3630,9 +3630,9 @@ const secMapHTML=(act,st,L,cur)=>{secMapLoad();const SM=window.SEC_MAP&&SEC_MAP[
   const bb=M[2],pad=Math.max(bb[2],bb[3])*.05,vb=(SM._v||[bb[0]-pad,bb[1]-pad,bb[2]+2*pad,bb[3]+2*pad]).map(v=>+v.toFixed(1)).join(' '),anim=window.__smSt!==st;window.__smSt=st;
   const ids=L.map(x=>x[0]).filter(v=>SM[v]),tt=id=>esc(SECTIONS[id].full)+(secLive(id)?'':' · coming soon'),cls=id=>(secLive(id)?' live':'')+(cur===id?' sel':'');let n=0;
   const regs=ids.filter(id=>SM[id].d).map(id=>`<path d="${SM[id].d}" style="--i:${n++}" class="${cls(id).trim()}" data-secpick="${id}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(SECTIONS[id].name)}"><title>${tt(id)}</title></path>`).join('');
-  const labs=ids.filter(id=>SM[id].d&&!SM[id].co).map(id=>`<text x="${SM[id].c[0]}" y="${SM[id].c[1]}">${esc(SECTIONS[id].name)}</text>`).join('');
+  const labs=ids.filter(id=>SM[id].d&&SM[id].c&&!SM[id].co).map(id=>`<text x="${SM[id].c[0]}" y="${SM[id].c[1]}">${esc(SECTIONS[id].name)}</text>`).join('');
   /* small or narrow sections (city sections, coastal strips) get a big tappable label in the open space beside the state, joined to their spot by a thin line */
-  const cos=ids.filter(id=>SM[id].co).map(id=>{const o=SM[id],nm=SECTIONS[id].name,w=Math.round(nm.length*4.3+14),x=o.co[0]-w,y=o.co[1],a=o.a||o.pin||o.c;return `<g class="co${cls(id)}" style="--i:${n++}" data-secpick="${id}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(nm)}"><title>${tt(id)}</title><line x1="${o.co[0]}" y1="${y}" x2="${a[0]}" y2="${a[1]}"/><circle class="ring" cx="${a[0]}" cy="${a[1]}" r="2.4"/><circle class="dot" cx="${a[0]}" cy="${a[1]}" r="2.3"/><rect x="${x}" y="${y-8}" width="${w}" height="16" rx="8"/><text x="${x+w/2}" y="${y+2.6}">${esc(nm)}</text></g>`}).join('');
+  const cos=ids.filter(id=>SM[id].co&&(SM[id].a||SM[id].pin||SM[id].c)).map(id=>{const o=SM[id],nm=SECTIONS[id].name,w=Math.round(nm.length*4.3+14),x=o.co[0]-w,y=o.co[1],a=o.a||o.pin||o.c;return `<g class="co${cls(id)}" style="--i:${n++}" data-secpick="${id}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(nm)}"><title>${tt(id)}</title><line x1="${o.co[0]}" y1="${y}" x2="${a[0]}" y2="${a[1]}"/><circle class="ring" cx="${a[0]}" cy="${a[1]}" r="2.4"/><circle class="dot" cx="${a[0]}" cy="${a[1]}" r="2.3"/><rect x="${x}" y="${y-8}" width="${w}" height="16" rx="8"/><text x="${x+w/2}" y="${y+2.6}">${esc(nm)}</text></g>`}).join('');
   const all=L.filter(x=>x[0]==='ALL').map(([v,l])=>`<button class="btn sm${cur===v?'':' ghost'}" data-secpick="${v}" data-sa="${act}">${esc(l)}</button>`).join('');
   return `<div class="sm"><svg class="sm-svg${anim?' in':''}" viewBox="${vb}" aria-label="Sections of ${esc(STATES[st])}">${regs}${labs}${cos}</svg>${all?`<div class="usm-keys">${all}</div>`:''}</div>`};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-secpick]');if(!t)return;const act=t.dataset.sa,v=t.dataset.secpick,svg=t.closest('svg');
@@ -4247,7 +4247,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v938 · Dec 6';
+const APP_BUILD='v939 · Dec 6';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

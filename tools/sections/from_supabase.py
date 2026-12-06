@@ -92,7 +92,7 @@ def main(argv=None):
             put(D('players', '%s.%s.json' % (sid, sp)), {'fmt': 2, 'section': sid, 'sport': sp, 'synced': synced, 'players': pl})
             put(D('rosters', '%s.%s.json' % (sid, sp)), {'section': sid, 'sport': sp, 'synced': synced, 'players': e.get('rosters') or {}})
             counts[sp] = (len(e['games']), sum(1 for g in e['games'] if g.get('hs') is not None), len(pl))
-        idx['sections'][sid] = {'name': name, 'full': full, 'state': st, 'state_name': st_name, 'status': 'off',   # 'off' = viewable, leagues 'coming soon' until section players are draftable
+        idx['sections'][sid] = {'name': name, 'full': full, 'state': st, 'state_name': st_name, 'status': 'live',   # leagues playable (v936) until section players are draftable
                                 'schools': len(schools), 'games': len(games), 'played': sum(1 for g in games if g.get('hs') is not None)}
         print('%s: %d schools, %s' % (sid, len(schools), ', '.join('%s %d games (%d final) %d players' % ((sp,) + c) for sp, c in counts.items())))
         wrote += 1

@@ -3572,15 +3572,15 @@ const SD_SCHOOLS=["Army-Navy", "Bayfront Charter", "Bishop's", "Bonita Vista", "
 /* v477 sections layer: a section is one region the app runs in. San Diego is the only live one. A profile with no .sec belongs to San Diego, so nothing is stored or changed for existing accounts. status: live = open to everyone, beta = admins only, loading = "coming soon", off = hidden. The other CIF sections are listed with no schools until their data is loaded. */
 const SECTIONS={
  'san-diego':{id:'san-diego',name:'San Diego',full:'CIF San Diego Section',state:'CA',status:'live',schools:SD_SCHOOLS},
- 'southern':{id:'southern',name:'Southern',full:'CIF Southern Section',state:'CA',status:'off',schools:[]},
- 'la-city':{id:'la-city',name:'Los Angeles City',full:'CIF Los Angeles City Section',state:'CA',status:'off',schools:[]},
- 'central':{id:'central',name:'Central',full:'CIF Central Section',state:'CA',status:'off',schools:[]},
- 'central-coast':{id:'central-coast',name:'Central Coast',full:'CIF Central Coast Section',state:'CA',status:'off',schools:[]},
- 'sac-joaquin':{id:'sac-joaquin',name:'Sac-Joaquin',full:'CIF Sac-Joaquin Section',state:'CA',status:'off',schools:[]},
- 'oakland':{id:'oakland',name:'Oakland',full:'CIF Oakland Section',state:'CA',status:'off',schools:[]},
- 'san-francisco':{id:'san-francisco',name:'San Francisco',full:'CIF San Francisco Section',state:'CA',status:'off',schools:[]},
- 'north-coast':{id:'north-coast',name:'North Coast',full:'CIF North Coast Section',state:'CA',status:'off',schools:[]},
- 'northern':{id:'northern',name:'Northern',full:'CIF Northern Section',state:'CA',status:'off',schools:[]}};
+ 'southern':{id:'southern',name:'Southern',full:'CIF Southern Section',state:'CA',status:'live',schools:[]},
+ 'la-city':{id:'la-city',name:'Los Angeles City',full:'CIF Los Angeles City Section',state:'CA',status:'live',schools:[]},
+ 'central':{id:'central',name:'Central',full:'CIF Central Section',state:'CA',status:'live',schools:[]},
+ 'central-coast':{id:'central-coast',name:'Central Coast',full:'CIF Central Coast Section',state:'CA',status:'live',schools:[]},
+ 'sac-joaquin':{id:'sac-joaquin',name:'Sac-Joaquin',full:'CIF Sac-Joaquin Section',state:'CA',status:'live',schools:[]},
+ 'oakland':{id:'oakland',name:'Oakland',full:'CIF Oakland Section',state:'CA',status:'live',schools:[]},
+ 'san-francisco':{id:'san-francisco',name:'San Francisco',full:'CIF San Francisco Section',state:'CA',status:'live',schools:[]},
+ 'north-coast':{id:'north-coast',name:'North Coast',full:'CIF North Coast Section',state:'CA',status:'live',schools:[]},
+ 'northern':{id:'northern',name:'Northern',full:'CIF Northern Section',state:'CA',status:'live',schools:[]}};
 const HOME_SEC='san-diego';
 /* v934 (owner, Dec 6): an area is picked State first, then Section. A section's state is SECTIONS[id].state. Sections that
    data/sections/index.json lists with a "state" and that are not in SECTIONS (Texas, from Dec 6) are added when it loads (secAdd). */
@@ -3597,6 +3597,8 @@ const secLive=id=>!!SECTIONS[id]&&SECTIONS[id].status==='live';
 /* v482: a player's section comes from their school (box-score names the team list lacks are San Diego too, since that is the only data so far); a league belongs to one section, chosen when it is started, and older leagues are San Diego */
 const secOfPlayer=p=>(p&&p.sec&&SECTIONS[p.sec]?p.sec:secOfSchool(p&&p.school))||HOME_SEC;
 const lgSec=g=>g&&g.sec&&SECTIONS[g.sec]?g.sec:HOME_SEC;
+/* v936: a league plays on its own section's players (view-only section players become draftable inside that league); San Diego leagues are unchanged */
+const lgPool=g=>{const s=lgSec(g);if(s===HOME_SEC)return players();const S_=secPl(s);return S_?S_.list:[]};
 const secSel=(id,cur)=>`<label class="fld lg-sec"><span>Section</span><select id="${id}" aria-label="League section">${stHas().map(st=>`<optgroup label="${esc(STATES[st])}">${Object.values(SECTIONS).filter(x=>secSt(x.id)===st).map(x=>`<option value="${x.id}" ${secLive(x.id)?'':'disabled'} ${x.id===cur?'selected':''}>${esc(x.name)}${secLive(x.id)?'':' (coming soon)'}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">A league plays in one section only: its players, games and standings. You cannot change it later.</small></label>`;
 const newSec=id=>{const e=document.getElementById(id),v=e&&e.value;return v&&secLive(v)?v:secOfProfile(myProfile())};
 /* v497 (owner): every section's school list (teams.json) so the sign-up team picker covers all sections; kept apart from SECTIONS[].schools so San Diego players are never moved by a shared school name */
@@ -4255,7 +4257,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v950 · Dec 6';
+const APP_BUILD='v951 · Dec 6';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -10149,7 +10151,11 @@ const CAP=60,CAP_FULL=90; /* $10.0M per spot: 7 spots on the old budget roster, 
 const capOf=g=>g&&g.mode==='budget'&&g.roster?CAP_FULL:CAP;
 const lgMode=g=>g&&g.mode==='budget'?'budget':'draft';
 let _prc=null,_prcN=-1;
+const _prcX={};
 function priceOf(p){
+  if(p&&p.ext&&SECP[p.sec]){const S_=SECP[p.sec],c=_prcX[p.sec]&&_prcX[p.sec].n===S_.list.length?_prcX[p.sec]:null;let m=c&&c.m;if(!m){m={};const by={};S_.list.forEach(x=>{(by[x.pos]=by[x.pos]||[]).push(x)});
+    for(const list of Object.values(by)){const r=list.map(x=>({x,v:agg(x,'season').v})).sort((a,b)=>b.v-a.v),n=r.length;r.forEach((o,i)=>{const pct=n>1?1-i/(n-1):1;m[o.x.key]=o.v>0?Math.round((4+11*Math.pow(pct,6))*2)/2:4})}
+    _prcX[p.sec]={n:S_.list.length,m}}return m[p.key]||4}
   const all=players();
   if(!_prc||_prcN!==all.length){
     _prc={};_prcN=all.length;const by={};
@@ -10192,7 +10198,7 @@ function autoBuild(g,uid,rebuild){
   const SL=slotsOf(g),ro=lineupOf(g.id,uid),cap=capOf(g),asg={},used=new Set();
   SL.forEach(s=>{const p=pByKey(ro[s.k]);if(p&&(!rebuild||(!s.bench&&statsIn(p)))){asg[s.k]=p;used.add(p.key)}});
   const fixed=new Set(Object.keys(asg)),todo=SL.filter(s=>!fixed.has(s.k));
-  const val=p=>proj(p).pts+agg(p,'season').v*.002,pool=players(),cand={};
+  const val=p=>proj(p).pts+agg(p,'season').v*.002,pool=lgPool(g),cand={};
   todo.forEach(s=>{cand[s.k]=pool.filter(p=>slotOk(s,p)&&!(s.bench&&false)).map(p=>({p,c:priceOf(p),v:s.bench?0:val(p)}))});
   let money=cap-Object.values(asg).reduce((a,p)=>a+priceOf(p),0);
   for(const s of todo){
@@ -10431,7 +10437,7 @@ function viewGroups(){
   return h.indexOf('<div class="head"')===0&&i>0?h.slice(0,i+6)+seg+bn+h.slice(i+6):seg+bn+h;
 }
 function viewGroups0(){
-  const gs=myGroups(),g=curGroup();
+  const gs=myGroups(),g=curGroup();if(g&&lgSec(g)!==HOME_SEC)secPl(lgSec(g));
   const newForm=`<form class="card lg-form" id="create-form"><h3>Start a league</h3><p class="muted">Pick a format, name it, then send the invite code to your friends.</p>
       <div class="lg-modes" role="radiogroup" aria-label="League format">
         <label class="lg-mode"><input type="radio" name="lg-mode" value="draft" checked><span><b>Snake draft</b><small>Classic fantasy basketball. Take turns picking players, and each player is on only one team. You can change the roster below.</small></span></label>
@@ -10515,7 +10521,7 @@ function openSlots(g,uid){const ro=lineupOf(g.id,uid);return slotsOf(g).filter(s
 function draftedSet(g){const s=new Set();Object.keys(g.members).forEach(m=>Object.values(lineupOf(g.id,m)).forEach(k=>k&&s.add(k)));return s}
 function bestAvail(g,pos,n){
   const taken=draftedSet(g);
-  return players().filter(p=>!taken.has(p.key)&&slotsOf(g).some(s=>slotOk(s,p))&&(pos==='ALL'||posMatch(p,pos)))
+  return lgPool(g).filter(p=>!taken.has(p.key)&&slotsOf(g).some(s=>slotOk(s,p))&&(pos==='ALL'||posMatch(p,pos)))
     .map(p=>({p,v:proj(p).pts||0,s:agg(p,'season').v})).sort((a,b)=>(b.v-a.v)||(b.s-a.s)).slice(0,n);
 }
 /* the best player who fits one of this team's open spots */
@@ -10524,7 +10530,7 @@ function autoChoice(g,uid){
   const open=all.some(s=>!s.bench)?all.filter(s=>!s.bench):all;   /* fill the starting spots first, bench last */
   const taken=draftedSet(g);
   let best=null;
-  for(const p of players()){if(taken.has(p.key))continue;const s=open.find(x=>slotOk(x,p));if(!s)continue;
+  for(const p of lgPool(g)){if(taken.has(p.key))continue;const s=open.find(x=>slotOk(x,p));if(!s)continue;
     const v=(proj(p).pts||0)+agg(p,'season').v/40;if(!best||v>best.v)best={p,s,v}}
   return best;
 }
@@ -12865,7 +12871,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
     if(di.status!=='live'&&!s.bench&&statsIn(cur)){say(LOCK_MSG(cur));return}
     const inMine=new Set(Object.entries(mine).filter(([k])=>k!==slot).map(([,v])=>v));
     const left=mode==='budget'?budgetFor(g,ME.uid,slot):Infinity,totalLeft=mode==='budget'?Math.round((capOf(g)-spent(g,ME.uid))*10)/10:0;
-    const all=players().filter(p=>slotOk(s,p)).map(p=>{const a=agg(p,'season'),c=mode==='budget'?priceOf(p):0,pj=proj(p).pts,gm=a.n?a.v/a.n:0;return{p,a,c,pj,gm,val:c?gm/c:0}});
+    const all=lgPool(g).filter(p=>slotOk(s,p)).map(p=>{const a=agg(p,'season'),c=mode==='budget'?priceOf(p):0,pj=proj(p).pts,gm=a.n?a.v/a.n:0;return{p,a,c,pj,gm,val:c?gm/c:0}});
     let sort='pts',aff=false;
     const SORTS=[['pts','Points'],['proj','Projected']].concat(mode==='budget'?[['val','Best value'],['price','Price']]:[]);
     pk=document.createElement('div');pk.className='pk-bg';

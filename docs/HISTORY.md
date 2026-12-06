@@ -1958,3 +1958,7 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 - v943 (Dec 6, owner): no dropdown for sections: after the state map, sections are a list of tap buttons (All of <state> first on Players, Live / Coming soon under each name).
 - v944: section picker is the state map again (v939 style) with list only for sections missing from the map
 - v945: small city sections (LA City, Oakland, SF) drawn as visible zones on the map
+
+## Texas from Supabase (Dec 6, data only, no app build)
+- The crawler fills the Supabase `mp` schema. `mp.build_export(section, sport)` (cached in `mp.export_cache`, one pg_cron job per section+sport every 15 min, `mp_refresh_<sec>_<sport>`) turns it into the shapes build_api reads; public RPC `mp_export` serves it. `.github/workflows/texas.yml` (every 15 min) runs `tools/sections/from_supabase.py` + build_api and pushes. Texas = state TX, sections tx-region-1..4 (UIL Regions I-IV) + tx-private (TAPPS/SPC/independents), added to data/sections/index.json with `state:"TX"` so `secAdd` lists them under Texas. Status 'off' (viewable; leagues 'coming soon') until section players are draftable.
+- players.yml publish and sync.py rebuild_index now keep the Texas files/index entries instead of wiping them.

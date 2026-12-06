@@ -1,0 +1,87 @@
+"""Texas (and later any state) from Supabase into the files the app and build_api.py read.
+
+    python3 tools/sections/from_supabase.py [--root .]
+
+The crawler fills the `mp` schema in Supabase. Supabase turns each section + sport into one export (mp.build_export, refreshed every
+15 minutes by pg_cron, read with the public RPC `mp_export`). This script fetches those exports with the app's publishable key and writes:
+  data/sections/<id>.json            schools + games (both sports), sections_lib format
+  data/players/<id>.<sport>.json     player totals + per-game lines (players.py format 2)
+  data/rosters/<id>.<sport>.json     [full name, class, positions, school id] by career id (rosters.py format)
+  data/sections/index.json           adds each section with "state": "TX" so the app lists it under Texas (secAdd in index.html)
+Then run build_api.py. A section whose export is not built yet is skipped and keeps its old files. Needs network to supabase.co
+(GitHub Actions has it; the claude.ai workspace does not)."""
+import argparse, json, os, sys, urllib.request, datetime
+
+URL = 'https://urdkamhsdjhzhrjwzyoq.supabase.co/rest/v1/rpc/'
+KEY = 'sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb'   # same public key the app uses
+STATE, STATE_NAME = 'TX', 'Texas'
+SECTIONS = [  # id, short name, full name
+    ('tx-region-1', 'Region I', 'UIL Region I'),
+    ('tx-region-2', 'Region II', 'UIL Region II'),
+    ('tx-region-3', 'Region III', 'UIL Region III'),
+    ('tx-region-4', 'Region IV', 'UIL Region IV'),
+    ('tx-private', 'Private & Other', 'Texas Private & Other (TAPPS, SPC, independents)'),
+]
+
+
+def rpc(fn, **args):
+    req = urllib.request.Request(URL + fn, data=json.dumps(args).encode(), method='POST',
+                                 headers={'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        return json.loads(r.read() or b'null')
+
+
+def put(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+
+
+def num(v):
+    v = float(v)
+    return int(v) if v.is_integer() else round(v, 2)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--root', default=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    a = ap.parse_args(argv)
+    D = lambda *p: os.path.join(a.root, 'data', *p)
+    idx_p = D('sections', 'index.json')
+    idx = json.load(open(idx_p, encoding='utf-8')) if os.path.exists(idx_p) else {'sections': {}}
+    wrote = 0
+    for sid, name, full in SECTIONS:
+        ex = {sp: rpc('mp_export', p_sec=sid, p_sport=sp) for sp in ('fb', 'bb')}
+        ex = {sp: e for sp, e in ex.items() if e}
+        if not ex:
+            print('%s: no export yet, skipped' % sid)
+            continue
+        synced = max(str(e.get('built') or '') for e in ex.values())
+        schools = next(iter(ex.values()))['schools']
+        for s in schools:
+            s['section'] = full
+        games = [g for sp in ('fb', 'bb') if sp in ex for g in ex[sp]['games']]
+        put(D('sections', sid + '.json'), {'section': sid, 'synced': synced, 'source': 'supabase', 'partial': True,
+                                           'schools': schools, 'games': games, 'players': [], 'lines': [], 'brackets': []})
+        counts = {}
+        for sp, e in ex.items():
+            pl = {}
+            for cid, p in (e.get('players') or {}).items():
+                p['t'] = {k: num(v) for k, v in (p.get('t') or {}).items()}
+                p['gl'] = {g: [x[0], x[1], {k: num(v) for k, v in (x[2] or {}).items()}] for g, x in (p.get('gl') or {}).items()}
+                pl[cid] = p
+            put(D('players', '%s.%s.json' % (sid, sp)), {'fmt': 2, 'section': sid, 'sport': sp, 'synced': synced, 'players': pl})
+            put(D('rosters', '%s.%s.json' % (sid, sp)), {'section': sid, 'sport': sp, 'synced': synced, 'players': e.get('rosters') or {}})
+            counts[sp] = (len(e['games']), sum(1 for g in e['games'] if g.get('hs') is not None), len(pl))
+        idx['sections'][sid] = {'name': name, 'full': full, 'state': STATE, 'state_name': STATE_NAME, 'status': 'off',   # 'off' = viewable, leagues 'coming soon' until section players are draftable
+                                'schools': len(schools), 'games': len(games), 'played': sum(1 for g in games if g.get('hs') is not None)}
+        print('%s: %d schools, %s' % (sid, len(schools), ', '.join('%s %d games (%d final) %d players' % ((sp,) + c) for sp, c in counts.items())))
+        wrote += 1
+    idx['updated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    put(idx_p, idx)
+    print('texas: %d sections written' % wrote)
+    return 0 if wrote else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

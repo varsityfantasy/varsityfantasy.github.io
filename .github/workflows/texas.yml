@@ -1,0 +1,40 @@
+name: Texas from Supabase
+# Every 15 minutes: pull the Texas exports Supabase builds from the crawler's mp schema (tools/sections/from_supabase.py),
+# rebuild api/v1 and publish. Own concurrency group so it never waits behind the long MaxPreps collectors.
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/triggers/texas', 'tools/sections/from_supabase.py']
+  workflow_dispatch:
+concurrency:
+  group: varsity-texas
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  texas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pull Texas, rebuild the API, publish
+        run: |
+          git config user.name "varsity-texas"
+          git config user.email "actions@users.noreply.github.com"
+          for try in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 -I tools/sections/from_supabase.py || exit 1
+            python3 -I tools/sections/build_api.py
+            git add -A data/sections data/players data/rosters api
+            if git diff --cached --quiet; then echo "no change"; exit 0; fi
+            git commit -q -m "Texas data update from Supabase" && git push -q origin HEAD:main && exit 0
+            echo "push raced another commit, retrying"; sleep 5
+          done
+          exit 1

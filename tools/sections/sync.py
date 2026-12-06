@@ -63,7 +63,13 @@ def rebuild_index(out, now=None, partial=False):
         if slug in reg and d.get('games'):
             index[slug] = {'name': reg[slug]['name'], 'status': reg[slug]['status'], 'schools': len(d.get('schools', [])), 'games': len(d['games']),
                            'played': sum(1 for g in d['games'] if g.get('hs') is not None)}
-    L.save(os.path.join(out, 'index.json'), {'updated': now, 'partial': partial, 'sections': index})
+    # other states' sections (Texas, written by from_supabase.py) are not in the California registry: keep their entries
+    ip = os.path.join(out, 'index.json')
+    old = (L.load(ip).get('sections') or {}) if os.path.exists(ip) else {}
+    for slug, e in old.items():
+        if slug not in index and isinstance(e, dict) and e.get('state') and e.get('state') != 'CA':
+            index[slug] = e
+    L.save(ip, {'updated': now, 'partial': partial, 'sections': index})
     return index
 
 

@@ -82,9 +82,12 @@ jobs:
             cp -r data/players /tmp/keep/players
             [ -d data/rosters ] && cp -r data/rosters /tmp/keep/rosters
             git fetch -q origin main && git reset -q --hard origin/main || { echo "publish: could not fetch main"; return 1; }
+            rm -rf /tmp/tx && mkdir -p /tmp/tx/p /tmp/tx/r   # Texas files come from texas.yml (Supabase): keep main's copies
+            cp data/players/tx-*.json /tmp/tx/p/ 2>/dev/null || true; cp data/rosters/tx-*.json /tmp/tx/r/ 2>/dev/null || true
             rm -rf data/players data/rosters
             cp -r /tmp/keep/players data/players
             [ -d /tmp/keep/rosters ] && cp -r /tmp/keep/rosters data/rosters
+            mkdir -p data/rosters; cp /tmp/tx/p/*.json data/players/ 2>/dev/null || true; cp /tmp/tx/r/*.json data/rosters/ 2>/dev/null || true
             python3 -I tools/sections/build_api.py > /dev/null || echo "build_api failed" >> status.txt
             { date -u +"%Y-%m-%dT%H:%M:%SZ run ${GITHUB_RUN_ID}"; cat status.txt; } > data/players/last_run.txt
             git add -A data/players data/rosters api

@@ -10,7 +10,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | `docs/ROUTING.md` | 2 KB | Which agent fixes which problem | Before sending agents | Read whole (small) |
 | `docs/DOCMAP.md` | 7 KB | This index | Before opening any other doc or big file | Read whole |
 | `docs/NOTES.md` | 10 KB | Accounts, basketball decisions, other sections, MaxPreps, marketing, owner to-dos | Background on one topic | Pick a section below, read only its lines |
-| `docs/HISTORY.md` | 413 KB | One note per version (why things are the way they are) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
+| `docs/HISTORY.md` | 415 KB | One note per version (why things are the way they are) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
 | `docs/SCORES_TASK.md` | 4 KB | Daily scores scheduled-task prompt | Recreating the scores task | Read whole (small) |
 | `docs/API.md` | 2 KB | Read-only public API v1 | API work only | Read whole (small) |
 | `README.md` | 3 KB | Repo overview | Rarely | Read whole (small) |
@@ -18,8 +18,8 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 ## Big code/data files (never open whole)
 | File | Size | What | How to look |
 |---|---|---|---|
-| `index.html` | 1,644 KB | Football app, source of truth | grep -n NAME index.html | cut -c1-200 | head |
-| `basketball.html` | 2,058 KB | GENERATED from index.html; never edit or read | edit tools/make_basketball.py instead |
+| `index.html` | 1,646 KB | Football app, source of truth | grep -n NAME index.html | cut -c1-200 | head |
+| `basketball.html` | 2,060 KB | GENERATED from index.html; never edit or read | edit tools/make_basketball.py instead |
 | `tools/gridiron/varsity-bowl.html` | 426 KB | Varsity Bowl mini game | grep -n 'function NAME' then read 20-40 lines |
 | `stats.js` | 1,094 KB | Football MaxPreps stats | only when the owner asks about player stats |
 | `ovr.js` | 133 KB | Player overalls (generated) | never read; rebuild with tools/ovr/update_ovr.py |
@@ -36,7 +36,8 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Daily score update | `sed -n '36,43p' docs/NOTES.md` |
 | Getting MaxPreps data (if needed again) | `sed -n '44,48p' docs/NOTES.md` |
 | Marketing | `sed -n '49,55p' docs/NOTES.md` |
-| Things only the owner can do (still open as of Nov 9) | `sed -n '56,59p' docs/NOTES.md` |
+| Things only the owner can do (still open as of Nov 9) | `sed -n '56,60p' docs/NOTES.md` |
+| Texas (Dec 6) | `sed -n '61,62p' docs/NOTES.md` |
 
 ## Sections of docs/HANDOVER.md
 | Section | Read just this |
@@ -51,7 +52,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-622 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+630 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v924 (L1939), v923 (L1938), v911 (L1912), v903 (L1900), v901 (L1898), v899 (L1896), v888 (L1887), v847 (L1839)
 - **Bowl run game:** v925 (L1940), v924 (L1939), v913 (L1921), v904 (L1901), v903 (L1900), v901 (L1898), v899 (L1896), v896 (L1894)
@@ -69,14 +70,14 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Basketball:** v927 (L1942), v921 (L1934), v918 (L1932), v902 (L1899), v896 (L1894), v894 (L1893), v857 (L1853), v855 (L1852)
 - **Scores & box scores:** v927 (L1942), v918 (L1932), v902 (L1899), v896 (L1894), v894 (L1892), v881 (L1876), v794 (L1731), v778 (L1666)
 - **Schedules:** v927 (L1942), v918 (L1932), v902 (L1899), v894 (L1893), v879 (L1874), v791 (L1730), v755 (L1626), v719 (L1548)
-- **Logos & schools:** v942 (L1957), v927 (L1942), v921 (L1934), v905 (L1902), v857 (L1853), v848 (L1840), v794 (L1731), v789 (L1726)
-- **Accounts/Supabase:** v915 (L1927), v849 (L1841), v827 (L1801), v761 (L1631), v760 (L1630), v717 (L1542), v702 (L1489), v709 (L1488)
+- **Logos & schools:** v950 (L1970), v942 (L1957), v927 (L1942), v921 (L1934), v905 (L1902), v857 (L1853), v848 (L1840), v794 (L1731)
+- **Accounts/Supabase:** v950 (L1970), v915 (L1927), v849 (L1841), v827 (L1801), v761 (L1631), v760 (L1630), v717 (L1542), v702 (L1489)
 - **Notifications:** v848 (L1840), v762 (L1632), v757 (L1628), v720 (L1553), v441 (L469), v436 (L451), v417 (L392), v396 (L287)
 - **iOS/OTA:** v855 (L1852), v854 (L1851), v851 (L1843), v848 (L1840), v511 (L859), v501 (L810), v500 (L807), v320 (L134)
 - **Performance:** v912 (L1919), v894 (L1893), v880 (L1875), v844 (L1836), v752 (L1613), v748 (L1609), v745 (L1606), v738 (L1599)
-- **Service worker/PWA:** v855 (L1852), v848 (L1840), v755 (L1626), v436 (L451), v415 (L382), v414 (L381), v320 (L134), v314 (L126)
+- **Service worker/PWA:** v947 (L1966), v855 (L1852), v848 (L1840), v755 (L1626), v436 (L451), v415 (L382), v414 (L381), v320 (L134)
 
-Latest 10 notes: v942 (L1957), v940 (L1953), v939 (L1952), v938 (L1951), v937 (L1950), v936 (L1949), v935 (L1948), v934 (L1946), v933 (L1944), v932 (L1943)
+Latest 10 notes: v950 (L1970), v949 (L1968), v948 (L1967), v947 (L1966), v946 (L1965), v945 (L1960), v944 (L1959), v943 (L1958), v942 (L1957), v940 (L1953)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

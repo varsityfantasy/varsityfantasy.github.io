@@ -3584,7 +3584,7 @@ const SECTIONS={
 const HOME_SEC='san-diego';
 /* v934 (owner, Dec 6): an area is picked State first, then Section. A section's state is SECTIONS[id].state. Sections that
    data/sections/index.json lists with a "state" and that are not in SECTIONS (Texas, from Dec 6) are added when it loads (secAdd). */
-const STATES={CA:'California',TX:'Texas'};
+const STATES={CA:'California',TX:'Texas',FL:'Florida'};
 const secSt=id=>(SECTIONS[id]&&SECTIONS[id].state)||'CA';
 const stHas=()=>{const h=new Set(Object.keys(SECTIONS).map(secSt));return Object.keys(STATES).filter(k=>h.has(k))};
 /* 'All sections' stays the home state's (San Diego's pages back it), so other states open on one of their sections */
@@ -4255,7 +4255,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v949 · Dec 6';
+const APP_BUILD='v950 · Dec 6';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

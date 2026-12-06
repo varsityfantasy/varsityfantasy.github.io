@@ -17,6 +17,9 @@ KEY = 'sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb'   # same public key the a
 FULL = {  # nicer full names where we know them; anything else is '<state name> <section name>'
     'tx-region-1': 'UIL Region I', 'tx-region-2': 'UIL Region II', 'tx-region-3': 'UIL Region III', 'tx-region-4': 'UIL Region IV',
     'tx-private': 'Texas Private & Other (TAPPS, SPC, independents)',
+    # Florida: MaxPreps puts every school in one 'Florida' section, so mp.v_schools splits it into 4 regions by ZIP prefix (map: secmap.js FL)
+    'fl-north': 'Florida North (Panhandle, Jacksonville, Gainesville, Ocala)', 'fl-central': 'Florida Central (Orlando, Daytona, Space & Treasure Coast)',
+    'fl-gulf': 'Florida Gulf Coast (Tampa Bay, Polk, Southwest)', 'fl-south': 'Florida South (Miami-Dade, Broward, Palm Beach, Keys)',
 }
 
 

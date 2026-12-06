@@ -1951,3 +1951,5 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 - v938 (Dec 6): section map less crowded: bigger map, and small sections (LA City, Oakland, San Francisco, North Coast, Central Coast) get large tappable labels in the open space beside the state with a thin line to their spot. Layout is data in secmap.js (`co` = label position, `a` = line end, `_v` = viewBox).
 - v939 (Dec 6): fix `Cannot read properties of undefined (reading '0')` in the section map when the browser still had the older secmap.js (a section drawn with no label point): sections without a label point or anchor are now skipped instead of throwing.
 - v940 (Dec 6, owner): after the state is picked on the US map, the Section picker is the plain dropdown again (all sections listed, LA City and Oakland included). The map split into sections (secmap.js, `secMapHTML`) is kept in the code but no longer used.
+
+- Dec 5 (daily scores): synced 16 basketball box team-games (126 player lines). No new final scores found (web search returned nothing for Nov 18-Dec 5).

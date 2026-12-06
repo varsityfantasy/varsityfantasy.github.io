@@ -1369,7 +1369,7 @@ select option{background:#0B1730;color:#EAF0F8}
 @keyframes slBar{0%{margin-left:-40%}100%{margin-left:100%}}
 @media (prefers-reduced-motion:reduce){.sl,.sl-scan,.sl-ball,.sl-shadow,.sl-t,.sl-dots u,.sl-load i{animation:none!important}.sl-load i{width:60%}}
 .sl.bb .sl-fld{background:repeating-linear-gradient(90deg,#b8793c 0 38px,#c4854a 38px 76px);border-color:#f3e6cf}.sl.bb .sl-yd{background:rgba(243,230,207,.75)}.sl.bb .sl-ball{width:24px;height:24px;top:30px;background:radial-gradient(circle at 35% 30%,#ff9a45,#d3570f 70%)}.sl.bb .sl-ball::before{left:0;right:0;height:2px;background:#4a1d05;opacity:.7}.sl.bb .sl-ball::after{left:11px;top:0;width:2px;height:24px;box-shadow:none;background:#4a1d05;opacity:.7}.sl.bb .sl-shadow{width:24px}
-.sbr-secs .chip.sbr-off{opacity:.55}.sec-dd{margin:0 0 10px;max-width:320px}.sbr-note{margin:6px 0 10px;font-size:.85rem}
+.sbr-secs .chip.sbr-off{opacity:.55}.sec-dd{margin:0 0 10px;max-width:320px}.st-row{max-width:480px}.st-row .sec-dd{width:100%;max-width:none}.usm{text-align:center}.usm h3{margin:0 0 4px}.usm-svg{display:block;width:100%;height:auto;margin:10px 0 6px;overflow:hidden}.usm-svg path{stroke:rgba(255,255,255,.35);stroke-width:.8;stroke-linejoin:round;transition:fill .2s,opacity .35s}.usm-svg path.off{fill:rgba(255,255,255,.08);cursor:default}.usm-svg path.on{fill:#2f6bff;cursor:pointer;animation:usmGlow 2.4s ease-in-out infinite}.usm-svg path.on:hover,.usm-svg path.on:focus{fill:#ffc531;outline:none}.usm-svg.zoom path:not(.sel){opacity:.12}.usm-svg path.sel{fill:#ffc531;animation:none}@keyframes usmGlow{50%{fill:#5a8cff}}@media (prefers-reduced-motion:reduce){.usm-svg path.on{animation:none}}.usm-keys{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.usm-bar{display:flex;align-items:center;gap:10px;margin:0 0 10px}.usm-bar svg{width:44px;height:44px;flex:none}.usm-bar svg path{fill:#ffc531}.usm-nm{display:flex;flex-direction:column;line-height:1.15;flex:1;text-align:left}.usm-nm small{opacity:.7;font-size:11px;text-transform:uppercase;letter-spacing:.5px}.sbr-note{margin:6px 0 10px;font-size:.85rem}
 .sbr-gl{padding:6px 14px}.sbr-p{display:grid;grid-template-columns:26px 36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.sbr-p:first-child{border-top:0}.sbr-rk{font-weight:800;color:var(--muted);text-align:center}.sbr-pn{display:flex;flex-direction:column;min-width:0}.sbr-pn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbr-pn small{color:var(--muted);font-size:.74rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbr-fp{text-align:right}.sbr-fp b{font-size:1.05rem;display:block}.sbr-fp small{font-size:.66rem;color:var(--muted)}.sbr-g{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:.9rem}.sbr-g:first-child{border-top:0}
 .sbr-d{font-weight:700}.sbr-d small{display:block;font-weight:500;font-size:.72rem;color:var(--muted)}.sbr-ts{display:flex;flex-direction:column;gap:3px;min-width:0}.sbr-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbr-t.win,.sbr-t.win .tlk{font-weight:800}
 .sbr-ss{display:flex;flex-direction:column;gap:3px;text-align:right;min-width:26px}.sbr-ss b{font-weight:500;color:var(--muted)}.sbr-ss b.win{font-weight:800;color:inherit}.sbr-ss small{font-size:.66rem;color:var(--muted)}
@@ -3571,13 +3571,22 @@ const SECTIONS={
  'north-coast':{id:'north-coast',name:'North Coast',full:'CIF North Coast Section',state:'CA',status:'off',schools:[]},
  'northern':{id:'northern',name:'Northern',full:'CIF Northern Section',state:'CA',status:'off',schools:[]}};
 const HOME_SEC='san-diego';
+/* v934 (owner, Dec 6): an area is picked State first, then Section. A section's state is SECTIONS[id].state. Sections that
+   data/sections/index.json lists with a "state" and that are not in SECTIONS (Texas, from Dec 6) are added when it loads (secAdd). */
+const STATES={CA:'California',TX:'Texas'};
+const secSt=id=>(SECTIONS[id]&&SECTIONS[id].state)||'CA';
+const stHas=()=>{const h=new Set(Object.keys(SECTIONS).map(secSt));return Object.keys(STATES).filter(k=>h.has(k))};
+/* 'All sections' stays the home state's (San Diego's pages back it), so other states open on one of their sections */
+const curSt=cur=>cur&&cur!=='ALL'&&SECTIONS[cur]?secSt(cur):secSt(HOME_SEC);
+function secAdd(ix){let n=0;for(const id in(ix&&ix.sections)||{}){const x=ix.sections[id];if(SECTIONS[id]||!x||!x.state)continue;if(!STATES[x.state])STATES[x.state]=x.state_name||x.state;
+  SECTIONS[id]={id,name:x.name||id,full:x.full||x.name||id,state:x.state,status:x.status||'off',schools:[]};n++}if(n){_apl=null;try{render()}catch(_){}}}
 const secOfSchool=n=>{for(const k in SECTIONS)if(SECTIONS[k].schools.includes(n))return k;return null};
 const secOfProfile=p=>p&&p.sec&&SECTIONS[p.sec]?p.sec:HOME_SEC;
 const secLive=id=>!!SECTIONS[id]&&SECTIONS[id].status==='live';
 /* v482: a player's section comes from their school (box-score names the team list lacks are San Diego too, since that is the only data so far); a league belongs to one section, chosen when it is started, and older leagues are San Diego */
 const secOfPlayer=p=>(p&&p.sec&&SECTIONS[p.sec]?p.sec:secOfSchool(p&&p.school))||HOME_SEC;
 const lgSec=g=>g&&g.sec&&SECTIONS[g.sec]?g.sec:HOME_SEC;
-const secSel=(id,cur)=>`<label class="fld lg-sec"><span>Section</span><select id="${id}" aria-label="League section">${Object.values(SECTIONS).map(x=>`<option value="${x.id}" ${secLive(x.id)?'':'disabled'} ${x.id===cur?'selected':''}>${esc(x.name)}${secLive(x.id)?'':' (coming soon)'}</option>`).join('')}</select><small class="muted">A league plays in one section only: its players, games and standings. You cannot change it later.</small></label>`;
+const secSel=(id,cur)=>`<label class="fld lg-sec"><span>Section</span><select id="${id}" aria-label="League section">${stHas().map(st=>`<optgroup label="${esc(STATES[st])}">${Object.values(SECTIONS).filter(x=>secSt(x.id)===st).map(x=>`<option value="${x.id}" ${secLive(x.id)?'':'disabled'} ${x.id===cur?'selected':''}>${esc(x.name)}${secLive(x.id)?'':' (coming soon)'}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">A league plays in one section only: its players, games and standings. You cannot change it later.</small></label>`;
 const newSec=id=>{const e=document.getElementById(id),v=e&&e.value;return v&&secLive(v)?v:secOfProfile(myProfile())};
 /* v497 (owner): every section's school list (teams.json) so the sign-up team picker covers all sections; kept apart from SECTIONS[].schools so San Diego players are never moved by a shared school name */
 const SEC_SCH={},SEC_SCH_BUSY={};
@@ -3589,16 +3598,39 @@ const mySec=()=>{const p=myProfile();if(!p)return HOME_SEC;if(p.sec&&SECTIONS[p.
 const secFirst=ids=>{const m=mySec();return ME&&ME.uid&&myProfile()&&ids.includes(m)?[m,...ids.filter(x=>x!==m)]:ids};
 /* v515 (owner): section picker is a dropdown; All sections always on top, then your own section, then the rest */
 const secDD=(act,list,cur)=>`<label class="fld sec-dd"><span>Section</span><select data-secsel="${act}" aria-label="Section">${list.map(([v,l])=>`<option value="${v}"${cur===v?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+/* v935 (owner, Dec 6): the area is picked on a map of the US. Tap a state (only states with sections light up), the map zooms into it,
+   then that state's Section dropdown and its pages show. The map shows until a state is picked on this device (localStorage vs-st)
+   and again from "Change state". Map shapes: usmap.js (window.US_MAP {AB:[name, path, [x,y,w,h]]}), loaded the first time it is needed. */
+function usMapLoad(){if(window.US_MAP||window.__usm)return;window.__usm=1;const sc=document.createElement('script');sc.src='usmap.js';sc.onload=()=>render();sc.onerror=()=>{window.__usm=0};document.head.appendChild(sc)}
+const stMapOn=()=>{if(UI.stMap)return true;try{return !localStorage.getItem('vs-st')}catch(_){return false}};
+function usMapHTML(act){usMapLoad();const M=window.US_MAP,on=stHas();
+  const live=on.map(k=>`<button class="btn sm" data-usm="${k}" data-sa="${act}">${esc(STATES[k])}</button>`).join('');
+  return `<section class="card usm"><h3>Pick your state</h3><p class="muted">Tap a state to open its sections, players and games. More states are on the way.</p>${M?`<svg class="usm-svg" viewBox="0 0 975 610" aria-label="Map of the United States">${Object.entries(M).map(([k,m])=>`<path d="${m[1]}" class="${on.includes(k)?'on':'off'}" data-usm="${k}" data-sa="${act}"${on.includes(k)?` role="button" tabindex="0" aria-label="${esc(m[0])}"`:''}><title>${esc(m[0])}${on.includes(k)?'':' · coming soon'}</title></path>`).join('')}</svg>`:'<p class="muted">Loading the map…</p>'}<div class="usm-keys">${live}</div></section>`}
+/* a picked state: the Players page opens "All of California" for the home state, everything else opens the state's first live section (yours first) */
+function stGo(act,st){UI.pst=st;UI.stMap=0;try{localStorage.setItem('vs-st',st)}catch(_){}const ids=secFirst(Object.keys(SECTIONS).filter(id=>secSt(id)===st)),v=act==='psec'&&st===secSt(HOME_SEC)?'ALL':(ids.find(secLive)||ids[0]);if(!v)return render();
+  const b=document.createElement('button');b.hidden=true;b.dataset.act=act;b.dataset.v=v;document.body.appendChild(b);b.click();b.remove()}
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-usmchg]');if(c){UI.stMap=1;render();scrollTo(0,0);return}
+  const t=e.target.closest&&e.target.closest('[data-usm]');if(!t)return;const st=t.dataset.usm,act=t.dataset.sa;
+  if(!stHas().includes(st)){try{say((window.US_MAP&&US_MAP[st]?US_MAP[st][0]:st)+' is coming soon.')}catch(_){}return}
+  const svg=t.closest('.usm')&&t.closest('.usm').querySelector('svg'),pth=svg&&svg.querySelector('path[data-usm="'+st+'"]');
+  if(!pth||!svg.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return stGo(act,st);
+  const bb=US_MAP[st][2],pad=Math.max(bb[2],bb[3])*.12,to=[bb[0]-pad,bb[1]-pad,bb[2]+2*pad,bb[3]+2*pad],fr=[0,0,975,610],t0=performance.now();
+  svg.classList.add('zoom');pth.classList.add('sel');
+  const step=n=>{const k=Math.min(1,(n-t0)/700),q=1-Math.pow(1-k,3);svg.setAttribute('viewBox',fr.map((v,i)=>(v+(to[i]-v)*q).toFixed(1)).join(' '));if(k<1)requestAnimationFrame(step);else setTimeout(()=>stGo(act,st),150)};requestAnimationFrame(step)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.dataset&&e.target.dataset.usm&&e.target.tagName.toLowerCase()==='path'){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+/* the picked state (its shape, name, Change state), then a Section dropdown holding only that state's sections */
+const stBadge=st=>{usMapLoad();const m=window.US_MAP&&US_MAP[st];return `<div class="usm-bar">${m?`<svg viewBox="${m[2].join(' ')}" aria-hidden="true"><path d="${m[1]}"/></svg>`:''}<div class="usm-nm"><small>State</small><b>${esc(STATES[st])}</b></div><button class="btn sm ghost" data-usmchg="1">Change state</button></div>`};
+const stSecDD=(act,list,cur)=>{const st=curSt(cur);return `<div class="st-row">${stBadge(st)}${secDD(act,list.filter(([v])=>v==='ALL'?st===secSt(HOME_SEC):secSt(v)===st).map(([v,l])=>[v,v==='ALL'?'All of '+STATES[st]:l]),cur)}</div>`};
 /* every player in the country: San Diego plus each section loaded so far */
 let _apl=null,_t10A=null;const _apl_k=()=>{allPl();return _apl.k};
-function allPl(){const ids=Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&SECP[id]),k=_rev+'|'+ids.join(',');
-  if(_apl&&_apl.k===k)return _apl.list;const list=[...players()];ids.forEach(id=>SECP[id].list.forEach(p=>list.push(p)));_apl={k,list};return list}
-const allLoading=()=>Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&!SECP[id]&&secState(id)==='loading').length;
+function allPl(){const st=curSt('ALL'),ids=Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&SECP[id]&&secSt(id)===st),k=_rev+'|'+st+'|'+ids.join(',');
+  if(_apl&&_apl.k===k)return _apl.list;const list=secSt(HOME_SEC)===st?[...players()]:[];ids.forEach(id=>SECP[id].list.forEach(p=>list.push(p)));_apl={k,list};return list}
+const allLoading=()=>Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&secSt(id)===curSt('ALL')&&!SECP[id]&&secState(id)==='loading').length;
 /* sign-up school list = the team list plus every school name the box-score data uses (v412: 11 schools such as Mt. Carmel, Central and San Diego were missing, so their players and fans could not pick them) */
 /* v497: sign-up school picker grouped by section (San Diego first); each option carries its section */
 function nmSchoolOpts(sel,selSec){secSchools();sel=SCH_CAN[sel]||sel;const grp=[[HOME_SEC,nmSchools()]];for(const id in SECTIONS)if(id!==HOME_SEC&&(SEC_SCH[id]||[]).length)grp.push([id,SEC_SCH[id]]);
   const pickSec=grp.some(g=>g[0]===selSec&&g[1].includes(sel))?selSec:(grp.find(g=>g[1].includes(sel))||[HOME_SEC])[0];
-  return grp.map(([id,l])=>`<optgroup label="${esc(SECTIONS[id].full)}">${l.map(x=>`<option data-sec="${id}" ${x===sel&&id===pickSec?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`).join('')}
+  return grp.map(([id,l])=>`<optgroup label="${esc(STATES[secSt(id)]+' · '+SECTIONS[id].full)}">${l.map(x=>`<option data-sec="${id}" ${x===sel&&id===pickSec?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`).join('')}
 let _nmSch=null;function nmSchools(){if(!_nmSch||_nmSch.n!==SD_SCHOOLS.length+':'+_rev){try{const s=new Set(SD_SCHOOLS);players().forEach(p=>{if(p.school&&p.key!=='me')s.add(SCH_CAN[p.school]||p.school)});_nmSch={n:SD_SCHOOLS.length+':'+_rev,l:[...s].filter(x=>!(SCH_CAN[x]&&s.has(SCH_CAN[x]))).sort((a,b)=>a.localeCompare(b))}}catch(_){return SD_SCHOOLS}}return _nmSch.l}
 
 /* sample players (placeholders so the boards are never empty) */
@@ -3922,7 +3954,8 @@ document.addEventListener('click',async e=>{
   AUTH.busy=false;openAuth();
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='au-age')AUTH.age=e.target.checked});
-document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.secsel)return;const b=document.createElement('button');b.hidden=true;b.dataset.act=t.dataset.secsel;b.dataset.v=t.value;document.body.appendChild(b);b.click();b.remove()});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;
+  if(!t.dataset.secsel)return;if(t.value!=='ALL'&&SECTIONS[t.value])UI.pst=secSt(t.value);const b=document.createElement('button');b.hidden=true;b.dataset.act=t.dataset.secsel;b.dataset.v=t.value;document.body.appendChild(b);b.click();b.remove()});
 /* v390 (owner): codes put their own dashes in as you type. Admin PIN: ## - ## - #### (digits only). Invite codes (league, Pick 'em league): ABC-1234 (letters and digits, upper case). */
 document.addEventListener('input',e=>{const t=e.target,id=t&&t.id;if(!id)return;let v;
   if(id==='aa-pin'||id==='ad-pin'){const d=t.value.replace(/\D/g,'').slice(0,8);v=d.slice(0,2)+(d.length>2?' - '+d.slice(2,4):'')+(d.length>4?' - '+d.slice(4):'')}
@@ -4190,7 +4223,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v933 · Dec 5';
+const APP_BUILD='v935 · Dec 6';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -9351,7 +9384,7 @@ try{const c=localStorage.getItem('vs-sec');if(c&&SECTIONS[c]&&localStorage.getIt
 UI.sbt='sched';UI.sbw=null;UI.sbl='ALL';UI.sbtm=null;
 function sbFetch(key,url,done,id){if(SBR.busy[key]||SBR.err[key])return;SBR.busy[key]=1;
   fetch(url,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(done).catch(()=>{SBR.err[key]=1}).finally(()=>{delete SBR.busy[key];if(!id||UI.sb===id)render()})}
-function sbIdx(){if(!SBR.idx)sbFetch('idx',SEC_URL+'index.json',j=>{SBR.idx=j&&j.sections?j:{sections:{}}});return SBR.idx}
+function sbIdx(){if(!SBR.idx)sbFetch('idx',SEC_URL+'index.json',j=>{SBR.idx=j&&j.sections?j:{sections:{}};secAdd(SBR.idx)});return SBR.idx}
 function sbData(id){const d=SBR.data[id];if(!d)sbFetch(id,SEC_URL+id+'.json',j=>{SBR.data[id]=sbPrep(j)},id);return d}
 /* one pass over a section's games for this sport: per-team records, the schools that play this sport, the Monday of each game's week */
 function sbPrep(j){
@@ -9368,7 +9401,7 @@ const sbRec=x=>x.w+'-'+x.l+(x.t?'-'+x.t:'');
 const sbPct=x=>x.w/((x.w+x.l+x.t)||1);
 function sbChips(){
   const ix=(sbIdx()||{sections:{}}).sections;
-  return secDD('sb',secFirst(Object.keys(SECTIONS)).map(k=>[k,SECTIONS[k].name]),UI.sb);
+  return stSecDD('sb',secFirst(Object.keys(SECTIONS)).map(k=>[k,SECTIONS[k].name]),UI.sb);
 }
 /* players of one section: every player in the API file (api/v1/sections/<id>/<sport>/players.json), loaded when you open it. Same layout as the San Diego Players tab: search, position chips, school filter, podium, ranked rows, Show more. */
 SBR.pl={};SBR.pn=10;UI.sbq='';UI.sbpos='ALL';UI.sbsch='ALL';
@@ -9658,6 +9691,7 @@ function viewSection(id){
 }
 
 function viewGames(){
+  sbIdx();if(stMapOn())return `<div class="head"><h2>Games</h2><p>Pick a state to get started.</p></div>${usMapHTML('sb')}`;
   const T=['sched','stand'].includes(UI.gtab)?UI.gtab:'sched';
   const head=`<div class="head"><h2>Games</h2><p>${({picks:'Pick the winners of upcoming games.',stand:'Records and playoff seeds.',draw:'Get dealt 5 random players each week and respin up to '+FC_REDRAWS+'.'})[T]||'Every game, the standings and the playoff bracket.'}</p></div>`;
   if(UI.sb!==HOME_SEC&&SECTIONS[UI.sb])return `<div class="head"><h2>Games</h2><p>${esc(SECTIONS[UI.sb].full)}: schedule, scores and standings.</p></div>`+sbChips()+viewSection(UI.sb);
@@ -9800,7 +9834,7 @@ function leadersHTML(rows){
 }
 function listHTML(){
   const rows=leagueRows();
-  if(!rows.length&&UI.psec!=='ALL'&&!(UI.psec==='ALL'?allPl():vpl()).some(p=>secOfPlayer(p)===UI.psec))return `<p class="empty">Players for the ${esc(SECTIONS[UI.psec].full)} are coming soon. Pick All sections to see everyone.</p>`;
+  if(!rows.length&&UI.psec!=='ALL'&&!(UI.psec==='ALL'?allPl():vpl()).some(p=>secOfPlayer(p)===UI.psec))return `<p class="empty">Players for the ${esc(SECTIONS[UI.psec].full)} are coming soon. Pick All of ${esc(STATES[secSt(UI.psec)])} to see everyone.</p>`;
   if(!rows.length)return `<p class="empty">No players match these filters yet. Players appear here after they join and their games are reported.</p>`;
   const shown=UI.more?Math.max(5,+UI.more||5):5,vis=rows.slice(0,shown);
   const top=!UI.q.trim()&&vis.length>=3,rest=top?vis.slice(3):vis;
@@ -9919,20 +9953,21 @@ function viewLeague(){
   /* v490: another section's weekly file is fetched the first time it is picked; once it is in, everything below runs on its players */
   const xs=UI.psec!=='ALL'&&UI.psec!==HOME_SEC&&SECTIONS[UI.psec]?UI.psec:'',xr=xs?!!secPl(xs):false,xst=xs?secState(xs):'';
   const ix=(sbIdx()||{sections:{}}).sections;
-  if(UI.psec==='ALL'&&UI.stab==='players')Object.keys(SECTIONS).forEach(id=>{if(id!==HOME_SEC)secPl(id)});   /* v497: All = every section's players */
+  if(stMapOn())return `<div class="head"><h2>Players</h2><p>Pick a state to get started.</p></div>${seg}${usMapHTML('psec')}`;
+  if(UI.psec==='ALL'&&UI.stab==='players')Object.keys(SECTIONS).forEach(id=>{if(id!==HOME_SEC&&secSt(id)===curSt('ALL'))secPl(id)});   /* v497: All = every section's players */
   const pl0=players(),nSec={};pl0.forEach(p=>{const k=secOfPlayer(p);nSec[k]=(nSec[k]||0)+1});
   const schools=[...new Set((xr?vpl():UI.psec==='ALL'?allPl():pl0.filter(p=>secOfPlayer(p)===UI.psec)).map(p=>p.school))].filter(Boolean).sort();
   if(xr&&UI.grade&&!SECP[xs].hasGr)UI.grade=0;
   if(xr&&UI.pos==='TE'&&!SECP[xs].hasTE)UI.pos='ALL';
   if(xr&&secTot(xs)){UI.scope='season';if(UI.rank==='prev')UI.rank='total'}
   const fN=(UI.scope!=='season'?1:0)+(UI.school!=='ALL'?1:0)+(UI.grade?1:0);
-  const secRow=secDD('psec',(()=>{const L=[['ALL','All sections']].concat(Object.values(SECTIONS).map(x=>[x.id,x.name])),m=mySec();return ME&&ME.uid&&myProfile()&&SECTIONS[m]?[L[0],L.find(x=>x[0]===m),...L.slice(1).filter(x=>x[0]!==m)]:L})(),UI.psec);
+  const secRow=stSecDD('psec',(()=>{const L=[['ALL','All sections']].concat(Object.values(SECTIONS).map(x=>[x.id,x.name])),m=mySec();return ME&&ME.uid&&myProfile()&&SECTIONS[m]?[L[0],L.find(x=>x[0]===m),...L.slice(1).filter(x=>x[0]!==m)]:L})(),UI.psec);
   const secId=UI.psec==='ALL'?HOME_SEC:UI.psec;
   if(UI.stab==='overall')return `<div class="head"><h2>Deep Stats</h2><p>${esc(SECTIONS[secId].full)}: teams, scoring and the biggest games.</p></div>${seg}${secRow}${sbOverall(secId)}`;
   if(UI.stab==='stats')return `<div class="head"><h2>Stats</h2><p>${secId===HOME_SEC?'Leaders, hot streaks and top teams.':esc(SECTIONS[secId].full)+': leaders by position and top teams.'}</p></div>${seg}${secRow}${secId===HOME_SEC||xr?(xr?hotHTML(xs,true):'')+statsHTML():xst==='loading'?secLoad('Crunching the stats',secId):sbSecStats(secId)}`;
   if(xs&&!xr&&xst==='loading')return `<div class="head"><h2>Players</h2><p>${esc(SECTIONS[xs].full)}, ranked by fantasy points.</p></div>${seg}${secRow}${secLoad('Rounding up players',xs)}`;
   if(xs&&!xr)return `<div class="head"><h2>Players</h2><p>${esc(SECTIONS[UI.psec].full)}, ranked by fantasy points.</p></div>${seg}${secRow}${sbPlayersHTML(UI.psec)}`;
-  return `<div class="head"><h2>Players</h2><p>${UI.psec==="ALL"?"Every player from every section, ranked by fantasy points."+(allLoading()?" Loading "+allLoading()+" more "+(allLoading()===1?"section":"sections")+"…":""):esc(SECTIONS[UI.psec].full)+", ranked by fantasy points."}</p></div>
+  return `<div class="head"><h2>Players</h2><p>${UI.psec==="ALL"?"Every player in "+esc(STATES[curSt('ALL')])+", ranked by fantasy points."+(allLoading()?" Loading "+allLoading()+" more "+(allLoading()===1?"section":"sections")+"…":""):esc(SECTIONS[UI.psec].full)+", ranked by fantasy points."}</p></div>
   ${seg}
   <div class="tools lite">
     <div class="sb"><span class="sw"><input id="q" type="search" placeholder="Search players" aria-label="Search players" value="${esc(UI.q)}"></span>

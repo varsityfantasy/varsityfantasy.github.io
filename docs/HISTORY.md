@@ -1964,3 +1964,4 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 - players.yml publish and sync.py rebuild_index now keep the Texas files/index entries instead of wiping them.
 - v946: Texas section map (4 UIL regions + Private & Other callout)
 - v947: secmap.js loaded with a version tag so a stale cached copy can't hide new sections
+- v948: each map region gets its own tint so sections read as separate shaded areas

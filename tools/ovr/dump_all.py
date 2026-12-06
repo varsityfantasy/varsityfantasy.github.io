@@ -26,6 +26,10 @@ with sync_playwright() as p:
                 g.wait_for_load_state('load'); g.wait_for_timeout(4000)
     g.evaluate = _retry
     json.dump({'players': g.evaluate('()=>(' + JS + ')(players())'), 'games': g.evaluate('()=>GAMES.games')}, open(OUT + '/san-diego.json', 'w'))
+    # v952: the app adds every non-CA section from data/sections/index.json (secAdd) a moment after load; wait for them, or only the 9 hand-listed CA sections get dumped
+    try: g.wait_for_function('()=>Object.keys(SECTIONS).length>12', timeout=60000)
+    except Exception: print('warning: no extra sections registered', flush=True)
+    g.wait_for_timeout(2000)
     for s in g.evaluate('()=>Object.keys(SECTIONS).filter(k=>k!==HOME_SEC)'):
         g.wait_for_function('s=>{secPl(s);return !!SECP[s]||!!SBR.err["wk:"+s]}', arg=s, timeout=90000, polling=500)
         # in chunks: one big transfer of Southern's ~15k players ran the runner's browser out of memory ("Execution context was destroyed")

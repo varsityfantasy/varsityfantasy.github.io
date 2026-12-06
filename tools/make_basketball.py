@@ -460,7 +460,7 @@ def transform(s, mp, games, seeds, teams, prior):
             "function infoIcons(){")
     s = rep(s, ".sort((a,b)=>b.a.v-a.a.v).slice(0,16)", ".sort((a,b)=>b.a.v-a.a.v||((window.BB_RANK||{})[b.p.key]||0)-((window.BB_RANK||{})[a.p.key]||0)).slice(0,16)")
     s = re.sub(r"\$\{((?:x\.)?a)\.n\} \$\{\1\.n===1\?'game':'games'\}", lambda m: "${PRE()?0:%s.n} ${!PRE()&&%s.n===1?'game':'games'}" % (m.group(1), m.group(1)), s)
-    s = rep(s, '<span class="lbl">Games</span><b>${info.a.n}</b>', '<span class="lbl">Games</span><b>${PRE()?0:info.a.n}</b>')
+    s = rep(s, '<div><b>${info.a.n}</b><small>Games</small></div>', '<div><b>${PRE()?0:info.a.n}</b><small>Games</small></div>')   # Me tab profile card (redesign 5B)
     s = rep(s, 'Average over your ${info.a.n} ${info.a.n===1?', 'Average over your ${PRE()?0:info.a.n} ${!PRE()&&info.a.n===1?')
     s = rep(s, "const isT10=p=>{if(!p||!p.key)return false;", "const isT10=p=>{if(!p||!p.key)return false;if(!p.ext&&PRE())return (window.BB_TOP10||[]).includes(p.key);")
     s = rep(s, ".filter(x=>x.a.n>0).sort((x,y)=>metric(y.a)-metric(x.a));", ".sort((x,y)=>metric(y.a)-metric(x.a)||((window.BB_RANK||{})[y.p.key]||0)-((window.BB_RANK||{})[x.p.key]||0)||x.p.name.localeCompare(y.p.name));   /* v587 (owner): every rostered player is listed, even before his team has played */")

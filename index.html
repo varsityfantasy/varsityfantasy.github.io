@@ -4257,7 +4257,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v954 · Dec 6';
+const APP_BUILD='v955 · Dec 6';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -9481,7 +9481,11 @@ function stMerge(id,k){const ids=stSecs(id.slice(1)),ps=ids.map(x=>k==='d'?sbDat
   if(ids.some((x,i)=>!ps[i]&&!SBR.err[ek(x)]))return undefined;const ok=ps.filter(Boolean),C=SBR.agg=SBR.agg||{},c=C[id+k];
   if(c&&c.ps.length===ok.length&&c.ps.every((p,i)=>p===ok[i]))return c.v;if(!ok.length){SBR.err[ek(id)]=1;return undefined}
   const sum=f=>ok.reduce((a,x)=>a+(x[f]||0),0);
-  const v=k==='d'?{section:id,synced:ok[0].synced,partial:ok.some(d=>d.partial),brackets:{},games:[].concat(...ok.map(d=>d.games)),teams:Object.assign({},...ok.map(d=>d.teams)),nSchools:sum('nSchools'),played:sum('played')}
+  const v=k==='d'?(()=>{/* a game between two of the state's sections is in both files: count it once and rebuild the records */
+      const seen=new Set(),games=[];ok.forEach(d=>d.games.forEach(g=>{const q=g.date+'|'+[g.home_id||g.home,g.away_id||g.away].sort().join('|');if(!seen.has(q)){seen.add(q);games.push(g)}}));
+      const T={};ok.forEach(d=>{for(const t in d.teams)if(!T[t])T[t]=Object.assign({},d.teams[t],{w:0,l:0,t:0,pf:0,pa:0})});
+      games.forEach(g=>{const h=T[g.home_id||'n:'+g.home],a=T[g.away_id||'n:'+g.away];if(!h||!a||g.hs==null||g.as==null)return;[[h,g.hs,g.as],[a,g.as,g.hs]].forEach(([x,f,o])=>{x.pf+=f;x.pa+=o;if(f>o)x.w++;else if(f<o)x.l++;else x.t++})});
+      return {section:id,synced:ok[0].synced,partial:ok.some(d=>d.partial),brackets:{},games,teams:T,nSchools:Object.keys(T).length,played:games.filter(g=>g.hs!=null).length}})()
     :{columns:ok[0].columns,players:[].concat(...ok.map(p=>p.players)).sort((a,b)=>(b[4]||0)-(a[4]||0)),total:sum('total')};
   C[id+k]={ps:ok,v};return v}
 function sbPlayers(id){if(id&&id[0]==='*')return stMerge(id,'p');const d=SBR.pl[id];if(!d)sbFetch('pl:'+id,'api/v1/sections/'+id+'/'+FG_SPORT+'/players.json',j=>{SBR.pl[id]=j&&j.players?j:{players:[],columns:[],total:0}});return d}

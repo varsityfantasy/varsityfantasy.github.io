@@ -18,7 +18,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 ## Big code/data files (never open whole)
 | File | Size | What | How to look |
 |---|---|---|---|
-| `index.html` | 1,651 KB | Football app, source of truth | grep -n NAME index.html | cut -c1-200 | head |
+| `index.html` | 1,652 KB | Football app, source of truth | grep -n NAME index.html | cut -c1-200 | head |
 | `basketball.html` | 2,065 KB | GENERATED from index.html; never edit or read | edit tools/make_basketball.py instead |
 | `tools/gridiron/varsity-bowl.html` | 426 KB | Varsity Bowl mini game | grep -n 'function NAME' then read 20-40 lines |
 | `stats.js` | 1,094 KB | Football MaxPreps stats | only when the owner asks about player stats |
@@ -52,7 +52,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-634 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+635 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v924 (L1939), v923 (L1938), v911 (L1912), v903 (L1900), v901 (L1898), v899 (L1896), v888 (L1887), v847 (L1839)
 - **Bowl run game:** v925 (L1940), v924 (L1939), v913 (L1921), v904 (L1901), v903 (L1900), v901 (L1898), v899 (L1896), v896 (L1894)
@@ -63,7 +63,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Cards & packs:** v942 (L1957), v932 (L1943), v921 (L1934), v917 (L1931), v916 (L1929), v915 (L1927), v910 (L1910), v909 (L1907)
 - **Locker/Shop/Me:** v942 (L1957), v932 (L1943), v915 (L1927), v904 (L1901), v893 (L1891), v892 (L1890), v891 (L1889), v802 (L1739)
 - **Leagues & lineups:** v951 (L1973), v922 (L1936), v905 (L1902), v770 (L1650), v767 (L1644), v765 (L1635), v764 (L1634), v763 (L1633)
-- **Stats & ranks:** v953 (L1983), v942 (L1957), v933 (L1944), v917 (L1931), v894 (L1892), v889 (L1888), v884 (L1883), v883 (L1878)
+- **Stats & ranks:** v955 (L1984), v953 (L1983), v942 (L1957), v933 (L1944), v917 (L1931), v894 (L1892), v889 (L1888), v884 (L1883)
 - **Overalls (OVR):** v942 (L1957), v933 (L1944), v886 (L1885), v885 (L1884), v884 (L1883), v883 (L1878), v882 (L1877), v881 (L1876)
 - **Tokens/wagers/rewards:** v915 (L1927), v879 (L1874), v580 (L1076), v561 (L1015), v559 (L1009), v558 (L1006), v555 (L991), v549 (L973)
 - **Onboarding/sign-up:** v915 (L1927), v854 (L1851), v853 (L1850), v787 (L1722), v785 (L1717), v553 (L985), v550 (L976), v488 (L750)
@@ -77,7 +77,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Performance:** v912 (L1919), v894 (L1893), v880 (L1875), v844 (L1836), v752 (L1613), v748 (L1609), v745 (L1606), v738 (L1599)
 - **Service worker/PWA:** v947 (L1966), v855 (L1852), v848 (L1840), v755 (L1626), v436 (L451), v415 (L382), v414 (L381), v320 (L134)
 
-Latest 10 notes: v953 (L1983), v953 (L1982), v952 (L1978), v951 (L1973), v950 (L1970), v949 (L1968), v948 (L1967), v947 (L1966), v946 (L1965), v945 (L1960)
+Latest 10 notes: v955 (L1984), v953 (L1983), v953 (L1982), v952 (L1978), v951 (L1973), v950 (L1970), v949 (L1968), v948 (L1967), v947 (L1966), v946 (L1965)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

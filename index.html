@@ -3638,7 +3638,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   setTimeout(go,110)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.dataset&&e.target.dataset.secpick&&e.target.tagName.toLowerCase()!=='button'){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 const secList=(act,L,cur)=>`<div class="secl" role="group" aria-label="Section">${L.map(([v,l],i)=>`<button type="button" class="secl-b${v==='ALL'?' all':''}${v!=='ALL'&&secLive(v)?' live':''}${cur===v?' sel':''}" style="--i:${i}" data-secpick="${v}" data-sa="${act}"${cur===v?' aria-pressed="true"':''}><span>${esc(l)}</span>${v==='ALL'?'<small>Every section</small>':`<small>${secLive(v)?'Live':'Coming soon'}</small>`}</button>`).join('')}</div>`;
-const stSecDD=(act,list,cur)=>{const st=curSt(cur),L=list.filter(([v])=>v==='ALL'?st===secSt(HOME_SEC):secSt(v)===st).map(([v,l])=>[v,v==='ALL'?'All of '+STATES[st]:l]),rv=UI.rv;UI.rv=0;return `<div class="st-row${rv?' rv':''}">${stBadge(st)}${secList(act,L,cur)}</div>`};/* v943 (owner): sections are picked from a list of tap buttons (no dropdown, no map); every section of the state is listed. secMapHTML (map split into sections) is kept but not used */
+const stSecDD=(act,list,cur)=>{const st=curSt(cur),L=list.filter(([v])=>v==='ALL'?st===secSt(HOME_SEC):secSt(v)===st).map(([v,l])=>[v,v==='ALL'?'All of '+STATES[st]:l]),rv=UI.rv;UI.rv=0;return `<div class="st-row${rv?' rv':''}">${stBadge(st)}${secMapHTML(act,st,L,cur)||''}${secList(act,L.filter(([v])=>{const SM=window.SEC_MAP&&SEC_MAP[st];return !(SM&&SM[v])}).filter(([v])=>v!=='ALL'||!(window.SEC_MAP&&SEC_MAP[st])),cur)}</div>`};/* v943 (owner): sections are picked from a list of tap buttons (no dropdown, no map); every section of the state is listed. secMapHTML (map split into sections) is kept but not used */
 /* every player in the country: San Diego plus each section loaded so far */
 let _apl=null,_t10A=null;const _apl_k=()=>{allPl();return _apl.k};
 function allPl(){const st=curSt('ALL'),ids=Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&SECP[id]&&secSt(id)===st),k=_rev+'|'+st+'|'+ids.join(',');
@@ -4244,7 +4244,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v943 · Dec 6';
+const APP_BUILD='v944 · Dec 6';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

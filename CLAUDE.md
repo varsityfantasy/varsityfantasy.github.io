@@ -40,6 +40,8 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 - Field Goal / Hoops: the daily course must be identical for everyone (everything random is seeded per goal). Pack card backs never glow; Epic+ cards get the full-screen reveal.
 - `games.js` was filled from MaxPreps schedule pages on Nov 8 (v335); `Castle` = `Castle Park` in team_aliases.txt is wrong for MaxPreps' 'Castle'.
 
+- OVERALL STANDARD (owner, Dec 5, v933): every football section's overalls come from `tools/ovr/update_ovr.py` with 65% position key stats per game / 25% fantasy ppg / 10% fantasy season total (all within position, then ranked section-wide); opponent strength 90% vs section average + 10% vs the player's own team; QB +3, DB +3.0 flat (equal points, not a percent). Do not change without asking. The nightly `overalls.yml` workflow uses this script.
+
 ## Where details are
 - `docs/NOTES.md`: accounts/profiles, basketball decisions, other sections, daily score update, MaxPreps, marketing, owner-only to-dos.
 - `docs/HANDOVER.md`: catch-up for a fresh session (recent work, open items, checklist).

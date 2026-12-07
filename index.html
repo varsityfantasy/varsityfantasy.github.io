@@ -4001,6 +4001,38 @@ div.lk-seg button,.lk-seg button{min-height:40px;padding:7px 2px 6px!important;b
 .pvs h3{font:italic 800 18px/1.1 var(--f-display)!important;font-size:18px!important}
 .pvs p,.pvs li{font:400 15px/1.5 var(--f-body);color:var(--ink);text-transform:none}
 .pvs ul{margin:6px 0 0 18px;display:grid;gap:6px}.pvs p{margin:4px 0 0}
+/* v969 league theme pass: the Fantasy league screens below the 5B top half get the same look (flat rows, no outlines,
+   blue for selected, quiet status chips, italic section titles). Lineup skins (.lu) keep their own card look. */
+.lg-cards:not(.lu) .lg-card{border:0;background:var(--surface2);border-radius:14px}
+.lg-cards:not(.lu) .lg-card .lg-slot{background:var(--surface);color:var(--muted);border-radius:8px}
+.lg-who .lt>b,.lg-who .nmt>b{font:600 15px/1.25 var(--f-body)!important;text-transform:none!important;letter-spacing:0!important}
+.lg-lock{border:0;background:var(--surface);font:600 12px/1 var(--f-body)}
+.lg-bench-h h4{font:700 12px/1 var(--f-display);letter-spacing:.08em;color:var(--muted)}
+.lg-foot{border:0;background:var(--surface);border-radius:16px}
+/* status chips on league cards (In progress, Final, Complete, Round x): quiet, blue while live */
+body[data-view=groups] .card>.qh .pill{border:0;padding:6px 10px;border-radius:999px;background:var(--surface2);color:var(--muted);font:700 12px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+body[data-view=groups] .card>.qh .pill.live{background:rgba(47,107,255,.16);color:#9DB8FF}
+/* week chips in All matchups: flat blue when selected, like the Me tab */
+body[data-view=groups] .wks .chip[aria-pressed="true"]{background:#2F6BFF;box-shadow:none;color:#fff}
+.mu{border-top-color:rgba(26,45,82,.6)}
+.mu .side b{font:500 15px/1.2 var(--f-body)}
+.mu .win b{text-decoration-color:#FFC23D}
+/* invite and trophy cards line up with the other cards, with the same section title */
+body[data-view=groups] .card.refcard{padding:0!important}
+body[data-view=groups] .card.refcard .refc{padding:16px;border-radius:16px}
+body[data-view=groups] .refc-h b,.tro-card>div>b{font:italic 800 18px/1.1 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
+.tro-card>div>small{margin-top:4px}
+.tro-none{align-items:flex-end}
+/* start a league: format options and roster box without outlines, blue for the picked format */
+.lg-mode{border:0;background:var(--surface2)}
+.lg-mode input{accent-color:#2F6BFF}
+.lg-mode:has(input:checked){border:0;background:var(--tint);box-shadow:inset 0 0 0 2px #2F6BFF}
+.ro-wrap{border:0;background:var(--surface2)}
+/* picker sheets (trade, add player): padded content, flat rows, 5B title */
+.pk{border:0}
+.pk-h h3{font:italic 800 22px/1.1 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
+.pk .tr-form{padding:4px 16px 16px}
+.tr-pl{border:0;background:var(--surface2)}
 </style>
 <header class="mast">
   <div class="wrap mast-in">
@@ -4914,7 +4946,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v968 · Dec 6';
+const APP_BUILD='v969 · Dec 6';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

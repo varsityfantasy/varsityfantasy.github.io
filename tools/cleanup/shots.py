@@ -2,7 +2,7 @@
 import sys,os,json,re
 from playwright.sync_api import sync_playwright
 tag=sys.argv[1];files={'fb':sys.argv[2],'bb':sys.argv[3]};nu=sys.argv[4]
-OUT=f'/tmp/cmp/{tag}';os.makedirs(OUT,exist_ok=True)
+OUT=os.path.join(os.environ.get('SHOTS_DIR','/tmp/cmp'),tag);os.makedirs(OUT,exist_ok=True)
 INIT="""(()=>{const F=Date.UTC(2026,10,9,18,0,0);const RD=Date;let off=0;
 class D extends RD{constructor(...a){if(a.length)super(...a);else super(F+off)}static now(){return F+off}}
 D.UTC=RD.UTC;D.parse=RD.parse;window.Date=D;performance.now=()=>off;
@@ -23,15 +23,15 @@ def snap(pg,name,errs):
     pg.set_viewport_size({'width':400,'height':860})
     log[name]=errs[:]
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--font-render-hinting=none','--disable-lcd-text'])
+    b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox','--font-render-hinting=none','--disable-lcd-text'])
     for sp,f in files.items():
         for H in HASH:
             errs=[]
             def fresh():
-                c=b.new_context(viewport={'width':400,'height':860},device_scale_factor=1);c.add_init_script(INIT)
+                c=b.new_context(viewport={'width':400,'height':860},device_scale_factor=1);c.add_init_script(INIT);c.route(re.compile(r'^https?://'),lambda r:r.abort())
                 c.add_init_script("window.open=()=>null;document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a&&!a.getAttribute('href').startsWith('#'))e.preventDefault()},true)")
                 q=c.new_page();q.set_default_timeout(10000);q.on('pageerror',lambda e:errs.append(str(e)[:200]))
-                q.goto('file://'+os.path.abspath(f)+'#'+H);q.wait_for_timeout(2500);clean(q);return c,q
+                q.goto('file://'+os.path.abspath(f)+'#'+H,wait_until='domcontentloaded',timeout=30000);q.wait_for_timeout(2500);clean(q);return c,q
             ctx,pg=fresh()
             pg.evaluate("()=>{try{location.hash='#%s';render()}catch(e){}}"%H);pg.wait_for_timeout(400)
             snap(pg,f'{sp}_{H}_0',errs)
@@ -52,7 +52,7 @@ with sync_playwright() as p:
             ctx.close()
     # new-user flow
     ctx=b.new_context(viewport={'width':400,'height':860});ctx.add_init_script(INIT);pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
-    pg.goto('file://'+os.path.abspath(nu));pg.wait_for_timeout(2500);snap(pg,'nu_1_signin',errs)
+    ctx.route(re.compile(r'^https?://'),lambda r:r.abort());pg.goto('file://'+os.path.abspath(nu),wait_until='domcontentloaded',timeout=30000);pg.wait_for_timeout(2500);snap(pg,'nu_1_signin',errs)
     pg.click('[data-au="up"]');pg.wait_for_timeout(300);snap(pg,'nu_2_create',errs)
     pg.fill('#au-email','demo@varsity.test');pg.fill('#au-pass','demo1234');pg.click('#au-age');pg.click('#au-form button[type=submit]');pg.wait_for_timeout(2500);snap(pg,'nu_3_role',errs)
     pg.click('[data-nm-role="player"]');pg.wait_for_timeout(300);pg.click('[data-nm-sport="fb"]');pg.wait_for_timeout(300);snap(pg,'nu_4_player',errs)

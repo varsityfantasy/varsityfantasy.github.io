@@ -4145,6 +4145,23 @@ p.empty{border:0}
 @media (min-width:900px){.lg5-hd,.lg5-seg,.lg5-pane,.lg5-hd~.fz-dr,.lg5-flow,.lg5-fb{max-width:760px;margin-left:auto;margin-right:auto}}
 .lg5-skip{display:block;width:100%;height:46px;margin-top:8px;border:0;background:none;color:var(--muted);font:700 15px/46px var(--f-display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.lg5-nm svg{transition:none}.lg5-nm:active{transform:none}}
+/* v974 players pass: the Players tab tags come back in the 5B look. Overall chip (quiet; ice only for the 99 Club, like the card; no gold, the top of the list is mostly 90+),
+   champion ring and POTW chip beside the name, a green mark for the 5 On the rise players, metal colours on ranks 1-3. Static, no glows. */
+.t2-rm .t2-nm b{display:flex;align-items:center;gap:5px;min-width:0}
+.t2-rm .t2-nm b>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t2 .chring{flex:none;margin:0;font-size:14px;vertical-align:-2px}.t2 .chring svg{filter:none}
+.t2-fc .t2-fx b .t2-nw{white-space:nowrap}
+.t2-fc .t2-fx b .chring{font-size:17px;margin-left:6px;vertical-align:1px}
+.t2-ov{flex:none;display:inline-flex;align-items:baseline;gap:2px;padding:2px 5px 1px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--line);background:var(--surface2);color:var(--ink);font:800 12px/1 var(--f-display);font-style:normal;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.t2-ov i{font:700 8px/1 var(--f-body);font-style:normal;letter-spacing:.06em;color:var(--muted)}
+.t2-ov.club{color:#bfe9ff;box-shadow:inset 0 0 0 1px color-mix(in srgb,#bfe9ff 55%,transparent)}.t2-ov.club i{color:#bfe9ff;opacity:.75}
+.t2-potw{flex:none;padding:2px 4px 1px;border-radius:4px;background:#C9D3E0;color:#0B1220;font:800 10px/1 var(--f-display);font-style:normal;letter-spacing:.06em}
+.t2-potw.g{background:var(--accent);color:var(--accent-ink)}
+.t2-up{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:2px;color:var(--pos)}.t2-up svg{display:block;width:100%;height:100%;fill:currentColor}
+.t2-fc .t2-fx small:has(.t2-potw){display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.t2-rm .t2-rk.m1,.t2-rm .t2-rk.m2,.t2-rm .t2-rk.m3{font:800 17px/1 var(--f-display)}
+.t2-rm .t2-rk.k4{font-size:11px;letter-spacing:-.03em}
+.t2-rm .t2-rk.m1{color:var(--accent)}.t2-rm .t2-rk.m2{color:#C9D3E0}.t2-rm .t2-rk.m3{color:#D69A6A}
 </style>
 <header class="mast">
   <div class="wrap mast-in">
@@ -5058,7 +5075,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v973 · Dec 6';
+const APP_BUILD='v974 · Dec 6';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5515,13 +5532,18 @@ function statSig(p){const o={};(p.games||[]).forEach((x,i)=>{if(x)o[i+1]=Math.ro
 function statSnap(){const o={};for(const k of new Set([...meKeys(),...Object.keys(teamKeys())])){const p=pByKey(k);if(p)o[k]=statSig(p)}return o}
 
 /* ---------- ranking summary for the logged-in player ---------- */
+const rkNone=()=>UI.rank==='ovr'?'No overall yet':GAME_L==='Game'?'No game yet':'No game last week';
+const rkBy=()=>UI.rank==='ovr'?'by overall':UI.rank==='prev'?(GAME_L==='Game'?'by last game':'by last week'):UI.rank==='pg'&&GAME_L==='Game'?'by points per game':'';
+const rkLine=(info,me)=>{const c=info.section.pos;return c.rank?`#${fmtK(c.rank)} of ${fmtK(c.of)} ${posNm(me)}s in the section${rkBy()?' '+rkBy():''}`:rkNone()};
 function myRanks(me){
   const a=agg(me,UI.scope);
   if(!a.n)return null;
-  const val=metric(aggR(me));
-  const pool=(me.ext&&SECP[me.sec]?SECP[me.sec].list:players()).map(p=>({p,a:aggR(p)})).filter(x=>x.a.n>0);
-  const calc=l=>({rank:1+l.filter(x=>x.p.key!==me.key&&metric(x.a)>val).length,of:l.length});
-  return{a,val,pool,
+  /* v974 (owner): Rating (OVR) ranks by the overall (only players who have one), and a player with no game last week (or no overall) gets rank 0 = 'No game' / 'No overall', not '#1 of 0' */
+  const byO=UI.rank==='ovr',mv=x=>byO?ovrOf(x.p.key):metric(x.a),ra=aggR(me);
+  const val=byO?ovrOf(me.key):metric(ra),has=byO?val>0:ra.n>0;
+  const pool=(me.ext&&SECP[me.sec]?SECP[me.sec].list:players()).map(p=>({p,a:aggR(p)})).filter(x=>x.a.n>0&&(!byO||ovrOf(x.p.key)>0));
+  const calc=l=>({rank:has?1+l.filter(x=>x.p.key!==me.key&&mv(x)>val).length:0,of:l.length});
+  return{a,val,pool,mv,has,
     school:{all:calc(pool.filter(x=>x.p.school===me.school)),pos:calc(pool.filter(x=>x.p.school===me.school&&posK(x.p)===posK(me)))},
     section:{all:calc(pool),pos:calc(pool.filter(x=>posK(x.p)===posK(me)))},
     nat:natRanks(me,val,calc)};
@@ -5532,7 +5554,7 @@ function natRanks(me,val,calc){
   if(!avReady())return null;
   const k=_apl_k()+'|'+me.key+'|'+UI.scope+'|'+UI.rank+'|'+val;
   if(_nrk&&_nrk.k===k)return _nrk.v;
-  const pool=allPl().map(p=>({p,a:aggR(p)})).filter(x=>x.a.n>0);
+  const pool=allPl().map(p=>({p,a:aggR(p)})).filter(x=>x.a.n>0&&(UI.rank!=='ovr'||ovrOf(x.p.key)>0));
   const v={all:calc(pool),pos:calc(pool.filter(x=>posK(x.p)===posK(me)))};
   _nrk={k,v};return v}
 
@@ -6556,9 +6578,12 @@ function shareDraw(k,me,info){
   x.restore();
   const yS=top+(lines.length-1)*lh+90;
   x.fillStyle=D.sub;x.font=`600 46px ${D.font==='serif'?serif:body}`;x.fillText(`${me.pos} · ${me.school}`,L,yS);
-  x.font=`600 40px ${body}`;x.fillText(`#${fmtK(info.section.pos.rank)} of ${fmtK(info.section.pos.of)} ${posNm(me)}s in the section`,L,yS+64);
+  {const t=rkLine(info,me);let f=40;x.font=`600 ${f}px ${body}`;while(f>28&&x.measureText(t).width>TW)x.font=`600 ${f-=2}px ${body}`;x.fillText(t,L,yS+64)}
+  /* v974 (owner): the overall, top right like a trading card's (none when the player has no overall) */
+  {const o=ovrOf(me.key);if(o){const bw=190,X=R-bw,Y=iy+(D.mast?230:170);x.fillStyle=D.box||'rgba(0,0,0,.25)';x.beginPath();x.roundRect?x.roundRect(X,Y,bw,bw,D.square?0:28):x.rect(X,Y,bw,bw);x.fill();
+    x.strokeStyle=D.bs||D.num;x.lineWidth=D.thick?8:4;x.stroke();x.textAlign='center';x.fillStyle=D.num;x.font=`900 112px ${FN}`;x.fillText(String(o),X+bw/2,Y+118);x.fillStyle=D.sub;x.font=`700 30px ${body}`;x.fillText('OVR',X+bw/2,Y+164);x.textAlign='left'}}
   /* boxed stats */
-  const bx=[[f1(info.a.n?info.a.v/info.a.n:0),'PER GAME'],['#'+info.section.pos.rank,'SECTION'],['#'+info.school.pos.rank,'AT SCHOOL']];
+  const rk=c=>c.rank?'#'+c.rank:'–',bx=[[f1(info.a.n?info.a.v/info.a.n:0),'PER GAME'],[rk(info.section.pos),'SECTION'],[rk(info.school.pos),'AT SCHOOL']];
   const gap=24,bw=(TW-gap*2)/3,bh=190,by=iy+ih-bh-(D.frame?60:120);
   bx.forEach(([v,l],i)=>{const X=L+i*(bw+gap);x.fillStyle=D.box||'rgba(0,0,0,.25)';x.beginPath();x.roundRect?x.roundRect(X,by,bw,bh,D.square?0:28):x.rect(X,by,bw,bh);x.fill();
     if(D.bs){x.strokeStyle=D.bs;x.lineWidth=D.thick?8:3;x.stroke()}
@@ -10912,8 +10937,15 @@ const t2V=x=>UI.rank==='ovr'?(ovrOf(x.p.key)||'-'):bigV(x.a);
 const t2Lab=()=>UI.rank==='ovr'?'overall':UI.rank==='prev'?(GAME_L==='Game'?'last game pts':'last week pts'):UI.rank==='pg'&&GAME_L==='Game'?'pts per game':'fantasy pts';
 const t2PC=p=>({QB:'var(--qb)',RB:'var(--rb)',WR:'var(--wr)',TE:'var(--te)',K:'var(--accent)'})[p.pos]||'var(--bar,#3D7BFF)';
 const t2Where=()=>UI.school!=='ALL'?'at '+UI.school:'in '+(UI.psec==='ALL'?STATES[curSt('ALL')]:SECTIONS[UI.psec]?SECTIONS[UI.psec].name:'the section');
-const t2Hero=x=>{const p=x.p;return `<button type="button" class="t2-fc" style="--pc:${t2PC(p)}" data-act="player" data-id="${esc(p.key)}">${av(p.name,p.school,52)}<span class="t2-fx"><small>#${x.rank}${UI.pos!=='ALL'?' '+esc(FLABEL[UI.pos]||UI.pos):''} ${esc(t2Where())}</small><b>${esc(p.name)}</b><span>${pb(p.pos,p.sub,p.est)}<i>${esc(p.school||'')}</i>${injTag(p)}</span></span><span class="t2-fb">${t2V(x)}<small>${t2Lab()}</small></span></button>`};
-const t2Row=x=>{const p=x.p,on=UI.cmp.includes(p.key);return `<li class="t2-r"><button type="button" class="t2-rm" data-act="player" data-id="${esc(p.key)}"><span class="t2-rk">${x.rank}</span>${av(p.name,p.school,32)}<span class="t2-nm"><b>${esc(p.name)}</b><small>${pb(p.pos,p.sub,p.est)}<i>${esc(p.school||'')}</i>${injTag(p)}</small></span><span class="t2-pt">${t2V(x)}</span></button><button type="button" class="t2-cmp" data-act="t2cmp" data-id="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take '+esc(p.name)+' out of compare':'Compare '+esc(p.name)}"><i>${t2ic(on?'check':'plus',2.4)}</i></button></li>`};
+/* v974 (owner): Players tab gets its tags back: champion ring (CHRING), Player of the Week chip, the card's overall (ovrOf; none when a player has no overall, e.g. 6/8/9-man),
+   a green mark on the 5 'On the rise' players (the same 5 as the Stats tab), metal colours on ranks 1-3 */
+const t2Ov=p=>{const o=UI.rank==='ovr'?0:ovrOf(p.key);return o?`<em class="t2-ov${o>=99?' club':''}" title="Overall ${o}">${o}<i>OVR</i></em>`:''};
+const t2Pw=p=>{const r=potwRank(p);return r?`<em class="t2-potw${r===1?' g':''}" title="Player of the Week${r>1?' (#'+r+')':''}">POTW</em>`:''};
+let _t2R=null;
+const t2Up=p=>{if(UI.scope!=='season'||UI.rank==='ovr'||secTot(vsec()))return '';const D=sxData();if(!_t2R||_t2R.d!==D)_t2R={d:D,s:new Set([...D.form].sort((a,b)=>b.d-a.d).filter(x=>x.d>0).slice(0,5).map(x=>x.p.key))};
+  return _t2R.s.has(p.key)?'<i class="t2-up" role="img" aria-label="On the rise" title="On the rise: last 3 games above his earlier average"><svg viewBox="0 0 12 12"><path d="M6 2.2l4.2 6.3H1.8z"/></svg></i>':''};
+const t2Hero=x=>{const p=x.p;return `<button type="button" class="t2-fc" style="--pc:${t2PC(p)}" data-act="player" data-id="${esc(p.key)}">${av(p.name,p.school,52)}<span class="t2-fx"><small>#${x.rank}${UI.pos!=='ALL'?' '+esc(FLABEL[UI.pos]||UI.pos):''} ${esc(t2Where())}${t2Pw(p)}</small><b>${(()=>{const r=CHRING(p),n=String(p.name),i=n.lastIndexOf(' ');return r?esc(n.slice(0,i+1))+'<span class="t2-nw">'+esc(n.slice(i+1))+r+'</span>':esc(n)})()}</b><span>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</span></span><span class="t2-fb">${t2V(x)}<small>${t2Lab()}</small></span></button>`};
+const t2Row=x=>{const p=x.p,on=UI.cmp.includes(p.key);return `<li class="t2-r"><button type="button" class="t2-rm" data-act="player" data-id="${esc(p.key)}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span>${av(p.name,p.school,32)}<span class="t2-nm"><b><span>${esc(p.name)}</span>${CHRING(p)}${t2Pw(p)}</b><small>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</small></span><span class="t2-pt">${t2Up(p)}${t2V(x)}</span></button><button type="button" class="t2-cmp" data-act="t2cmp" data-id="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take '+esc(p.name)+' out of compare':'Compare '+esc(p.name)}"><i>${t2ic(on?'check':'plus',2.4)}</i></button></li>`};
 const t2Sort=()=>{const o=[['total','Total pts'],...(GAME_L==='Game'?[['pg','Per game']]:[]),['prev',GAME_L==='Game'?'Last game':'Last week'],['ovr','Overall']].filter(x=>x[0]!=='prev'||!secTot(vsec()));
   return `<label class="t2-sort"><select data-act="t2rank" aria-label="Rank by">${o.map(([v,l])=>`<option value="${v}"${UI.rank===v?' selected':''}>${l}</option>`).join('')}</select>${t2ic('caret',2.4)}</label>`};
 function t2CBar(){const P=UI.cmp.map(k=>k?pByKey(k):null).filter(Boolean);if(!P.length)return '';
@@ -12058,19 +12090,19 @@ function viewMe0(){
   let ranks='',near='',schoolBoard='',avgCard='',weekCard='';
   const noGames=!info&&!(me.games||[]).some(g=>g);   /* new user: nothing scored yet, so no period / Rank-by controls */
   if(info){
-    const mc=(label,c)=>`<div class="metric"><small>${label}</small><b>#${fmtK(c.rank)}</b><small>of ${fmtK(c.of)} ${c.of===1?'player':'players'}</small></div>`;
+    const mc=(label,c)=>`<div class="metric"><small>${label}</small><b>${c.rank?'#'+fmtK(c.rank):'–'}</b><small>${c.rank?`of ${fmtK(c.of)} ${c.of===1?'player':'players'}`:rkNone()}</small></div>`;
     const rkSk=ME.uid&&eqOf(ME.uid,'share'),rkD=rkSk&&SHARE[rkSk.slice(3)]?SHARE[rkSk.slice(3)][2]:null;
     /* v942 (owner): real share-image preview (the exact PNG Save / Share makes), then only the ranks the card does not show */
-    const pvKey=JSON.stringify([ME.uid,rkSk||'',UI.scope,UI.rank,info.section.pos.rank,info.section.pos.of,info.school.pos.rank,info.school.pos.of,f1(info.a.v),info.a.n,me.name,me.school,me.pos]);
+    const pvKey=JSON.stringify([ME.uid,rkSk||'',UI.scope,UI.rank,info.section.pos.rank,info.section.pos.of,info.school.pos.rank,info.school.pos.of,f1(info.a.v),info.a.n,me.name,me.school,me.pos,ovrOf(me.key)]);
     const pvHit=RKP.k===pvKey&&RKP.u;if(!pvHit)setTimeout(()=>rkPvFill(pvKey,info,me),0);
     ranks=`<button class="rk-pv" type="button" data-act="share" aria-label="Save or share your rank card">${pvHit?`<img src="${RKP.u}" alt="Your rank card, as it looks when you share it">`:'<span class="rk-pv-ld">Drawing your card…</span>'}</button>
       <h3 class="me5-h3">More ranks</h3><div class="metric-grid">${mc('Overall at '+esc(me.school),info.school.all)}${mc('Overall in the section',info.section.all)}${info.nat?mc('Among '+PW+'s nationally',info.nat.pos)+mc('Overall nationally',info.nat.all):'<div class="metric"><small>Nationally</small><b>…</b><small>loading every section</small></div>'}</div>
       <button class="me5-save" type="button" data-act="share">Save or share your rank card</button>${live&&!dtDone(ME.uid).ig?`<p class="me5-ig">Share it to Instagram today for +${dtPay('ig')} tokens.</p>`:''}`;
     const brow=(x,i)=>`<div class="row ${x.p.key===me.key?'me':''}"><span class="rk">${i+1}</span>${av(x.p.name,x.p.school,40)}<span class="who"><b>${esc(x.p.name)}</b><i>${pb(x.p.pos)}<span>${slogo(x.p.school)}${esc(x.p.school)}</span>${vtag(x.p,x.a)}</i></span><span class="ln">${line(x.p.pos,x.a.s)}</span><span class="pt"><b>${bigV(x.a)}</b><small>${subV(x.a)}</small></span></div>`;
     const schPos=info.pool.filter(x=>x.p.school===me.school&&posK(x.p)===posK(me)),secPos=info.pool.filter(x=>posK(x.p)===posK(me));
-    const sl=[...schPos].sort((p,q)=>metric(q.a)-metric(p.a)),si=sl.findIndex(x=>x.p.key===me.key);
-    const unit=UI.rank==='prev'?'points in their last game':'points';
-    const sgap=sl.length<2?`You are the only ${PW} at ${esc(me.school)} with games.`:si===0?`You lead the ${PW}s at ${esc(me.school)} by ${f1(info.val-metric(sl[1].a))} ${unit}.`:`${f1(metric(sl[si-1].a)-info.val)} ${unit} behind ${esc(sl[si-1].p.name)}, the next ${me.pos} up.`;
+    const sl=[...schPos].sort((p,q)=>info.mv(q)-info.mv(p)),si=sl.findIndex(x=>x.p.key===me.key);
+    const unit=UI.rank==='ovr'?'overall':UI.rank==='prev'?'points in their last game':'points';
+    const sgap=si<0?rkNone()+'.':sl.length<2?`You are the only ${PW} at ${esc(me.school)} with games.`:si===0?`You lead the ${PW}s at ${esc(me.school)} by ${f1(info.val-info.mv(sl[1]))} ${unit}.`:`${f1(info.mv(sl[si-1])-info.val)} ${unit} behind ${esc(sl[si-1].p.name)}, the next ${me.pos} up.`;
     schoolBoard=`<section class="card me-sec"><h3>${PW}s at ${esc(me.school)}</h3><p class="muted">${sgap}</p><div class="board">${sl.map(brow).join('')}</div></section>`;
     const SHORT={rec:'Rec',recYd:'Rec yds',recTD:'Rec TD',rushYd:'Rush yds',rushTD:'Rush TD',passYd:'Pass yds',passTD:'Pass TD',int:'INT',fumLost:'Fum',retTD:'Ret TD',tkl:'Tkl',sack:'Sack',dInt:'INT',ff:'FF',fr:'FR',dTD:'D TD',tfl:'TFL',pbu:'PBU'};
     const cols=FIELDS[me.pos].filter((k,i)=>i<3||me.games.some(g=>g&&g.stat&&g.stat[k]));
@@ -12093,9 +12125,9 @@ function viewMe0(){
       ${keys.map(k=>arow(LABEL[k],info.a.s[k]/info.a.n,avgOf(schPos,k),avgOf(secPos,k))).join('')}
       ${arow('Fantasy points',info.a.v/info.a.n,ptsAvg(schPos),ptsAvg(secPos))}
       </tbody></table></div></section>`;
-    const list=info.pool.filter(x=>x.p.pos===me.pos).sort((a,b)=>metric(b.a)-metric(a.a));
+    const list=info.pool.filter(x=>x.p.pos===me.pos).sort((a,b)=>info.mv(b)-info.mv(a));
     const idx=list.findIndex(x=>x.p.key===me.key),start=Math.max(0,Math.min(idx-2,list.length-5));
-    const gap=idx<0?'':idx===0?`You lead the section among ${PW}s.`:`${f1(metric(list[idx-1].a)-info.val)} points behind ${esc(list[idx-1].p.name)}, the next spot up.`;
+    const gap=idx<0?'':idx===0?`You lead the section among ${PW}s.`:`${f1(info.mv(list[idx-1])-info.val)} ${UI.rank==='ovr'?'overall':'points'} behind ${esc(list[idx-1].p.name)}, the next spot up.`;
     near=`<section class="card me-sec"><h3>Around you in the ${esc((SECTIONS[me.ext&&me.sec||HOME_SEC]||{}).name||'San Diego')} section</h3><p class="muted">${PW}s only. ${gap}</p><div class="board">${list.slice(start,start+5).map((x,i)=>`<div class="row ${x.p.key===me.key?'me':''}"><span class="rk">${start+i+1}</span>${av(x.p.name,x.p.school,40)}<span class="who">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}<i>${pb(me.pos,me.sub,me.est)}<span>${slogo(x.p.school)}${esc(x.p.school)}</span>${vtag(x.p,x.a)}</i></span><span class="ln">${line(me.pos,x.a.s)}</span><span class="pt"><b>${bigV(x.a)}</b></span></div>`).join('')}</div></section>`;
   }else ranks=`<p class="hint me-empty">${noGames?'No games counted yet. Your stats will show up after your next game is scored.':'No games in this period. Pick another period above to see your rank.'}</p>`;
   const stats=info?`<div class="me5-st"><div><b>${f1(info.a.v)}</b><small>${UI.scope==='season'?'Season pts':'Week pts'}</small></div><div><b>${info.a.n}</b><small>Games</small></div><div><b>${f1(info.a.v/info.a.n)}</b><small>Per game</small></div></div>`:'';
@@ -12426,9 +12458,11 @@ function cardBlob(info,me){
     x.font=F(500,30,body);x.fillStyle='rgba(255,255,255,.85)';x.fillText('High school fantasy football',72,168);
     x.fillStyle='#fff';x.font=F(800,76,body);x.fillText(me.name.slice(0,26),72,330);
     x.font=F(500,38,body);x.fillStyle='rgba(255,255,255,.9)';x.fillText(`${me.school} · ${me.pos}`,72,384);
-    x.fillStyle='#FFC21A';x.font=F(800,380,disp);x.fillText('#'+info.section.pos.rank,66,720);
-    x.fillStyle='#fff';x.font=F(600,48,body);x.fillText(`of ${fmtK(info.section.pos.of)} ${posNm(me)}s in the section`,72,790);
-    const cols=[[f1(info.a.v),UI.scope==='season'?'Season points':'Week points'],[f1(info.a.v/info.a.n),'Per game'],['#'+fmtK(info.school.pos.rank)+' of '+fmtK(info.school.pos.of),posNm(me)+'s at '+me.school.slice(0,16)]];
+    {const o=ovrOf(me.key);if(o){const X=838,Y=60,bw=170;x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.roundRect?x.roundRect(X,Y,bw,bw,24):x.rect(X,Y,bw,bw);x.fill();x.strokeStyle='#FFC21A';x.lineWidth=4;x.stroke();
+      x.textAlign='center';x.fillStyle='#FFC21A';x.font=F(800,104,disp);x.fillText(String(o),X+bw/2,Y+108);x.fillStyle='#fff';x.font=F(700,28,body);x.fillText('OVR',X+bw/2,Y+148);x.textAlign='left';x.fillStyle='#fff'}}
+    const sr=info.section.pos.rank,byO=UI.rank==='ovr';x.fillStyle='#FFC21A';x.font=F(800,sr?380:230,disp);x.fillText(sr?'#'+sr:byO?'NO OVR':'NO GAME',66,720);
+    {const t=sr?`of ${fmtK(info.section.pos.of)} ${posNm(me)}s in the section${rkBy()?' '+rkBy():''}`:byO?'Not rated yet':GAME_L==='Game'?'Not yet this season':'Last week';let f=48;x.fillStyle='#fff';x.font=F(600,f,body);while(f>30&&x.measureText(t).width>936)x.font=F(600,f-=2,body);x.fillText(t,72,790)}
+    const cols=[[f1(info.a.v),UI.scope==='season'?'Season points':'Week points'],[f1(info.a.v/info.a.n),'Per game'],[info.school.pos.rank?'#'+fmtK(info.school.pos.rank)+' of '+fmtK(info.school.pos.of):'–',posNm(me)+'s at '+me.school.slice(0,16)]];
     cols.forEach((cc,i)=>{const cx=72+i*320;x.fillStyle='#fff';x.font=F(800,64,disp);x.fillText(cc[0],cx,930);x.fillStyle='rgba(255,255,255,.8)';x.font=F(500,28,body);x.fillText(cc[1],cx,972)});
     x.fillStyle='rgba(255,255,255,.7)';x.font=F(500,24,body);x.fillText('Approved stats only',72,1030);
     c.toBlob(b=>res(b),'image/png');

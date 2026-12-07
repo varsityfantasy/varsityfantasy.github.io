@@ -1,7 +1,7 @@
 /* Varsity service worker: lets the app open from the home screen, and offline.
    The page is always fetched fresh when there is a connection, so updates show up right away;
    the saved copy is only used offline. League data from Supabase is never cached. */
-const CACHE='varsity-v990';
+const CACHE='varsity-v991';
 const RUNTIME = 'varsity-data';   // NOT versioned: schedules, stats, overalls, section data and images stay cached across app updates; they are re-checked on the network each time they are used, so changes still show up
 const CORE = ['./', 'vendor/supabase.min.js', 'manifest.webmanifest', 'logo.png'];   // the app cannot open offline without these: install fails if one is missing
 const OPTIONAL = ['basketball.html', 'bh.js', 'vendor/three-bh.min.js', 'logos.js', 'usmap.js', 'secmap.js', 'flyover.js', 'games.js', 'ovr.js', 'fonts.css', 'cardfonts.css', 'icons/icon-192-v2.png', 'icons/icon-512-v2.png', 'icons/apple-touch-icon-v2.png'];   // one failing here does not stop the install. stats.js (1 MB) is cached the first time it is used, not at install

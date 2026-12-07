@@ -4076,6 +4076,75 @@ p.empty{border:0}
 .refc-l code{border:0!important;background:var(--surface)!important}
 /* intro Skip */
 #intro .in-skip{border:0;background:rgba(255,255,255,.1)}
+/* v971 league pass: the league page is a compact header (the name opens the switcher) plus segmented tabs, and New league /
+   Join with code are full-screen steps. Flat 5B surfaces with no outlines, blue for selected, gold for the one main action. */
+.fz-mu,.fz-dr,.fz-none{box-shadow:none}
+.fz-dr.turn{box-shadow:inset 0 0 0 1.5px rgba(255,194,61,.55)}
+.lg5-hd{margin:0 0 14px}
+.lg5-hd>p{margin:4px 0 0;font:400 13px/1.35 var(--f-body);color:var(--muted)}
+.lg5-nm{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;height:40px;padding:0;border:0;background:none;color:var(--ink);font:italic 900 28px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em;cursor:pointer}
+.lg5-nm>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:3px}
+.lg5-nm svg{width:20px;height:20px;color:var(--muted);transition:transform .15s}
+.lg5-nm[aria-expanded="true"] svg{transform:rotate(180deg)}
+.lg5-nm:active{transform:scale(.98)}
+.lg5-seg{display:flex;gap:0;padding:3px;margin:14px 0;border-radius:12px;background:var(--surface)}
+.lg5-hd+.lg5-seg{margin-top:0}
+.lg5-seg button{flex:1 1 0;min-width:0;height:36px;padding:0 4px;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--muted);font:800 14px/36px var(--f-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.lg5-seg button[aria-selected="true"]{background:#2F6BFF;color:#fff}
+.lg5-pane>.card,.lg5-pane>section,.lg5-pane>.fz-more,.lg5-pane>.lg-foot,.lg5-pane>.fz-acts{margin-top:14px}
+.lg5-pane>:first-child{margin-top:0}
+.lg5-pane>.fz-lu+.fz-more{margin-top:6px}
+.lg5-pane>.fz-acts{margin-top:10px}
+.lg5-pane .ch-form .btn{background:var(--surface2)!important;box-shadow:none!important;color:var(--ink)!important}
+.lg5-pane .ch-form .btn::after{display:none}
+.lg5-pane .refc-s{background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important}
+/* invite: the code in jersey type with a quiet Copy chip, one gold Text invite */
+.lg5-inv{padding:14px 16px 16px;border-radius:16px;background:var(--surface)}
+.lg5-code{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;margin:0 0 14px;border-radius:14px;background:var(--surface)}
+.lg5-inv .lg5-code{padding:0;margin:0 0 8px;background:none}
+.lg5-code>span{min-width:0}
+.lg5-code small{display:block;margin-bottom:6px;font:500 13px/1 var(--f-body);color:var(--muted)}
+.lg5-code code{display:block;padding:0;border:0;background:none;color:var(--ink);font:900 34px/1 var(--f-display);letter-spacing:.08em;white-space:nowrap}
+.lg5-inv>p{margin:0 0 14px;font:400 14px/1.4 var(--f-body);color:var(--muted)}
+.lg5-inv>p:last-child{margin-bottom:0}
+/* step screens */
+.lg5-fb{margin-bottom:4px}
+.lg5-st h2{margin:12px 0 6px;font:italic 900 30px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.lg5-st>p{margin:0 0 18px;font:400 15px/1.45 var(--f-body);color:var(--muted)}
+#create-form[data-step="1"] [data-s="2"],#create-form[data-step="2"] [data-s="1"]{display:none}
+.lg5-flow #new-name,.lg5-flow #join-code{display:block;width:100%;height:54px;margin:0 0 16px;padding:0 16px;border:0;border-radius:14px;background:var(--surface);box-shadow:none;outline:none;color:var(--ink);font:500 18px/54px var(--f-body)}
+.lg5-flow #new-name:focus,.lg5-flow #join-code:focus{box-shadow:inset 0 0 0 2px #2F6BFF}
+.lg5-flow #join-code{font:800 26px/54px var(--f-display);letter-spacing:.14em;text-transform:uppercase}
+.lg5-flow #new-name::placeholder,.lg5-flow #join-code::placeholder{color:#4F628A}
+.lg5-flow .lg-modes{grid-template-columns:1fr;gap:8px;margin:0 0 8px}
+.lg5-flow .lg-mode{align-items:center;gap:12px;padding:14px 16px;border:0;border-radius:14px;background:var(--surface)}
+.lg5-flow .lg-mode input{width:18px;height:18px;margin:0;flex:none}
+.lg5-flow .lg-mode b{font:600 16px/1.2 var(--f-body);text-transform:none;letter-spacing:0}
+.lg5-flow .lg-mode small{font:400 13px/1.35 var(--f-body)}
+.lg5-flow .lg-mode:has(input:checked){background:var(--tint);box-shadow:inset 0 0 0 2px #2F6BFF}
+.lg5-flow .ro-wrap.lg5-ro{display:block;margin:0 0 16px;padding:0;border:0;border-radius:14px;background:var(--surface)}
+.lg5-ro summary{display:flex;align-items:center;gap:12px;padding:14px 16px;list-style:none;cursor:pointer}
+.lg5-ro summary::-webkit-details-marker{display:none}
+.lg5-ro summary>span{flex:1;min-width:0}
+.lg5-ro summary b{display:block;font:600 16px/1.2 var(--f-body)}
+.lg5-ro summary small{display:block;margin-top:3px;font:400 13px/1.35 var(--f-body);color:var(--muted)}
+.lg5-ro summary em{flex:none;padding:9px 13px;border-radius:18px;box-shadow:inset 0 0 0 1px #2B4271;color:var(--ink);font:normal 700 13px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+.lg5-ro[open] summary em{background:#2F6BFF;box-shadow:none;color:#fff}
+.lg5-ro>p{margin:0;padding:0 16px 10px;font:400 13px/1.4 var(--f-body);color:var(--muted)}
+.lg5-ro .ro-grid{padding:0 16px 16px}
+.lg5-ro .ro-cell select{border:0;background:var(--surface2)}
+.lg5-flow .lg-sec{margin:0 0 18px}
+.lg5-flow .lg-sec select{height:48px;border:0;border-radius:12px;background:var(--surface)}
+.lg5-flow .lg-sec small{font:400 13px/1.4 var(--f-body)}
+.lg5-pane .lg-tm b{font:500 15px/1.25 var(--f-body);text-transform:none;letter-spacing:0}
+.lg5-pane .lg-tm em:not(.po-tag){background:var(--tint);color:var(--muted);font:600 11px/1 var(--f-body)}
+.lg5-pane .fz-full select{border-color:transparent;background-color:var(--surface2)}
+/* All matchups on small phones: smaller crests and names that wrap between words, not inside them */
+@media (max-width:420px){.lg5-pane .mu{gap:8px}.lg5-pane .mu .side{gap:7px}.lg5-pane .mu .side .av,.lg5-pane .mu .side .crest{width:28px!important;height:28px!important;font-size:11px}.lg5-pane .mu .side b{font-size:14px;overflow-wrap:normal;word-break:normal;hyphens:none}.lg5-pane .mu .sc{font-size:17px}}
+@media (max-width:380px){.lg5-nm{font-size:24px}}
+@media (min-width:900px){.lg5-hd,.lg5-seg,.lg5-pane,.lg5-hd~.fz-dr,.lg5-flow,.lg5-fb{max-width:760px;margin-left:auto;margin-right:auto}}
+.lg5-skip{display:block;width:100%;height:46px;margin-top:8px;border:0;background:none;color:var(--muted);font:700 15px/46px var(--f-display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.lg5-nm svg{transition:none}.lg5-nm:active{transform:none}}
 </style><style id="bb-theme">
 .bb-pre{display:flex;flex-direction:column;gap:4px;margin:12px 0;border-color:rgba(255,194,61,.45);background:radial-gradient(120% 100% at 0 0,rgba(255,194,61,.14),transparent 60%),var(--card,#132235)}
 .bb-pre b{font:800 1.15rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#FFC23D}.bb-pre span{opacity:.8}
@@ -5000,7 +5069,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v971 · Dec 6';
+const APP_BUILD='v972 · Dec 6';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -11312,17 +11381,22 @@ function fzLineupHTML(g,uid){
 }
 function viewGroups0(){
   const gs=myGroups(),g=curGroup();if(g&&lgSec(g)!==HOME_SEC)secPl(lgSec(g));
-  const newForm=`<form class="card lg-form" id="create-form"><h3>Start a league</h3><p class="muted">Pick a format, name it, then send the invite code to your friends.</p>
-      <div class="lg-modes" role="radiogroup" aria-label="League format">
-        <label class="lg-mode"><input type="radio" name="lg-mode" value="draft" checked><span><b>Snake draft</b><small>Classic fantasy basketball. Take turns picking players, and each player is on only one team. You can change the roster below.</small></span></label>
-        <label class="lg-mode"><input type="radio" name="lg-mode" value="pk"><span><b>Weekly Pick ’em</b><small>Everyone picks the winner of every game each week. Highest percent correct wins. No draft, no lineups.</small></span></label>
-        <label class="lg-mode"><input type="radio" name="lg-mode" value="budget"><span><b>Budget</b><small>Like Premier League fantasy. Build the best team for ${money(CAP_FULL)}, and friends can pick the same players.</small></span></label>
-      </div>
-      <div class="ro-wrap card-sub"><b>Roster spots</b><small class="muted">How many of each position every team gets, in snake draft and budget leagues. Default: 1 PG, 1 SG, 1 SF, 1 PF, 1 C, 1 FLEX and 3 bench spots. Bench players do not score; swap them into a starting spot any time after the draft.</small>${rosterPickerHTML('ro-new',ROSTER_DEFAULT)}</div>
-      ${secSel('new-sec',secOfProfile(myProfile()))}
-      <div class="lg-row"><input id="new-name" maxlength="32" placeholder="League name, like Friday Night Crew" autocomplete="off" aria-label="League name"><button class="btn" type="submit">Create</button></div></form>`;
-  const joinForm=`<form class="card lg-form" id="join-form"><h3>Join a league</h3><p class="muted">Paste the invite code a friend sent you.</p>
-      <div class="lg-row"><input id="join-code" maxlength="12" placeholder="Invite code, like FNL-7Q2K" autocomplete="off" aria-label="Invite code" value="${esc(UI.joinCode||'')}"><button class="btn" type="submit">Join</button></div></form>`;
+  /* v971: New league is a full-screen step flow (name, then format and roster, then the invite screen). Every field stays in
+     one form so the submit handler reads them as before; UI.cl keeps the answers if a background render redraws the form. */
+  const cl=UI.cl||(UI.cl={step:1,name:'',mode:'draft'});
+  const md=(v,t,s)=>`<label class="lg-mode"><input type="radio" name="lg-mode" value="${v}"${(cl.mode||'draft')===v?' checked':''}><span><b>${t}</b><small>${s}</small></span></label>`;
+  const newForm=`<form class="lg5-flow" id="create-form" data-step="${cl.step===2?2:1}" novalidate>
+      <div class="lg5-st" data-s="1"><h2>Name your league</h2><p>Your friends see this name when they join.</p>
+        <input id="new-name" maxlength="32" placeholder="Friday Night Crew" autocomplete="off" aria-label="League name" enterkeyhint="next" value="${esc(cl.name||'')}">
+        <button class="btn fz-go" type="button" data-act="lgStep" data-v="2">Next</button></div>
+      <div class="lg5-st" data-s="2"><h2>How do you want to play?</h2><p>Pick a format. Everything else starts on the usual settings.</p>
+        <div class="lg-modes" role="radiogroup" aria-label="League format">${md('draft','Snake draft','Take turns picking real players. Each player is on one team.')}${md('pk','Weekly Pick ’em','Pick the winner of every game. Best percent correct wins. No draft.')}${md('budget','Budget','Build a team under '+money(CAP_FULL)+'. Friends can pick the same players.')}</div>
+        <details class="ro-wrap lg5-ro" id="ro-new-d"${cl.roOpen?' open':''}><summary><span><b>Roster spots</b><small id="ro-new-sum">${esc(rosterText(cl.ro||ROSTER_DEFAULT))}</small></span><em>Edit</em></summary><p>Bench players do not score. Swap them into a starting spot any time after the draft.</p>${rosterPickerHTML('ro-new',cl.ro||ROSTER_DEFAULT)}</details>
+        ${secSel('new-sec',cl.sec||secOfProfile(myProfile()))}
+        <button class="btn fz-go" type="submit">Create league</button></div></form>`;
+  const joinForm=`<form class="lg5-flow" id="join-form"><div class="lg5-st"><h2>Join a league</h2><p>Type the invite code a friend sent you.</p>
+      <input id="join-code" maxlength="12" placeholder="FNL-7Q2K" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Invite code" value="${esc(UI.joinCode||'')}">
+      <button class="btn fz-go" type="submit">Join league</button></div></form>`;
   const pks=myPKL(),pkMode=!!pks.length&&(UI.lgk==='pk'||!g),pkg=pkMode?(pks.find(x=>x.id===UI.pkli)||pks[0]):null;if(pkg)UI.pkli=pkg.id;
   const fmt=x=>x.mode==='budget'?'Budget':'Snake draft',curId=pkMode?(pkg&&pkg.id):(g&&g.id),curL=pkMode?pkg:g,tot=gs.length+pks.length;
   const rankOf=x=>{try{const st=standingsOf(x),i=st.findIndex(y=>y.uid===ME.uid);return i>=0?`You’re #${i+1} of ${st.length}`:''}catch(_){return ''}};
@@ -11333,18 +11407,25 @@ function viewGroups0(){
   const msec=(t,list,kind)=>list.length?`<div class="fz-ms"><span>${t}</span>${list.map(x=>mrow(x,kind)).join('')}</div>`:'';
   const menu=UI.lgMenu?`<div class="fz-menu" role="menu" aria-label="Your leagues">${msec('Snake draft',gs.filter(x=>x.mode!=='budget'),'')}${msec('Budget',gs.filter(x=>x.mode==='budget'),'')}${msec('Pick ’em',pks,'pk')}
       <div class="fz-mf"><button class="fz-chip" data-act="lgPanel" data-v="new">${FZI.plus}New league</button><button class="fz-chip" data-act="lgPanel" data-v="join">${FZI.key}Join with code</button></div></div>`:'';
-  const topRow=`<div class="fz-bar fz-top">${tot?`<div class="fz-sww"><button class="fz-sw" data-act="lgMenu" aria-haspopup="menu" aria-expanded="${!!UI.lgMenu}"><span>${curL?esc(curL.name):'Choose a league'}</span>${tot>1?`<em aria-label="${tot} leagues">${tot}</em>`:''}${FZI.caret}</button>${menu}</div>`:''}<button class="fz-chip" data-act="ltab" data-v="mock">${FZI.mock}Mock draft</button></div>
-    ${lp==='new'?newForm:lp==='join'?joinForm:''}`;
+  const topRow=`<div class="fz-bar fz-top">${tot?`<div class="fz-sww"><button class="fz-sw" data-act="lgMenu" aria-haspopup="menu" aria-expanded="${!!UI.lgMenu}"><span>${curL?esc(curL.name):'Choose a league'}</span>${tot>1?`<em aria-label="${tot} leagues">${tot}</em>`:''}${FZI.caret}</button>${menu}</div>`:''}<button class="fz-chip" data-act="ltab" data-v="mock">${FZI.mock}Mock draft</button></div>`;
+  /* v971: New league, Join with code and the invite screen right after creating a league take the whole tab */
+  const nwK=UI.lgNew&&UI.lgNew.k,nw=nwK?(nwK==='pk'?S.fgroups:S.groups)[UI.lgNew.id]:null;
+  if(nw||lp==='new'||lp==='join'){
+    const bar=`<div class="fz-bar fz-top lg5-fb">${nw?'':`<button class="fz-chip fz-bk" data-act="lgBack">${FZI.back}Back</button>`}<span class="fz-now" id="lg5-stp">${nw?'Step 3 of 3':lp==='new'?'Step '+(cl.step===2?2:1)+' of 3':''}</span></div>`;
+    if(!nw)return bar+(lp==='new'?newForm:joinForm);
+    return bar+`<section class="lg5-flow"><div class="lg5-st"><h2>Invite your friends</h2><p>${esc(nw.name)} is ready. Send your friends this code. They tap Join with code in Fantasy and type it in.</p>
+      <div class="lg5-code"><code id="code">${esc(nw.code)}</code><button class="fz-chip" data-act="copy" data-code="${esc(nw.code)}">Copy</button></div>
+      <button class="btn fz-go" data-act="${nwK==='pk'?'pklInv':'smsInv'}" data-gid="${esc(UI.lgNew.id)}">Text invite</button>
+      <button class="lg5-skip" data-act="lgNewDone">Go to league</button></div></section>`;
+  }
   if(pkMode)return `<div class="head"><h2>My leagues</h2><p>Pick every winner. Best accuracy wins.</p></div>`+topRow+pklHTML(true);
   if(!g)return `<div class="head"><h2>My leagues</h2><p>Build a lineup and face a friend every week.</p></div>
-    ${lp==='new'?`<div class="fz-bar fz-top"><button class="fz-chip fz-bk" data-act="lgPanel" data-v="new">${FZI.back}Back</button><span class="fz-now">New league</span></div>`:`<section class="fz-none"><h2>No league yet</h2><p>Draft real ${GAME_L==='Game'?'San Diego':'San Diego'} players with your friends, set a lineup and play one of them every week.</p>
-      <button class="btn fz-go" data-act="lgPanel" data-v="new">Start a league</button></section>`}
-    ${lp==='new'?newForm:''}
+    <section class="fz-none"><h2>No league yet</h2><p>Draft real San Diego players with your friends, set a lineup and play one of them every week.</p>
+      <button class="btn fz-go" data-act="lgPanel" data-v="new">Start a league</button></section>
     <ul class="fz-opts">
-      <li><button data-act="lgPanel" data-v="join" aria-expanded="${lp==='join'}"><span class="fz-oi">${FZI.key}</span><span class="fz-ot"><b>Join with code</b><small>Paste the invite code a friend sent you</small></span>${FZI.chev}</button></li>
+      <li><button data-act="lgPanel" data-v="join"><span class="fz-oi">${FZI.key}</span><span class="fz-ot"><b>Join with code</b><small>Type the invite code a friend sent you</small></span>${FZI.chev}</button></li>
       <li><button data-act="ltab" data-v="mock"><span class="fz-oi">${FZI.mock}</span><span class="fz-ot"><b>Try a mock draft</b><small>Practice against AI teams. It never counts.</small></span>${FZI.chev}</button></li>
-    </ul>
-    ${lp==='join'?joinForm:''}`;
+    </ul>`;
   const ids=Object.keys(g.members),cw=CURW(),mem=UI.member&&g.members[UI.member]?UI.member:ME.uid;
   const st=standingsOf(g),myI=st.findIndex(x=>x.uid===ME.uid),me=st[myI];
   const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
@@ -11392,7 +11473,7 @@ function viewGroups0(){
   const SL0=slotsOf(g),ST0=SL0.filter(s=>!s.bench),ro0=lineupOf(g.id,ME.uid),nSet=ST0.filter(s=>pByKey(ro0[s.k])).length,hasB=SL0.some(s=>s.bench);
   const luSec=mem!==ME.uid||UI.luFull?`<section class="card fz-full"><div class="qh"><h3>${mem===ME.uid?'Your lineup':esc(nm(mem))+'’s lineup'}</h3>${mem!==ME.uid?`<button class="btn sm ghost" data-act="member" data-m="${esc(ME.uid)}">Back to mine</button>`:`<button class="btn sm ghost" data-act="lgFull">Done</button>`}</div>
         <div class="tools bare">${scopeSel('scope2')}</div>${lineupHTML(g,mem)}</section>`
-    :`<div class="fz-sh"><h2>Lineup</h2><span>${nSet} of ${ST0.length} set</span></div>${fzLineupHTML(g,ME.uid)}
+    :`<div class="fz-sh"><h2>Week ${cw}</h2><span>${nSet} of ${ST0.length} set</span></div>${fzLineupHTML(g,ME.uid)}
       <button class="fz-more" data-act="lgFull"><span><b>Manage lineup</b><small>${[lgMode(g)==='budget'?'Budget':'',hasB?'Bench':'','swaps','past weeks'].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase())}</small></span>${FZI.chev}</button>`;
   const oth=[...gs.filter(x=>x.id!==g.id).map(x=>[x,'']),...pks.map(x=>[x,'pk'])];
   const othRow=([x,k])=>{const n=Object.keys(x.members).length;let big='',sm='';
@@ -11403,28 +11484,25 @@ function viewGroups0(){
   const othSec=`<div class="fz-sh"><h2>${oth.length===1?'Your other league':oth.length?'Your other leagues':'More leagues'}</h2>${oth.some(([x,k])=>k!=='pk'&&draftInfo(x).status==='live')?'<span class="live">Draft live</span>':''}</div>
     ${oth.length?`<div class="fz-ol">${oth.map(othRow).join('')}</div>`:''}
     <div class="fz-acts"><button class="fz-chip" data-act="lgPanel" data-v="new">${FZI.plus}New league</button><button class="fz-chip" data-act="lgPanel" data-v="join">${FZI.key}Join with code</button></div>`;
-  return `${topRow}
-    ${drCard}
-    <div class="fz-main"><div class="fz-c1">${drDone||!drH?matchup:''}${luSec}</div><div class="fz-c2">${othSec}${standings}</div></div>
-    <section class="lg-hero">
-      <div class="lg-hl"><span class="lbl">League</span><h2>${esc(g.name)}</h2><p>${lgMode(g)==='budget'?'Budget league · '+money(capOf(g))+' cap':'Snake draft league'+(draftInfo(g).status==='done'?' · Draft complete, free agency open':draftInfo(g).status==='live'?' · Draft in progress':' · Draft not started')} · ${ids.length} ${ids.length===1?'team':'teams'} · Week ${cw}${own?' · You run this league':''}</p></div>
-      <div class="lg-stats">
-        <div><small>Your rank</small><b>${myI>=0?ord(myI+1):'—'}</b><small>of ${ids.length}</small></div>
-        <div><small>Record</small><b>${me?`${me.rec.w}-${me.rec.l}${me.rec.t?'-'+me.rec.t:''}`:'0-0'}</b><small>finished weeks</small></div>
-        <div><small>Lineup pts</small><b>${me?f1(me.t):'0.0'}</b><small>${UI.scope==='season'?'this season':'week '+UI.scope}</small></div>
-      </div>
-      <div class="lg-inv"><span class="lbl">Invite code</span><code id="code">${esc(g.code)}</code><button class="btn sm" data-act="copy" data-code="${esc(g.code)}">Copy</button><button class="btn sm lg-sms" data-act="smsInv" data-gid="${esc(g.id)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/></svg>Text invite</button><button class="btn sm ghost" data-act="lgSet" aria-expanded="${!!UI.lgSet}">League settings</button></div>
-    </section>
-    ${UI.lgSet?lgSettingsHTML(g):''}
-    ${drDone?drH:''}
-    <section class="card refcard">${refCard()}</section>
-    ${trophyCard(g,st)}
-    ${poHTML(g)}
-    ${weeklyHTML(g)}
-    ${tradesHTML(g)}
-    ${chatHTML(g)}
-    ${matchupsHTML(g)}
-    <div class="lg-foot"><span class="muted">${own?'You started '+esc(g.name)+'. Deleting it removes it for every team.':'You can rejoin later with the invite code.'}</span><button class="btn sm danger" data-act="${own?'delGroup':'leaveGroup'}" data-coll="groups" data-id="${esc(g.id)}">${own?'Delete league':'Leave league'}</button></div>`;
+  /* v971 league page: a compact header (name opens the league switcher, format, teams, your place), the draft card while the
+     draft is on, then segmented tabs. Matchup: scoreboard, The Weekly, all matchups. Lineup: compact lineup or the full editor,
+     trades. Standings: table, playoffs, draft recap. League: invite, chat, settings, trophy, invite rewards, other leagues, leave/delete. */
+  const tab=['matchup','lineup','standings','league'].includes(UI.lgTab)?UI.lgTab:'matchup';
+  const played=drDone||!drH,recS=me?`${me.rec.w}-${me.rec.l}${me.rec.t?'-'+me.rec.t:''}`:'0-0';
+  const meta=[lgMode(g)==='budget'?'Budget · '+money(capOf(g))+' cap':'Snake draft',ids.length+' '+(ids.length===1?'team':'teams'),played&&myI>=0&&ids.length>1?`You’re ${ordinal(myI+1)}, ${recS}`:'','Week '+cw].filter(Boolean).join(' · ');
+  const head=`<div class="lg5-hd"><div class="fz-bar fz-top"><div class="fz-sww"><button class="lg5-nm" data-act="lgMenu" aria-haspopup="menu" aria-expanded="${!!UI.lgMenu}" aria-label="${esc(g.name)}. Switch league"><span>${esc(g.name)}</span>${FZI.caret}</button>${menu}</div><button class="fz-chip" data-act="ltab" data-v="mock">${FZI.mock}Mock draft</button></div><p>${meta}</p></div>`;
+  const preMu=`<section class="fz-mu"><div class="fz-meta"><span>Week ${cw}</span><span>${ids.length<2?'Waiting for teams':'After the draft'}</span></div><p class="fz-msg">${ids.length<2?`You need at least one opponent. Send your friends the invite code <b class="lg-code">${esc(g.code)}</b>.`:'Matchups start once the draft is done. Each week you face one team, and the higher lineup total wins.'}</p>${ids.length<2?`<div class="fz-ib"><button class="fz-chip" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy code</button></div>`:''}</section>`;
+  const invCard=`<section class="lg5-inv"><div class="lg5-code"><span><small>Invite code</small><code id="code">${esc(g.code)}</code></span><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy</button></div>
+      <p>Friends tap Join with code in Fantasy and type it in. ${ids.length} ${ids.length===1?'team':'teams'} so far, up to ${LG_MAX}.</p>${ids.length<LG_MAX?`<button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button>`:''}</section>`;
+  const setRow=UI.lgSet?lgSettingsHTML(g):`<button class="fz-more" data-act="lgSet" aria-expanded="false"><span><b>League settings</b><small>Format, roster, draft, playoffs and scoring rules</small></span>${FZI.chev}</button>`;
+  const rc=refCard(),foot=`<div class="lg-foot"><span class="muted">${own?'You started '+esc(g.name)+'. Deleting it removes it for every team.':'You can rejoin later with the invite code.'}</span><button class="btn sm danger" data-act="${own?'delGroup':'leaveGroup'}" data-coll="groups" data-id="${esc(g.id)}">${own?'Delete league':'Leave league'}</button></div>`;
+  const pane=tab==='lineup'?luSec+tradesHTML(g)
+    :tab==='standings'?standings+poHTML(g)+(drDone?drH:'')
+    :tab==='league'?invCard+chatHTML(g)+setRow+trophyCard(g,st)+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot
+    :(played?matchup:preMu)+weeklyHTML(g)+matchupsHTML(g);
+  const TABS=[['matchup','Matchup'],['lineup','Lineup'],['standings','Standings'],['league','League']];
+  return `${head}${drCard}<div class="lg5-seg" role="tablist" aria-label="League">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-act="lgTab" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="lg5-pane" data-tab="${tab}">${pane}</div>`;
 }
 
 /* ---------- draft room ----------
@@ -13277,10 +13355,14 @@ document.addEventListener('click',async e=>{
   else if(a==='toGroups')location.hash='#groups';
   else if(a==='rank'){UI.rank=t.dataset.v;render()}
   else if(a==='lgMenu'){UI.lgMenu=!UI.lgMenu;render(true)}
+  else if(a==='lgTab'){UI.lgTab=t.dataset.v;UI.lgMenu=false;render();window.scrollTo(0,0)}
+  else if(a==='lgStep')lgStep(+t.dataset.v);
+  else if(a==='lgBack'){const f=document.getElementById('create-form');if(f&&f.dataset.step==='2')lgStep(1);else{UI.lgp=null;UI.joinCode='';UI.cl=null;render();window.scrollTo(0,0)}}
+  else if(a==='lgNewDone'){UI.lgNew=null;render();window.scrollTo(0,0)}
   else if(a==='lgDraftOpen'){UI.lgDraft=t.dataset.v||null;UI.lgMenu=false;render();window.scrollTo(0,0)}
   else if(a==='lgFull'){UI.luFull=!UI.luFull;render(true)}
   else if(a==='group'){UI.lgMenu=false;UI.gi=id;UI.member=null;UI.lgk='';render()}
-  else if(a==='member'){UI.member=t.dataset.m;render()}
+  else if(a==='member'){UI.member=t.dataset.m;UI.lgTab='lineup';render();window.scrollTo(0,0)}
   else if(a==='mweek'){UI.mw=+t.dataset.w;render()}
   else if(a==='gday'){UI.gday=t.dataset.v;render()}
   else if(a==='gbr'){UI.gbr=!UI.gbr;render()}
@@ -13581,6 +13663,16 @@ document.addEventListener('input',e=>{
   else if(t.dataset&&t.dataset.act==='mfld'){UI.meEntry.vals[t.dataset.k]=Math.max(0,parseInt(t.value,10)||0)}
 });
 const makeCode=(name,fb)=>((name.replace(/[^A-Za-z]/g,'').slice(0,3)||fb).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase());
+/* v971 New league steps: 1 name, 2 format/roster/section (both in #create-form, switched by data-step), 3 invite (after create) */
+function lgStep(n){const f=document.getElementById('create-form'),i=document.getElementById('new-name');if(!f||!i)return;
+  if(n===2&&!i.value.trim()){say('Give your league a name first');i.focus();return}
+  const c=UI.cl||(UI.cl={});c.step=n;c.name=i.value;f.dataset.step=n;const s=document.getElementById('lg5-stp');if(s)s.textContent='Step '+n+' of 3';
+  window.scrollTo(0,0);if(n===1)i.focus()}
+function lgKeep(e){const f=e.target&&e.target.closest&&e.target.closest('#create-form');if(!f)return;const c=UI.cl||(UI.cl={step:1});
+  const i=document.getElementById('new-name'),m=f.querySelector('input[name=lg-mode]:checked'),sc=document.getElementById('new-sec');
+  c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
+document.addEventListener('input',lgKeep);document.addEventListener('change',lgKeep);
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='ro-new-d'&&UI.cl)UI.cl.roOpen=e.target.open},true);
 async function createGroup(coll,name,stateKey){
   if(needJoin('start a league'))return;
   const code=makeCode(name,'GRP'),now=NOW();
@@ -13608,12 +13700,12 @@ async function joinGroup(coll,code,stateKey,quiet){
 document.addEventListener('submit',async e=>{
   e.preventDefault();
   const id=e.target.id;
-  if(id==='create-form'){const n=$('#new-name').value.trim();if(!n){say('Give your league a name first');return}
+  if(id==='create-form'){if(e.target.dataset.step!=='2'){lgStep(2);return}const n=$('#new-name').value.trim();if(!n){lgStep(1);say('Give your league a name first');return}
     if(!myProfile()){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'create',n,m:(document.querySelector('input[name=lg-mode]:checked')||{}).value||'draft',r:readRoster('ro-new')}))}catch(_){}}
     UI.lgp=null;if((document.querySelector('input[name=lg-mode]:checked')||{}).value==='pk'){if(needJoin('start a league'))return;const now=NOW();let ref=null;
       const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,createdAt:now,kind:'pk',sec:newSec('new-sec'),members:{[ME.uid]:now}})},'League created. Send your friends the code.');
-      if(ok&&ref){UI.pkli=ref.id;UI.lgk='pk';render()}return}
-    await createGroup('groups',n,'gi');UI.lgk='';render()}
+      if(ok&&ref){UI.pkli=ref.id;UI.lgk='pk';UI.cl=null;UI.lgNew={k:'pk',id:ref.id};render();window.scrollTo(0,0)}return}
+    const gi0=UI.gi;await createGroup('groups',n,'gi');if(UI.gi&&UI.gi!==gi0){UI.cl=null;UI.lgNew={k:'g',id:UI.gi};UI.lgTab='matchup'}UI.lgk='';render();window.scrollTo(0,0)}
   else if(id==='join-form'){const c=$('#join-code').value.trim().toUpperCase();if(!myProfile()&&c){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'join',c}))}catch(_){}}
     UI.lgp=null;if(await joinGroup('groups',c,'gi',true)==='nf'){if(await joinGroup('fgroups',c,'pkli',true)==='nf')say('No league found for that code');else{UI.lgk='pk';render()}}else{UI.lgk='';render()}}
   else if(id==='pkl-create'){const n=$('#pkl-name').value.trim();if(!n){say('Give your league a name first');return}
@@ -14270,7 +14362,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   document.addEventListener('keydown',e=>{if(pk&&e.key==='Escape')closePk();if(sk&&e.key==='Escape')closeSk()});
   document.addEventListener('click',async e=>{
     const t=e.target.closest&&e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
-    if(a==='lgPanel'){UI.lgp=UI.lgp===t.dataset.v?null:t.dataset.v;UI.lgMenu=false;render();const f=document.querySelector(UI.lgp==='new'?'#new-name':'#join-code');if(f)f.focus()}
+    if(a==='lgPanel'){UI.lgp=UI.lgp===t.dataset.v?null:t.dataset.v;UI.lgMenu=false;UI.lgNew=null;if(t.dataset.v==='new')UI.cl=null;render();window.scrollTo(0,0);const f=document.querySelector(UI.lgp==='new'?'#new-name':'#join-code');if(f)f.focus()}
     else if(a==='lgPick'){if(typeof needJoin==='function'&&needJoin('build a lineup'))return;openPk(t.dataset.slot)}
     else if(a==='lgClear'){await setSlot(t.dataset.slot,null)}
     else if(a==='budFill'||a==='budBest'){const g=curGroup();if(!g)return;

@@ -417,7 +417,6 @@ def transform(s, mp, games, seeds, teams, prior):
     # --- identity ---------------------------------------------------------------------------------------------
     s = rep(s, '<title>Varsity</title>', '<title>Varsity Basketball</title>')
     s = rep(s, '<h1>Varsity</h1><p>High school fantasy football</p>', '<h1>Varsity</h1><p>High school fantasy basketball</p>')
-    s = rep(s, 'Classic fantasy football.', 'Classic fantasy basketball.')
     s = rep(s, 'Play high school football?', 'Play high school basketball?')
     s = rep(s, '<a class="sport-opt on" href="index.html', '<a class="sport-opt" href="index.html')
     s = rep(s, '<a class="sport-opt" href="basketball.html', '<a class="sport-opt on" href="basketball.html')
@@ -532,7 +531,6 @@ def transform(s, mp, games, seeds, teams, prior):
     s = rep(s, "const FG_SPORT='fb';", "const FG_SPORT='bb';")
     s = rep(s, "Over or under on a player’s stats.", "Over or under on a player’s points, rebounds and assists.")
     s = rep(s, "Build your team opens once players have at least 2 games of stats.", "Build your team opens once the season is underway (it starts Nov 14) and players have at least 2 games of stats.")
-    s = rep(s, "Default: 1 QB, 2 RB, 2 WR, 1 TE, 1 FLEX, 1 DL, 1 LB, 1 DB, 1 K and 3 bench spots.", "Default: 1 PG, 1 SG, 1 SF, 1 PF, 1 C, 1 FLEX and 3 bench spots.")
     s = rep(s, "const CAP=70,CAP_FULL=140;", "const CAP=60,CAP_FULL=90;")
     s = rep(s, "const ATS_PAY=1.91,ATS_K=3;", "const ATS_PAY=1.91,ATS_K=2.2;")
     s = rep(s, "L=Math.max(-35,Math.min(35,L));", "L=Math.max(-25,Math.min(25,L));")

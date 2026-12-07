@@ -2,10 +2,11 @@
 usage: python3 tools/ovr/health.py      reads tools/data/ovr_run_fb.json + ovr_run_bb.json (written by update_ovr.py / update_ovr_bb.py)
 Writes ovr/health.json (served with the site, so the admin dashboard can read /ovr/health.json): per section players, 99s and the max allowed,
 % at 95+, estimated positions, guard counts (fake rows, duplicates, games outside the season), non-11-man schools left out, biggest moves.
-Exit 1 (the workflow then publishes nothing) only on a HARD problem: more 99s than the owner's max, an overall outside 45-99, or a section
+Exit 1 (the workflow then publishes nothing) only on a HARD problem: more 99s than the owner's max (1 per 500 players, bb 400, rounded up), an overall outside 45-99, or a section
 that had players and now has none. Everything unusual but possible is a FLAG in the file: the run still publishes."""
 import json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.chdir(ROOT)
+CAP_PER = {'fb': 500, 'bb': 400}
 EST_PCT, MOVE, P95 = {'fb': 35, 'bb': 80}, 12, 2.5   # flag: over 35% (football) / 80% (basketball: listed G/F splits count as estimates) on estimated positions, a move of 12+ in one run, over 2.5% at 95+
 
 
@@ -25,7 +26,8 @@ for sp in ('fb', 'bb'):
     for sec, r in sorted(run['sections'].items()):
         o = old['sections'].get(sec) or {}
         tag = '%s %s' % (sp, sec)
-        if r['n99'] > r['cap99']: hard.append('%s: %d 99s, max allowed %d' % (tag, r['n99'], r['cap99']))
+        cap = -(-r['players'] // CAP_PER[sp])   # owner Dec 6 (v961): 1 per 500 players (basketball 400), rounded up; checked here on its own, not taken from the engine
+        if r['n99'] > min(cap, r['cap99']): hard.append('%s: %d 99s, max allowed %d' % (tag, r['n99'], cap))
         if r['players'] and (r['min'] < 45 or r['max'] > 99): hard.append('%s: overall outside 45-99 (%s-%s)' % (tag, r['min'], r['max']))
         if not r['players'] and o.get('players', 0) > 50: hard.append('%s: 0 players (had %d)' % (tag, o['players']))
         if r['estimated_pct'] > EST_PCT[sp]: flags.append('%s: %.0f%% of players on estimated positions' % (tag, r['estimated_pct']))
@@ -43,7 +45,7 @@ for sp in ('fb', 'bb'):
         if sec not in run['sections']: flags.append('%s %s: not rebuilt this run (kept its last file)' % (sp, sec))
     out[sp] = {'built': run.get('built'), 'sections': S}
 H = {'ok': not hard, 'hard': hard, 'flags': flags,
-     'rules': '99 only if earned (standard score rounds to 99) with 6+ games, at most 8 per 4,000 players per section (rounded down); '
+     'rules': '99 only if earned (standard score rounds to 99) with 6+ games, at most 1 per 500 players per section (basketball 400), rounded up; '
               'no 6/8/9-man football; basketball games before Nov 1 dropped; listed positions win, estimates marked; fake/duplicate rows skipped',
      **out}
 os.makedirs('ovr', exist_ok=True)

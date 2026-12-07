@@ -2,7 +2,7 @@
 Same engine as update_ovr.py: statewide team ratings, each game's stats weighted by the opponent (scaled within the section), players ranked
 in their section, 60% fantasy points per game / 30% position stats per game / 10% season total, teammates have stats but he has none = 0.
 This season counts against a starting rating (old overall pulled 15% to average, new player 62) that is worth 4 games. First run: at most 5
-from the old number; after that at most 3.5 per new week. Playoff loss (from Feb 13) locks. 99 only if earned, 6+ games, at most 8 per 4,000 players per section (owner Dec 6). Seniors are not removed.
+from the old number; after that at most 3.5 per new week. Playoff loss (from Feb 13) locks. 99 only if earned, 6+ games, at most 1 per 400 players per section, rounded up (owner Dec 6, v961). Seniors are not removed.
 Writes ovr.js bb, ovr/bb-<section>.json, tools/data/ovr_state_bb.json."""
 import os, sys, json, glob, subprocess, tempfile, collections, datetime as dt, re
 import numpy as np
@@ -15,7 +15,7 @@ STEP, FIRST, PULL, PRIOR_G, NEW, PO = 3.5, 5, .15, 4, 62, '2027-02-13'
 W1 = dt.date(2026, 11, 9); SEASON = 2026
 STATE = 'tools/data/ovr_state_bb.json'
 EARN99, MIN99G = 98.5, 6   # owner Dec 6: a 99 must be earned (score rounds to 99) with 6+ games
-def MAX99(n): return 8 * n // 4000   # owner Dec 6: at most 8 per 4,000 players per section, rounded down (a max, not a quota)
+def MAX99(n): return -(-n // 400)   # owner Dec 6 (v961): at most 1 per 400 players per section, rounded UP (1,225 -> 4); a max, not a quota
 OUTSIDE = json.load(open('tools/data/outside_teams.json'))['bb']
 KEY = {'PG': ['pts', 'ast', 'stl'], 'SG': ['pts', 'tpm', 'stl'], 'SF': ['pts', 'reb', 'stl'], 'PF': ['reb', 'pts', 'blk'], 'C': ['reb', 'blk', 'pts']}
 low = lambda s: re.sub(r'[^a-z]', '', s.lower())
@@ -128,7 +128,7 @@ for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
         if base is not None: lim = FIRST if flag else STEP; v = float(np.clip(v, base - lim, base + lim))
         st[k] = [None if base is None else round(float(base), 2), round(float(v), 2), k in out, SEASON, flag, round(float(start), 2)]
     final = {k: int(max(45, min(99, round(q[1])))) for k, q in st.items()}
-    # owner Dec 6: a 99 only if earned (this run's score rounds to 99 and 6+ games), at most 8 per 4,000 players in the section (rounded down),
+    # owner Dec 6: a 99 only if earned (this run's score rounds to 99 and 6+ games), at most MAX99 in the section,
     # best scores first; a tie that would pass the max gets none; any other 99 becomes 98
     cand = sorted((k for k in final if final[k] == 99 and k in target and target[k][0] >= EARN99 and target[k][1] >= MIN99G), key=lambda k: -target[k][0])
     cap = MAX99(len(final))

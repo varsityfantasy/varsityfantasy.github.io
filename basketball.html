@@ -4277,7 +4277,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v960 · Dec 6';
+const APP_BUILD='v961 · Dec 6';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -6257,7 +6257,7 @@ const ovrOf=k=>{const v=k&&((window.OVR_ALL||{})[FG_SPORT]||{})[k];if(!v&&typeof
    average, 2 games) and season total, each measured against his own position and ranked against everyone, plus his rank in the position's
    key stats. FALLBACK ONLY (owner Dec 6): every section now has ovr/<section>.json from tools/ovr/update_ovr.py (the OVERALL STANDARD); this runs only
    for a section without that file. It is the OLD recipe: weights 37.6% pts/game, 28.2% season total, 28.2% key stats, no opponent strength,
-   OVR = 70 + 11 x normal score, QB +3, WR and DL -0.3, DB x0.97, kept in 45-99, and the same 99 rule as the engine (earned, 6+ games, max 8 per 4,000). */
+   OVR = 70 + 11 x normal score, QB +3, WR and DL -0.3, DB x0.97, kept in 45-99, and the same 99 rule as the engine (earned, 6+ games, max 1 per 500 players, basketball 400, rounded up). */
 const _ninv=p=>{p=Math.min(1-1e-9,Math.max(1e-9,p));const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];
   if(p<.02425){const q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
   if(p>1-.02425){const q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
@@ -6273,8 +6273,8 @@ function secOvr(sc){const S_=SECP[sc];if(!S_)return{};if(S_.ovr)return S_.ovr;if
     const ks=OVR_KEYS[g]||OVR_KEYS.DEF,ps=ks.map(k=>_pctl(L.map(r=>r.s[k]||0)));L.forEach((r,i)=>{r.pk=ps.reduce((a,x)=>a+x[i],0)/ps.length})});
   const pg=_pctl(R.map(r=>r.zs)),pt=_pctl(R.map(r=>r.zt)),w=R.map((r,i)=>(.376*pg[i]+.282*pt[i]+.282*r.pk)/.94),P=_pctl(w);
   const raw=R.map((r,i)=>{let v=70+11*_ninv(P[i]);if(r.g==='QB')v+=3;if(r.g==='WR'||r.g==='DL')v-=.3;if(r.g==='DB')v*=.97;return v});
-  /* owner Dec 6: a 99 only if earned (score rounds to 99, 6+ games), at most 8 per 4,000 players in the section (rounded down), best first; a tie past the max gets none */
-  const cap0=Math.floor(8*R.length/4000),c99=R.map((r,i)=>i).filter(i=>raw[i]>=98.5&&R[i].gp>=6).sort((a,b)=>raw[b]-raw[a]);let cap=cap0;while(cap>0&&cap<c99.length&&raw[c99[cap]]===raw[c99[cap-1]])cap--;const top=new Set(c99.slice(0,cap));
+  /* owner Dec 6 (v961): a 99 only if earned (score rounds to 99, 6+ games), at most 1 per 500 players (basketball 400) in the section, rounded up, best first; a tie past the max gets none */
+  const cap0=Math.ceil(R.length/(FG_SPORT==='bb'?400:500)),c99=R.map((r,i)=>i).filter(i=>raw[i]>=98.5&&R[i].gp>=6).sort((a,b)=>raw[b]-raw[a]);let cap=cap0;while(cap>0&&cap<c99.length&&raw[c99[cap]]===raw[c99[cap-1]])cap--;const top=new Set(c99.slice(0,cap));
   R.forEach((r,i)=>{o[r.p.key]=Math.max(45,Math.min(top.has(i)?99:98,Math.round(raw[i])))})}catch(_){}return o}
 const secOvrOf=k=>{const p=secByKey(k);return p?secOvr(p.sec)[k]||0:0};
 const ovrTag=p=>{const o=p&&ovrOf(p.key);return o?`<em class="ovr-t" title="Overall">${o}<i>OVR</i></em>`:''};

@@ -2,7 +2,7 @@
 Writes the fb part of ovr.js (San Diego; bb untouched), ovr/<section>.json and tools/data/ovr_state.json. Then bump APP_BUILD + sw.js CACHE.
 Rules: team ratings from all results; each game's stats weighted by that opponent (scaled within the player's section); players ranked only in
 their section; 25% fantasy points per game / 10% fantasy season total / 65% position stats per game (owner Dec 5); no game = bye; teammates have stats but he has none = 0; a team
-with no stats = skipped; 99 only if earned, at most 8 per 4,000 players per section (owner Dec 6); playoff loss (week 12+) or finished schedule locks the rating; moves at most 3.5 per new week (first run: San Diego 5 from the
+with no stats = skipped; 99 only if earned with 6+ games, at most 1 per 500 players per section, rounded up (owner Dec 6, v961); playoff loss (week 12+) or finished schedule locks the rating; moves at most 3.5 per new week (first run: San Diego 5 from the
 old live number, a new section straight to its target); new season starts 15% of the way back to average and counts like 4 games (new players 62); The owner's manual
 99s stay 99. Seniors are NOT removed (owner will say when). Do not run make_ovr.py's football output over this."""
 import os, sys, json, glob, subprocess, tempfile, collections, datetime as dt, re
@@ -16,7 +16,7 @@ STEP, FIRST, PULL, PRIOR_G, NEW, PO_WEEK = 3.5, 5, .15, 4, 62, 12
 _QP = [(0, 98.4), (.002, 98.4), (.008, 94.5), (.025, 89.5), (.070, 84.5), (.160, 79.5), (.420, 69.5), (.750, 60), (1, 45)]   # owner Dec 1: stricter. 99 is separate: at most N99 per section (8 per 3,900 players)   # top share -> rating (~40 players 95+ of 3,900)
 EARN99 = 98.5   # owner Dec 6: a 99 must be earned: the standard's own score (70 + 11 x normal score of the section rank, QB +3, DB +3, WR/DL -0.3) rounds to 99 or more
 MIN99G = 6   # owner Dec 6: a 99 needs 6 or more games played
-def MAX99(n): return 8 * n // 4000   # owner Dec 6: at most 8 per 4,000 players in a section, rounded down (a max, never a quota to fill; under 500 players = no 99s)
+def MAX99(n): return -(-n // 500)   # owner Dec 6 (v961): at most 1 per 500 players in a section, rounded UP (200 -> 1, 501 -> 2, 4,000 -> 8); a max, never a quota to fill
 def QUOTA(p): return float(np.interp(p, [a for a, b in _QP], [b for a, b in _QP]))
 MANUAL99_FILE = 'tools/data/ovr_state.json'
 OUTSIDE = json.load(open('tools/data/outside_teams.json'))['fb']   # hand-set opponents (any team outside a section)
@@ -101,12 +101,14 @@ def ratings(week):
         _rc[week] = R
     return _rc[week]
 # owner Dec 6: six-man, eight-man and nine-man football players get no overall and do not count in their section. Source: MaxPreps' own
-# league/division labels in api/v1/sections/*/fb/teams.json ('(6 Man)', '8-Man Freelance', 'Division 8 Man', '(9 Man)').
+# league/division labels in api/v1/sections/*/fb/teams.json and data/sections/*.json ('(6 Man)', '8-Man Freelance', 'Division 8 Man', '(9 Man)').
 _NM = re.compile(r'\b(6|six|8|eight|9|nine)[ -]?man\b', re.I)
 NON11, NON11_NAME = set(), collections.defaultdict(set)
-for f in glob.glob('api/v1/sections/*/fb/teams.json'):
-    for t in json.load(open(f))['teams']:
-        if _NM.search('%s | %s' % (t.get('division') or '', t.get('league') or '')): NON11.add(t['id']); NON11_NAME[f.split('/')[3]].add(low(t['name']))
+for f in glob.glob('api/v1/sections/*/fb/teams.json') + glob.glob('data/sections/*.json'):   # both: a stale committed api once lacked the labels
+    if f.endswith('index.json'): continue
+    sec_ = f.split('/')[3] if f.startswith('api') else os.path.basename(f)[:-5]
+    for t in json.load(open(f)).get('teams' if f.startswith('api') else 'schools') or []:
+        if _NM.search('%s | %s' % (t.get('division') or '', t.get('league') or '')): NON11.add(t['id']); NON11_NAME[sec_].add(low(t['name']))
 def pctiles(v):
     v = np.asarray(v, float); s = np.sort(v)
     return (np.searchsorted(s, v, 'left') + np.searchsorted(s, v, 'right')) / 2 / len(v)

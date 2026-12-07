@@ -10,7 +10,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | `docs/ROUTING.md` | 2 KB | Which agent fixes which problem | Before sending agents | Read whole (small) |
 | `docs/DOCMAP.md` | 7 KB | This index | Before opening any other doc or big file | Read whole |
 | `docs/NOTES.md` | 10 KB | Accounts, basketball decisions, other sections, MaxPreps, marketing, owner to-dos | Background on one topic | Pick a section below, read only its lines |
-| `docs/HISTORY.md` | 420 KB | One note per version (why things are the way they are) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
+| `docs/HISTORY.md` | 421 KB | One note per version (why things are the way they are) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
 | `docs/SCORES_TASK.md` | 4 KB | Daily scores scheduled-task prompt | Recreating the scores task | Read whole (small) |
 | `docs/API.md` | 2 KB | Read-only public API v1 | API work only | Read whole (small) |
 | `README.md` | 3 KB | Repo overview | Rarely | Read whole (small) |
@@ -52,7 +52,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-637 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+638 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v924 (L1939), v923 (L1938), v911 (L1912), v903 (L1900), v901 (L1898), v899 (L1896), v888 (L1887), v847 (L1839)
 - **Bowl run game:** v960 (L1991), v925 (L1940), v924 (L1939), v913 (L1921), v904 (L1901), v903 (L1900), v901 (L1898), v899 (L1896)
@@ -67,7 +67,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Overalls (OVR):** v960 (L1991), v942 (L1957), v933 (L1944), v886 (L1885), v885 (L1884), v884 (L1883), v883 (L1878), v882 (L1877)
 - **Tokens/wagers/rewards:** v915 (L1927), v879 (L1874), v580 (L1076), v561 (L1015), v559 (L1009), v558 (L1006), v555 (L991), v549 (L973)
 - **Onboarding/sign-up:** v915 (L1927), v854 (L1851), v853 (L1850), v787 (L1722), v785 (L1717), v553 (L985), v550 (L976), v488 (L750)
-- **Basketball:** v960 (L1991), v927 (L1942), v921 (L1934), v918 (L1932), v902 (L1899), v896 (L1894), v894 (L1893), v857 (L1853)
+- **Basketball:** v961 (L1992), v960 (L1991), v927 (L1942), v921 (L1934), v918 (L1932), v902 (L1899), v896 (L1894), v894 (L1893)
 - **Scores & box scores:** v927 (L1942), v918 (L1932), v902 (L1899), v896 (L1894), v894 (L1892), v881 (L1876), v794 (L1731), v778 (L1666)
 - **Schedules:** v927 (L1942), v918 (L1932), v902 (L1899), v894 (L1893), v879 (L1874), v791 (L1730), v755 (L1626), v719 (L1548)
 - **Logos & schools:** v960 (L1991), v953 (L1982), v950 (L1970), v942 (L1957), v927 (L1942), v921 (L1934), v905 (L1902), v857 (L1853)
@@ -77,7 +77,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Performance:** v912 (L1919), v894 (L1893), v880 (L1875), v844 (L1836), v752 (L1613), v748 (L1609), v745 (L1606), v738 (L1599)
 - **Service worker/PWA:** v947 (L1966), v855 (L1852), v848 (L1840), v755 (L1626), v436 (L451), v415 (L382), v414 (L381), v320 (L134)
 
-Latest 10 notes: v960 (L1991), v959 (L1986), v955 (L1984), v953 (L1983), v953 (L1982), v952 (L1978), v951 (L1973), v950 (L1970), v949 (L1968), v948 (L1967)
+Latest 10 notes: v961 (L1992), v960 (L1991), v959 (L1986), v955 (L1984), v953 (L1983), v953 (L1982), v952 (L1978), v951 (L1973), v950 (L1970), v949 (L1968)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

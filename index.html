@@ -90,6 +90,13 @@
 .pko-up i:nth-child(1){animation-delay:.3s}.pko-up i:nth-child(2){animation-delay:.15s}
 .pko-c .pko-eqb{position:absolute;bottom:-32px;left:50%;transform:translateX(-50%);z-index:4;background:#2fe36b;color:#06240f;border:0;font-weight:800;padding:5px 14px;white-space:nowrap}
 @keyframes pkoUp{0%,100%{opacity:.65}50%{opacity:1}}
+
+/* v993 (owner): player and team open as full pages, not sheets: #drawer covers the screen on the night background, content column centered on wide screens */
+#drawer.dr{background:var(--bg);backdrop-filter:none;display:block}
+#drawer .dp{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;background:var(--bg);box-shadow:none;transform:none;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,calc((100% - 760px)/2),env(safe-area-inset-right,0px)) max(28px,env(safe-area-inset-bottom,0px)) max(16px,calc((100% - 760px)/2),env(safe-area-inset-left,0px))}
+#drawer .dp::before{display:none!important}
+#drawer .dp-back{margin:0 0 2px}
 </style>
 <title>Varsity</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -10597,8 +10604,8 @@ function sbPlayerSheet(id,gi){
   const same=D.players.map((y,i)=>({y,i})).filter(o=>o.y[2]===r[2]),prk=same.findIndex(o=>o.i===gi)+1;
   const rows=keys.filter(k=>st[k]).map(k=>[k,st[k]]);
   const tr=rows.map(([k,v])=>`<tr><td>${esc(LABEL[k]||k)}</td><td class="n">${Math.round(v*10)/10}</td><td class="n">${(PTS[k]||0)?f1(v*PTS[k]):'—'}</td></tr>`).join('');
-  return `<aside class="dp" role="dialog" aria-modal="true" aria-label="${esc(r[0])}">
-    <div class="dh"><div class="dhl">${av(r[0],r[1],56)}<div><h2>${gi<10?`<span class="nmt">${esc(r[0])}<em class="top10">TOP 10</em></span>`:esc(r[0])}</h2><div class="sub">${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}, ${r[3]} game${r[3]===1?'':'s'}</span></div></div></div><div class="dh-btns"><button class="btn ghost sm" data-act="close" id="dclose">Close</button></div></div>
+  return `<aside class="dp" role="dialog" aria-modal="true" aria-label="${esc(r[0])}"><div class="t2-back dp-back"><button type="button" data-act="close" id="dclose">${t2ic('back',2.4)}<span>Back</span></button></div>
+    <div class="dh"><div class="dhl">${av(r[0],r[1],56)}<div><h2>${gi<10?`<span class="nmt">${esc(r[0])}<em class="top10">TOP 10</em></span>`:esc(r[0])}</h2><div class="sub">${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}, ${r[3]} game${r[3]===1?'':'s'}</span></div></div></div></div>
     <div class="big"><div><span class="lbl">Season pts</span><b>${f1(r[4])}</b></div><div><span class="lbl">Per game</span><b>${f1(per)}</b></div><div><span class="lbl">${r[2]?esc(r[2])+' rank':'Rank'}</span><b>#${r[2]?prk:gi+1}</b></div></div>
     <div class="sx-tiles" style="margin:10px 0"><div class="sx-tile"><div class="sx-tb"><b>#${gi+1}</b><small>in ${esc(SECTIONS[id].name)}</small></div></div><div class="sx-tile"><div class="sx-tb"><b>${esc(line(pos,st))}</b><small>season line</small></div></div></div>
     <div class="scroll"><table><thead><tr><th>Stat</th><th class="n">Total</th><th class="n">Pts</th></tr></thead><tbody>${tr}</tbody></table></div>
@@ -10823,8 +10830,8 @@ function tmSheet(o){
     +bx('Streak',st,done.length?'current':'')
     +bx('Schedule',sos?Math.round(sos.pct*100)+'%':'—',sos?sos.label+' · #'+fmtK(sos.rank):'opponents’ win %')
     +bx('Last 5',done.length?`<span class="tm-form">${done.slice(-5).map(g=>`<i class="${g.res}">${g.res}</i>`).join('')}</span>`:'—','');
-  return `<aside class="dp tm-dp" role="dialog" aria-modal="true" aria-label="${esc(o.name)}">
-    <div class="dh"><div class="dhl">${o.logo}<div><h2>${esc(o.name)}</h2><div class="sub"><span>${esc(o.sub||'')}</span></div></div></div><div class="dh-btns"><button class="btn ghost sm" data-act="close" id="dclose">Close</button></div></div>
+  return `<aside class="dp tm-dp" role="dialog" aria-modal="true" aria-label="${esc(o.name)}"><div class="t2-back dp-back"><button type="button" data-act="close" id="dclose">${t2ic('back',2.4)}<span>Back</span></button></div>
+    <div class="dh"><div class="dhl">${o.logo}<div><h2>${esc(o.name)}</h2><div class="sub"><span>${esc(o.sub||'')}</span></div></div></div></div>
     <div class="tm-bxs">${boxes}</div>${tmTabs(o.T,o.nInj)}${o.body}</aside>`;
 }
 /* game by game: one bar per finished game, up for a win, down for a loss, height = margin */
@@ -10849,7 +10856,7 @@ function tmMakeup(ps){
   return tmSh('Roster makeup',P.length+' players')+(cn?`<div class="tm-mkr">${seg(cl,cn)}</div>`:'')+`<div class="tm-mkr tm-mkp">${seg(Object.fromEntries(Object.entries(pos).sort((a,b)=>b[1]-a[1])),P.length)}</div>`;
 }
 function openTeam(st){
-  UI.tmS=st;if(!UI.ttab)UI.ttab='ov';const d=$('#drawer');if(!d)return;
+  UI.tmS=st;UI.tmBack=null;if(!UI.ttab)UI.ttab='ov';const d=$('#drawer');if(!d)return;
   drawTeam(true);sheetPush();
 }
 function drawTeam(fresh){
@@ -12616,8 +12623,8 @@ function drawerHTML(p){
       else if(!nextDone){nextDone=true;rows.push(`<tr class="dim"><td>${lb}</td><td>${m.d<=TODAY()?'Not reported yet':'Next game'}</td><td class="n">—</td></tr>`)}});
     return rows.reverse().join('')})();
   const twNote=tw?`<p class="tw-note"><b>Two-way player</b><button class="btn sm ghost" data-act="player" data-id="${esc(tw.key)}">Open ${tw.pos==='DEF'?'DEF':tw.pos} card</button></p>`:'';
-  return `<aside class="dp" role="dialog" aria-modal="true" aria-label="${esc(p.name)}">
-    <div class="dh"><div class="dhl">${av(p.name,p.school,56)}<div><h2>${T10W(p,esc(p.name))}</h2><div class="sub">${pb(p.pos,p.sub,p.est)}${gtag(p)}<span>${slogo(p.school)}${p.ext?secTlk(p.sec,p.school):tlk(p.school)}, ${tw?played:ng} game${(tw?played:ng)===1?'':'s'}</span></div></div></div><div class="dh-btns"><button class="btn sm" data-act="pshare" data-id="${esc(p.key)}">Share</button><button class="btn ghost sm" data-act="close" id="dclose">Close</button></div></div>
+  return `<aside class="dp" role="dialog" aria-modal="true" aria-label="${esc(p.name)}"><div class="t2-back dp-back"><button type="button" data-act="close" id="dclose">${t2ic('back',2.4)}<span>Back</span></button></div>
+    <div class="dh"><div class="dhl">${av(p.name,p.school,56)}<div><h2>${T10W(p,esc(p.name))}</h2><div class="sub">${pb(p.pos,p.sub,p.est)}${gtag(p)}<span>${slogo(p.school)}${p.ext?secTlk(p.sec,p.school):tlk(p.school)}, ${tw?played:ng} game${(tw?played:ng)===1?'':'s'}</span></div></div></div><div class="dh-btns"><button class="btn sm" data-act="pshare" data-id="${esc(p.key)}">Share</button></div></div>
     <div class="big"><div><span class="lbl">Season pts</span><b>${f1(total)}</b></div><div><span class="lbl">Per game</span><b>${f1(avg)}</b></div>${p.totN?'':`<div><span class="lbl">${BEST_L}</span><b>${f1(best)}</b></div>`}${ovrOf(p.key)?`<div><span class="lbl">Overall</span><b>${ovrOf(p.key)}</b></div>`:''}</div>
     ${twNote}
     ${totals}
@@ -12633,7 +12640,7 @@ function drawerHTML(p){
 /*@file js/33-player-sheet-push-gate.js*/
 function openPlayer(key){
   const p=pByKey(key);if(!p)return;
-  const d=$("#drawer");d.dataset.id=key;delete d.dataset.tm;{const h=drawerHTML(p);d.innerHTML=h;d.__html=h}d.hidden=false;
+  const d=$("#drawer");UI.tmBack=d&&!d.hidden&&d.dataset.tm&&UI.tmS?UI.tmS:(d&&!d.hidden&&d.dataset.id?UI.tmBack:null);d.dataset.id=key;delete d.dataset.tm;{const h=drawerHTML(p);d.innerHTML=h;d.__html=h}d.hidden=false;
   const c=$('#dclose');if(c)c.focus();
   sheetPush();
 }
@@ -12641,9 +12648,11 @@ function openPlayer(key){
    opening a sheet adds a history entry, Back removes it, and a popstate closes the sheet */
 let SHEET=false;
 function sheetPush(){if(SHEET)return;try{history.pushState({sheet:1},'',location.href);SHEET=true}catch(_){}}
-function sheetClose(){if(SHEET){try{history.back();return}catch(_){SHEET=false}}closePlayer();closeNotes()}
-window.addEventListener('popstate',()=>{if(SHEET){SHEET=false;closePlayer();closeNotes()}});
-function closePlayer(){closeCard();const d=$('#drawer');if(!d)return;d.hidden=true;d.innerHTML='';delete d.dataset.id;delete d.dataset.tm;UI.tmS=null}   /* v897: null-safe (error log: '#drawer' missing on some devices) */
+function sheetClose(){if(SHEET){try{history.back();return}catch(_){SHEET=false}}closePlayer(1);closeNotes()}
+window.addEventListener('popstate',()=>{if(SHEET){SHEET=false;closePlayer(1);closeNotes()}});
+function closePlayer(back){closeCard();const d=$('#drawer');if(!d)return;
+  if(back&&UI.tmBack&&d.dataset.id&&!d.hidden){UI.tmS=UI.tmBack;UI.tmBack=null;drawTeam(true);sheetPush();return}   /* v993: Back on a player opened from a team page goes back to the team */
+  UI.tmBack=null;d.hidden=true;d.innerHTML='';delete d.dataset.id;delete d.dataset.tm;UI.tmS=null}   /* v897: null-safe (error log: '#drawer' missing on some devices) */
 /* live refresh of an open player card: unchanged -> leave it alone; changed -> redraw but keep the scroll position (no focus jump) */
 function refreshDrawer(){const d=$('#drawer');if(!d.hidden&&d.dataset.tm&&!d.dataset.id&&UI.tmS){drawTeam(false);return}if(!d.hidden&&d.dataset.id){const p=pByKey(d.dataset.id);if(!p){closePlayer();return}
   const h=drawerHTML(p);if(h===d.__html)return;const sp=d.querySelector('.dp'),y=sp?sp.scrollTop:0;d.innerHTML=h;d.__html=h;const np=d.querySelector('.dp');if(np){np.style.animation='none';np.scrollTop=y}}}
@@ -13713,7 +13722,7 @@ function guestGate(){if(!window.AUTH_READY&&NEEDS_SERVER)return;if(ME.mode==='li
 window.addEventListener('hashchange',route);
 /* phones: swipe a player card (or notifications) down to close it. Works when the sheet is scrolled to the top. */
 (()=>{let y0=0,x0=0,dy=0,t0=0,dp=null,drag=false;
-  document.addEventListener('touchstart',e=>{const d=e.target.closest('.dr .dp');if(!d||innerWidth>=760||e.touches.length>1)return;
+  document.addEventListener('touchstart',e=>{const d=e.target.closest('.dr .dp');if(!d||d.closest('#drawer')||innerWidth>=760||e.touches.length>1)return;
     if(d.scrollTop>0&&!e.target.closest('.dh'))return;dp=d;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;t0=Date.now();drag=false},{passive:true});
   document.addEventListener('touchmove',e=>{if(!dp)return;const y=e.touches[0].clientY-y0,x=e.touches[0].clientX-x0;
     if(!drag){if(Math.abs(y)<8)return;if(y<0||Math.abs(x)>Math.abs(y)||(dp.scrollTop>0&&!e.target.closest('.dh'))){dp=null;return}drag=true;dp.style.transition='none'}

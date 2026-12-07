@@ -362,7 +362,7 @@ button.row:hover{background:var(--tint)}
 }
 
 /* cards and groups */
-.card{border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:16px;min-width:0}
 .gtabs{display:flex;flex-wrap:wrap;gap:8px}
@@ -706,7 +706,7 @@ body{background:radial-gradient(ellipse at 15% -10%,rgba(40,80,170,.22),transpar
 
 
 .gate,.invite{background:linear-gradient(135deg,#030914,#0D2350)}
-.card{border-color:var(--line);background:linear-gradient(160deg,var(--surface),var(--surface2))}
+.card{border-color:transparent;background:var(--surface)}   /* v968 theme pass: flat 5B surfaces, no outline */
 .note{border-color:var(--line);background:var(--surface2)}
 .metric{border-color:var(--line);background:linear-gradient(150deg,var(--surface),var(--tint))}
 
@@ -984,7 +984,7 @@ select option{background:#0B1730;color:#EAF0F8}
   body:not([data-view="league"]) #banner .note:has(.pill.approved){display:none}
   .head h2{font-size:1.9rem!important}.head p{font-size:.88rem;margin-top:4px}
   body[data-view="league"] .head p{display:none}
-  .card{padding:16px!important;border-radius:18px}
+  .card{padding:16px!important;border-radius:16px}
   .two{grid-template-columns:1fr!important}
   /* filters: one swipeable row of positions, the two dropdowns side by side */
   .tools{padding:10px!important;gap:10px!important;border-radius:16px}
@@ -2024,7 +2024,7 @@ html.dx-on #toast.top{top:auto!important;bottom:calc(190px + env(safe-area-inset
   .mast-mini .bell{width:44px;height:44px}
 }
 @media (max-width:759px) and (prefers-reduced-motion:reduce){.mast-mini{transition:none}}
-.pv ul{margin:6px 0 0 18px;display:grid;gap:6px}.pv p{margin:4px 0 0}
+
 
 .ib{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:10px;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--muted,#8aa0b8);font:700 13px/1 Georgia,serif;font-style:italic;vertical-align:middle;cursor:pointer;opacity:.85}
 .ib[aria-expanded=true]{color:#FFC23D;opacity:1}
@@ -3923,6 +3923,84 @@ body.t2-lock{overflow:hidden}
 .me5 .rkt:not(.wkt) th{white-space:normal;line-height:1.15;vertical-align:bottom}
 .me5 .rkt:not(.wkt) td>small{display:block;margin-top:3px;font-size:12px}
 @media (prefers-reduced-motion:reduce){.me5-cta:active,.me5-save:active{transform:none}}
+/* v968 theme pass: the screens the 5B redesign did not rebuild get its look. Flat surfaces, quiet italic section titles
+   (no colored underline), list rows like the Me tab, blue for selected, gold only for the main action, wins and scores. */
+/* page titles on sub-pages (Shop, Locker, Account, Privacy, Team, Stat desk, minigames) */
+.head h2{font-size:26px!important;line-height:1!important;padding-bottom:0!important;font-style:italic;letter-spacing:.02em!important}
+.head h2::after{display:none!important}
+.head{margin-bottom:2px}
+.head .ib{width:20px;height:20px;margin-left:8px;border-width:1px;font-size:12px;opacity:.7;vertical-align:3px}
+.head .ib-pop{border:0;background:var(--surface);border-radius:12px;font-size:14px}
+a.t2-bk,.t2-back a{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 4px;margin-left:-4px;border-radius:9px;color:var(--muted);font:800 15px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;text-decoration:none}
+.t2-back a svg{width:18px;height:18px}
+/* section titles inside cards: same as the 5B section headers */
+.card:not(.lk-pack)>h3,.card>.qh>h3,.card>h2{font:italic 800 18px/1.1 var(--f-display)!important;font-size:18px!important;letter-spacing:.02em!important;text-transform:uppercase}
+.card>.qh{align-items:baseline}
+/* secondary buttons inside cards: an outlined chip, so gold stays for the one main action */
+.th-chip,.lk-top .btn,.lg-hero .btn,.tro-card .btn,.tr-card>.qh .btn,.lg-acts .btn,.cmp-card .qh .btn{min-height:34px;height:auto;padding:8px 13px!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important;font:700 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;filter:none!important;animation:none!important}
+.lg-acts .btn:disabled{opacity:.45}
+/* Shop and Locker rows (gifts, prizes, free packs, Send a gift): Me-style rows with a small gold action on the right */
+section.lk-free,section.sh-gift,section.lk-adp{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between;gap:12px!important;padding:14px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important;text-align:left!important}
+section.lk-free>div,section.sh-gift>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+section.lk-free b,section.sh-gift b,section.lk-adp b{font:500 15px/1.25 var(--f-body)!important;color:var(--ink);text-transform:none!important;letter-spacing:0!important}
+section.lk-free small,section.sh-gift small,section.lk-adp small{display:block;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted)}
+section.lk-free .btn,section.sh-gift .btn,section.lk-adp .btn{flex:none;align-self:center;width:auto!important;min-height:34px;padding:8px 13px!important;margin:0!important;border:0!important;border-radius:18px!important;background:rgba(255,194,61,.14)!important;box-shadow:none!important;color:#FFC23D!important;font:800 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;white-space:nowrap;animation:none!important;transform:none!important}
+section.lk-free .btn::after{display:none!important}
+section.lk-free .btn:disabled,section.lk-adp .btn:disabled{background:var(--surface2)!important;color:var(--muted)!important}
+section.lk-adp .lk-adp-ic{width:38px;height:38px;border-radius:10px;font-size:.9rem}
+section.lk-free+section.lk-free,section.sh-gift+section.lk-free{margin-top:8px}
+/* Shop top: tokens on the left, Locker / Transfer Portal chips on the right */
+section.lk-top{display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:wrap;gap:10px!important;padding:14px 16px!important}
+section.lk-top>div{flex:1 1 auto;min-width:0}
+section.lk-top .bt-n{color:#FFC23D}
+/* Locker header and tabs */
+.lk-hero{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:16px!important}
+.lk-hero::before,.lk-hero::after{display:none!important}
+div.lk-seg,.lk-seg{gap:0!important;padding:3px!important;border:0!important;border-radius:12px!important;background:var(--surface)!important}
+div.lk-seg button,.lk-seg button{min-height:40px;padding:7px 2px 6px!important;border:0!important;border-radius:9px!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;transform:none!important;font-size:13px!important}
+.lk-seg button[aria-selected="true"]{background:#2F6BFF!important;color:#fff!important}
+/* Players: Players of the week and Compare go quiet (gold stays on the #1 points) */
+.pw-card{border:0!important;background:var(--surface)!important;box-shadow:none!important}
+.pw-card::after{display:none!important;animation:none!important}
+.cmp-card{background:var(--surface)!important}
+.cmp-card::before{display:none}
+.cmp-pl.empty{background:var(--surface2)!important;border:0!important}
+.pw-card .pw-h h3{font:italic 800 18px/1.1 var(--f-display)!important;letter-spacing:.02em!important;background:none!important;-webkit-text-fill-color:var(--ink)!important;color:var(--ink)!important;filter:none!important;text-shadow:none!important}
+.pw-card .pw-wk{border-color:var(--line)!important;color:var(--muted)!important}
+/* Predict: Player Props / Pick 'em as a segmented control */
+.pr-big{gap:0;padding:3px;border-radius:12px;background:var(--surface)}
+.pr-bt{padding:8px 10px;border:0;border-radius:9px;background:none;box-shadow:none!important;transform:none!important}
+.pr-bt .pr-ic{width:30px;height:30px;border-radius:8px;background:var(--surface2)}
+.pr-bt[aria-pressed=true]{background:#2F6BFF;border:0}
+.pr-bt[aria-pressed=true] .pr-ic{background:rgba(255,255,255,.18);color:#fff}
+.pr-bt[aria-pressed=true] b,.pr-bt[aria-pressed=true] small{color:#fff!important}
+/* league home, lower half: league card without the blue gradient tile */
+.lg-hero{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:16px!important;color:var(--ink)}
+.lg-hero::after{display:none}
+.lg-hero .lbl,.lg-hl p,.lg-stats small{color:var(--muted)!important}
+.lg-hl h2{font-size:26px!important}
+.lg-stats>div{background:var(--surface2)!important;border:0!important;border-radius:12px!important}
+.lg-stats b{font-size:1.6rem}
+.lg-inv{border-top-color:var(--line)!important}
+.lg-hero .lg-inv code{background:var(--surface2)!important;border-color:var(--line)!important;color:var(--ink)}
+/* invite card: quiet surface, gold reward tag, one gold Share button */
+.refc{border:0!important;background:var(--surface2)!important;border-radius:14px}
+.card.refcard .refc{background:var(--surface)!important;margin:0}
+.refc-h em{background:rgba(255,194,61,.14)!important;color:#FFC23D!important}
+.refc-l .btn{background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important}
+.refc-s{background:linear-gradient(135deg,#FFD15A,#FFAD19)!important;border-color:transparent!important;color:var(--accent-ink)!important}
+/* team page */
+.tm-hero{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;text-align:left!important;gap:14px!important}
+.tm-hero .tm-logo{flex:none}.tm-hero .tm-logo img{width:52px;height:52px}
+.tm-hero>div{min-width:0}
+.tm-hero h2{font:900 italic 26px/1 var(--f-display)!important;margin:0 0 4px!important}
+.tm-hero p{font-size:13px}
+/* stat desk: the Hide sample players checkbox wraps under Current week instead of running off the screen */
+.tools .ck{flex:1 1 100%;min-width:0}.tools .ck>span{min-width:0}.tools .ck input{width:18px;height:18px;min-height:0;flex:none}
+/* privacy policy sections */
+.pvs h3{font:italic 800 18px/1.1 var(--f-display)!important;font-size:18px!important}
+.pvs p,.pvs li{font:400 15px/1.5 var(--f-body);color:var(--ink);text-transform:none}
+.pvs ul{margin:6px 0 0 18px;display:grid;gap:6px}.pvs p{margin:4px 0 0}
 </style>
 <header class="mast">
   <div class="wrap mast-in">
@@ -4836,7 +4914,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v967 · Dec 6';
+const APP_BUILD='v968 · Dec 6';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -7818,11 +7896,11 @@ function viewShop(){
       `<p class="hint">Free Rookie pack for every 7 days you play the daily challenge (${(+fgRec(ME.uid).days||0)%7} of 7).</p>`;
     const adDone=(v.fr||{}).ad===TODAY(),gm=FG_SPORT==='bb'?'Hoops':'Field Goal',ord=['','1st','2nd','3rd'];
     const gifts=giftPacks(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>Gift · ${esc(PACKS[x.type].n)}</b><small class="muted">${esc(x.m||'A pack from Varsity.')}</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="gift" data-d="${esc(x.id)}">Open gift</button></section>`).join('');
-    const pend=fcPending(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🕒 5 Card Draw prizes · ${fcLabel(x.w)}</b><small class="muted">${x.open?'Waiting on '+x.open+' '+(x.open===1?'game':'games')+' to finish.':'Waiting on '+x.wait+' '+(x.wait===1?'stat line':'stat lines')+' from MaxPreps.'} Prizes pay out once every player in every hand has a line.</small></div></section>`).join('');
-    const prizes=pend+gifts+dgPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🏆 ${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Daily ${dgNm(x.g)} challenge, ${fmtDay(x.day)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="dglb" data-d="${x.g}|${x.day}">Open prize</button></section>`).join('')+fgPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🏆 ${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Daily ${gm} challenge, ${fmtDay(x.day)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="lb" data-d="${x.day}">Open prize</button></section>`).join('')
-      +fcPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🏆 ${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">5 Card Draw, ${fcLabel(x.w)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="fclb" data-d="${x.w}">Open prize</button></section>`).join('')
-      +bkPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🏆 ${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Playoff Bracket Challenge.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="bk" data-d="bk">Open prize</button></section>`).join('')
-      +cupPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>🏆 Top scorer · ${esc(PACKS[x.type].n)}</b><small class="muted">School Cup, week ${x.w}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="cup" data-d="${x.w}">Open prize</button></section>`).join('');
+    const pend=fcPending(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>5 Card Draw prizes · ${fcLabel(x.w)}</b><small class="muted">${x.open?'Waiting on '+x.open+' '+(x.open===1?'game':'games')+' to finish.':'Waiting on '+x.wait+' '+(x.wait===1?'stat line':'stat lines')+' from MaxPreps.'} Prizes pay out once every player in every hand has a line.</small></div></section>`).join('');
+    const prizes=pend+gifts+dgPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Daily ${dgNm(x.g)} challenge, ${fmtDay(x.day)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="dglb" data-d="${x.g}|${x.day}">Open prize</button></section>`).join('')+fgPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Daily ${gm} challenge, ${fmtDay(x.day)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="lb" data-d="${x.day}">Open prize</button></section>`).join('')
+      +fcPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">5 Card Draw, ${fcLabel(x.w)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="fclb" data-d="${x.w}">Open prize</button></section>`).join('')
+      +bkPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Playoff Bracket Challenge.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="bk" data-d="bk">Open prize</button></section>`).join('')
+      +cupPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>Top scorer · ${esc(PACKS[x.type].n)}</b><small class="muted">School Cup, week ${x.w}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="cup" data-d="${x.w}">Open prize</button></section>`).join('');
     const myLg=myGroups().filter(g=>g.ownerId===ME.uid);
     const giftTop=`<section class="card sh-gift"><div><b>Send a gift</b><small class="muted">Any amount of tokens, or a cosmetic, to a friend.</small></div><button class="btn" data-act="gfOpen">Send a gift</button></section>`;   /* v571 (owner): Send a gift is the first card in the Shop */
     const extras=`<div>
@@ -7833,7 +7911,7 @@ function viewShop(){
       <details class="lk-odds"><summary>Odds</summary><ul>${Object.entries(P.odds).map(([r,p])=>`<li><span style="color:${RAR[r].c}">${RAR[r].n}</span><b>${p}%</b></li>`).join('')}${ACH_CHANCE[k]?`<li><span style="color:${RAR.x.c}">${RAR.x.n} card (per slot)</span><b>${ACH_CHANCE[k]}%</b></li>`:''}</ul><small class="muted">Each ${P.cards?'card':'item'} rolls these odds${P.g?`, except the last one, which is at least ${RAR[P.g].n}`:''}. Duplicate ${P.cards?'cards':P.cos&&!ACH_CHANCE[k]?'cosmetics':'cosmetics and cards'} turn into tokens.</small></details>
       <button class="btn" data-act="pkOpen" data-v="${k}" data-h="tok" ${bal<P.tok?'disabled':''}>${P.tok.toLocaleString()} tokens</button></article>`).join('')}</div>
       <p class="muted lk-note">Items have no cash value. Cards can be traded for tokens on the Transfer Portal.</p>`+extras;
-  return head+top+body;
+  return meBack()+head+top+body;
 }
 function viewLocker(){
   const can=ME.uid&&ME.mode!=='guest'&&(ME.mode!=='readonly'||!!VA);   /* v522 (owner): admin view-as can open the person's Locker (view only, writes are blocked below) */
@@ -7940,7 +8018,7 @@ function viewLocker(){
     body=`<section class="card"><div class="qh"><h3>Boosts & perks</h3></div><div class="lk-list">${ITEMS.filter(x=>x.k==='perk'||x.k==='tboost').map(x=>`<div class="lk-row">${itemArt(x.id,42)}<span><b>${esc(x.n)}</b><small class="muted">${esc(x.d)}</small></span><b class="lk-n">${invLeft(ME.uid,x.id)}</b></div>`).join('')}</div>
       <p class="muted">Token boosts go on a Pick ’em or player prop pick from the pick itself, before the game starts. Perks show up in the game they belong to.</p></section>`;
   }
-  return head+lkNote()+top+tabs+body;   /* v487 (owner): the big My Cards button is now the first tab of the strip */
+  return meBack()+head+lkNote()+top+tabs+body;   /* v487 (owner): the big My Cards button is now the first tab of the strip */
 }
 /* boost chips on a locked-in pick that hasn't started */
 async function invUse(id,extra){const v=invOf(ME.uid),use=Object.assign({},v.use,{[id]:(+((v.use||{})[id])||0)+1}),patch=Object.assign({use},extra||{});
@@ -8642,9 +8720,10 @@ function mockHTML(){
 }
 
 /* ---------- privacy policy ---------- */
+const meBack=()=>ME.mode==='guest'?'':`<div class="t2-back"><a href="#me">${t2ic('back',2.4)}<span>Me</span></a></div>`;
 function viewPrivacy(){
-  const sec=(h,b)=>`<section class="card pv"><h3>${h}</h3>${b}</section>`;
-  return (ME.mode==='guest'?`<p><a class="btn sm" href="#me">← Back to log in</a></p>`:'')+`<div class="head"><h2>Privacy policy &amp; terms of use</h2><p>Last updated December 1, 2026.</p></div>`+
+  const sec=(h,b)=>`<section class="card pvs"><h3>${h}</h3>${b}</section>`;
+  return (ME.mode==='guest'?`<p><a class="btn sm" href="#me">← Back to log in</a></p>`:meBack())+`<div class="head"><h2>Privacy policy &amp; terms of use</h2><p>Last updated December 1, 2026.</p></div>`+
   sec('Who we are','<p>Varsity is a free fantasy sports app for high school football and basketball. It has no purchases and no cash prizes. Tokens in the app have no cash value.</p>')+
   sec('What we collect from you','<ul><li><b>Account:</b> your email address and a password (stored by our login provider, Supabase, never in plain text).</li><li><b>Profile:</b> the display name you pick, and if you choose to add them, your school, position and grade.</li><li><b>What you do in the app:</b> leagues you create or join, draft picks, lineups, trades, league chat messages, predictions and token balances.</li><li><b>Device storage and cookies:</b> Varsity itself sets no tracking cookies. It saves a few small settings on your device (for example, which sport you last viewed, sound and notification choices, and your login session) so the app works. These are needed to run the app, so there is no cookie banner. You can clear them any time in your browser or phone settings.</li><li><b>Notifications:</b> if you turn on push notifications, your device\u2019s notification address is saved so we can send them. You can turn them off at any time.</li><li><b>Ads:</b> Varsity may show ads, including an optional rewarded video in the iPhone app (Google AdMob) and ads on the website (Google AdSense). Google and its partners may use cookies or your device\u2019s advertising ID and basic device data to show and measure ads, under Google\u2019s privacy policy. On iPhone you choose whether to allow tracking, and you can limit ad personalization in your Google ad settings. Apart from ads, Varsity does not set tracking cookies.</li></ul>')+
   sec('Player stats','<p>Player names, schools, positions, grades and game statistics come from publicly reported high school box scores. If you are a player, or a parent or guardian of one, and want a name or stat line removed, contact us and we will remove it.</p><p><button class="btn sm" type="button" data-act="remOpen">Request removal</button></p>')+
@@ -10295,7 +10374,7 @@ function sbTeamPage(D,id){
   if(!t)return `<div class="head"><h2>Team</h2></div><p class="empty">We could not find that team.</p>${back}`;
   const mine=g=>(g.home_id||'n:'+g.home)===id,gs=D.games.filter(g=>mine(g)||(g.away_id||'n:'+g.away)===id).sort((a,b)=>a.date<b.date?-1:1);
   const n=t.w+t.l+t.t,rec=sbRec(t);
-  const hero=`<section class="card tm-hero"><span class="tm-logo">${sbLogo(t.name,64)}</span><div><h2>${esc(t.name)}</h2><p class="muted">${n?`<b>${rec}</b> · ${t.pf} points for, ${t.pa} against`:'No games played yet'}${t.league?' · '+esc(t.league):''}${t.city?' · '+esc(t.city):''}</p></div>${back}</section>`;
+  const hero=`<section class="card tm-hero"><span class="tm-logo">${sbLogo(t.name,64)}</span><div><h2>${esc(t.name)}</h2><p class="muted">${n?`<b>${rec}</b> · ${t.pf} points for, ${t.pa} against`:'No games played yet'}${t.league?' · '+esc(t.league):''}${t.city?' · '+esc(t.city):''}</p></div></section>`;
   let rw=0,rl=0,rt=0;
   const grows=gs.map(g=>{const home=mine(g),opp=home?g.away:g.home,oT=sbTD(D,home?g.away_id:g.home_id,opp),f=home?g.hs:g.as,a=home?g.as:g.hs,done=g.hs!=null&&g.as!=null;let res='';
     if(done){const fr=fRes(g,home);if(fr?fr>0:f>a){rw++;res='W'}else if(fr?fr<0:f<a){rl++;res='L'}else{rt++;res='T'}}
@@ -10305,7 +10384,7 @@ function sbTeamPage(D,id){
   const TG=D._tg||(D._tg=D.games.map(g=>({h:g.home_id||'n:'+g.home,a:g.away_id||'n:'+g.away,hs:g.hs,as:g.as}))),T=tmTab(),IL=tmInjList(ps);
   const roster=`<section class="card"><div class="qh"><h3>Roster</h3><span class="muted">${X?ps.length+' '+(ps.length===1?'player':'players')+' · best to worst':''}</span></div>${!X?(secState(UI.sb)==='loading'?secLoad('Loading the roster',UI.sb):'<p class="empty">No players listed for this team yet.</p>'):ps.length?ps.map((x,i)=>`<button class="tm-row" data-act="player" data-id="${esc(x.p.key)}"><span class="tm-n">${i+1}</span><span class="lt">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}<i>${pb(x.p.pos,x.p.sub,x.p.est)}${ovrTag(x.p)}</i></span><span class="tm-pts"><b>${f1(x.a.v)}</b><small>${x.a.n} ${x.a.n===1?'game':'games'}</small></span></button>`).join(''):'<p class="empty">No players listed for this team yet.</p>'}</section>`;
   const wait=secState(UI.sb)==='loading'&&!X;
-  return hero+tmTabs(T,IL.length)+(T==='sched'?tmSosCard(tmSos(TG,id,Object.keys(D.teams)))+games:T==='stats'?(wait?secLoad('Adding up team stats',UI.sb):tmStatsCard(ps,n,t.pf,t.pa)):T==='inj'?(wait?secLoad('Loading the roster',UI.sb):tmInjCard(IL)):roster);
+  return `<div class="t2-back"><button type="button" data-act="tback">${t2ic('back',2.4)}<span>Back</span></button></div>`+hero+tmTabs(T,IL.length)+(T==='sched'?tmSosCard(tmSos(TG,id,Object.keys(D.teams)))+games:T==='stats'?(wait?secLoad('Adding up team stats',UI.sb):tmStatsCard(ps,n,t.pf,t.pa)):T==='inj'?(wait?secLoad('Loading the roster',UI.sb):tmInjCard(IL)):roster);
 }
 /* v490: the Games tab's Players chip for a section with weekly data: Players of the Week, then the top 25 as real cards, then a way into the full Players tab */
 function sbRealPlayers(id){
@@ -10378,7 +10457,7 @@ function viewTeam(){
   gs.filter(gDone).forEach(g=>{const f=g.h===name?g.hs:g.as,a=g.h===name?g.as:g.hs,fr=fRes(g,g.h===name);pf+=f;pa+=a;if(fr?fr>0:f>a)w++;else if(fr?fr<0:f<a)l++;else t++});
   let div='',seed='';PO_DEFS.forEach(d=>d.rounds.forEach(r=>r.games.forEach(([p,q])=>[p,q].forEach(z=>{if(z.n===name&&!z.from){div=d.div;seed=z.s}}))));
   const rec=`${w}-${l}${t?'-'+t:''}`;
-  const hero=`<section class="card tm-hero"><span class="tm-logo">${slogo(name,64)||av(name,name,64)}</span><div><h2>${esc(name)}</h2><p class="muted">${gs.some(gDone)?`<b>${rec}</b> · ${pf} points for, ${pa} against`:'No games played yet'}${div?` · ${esc(div)}${seed?' · seed '+seed:''}`:''}</p></div>${back}</section>`;
+  const hero=`<section class="card tm-hero"><span class="tm-logo">${slogo(name,64)||av(name,name,64)}</span><div><h2>${esc(name)}</h2><p class="muted">${gs.some(gDone)?`<b>${rec}</b> · ${pf} points for, ${pa} against`:'No games played yet'}${div?` · ${esc(div)}${seed?' · seed '+seed:''}`:''}</p></div></section>`;
   /* games: opponent, score, W / L and the record after each game */
   let rw=0,rl=0,rt=0;
   const dt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
@@ -10391,7 +10470,7 @@ function viewTeam(){
   const ps=players().filter(p=>p.school===name&&!p.sample).map(p=>({p,a:agg(p,'season')})).sort((x,y)=>y.a.v-x.a.v||rk(y.p.key)-rk(x.p.key)||x.p.name.localeCompare(y.p.name));
   const roster=`<section class="card"><div class="qh"><h3>Roster</h3><span class="muted">${ps.length} ${ps.length===1?'player':'players'} · best to worst</span></div>${ps.length?ps.map((x,i)=>`<button class="tm-row" data-act="player" data-id="${esc(x.p.key)}"><span class="tm-n">${i+1}</span><span class="lt">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}<i>${pb(x.p.pos,x.p.sub,x.p.est)}${gtag(x.p)}${ovrTag(x.p)}</i></span><span class="tm-pts"><b>${f1(x.a.v)}</b><small>${x.a.n} ${x.a.n===1?'game':'games'}</small></span></button>`).join(''):'<p class="empty">No players listed for this team yet.</p>'}</section>`;
   const T=tmTab(),IL=tmInjList(ps),G=(GAMES&&GAMES.games)||[];
-  return hero+tmTabs(T,IL.length)+(T==='sched'?tmSosCard(tmSos(G,name,SD_SCHOOLS))+games:T==='stats'?tmStatsCard(ps,w+l+t,pf,pa):T==='inj'?tmInjCard(IL):roster);
+  return `<div class="t2-back"><button type="button" data-act="tback">${t2ic('back',2.4)}<span>Back</span></button></div>`+hero+tmTabs(T,IL.length)+(T==='sched'?tmSosCard(tmSos(G,name,SD_SCHOOLS))+games:T==='stats'?tmStatsCard(ps,w+l+t,pf,pa):T==='inj'?tmInjCard(IL):roster);
 }
 
 /* ---------- player hub ---------- */
@@ -10405,7 +10484,7 @@ function viewHub(){
       <div class="btns"><button class="btn ghost" data-act="toGroups">Go to my leagues</button><button class="btn ghost" data-act="consent">Edit profile</button></div>
       <div class="danger-row"><div><b>Delete my profile</b><p class="muted">Removes your profile, your lineups and you from every league. This cannot be undone.</p></div><button class="btn danger" data-act="delProfile">Delete my profile</button></div></section>`
     :`<section class="card"><h3>${ME.mode==='guest'?'Make an account to play':'Pick your name'}</h3><p>${ME.mode==='guest'?'Anyone can browse stats. To build lineups and play in leagues, log in or create a free account.':'Last step: choose the name your leagues will see.'}</p><div class="btns"><button class="btn" data-act="consent">${ME.mode==='guest'?'Log in or create account':'Pick a name'}</button></div></section>`;
-  return head+acct;
+  return meBack()+head+acct;
 }
 
 /* ---------- league ---------- */

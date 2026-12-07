@@ -44,8 +44,7 @@ function nuFill(){const set=(id,v)=>{const e=document.getElementById(id);if(!e)r
   if(!n&&document.querySelector('[data-nm-role]'))alert('Tap Player or Fan first, then fill.');else if(!n)alert('No sign-up or profile form is showing right now.')}</script>"""
 
 LIB = ['<script src="vendor/supabase.min.js"></script>',
-       """<script>/* v314: the login library is hosted with the app (vendor/). The two CDNs are only backups, for the rare case the local copy cannot load */window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\\/script>')</script>""",
-       """<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\\/script>')</script>"""]
+       "<script>/* v314: the login library is hosted with the app (vendor/). The two CDNs are only backups, for the rare case the local copy cannot load. Loaded with script elements (no document.write): the next one is tried when the previous fails */\n(function(){if(window.supabase)return;var U=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'],i=0;\nfunction next(){if(window.supabase||i>=U.length)return;var sc=document.createElement('script');sc.src=U[i++];sc.onload=function(){if(!window.supabase)next()};sc.onerror=next;document.head.appendChild(sc)}next()})();</script>"]
 
 
 def build(src, dest, other):
@@ -55,7 +54,7 @@ def build(src, dest, other):
     for i, x in enumerate(LIB):
         assert h.count(x) == 1, ('lib tag', i)
         h = h.replace(x, FAKE if i == 0 else '', 1)
-    assert 'document.write(\'<script src="https://cdn.jsdelivr.net' not in h and '<script src="vendor/supabase.min.js">' not in h
+    assert '<script src="vendor/supabase.min.js">' not in h
     a = 'DB=supaDb(SB);'
     assert h.count(a) == 1, a
     h = h.replace(a, 'DB=window.__NU?memDb():supaDb(SB);', 1)

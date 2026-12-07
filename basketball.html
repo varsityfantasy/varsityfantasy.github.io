@@ -4033,6 +4033,49 @@ body[data-view=groups] .refc-h b,.tro-card>div>b{font:italic 800 18px/1.1 var(--
 .pk-h h3{font:italic 800 22px/1.1 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
 .pk .tr-form{padding:4px 16px 16px}
 .tr-pl{border:0;background:var(--surface2)}
+/* v970 theme pass: the sub-screens and sheets off Players, Play, Scores and Me, plus the Mock draft screens, get the 5B look
+   (flat surfaces with no outlines, segmented controls with blue for selected, quiet secondary chips, gold only for the main action). */
+/* segmented controls: Daily challenge / Unlimited (Field Goal, Hoops, Ring Chaser, 82-0), mock draft settings, team page tabs */
+.fg-seg,.fg-bseg,.mk-row .chips,.tm-tabs{display:flex;flex-wrap:nowrap;gap:0!important;padding:3px;border-radius:12px;background:var(--surface2)}
+.tm-tabs{background:var(--surface)}
+.fg-seg .chip,.fg-bseg .chip,.mk-row .chip,.tm-tabs .chip{flex:1 1 0;min-width:0;min-height:38px;padding:0 4px!important;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--muted);font-size:13px!important;letter-spacing:.04em;white-space:nowrap;justify-content:center;text-align:center}
+.fg-seg .chip[aria-pressed=true],.fg-bseg .chip[aria-pressed=true],.mk-row .chip[aria-pressed=true],.tm-tabs .chip[aria-pressed=true]{background:#2F6BFF;color:#fff;box-shadow:none}
+/* filter chips (divisions, bracket toggle, locker card types, leaderboard period): flat, blue when picked */
+.gm-divs .chip,.gpl .chip,.lk-ty .chip,.card>.qh .chips .chip{border-color:transparent;background:var(--surface2);box-shadow:none;color:var(--muted)}
+.gm-divs .chip[aria-pressed=true],.gpl .chip[aria-pressed=true],.lk-ty .chip[aria-pressed=true],.card>.qh .chips .chip[aria-pressed=true]{background:#2F6BFF;color:#fff;box-shadow:none}
+.gpl .bk-chip[aria-pressed=false]{border-color:transparent;background:rgba(255,194,61,.14);color:#FFC23D}
+/* minigame stat tiles, Golden ball row, empty notes */
+.fc-bar>div,.fg-gold{border:0!important;background:var(--surface2)}
+p.empty{border:0}
+.card p.empty{background:var(--surface2)}
+/* secondary buttons on these screens: the quiet outlined chip */
+.bt-go .btn.ghost,.dh-btns .btn.ghost,.lk-sr .btn.ghost{min-height:34px;height:auto;padding:8px 13px!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important;font:700 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase}
+.lk-sr input{border:0;background:var(--surface2)}
+/* mock drafts: list rows like the Me tab, small gold action, quiet team chips on the recap */
+.mk-lb{border-top:0;padding:12px 14px;margin-top:8px;border-radius:14px;background:var(--surface2)}
+.mk-lb b{font:500 15px/1.25 var(--f-body)}
+.mk-lb .btn.sm:not(.ghost){min-height:34px;padding:8px 13px!important;border:0!important;border-radius:18px!important;background:rgba(255,194,61,.14)!important;box-shadow:none!important;color:#FFC23D!important;font:800 13px/1 var(--f-display)!important;letter-spacing:.05em!important}
+.mk-lb .btn.sm:disabled{background:var(--surface)!important;color:var(--muted)!important}
+.lg-ch{border:0}
+/* player sheet: two-way note and projection without outlines or the blue gradient */
+.tw-note{border:0!important;background:var(--surface2)!important}
+.pj-card{border:0;background:var(--surface2);color:var(--ink)}
+/* Players: compare picks and Players of the week rows (gold stays on #1) */
+.cmp-pl:not(.ahead){border:0!important;background:var(--surface2)!important}
+.pw-r.silver{border-color:transparent}
+.pw-card .pw-wk{border:0!important;background:var(--surface2)}
+/* team page roster: names in the body font, like league rows */
+.tm-row .lt>b,.tm-row .nmt>b{font:600 15px/1.25 var(--f-body)!important;text-transform:none!important;letter-spacing:0!important}
+/* bracket games sit flat inside the bracket card */
+.br-games .gm{border:0;background:var(--surface2);box-shadow:none}
+/* Get tokens sheet: sponsor video as a quiet row with a green reward tag, flat invite link */
+.tok-opt{border:0}
+.tok-opt.tok-ad{background:var(--surface2);border:0;box-shadow:none;color:var(--ink)}
+.tok-opt.tok-ad .tok-ic{background:rgba(61,220,151,.16);color:#3DDC97}
+.tok-opt.tok-ad em{background:rgba(61,220,151,.16);color:#3DDC97}
+.refc-l code{border:0!important;background:var(--surface)!important}
+/* intro Skip */
+#intro .in-skip{border:0;background:rgba(255,255,255,.1)}
 </style><style id="bb-theme">
 .bb-pre{display:flex;flex-direction:column;gap:4px;margin:12px 0;border-color:rgba(255,194,61,.45);background:radial-gradient(120% 100% at 0 0,rgba(255,194,61,.14),transparent 60%),var(--card,#132235)}
 .bb-pre b{font:800 1.15rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#FFC23D}.bb-pre span{opacity:.8}
@@ -4957,7 +5000,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v969 · Dec 6';
+const APP_BUILD='v970 · Dec 6';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

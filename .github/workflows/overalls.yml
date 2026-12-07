@@ -40,6 +40,6 @@ jobs:
           python3 tools/preview/check_syntax.py
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add ovr ovr.js tools/data/ovr_state.json tools/data/ovr_state_bb.json tools/data/ovr_run_fb.json tools/data/ovr_run_bb.json index.html basketball.html sw.js
+          git add ovr ovr.js tools/data/ovr_state.json tools/data/ovr_state_bb.json tools/data/ovr_run_fb.json tools/data/ovr_run_bb.json index.html basketball.html sw.js tools/data/card_ids.json tools/data/bb_id_alias.json tools/data/bb_gone_extra.json
           git commit -m "Overalls rebuilt"
           git pull --rebase && git push

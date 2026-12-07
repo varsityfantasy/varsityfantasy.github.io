@@ -379,6 +379,41 @@ def build_data():
                 gone['mp' + i] = v
     except OSError:
         pass
+    # v983 (owner Dec 7: "fix the unidentified cards"): an id a saved card holds must never drop out, or the card shows as a blank 'Player'.
+    # tools/data/bb_id_alias.json {old id: id now}: the same player under another id (e.g. 4032 was Bryce McMillan when cards were opened on
+    # Nov 18, before ids were stable, v852). Then every id ever published (tools/data/card_ids.json) that this build lost is kept: as an alias
+    # if the same name is still on that school's roster, otherwise as a gone player (saved to bb_gone_extra.json so it stays).
+    alias_f = os.path.join(os.path.dirname(IDS_FILE), 'bb_id_alias.json')
+    try:
+        alias = {str(a): str(b) for a, b in json.load(open(alias_f)).items()}
+    except OSError:
+        alias = {}
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'cards'))
+    import card_ids
+    by_name = {(pl['s'], nkey(pl['n'])): pl['id'] for pl in players}
+    new_alias, new_gone = {}, {}
+    for k, v in card_ids.load().get('bb', {}).items():
+        i = k[2:]
+        if i in have_ids or k in gone or i in alias or is_fake(v[0], v[1]):
+            continue
+        t = by_name.get((v[1], nkey(v[0])))
+        if t:
+            new_alias[i] = t
+        else:
+            new_gone[i] = gone[k] = [v[0], v[1], v[2] if len(v) > 2 else '']
+    alias.update(new_alias)
+    if (new_alias or new_gone) and os.environ.get('BB_IDS_RO') is None:
+        print('card ids kept (would have dropped out): %d aliases %s, %d gone %s' % (len(new_alias), sorted(new_alias)[:10], len(new_gone), sorted(new_gone)[:10]))
+        if new_alias:
+            json.dump(dict(sorted(alias.items(), key=lambda t: int(t[0]))), open(alias_f, 'w'), indent=0)
+        if new_gone:
+            ef = os.path.join(os.path.dirname(IDS_FILE), 'bb_gone_extra.json')
+            ex = json.load(open(ef)) if os.path.exists(ef) else {}
+            ex.update(new_gone)
+            json.dump(ex, open(ef, 'w'))
+    al = {'mp' + a: 'mp' + b for a, b in sorted(alias.items(), key=lambda t: int(t[0])) if a not in have_ids and 'mp' + a not in gone and (b in have_ids or 'mp' + b in gone)}
+    if al:
+        mp['alias'] = al
     mp['gone'] = gone
     if BB_TEAMX:
         mp['teamx'] = {s: dict(sorted(v.items(), key=lambda t: int(t[0]))) for s, v in sorted(BB_TEAMX.items())}
@@ -756,6 +791,11 @@ if __name__ == '__main__':
     src = open(SRC, encoding='utf-8').read()
     out = transform(src, mp, games, seeds, teams, prior)
     open(OUT, 'w', encoding='utf-8').write(out)
+    if os.path.abspath(OUT) == os.path.join(ROOT, 'basketball.html') and os.environ.get('BB_IDS_RO') is None:
+        import card_ids   # v983: register every published player id of both sports (tools/data/card_ids.json), so none can silently drop out later
+        _n = card_ids.update({'fb': card_ids.maxpreps('fb'), 'bb': mp})
+        if _n:
+            print('card ids registered:', _n)
     # claimidx.js (v596): school -> [[name, pos]] for BOTH sports, so the admin Users page can tell whether a player profile is Claimed (in our data) whichever app it is opened in
     import json as _j, re as _re
     _sj = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'stats.js'), encoding='utf-8').read()

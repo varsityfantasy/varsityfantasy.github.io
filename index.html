@@ -5163,7 +5163,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v982 · Dec 7';
+const APP_BUILD='v983 · Dec 7';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5239,14 +5239,20 @@ function players(){
   if(_pl&&_pl.rev===_rev)return _pl.list;
   /* v376 (owner): a player profile that matches a box-score player (same name and school) IS that player: no second, empty entry.
      Profiles with no box-score match still get their own entry, labelled with the position they picked (DL/LB/DB, not DEF). */
-  const real=Object.entries(S.profiles).filter(([id,p])=>p&&p.role==='player'&&FIELDS[p.pos]&&!mpFind(p)).map(([uid,p])=>({key:uid,uid,name:p.name||'Player',school:p.school||'',pos:p.pos,sub:p.pos==='DEF'&&['DL','LB','DB'].includes(p.posLabel)?p.posLabel:p.pos,sample:false,gr:classOf(p.name,p.school),games:effGames(uid)}));
+  const pal={};/* v983: a profile that now matches a roster player keeps its saved cards (pc:<uid>): they show that roster player (cardAlias) */
+  const real=Object.entries(S.profiles).filter(([id,p])=>{if(!(p&&p.role==='player'&&FIELDS[p.pos]))return false;const m=mpFind(p);if(m)pal[id]=[m,p];return !m}).map(([uid,p])=>({key:uid,uid,name:p.name||'Player',school:p.school||'',pos:p.pos,sub:p.pos==='DEF'&&['DL','LB','DB'].includes(p.posLabel)?p.posLabel:p.pos,sample:false,gr:classOf(p.name,p.school),games:effGames(uid)}));
   const list=[...real,...mpP,...(MP||(S.settings&&S.settings.hideSample)?[]:sampleP)];
-  _pl={rev:_rev,list,map:Object.fromEntries(list.map(p=>[p.key,p]))};
+  _pl={rev:_rev,list,map:Object.fromEntries(list.map(p=>[p.key,p])),pal};
   return list;
 }
 /* players who left a roster (graduated) keep their saved cards: MAXPREPS.gone = {key:[name,school,pos]} (written by make_basketball.py), shown as a normal card, never the blank 'Player' one */
 const _goneP={};function goneByKey(k){const g=window.MAXPREPS&&MAXPREPS.gone&&MAXPREPS.gone[k];if(!g)return;return _goneP[k]||(_goneP[k]={key:k,name:g[0],school:g[1],pos:g[2]||'G',sub:g[2]||'G',sample:false,gr:4,games:[],alum:1})}
-const pByKey=k=>{players();return k?(_pl.map[k]||secByKey(k)||goneByKey(k)):undefined};
+/* v983 (owner Dec 7: "fix the unidentified cards"): keys that left the data but are still on saved cards. MAXPREPS.alias = {old key: key now}
+   (basketball ids before v852 were positions, e.g. mp4032 = Bryce McMillan when it was opened; written by make_basketball.py), and player
+   profiles that now match a roster player (players() leaves them out, so pc:<uid> cards showed as 'Player'). Only used when nothing else matches. */
+function cardAlias(k){const a=window.MAXPREPS&&MAXPREPS.alias&&MAXPREPS.alias[k];if(a&&a!==k)return _pl.map[a]||goneByKey(a);
+  const q=_pl.pal&&_pl.pal[k];if(!q||!_mpS)return;const [m,p]=q,pool=_mpS[nmNorm(SCH_PL[p.school]||p.school)]||_mpS[nmNorm(p.school)]||[],x=pool.find(x=>x.name===m&&x.pos===p.pos)||pool.find(x=>x.name===m);return x&&(_pl.map[x.key]||x)}
+const pByKey=k=>{players();return k?(_pl.map[k]||secByKey(k)||goneByKey(k)||cardAlias(k)):undefined};
 const scoped=(p,scope)=>scope==='season'?p.games.filter(Boolean):[p.games[scope-1]].filter(Boolean);
 function agg(p,scope){
   /* memoised per player for the current data revision (the Stats tab calls this thousands of times per render) */

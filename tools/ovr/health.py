@@ -65,6 +65,13 @@ def published_fakes():
 
 
 fk = published_fakes()
+try:   # v983: every player id ever published (tools/data/card_ids.json) must still show by name, or saved cards of it turn into blank 'Player' cards
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'cards'))
+    import card_ids
+    for sp, k, n, sc in card_ids.missing()[:20]:
+        flags.append('%s card id %s (%s, %s) no longer in the published data: saved cards of it show as Player (add it to the alias/gone data)' % (sp, k, n, sc))
+except Exception as e:
+    flags.append('card id check failed: %s' % e)
 if fk: hard.append('%d fake player rows published, e.g. %s' % (len(fk), '; '.join('%s: %r (%s)' % x for x in fk[:5])))
 H = {'ok': not hard, 'hard': hard, 'flags': flags,
      'rules': '99 only if earned (standard score rounds to 99) with 6+ games, at most 1 per 500 players per section (basketball 400), rounded up; '

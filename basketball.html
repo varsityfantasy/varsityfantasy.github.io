@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset=utf8><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5098298733842025" crossorigin="anonymous"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{var _q=new URLSearchParams(location.search),_r=(_q.get('ref')||'').toLowerCase();if(/^[0-9a-f]{8}$/.test(_r)){localStorage.setItem('vs-ref',_r);_q.delete('ref');var _s=_q.toString();history.replaceState(null,'',location.pathname+(_s?'?'+_s:'')+location.hash)}}catch(e){}try{if(sessionStorage.getItem('vsCut')){sessionStorage.removeItem('vsCut');var d=document.documentElement;d.classList.add('cutin');setTimeout(function(){d.classList.remove('cutin')},700)}}catch(e){}</script><link rel="preload" href="logo.png" as="image"><style>
+<!doctype html><html lang="en"><head><meta charset=utf8><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5098298733842025" crossorigin="anonymous"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{var _q=new URLSearchParams(location.search),_r=(_q.get('ref')||'').toLowerCase();if(/^[0-9a-f]{8}$/.test(_r)){var _sp=_q.get('sp');localStorage.setItem('vs-ref',_r);localStorage.setItem('vs-ref-sp',_sp==='bb'||_sp==='fb'?_sp:/basketball/.test(location.pathname)?'bb':'fb');_q.delete('ref');_q.delete('sp');var _s=_q.toString();history.replaceState(null,'',location.pathname+(_s?'?'+_s:'')+location.hash)}}catch(e){}try{if(sessionStorage.getItem('vsCut')){sessionStorage.removeItem('vsCut');var d=document.documentElement;d.classList.add('cutin');setTimeout(function(){d.classList.remove('cutin')},700)}}catch(e){}</script><link rel="preload" href="logo.png" as="image"><style>
 :root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.sport-sw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(3,12,32,.72);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
 .sport-opt{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;color:#cfe0ff;font:800 .72rem/1 var(--f-display,inherit);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;min-height:32px}
 .sport-opt i{font-style:normal;line-height:1;display:grid}.sport-opt svg{width:19px;height:19px;display:block;transition:transform .25s}.sport-opt:hover svg{transform:rotate(-14deg) scale(1.12)}.sport-opt.on svg{animation:sportpop .7s cubic-bezier(.2,1.7,.4,1);filter:drop-shadow(0 0 4px rgba(255,255,255,.5))}@keyframes sportpop{from{transform:scale(.4) rotate(-120deg)}to{transform:none}}html.cutin,html.cutin body{background:#050b1e}html.cutin::after{content:'';position:fixed;inset:0;z-index:99999;background:#050b1e;pointer-events:none;animation:cutout .32s .05s ease-out forwards}@keyframes cutout{to{opacity:0;visibility:hidden}}
@@ -4784,7 +4784,7 @@ function authHTML(){
     <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
     <h2 id="au-t">${rs?'Reset your password':up?'Create your account':'Log in'}</h2>
     <p class="muted">${rs?'Enter your email and we’ll send you a link to set a new password.':up?'Free to play. Make an account to get started.':(()=>{try{return sessionStorage.getItem('vs-reauth')}catch(_){return null}})()?'Varsity got an update. Log in again with your email and password to keep playing.':'Log in to keep playing. Varsity is free.'}</p>
-    ${!rs&&(()=>{try{return localStorage.getItem('vs-ref')}catch(_){return null}})()?`<p class="au-ref">A friend invited you. Create your account and you both get ${refPayTxt()}.</p>`:''}
+    ${!rs&&(()=>{try{return localStorage.getItem('vs-ref')}catch(_){return null}})()?`<p class="au-ref">A friend invited you. Create your account and you both get ${refPayTxt((()=>{try{return localStorage.getItem('vs-ref-sp')}catch(_){return ''}})()||FG_SPORT)}.</p>`:''}
     ${rs?'':`<div class="au-tabs" role="tablist"><button role="tab" aria-selected="${!up}" data-au="in">Log in</button><button role="tab" aria-selected="${up}" data-au="up">Create account</button></div>`}
     <form id="au-form" class="au-form">
       <label class="fld"><span>Email</span><input id="au-email" type="email" autocomplete="email" required></label>
@@ -5116,7 +5116,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v979 · Dec 7';
+const APP_BUILD='v980 · Dec 7';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5549,7 +5549,7 @@ function extraNotes(at){const out=[],day0=ptAt(0),gm=FG_SPORT==='bb'?'Hoops':'Fi
   const pz=(typeof fgPrizes==='function'?fgPrizes(ME.uid).length+dgPrizes(ME.uid).length:0)+(typeof fcPrizes==='function'?fcPrizes(ME.uid).length:0)+(typeof cupPrizes==='function'?cupPrizes(ME.uid).length:0)+(typeof bkPrizes==='function'?bkPrizes(ME.uid).length:0);
   if(pz&&day0>at)out.push({c:'prize',t:day0,k:'up',text:`You placed on a leaderboard. ${pz} prize ${pz===1?'pack is':'packs are'} waiting in the Shop.`});
   /* v975: a friend joined with your invite (new invites only) */
-  try{for(const x of refKids(ME.uid))if(x.v&&x.at>at)out.push({c:'prize',t:x.at,k:'up',text:`${nm(x.u)} joined with your invite. You got ${refPayTxt()} (open it in the Shop).`})}catch(_){}
+  try{for(const x of refKids(ME.uid))if(x.v&&x.at>at){const sp=refSp(S.profiles[x.u]);out.push({c:'prize',t:x.at,k:'up',text:`${nm(x.u)} joined with your invite. You got ${refPayTxt(sp)} (open it in the ${sp===FG_SPORT?'':REF_SPN[sp]+' '}Shop).`})}}catch(_){}
   /* streak about to end (after 5 PM, not played today) */
   const sk=fgStreak(ME.uid),rec=strOf(ME.uid);
   if(sk>=2&&rec.last!==TODAY()&&ptHour()>=17&&ptAt(17)>at)out.push({c:'streak',t:ptAt(17),k:'dn',text:`Play any game today to keep your ${sk}-day streak going.`});
@@ -5761,13 +5761,17 @@ const TOK0=200;   /* v358 (owner): everyone starts with 200 (was 100). Balances 
    v975 (owner): NEW invites (ref.v=2, written from v975 on) pay REF_PAY2 tokens to both people and give each one a Player + Team pack (REF_PK), with no
    friend limit. Old refs (no v) keep exactly REF_PAY with the old first-REF_MAX rule (counted among old refs only, so nobody already paid changes).
    The packs are worked out like prize packs: refPacks(u) lists them, inv.fr.ref={<id>:1} marks opened ones, so each app (football / basketball keep
-   their own picks) gives one pack per invite side, once. Only brand-new accounts (REF_NEW_MS) can be referred, never yourself. */
+   their own picks) gives one pack per invite side, once. Only brand-new accounts (REF_NEW_MS) can be referred, never yourself.
+   v980 (owner): the pack is paid ONLY in the sport the invite was shared from. The link carries sp=fb|bb, refClaim saves it as ref.sp, and both people's
+   packs show only in that sport's app (tokens are unchanged: 1,000 each, in both apps). v2 invites saved before v980 have no sp: they belong to the sport
+   the new person signed up in (profiles.joined, football if unknown), and a pack already opened in the OTHER sport counts as that person's pack, so it is
+   never paid twice (refOther reads your own other-sport doc; until it has loaded, those older packs stay hidden). Nothing is taken back. */
 const REF_PAY=500,REF_MAX=25,REF_NEW_MS=3*864e5,REF_PAY2=1000,REF_PK='cards';
 const refCode=u=>String(u||'').replace(/-/g,'').slice(0,8).toLowerCase();
-const refLink=()=>location.origin+'/?ref='+refCode(ME.uid);
+const refLink=()=>(FG_SPORT==='bb'?SITE_URL:location.origin+'/')+'?ref='+refCode(ME.uid)+'&sp='+FG_SPORT;   /* v980: the sport rides along (sp), and a basketball invite opens the basketball app */
 /* v975: league and Pick 'em invite texts carry your invite code too, so a friend new to Varsity who signs up from them counts as your invite */
 const refOn=()=>!!ME.uid&&!['guest','readonly','offline'].includes(ME.mode)&&!VA;
-const refQ=()=>refOn()?'?ref='+refCode(ME.uid):'';
+const refQ=()=>refOn()?'?ref='+refCode(ME.uid)+'&sp='+FG_SPORT:'';
 const refTail=()=>refQ()?`\n\nNew to Varsity? Sign up from this link and we both get ${refPayTxt()}.`:'';
 function refFind(code){code=String(code||'').toLowerCase();if(!/^[0-9a-f]{8}$/.test(code))return null;for(const u of Object.keys(S.profiles||{}))if(refCode(u)===code)return u;return null}
 const refOk=(f,p)=>!!(p&&p.ref&&p.ref.by&&p.ref.by!==f&&S.profiles[p.ref.by]);
@@ -5779,19 +5783,33 @@ const refKids=u=>{refBuild();const l=_rf.m[u]||[];return l.filter(x=>!x.v).slice
 const refAmt=x=>x.v?REF_PAY2:REF_PAY;
 function refBonus(u){const p=S.profiles[u];let t=0;for(const x of refKids(u))t+=refAmt(x);if(refOk(u,p)){const me=refKids(p.ref.by).find(x=>x.u===u);if(me)t+=refAmt(me)}return t}
 /* Player + Team packs owed for new invites: 'k:<friend uid>' per friend you invited, 'me' if you joined with a new invite */
-function refPacks(u){if(!u)return[];try{const cl=((invOf(u).fr||{}).ref)||{},p=S.profiles[u],out=refKids(u).filter(x=>x.v).map(x=>({id:'k:'+x.u,u:x.u,type:REF_PK}));
-  if(refOk(u,p)&&refV2(p))out.unshift({id:'me',u:p.ref.by,type:REF_PK});return out.filter(x=>!cl[x.id]&&PACKS[x.type])}catch(_){return[]}}
-const refPayTxt=()=>`${REF_PAY2.toLocaleString()} tokens and a ${PACKS[REF_PK].n}`;
+const REF_SPN={fb:'football',bb:'basketball'};
+const refHasSp=p=>{const s=((p&&p.ref)||{}).sp;return s==='fb'||s==='bb'};
+/* the sport whose app pays this invite's packs; p = the NEW person's profile */
+const refSp=p=>refHasSp(p)?p.ref.sp:(p&&p.joined==='bb')?'bb':'fb';
+/* your own invite packs already opened in the other sport (pre-v980 invites only); st: 0 not asked, 1 loading, 2 loaded, 3 failed (retry after a minute) */
+var _rfo={u:'',st:0,at:0,cl:{}};
+function refOther(){const u=ME.uid;if(!u||!SB)return;if(_rfo.u===u&&(_rfo.st===1||_rfo.st===2||_rfo.st===3&&Date.now()-_rfo.at<6e4))return;
+  _rfo={u,st:1,at:Date.now(),cl:{}};
+  Promise.resolve(SB.from('docs').select('data').eq('coll',FG_SPORT==='bb'?'picks':'bb_picks').eq('id',u).maybeSingle()).then(r=>{if(_rfo.u!==u)return;
+    if(!r||r.error){_rfo={u,st:3,at:Date.now(),cl:{}};return}
+    const d=r.data&&r.data.data,cl=Object.assign({},(((d&&d.inv)||{}).fr||{}).ref);_rfo={u,st:2,at:Date.now(),cl};if(refPacks(u).length)render(true)},()=>{if(_rfo.u===u)_rfo={u,st:3,at:Date.now(),cl:{}}})}
+const refOtherOk=(u,id)=>{if(u!==ME.uid)return false;refOther();return _rfo.u===u&&_rfo.st===2&&!_rfo.cl[id]};
+function refPacks(u){if(!u)return[];try{const cl=((invOf(u).fr||{}).ref)||{},p=S.profiles[u],out=refKids(u).filter(x=>x.v).map(x=>({id:'k:'+x.u,u:x.u,type:REF_PK,rp:S.profiles[x.u]}));
+  if(refOk(u,p)&&refV2(p))out.unshift({id:'me',u:p.ref.by,type:REF_PK,rp:p});
+  return out.filter(x=>!cl[x.id]&&PACKS[x.type]&&refSp(x.rp)===FG_SPORT&&(refHasSp(x.rp)||refOtherOk(u,x.id))).map(({rp,...x})=>x)}catch(_){return[]}}
+const refPayTxt=(sp=FG_SPORT)=>`${REF_PAY2.toLocaleString()} tokens and a ${PACKS[REF_PK].n} (${REF_SPN[sp]||REF_SPN.fb})`;
 let refPend=false;
 function refClaim(){
   if(refPend||!ME.uid||ME.mode!=='live'||VA||!S.loaded.profiles)return;let c='';try{c=localStorage.getItem('vs-ref')||''}catch(_){}if(!c)return;
   const p=myProfile();if(!p||typeof mustSetup==='function'&&mustSetup())return;   /* wait until the profile step is done */
-  const done=()=>{try{localStorage.removeItem('vs-ref')}catch(_){}};
+  const done=()=>{try{localStorage.removeItem('vs-ref');localStorage.removeItem('vs-ref-sp')}catch(_){}};
   if(p.ref){done();return}
   const by=refFind(c);if(!by||by===ME.uid||!(ME.created&&Date.now()-ME.created<REF_NEW_MS)){done();return}   /* only brand-new accounts, only real inviters (v975: no friend limit for new invites) */
-  refPend=true;const r={by,at:NOW(),v:2};
+  let sp='';try{sp=localStorage.getItem('vs-ref-sp')||''}catch(_){}if(sp!=='fb'&&sp!=='bb')sp=FG_SPORT;   /* v980: the sport the invite was shared from */
+  refPend=true;const r={by,at:NOW(),v:2,sp};
   S.profiles[ME.uid]=Object.assign({},p,{ref:r});_rf.at=0;
-  upsert('profiles/'+ME.uid,{ref:r}).then(()=>{done();say(`${nm(by)} invited you: +${REF_PAY2.toLocaleString()} tokens and a ${PACKS[REF_PK].n} (in the Shop)`);render(true)},()=>{refPend=false;S.profiles[ME.uid]=p;_rf.at=0})}
+  upsert('profiles/'+ME.uid,{ref:r}).then(()=>{done();say(`${nm(by)} invited you: +${REF_PAY2.toLocaleString()} tokens and a ${PACKS[REF_PK].n} (in the ${sp===FG_SPORT?'':REF_SPN[sp]+' '}Shop)`);render(true)},()=>{refPend=false;S.profiles[ME.uid]=p;_rf.at=0})}
 function refShare(){const m=`Join me on Varsity, the free fantasy game for high school sports. Sign up with my link and we both get ${refPayTxt()}: ${refLink()}`;
   if(navigator.share){navigator.share({title:'Varsity',text:m}).catch(()=>{});return}
   if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){location.href='sms:?&body='+encodeURIComponent(m);return}
@@ -8137,7 +8155,7 @@ function viewShop(){
     const giftTop=`<section class="card sh-gift"><div><b>Send a gift</b><small class="muted">Any amount of tokens, or a cosmetic, to a friend.</small></div><button class="btn" data-act="gfOpen">Send a gift</button></section>`;   /* v571 (owner): Send a gift is the first card in the Shop */
     const extras=`<div>
       <section class="card sh-tro"><div><b>League trophy</b><small class="muted">${myLg.length?`Design the trophy for a league you run · ${TRO_TOK.toLocaleString()} tokens`:'Start a league to design its trophy.'}</small></div>${myLg.map(g=>`<button class="btn ghost sm" data-act="troOpen" data-gid="${esc(g.id)}">${esc(g.name)}${g.trophy?' · edit':''}</button>`).join('')}</section></div>`;
-    body=giftTop+dgShopCard()+spShopCard()+wpShopCard()+pkpBanner()+prizes+free+(refQ()?`<section class="card lk-free sh-inv"><div><b>Free ${esc(PACKS[REF_PK].n)}</b><small class="muted">Invite a friend. When they sign up with your link, you each get one, plus ${REF_PAY2.toLocaleString()} tokens.</small></div><button class="btn ghost sm" data-act="refShare">Invite</button></section>`:'')+`<section class="card lk-adp"><div class="lk-adp-ic" aria-hidden="true">▶</div><div><b>Free pack</b><small class="muted">${adDone?'Back tomorrow for another.':'Watch a short video. Once a day.'}</small></div><button class="btn" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Back tomorrow':'Watch ad'}</button></section>
+    body=giftTop+dgShopCard()+spShopCard()+wpShopCard()+pkpBanner()+prizes+free+(refQ()?`<section class="card lk-free sh-inv"><div><b>Free ${esc(PACKS[REF_PK].n)}</b><small class="muted">Invite a friend. When they sign up with your link, you each get one here in ${REF_SPN[FG_SPORT]}, plus ${REF_PAY2.toLocaleString()} tokens.</small></div><button class="btn ghost sm" data-act="refShare">Invite</button></section>`:'')+`<section class="card lk-adp"><div class="lk-adp-ic" aria-hidden="true">▶</div><div><b>Free pack</b><small class="muted">${adDone?'Back tomorrow for another.':'Watch a short video. Once a day.'}</small></div><button class="btn" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Back tomorrow':'Watch ad'}</button></section>
       ${shopHTML()}<h3 class="sh-h">Packs</h3><div class="lk-packs">${Object.entries(PACKS).filter(([k,P])=>!P.off&&!(P.gear&&FG_SPORT==='bb')).sort((a,b)=>a[1].tok-b[1].tok)/* owner: cheapest pack first, most expensive last */.map(([k,P])=>P.pick?pkpShopCard(k,P,bal):`<article class="card lk-pack lk-${k}"><div class="lk-art">${lkArt(k,P.c,P.cards?(P.c===1?'card':'cards'):'items')}</div><h3>${esc(P.n)}</h3>
       <p class="muted">${P.spc?'Special player cards only · Prizm, Ticket, Hot Streak, Playbook and more · Epic or better':P.duo?'Duo cards only · two teammates on one double-sided card · Epic or better · unlocks parlays':P.team?'You pick the team · its player and team cards only':P.gear?'Bobblehead gear only · arm sleeves and back plates':P.cards?'Player and team cards only':P.cos?(ACH_CHANCE[k]?`Cosmetics, plus a ${ACH_CHANCE[k]}% Immortal card chance per item`:'Cosmetics only'):'Cosmetics and cards'} · ${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}${P.g?` · the last one is ${RAR[P.g].n} or better, the rest are random`:P.c===1?', random rarity':', all random'}</p>
       <details class="lk-odds"><summary>Odds</summary><ul>${Object.entries(P.odds).map(([r,p])=>`<li><span style="color:${RAR[r].c}">${RAR[r].n}</span><b>${p}%</b></li>`).join('')}${ACH_CHANCE[k]?`<li><span style="color:${RAR.x.c}">${RAR.x.n} card (per slot)</span><b>${ACH_CHANCE[k]}%</b></li>`:''}</ul><small class="muted">Each ${P.cards?'card':'item'} rolls these odds${P.g?`, except the last one, which is at least ${RAR[P.g].n}`:''}. Duplicate ${P.cards?'cards':P.cos&&!ACH_CHANCE[k]?'cosmetics':'cosmetics and cards'} turn into tokens.</small></details>
@@ -13076,7 +13094,7 @@ function admPages(P,D,K,X,kpi,title,sel,hbars,dl){
         <div class="adm-glance"><div><small>Joined by invite</small><b>${R.joined}</b></div><div><small>Share of all accounts</small><b>${Math.round(R.pct*100)}%</b></div><div><small>This week</small><b>${R.w7}</b></div><div><small>People who invited</small><b>${R.inviters}</b></div><div><small>Tokens paid out</small><b>${R.tokens.toLocaleString()}</b></div></div>
         ${R.tops.length?`<div class="adm-tw"><table class="adm-t"><thead><tr><th>Top inviters</th><th>School</th><th class="n">Friends</th><th class="n">Tokens</th><th class="n">Last invite</th></tr></thead><tbody>${R.tops.slice(0,10).map(x=>`<tr><td>${esc(nm(x.u))}</td><td>${esc((S.profiles[x.u]||{}).school||'')}</td><td class="n">${x.n}${x.n>refKids(x.u).length?' <span class="adm-mut">('+(x.n-refKids(x.u).length)+' old over limit)</span>':''}</td><td class="n">${refKids(x.u).reduce((a,y)=>a+refAmt(y),0).toLocaleString()}</td><td class="n adm-mut">${ago(x.last)}</td></tr>`).join('')}</tbody></table></div>
         <div class="adm-tw" style="margin-top:12px"><table class="adm-t"><thead><tr><th>Newest sign-ups by invite</th><th>Invited by</th><th class="n">When</th></tr></thead><tbody>${R.recent.map(x=>`<tr><td>${esc(nm(x.u))}</td><td>${esc(nm(x.by))}</td><td class="n adm-mut">${ago(x.at)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="adm-mut" style="margin:12px 0 0">Nobody has joined through an invite link yet. The link is in each person\'s Get tokens window and on the Fantasy tab.</p>'}
-        <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Invites from v975 on: both people get ${refPayTxt()} (in football and in basketball) once the new person finishes their profile, with no friend limit. Older invites keep ${REF_PAY} tokens each for the first ${REF_MAX} friends. Only brand-new accounts count.</p></div>`})()}
+        <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Invites from v975 on: both people get ${REF_PAY2.toLocaleString()} tokens (shown in both apps) and one ${PACKS[REF_PK].n} each, only in the sport the invite was shared from (v980; older v2 invites: the sport the new person signed up in, unless already opened in the other), once the new person finishes their profile, with no friend limit. Older invites keep ${REF_PAY} tokens each for the first ${REF_MAX} friends. Only brand-new accounts count.</p></div>`})()}
       <div class="adm-card adm-span2"><div class="adm-ch"><h3>Busiest times</h3><span class="adm-chip">time on the app</span></div>${admHeat(X.hr)}</div>
       <div class="adm-card"><div class="adm-ch"><h3>Weekly groups</h3><span class="adm-chip">% back each week</span></div><div class="adm-tw"><table class="adm-t adm-coh"><thead><tr><th>Joined week of</th><th class="n">People</th><th class="n">W1</th><th class="n">W2</th><th class="n">W3</th><th class="n">W4</th></tr></thead><tbody>
       ${X.cohorts.map(c=>`<tr><td>${+c.w.slice(5,7)}/${+c.w.slice(8)}</td><td class="n">${c.n}</td>${c.cells.map(v=>v==null?'<td class="n adm-mut">—</td>':`<td class="n"><span class="adm-cell" style="background:rgba(34,176,125,${(.1+v*.8).toFixed(2)})">${Math.round(v*100)}%</span></td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>`}

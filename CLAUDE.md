@@ -57,4 +57,4 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
   - after the push: `kind:"done"`, `t:` the commit subject, `agent:"release-manager"`.
   If the tool is missing or refuses (e.g. the other contributor, who does not own the page), skip silently: never block work on it, never mention it in chat.
 - Agent memory (Dec 5): every agent has `memory: project`, so its lessons live in `.claude/agent-memory/<agent>/MEMORY.md` and are committed, so both contributors' agents share them. Commit those files with your change (they are small); on a rebase conflict keep both sides' lessons.
-- `docs/HISTORY.md`: one note per version (append new notes there, not here).
+- `docs/HISTORY.md`: one note per version from v900 on (append new notes there, not here). Older notes are archived by month in `docs/history/` (e.g. `docs/history/2026-11.md`): grep there for old features.

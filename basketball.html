@@ -3621,7 +3621,7 @@ const secDD=(act,list,cur)=>`<label class="fld sec-dd"><span>Section</span><sele
    then that state's Section dropdown and its pages show. The map shows until a state is picked on this device (localStorage vs-st)
    and again from "Change state". Map shapes: usmap.js (window.US_MAP {AB:[name, path, [x,y,w,h]]}), loaded the first time it is needed. */
 /* state fly-through (flyover.js, window.FLY): a short 3D flight over the state, played when a state with a flight is tapped */
-function flyLoad(){if(window.FLY||window.__fly)return;window.__fly=1;const s=document.createElement('script');s.src='flyover.js';s.onerror=()=>{window.__fly=0};document.head.appendChild(s)}
+function flyLoad(){if(window.FLY||window.__fly)return;window.__fly=1;const s=document.createElement('script');s.src='flyover.js?v='+encodeURIComponent(APP_BUILD);s.onerror=()=>{window.__fly=0};document.head.appendChild(s)}
 const flyGo=(act,st)=>{FLY.play(st);setTimeout(()=>stGo(act,st),220)};
 function usMapLoad(){if(window.US_MAP||window.__usm)return;window.__usm=1;const sc=document.createElement('script');sc.src='usmap.js';sc.onload=()=>render();sc.onerror=()=>{window.__usm=0};document.head.appendChild(sc)}
 const stMapOn=()=>{if(UI.stMap)return true;try{return !localStorage.getItem('vs-st')}catch(_){return false}};
@@ -4281,7 +4281,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v964 · Dec 7';
+const APP_BUILD='v965 · Dec 7';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

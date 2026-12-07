@@ -29,7 +29,10 @@ check(fp('WR,CB', 'DEF', {'tkl': 40}) == ('DEF', 'DB', 'WR'), 'the side with the
 check(fp('OL,DT', 'DEF', {'tkl': 12}) == ('DEF', 'DL', ''), 'lineman')
 check(fp('K,P', 'K', {'xpm': 20}) == ('K', 'K', ''), 'kicker')
 check(fp('', 'RB', {'rushYd': 50}) == ('RB', 'RB', '') and fp('MLB', None, {}) == ('DEF', 'LB', ''), 'no roster position / no stats')
-check(fp('WR', 'QB', {'passYd': 60, 'recYd': 500}) == ('WR', 'WR', '') and fp('WR', 'QB', {'passYd': 1500, 'recYd': 20}) == ('QB', 'QB', ''), 'trick-play passer stays WR')
+check(fp('WR', 'QB', {'passYd': 60, 'recYd': 500}) == ('WR', 'WR', '') and fp('WR', 'QB', {'passYd': 1500, 'recYd': 20}) == ('WR', 'WR', ''), 'listed position always wins (owner Dec 6)')
+fe = R.football_pos_est
+check(fe('', {'passYd': 50}) == ('WR', 'WR', '', 1) and fe('ATH', {'recYd': 600, 'rushYd': 200}) == ('WR', 'WR', '', 1) and fe('', {'tkl': 40, 'sack': 6, 'tfl': 10})[1:] == ('DL', '', 1)
+      and fe('', {'tkl': 50, 'dInt': 3, 'pbu': 8})[1] == 'DB' and fe('', {'tkl': 80, 'tfl': 8, 'sack': 3})[1] == 'LB' and fe('QB', {'passYd': 900})[3] == 0, 'estimates from dominant stats')
 
 # run(): addresses from the school record and from the page cache; a second run reads nothing
 tmp = tempfile.mkdtemp()
@@ -61,7 +64,7 @@ check(f2.urls == [], 'second run reads nothing')
 bp = R.basketball_team_pos([('a', 'PG', 0, {}), ('b', 'G', 0, {}), ('c', 'G', 0, {}), ('d', 'F', 0, {}), ('e', 'F', 0, {}), ('f', 'W', 0, {}),
                             ('g', '', 0, {}), ('h', 'C', 0, {}), ('i', 'G, F', 0, {}), ('j', '', 4, {'reb': 36, 'ast': 2})])
 check(bp['a'] == 'PG' and bp['h'] == 'C' and bp['f'] == 'SF' and bp['j'] == 'C' and sorted(bp[x] for x in 'bci') == ['PG', 'SG', 'SG']
-      and sorted(bp[x] for x in 'de') == ['PF', 'SF'] and bp['g'] == 'SG' and set(bp.values()) <= set(R.BB5) and len(bp) == 10, 'bb positions: %s' % bp)
+      and sorted(bp[x] for x in 'de') == ['PF', 'SF'] and bp['g'] == 'SF' and set(bp.values()) <= set(R.BB5) and len(bp) == 10, 'bb positions: %s' % bp)
 check(R.bump('Jr.') == 'Sr.' and R.bump('Fr.') == 'So.' and R.bump('Sr.') is None and R.bump('') == '', 'class bump')
 EMPTY = '<html><body><table><tr><th>Name</th></tr></table></body></html>'
 UBB, UBB2 = 'https://www.maxpreps.com/ca/town/alpha-lions/basketball/', 'https://www.maxpreps.com/ca/other/beta-bears/basketball/'

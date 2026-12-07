@@ -1,11 +1,12 @@
-"""Basketball overalls, all 10 sections (owner, Nov 28 2026, v789). usage: python3 tools/ovr/update_ovr_bb.py [dump dir]
+"""Basketball overalls, every section in every state (owner, Nov 28 2026, v789). usage: python3 tools/ovr/update_ovr_bb.py [dump dir]
 Same engine as update_ovr.py: statewide team ratings, each game's stats weighted by the opponent (scaled within the section), players ranked
 in their section, 60% fantasy points per game / 30% position stats per game / 10% season total, teammates have stats but he has none = 0.
 This season counts against a starting rating (old overall pulled 15% to average, new player 62) that is worth 4 games. First run: at most 5
-from the old number; after that at most 3.5 per new week. Playoff loss (from Feb 13) locks. No limit on 99s. Seniors are not removed.
+from the old number; after that at most 3.5 per new week. Playoff loss (from Feb 13) locks. 99 only if earned, 6+ games, at most 8 per 4,000 players per section (owner Dec 6). Seniors are not removed.
 Writes ovr.js bb, ovr/bb-<section>.json, tools/data/ovr_state_bb.json."""
 import os, sys, json, glob, subprocess, tempfile, collections, datetime as dt, re
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import clean as CL
 from scipy.stats import norm
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.chdir(ROOT)
 D = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
@@ -13,17 +14,23 @@ if not os.path.exists(D + '/san-diego.json'): subprocess.run([sys.executable, 't
 STEP, FIRST, PULL, PRIOR_G, NEW, PO = 3.5, 5, .15, 4, 62, '2027-02-13'
 W1 = dt.date(2026, 11, 9); SEASON = 2026
 STATE = 'tools/data/ovr_state_bb.json'
+EARN99, MIN99G = 98.5, 6   # owner Dec 6: a 99 must be earned (score rounds to 99) with 6+ games
+def MAX99(n): return 8 * n // 4000   # owner Dec 6: at most 8 per 4,000 players per section, rounded down (a max, not a quota)
 OUTSIDE = json.load(open('tools/data/outside_teams.json'))['bb']
 KEY = {'PG': ['pts', 'ast', 'stl'], 'SG': ['pts', 'tpm', 'stl'], 'SF': ['pts', 'reb', 'stl'], 'PF': ['reb', 'pts', 'blk'], 'C': ['reb', 'blk', 'pts']}
 low = lambda s: re.sub(r'[^a-z]', '', s.lower())
-secg = {f.split('/')[3]: json.load(open(f))['games'] for f in glob.glob('api/v1/sections/*/bb/games.json')}
+LO, HI = '2026-11-01', '2027-07-01'   # owner Dec 6: games before Nov 1 (summer/fall circuit) do not count; the same game twice counts once
+secg = {f.split('/')[3]: CL.dedupe_games([x for x in json.load(open(f))['games'] if LO <= x['date'][:10] < HI]) for f in glob.glob('api/v1/sections/*/bb/games.json')}
 ALL, NAME = {}, {}
 for g in secg.values():
     for x in g:
         for s in ('home', 'away'): NAME[x[s + '_id']] = x[s]
         if x.get('hs') is not None and not x.get('forfeit'): ALL[x['id']] = (x['date'][:10], x['home_id'], x['away_id'], x['hs'], x['as'])
 res = collections.defaultdict(list)
-for d, h, a, hs, as_ in ALL.values(): m = max(-25, min(25, hs - as_)); res[h].append((a, m)); res[a].append((h, -m))
+PH = {t for t, n in NAME.items() if CL.is_placeholder(n)}   # owner Dec 6: placeholder opponents: neutral, not in team ratings
+for d, h, a, hs, as_ in ALL.values():
+    if h in PH or a in PH: continue
+    m = max(-25, min(25, hs - as_)); res[h].append((a, m)); res[a].append((h, -m))
 fixed = {t: OUTSIDE[NAME[t]] for t in res if NAME.get(t) in OUTSIDE}
 R = {t: fixed.get(t, 0.) for t in res}
 for _ in range(60): R = {t: fixed[t] if t in fixed else sum(m + R[o] for o, m in v) / (len(v) + 2) for t, v in res.items()}
@@ -31,7 +38,11 @@ def pctiles(v):
     v = np.asarray(v, float); s = np.sort(v)
     return (np.searchsorted(s, v, 'left') + np.searchsorted(s, v, 'right')) / 2 / len(v)
 def section(sec):
-    d = json.load(open('%s/%s.json' % (D, sec))); P = d['players']
+    d = json.load(open('%s/%s.json' % (D, sec)))
+    allk = {p['key'] for p in d['players']}
+    P, cc = CL.clean_players(d['players'], LO, HI); d['players'] = P; d['dropped'] = allk - {p['key'] for p in P}
+    if cc: print(sec, 'input guards:', dict(cc), flush=True)
+    d['_info'] = {'guards': dict(cc), 'est': {p['key'] for p in P if p.get('est')}}
     games = {p['key']: [y for e in p['g'] for y in (e['gl'] or [e]) if y.get('d')] for p in P}
     idx = collections.defaultdict(list)
     for x in secg.get(sec, []): idx[x['date'][:10]].append(x)
@@ -46,7 +57,7 @@ def section(sec):
     byname = {low(x[s]): x[s + '_id'] for x in secg.get(sec, []) for s in ('home', 'away')}
     for p in P: sid.setdefault(p['school'], byname.get(low(p['school'])))
     vals = [R[t] for t in sid.values() if t in R]; mu, sdv = (np.mean(vals), np.std(vals) or 1) if vals else (0, 1)
-    om = lambda t: float(np.clip(1 + .06 * (R[t] - mu) / sdv, .92, 1.08)) if t in R else 1.  # owner Nov 29: halved
+    om = lambda t: 1. if t in PH else float(np.clip(1 + .06 * (R[t] - mu) / sdv, .92, 1.08)) if t in R else 1.  # owner Nov 29: halved
     opp, out, ms = {}, set(), collections.defaultdict(list)
     for s, t in sid.items():
         for x in secg.get(sec, []):
@@ -90,6 +101,7 @@ js = open('ovr.js').read(); OVR = json.loads(js[js.index('OVR_ALL=') + 8:js.rind
 state = json.load(open(STATE)) if os.path.exists(STATE) else None
 new_state = {'season': SEASON, 'sections': {}}
 os.makedirs('ovr', exist_ok=True)
+RUN = {'sport': 'bb', 'built': dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), 'sections': {}}
 for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
     if not os.path.exists('%s/%s.json' % (D, sec)): continue
     d, target, latest, out = section(sec)
@@ -97,7 +109,7 @@ for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
     live = {k: v[0] for k, v in OVR['bb'].items()} if sec == 'san-diego' else (d['live'] if not old else {})
     base_vals = list(live.values()) if not old else [v[1] for v in prevP.values()]
     avg = np.mean(base_vals) if base_vals else 70
-    keys = set(target) | set(prevP) | (set(live) if sec == 'san-diego' else set())
+    keys = (set(target) | set(prevP) | (set(live) if sec == 'san-diego' else set())) - d['dropped']   # owner Dec 6: fake / duplicate rows get no overall
     st = {}
     for k in sorted(keys):
         q = prevP.get(k)   # [base, value, locked, season, first-run flag, season start]
@@ -105,18 +117,28 @@ for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
         if q and q[3] == SEASON and (q[2] or t is None): st[k] = q; continue
         if q and q[3] == SEASON: start = q[5]
         elif q: start = q[1] - PULL * (q[1] - avg)
-        elif not old and live.get(k): start = live[k] - PULL * (live[k] - avg)
+        elif not old and live.get(k) and sec == 'san-diego': start = live[k] - PULL * (live[k] - avg)
+        elif not old and t is not None: start = t   # owner Dec 6: a new section starts at its target (its live number was the app's old formula)
         else: start = NEW
         v = start if t is None else (PRIOR_G * start + n * t) / (PRIOR_G + n)
         flag = 0; base = None
-        if not old and live.get(k): base, flag = live[k], 1
+        if not old and live.get(k) and sec == 'san-diego': base, flag = live[k], 1
         elif q and q[3] == SEASON: flag = 1 if latest <= old['week'] and q[4] else 0; base = q[1] if latest > old['week'] else q[0]
         elif q: base = start
         if base is not None: lim = FIRST if flag else STEP; v = float(np.clip(v, base - lim, base + lim))
         st[k] = [None if base is None else round(float(base), 2), round(float(v), 2), k in out, SEASON, flag, round(float(start), 2)]
     final = {k: int(max(45, min(99, round(q[1])))) for k, q in st.items()}
+    # owner Dec 6: a 99 only if earned (this run's score rounds to 99 and 6+ games), at most 8 per 4,000 players in the section (rounded down),
+    # best scores first; a tie that would pass the max gets none; any other 99 becomes 98
+    cand = sorted((k for k in final if final[k] == 99 and k in target and target[k][0] >= EARN99 and target[k][1] >= MIN99G), key=lambda k: -target[k][0])
+    cap = MAX99(len(final))
+    while 0 < cap < len(cand) and abs(target[cand[cap]][0] - target[cand[cap - 1]][0]) < 1e-9: cap -= 1
+    top = set(cand[:cap]); final = {k: (98 if v == 99 and k not in top else v) for k, v in final.items()}
     new_state['sections'][sec] = {'week': latest, 'players': st}
+    prev = {k: v[0] for k, v in OVR['bb'].items()} if sec == 'san-diego' else (json.load(open('ovr/bb-%s.json' % sec))['ovr'] if os.path.exists('ovr/bb-%s.json' % sec) else {})
+    RUN['sections'][sec] = CL.section_report(final if sec != 'san-diego' else {**{k: v[0] for k, v in OVR['bb'].items() if k not in d['dropped']}, **final}, prev, d, MAX99(len(final)), latest)
     if sec == 'san-diego':
+        for k in d['dropped']: OVR['bb'].pop(k, None)
         for k, v in final.items(): OVR['bb'][k] = [v] + (target[k][2] if k in target else (OVR['bb'].get(k) or [0, 50, 50, 50, 50])[1:])
     else:
         json.dump({'ovr': final}, open('ovr/bb-%s.json' % sec, 'w'), separators=(',', ':'))
@@ -124,3 +146,4 @@ for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
     print(sec, 'week', latest, 'players', len(final), 'with games', len(target), '99s', sum(v == 99 for v in final.values()), 'moved max', max(ch or [0]))
 open('ovr.js', 'w').write('/* Varsity player overalls (OVR): fb by tools/ovr/update_ovr.py, bb by tools/ovr/update_ovr_bb.py. Do not edit by hand. */\nwindow.OVR_ALL=' + json.dumps(OVR, separators=(',', ':')) + ';\n')
 json.dump(new_state, open(STATE, 'w'), separators=(',', ':'))
+json.dump(RUN, open('tools/data/ovr_run_bb.json', 'w'), indent=0, sort_keys=True)   # read by tools/ovr/health.py

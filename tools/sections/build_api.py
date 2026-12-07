@@ -117,22 +117,17 @@ def build_players(sec_id, sport, src, out, rosters=None, schools=None):
             r = R.get(cid)
             team.setdefault(e.get('i') or (r[3] if r else '') or e['s'], []).append((cid, r[2] if r else '', e.get('g', 0), e.get('t') or {}))
         for L in team.values():
-            BBP.update(RO.basketball_team_pos(L))
+            BBP.update(RO.basketball_team_pos_est(L))
     rows = []
     for cid, e in pl.items():
         t = e['t']
         r = R.get(cid)
-        if sport == 'fb':
-            guess = PL.guess_pos(t)
-            if r and r[2]:
-                pos, sub, alt = RO.football_pos(r[2], guess, t)
-            else:
-                pos = guess or ('DEF' if any(t.get(k) for k in ('ff', 'fr', 'dTD')) else 'RB')   # only a fumble recovery or a return TD: defense, else offense
-                sub, alt = ('' if pos == 'DEF' else pos), ''
+        if sport == 'fb':   # owner Dec 6: the listed (roster) position always wins; otherwise an estimate from his dominant stats, flagged
+            pos, sub, alt, est = RO.football_pos_est(r[2] if r else '', t)
         else:
-            pos = BBP.get(cid)
+            pos, est = BBP.get(cid) or (None, 0)
             sub, alt = pos or '', ''
-        e = dict(e, n=(r[0] if r and r[0] else e['n']), _pos=pos, _sub=sub, _alt=alt, _gr=RO.grade(r[1]) if r else 0)
+        e = dict(e, n=(r[0] if r and r[0] else e['n']), _pos=pos, _sub=sub, _alt=alt, _gr=RO.grade(r[1]) if r else 0, _est=est)
         rows.append((PL.fantasy(t, sport), e, t, cid))
     rows.sort(key=lambda r: (-r[0], -r[1]['_gr'] if sport == 'bb' else 0, r[1]['n']))   # basketball before its first games: seniors first
     body = [[e['n'], e['s'], e['_pos'], e['g'], fp] + [t.get(k, 0) for k in keys] for fp, e, t, cid in (rows if TOP is None else rows[:TOP])]
@@ -149,8 +144,8 @@ def build_weekly(sec_id, sport, rows, keys, base):
     """weekly.json: every player's line for every game (needs the format-2 player files that keep 'gl'). This is what the app loads to give a
     section the same pages San Diego has: Players of the Week, TOP 10, trends, best single games, game logs.
     players: [id, name, school, pos, [[date, opponent, [key index, value, key index, value ...]], ...], sub, grade, alt] in fantasy-points order.
-    sub: DL / LB / DB for a defender when his roster says ('' = the app guesses), grade: 1-4 (0 unknown), alt: his position on the other side of
-    the ball for a two-way player's second card. The last three come from the roster (rosters.py)."""
+    sub: DL / LB / DB for a defender, grade: 1-4 (0 unknown), alt: his listed position on the other side of the ball for a two-way player's
+    second card, est: 1 when pos/sub is an estimate from his dominant stats because his roster lists none for that side (owner Dec 6)."""
     ki = {k: i for i, k in enumerate(keys)}
     out = []
     for fp, e, t, cid in rows:
@@ -166,11 +161,11 @@ def build_weekly(sec_id, sport, rows, keys, base):
                 if v:
                     flat += [ki[k], int(v) if float(v).is_integer() else v]
             games.append([d, opp, flat])
-        out.append([cid, e['n'], e['s'], e['_pos'], games, e['_sub'], e['_gr'], e['_alt']])
+        out.append([cid, e['n'], e['s'], e['_pos'], games, e['_sub'], e['_gr'], e['_alt'], e.get('_est', 0)])
     if not out:
         return 0
     with open(os.path.join(base, 'weekly.json'), 'w', encoding='utf-8') as f:
-        json.dump({'section': sec_id, 'sport': sport, 'keys': keys, 'columns': ['id', 'name', 'school', 'pos', 'games', 'sub', 'grade', 'alt'], 'players': out},
+        json.dump({'section': sec_id, 'sport': sport, 'keys': keys, 'columns': ['id', 'name', 'school', 'pos', 'games', 'sub', 'grade', 'alt', 'est'], 'players': out},
                   f, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
     return len(out)
 

@@ -1,4 +1,4 @@
-"""Dump football players (all 10 sections) from the app itself, so keys match. usage: python3 tools/ovr/dump_all.py <out dir> [fb|bb]"""
+"""Dump football players (every section, all states) from the app itself, so keys match. usage: python3 tools/ovr/dump_all.py <out dir> [fb|bb]"""
 import sys, os, json, subprocess, tempfile, shutil, threading, functools, http.server
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
@@ -9,7 +9,7 @@ for d in ('api', 'data', 'ovr'):
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, directory=pv)); threading.Thread(target=srv.serve_forever, daemon=True).start()
-JS = """L=>L.filter(p=>p.key!=='me'&&!p.sample).map(p=>({key:p.key,name:p.name,school:p.school,sub:p.pos==='DEF'?(p.sub||'DEF'):p.pos,
+JS = """L=>L.filter(p=>p.key!=='me'&&!p.sample).map(p=>({key:p.key,name:p.name,school:p.school,sub:p.pos==='DEF'?(p.sub||'DEF'):p.pos,est:p.est||0,
   g:(p.games||[]).map((x,i)=>x&&x.stat&&!x.tot?{gl:(x.gl||[]).map(y=>({d:y.d,o:y.o||'',f:pts(y.stat),st:y.stat})),w:i+1,f:pts(x.stat),n:x.n||1,st:x.stat,o:x.o||'',d:x.d||''}:null).filter(Boolean)}))"""
 with sync_playwright() as p:
     kw = dict(args=['--no-sandbox'])
@@ -28,7 +28,7 @@ with sync_playwright() as p:
     json.dump({'players': g.evaluate('()=>(' + JS + ')(players())'), 'games': g.evaluate('()=>GAMES.games')}, open(OUT + '/san-diego.json', 'w'))
     # v952: the app adds every non-CA section from data/sections/index.json (secAdd) a moment after load; wait for them, or only the 9 hand-listed CA sections get dumped
     g.evaluate('()=>{try{sbIdx()}catch(e){}return 1}')   # football page opens on #me, which never asks for the section index
-    try: g.wait_for_function('()=>Object.keys(SECTIONS).length>12', timeout=60000)
+    try: g.wait_for_function('()=>{sbIdx();return !!SBR.idx&&Object.keys(SECTIONS).length>12}', timeout=90000, polling=500)   # owner Dec 6: every state, not just CA
     except Exception: print('warning: no extra sections registered', flush=True)
     g.wait_for_timeout(2000)
     for s in g.evaluate('()=>Object.keys(SECTIONS).filter(k=>k!==HOME_SEC)'):

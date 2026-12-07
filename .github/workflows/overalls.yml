@@ -1,12 +1,16 @@
-# Overalls, both sports (v789): rebuild after each player collection or score change, bump the app version, push. See tools/ovr/update_ovr.py.
+# Overalls, both sports, every section in every state (v789; owner Dec 6: fully automatic). Rebuilds after every workflow that changes players,
+# stats, scores or box scores, on pushes of the files those come from (the daily scores task, basketball box sync), and once a week as a safety
+# run. All owner rules live in tools/ovr/update_ovr.py, update_ovr_bb.py and clean.py; tools/ovr/health.py checks the result (ovr/health.json).
 name: Rebuild overalls
 on:
   workflow_run:
-    workflows: ['Collect section players']
+    workflows: ['Collect section players', 'States from Supabase (Texas, Florida, ...)', 'Collect section data']
     types: [completed]
   push:
     branches: [main]
-    paths: ['games.js', 'stats.js', 'tools/data/bb_2627_games.txt', 'tools/data/outside_teams.json']
+    paths: ['games.js', 'stats.js', 'tools/data/bb_2627_games.txt', 'tools/data/bb_2627_box.txt', 'tools/data/outside_teams.json', 'tools/ovr/**', 'tools/sections/rosters.py']
+  schedule:
+    - cron: '23 11 * * 1'   # weekly safety run, Monday 3:23am Pacific
   workflow_dispatch:
 concurrency:
   group: varsity-overalls
@@ -16,7 +20,7 @@ permissions:
 jobs:
   overalls:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,12 +33,13 @@ jobs:
         run: |
           python3 tools/ovr/update_ovr.py
           python3 tools/ovr/update_ovr_bb.py
-          if [ -z "$(git status --porcelain ovr ovr.js)" ]; then echo "no overall changes"; exit 0; fi
+          python3 tools/ovr/health.py   # fails the run (nothing published) only on a hard problem; see ovr/health.json
+          if [ -z "$(git status --porcelain -- ovr ovr.js ':(exclude)ovr/health.json')" ]; then echo "no overall changes"; exit 0; fi
           python3 tools/ovr/bump.py
           python3 tools/make_basketball.py
           python3 tools/preview/check_syntax.py
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
-          git add ovr ovr.js tools/data/ovr_state.json tools/data/ovr_state_bb.json index.html basketball.html sw.js
+          git add ovr ovr.js tools/data/ovr_state.json tools/data/ovr_state_bb.json tools/data/ovr_run_fb.json tools/data/ovr_run_bb.json index.html basketball.html sw.js
           git commit -m "Overalls rebuilt"
           git pull --rebase && git push

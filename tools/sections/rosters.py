@@ -95,43 +95,45 @@ BB5 = ('PG', 'SG', 'SF', 'PF', 'C')
 BB_ONE = {'PG': 'PG', 'SG': 'SG', 'SF': 'SF', 'PF': 'PF', 'C': 'C', 'G': 'G', 'F': 'F', 'W': 'W', 'POG': 'PG', 'CG': 'SG', 'GF': 'SF', 'FC': 'PF', 'WF': 'SF', 'WING': 'W'}
 
 
-def basketball_team_pos(rows):
-    """One team's players -> {id: PG/SG/SF/PF/C}. The same rule as tools/make_basketball.py assign_positions (San Diego):
-    a listed PG..C is kept; guards split PG (best passers, about 40%) / SG, forwards PF (best rebounders, about half) / SF, wings SF;
-    a blank position comes from the stats when he has 3+ games, else the team's blanks cycle through the five spots.
+def bb_guess(t, gp):
+    """owner Dec 6: basketball position from the dominant per-game profile (only when the roster lists none): playmaking vs size."""
+    g = lambda x: (t.get(x, 0) or 0) / max(gp, 1)
+    guard, big = g('ast') + .5 * g('stl') + .5 * g('tpm'), .5 * g('reb') + 1.5 * g('blk')
+    if big > 1.6 * guard and big > 0:
+        return 'C' if g('reb') >= 8 or g('blk') >= 1.5 else 'PF'
+    if guard > big:
+        return 'PG' if g('ast') >= 1.5 * g('tpm') and g('ast') >= 2 else 'SG'
+    return 'SF'
+
+
+def basketball_team_pos_est(rows):
+    """One team's players -> {id: (PG/SG/SF/PF/C, estimated)}. owner Dec 6: a listed PG..C is kept (not estimated). Listed G / F / W keep
+    their group and the split is the estimate: guards PG (best passers, about 40%) / SG, forwards PF (best rebounders, about half) / SF,
+    wings SF (better rebounders, about half) / SG. A blank position is a guess from his dominant stats; with no stats at all he is an SF
+    (estimated). Nothing is cycled any more.
     rows: [(id, roster positions 'G,F', games, season totals {pts reb ast stl blk tov tpm})]"""
-    out, G, F, blank = {}, [], [], []
+    out, G, F, W = {}, [], [], []
     for i, ps, gp, t in rows:
-        L = [BB_ONE.get(p) for p in (ps or '').split(',') if BB_ONE.get(p)]
+        L = [BB_ONE.get(p.strip().upper()) for p in (ps or '').split(',') if BB_ONE.get(p.strip().upper())]
         first = next((p for p in L if p in BB5), None) or (L[0] if L else '')
         if first in BB5:
-            out[i] = first
-        elif first == 'G':
-            G.append((i, gp, t))
-        elif first == 'F':
-            F.append((i, gp, t))
-        elif first == 'W':
-            out[i] = 'SF'
+            out[i] = (first, 0)
+        elif first in ('G', 'F', 'W'):
+            {'G': G, 'F': F, 'W': W}[first].append((i, gp, t))
         else:
-            blank.append((i, gp, t))
+            out[i] = (bb_guess(t, gp) if gp and any(t.get(x) for x in ('pts', 'reb', 'ast')) else 'SF', 1)
     pg = lambda r: (r[2].get('ast', 0) * 3 + r[2].get('pts', 0) * .1) / max(1, r[1])
     rb = lambda r: r[2].get('reb', 0) / max(1, r[1])
-    G.sort(key=lambda r: (-pg(r), r[0]))
-    F.sort(key=lambda r: (-rb(r), r[0]))
-    for n, r in enumerate(G):
-        out[r[0]] = 'PG' if n < max(1, round(len(G) * .4)) else 'SG'
-    for n, r in enumerate(F):
-        out[r[0]] = 'PF' if n < max(1, round(len(F) * .5)) else 'SF'
-    cyc = ['SG', 'SF', 'PG', 'PF', 'C']
-    k = 0
-    for i, gp, t in sorted(blank, key=lambda r: r[0]):
-        if gp >= 3 and (t.get('reb') or t.get('ast')):
-            g = lambda x: t.get(x, 0) / gp
-            out[i] = 'PG' if (g('ast') >= 2.5 and g('reb') < 5) else 'C' if g('reb') >= 7 else 'PF' if g('reb') >= 5 else 'SG' if g('tpm') >= .8 else 'SF'
-        else:
-            out[i] = cyc[k % 5]
-            k += 1
+    for L, a, b, share, key in ((G, 'PG', 'SG', .4, pg), (F, 'PF', 'SF', .5, rb), (W, 'SF', 'SG', .5, rb)):
+        L.sort(key=lambda r: (-key(r), r[0]))
+        for n, r in enumerate(L):
+            out[r[0]] = (a if n < max(1, round(len(L) * share)) else b, 1)
     return out
+
+
+def basketball_team_pos(rows):
+    """{id: position}: basketball_team_pos_est without the estimated flag."""
+    return {i: p for i, (p, e) in basketball_team_pos_est(rows).items()}
 
 
 def grade(cls):
@@ -144,34 +146,63 @@ DEF = {'DL': 'DL', 'DE': 'DL', 'DT': 'DL', 'NT': 'DL', 'NG': 'DL', 'LB': 'LB', '
 KICK = {'K', 'P'}
 
 
-def football_pos(positions, guess, t):
-    """Position for the app from the roster's list and the stats-based guess (players.guess_pos) -> (pos, sub, alt).
-    pos: QB RB WR TE DEF K.  sub: DL / LB / DB for a defender when the roster says ('' = the app guesses from stats), else pos.
-    alt: his position on the other side of the ball, for a two-way player's second card ('' when the roster lists none).
-    The side with the stats wins: a 'WR, CB' whose stats are all tackles is a DB whose other card would be WR."""
-    ps = [p for p in (positions or '').split(',') if p]
+def fb_guess_off(t):
+    """owner Dec 6: offense position from the DOMINANT stat profile (an estimate, only when the roster lists none for this side).
+    QB only when passing is most of his yards (one trick-play pass never makes a QB); else RB or WR by rushing vs receiving."""
+    g = lambda k: t.get(k, 0) or 0
+    if g('passYd') > g('rushYd') + g('recYd') and (g('passYd') >= 100 or g('passTD') >= 2):
+        return 'QB'
+    if g('rushYd') or g('recYd'):
+        return 'RB' if g('rushYd') >= g('recYd') else 'WR'
+    return 'RB' if g('rushTD') > g('recTD') + g('rec') else 'WR'
+
+
+def fb_guess_def(t):
+    """owner Dec 6: defensive group from the dominant profile: pass rush (sacks, half of TFL) vs coverage (INT, half of PBU), each against
+    his tackles. Mostly tackles = LB."""
+    g = lambda k: t.get(k, 0) or 0
+    n = max(g('tkl'), 1)
+    rush, cov = (g('sack') + .5 * g('tfl')) / n, (g('dInt') + .5 * g('pbu')) / n
+    if rush >= .15 and rush >= cov:
+        return 'DL'
+    if cov >= .10:
+        return 'DB'
+    return 'LB'
+
+
+def _fb_side_pts(t):
+    g = lambda k: t.get(k, 0) or 0
+    off = .04 * g('passYd') + 4 * g('passTD') + .1 * (g('rushYd') + g('recYd')) + 6 * (g('rushTD') + g('recTD') + g('retTD'))
+    dfn = 1.25 * g('tkl') + 2 * g('tfl') + 3 * g('sack') + 5 * g('dInt') + 2 * g('pbu') + 4 * g('ff') + 3 * g('fr') + 6 * g('dTD')
+    kick = g('xpm') + 3 * g('fgm') + .5 * g('punts')
+    return off, dfn, kick
+
+
+def football_pos_est(positions, t):
+    """owner Dec 6: (pos, sub, alt, estimated). The position he is LISTED at always wins. The card's side of the ball is the side with more
+    of his production; when the roster lists nothing for that side (no position, ATH, OL with skill stats, or only the other side), the
+    position is an educated guess from his dominant stats and estimated = 1. alt: his listed position on the other side ('' if none)."""
+    ps = [p.strip().upper() for p in (positions or '').split(',') if p.strip()]
     o = next((OFF[p] for p in ps if p in OFF), '')
     d = next((DEF[p] for p in ps if p in DEF), '')
     k = any(p in KICK for p in ps)
-    g = lambda key: t.get(key, 0)
-    if guess == 'K' or (k and not o and not d and not guess):
-        return 'K', 'K', ''
-    if guess == 'QB':
-        if not o or g('passYd') > g('rushYd') + g('recYd'):
-            o = 'QB'
-        return o, o, d
-    if guess in ('RB', 'WR'):
-        o = o if o and o != 'QB' else guess
-        return o, o, d
-    if guess == 'DEF':
-        return 'DEF', d, o
-    if o:
-        return o, o, d
-    if d:
-        return 'DEF', d, ''
-    if k:
-        return 'K', 'K', ''
-    return 'RB', 'RB', ''
+    off, dfn, kick = _fb_side_pts(t)
+    if (kick and kick >= max(off, dfn)) or (k and not o and not d and not off and not dfn):
+        return 'K', 'K', '', 0 if k else 1
+    if not off and not dfn:   # no stats: only the roster can say
+        if o: return o, o, d, 0
+        if d: return 'DEF', d, '', 0
+        return 'RB', 'RB', '', 1
+    if off >= dfn:
+        p = o or fb_guess_off(t)
+        return p, p, d, 0 if o else 1
+    s = d or fb_guess_def(t)
+    return 'DEF', s, o, 0 if d else 1
+
+
+def football_pos(positions, guess, t):
+    """(pos, sub, alt): football_pos_est without the estimated flag. guess is no longer used (owner Dec 6: never from a stats guess when listed)."""
+    return football_pos_est(positions, t)[:3]
 
 
 def urls_from_cache(cache, sport):

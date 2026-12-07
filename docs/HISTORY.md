@@ -1999,3 +1999,6 @@ Packs: Epic+ team-card freeze fixed, failed saves roll back, upgrade arrows/Equi
 
 ## v970 (Dec 6): theme pass for sub-screens and sheets
 CSS only ("v970 theme pass" block after the v969 block in index.html). Segmented controls (flat bar, blue selected) for Daily/Unlimited (`.fg-seg`, Field Goal, Hoops, Ring Chaser, 10-0), mock draft settings (`.mk-row`) and team page tabs (`.tm-tabs`); flat filter chips (`.gm-divs`, `.gpl`, `.lk-ty`, leaderboard period); stat tiles `.fc-bar`, `.fg-gold`, `p.empty` without outlines; quiet secondary chips for `.btn.ghost` in `.bt-go`, `.dh-btns`, `.lk-sr`; mock draft rows `.mk-lb` flat with a gold-tint action, `.lg-ch` without border; player sheet `.tw-note`, `.pj-card` flat; compare `.cmp-pl` (not `.ahead`) flat; POTW silver rows no outline; team roster names in the body font; bracket games flat; Get tokens sponsor row (`.tok-ad`) quiet with green tag; intro Skip borderless. Known left: Transfer Portal tab labels overlap at 390 px.
+
+## v971 (Dec 6): daily box scores
+Synced new SD basketball box scores (21 players added). No new final scores found; 99 past bb games still unscored.

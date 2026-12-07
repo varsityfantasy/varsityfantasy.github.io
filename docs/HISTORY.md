@@ -195,3 +195,6 @@ Owner: "fix the unidentified cards". Scanned every owned card (picks + bb_picks 
 - Known/unchanged: a legacy team whose re-added player was already saved back into a later snapshot keeps him (data cannot tell that from a re-add); legacy baselines taken after a trade still show the received player in weeks before the trade.
 - v986: duplicate players merged (MaxPreps second career ids): tools/dedupe_players.py, used by build_api.py (all sections, weekly.json 'alias') and merge.py (San Diego football, MAXPREPS.alias). Two-way cards and real namesakes stay.
 - v988: dead-code cleanup: 376 overridden/unused CSS declarations and 12 unused JS functions removed (-24 KB), checked on 125 screens (no visual change); cleanup tools work on macOS (SHOTS_DIR/CHROME env, noise-aware diff2.py, WebKit+Chrome validity list)
+
+## v989 (Dec 7)
+Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and admin checks 6 s timeouts; signed-out click blocker waits for AUTH_READY (before, a hung boot left every click dead).

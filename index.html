@@ -4857,7 +4857,7 @@ function openAuth(){if(!SB||!window.AUTH_READY){if(ME.mode==='offline')libRetry(
 /* v412 (owner): the school and position pick lists (.dd) are drawn on <body>, outside #gate, so this guard swallowed every tap on them and nobody could pick a school; .dd is now allowed. */
 /* v393 (owner): nobody uses the app (tabs, packs, buttons) before login AND the profile step are done: any click outside the login / profile screen reopens it */
 document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest||t.closest('#gate')||t.closest('.dd')||t.closest('[data-priv]')||t.closest('[data-admexit]'))return;
-  if(ME.mode==='guest'&&location.hash!=='#privacy'){e.preventDefault();e.stopPropagation();openAuth();return}
+  if(ME.mode==='guest'&&window.AUTH_READY&&location.hash!=='#privacy'){e.preventDefault();e.stopPropagation();openAuth();return}
   if(mustSetup()&&location.hash!=='#privacy'){e.preventDefault();e.stopPropagation();setupCheck()}}catch(_){}},true);
 document.addEventListener('click',e=>{
   if(e.target.closest&&e.target.closest('[data-priv]')){setTimeout(()=>{if(ME.mode==='guest'&&location.hash==='#privacy')closeGate()},0);return}
@@ -5164,7 +5164,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v988 · Dec 7';
+const APP_BUILD='v989 · Dec 7';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -14194,17 +14194,18 @@ async function boot(){
     SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'varsity-auth'}});
     DB=supaDb(SB);
     try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}   /* v397: ask the browser not to clear the saved login */
-    let session=null;try{session=(await SB.auth.getSession()).data.session}catch(_){}
+    const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);   /* v987: a slow server can no longer leave boot (and every click) hanging */
+    let session=null;try{session=(await TO(SB.auth.getSession(),8000)).data.session}catch(_){}
     /* v605 (owner: stay logged in on a device): getSession() comes back empty when the saved login's 1-hour token has run out and the refresh call fails (weak signal on open, app waking up), and the app then showed the login screen although the device still holds a good refresh token. Retry the refresh a few times before treating the person as logged out; only a refresh token the server rejects ends the login. */
     if(!session){let rt=null;try{const v=JSON.parse(localStorage.getItem('varsity-auth')||'null');rt=v&&(v.refresh_token||(v.currentSession&&v.currentSession.refresh_token))}catch(_){}
       for(let i=0;rt&&!session&&i<4;i++){if(i)await new Promise(r=>setTimeout(r,[0,1000,2500,5000][i]));
-        try{const {data,error}=await SB.auth.refreshSession({refresh_token:rt});if(data&&data.session){session=data.session;break}
+        try{const {data,error}=await TO(SB.auth.refreshSession({refresh_token:rt}),8000);if(data&&data.session){session=data.session;break}
           if(error&&error.status&&error.status>=400&&error.status<500)break}catch(_){}}}
     /* v371: a session from a login before REAUTH_AT is logged out once on this device, so everyone signs in again with email + password */
     if(session&&session.user&&session.user.last_sign_in_at&&Date.parse(session.user.last_sign_in_at)<REAUTH_AT){try{await SB.auth.signOut({scope:'local'})}catch(_){}session=null;try{sessionStorage.setItem('vs-reauth','1')}catch(_){}}
     let earlyOn=false;try{earlyOn=!!session&&!sessionStorage.getItem('varsity-viewas')}catch(_){}
     if(session){ME.uid=session.user.id;ME.email=session.user.email;ME.created=Date.parse(session.user.created_at)||0;ME.mode='live';if(earlyOn){meFirst();subscribe()}/* v574: data starts loading now, not after the admin checks */ /* v544 (owner: refresh was slow for admins): the two admin checks run together, and the admin lists start loading right away instead of after the whole app has loaded */
-      try{const [a,b]=await Promise.all([SB.rpc('is_admin_account'),SB.rpc('is_admin')]);ME.adminAcct=!!a.data;ME.admin=!!(a.data&&b.data)}catch(_){}
+      try{const [a,b]=await TO(Promise.all([SB.rpc('is_admin_account'),SB.rpc('is_admin')]),6000);ME.adminAcct=!!a.data;ME.admin=!!(a.data&&b.data)}catch(_){}
       if(ME.admin){try{SB.rpc('admin_touch').then(()=>{},()=>{})}catch(_){}}   /* v605: an unlocked admin gets another 365 days each time the app opens (admin_touch, tools/sql/admin_stay_unlocked.sql) */
       if(ME.admin)setTimeout(()=>{try{if(AD.rows===null&&!AD.loading)adLoad();if(DASH.use===null&&!DASH.loading)dashLoad()}catch(_){}},0)}
     else{ME.uid=null;ME.mode='guest';ME.admin=false}

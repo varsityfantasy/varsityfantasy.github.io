@@ -5175,7 +5175,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v984 · Dec 7';
+const APP_BUILD='v985 · Dec 7';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5412,10 +5412,37 @@ const SLOTS=SLOTS_DRAFT;
 /* Accepted trades (groups/<id>.trades) are laid over each team's saved lineup, so both sides change at once and nobody has to be online.
    An accepted trade stores, for each team, the spots it changes: spot, who was there (o), who is there after (n, empty = open spot).
    A change only applies if that spot still holds who it held at the time, so any later edit to a lineup always wins.
-   It counts from the week it was accepted. */
-function applyTrades(g,uid,r,w){
+   It counts from the week it was accepted.
+   v984: a trade is laid on a lineup only once. A weekly snapshot (lh) is the whole lineup right after a save, so a trade that was
+   already in it is skipped (trIn); a team with an accepted trade reads its live lineup from its newest snapshot (lineupOf0), and
+   saveLineup writes the whole lineup plus the trades it already holds (lx). Before this, a player traded into an empty spot and later
+   dropped came back on the next read, because the empty spot matched the trade again. */
+const trTeam=(g,uid)=>!!(g&&g.trades&&Object.values(g.trades).some(t=>t&&t.status==='accepted'&&(t.from===uid||t.to===uid)));
+const lhTop=h=>{let m=-1;for(const k of Object.keys(h)){const n=+k;if(n>=0&&n>m&&h[k])m=n}return m<0?null:String(m)};
+/* is accepted trade t (id) already part of snapshot sn (week key n) of team uid? Saves from v984 on record it (lx); older snapshots:
+   saved in a later week than the trade, or in its week and already showing it (holds a player the team got in it, or none it gave up) */
+/* older snapshots are only judged from the week of TR_DAY on (the first week with a game on or after it), so finished weeks score as before */
+let TR_DAY='2026-12-07',_trW=null;
+function trW0(){const gs=(GAMES&&GAMES.games)||[];
+  if(!_trW||_trW.d!==TR_DAY||_trW.n!==gs.length){let w0=Infinity;for(const x of gs)if(x.w&&x.d&&x.w<=WEEKS&&x.d>=TR_DAY&&x.w<w0)w0=x.w;_trW={d:TR_DAY,n:gs.length,w:w0}}
+  return _trW.w<Infinity?_trW.w:CURW()}   /* no game left this season: the current week (the season is over, so it no longer moves) */
+function trIn(g,uid,t,id,sn,n,w){
+  if(n==null||!sn||n==='0'||(w==null?CURW():w)<trW0())return false;
+  const nw=+n,tw=t.w||0;if(nw!==tw)return nw>tw;
+  let inc=[],out=[];
+  if(!t.fc&&t.fs){inc=[t.from===uid?t.want:t.give];out=[t.from===uid?t.give:t.want]}
+  else{const ch=(t.from===uid?t.fc:t.to===uid?t.tc:null)||[],os=new Set(ch.map(c=>c.o).filter(Boolean)),ns=new Set(ch.map(c=>c.n).filter(Boolean));
+    inc=[...ns].filter(k=>!os.has(k));out=[...os].filter(k=>!ns.has(k))}
+  const v=new Set(Object.values(sn).filter(Boolean));
+  return inc.some(k=>k&&v.has(k))||(out.length>0&&!out.some(k=>v.has(k)));
+}
+function applyTrades(g,uid,r,w,n){
   const T=g&&g.trades;if(!T)return luMig(g,r);
-  const list=Object.values(T).filter(t=>t&&t.status==='accepted'&&(w==null||(t.w||0)<=w)).sort((a,b)=>(a.at||0)-(b.at||0));
+  const all=Object.entries(T).filter(([id,t])=>t&&t.status==='accepted'&&(w==null||(t.w||0)<=w)&&(t.from===uid||t.to===uid)).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
+  /* a snapshot that holds a trade holds every trade accepted before it too */
+  const rec=n!=null&&((((S.lineups[uid]||{}).lx||{})[g.id])||{})[n];
+  let cut=-1;if(!rec)all.forEach(([id,t],i)=>{if(trIn(g,uid,t,id,r,n,w))cut=i});
+  const list=all.slice(cut+1).filter(([id])=>!(rec&&rec[id])).map(e=>e[1]);
   if(!list.length)return luMig(g,r);
   const o=luMig(g,Object.assign({},r));
   /* v973: a trade saved with a spot that no longer exists (basketball FLEX) applies to wherever that player sits now */
@@ -5437,7 +5464,9 @@ const lineupRaw=(gid,uid)=>{
   return Object.assign(base,own);
 };
 /* lineupOf0: before the v981 bench fill (trades are planned on it); lineupOf: what everyone sees and what scores */
-const lineupOf0=(gid,uid,w)=>applyTrades(S.groups[gid],uid,lineupRaw(gid,uid),w);
+const lineupOf0=(gid,uid,w)=>{const g=S.groups[gid];
+  if((w==null||w>=CURW())&&CURW()>=trW0()&&trTeam(g,uid)){const h=lineupHist(gid,uid),m=h&&lhTop(h);if(m!=null)return applyTrades(g,uid,h[m],w,m)}   /* v984 */
+  return applyTrades(g,uid,lineupRaw(gid,uid),w)};
 const lineupOf=(gid,uid,w)=>{const cw=CURW(),live=w==null||w>=cw;return afFill(S.groups[gid],uid,lineupOf0(gid,uid,w),live?cw:w,live?Infinity:w)};
 /* ---- weekly lineups ----
    Each week is its own matchup: only that week's game for whoever was starting counts, and it starts at 0 until stats come in.
@@ -5448,7 +5477,7 @@ function lineupAt(gid,uid,w){
   const cur=lineupOf(gid,uid);if(w>=CURW())return cur;
   const h=lineupHist(gid,uid);if(!h)return lineupOf(gid,uid,w);
   let best=-1;for(const k of Object.keys(h)){const n=+k;if(n<=w&&n>best)best=n}
-  return best<0?lineupOf(gid,uid,w):afFill(S.groups[gid],uid,applyTrades(S.groups[gid],uid,h[best],w),w,w);
+  return best<0?lineupOf(gid,uid,w):afFill(S.groups[gid],uid,applyTrades(S.groups[gid],uid,h[best],w,String(best)),w,w);
 }
 /* a player whose stat line for the current week is in is locked (cannot be swapped, subbed or dropped) until the next week */
 const statsIn=p=>!!(p&&p.games&&p.games[CURW()-1]);
@@ -5460,10 +5489,15 @@ async function saveLineup(g,patch,msg){
   /* v973: the first save after a spot was removed writes the whole moved lineup and clears the old spot, so a dropped player cannot come back */
   /* v981: the same when the bench fill moved someone, so the filled lineup is kept once the fill stops for this team (afSaved) */
   const raw=lineupRaw(g.id,ME.uid),filled=SL.some(s=>(cur[s.k]||null)!==(cur0[s.k]||null));
-  if(filled||(ROSTER_GONE.some(k=>raw[k]!=null)&&!SL.some(s=>ROSTER_GONE.includes(s.k)))){patch=Object.assign({},snap,patch);ROSTER_GONE.forEach(k=>{if(raw[k]!=null)patch[k]=null})}
-  if(!lineupHist(g.id,ME.uid)){const b={};SL.forEach(s=>{b[s.k]=cur0[s.k]||null});lh['0']=b}   /* before the fill: earlier weeks re-fill from it the same way */
+  /* v984: a team with an accepted trade saves its whole lineup (trades included) and which trades that lineup already holds (lx) */
+  const trd=trTeam(g,ME.uid),tx={};if(trd)Object.entries(g.trades).forEach(([id,t])=>{if(t&&t.status==='accepted'&&(t.from===ME.uid||t.to===ME.uid))tx[id]=1});
+  if(trd||filled||(ROSTER_GONE.some(k=>raw[k]!=null)&&!SL.some(s=>ROSTER_GONE.includes(s.k)))){patch=Object.assign({},snap,patch);ROSTER_GONE.forEach(k=>{if(raw[k]!=null)patch[k]=null})}
+  /* before the fill: earlier weeks re-fill from it the same way. v984: and before trades (the saved lineup itself, old spots kept for luMig),
+     so earlier weeks still get each trade only from its own week, exactly as they scored before this first save */
+  if(!lineupHist(g.id,ME.uid)){const b={};SL.forEach(s=>{b[s.k]=raw[s.k]||null});ROSTER_GONE.forEach(k=>{if(raw[k]!=null)b[k]=raw[k]});lh['0']=b}
   lh[String(CURW())]=snap;
-  return act(()=>upsert('lineups/'+ME.uid,{g:{[g.id]:patch},lh:{[g.id]:lh}}),msg);
+  const doc={g:{[g.id]:patch},lh:{[g.id]:lh}};if(trd)doc.lx={[g.id]:{[String(CURW())]:tx}};   /* not for the baseline '0': earlier weeks keep reading it as before */
+  return act(()=>upsert('lineups/'+ME.uid,doc),msg);
 }
 /* season total = the weekly scores added up from the week the league started; a number scores just that week */
 const k_in=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);

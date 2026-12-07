@@ -3731,17 +3731,20 @@ body.t2-cb #main{padding-bottom:72px}
 @media (min-width:760px){.t2-cbar{bottom:20px}}
 /* Play: Bowl hero, game list */
 .t2-bowl{border-radius:16px;overflow:hidden;background:var(--surface)}
-.t2-vs{height:132px;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,260px) auto minmax(0,260px);justify-content:center;align-items:center;padding:26px 12px 4px;background:linear-gradient(104deg,var(--ca) calc(50% - 1px),var(--line) calc(50% - 1px) calc(50% + 1px),var(--cb) calc(50% + 1px))}
+.t2-vs{height:132px;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,250px) auto minmax(0,250px);justify-content:center;align-items:end;padding:0 12px 9px;background:radial-gradient(70px 62px at 50% 46%,rgba(5,12,26,.55),transparent),radial-gradient(130px 96px at max(24%,calc(50% - 152px)) 46%,var(--ga),transparent 72%),radial-gradient(130px 96px at min(76%,calc(50% + 152px)) 46%,var(--gb),transparent 72%),linear-gradient(104deg,var(--ca) 0,transparent 47%,transparent 53%,var(--cb) 100%),linear-gradient(var(--bg),var(--surface))}
 .t2-vs .sb{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:6px 12px 5px;border-radius:0 0 8px 8px;background:var(--bg);box-shadow:inset 0 -1px 0 var(--line),inset 1px 0 0 var(--line),inset -1px 0 0 var(--line);font:800 13px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
-.t2-vs .tm{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
-.t2-vs .lg{width:56px;height:56px;display:grid;place-items:center}
-.t2-vs .lg img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
-.t2-vs .mn{display:none;width:52px;height:52px;border-radius:50%;place-items:center;background:var(--m1,var(--tint));box-shadow:inset 0 0 0 2px var(--m2,var(--muted)),0 2px 4px rgba(0,0,0,.4);font:900 italic 22px/1 var(--f-display);color:var(--ink);text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.t2-vs .tm{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.t2-vs .lg{width:80px;height:80px;display:grid;place-items:center}
+.t2-vs .lg img{width:80px;height:80px;object-fit:contain;filter:drop-shadow(0 5px 7px rgba(0,0,0,.6))}
+.t2-vs .lg.ld img{opacity:0}
+.t2-vs .lg.dk img{filter:drop-shadow(0 0 1px rgba(238,243,251,.95)) drop-shadow(0 0 1px rgba(238,243,251,.7)) drop-shadow(0 5px 7px rgba(0,0,0,.6))}
+.t2-vs .lg.soft img{width:70px;height:70px;object-fit:cover;border-radius:50%;-webkit-mask:radial-gradient(closest-side,#000 calc(100% - 3px),transparent);mask:radial-gradient(closest-side,#000 calc(100% - 3px),transparent)}
+.t2-vs .mn{display:none;place-items:center;padding-right:4px;font:900 italic 50px/1 var(--f-display);letter-spacing:.02em;color:var(--m1,var(--ink));text-shadow:2px 0 var(--m2,transparent),-2px 0 var(--m2,transparent),0 2px var(--m2,transparent),0 -2px var(--m2,transparent),1.5px 1.5px var(--m2,transparent),-1.5px 1.5px var(--m2,transparent),1.5px -1.5px var(--m2,transparent),-1.5px -1.5px var(--m2,transparent),0 6px 8px rgba(0,0,0,.6)}
 .t2-vs .lg.nl .mn{display:grid}
-.t2-vs .lg.q .mn{display:grid;background:none;box-shadow:none;border:2px dashed color-mix(in srgb,var(--ink) 40%,transparent)}
-.t2-vs .tm b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 17px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}
-.t2-vs .v{padding:0 6px 24px;font:900 italic 30px/1 var(--f-display);color:var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.4)}
-@media (max-width:380px){.t2-vs{padding-left:8px;padding-right:8px}.t2-vs .tm b{font-size:15px}.t2-vs .v{font-size:26px;padding:0 4px 22px}}
+.t2-vs .lg.q .mn{display:grid;width:62px;height:62px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--ink) 38%,transparent);font-size:30px;color:color-mix(in srgb,var(--ink) 45%,transparent);text-shadow:none}
+.t2-vs .tm b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 16px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.04em;color:var(--ink);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.t2-vs .v{align-self:center;padding:22px 10px 0;font:900 italic 34px/1 var(--f-display);letter-spacing:-.01em;color:var(--ink);text-shadow:0 2px 0 var(--bg),0 0 14px rgba(5,12,26,.9)}
+@media (max-width:380px){.t2-vs{padding-left:8px;padding-right:8px}.t2-vs .lg,.t2-vs .lg img{width:72px;height:72px}.t2-vs .tm b{font-size:14px}.t2-vs .v{font-size:28px;padding:22px 5px 0}}
 .t2-crt{height:132px;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#8A5A2E 0 22px,#94633A 22px 44px)}
 .t2-crt::before{content:"";position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
 .t2-crt::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.45)}
@@ -5098,7 +5101,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v977 · Dec 7';
+const APP_BUILD='v978 · Dec 7';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -10972,15 +10975,42 @@ function vbSeason(){try{const raw=localStorage.getItem('vs-vb-ssn5');if(!raw)ret
    Opponent = next game of that Bowl season; with no season, the team's real 2026 opener (Bowl year 1 plays the real schedule); no team = an open slot vs the Open Division champion. */
 function vbOpener(tm){try{if(!tm||!GAMES)return'';const g=(GAMES.games||[]).filter(g=>g.k!=='P'&&(g.h===tm||g.a===tm)).sort((a,b)=>a.d<b.d?-1:1)[0];return g?(g.h===tm?g.a:g.h):''}catch(_){return''}}
 function vbMono(n){const w=String(n||'').replace(/[^A-Za-z .'-]/g,'').split(/[\s-]+/).filter(x=>x&&!/^(of|the|and|high|school|academy)$/i.test(x));return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,1)).toUpperCase()}
-function t2VsTeam(n,cl,q){const u=n&&logoFor(n),c=n&&schCol(n)||cl,nm=String(n||'').replace(/\s+High( School)?$/i,'');
-  return `<div class="tm"><span class="lg${q?' q':u?'':' nl'}"${c?` style="--m1:${esc(c[0])};--m2:${esc(c[1]||'#EEF3FB')}"`:''}>${u?`<img src="${u}" alt="" width="56" height="56" decoding="async" onerror="this.parentNode.classList.add('nl');this.remove()">`:''}<i class="mn">${q?'':esc(vbMono(n))}</i></span><b>${esc(q?'Your team':nm)}</b></div>`}
+/* v978 (owner): Bowl matchup logos stand on their own. vbCutPx keys out the flat background baked into most logo files (flood fill from the edges, 1 or 2 edge colours, a second pass for a logo framed inside a tile), drops stray specks and frame lines at the edge, and says if the mark is dark (gets a light rim). Logos it cannot key get a feathered round crop. Cached per source. */
+const VBCUT={},VBSOFT=new Set(['Julian']);/* dark mark on a black square: keying breaks it, so a round crop */
+function vbKey(p,W,H){const N=W*H,B=[];for(let i=0;i<W;i++)B.push(i,(H-1)*W+i);for(let j=1;j<H-1;j++)B.push(j*W,j*W+W-1);
+  const dc=(i,c)=>{const r=p[i*4]-c[0],g=p[i*4+1]-c[1],b=p[i*4+2]-c[2];return Math.sqrt(r*r+g*g+b*b)},C=[];let tr=0;
+  for(const i of B){if(p[i*4+3]<40){tr++;continue}let k=C.findIndex(c=>dc(i,c)<44);if(k<0){C.push([p[i*4],p[i*4+1],p[i*4+2],0]);k=C.length-1}C[k][3]++}
+  let K=C.sort((a,b)=>b[3]-a[3]).filter(c=>c[3]>=B.length*.12),cov=tr;K.forEach(c=>cov+=c[3]);if(tr>=B.length*.5)K=[];else if(!K.length||K.length>2||cov<B.length*.8)return{};
+  const T1=40,T2=100,A=new Float32Array(N).fill(1),M=new Int8Array(N).fill(-1),Q=[];
+  for(const i of B){const k=K.findIndex(c=>dc(i,c)<T1);if(k>=0&&M[i]<0){M[i]=k;A[i]=0;Q.push(i)}}
+  for(let h=0;h<Q.length;h++){const i=Q[h],c=K[M[i]],x=i%W,y=(i/W)|0;for(const n of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1]){if(n<0||M[n]>=0)continue;const d=dc(n,c);if(d<T1){M[n]=M[i];A[n]=0;Q.push(n)}else if(d<T2&&(d-T1)/(T2-T1)<A[n]){A[n]=(d-T1)/(T2-T1);M[n]=-2-M[i]}}}
+  let gone=0,x0=W,y0=H,x1=-1,y1=-1;for(let i=0;i<N;i++){const a=A[i];if(p[i*4+3]<40||a<=0){p[i*4+3]=0;gone++;continue}
+    const x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(a>=1)continue;const c=K[-2-M[i]];
+    for(let j=0;j<3;j++)p[i*4+j]=Math.max(0,Math.min(255,(p[i*4+j]-c[j]*(1-a))/a));p[i*4+3]=Math.round(p[i*4+3]*a)}
+  return{gone:gone/N,bb:[x0,y0,x1,y1]}}
+function vbCutPx(img){const W=img.naturalWidth,H=img.naturalHeight;if(!W||!H)return null;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,W,H);
+  let D;try{D=x.getImageData(0,0,W,H)}catch(_){return null}
+  let R=vbKey(D.data,W,H);
+  if(R.bb){const[a,b,c,d]=R.bb;if(R.gone<.2&&c-a>W*.86&&d-b>H*.86){const w=c-a-1,h=d-b-1,E=x.getImageData(a+1,b+1,w,h),R2=vbKey(E.data,w,h);if(R2.bb&&R2.gone>.12&&R2.gone<.9){x.clearRect(0,0,W,H);x.putImageData(E,a+1,b+1);D=x.getImageData(0,0,W,H);R=R2}}}
+  if(!R.bb||R.gone<.03||R.gone>.94)return null;
+  const p=D.data,N=W*H,L=new Int32Array(N).fill(-1);
+  for(let i=0;i<N;i++){if(L[i]>=0||p[i*4+3]<24)continue;const S=[i];L[i]=i;let e=0,a=W,b=H,c=0,d=0;for(let h=0;h<S.length;h++){const j=S[h],u=j%W,v=(j/W)|0;if(u<4||v<4||u>W-5||v>H-5)e=1;if(u<a)a=u;if(u>c)c=u;if(v<b)b=v;if(v>d)d=v;for(const n of[u>0?j-1:-1,u<W-1?j+1:-1,v>0?j-W:-1,v<H-1?j+W:-1])if(n>=0&&L[n]<0&&p[n*4+3]>=24){L[n]=i;S.push(n)}}
+    if(e&&(c-a<4&&d-b>H*.4||d-b<4&&c-a>W*.4)||S.length<N*.0015&&(a<12||b<12||c>W-13||d>H-13))for(const j of S)p[j*4+3]=0}
+  x.putImageData(D,0,0);let w=0,hi=0,lo=0;for(let i=0;i<N;i++){const a=p[i*4+3]/255;if(a<.5)continue;w+=a;const l=(.2126*p[i*4]+.7152*p[i*4+1]+.0722*p[i*4+2])/255;if(l>.4)hi+=a;if(l<.14)lo+=a}
+  return{u:cv.toDataURL('image/png'),dk:!w||hi/w<.2||lo/w>.35}}
+function vbCutCls(R){return R&&R.u?(R.dk?' dk':''):' soft'}
+function vbCut(im){if(im.dataset.k)return;im.dataset.k=1;const s=im.getAttribute('src');let R=VBCUT[s];if(R===undefined){try{R=vbCutPx(im)}catch(_){R=null}VBCUT[s]=R}
+  const l=im.parentNode;l.className=l.className.replace(' ld','')+vbCutCls(R);if(R&&R.u)im.src=R.u}
+function t2VsTeam(n,cl,q){const u=n&&logoFor(n),c=n&&schCol(n)||cl,nm=String(n||'').replace(/\s+High( School)?$/i,''),R=u?(VBSOFT.has(n)?null:VBCUT[u]):undefined,k=R!==undefined;
+  return `<div class="tm"><span class="lg${q?' q':u?(k?vbCutCls(R):' ld'):' nl'}"${c?` style="--m1:${esc(c[0])};--m2:${esc(c[1]||'#EEF3FB')}"`:''}>${u?`<img src="${k&&R&&R.u||u}" alt="" width="80" height="80" decoding="async"${k?' data-k="1"':' onload="vbCut(this)"'} onerror="this.parentNode.classList.add('nl');this.remove()">`:''}<i class="mn">${q?'?':esc(vbMono(n))}</i></span><b>${esc(q?'Your team':nm)}</b></div>`}
 function t2Bowl(){const can=!!ME.uid&&ME.mode!=='guest',r=vbRec(),s=vbSeason();let cf={};try{cf=JSON.parse(localStorage.getItem('vs-vb-cfg')||'{}')||{}}catch(_){}
   const me=(myProfile()||{}).school||'',tm=s?(s.team||cf.cardSchool||me):(cf.mode==='school'&&cf.school)||me;
   let op=s?s.opp:vbOpener(tm),oc=s&&s.oc,tag=s?(s.bye?'Bye week':s.po?'Playoffs':'Game '+s.g)+(s.opp?' · '+(s.home?'Home':'Away'):''):tm?'Opener':'Kickoff';
   if(!tm&&!op){try{const f=(GAMES.games||[]).filter(g=>g.k==='P'&&/^open/i.test(g.dv||'')&&g.hs!=null&&g.as!=null&&g.hs!==g.as).sort((a,b)=>a.d<b.d?1:-1)[0];op=f?(f.hs>f.as?f.h:f.a):'';if(op)tag='Open champs'}catch(_){}}
-  const ca=tm&&schCol(tm),cb=op&&schCol(op)||oc,mx=c=>c?`color-mix(in srgb,${esc(c[0])} 42%,var(--bg))`:'var(--surface2)';
+  const ca=tm&&schCol(tm),cb=op&&schCol(op)||oc,mx=(c,p,l)=>c?`color-mix(in srgb,color-mix(in srgb,${esc(c[0])} ${l||100}%,var(--ink)) ${p}%,transparent)`:`color-mix(in srgb,var(--tint) ${p+20}%,transparent)`;
   const rec=r.w||r.l||r.t?`Your record ${r.w||0}-${r.l||0}${r.t?'-'+r.t:''}`:'',lbl=(tm||'Your team')+(op?' vs '+op:'')+', '+tag;
-  return `<section class="t2-bowl"><div class="t2-vs" role="img" aria-label="${esc(lbl)}" style="--ca:${mx(ca)};--cb:${mx(cb)}"><span class="sb">${esc(tag)}</span>
+  return `<section class="t2-bowl"><div class="t2-vs" role="img" aria-label="${esc(lbl)}" style="--ca:${mx(ca,38)};--cb:${mx(cb,38)};--ga:${mx(ca,52,62)};--gb:${mx(cb,52,62)}"><span class="sb">${esc(tag)}</span>
     ${tm?t2VsTeam(tm):t2VsTeam('',null,1)}<span class="v">VS</span>${op?t2VsTeam(op,oc):t2VsTeam('',null,1).replace('Your team','Any school')}</div>
     <div class="bd"><small>${s?`Season, you’re ${s.w}-${s.l}`:rec||'Football from above. Play as any school.'}</small><h3>Varsity Bowl</h3>
     <p>${s&&s.bye?'Bye week next, then back to it. ':''}Call the plays, throw and run. Your cards set how good your players are.${can?'':' Log in to play with your own cards.'}</p>

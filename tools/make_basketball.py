@@ -10,6 +10,8 @@ Run:  python3 tools/make_basketball.py            (writes basketball.html next t
 import datetime, json, math, os, random, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from fake_players import is_fake   # the one fake-row rule (owner Dec 7): 'Player 21', '_ TEAM', 'Player Unknown' are not players
 SRC = os.path.join(ROOT, 'index.html')
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'basketball.html')
 
@@ -49,7 +51,7 @@ def load_real():
             continue
         f = ln.split(',')
         nm = clean_name(f[0])
-        if not nm or re.match(r'^(null )?Player( #?\w+)?$', nm):
+        if is_fake(nm, name):
             continue
         row = dict(n=nm, g=int(f[1] or 0), pos=f[2] if len(f) > 2 else '', gp=0, st=None)
         if len(f) >= 11:
@@ -85,6 +87,8 @@ def load_rosters_2627():
             if len(f) < 2 or not f[0].strip():
                 continue
             nm = clean_name(f[0])
+            if is_fake(nm):
+                continue
             g = int(f[1] or 0)
             pos = ''
             for q in (f[2] if len(f) > 2 else '').replace(' ', '').split(','):
@@ -137,6 +141,7 @@ def assign_positions(rows):
 
 
 BOX_FILE = os.path.join(os.path.dirname(DATA), 'bb_2627_box.txt')
+BB_TEAMX = {}   # school -> week -> [pts reb ast stl blk tov 3pm] of box lines that are not players (fake rows)
 
 
 def merge_box(real):
@@ -162,6 +167,11 @@ def merge_box(real):
             continue
         f = ln.split('|')
         name = ' '.join(w.capitalize() for w in f[0].split('-'))
+        if is_fake(name, team['name']):   # 'Player Unknown': team numbers, not a player (owner Dec 7) -> MAXPREPS.teamx, Team stats only
+            wk = str(PRIOR + 1 + (datetime.date.fromisoformat(cur[0]) - START).days // 7)
+            tx = BB_TEAMX.setdefault(team['name'], {})
+            tx[wk] = [a + int(b) for a, b in zip(tx.get(wk) or [0] * 7, f[3:10])]
+            continue
         grade = {'Fr': 1, 'So': 2, 'Jr': 3, 'Sr': 4}.get(f[1], 0)
         k = nkey(name)
         row = next((r for r in team['rows'] if nkey(r['n']) == k), None)
@@ -370,6 +380,8 @@ def build_data():
     except OSError:
         pass
     mp['gone'] = gone
+    if BB_TEAMX:
+        mp['teamx'] = {s: dict(sorted(v.items(), key=lambda t: int(t[0]))) for s, v in sorted(BB_TEAMX.items())}
     return mp, games, seeds, TEAMS, prior
 
 

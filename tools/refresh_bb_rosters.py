@@ -66,7 +66,7 @@ def main():
         kept = []
         for p in rows:
             nm = MB.clean_name(p[0])
-            if not nm or re.match(r'^(null )?Player( #?\w+)?$', nm, re.I) or re.search(r'\blast ?name\b', nm, re.I):
+            if MB.is_fake(nm) or re.search(r'\blast ?name\b', nm, re.I):   # the shared fake-row rule (tools/fake_players.py)
                 n['junk'] += 1
                 continue
             g = G.get(p[1], 0)

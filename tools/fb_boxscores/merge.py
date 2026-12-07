@@ -17,6 +17,8 @@ New players get id = MaxPreps career id, position and grade from the roster.
 import json,re,sys,unicodedata,datetime
 from collections import defaultdict,Counter
 import os
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
+from fake_players import is_fake   # the one fake-row rule (owner Dec 7): team totals / 'null Player #0' never enter stats.js
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')+'/'
 s=open(ROOT+'stats.js').read()
 i=s.index('window.MAXPREPS=')+len('window.MAXPREPS=');j=s.index('\n',i)
@@ -28,6 +30,20 @@ _cp=lambda n:re.sub(r'\s*Claimed profile\s*$','',n or '')
 for _r in R.values():
     if _r and isinstance(_r[0],str):_r[0]=_cp(_r[0])
 for _p in P:_p['n']=_cp(_p['n'])
+# owner Dec 7: fake rows ('_ TEAM', 'null Player #0') are never players. Their numbers are real TEAM numbers (team rushing, a forced fumble by an
+# unnamed player), so they live in MAXPREPS.teamx = {school: {week: line}} (same line format as a player's w), which only the Team stats tab adds in.
+TX=D.setdefault('teamx',{})
+def tx_add(sc,w,a):
+    o=TX.setdefault(sc,{});w=str(w);cur=o.get(w) or []
+    s=[(cur[i] if i<len(cur) else 0)+(a[i] if i<len(a) else 0) for i in range(min(23,max(len(cur),len(a))))]
+    s=[int(x) if float(x).is_integer() else round(x,2) for x in s]
+    while len(s)>15 and not s[-1]:s.pop()
+    o[w]=s
+_fk=[x for x in P if is_fake(x['n'],x['s'])]
+if _fk:print('fake rows moved from players to teamx',[(x['n'],x['s']) for x in _fk])
+for x in _fk:
+    for w,a in x['w'].items():tx_add(x['s'],w,a)
+P[:]=[x for x in P if not is_fake(x['n'],x['s'])];D['players']=P
 def slug(n):n=unicodedata.normalize('NFKD',n).encode('ascii','ignore').decode().lower();return re.sub(r'[^a-z0-9]+','-',n).strip('-')
 schools=set(x['s'] for x in P)
 WEEK=int(sys.argv[sys.argv.index('--week')+1]) if '--week' in sys.argv else 0
@@ -107,9 +123,13 @@ def posof(car,season):
     if t[10]>=1:return 'DEF','DL'
     if t[11]>0:return 'DEF','DB'
     return 'DEF','LB'
-added=[];amb=[]
+added=[];amb=[];fx=defaultdict(lambda:defaultdict(lambda:[0]*23))   # school -> week -> summed fake-row line of this pull
 for (sc,car),wk in new.items():
     sl=slugs[(sc,car)]
+    if is_fake((R.get(car) or [None])[0] or names[(sc,car)],sc):   # roster full name decides, like build_api.py: team numbers, not a player
+        stats['fake rows to teamx']+=1
+        for w,a in wk.items():fx[sc][w]=[x+y for x,y in zip(fx[sc][w],a[:23])]
+        continue
     tot=[sum(a[i] for a in wk.values()) for i in range(23)]
     off=any(tot[i] for i in OFF);de=any(tot[i] for i in DEF);kick=any(tot[i] for i in KICK)
     r0=R.get(car);ex=[byid[k] for k in (car,car+'o',car+'d') if k in byid] or (by.get((sc,slug(r0[0])),[]) if r0 else []) or by.get((sc,sl),[])
@@ -145,6 +165,15 @@ for (sc,car),wk in new.items():
         if not k:
             k={'id':'k'+car,'n':names[(sc,car)],'s':sc,'p':'K','u':'K','w':{}};P.append(k);byid['k'+car]=k;stats['newK']+=1;added.append(k)
         setweeks(k,wk,KICK,sc)
+for sc,ws in covered.items():   # box scores are the truth for the weeks they cover: teamx for those weeks = this pull's fake rows
+    for w in ws:
+        t=trim(fx[sc][w]) if w in fx.get(sc,{}) else None
+        if t:TX.setdefault(sc,{})[str(w)]=t
+        elif sc in TX:TX[sc].pop(str(w),None)
+for sc in list(TX):
+    if not TX[sc]:del TX[sc]
+    else:TX[sc]=dict(sorted(TX[sc].items(),key=lambda t:int(t[0])))
+if not TX:D.pop('teamx',None)
 print(dict(stats),'changes',Counter(c[0] for c in changes),'removed weeks',len(removed))
 for c in [c for c in changes if c[1]=='Malachi Gutierrez']:print(c)
 

@@ -22,6 +22,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import players as PL  # noqa: E402
 import rosters as RO  # noqa: E402
+sys.path.insert(0, os.path.dirname(HERE))
+from fake_players import is_fake  # noqa: E402  the one fake-row rule (owner Dec 7)
 TOP = None   # None = every player (the app pages them with Show more)
 SPORTS = ('fb', 'bb')
 VERSION = 1
@@ -106,8 +108,25 @@ def build_players(sec_id, sport, src, out, rosters=None, schools=None):
     if sport == 'bb':
         names = schools or {}
         for cid, r in R.items():
-            if cid not in pl and names.get(r[3]):
+            if cid not in pl and names.get(r[3]) and not is_fake(r[0], names[r[3]]):
                 pl[cid] = {'n': r[0], 's': names[r[3]], 'i': r[3], 'g': 0, 't': {}, 'gl': {}}
+    # fake rows ('null Player #0', '_ TEAM', 'Team Stats') are never players in the app (owner Dec 7). The roster's full name wins as before (a
+    # real roster name rescues a 'Player #21' box line); a fake roster name decides even when the box shows it shortened ('T. Stats').
+    # Their numbers are real team numbers (team rushing, a tackle by an unnamed player), so they go to teamx: school -> season totals,
+    # which the app adds to that team's Team stats only. The collector caches (data/players, data/rosters) keep the raw rows.
+    teamx = {}
+    for cid in list(pl):
+        r, e = R.get(cid), pl[cid]
+        n = r[0] if r and r[0] else e.get('n')
+        if is_fake(n, e.get('s')):
+            tx = teamx.setdefault(e['s'], {})
+            for k, v in (e.get('t') or {}).items():
+                if v and k in keys:
+                    tx[k] = round(tx.get(k, 0) + v, 2)
+            del pl[cid]
+        else:
+            pl[cid] = dict(e, n=n)
+    teamx = {s: t for s, t in sorted(teamx.items()) if t}
     if not pl:
         return None
     BBP = {}
@@ -127,20 +146,21 @@ def build_players(sec_id, sport, src, out, rosters=None, schools=None):
         else:
             pos, est = BBP.get(cid) or (None, 0)
             sub, alt = pos or '', ''
-        e = dict(e, n=(r[0] if r and r[0] else e['n']), _pos=pos, _sub=sub, _alt=alt, _gr=RO.grade(r[1]) if r else 0, _est=est)
+        e = dict(e, _pos=pos, _sub=sub, _alt=alt, _gr=RO.grade(r[1]) if r else 0, _est=est)
         rows.append((PL.fantasy(t, sport), e, t, cid))
     rows.sort(key=lambda r: (-r[0], -r[1]['_gr'] if sport == 'bb' else 0, r[1]['n']))   # basketball before its first games: seniors first
     body = [[e['n'], e['s'], e['_pos'], e['g'], fp] + [t.get(k, 0) for k in keys] for fp, e, t, cid in (rows if TOP is None else rows[:TOP])]
     base = os.path.join(out, 'sections', sec_id, sport)
     os.makedirs(base, exist_ok=True)
     with open(os.path.join(base, 'players.json'), 'w', encoding='utf-8') as f:
-        json.dump({'section': sec_id, 'sport': sport, 'total': len(rows), 'keys': keys, 'columns': ['name', 'school', 'pos', 'games', 'fp'] + keys, 'players': body},
+        json.dump({'section': sec_id, 'sport': sport, 'total': len(rows), 'keys': keys, 'columns': ['name', 'school', 'pos', 'games', 'fp'] + keys, 'players': body,
+                   **({'teamx': teamx} if teamx else {})},
                   f, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
-    build_weekly(sec_id, sport, rows, keys, base)
+    build_weekly(sec_id, sport, rows, keys, base, teamx)
     return len(rows)
 
 
-def build_weekly(sec_id, sport, rows, keys, base):
+def build_weekly(sec_id, sport, rows, keys, base, teamx=None):
     """weekly.json: every player's line for every game (needs the format-2 player files that keep 'gl'). This is what the app loads to give a
     section the same pages San Diego has: Players of the Week, TOP 10, trends, best single games, game logs.
     players: [id, name, school, pos, [[date, opponent, [key index, value, key index, value ...]], ...], sub, grade, alt] in fantasy-points order.
@@ -165,7 +185,8 @@ def build_weekly(sec_id, sport, rows, keys, base):
     if not out:
         return 0
     with open(os.path.join(base, 'weekly.json'), 'w', encoding='utf-8') as f:
-        json.dump({'section': sec_id, 'sport': sport, 'keys': keys, 'columns': ['id', 'name', 'school', 'pos', 'games', 'sub', 'grade', 'alt', 'est'], 'players': out},
+        json.dump({'section': sec_id, 'sport': sport, 'keys': keys, 'columns': ['id', 'name', 'school', 'pos', 'games', 'sub', 'grade', 'alt', 'est'], 'players': out,
+                   **({'teamx': teamx} if teamx else {})},
                   f, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
     return len(out)
 

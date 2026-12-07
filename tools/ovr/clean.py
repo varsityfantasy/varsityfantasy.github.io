@@ -7,9 +7,9 @@
 - game dates outside the season window are left out (football: 2027 fall dates; basketball: summer/fall circuit before Nov 1)
 - schedules: the same two teams on the same day twice count once (the scored copy is kept)
 - placeholder opponents ('Varsity Opponent', 'Tournament Opponent', 'TBA') are neutral for opponent strength and stay out of team ratings"""
-import re, collections
-
-FAKE = re.compile(r'^(null\b|\?|undefined\b)|\bPlayer Player\b|^Player\b|\bTeam\b|\bTEAM\b|^Totals?\b', re.I)
+import os, re, sys, collections
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from fake_players import is_fake  # noqa: E402  the one fake-row rule (owner Dec 7), shared with every data writer and the app
 PLACEHOLDER = re.compile(r'^\s*(non[- ]?varsity\s+|varsity\s+)?(tournament\s+)?(opponent|opp\.?)\s*$|^\s*(tba|tbd|unknown)\s*$', re.I)
 low = lambda s: re.sub(r'[^a-z]', '', (s or '').lower())
 
@@ -62,7 +62,7 @@ def clean_players(P, lo, hi, side=lambda p: ''):
     c = collections.Counter()
     Q = []
     for p in P:
-        if FAKE.search(p.get('name') or 'null'): c['fake rows'] += 1; continue
+        if is_fake(p.get('name'), p.get('school')): c['fake rows'] += 1; continue
         L, seen = [], set()
         for y in _lines(p):
             if y['d'] and not (lo <= y['d'][:10] < hi): c['games outside the season'] += 1; continue

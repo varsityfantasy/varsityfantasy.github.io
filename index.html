@@ -4506,7 +4506,22 @@ function gen(pos,r,t){
   return s;
 }
 /* Box-score players: real box-score lines from maxpreps.js, one entry per player, stats by week */
-const MP=window.MAXPREPS||null;
+/* owner Dec 7: fake rows (MaxPreps team-total lines '_ TEAM', jersey placeholders 'null Player #0', '? ?') are not players. Same rule as
+   tools/fake_players.py (the pipelines drop them at import, tools/ovr/health.py blocks publishing them); this is the app's belt and braces. */
+function isFakeName(n,s){if(n==null)return true;n=String(n).trim();if(!n)return true;
+  if(/(^|[^A-Za-z])team(?![A-Za-z])/i.test(n)||/(^|[^A-Za-z])player\s*#/i.test(n)||/^\W*player(?![A-Za-z])/i.test(n)||/^\W*(totals?|team totals?|opponents?|unknown(\s+player)?|tba|tbd|n\/?a)\W*$/i.test(n))return true;
+  const t=n.split(/\s+/),w=t.map(x=>x.replace(/[^A-Za-z]/g,'').toLowerCase()),J=['null','undefined','none','nan','unknown','player','team','tba','tbd','na'];
+  if(w[0]==='null'||w[0]==='undefined'||!w.some(x=>x&&!J.includes(x))||t.some(x=>/^[?.]+$/.test(x)&&x.includes('?')))return true;
+  if(s&&t.length===2&&w[1]==='player'){const sw=(String(s).trim().split(/\s+/)[0]||'').replace(/[^A-Za-z]/g,'').toLowerCase();if(sw&&w[0]===sw)return true}
+  return false}
+const MP=window.MAXPREPS||null,MP_FAKE=MP&&MP.players?MP.players.filter(p=>isFakeName(p.n,p.s)):[];if(MP_FAKE.length)MP.players=MP.players.filter(p=>!isFakeName(p.n,p.s));
+/* their numbers are real TEAM numbers (team rushing, a forced fumble by an unnamed player): MAXPREPS.teamx = {school:{week:line}} (+ any row dropped
+   here) and a section file's teamx = {school:{stat:total}} count in that team's Team stats tab only, never for a player */
+function txAdd(o,k,v){v=+v||0;if(v&&KEYS.includes(k))o[k]=(o[k]||0)+v}
+function tmXsd(school){const o={},line=l=>(l||[]).forEach((v,j)=>{if(j<KEYS.length)txAdd(o,KEYS[j],v)});
+  Object.values((MP&&MP.teamx&&MP.teamx[school])||{}).forEach(line);MP_FAKE.forEach(p=>{if(p.s===school)Object.values(p.w||{}).forEach(line)});return o}
+function secTx(j,fk,tot){const T={},add=(sc,k,v)=>txAdd(T[sc]||(T[sc]={}),k,v);
+  for(const sc in (j.teamx||{}))for(const k in j.teamx[sc])add(sc,k,j.teamx[sc][k]);fk.forEach(r=>tot(r,add));return T}
 /* class year (1 Fr, 2 So, 3 Jr, 4 Sr) from each team's MaxPreps roster; a signed-up player picks up the grade of the matching roster entry */
 const GRL=['','Fr','So','Jr','Sr'],GRN=['','Freshmen','Sophomores','Juniors','Seniors'];
 const _gk=(n,s)=>String(n||'').trim().toLowerCase()+'|'+String(s||'').trim().toLowerCase();
@@ -4603,7 +4618,7 @@ const SECP={};
 const SEC_W1=(()=>{try{const g=(window.VARSITY_GAMES.games||[]).find(x=>x.w&&x.d),m=new Date(g.d+'T12:00:00Z');m.setUTCDate(m.getUTCDate()-(m.getUTCDay()+6)%7);return m.getTime()-(g.w-1)*7*864e5}catch(_){return Date.UTC(2026,7,17,12)}})();
 const wkOf=d=>Math.max(1,Math.floor((new Date(d+'T12:00:00Z').getTime()-SEC_W1)/(7*864e5))+1);
 function secBuild(j,sec){
-  const K=j.keys||[],P=j.players||[],FB=!!FIELDS.QB;if(!P.length||(!FB&&P.some(r=>!r[3]||!FIELDS[r[3]])))return null;   /* football guesses a missing position below; other sports need one */
+  const K=j.keys||[],P=(j.players||[]).filter(r=>!isFakeName(r[1],r[2])),FB=!!FIELDS.QB,TX=secTx(j,(j.players||[]).filter(r=>isFakeName(r[1],r[2])),(r,add)=>(r[4]||[]).forEach(g=>{const f=g[2]||[];for(let i=0;i<f.length;i+=2)add(r[2],K[f[i]],f[i+1])}));if(!P.length||(!FB&&P.some(r=>!r[3]||!FIELDS[r[3]])))return null;   /* football guesses a missing position below; other sports need one */
   let W=WEEKS;P.forEach(r=>(r[4]||[]).forEach(g=>{if(g[0])W=Math.max(W,wkOf(g[0]))}));
   const list=P.map(r=>{
     const by={};(r[4]||[]).forEach(g=>{if(!g[0])return;const st=zeroStat(),f=g[2]||[];for(let i=0;i<f.length;i+=2){const k=K[f[i]];if(k in st)st[k]=+f[i+1]||0}const w=wkOf(g[0]);(by[w]=by[w]||[]).push({d:g[0],o:g[1]||'',stat:st})});
@@ -4615,18 +4630,18 @@ function secBuild(j,sec){
     const est=+r[8]||(r[3]&&FIELDS[r[3]]&&(pos!=='DEF'||/^(DL|LB|DB)$/.test(r[5]||''))?0:1);
     return{key:'x'+r[0],sec,ext:true,gr:+r[6]||0,alt:r[7]||'',name:r[1],school:r[2],pos,sub,est,mp:true,tw:false,sample:false,games}});
   mpSplit(list);mpTwoWay(list);
-  return{list,map:Object.fromEntries(list.map(p=>[p.key,p])),W,hasTE:list.some(p=>p.pos==='TE'),hasGr:list.some(p=>p.gr>0)};
+  return{list,map:Object.fromEntries(list.map(p=>[p.key,p])),W,hasTE:list.some(p=>p.pos==='TE'),hasGr:list.some(p=>p.gr>0),teamx:TX};
 }
 /* v491: until a section's weekly file exists, build the SAME player objects from players.json (season totals): one entry holding the whole
    season (n = games played), flagged totN. Every page then uses the San Diego layout; only the week-by-week parts (Players of the Week,
    trends, best single games, weekly chart, week filter) wait for the weekly file. */
 function secBuildTot(j,sec){
-  const C=j.columns||[],K=C.slice(5),P=j.players||[];if(!P.length||!FIELDS.QB)return null;
+  const C=j.columns||[],K=C.slice(5),P=(j.players||[]).filter(r=>!isFakeName(r[0],r[1])),TX=secTx(j,(j.players||[]).filter(r=>isFakeName(r[0],r[1])),(r,add)=>K.forEach((k,x)=>add(r[1],k,r[5+x])));if(!P.length||!FIELDS.QB)return null;
   const list=P.map((r,i)=>{const st=zeroStat();K.forEach((k,x)=>{if(k in st)st[k]=+r[5+x]||0});
     const pos=r[2]&&FIELDS[r[2]]?r[2]:DEFK.some(k=>st[k])?'DEF':'RB',sub=pos!=='DEF'?pos:st.sack>=2&&st.sack>=st.dInt+st.pbu/2?'DL':st.dInt+st.pbu>=3?'DB':'LB',n=Math.max(1,+r[3]||1);
     return{key:'x'+sec+i,sec,ext:true,totN:n,gr:0,name:r[0],school:r[1],pos,sub,mp:true,tw:false,sample:false,games:[{stat:st,ver:'maxpreps',n,tot:1}]}});
   mpSplit(list);
-  return{list,map:Object.fromEntries(list.map(p=>[p.key,p])),W:1,tot:true};
+  return{list,map:Object.fromEntries(list.map(p=>[p.key,p])),W:1,tot:true,teamx:TX};
 }
 /* the section's players, or null while loading / when its weekly file is not there yet (secState tells which) */
 function secPl(id){if(!id||id===HOME_SEC||!SECTIONS[id])return null;if(SECP[id])return SECP[id];
@@ -5090,7 +5105,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v978 · Dec 7';
+const APP_BUILD='v979 · Dec 7';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -10395,7 +10410,7 @@ function stMerge(id,k){const ids=stSecs(id.slice(1)),ps=ids.map(x=>k==='d'?sbDat
       return {section:id,synced:ok[0].synced,partial:ok.some(d=>d.partial),brackets:{},games,teams:T,nSchools:Object.keys(T).length,played:games.filter(g=>g.hs!=null).length}})()
     :{columns:ok[0].columns,players:[].concat(...ok.map(p=>p.players)).sort((a,b)=>(b[4]||0)-(a[4]||0)),total:sum('total')};
   C[id+k]={ps:ok,v};return v}
-function sbPlayers(id){if(id&&id[0]==='*')return stMerge(id,'p');const d=SBR.pl[id];if(!d)sbFetch('pl:'+id,'api/v1/sections/'+id+'/'+FG_SPORT+'/players.json',j=>{SBR.pl[id]=j&&j.players?j:{players:[],columns:[],total:0}});return d}
+function sbPlayers(id){if(id&&id[0]==='*')return stMerge(id,'p');const d=SBR.pl[id];if(!d)sbFetch('pl:'+id,'api/v1/sections/'+id+'/'+FG_SPORT+'/players.json',j=>{SBR.pl[id]=j&&j.players?Object.assign(j,{players:j.players.filter(r=>!isFakeName(r[0],r[1]))}):{players:[],columns:[],total:0}});return d}
 const SB_POS=['ALL','QB','RB','WR','K','DEF'];
 function sbPlList(D){
   const q=UI.sbq.trim().toLowerCase(),keys=D.columns.slice(5);
@@ -10600,8 +10615,8 @@ function tmSos(G,k,pool){
 const tmTile=(v,l)=>`<div class="tm-tile"><b>${v}</b><small>${l}</small></div>`;
 const tmSosCard=s=>`<section class="card"><div class="qh"><h3>Schedule strength</h3>${s?`<span class="tm-sl l${s.lv}">${s.label}</span>`:''}</div>${s?`<div class="tm-tiles">${tmTile(`${s.w}-${s.l}${s.t?'-'+s.t:''}`,'Opponents’ record')}${tmTile((s.pct*100).toFixed(0)+'%','Opponents’ win rate')}${s.rank?tmTile(`#${fmtK(s.rank)}<i> of ${fmtK(s.of)}</i>`,'Toughest schedule'):''}</div><p class="muted tm-fine">How this team’s opponents did in their other games.</p>`:'<p class="empty">Not enough finished games yet to rate this schedule.</p>'}</section>`;
 /* total team stats: every rostered player's season line added up, with the team leader in each stat. ps = [{p,a}] */
-function tmStatsCard(ps,ng,pf,pa){
-  const tot=sum(ps.map(x=>x.a.s)),num=v=>(Math.round(v*10)/10).toLocaleString('en-US'),fb=KEYS.includes('passYd');
+function tmStatsCard(ps,ng,pf,pa,ex){
+  const tot=sum(ps.map(x=>x.a.s));for(const k in ex||{})tot[k]=(tot[k]||0)+ex[k];const num=v=>(Math.round(v*10)/10).toLocaleString('en-US'),fb=KEYS.includes('passYd');
   const rows=KEYS.filter(k=>tot[k]>0).map(k=>{const top=ps.filter(x=>x.a.s[k]>0).sort((x,y)=>y.a.s[k]-x.a.s[k])[0];
     return `<tr><td><b>${esc(LABEL[k]||k)}</b>${top?`<button class="tm-ld" data-act="player" data-id="${esc(top.p.key)}">${esc(top.p.name)} · ${num(top.a.s[k])}</button>`:''}</td><td class="n">${num(tot[k])}</td><td class="n">${ng?f1(tot[k]/ng):'—'}</td></tr>`}).join('');
   const tiles=(ng?tmTile(f1(pf/ng),'Points per game')+tmTile(f1(pa/ng),'Points allowed')+tmTile((pf-pa>0?'+':'')+(pf-pa),'Point margin'):'')
@@ -10631,7 +10646,7 @@ function sbTeamPage(D,id){
   const TG=D._tg||(D._tg=D.games.map(g=>({h:g.home_id||'n:'+g.home,a:g.away_id||'n:'+g.away,hs:g.hs,as:g.as}))),T=tmTab(),IL=tmInjList(ps);
   const roster=`<section class="card"><div class="qh"><h3>Roster</h3><span class="muted">${X?ps.length+' '+(ps.length===1?'player':'players')+' · best to worst':''}</span></div>${!X?(secState(UI.sb)==='loading'?secLoad('Loading the roster',UI.sb):'<p class="empty">No players listed for this team yet.</p>'):ps.length?ps.map((x,i)=>`<button class="tm-row" data-act="player" data-id="${esc(x.p.key)}"><span class="tm-n">${i+1}</span><span class="lt">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}<i>${pb(x.p.pos,x.p.sub,x.p.est)}${ovrTag(x.p)}</i></span><span class="tm-pts"><b>${f1(x.a.v)}</b><small>${x.a.n} ${x.a.n===1?'game':'games'}</small></span></button>`).join(''):'<p class="empty">No players listed for this team yet.</p>'}</section>`;
   const wait=secState(UI.sb)==='loading'&&!X;
-  return `<div class="t2-back"><button type="button" data-act="tback">${t2ic('back',2.4)}<span>Back</span></button></div>`+hero+tmTabs(T,IL.length)+(T==='sched'?tmSosCard(tmSos(TG,id,Object.keys(D.teams)))+games:T==='stats'?(wait?secLoad('Adding up team stats',UI.sb):tmStatsCard(ps,n,t.pf,t.pa)):T==='inj'?(wait?secLoad('Loading the roster',UI.sb):tmInjCard(IL)):roster);
+  return `<div class="t2-back"><button type="button" data-act="tback">${t2ic('back',2.4)}<span>Back</span></button></div>`+hero+tmTabs(T,IL.length)+(T==='sched'?tmSosCard(tmSos(TG,id,Object.keys(D.teams)))+games:T==='stats'?(wait?secLoad('Adding up team stats',UI.sb):tmStatsCard(ps,n,t.pf,t.pa,X&&X.teamx&&X.teamx[t.name])):T==='inj'?(wait?secLoad('Loading the roster',UI.sb):tmInjCard(IL)):roster);
 }
 /* v490: the Games tab's Players chip for a section with weekly data: Players of the Week, then the top 25 as real cards, then a way into the full Players tab */
 function sbRealPlayers(id){
@@ -10717,7 +10732,7 @@ function viewTeam(){
   const ps=players().filter(p=>p.school===name&&!p.sample).map(p=>({p,a:agg(p,'season')})).sort((x,y)=>y.a.v-x.a.v||rk(y.p.key)-rk(x.p.key)||x.p.name.localeCompare(y.p.name));
   const roster=`<section class="card"><div class="qh"><h3>Roster</h3><span class="muted">${ps.length} ${ps.length===1?'player':'players'} · best to worst</span></div>${ps.length?ps.map((x,i)=>`<button class="tm-row" data-act="player" data-id="${esc(x.p.key)}"><span class="tm-n">${i+1}</span><span class="lt">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}<i>${pb(x.p.pos,x.p.sub,x.p.est)}${gtag(x.p)}${ovrTag(x.p)}</i></span><span class="tm-pts"><b>${f1(x.a.v)}</b><small>${x.a.n} ${x.a.n===1?'game':'games'}</small></span></button>`).join(''):'<p class="empty">No players listed for this team yet.</p>'}</section>`;
   const T=tmTab(),IL=tmInjList(ps),G=(GAMES&&GAMES.games)||[];
-  return `<div class="t2-back"><button type="button" data-act="tback">${t2ic('back',2.4)}<span>Back</span></button></div>`+hero+tmTabs(T,IL.length)+(T==='sched'?tmSosCard(tmSos(G,name,SD_SCHOOLS))+games:T==='stats'?tmStatsCard(ps,w+l+t,pf,pa):T==='inj'?tmInjCard(IL):roster);
+  return `<div class="t2-back"><button type="button" data-act="tback">${t2ic('back',2.4)}<span>Back</span></button></div>`+hero+tmTabs(T,IL.length)+(T==='sched'?tmSosCard(tmSos(G,name,SD_SCHOOLS))+games:T==='stats'?tmStatsCard(ps,w+l+t,pf,pa,tmXsd(name)):T==='inj'?tmInjCard(IL):roster);
 }
 
 /* ---------- player hub ---------- */

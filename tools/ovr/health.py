@@ -2,10 +2,12 @@
 usage: python3 tools/ovr/health.py      reads tools/data/ovr_run_fb.json + ovr_run_bb.json (written by update_ovr.py / update_ovr_bb.py)
 Writes ovr/health.json (served with the site, so the admin dashboard can read /ovr/health.json): per section players, 99s and the max allowed,
 % at 95+, estimated positions, guard counts (fake rows, duplicates, games outside the season), non-11-man schools left out, biggest moves.
-Exit 1 (the workflow then publishes nothing) only on a HARD problem: more 99s than the owner's max (1 per 500 players, bb 400, rounded up), an overall outside 45-99, or a section
-that had players and now has none. Everything unusual but possible is a FLAG in the file: the run still publishes."""
-import json, os, subprocess, sys
+Exit 1 (the workflow then publishes nothing) only on a HARD problem: more 99s than the owner's max (1 per 500 players, bb 400, rounded up), an overall outside 45-99, a section
+that had players and now has none, or a fake row (tools/fake_players.py: '_ TEAM', 'null Player #0') in published player data (owner Dec 7). Everything unusual but possible is a FLAG in the file: the run still publishes."""
+import glob, json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.chdir(ROOT)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from fake_players import is_fake  # noqa: E402
 CAP_PER = {'fb': 500, 'bb': 400}
 EST_PCT, MOVE, P95 = {'fb': 35, 'bb': 80}, 12, 2.5   # flag: over 35% (football) / 80% (basketball: listed G/F splits count as estimates) on estimated positions, a move of 12+ in one run, over 2.5% at 95+
 
@@ -44,6 +46,26 @@ for sp in ('fb', 'bb'):
     for sec in old['sections']:
         if sec not in run['sections']: flags.append('%s %s: not rebuilt this run (kept its last file)' % (sp, sec))
     out[sp] = {'built': run.get('built'), 'sections': S}
+
+
+def published_fakes():
+    """Fake rows in the player data the app loads (owner Dec 7: they must never be published as players): stats.js, basketball.html, api/v1.
+    (Raw collector caches - data/players, data/rosters, tools/data/*.txt - keep them on purpose: the publishers turn them into team totals, 'teamx'.)"""
+    F = []
+    for f in ('stats.js', 'basketball.html'):
+        if os.path.exists(f):
+            t = open(f, encoding='utf-8').read(); i = t.index('window.MAXPREPS=') + 16
+            F += [(f, p['n'], p['s']) for p in json.loads(t[i:t.index('\n', i)].rstrip().rstrip(';'))['players'] if is_fake(p['n'], p['s'])]
+    for f in glob.glob('api/v1/sections/*/*/players.json') + glob.glob('api/v1/sections/*/*/weekly.json'):
+        d = json.load(open(f, encoding='utf-8')); c = d.get('columns') or []
+        if 'name' in c:
+            a, b = c.index('name'), c.index('school')
+            F += [(f, r[a], r[b]) for r in d.get('players') or [] if is_fake(r[a], r[b])]
+    return F
+
+
+fk = published_fakes()
+if fk: hard.append('%d fake player rows published, e.g. %s' % (len(fk), '; '.join('%s: %r (%s)' % x for x in fk[:5])))
 H = {'ok': not hard, 'hard': hard, 'flags': flags,
      'rules': '99 only if earned (standard score rounds to 99) with 6+ games, at most 1 per 500 players per section (basketball 400), rounded up; '
               'no 6/8/9-man football; basketball games before Nov 1 dropped; listed positions win, estimates marked; fake/duplicate rows skipped',

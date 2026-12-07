@@ -4161,9 +4161,10 @@ p.empty{border:0}
 .lg-ar-seg input:focus-visible+span{box-shadow:0 0 0 2px #FFC23D}
 .lg-ar-f{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:0 0 0 16px;border-radius:12px;background:var(--surface)}
 .lg-ar-f>span{flex:none;width:62px;font:600 13px/1 var(--f-body);color:var(--muted)}
-.lg-ar-f select{flex:1;min-width:0;height:48px;padding-left:0;border:0!important;border-radius:12px;box-shadow:none!important;background-color:var(--surface)!important;color:var(--ink);font:600 16px/1.2 var(--f-body)}
+.lg-ar-f select{flex:1;min-width:0;height:48px;padding-left:0;border:0!important;border-radius:12px;box-shadow:none!important;background-color:transparent!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFC23D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-position:right 14px center!important;color:var(--ink);font:600 16px/1.2 var(--f-body)}
 .lg-area[data-k="us"] .lg-ar-st,.lg-area:not([data-k="sec"]) .lg-ar-sc{display:none}
 .lg-ar-n{margin:2px 0 0;font:400 13px/1.4 var(--f-body);color:var(--muted)}
+.card .lg-area{margin:4px 0 12px}.card .lg-ar-seg,.card .lg-ar-f{background:var(--surface2)}
 .lg5-pane .lg-tm b{font:500 15px/1.25 var(--f-body);text-transform:none;letter-spacing:0}
 .lg5-pane .lg-tm em:not(.po-tag){background:var(--tint);color:var(--muted);font:600 11px/1 var(--f-body)}
 .lg5-pane .fz-full select{border-color:transparent;background-color:var(--surface2)}
@@ -4474,7 +4475,7 @@ const areaSel=(id,cur)=>{sbIdx();const my=secOfProfile(myProfile()),a=areaMulti(
     <div class="lg-ar-seg" role="radiogroup" aria-label="Players from">${rb('sec','Section')}${rb('st','Whole state')}${rb('us','All US')}</div>
     <label class="lg-ar-f lg-ar-st"><span>State</span><select id="${id}-st" aria-label="State">${sts.map(s=>`<option value="${s}"${s===st?' selected':''}>${esc(areaStNm(s))}</option>`).join('')}</select></label>
     <label class="lg-ar-f lg-ar-sc"><span>Section</span><select id="${id}-sc" aria-label="Section" data-st="${st}">${areaOpts(st,sc==='sec'?a:my)}</select></label>
-    <p class="lg-ar-n"><span id="${id}-n">${esc(areaNote(sc==='us'?'us':sc==='st'?'st:'+st:a))}</span> You cannot change it later.</p>
+    <p class="lg-ar-n"><span id="${id}-n">${esc(areaNote(sc==='us'?'us':sc==='st'?'st:'+st:a))}</span>${id==='new-sec'?' You cannot change it later.':''}</p>
         <input type="hidden" id="${id}" value="${esc(sc==='us'?'us':sc==='st'?'st:'+st:a)}"></fieldset>`};
 const areaOpts=(st,cur)=>{const L=stSecs(st).filter(secLive).sort((a,b)=>/-(private|other)$/.test(a)-/-(private|other)$/.test(b));return L.map(x=>`<option value="${x}"${x===cur||(!L.includes(cur)&&x===L[0])?' selected':''}>${esc(SECTIONS[x].name)}</option>`).join('')};
 const areaNote=a=>{const L=areaSecs(a),n=L.length;if(a==='us')return `Every player in the country: ${n} sections in ${new Set(L.map(secSt)).size} states. The first load takes a few seconds.`;
@@ -5174,7 +5175,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v983 · Dec 7';
+const APP_BUILD='v984 · Dec 7';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -8986,19 +8987,24 @@ function mkRoster(m,t){
     const s=slots.find(s=>!used[s.k]&&!s.bench&&slotOk(s,p))||slots.find(s=>!used[s.k]&&s.bench&&slotOk(s,p));if(s)used[s.k]=x.key});
   return{used,open:slots.filter(s=>!used[s.k]),slots};
 }
-let _mkP=null;
-function mkPool(){
-  if(_mkP&&_mkP.rev===_rev)return _mkP.list;
-  let list=players().filter(p=>p.mp).map(p=>{const a=agg(p,'season'),per=a.n?a.v/a.n:0;return{p,v:per*(.5+.5*Math.min(a.n,8)/8),s:a.v}}).filter(x=>x.s>0).sort((a,b)=>b.v-a.v);
+/* v984 (owner): a mock draft drafts from its own area (m.sec: section id, 'st:XX' or 'us', as leagues since v982); older mocks are San Diego */
+const mkArea=m=>{const v=m&&m.sec;return areaMulti(v)||(v&&SECTIONS[v])?v:HOME_SEC};
+const mkLeft=m=>{const a=mkArea(m);return a===HOME_SEC?0:areaLeft(a)};
+const _mkP={};
+function mkPool(m){
+  const a=mkArea(m),c=_mkP[a];if(c&&c.rev===_rev)return c.list;
+  const base=a===HOME_SEC?players():mkLeft(m)?[]:areaMulti(a)?areaPool(a):(secPl(a)||{list:[]}).list;
+  let list=base.filter(p=>p.mp).map(p=>{const a=agg(p,'season'),per=a.n?a.v/a.n:0;return{p,v:per*(.5+.5*Math.min(a.n,8)/8),s:a.v}}).filter(x=>x.s>0).sort((a,b)=>b.v-a.v);
   /* v361: before anyone has points (basketball preseason) the pool was empty and nothing could be drafted: use last season's hidden rank */
-  if(!list.length){const rk=k=>((window.BB_RANK||{})[k])||0;list=players().filter(p=>p.mp).map(p=>({p,v:rk(p.key),s:0})).sort((a,b)=>b.v-a.v||a.p.name.localeCompare(b.p.name))}
-  _mkP={rev:_rev,list};return list;
+  if(!list.length){const rk=k=>((window.BB_RANK||{})[k])||0;list=base.filter(p=>p.mp).map(p=>({p,v:rk(p.key),s:0})).sort((a,b)=>b.v-a.v||a.p.name.localeCompare(b.p.name))}
+  if(a!==HOME_SEC&&!base.length)return list;   /* still loading: not cached */
+  _mkP[a]={rev:_rev,list,by:new Map(list.map(x=>[x.p.key,x]))};return list;
 }
 function _rng(str){let h=2166136261;for(let k=0;k<str.length;k++){h^=str.charCodeAt(k);h=Math.imul(h,16777619)}return()=>{h+=0x6D2B79F5;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* the AI (and autopick) choice: deterministic for a given draft state so every screen agrees on it */
 function mkChoice(m,t,i,level){
   const taken=mkTaken(m),ro=mkRoster(m,t),R=mkRounds(m),rnd=Math.floor(i/m.order.length)+1;
-  let c=mkPool().filter(x=>!taken.has(x.p.key)&&ro.open.some(s=>slotOk(s,x.p)));
+  let c=mkPool(m).filter(x=>!taken.has(x.p.key)&&ro.open.some(s=>slotOk(s,x.p)));
   const st=ro.open.filter(s=>!s.bench);if(st.length){const a=c.filter(x=>st.some(s=>slotOk(s,x.p)));if(a.length)c=a}
   if(rnd<R-2){const a=c.filter(x=>x.p.pos!=='K');if(a.length)c=a}
   if(!c.length)return null;
@@ -9041,7 +9047,7 @@ function mkHome(){
   const mine=all.filter(m=>(m.members||{})[mkMe()]&&m.status!=='cancelled').sort((a,b)=>b.createdAt-a.createdAt);
   const row=(m,btn)=>`<div class="mk-lb"><div><b>${esc(m.name)}</b><small class="muted">${Object.keys(m.members||{}).length} of ${m.size} seats · ${mkRounds(m)} rounds · ${m.clock?m.clock+' sec clock':'no clock'} · AI fills the rest</small></div>${btn}</div>`;
   const lob=UI.mk.loc&&UI.mk.loc.status==='live'?`<div class="mk-lb"><div><b>Draft vs AI in progress</b><small class="muted">${UI.mk.loc.size} teams</small></div><button class="btn sm" data-act="mkOpen" data-id="local">Resume</button></div>`:'';
-  return `<section class="card"><div class="qh"><h3>Mock draft settings</h3></div>${mkSetChips()}
+  return `<section class="card"><div class="qh"><h3>Mock draft settings</h3></div>${mkSetChips()}${areaSel('mk-sec',UI.mk.set.sec||secOfProfile(myProfile()))}
     <div class="bt-go"><button class="btn" data-act="mkSolo">Draft against AI</button>${can?`<button class="btn ghost" data-act="mkLobby">Open a lobby for others</button>`:''}</div>
     <p class="muted">Practice only. Nothing here touches your leagues or tokens.${can?'':' Log in to draft with other people.'}</p></section>
     ${lob||mine.length?`<section class="card"><div class="qh"><h3>Your mock drafts</h3></div>${lob}${mine.slice(0,6).map(m=>row(m,`<button class="btn sm" data-act="mkOpen" data-id="${esc(m.id)}">${m.status==='done'?'Recap':m.status==='live'?'Resume':'Open lobby'}</button>`)).join('')}</section>`:''}
@@ -9059,6 +9065,7 @@ function mkTeamHTML(m,t){
   return `<ol class="lg-cards">${ro.slots.map(s=>{const p=pByKey(ro.used[s.k]);return p?`<li class="lg-card"><span class="lg-slot">${s.label}</span><span class="lg-who">${av(p.name,p.school,36)}<span class="lt"><b>${esc(p.name)}</b><i>${pb(p.pos,p.sub,p.est)}<span>${esc(p.school)}</span></i></span></span></li>`:`<li class="lg-card empty"><span class="lg-slot">${s.label}</span><span class="muted">open</span></li>`}).join('')}</ol>`;
 }
 function mkRoomHTML(m){
+  if(m.status!=='lobby'&&mkLeft(m)){const a=mkArea(m),n=areaSecs(a).length,l=mkLeft(m);return secLoad(_arP[a]&&!_arP[a].list?'Ranking every player':areaMulti(a)?`Loading ${n-l} of ${n} sections`:'Rounding up players',a,a==='us'?'the whole country':areaMulti(a)?areaStNm(a.slice(3)):'')}
   const di=mkInfo(m),back=`<button class="btn sm ghost" data-act="mkBack">← Mock drafts</button>`,hum=Object.keys(m.members||{});
   if(di.status==='lobby'){
     const own=m.ownerId===mkMe(),im=!!(m.members||{})[mkMe()],can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
@@ -9068,7 +9075,7 @@ function mkRoomHTML(m){
       <div class="bt-go">${own?`<button class="btn" data-act="mkStart">Start the draft</button><button class="btn ghost" data-act="mkCancel">Cancel lobby</button>`:im?`<span class="hint">Waiting for ${esc(nm(m.ownerId))} to start. Keep this page open.</span>`:`<button class="btn" data-act="mkJoin" data-id="${esc(m.id)}" ${can&&hum.length<m.size?'':'disabled'}>Join</button>`}${back}</div></section>`;
   }
   if(di.status==='done'){
-    const sc=di.order.map(t=>{const ro=mkRoster(m,t);return{t,v:Object.entries(ro.used).filter(([k])=>!(ro.slots.find(s=>s.k===k)||{}).bench).reduce((a,[,key])=>{const x=mkPool().find(y=>y.p.key===key);return a+(x?x.v:0)},0)}}).sort((a,b)=>b.v-a.v);
+    const sc=di.order.map(t=>{const ro=mkRoster(m,t);return{t,v:Object.entries(ro.used).filter(([k])=>!(ro.slots.find(s=>s.k===k)||{}).bench).reduce((a,[,key])=>{mkPool(m);const x=_mkP[mkArea(m)]&&_mkP[mkArea(m)].by.get(key);return a+(x?x.v:0)},0)}}).sort((a,b)=>b.v-a.v);
     const G=['A+','A','A-','B+','B','B-','C+','C'],n=sc.length,grade=i=>G[Math.min(G.length-1,Math.round(i/Math.max(1,n-1)*(n>2?5:3)))],mi=sc.findIndex(x=>x.t===mkMe());
     return `<section class="card lg-draft done"><div class="qh"><h3>Mock draft recap</h3><span class="pill approved">Complete</span></div>
       ${mi>=0?`<div class="dr-grade"><b>${grade(mi)}</b><div><small>Your draft grade</small><span>${ordinal(mi+1)} of ${n} by projected points</span></div></div>`:''}
@@ -11919,13 +11926,13 @@ function dxModel(){
       canPick:ME.mode!=='readonly'&&ME.mode!=='guest'};
   }
   if((v==='groups'&&UI.ltab==='mock')||(v==='minigames'&&UI.mtab==='mock')){
-    const m=typeof mkGet==='function'&&mkGet();if(!m)return null;const di=mkInfo(m),me=mkMe();
+    const m=typeof mkGet==='function'&&mkGet();if(!m||mkLeft(m))return null;const di=mkInfo(m),me=mkMe();
     if(di.status!=='live'||!di.order.includes(me))return null;
     const SL=mkSlots(m);
     return{kind:'mk',key:'mk:'+m.id,m,name:m.local?'Mock draft':(m.name||'Mock draft'),me,order:di.order,n:di.order.length,R:mkRounds(m),total:di.total,i:di.i,on:di.t,
       picks:di.picks.map(x=>({t:x.t,key:x.key,auto:!!x.auto})),taken:mkTaken(m),clock:m.clock||0,start:di.picks.length?di.picks[di.picks.length-1].at:(m.startedAt||NOW()),
       auto:!!UI.mk.auto,ai:t=>String(t).startsWith('ai'),tname:t=>mkName(t,m),
-      pool:()=>mkPool().map(x=>x.p).filter(p=>SL.some(s=>slotOk(s,p))),
+      pool:()=>mkPool(m).map(x=>x.p).filter(p=>SL.some(s=>slotOk(s,p))),
       roster:t=>{const ro=mkRoster(m,t);return ro.slots.map(s=>({s,key:ro.used[s.k]||null}))},
       canPick:true};
   }
@@ -13784,9 +13791,9 @@ document.addEventListener('click',async e=>{
   else if(a==='mkSet'){const f=t.dataset.f;UI.mk.set[f]=f==='level'?t.dataset.v:+t.dataset.v;render()}
   else if(a==='mkSolo'||a==='mkAgain'){const S0=a==='mkAgain'?UI.mk.loc:UI.mk.set,n=S0.size,teams=[mkMe(),...Array.from({length:n-1},(_,i)=>'ai'+(i+1))];
     for(let i=teams.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[teams[i],teams[j]]=[teams[j],teams[i]]}
-    UI.mk.auto=false;UI.mk.loc={id:'local-'+NOW(),local:true,name:'Mock draft vs AI',ownerId:mkMe(),status:'live',size:n,rounds:S0.v===ROSTER_V||S0===UI.mk.set?S0.rounds:(mkBench(S0)?MK_ALL:MK_ST),v:ROSTER_V,level:S0.level,clock:S0.clock,order:teams,picks:{},startedAt:NOW()};UI.mk.id='local';UI.mk.tab='best';UI.mk.pos='ALL';render()}
+    UI.mk.auto=false;UI.mk.loc={id:'local-'+NOW(),local:true,name:'Mock draft vs AI',ownerId:mkMe(),status:'live',size:n,rounds:S0.v===ROSTER_V||S0===UI.mk.set?S0.rounds:(mkBench(S0)?MK_ALL:MK_ST),v:ROSTER_V,level:S0.level,clock:S0.clock,sec:S0.sec||secOfProfile(myProfile()),order:teams,picks:{},startedAt:NOW()};UI.mk.id='local';UI.mk.tab='best';UI.mk.pos='ALL';render()}
   else if(a==='mkLobby'){if(needJoin('open a mock draft'))return;const q=UI.mk.set;
-    try{const ref=await DB.collection('mocks').add({name:nm(ME.uid)+'’s mock draft',ownerId:ME.uid,createdAt:NOW(),status:'lobby',size:q.size,rounds:q.rounds,v:ROSTER_V,level:q.level,clock:q.clock,members:{[ME.uid]:NOW()},picks:{}});UI.mk.id=ref.id;UI.mk.tab='best';render()}
+    try{const ref=await DB.collection('mocks').add({name:nm(ME.uid)+'’s mock draft',ownerId:ME.uid,createdAt:NOW(),status:'lobby',size:q.size,rounds:q.rounds,v:ROSTER_V,level:q.level,clock:q.clock,sec:q.sec||secOfProfile(myProfile()),members:{[ME.uid]:NOW()},picks:{}});UI.mk.id=ref.id;UI.mk.tab='best';render()}
     catch(e){say(e&&e.code==='invalid_argument'?'Drafting with other people is not switched on yet. Draft against AI for now.':'Could not open a lobby. Try again.')}}
   else if(a==='mkJoin'){if(needJoin('join a mock draft'))return;const id=t.dataset.id,d=S.mocks[id];if(!d||Object.keys(d.members||{}).length>=d.size){say('That lobby is full.');return}
     try{await upsert('mocks/'+id,{members:{[ME.uid]:NOW()}});UI.mk.id=id;render()}catch(_){say('Could not join. Try again.')}}
@@ -13977,6 +13984,7 @@ function lgKeep(e){const f=e.target&&e.target.closest&&e.target.closest('#create
   const i=document.getElementById('new-name'),m=f.querySelector('input[name=lg-mode]:checked'),sc=document.getElementById('new-sec');
   c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
 document.addEventListener('input',lgKeep);document.addEventListener('change',lgKeep);
+document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('#mk-sec-f')){areaSync('mk-sec');const v=document.getElementById('mk-sec');if(v)UI.mk.set.sec=v.value}});
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='ro-new-d'&&UI.cl)UI.cl.roOpen=e.target.open},true);
 async function createGroup(coll,name,stateKey){
   if(needJoin('start a league'))return;

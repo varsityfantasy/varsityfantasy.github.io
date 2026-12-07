@@ -1,5 +1,5 @@
 {
-"built": "2026-12-07T18:45Z",
+"built": "2026-12-07T20:45Z",
 "sections": {
 "az-northern": {
 "cap99": 3,
@@ -29,14 +29,12 @@
 "cap99": 12,
 "estimated": 838,
 "estimated_pct": 14.4,
-"guards": {
-"same name and school, joined": 1
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
 "n99": 12,
-"new_players": 0,
+"new_players": 1,
 "non11_schools": [
 "Cicero Prep Academy",
 "Desert Heights Prep",
@@ -78,14 +76,27 @@
 },
 "central": {
 "cap99": 9,
-"estimated": 947,
+"estimated": 946,
 "estimated_pct": 21.6,
 "guards": {
-"same name and school, kept apart (both played the same day)": 3
+"same name and school, kept apart (both played the same day)": 2
 },
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 61,
+"name": "Isaac Williams",
+"school": "Redwood",
+"to": 62
+},
+{
+"from": 88,
+"name": "Josgar Guerrero",
+"school": "Redwood",
+"to": 87
+}
+],
 "n99": 9,
 "new_players": 0,
 "non11_schools": [
@@ -104,7 +115,7 @@
 "Valley Oaks Charter"
 ],
 "pct95": 0.73,
-"players": 4389,
+"players": 4388,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -112,9 +123,7 @@
 "cap99": 6,
 "estimated": 692,
 "estimated_pct": 23.3,
-"guards": {
-"same name and school, joined": 1
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
@@ -128,16 +137,45 @@
 },
 "fl-central": {
 "cap99": 9,
-"estimated": 1061,
-"estimated_pct": 23.6,
-"guards": {
-"same name and school, kept apart (both played the same day)": 1
-},
+"estimated": 1059,
+"estimated_pct": 23.5,
+"guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 74,
+"name": "Jonathan Knowlin",
+"school": "Trinity Prep",
+"to": 73
+},
+{
+"from": 82,
+"name": "Logan Kemp",
+"school": "Okeechobee",
+"to": 81
+},
+{
+"from": 91,
+"name": "Jermel Jones jr.",
+"school": "Lake Howell",
+"to": 92
+},
+{
+"from": 67,
+"name": "Matthew Miele",
+"school": "Olympia",
+"to": 66
+},
+{
+"from": 50,
+"name": "Jayden Metellus",
+"school": "Celebration",
+"to": 51
+}
+],
 "n99": 9,
-"new_players": 0,
+"new_players": 1,
 "non11_schools": [
 "Calvary Chapel Academy",
 "City of Life Christian Academy",
@@ -148,23 +186,51 @@
 "Real Life Christian Academy"
 ],
 "pct95": 0.8,
-"players": 4500,
+"players": 4498,
 "unlabeled_non11": [],
 "week": 16
 },
 "fl-gulf": {
 "cap99": 14,
-"estimated": 1405,
+"estimated": 1404,
 "estimated_pct": 21.2,
-"guards": {
-"same name and school, joined": 3,
-"same name and school, kept apart (both played the same day)": 2
-},
+"guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 71,
+"name": "Armarian Gilchrist",
+"school": "North Port",
+"to": 70
+},
+{
+"from": 61,
+"name": "Ter''Real Moate",
+"school": "Springstead",
+"to": 62
+},
+{
+"from": 75,
+"name": "Ajani Hartley",
+"school": "Bonita Springs",
+"to": 74
+},
+{
+"from": 54,
+"name": "Giovani Clayton",
+"school": "Anclote",
+"to": 55
+},
+{
+"from": 51,
+"name": "Bentley Paxon",
+"school": "Carrollwood Day",
+"to": 50
+}
+],
 "n99": 14,
-"new_players": 0,
+"new_players": 1,
 "non11_schools": [
 "Academy at the Lakes",
 "Bell Creek Academy",
@@ -178,7 +244,7 @@
 "Sports Leadership & Management"
 ],
 "pct95": 0.8,
-"players": 6617,
+"players": 6615,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -186,9 +252,7 @@
 "cap99": 12,
 "estimated": 1315,
 "estimated_pct": 22.9,
-"guards": {
-"same name and school, joined": 3
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
@@ -212,9 +276,7 @@
 "cap99": 10,
 "estimated": 918,
 "estimated_pct": 20.1,
-"guards": {
-"same name and school, joined": 2
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
@@ -228,30 +290,47 @@
 },
 "ga-atlanta": {
 "cap99": 15,
-"estimated": 1351,
+"estimated": 1350,
 "estimated_pct": 18.1,
 "guards": {
-"same name and school, joined": 10,
-"same name and school, kept apart (both played the same day)": 2
+"same name and school, kept apart (both played the same day)": 1
 },
 "max": 99,
 "min": 45,
 "movers": [
 {
-"from": 70,
-"name": "Ja'mir Cooley, Jr.",
-"school": "Lithia Springs",
-"to": 69
+"from": 61,
+"name": "David Hannah",
+"school": "Heard County",
+"to": 60
 },
 {
-"from": 51,
-"name": "Liam Galan",
-"school": "Holy Innocents Episcopal",
-"to": 52
+"from": 77,
+"name": "Brayen Gibson",
+"school": "Tucker",
+"to": 76
+},
+{
+"from": 50,
+"name": "Khamauri Burney",
+"school": "KIPP Atlanta Collegiate",
+"to": 51
+},
+{
+"from": 75,
+"name": "Joshua Chandler",
+"school": "Bowdon",
+"to": 74
+},
+{
+"from": 62,
+"name": "Brayden Dutton",
+"school": "Heard County",
+"to": 61
 }
 ],
 "n99": 15,
-"new_players": 0,
+"new_players": 1,
 "non11_schools": [
 "Central Christian",
 "Community Christian",
@@ -267,7 +346,7 @@
 "Young Americans Christian"
 ],
 "pct95": 0.84,
-"players": 7470,
+"players": 7469,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -302,9 +381,7 @@
 "cap99": 4,
 "estimated": 343,
 "estimated_pct": 20.3,
-"guards": {
-"same name and school, joined": 1
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
@@ -387,20 +464,7 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [
-{
-"from": 63,
-"name": "JAMES SEARS III",
-"school": "West Adams",
-"to": 64
-},
-{
-"from": 65,
-"name": "Ford Ashton",
-"school": "Marquez",
-"to": 64
-}
-],
+"movers": [],
 "n99": 5,
 "new_players": 0,
 "non11_schools": [],
@@ -511,9 +575,7 @@
 "cap99": 6,
 "estimated": 551,
 "estimated_pct": 19.0,
-"guards": {
-"same name and school, joined": 1
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
@@ -564,19 +626,48 @@
 },
 "oh-southeast": {
 "cap99": 4,
-"estimated": 390,
+"estimated": 389,
 "estimated_pct": 21.3,
-"guards": {
-"same name and school, kept apart (both played the same day)": 3
-},
+"guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 61,
+"name": "Blaze Hook",
+"school": "Foxfire",
+"to": 60
+},
+{
+"from": 59,
+"name": "Brian Kidd",
+"school": "Ironton",
+"to": 58
+},
+{
+"from": 64,
+"name": "Easton Caudill",
+"school": "Ironton",
+"to": 63
+},
+{
+"from": 48,
+"name": "Cohen Mathews",
+"school": "Indian Valley",
+"to": 49
+},
+{
+"from": 86,
+"name": "Hunter Witts",
+"school": "Tuscarawas Valley",
+"to": 85
+}
+],
 "n99": 4,
 "new_players": 0,
 "non11_schools": [],
 "pct95": 0.82,
-"players": 1827,
+"players": 1824,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -584,9 +675,7 @@
 "cap99": 4,
 "estimated": 491,
 "estimated_pct": 24.8,
-"guards": {
-"same name and school, joined": 1
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
@@ -602,9 +691,7 @@
 "cap99": 33,
 "estimated": 1969,
 "estimated_pct": 12.1,
-"guards": {
-"same name and school, joined": 5
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
@@ -624,21 +711,18 @@
 "cap99": 12,
 "estimated": 1246,
 "estimated_pct": 22.4,
-"guards": {
-"same name and school, joined": 1,
-"same name and school, kept apart (both played the same day)": 1
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
 "n99": 12,
-"new_players": 0,
+"new_players": 1,
 "non11_schools": [
 "Adventure Christian",
 "Kairos Public"
 ],
 "pct95": 0.75,
-"players": 5569,
+"players": 5568,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -646,35 +730,39 @@
 "cap99": 8,
 "estimated": 223,
 "estimated_pct": 5.7,
-"guards": {
-"same name and school, no game dates: left alone": 7
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [
 {
-"from": 70,
-"name": "Lucas Helferich",
-"school": "Valley Center",
-"to": 69
+"from": 49,
+"name": "John Robinson",
+"school": "St. Augustine",
+"to": 50
+},
+{
+"from": 85,
+"name": "Jack Hellmann",
+"school": "Torrey Pines",
+"to": 84
+},
+{
+"from": 75,
+"name": "Chris Peralta",
+"school": "Torrey Pines",
+"to": 74
 },
 {
 "from": 55,
-"name": "Logan Gitman",
+"name": "Jeremiah Morris",
 "school": "University City",
-"to": 54
+"to": 56
 },
 {
-"from": 73,
-"name": "Mateo Maese",
-"school": "St. Augustine",
+"from": 71,
+"name": "Tre'von Taylor",
+"school": "Cathedral Catholic",
 "to": 72
-},
-{
-"from": 47,
-"name": "Pedro Mogollan",
-"school": "University City",
-"to": 48
 }
 ],
 "n99": 8,
@@ -705,15 +793,12 @@
 "cap99": 31,
 "estimated": 2314,
 "estimated_pct": 15.3,
-"guards": {
-"same name and school, joined": 2,
-"same name and school, kept apart (both played the same day)": 1
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
 "n99": 27,
-"new_players": 0,
+"new_players": 1,
 "non11_schools": [
 "California Lutheran",
 "California School for the Deaf-Riverside",
@@ -737,7 +822,7 @@
 "United Christian Academy"
 ],
 "pct95": 0.76,
-"players": 15077,
+"players": 15076,
 "unlabeled_non11": [
 "Trinity Classical Academy",
 "Polytechnic"
@@ -748,41 +833,39 @@
 "cap99": 7,
 "estimated": 708,
 "estimated_pct": 22.0,
-"guards": {
-"same name and school, kept apart (both played the same day)": 1
-},
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [
 {
-"from": 91,
-"name": "Luke Small",
-"school": "Dallas Christian",
-"to": 92
+"from": 59,
+"name": "Quinn Harding",
+"school": "Nolan Catholic",
+"to": 58
 },
 {
-"from": 61,
-"name": "Landon Orsak",
-"school": "Marine Military Academy",
-"to": 60
+"from": 66,
+"name": "Prince Jones",
+"school": "Greenhill",
+"to": 65
 },
 {
-"from": 93,
-"name": "Gavin Bridges",
-"school": "The Woodlands Christian Academy",
-"to": 94
+"from": 76,
+"name": "Jake Nitka",
+"school": "Atlas HomeSchool",
+"to": 77
 },
 {
-"from": 95,
-"name": "Ryan Powers",
-"school": "All Saints",
-"to": 96
+"from": 51,
+"name": "Matteo Massarella",
+"school": "Atlas HomeSchool",
+"to": 52
 },
 {
-"from": 90,
-"name": "Quincy Calder",
-"school": "New Braunfels Christian Academy",
-"to": 89
+"from": 52,
+"name": "Levi Lovvorn",
+"school": "First Baptist (Dallas)",
+"to": 53
 }
 ],
 "n99": 7,
@@ -856,7 +939,7 @@
 "Wise County Homeschool Athletics"
 ],
 "pct95": 0.99,
-"players": 3224,
+"players": 3223,
 "unlabeled_non11": [
 "Second Baptist University-Model (Kingwood)",
 "Amarillo FFC"
@@ -868,12 +951,43 @@
 "estimated": 1695,
 "estimated_pct": 19.4,
 "guards": {
-"same name and school, joined": 7,
+"same name and school, joined": 1,
 "same name and school, kept apart (both played the same day)": 1
 },
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 54,
+"name": "Kaedyn Brown",
+"school": "Plano",
+"to": 53
+},
+{
+"from": 49,
+"name": "EMILIO HOPKINS",
+"school": "Brownfield",
+"to": 50
+},
+{
+"from": 54,
+"name": "Anthony Salvato",
+"school": "Springtown",
+"to": 55
+},
+{
+"from": 55,
+"name": "Oreo Olateru",
+"school": "Allen",
+"to": 56
+},
+{
+"from": 51,
+"name": "IZAIS MENDEZ",
+"school": "Brownfield",
+"to": 52
+}
+],
 "n99": 18,
 "new_players": 0,
 "non11_schools": [
@@ -898,13 +1012,41 @@
 "cap99": 19,
 "estimated": 2034,
 "estimated_pct": 21.8,
-"guards": {
-"same name and school, joined": 4,
-"same name and school, kept apart (both played the same day)": 1
-},
+"guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 62,
+"name": "Ryker Lindsey",
+"school": "Bryan",
+"to": 58
+},
+{
+"from": 94,
+"name": "Bradyn Williams",
+"school": "Temple",
+"to": 93
+},
+{
+"from": 78,
+"name": "Jaelyn Clark",
+"school": "Spring",
+"to": 79
+},
+{
+"from": 45,
+"name": "Antonio Bradley",
+"school": "Duncanville",
+"to": 46
+},
+{
+"from": 45,
+"name": "Justen Jones",
+"school": "Duncanville",
+"to": 46
+}
+],
 "n99": 19,
 "new_players": 0,
 "non11_schools": [
@@ -926,7 +1068,7 @@
 "Westbrook"
 ],
 "pct95": 0.87,
-"players": 9311,
+"players": 9310,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -934,13 +1076,35 @@
 "cap99": 19,
 "estimated": 1561,
 "estimated_pct": 17.3,
-"guards": {
-"same name and school, joined": 2,
-"same name and school, kept apart (both played the same day)": 1
-},
+"guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 78,
+"name": "Bryson Wooldridge",
+"school": "Blooming Grove",
+"to": 80
+},
+{
+"from": 74,
+"name": "Quincy Glasson",
+"school": "McGregor",
+"to": 75
+},
+{
+"from": 62,
+"name": "Rhai'kehrin Jones",
+"school": "San Augustine",
+"to": 63
+},
+{
+"from": 54,
+"name": "Mark Smith",
+"school": "Porter",
+"to": 55
+}
+],
 "n99": 19,
 "new_players": 0,
 "non11_schools": [
@@ -950,48 +1114,35 @@
 "Rule"
 ],
 "pct95": 0.87,
-"players": 9049,
+"players": 9048,
 "unlabeled_non11": [],
 "week": 16
 },
 "tx-region-4": {
 "cap99": 20,
-"estimated": 2378,
-"estimated_pct": 24.7,
+"estimated": 2375,
+"estimated_pct": 24.6,
 "guards": {
-"same name and school, joined": 20,
-"same name and school, kept apart (both played the same day)": 4
+"same name and school, kept apart (both played the same day)": 2
 },
 "max": 99,
 "min": 45,
 "movers": [
 {
-"from": 65,
-"name": "Jace Westermann",
-"school": "Calallen",
-"to": 64
-},
-{
-"from": 75,
+"from": 74,
 "name": "Chance Firebaugh",
 "school": "Bremond",
-"to": 74
+"to": 75
 },
 {
-"from": 50,
-"name": "Isaiah Johnson",
-"school": "Calallen",
-"to": 51
-},
-{
-"from": 81,
-"name": "Eric Abraham",
+"from": 53,
+"name": "Zane Singleton",
 "school": "Westlake",
-"to": 80
+"to": 54
 }
 ],
 "n99": 19,
-"new_players": 0,
+"new_players": 4,
 "non11_schools": [
 "Aquilla",
 "Buckholts",
@@ -1008,7 +1159,7 @@
 "Union Hill"
 ],
 "pct95": 0.85,
-"players": 9639,
+"players": 9637,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -1086,14 +1237,37 @@
 },
 "ut-southern": {
 "cap99": 2,
-"estimated": 219,
-"estimated_pct": 28.4,
-"guards": {
-"same name and school, kept apart (both played the same day)": 2
-},
+"estimated": 217,
+"estimated_pct": 28.2,
+"guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 69,
+"name": "Keilan Hutchins",
+"school": "San Juan",
+"to": 68
+},
+{
+"from": 67,
+"name": "Kalius Benally",
+"school": "San Juan",
+"to": 66
+},
+{
+"from": 76,
+"name": "Landon Turk",
+"school": "San Juan",
+"to": 75
+},
+{
+"from": 80,
+"name": "Danny Price",
+"school": "San Juan",
+"to": 79
+}
+],
 "n99": 2,
 "new_players": 0,
 "non11_schools": [
@@ -1104,7 +1278,7 @@
 "Whitehorse"
 ],
 "pct95": 0.91,
-"players": 772,
+"players": 770,
 "unlabeled_non11": [],
 "week": 13
 }

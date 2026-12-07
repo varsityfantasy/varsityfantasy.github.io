@@ -198,3 +198,4 @@ Owner: "fix the unidentified cards". Scanned every owned card (picks + bb_picks 
 
 ## v989 (Dec 7)
 Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and admin checks 6 s timeouts; signed-out click blocker waits for AUTH_READY (before, a hung boot left every click dead).
+- v990: team page Overview tab (new default when a team is opened, San Diego and every section): big record + win rate, points for/against per game, margin, streak, last 5 and next game, top 5 players (best overalls when no stats yet), schedule strength for games played vs full schedule (tmSos gained a played-only mode), splits (home, away, close games, vs winning teams, best win). tmOverview() next to tmSosCard.

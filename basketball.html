@@ -4699,7 +4699,8 @@ function secBuild(j,sec){
     const est=+r[8]||(r[3]&&FIELDS[r[3]]&&(pos!=='DEF'||/^(DL|LB|DB)$/.test(r[5]||''))?0:1);
     return{key:'x'+r[0],sec,ext:true,gr:+r[6]||0,alt:r[7]||'',name:r[1],school:r[2],pos,sub,est,mp:true,tw:false,sample:false,games}});
   mpSplit(list);mpTwoWay(list);
-  return{list,map:Object.fromEntries(list.map(p=>[p.key,p])),W,hasTE:list.some(p=>p.pos==='TE'),hasGr:list.some(p=>p.gr>0),teamx:TX};
+  const map=Object.fromEntries(list.map(p=>[p.key,p]));for(const o in j.alias||{}){const p=map['x'+j.alias[o]];if(p)map['x'+o]=map['x'+o+'x']=p}   /* merged duplicate ids: saved cards still open */
+  return{list,map,W,hasTE:list.some(p=>p.pos==='TE'),hasGr:list.some(p=>p.gr>0),teamx:TX};
 }
 /* v491: until a section's weekly file exists, build the SAME player objects from players.json (season totals): one entry holding the whole
    season (n = games played), flagged totN. Every page then uses the San Diego layout; only the week-by-week parts (Players of the Week,
@@ -5175,7 +5176,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v985 · Dec 7';
+const APP_BUILD='v986 · Dec 7';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

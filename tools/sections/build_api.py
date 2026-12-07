@@ -24,6 +24,7 @@ import players as PL  # noqa: E402
 import rosters as RO  # noqa: E402
 sys.path.insert(0, os.path.dirname(HERE))
 from fake_players import is_fake  # noqa: E402  the one fake-row rule (owner Dec 7)
+from dedupe_players import merge_section  # noqa: E402  one person, one player (owner Dec 7)
 TOP = None   # None = every player (the app pages them with Show more)
 SPORTS = ('fb', 'bb')
 VERSION = 1
@@ -129,6 +130,7 @@ def build_players(sec_id, sport, src, out, rosters=None, schools=None):
     teamx = {s: t for s, t in sorted(teamx.items()) if t}
     if not pl:
         return None
+    alias = merge_section(pl, R)   # MaxPreps' second career id for the same person: joined, old id -> kept id for saved cards
     BBP = {}
     if sport == 'bb':
         team = {}
@@ -156,11 +158,11 @@ def build_players(sec_id, sport, src, out, rosters=None, schools=None):
         json.dump({'section': sec_id, 'sport': sport, 'total': len(rows), 'keys': keys, 'columns': ['name', 'school', 'pos', 'games', 'fp'] + keys, 'players': body,
                    **({'teamx': teamx} if teamx else {})},
                   f, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
-    build_weekly(sec_id, sport, rows, keys, base, teamx)
+    build_weekly(sec_id, sport, rows, keys, base, teamx, alias)
     return len(rows)
 
 
-def build_weekly(sec_id, sport, rows, keys, base, teamx=None):
+def build_weekly(sec_id, sport, rows, keys, base, teamx=None, alias=None):
     """weekly.json: every player's line for every game (needs the format-2 player files that keep 'gl'). This is what the app loads to give a
     section the same pages San Diego has: Players of the Week, TOP 10, trends, best single games, game logs.
     players: [id, name, school, pos, [[date, opponent, [key index, value, key index, value ...]], ...], sub, grade, alt] in fantasy-points order.
@@ -186,7 +188,7 @@ def build_weekly(sec_id, sport, rows, keys, base, teamx=None):
         return 0
     with open(os.path.join(base, 'weekly.json'), 'w', encoding='utf-8') as f:
         json.dump({'section': sec_id, 'sport': sport, 'keys': keys, 'columns': ['id', 'name', 'school', 'pos', 'games', 'sub', 'grade', 'alt', 'est'], 'players': out,
-                   **({'teamx': teamx} if teamx else {})},
+                   **({'teamx': teamx} if teamx else {}), **({'alias': alias} if alias else {})},
                   f, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
     return len(out)
 

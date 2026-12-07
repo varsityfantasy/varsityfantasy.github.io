@@ -3606,9 +3606,12 @@ const secDD=(act,list,cur)=>`<label class="fld sec-dd"><span>Section</span><sele
 /* v935 (owner, Dec 6): the area is picked on a map of the US. Tap a state (only states with sections light up), the map zooms into it,
    then that state's Section dropdown and its pages show. The map shows until a state is picked on this device (localStorage vs-st)
    and again from "Change state". Map shapes: usmap.js (window.US_MAP {AB:[name, path, [x,y,w,h]]}), loaded the first time it is needed. */
+/* state fly-through (flyover.js, window.FLY): a short 3D flight over the state, played when a state with a flight is tapped */
+function flyLoad(){if(window.FLY||window.__fly)return;window.__fly=1;const s=document.createElement('script');s.src='flyover.js';s.onerror=()=>{window.__fly=0};document.head.appendChild(s)}
+const flyGo=(act,st)=>{FLY.play(st);setTimeout(()=>stGo(act,st),220)};
 function usMapLoad(){if(window.US_MAP||window.__usm)return;window.__usm=1;const sc=document.createElement('script');sc.src='usmap.js';sc.onload=()=>render();sc.onerror=()=>{window.__usm=0};document.head.appendChild(sc)}
 const stMapOn=()=>{if(UI.stMap)return true;try{return !localStorage.getItem('vs-st')}catch(_){return false}};
-function usMapHTML(act){usMapLoad();secMapLoad();const M=window.US_MAP,on=stHas(),anim=M&&!window.__usmSeen;if(M)window.__usmSeen=1;
+function usMapHTML(act){usMapLoad();flyLoad();secMapLoad();const M=window.US_MAP,on=stHas(),anim=M&&!window.__usmSeen;if(M)window.__usmSeen=1;
   const live=on.map(k=>`<button class="btn sm" data-usm="${k}" data-sa="${act}">${esc(STATES[k])}</button>`).join('');
   return `<section class="card usm"><h3>Pick your state</h3><p class="muted">Tap a state to open its sections, players and games. More states are on the way.</p>${M?`<svg class="usm-svg${anim?' in':''}" viewBox="0 0 975 610" aria-label="Map of the United States">${Object.entries(M).map(([k,m])=>`<path d="${m[1]}" style="--i:${Math.round(m[2][0]/40)}" class="${on.includes(k)?'on':'off'}" data-usm="${k}" data-sa="${act}"${on.includes(k)?` role="button" tabindex="0" aria-label="${esc(m[0])}"`:''}><title>${esc(m[0])}${on.includes(k)?'':' · coming soon'}</title></path>`).join('')}</svg>`:'<p class="muted">Loading the map…</p>'}<div class="usm-keys">${live}</div></section>`}
 /* a picked state: the Players page opens "All of California" for the home state, everything else opens the state's first live section (yours first) */
@@ -3617,11 +3620,12 @@ function stGo(act,st){UI.pst=st;UI.stMap=0;UI.rv=1;window.__smSt='';try{localSto
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-usmchg]');if(c){UI.stMap=1;window.__usmSeen=0;window.__smSt='';render();scrollTo(0,0);return}
   const t=e.target.closest&&e.target.closest('[data-usm]');if(!t)return;const st=t.dataset.usm,act=t.dataset.sa;
   if(!stHas().includes(st)){try{say((window.US_MAP&&US_MAP[st]?US_MAP[st][0]:st)+' is coming soon.')}catch(_){}return}
+  const fly=window.FLY&&FLY.has(st);if(fly)FLY.prime(st);
   const svg=t.closest('.usm')&&t.closest('.usm').querySelector('svg'),pth=svg&&svg.querySelector('path[data-usm="'+st+'"]');
-  if(!pth||!svg.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return stGo(act,st);
+  if(!pth||!svg.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return fly?flyGo(act,st):stGo(act,st);
   const bb=US_MAP[st][2],pad=Math.max(bb[2],bb[3])*.12,to=[bb[0]-pad,bb[1]-pad,bb[2]+2*pad,bb[3]+2*pad],fr=[0,0,975,610],t0=performance.now();
   svg.classList.add('zoom');pth.classList.add('sel');
-  const step=n=>{const k=Math.min(1,(n-t0)/380),q=1-Math.pow(1-k,3);svg.setAttribute('viewBox',fr.map((v,i)=>(v+(to[i]-v)*q).toFixed(1)).join(' '));if(k<1)requestAnimationFrame(step);else setTimeout(()=>stGo(act,st),50)};requestAnimationFrame(step)});
+  const step=n=>{const k=Math.min(1,(n-t0)/380),q=1-Math.pow(1-k,3);svg.setAttribute('viewBox',fr.map((v,i)=>(v+(to[i]-v)*q).toFixed(1)).join(' '));if(k<1)requestAnimationFrame(step);else setTimeout(()=>fly?flyGo(act,st):stGo(act,st),50)};requestAnimationFrame(step)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.dataset&&e.target.dataset.usm&&e.target.tagName.toLowerCase()==='path'){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 /* the picked state (its shape, name, Change state), then a Section dropdown holding only that state's sections */
 const stBadge=st=>{usMapLoad();const m=window.US_MAP&&US_MAP[st];return `<div class="usm-bar">${m?`<svg viewBox="${m[2].join(' ')}" aria-hidden="true"><path d="${m[1]}"/></svg>`:''}<div class="usm-nm"><small>State</small><b>${esc(STATES[st])}</b></div><button class="btn sm ghost" data-usmchg="1">Change state</button></div>`};
@@ -4266,7 +4270,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v962 · Dec 6';
+const APP_BUILD='v963 · Dec 7';
 const UI={view:'league',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;

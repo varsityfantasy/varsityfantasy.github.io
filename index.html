@@ -5105,7 +5105,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v980 · Dec 7';
+const APP_BUILD='v981 · Dec 7';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5279,6 +5279,56 @@ function luMig(g,o){
     r[s?s.k:k]=key}   /* no open spot at all: keep the old key so the player is never lost */
   return r;
 }
+/* v981 (owner): in a league that drafted before v973, an empty starting spot fills itself from the team's own bench: the best player who
+   fits by the autopick ranking (autoVal) with the projection as it stood at the start of that week (proj(p,w)), so a week never changes
+   once it has started; the bench spot he leaves stays open (nothing is added from free agency). Read-time only and the same for every
+   viewer; the team's next lineup save writes it (saveLineup). Never touched: weeks before the week of AF_DAY, a bench player whose school
+   already played that week before AF_DAY, a team that has saved its lineup since v973 (a weekly snapshot holding a spot that is new in
+   v973), drafts still going, leagues made from v973 on, and old budget leagues without a saved roster. Trades are planned and applied on
+   the lineup before the fill (lineupOf0, planSide), then the fill runs on top. */
+/* the autopick ranking (autoChoice): projection plus a little of the season total */
+const autoVal=(pj,season)=>pj+season/40;
+let AF_DAY='2026-12-07';
+let _afS=null;
+function afSched(){   /* school -> fantasy week -> first game date, and w0 = the first week with a game on or after AF_DAY */
+  if(_afS&&_afS.day===AF_DAY)return _afS;
+  const m={};let w0=Infinity;
+  for(const x of (GAMES&&GAMES.games)||[]){if(!x.w||!x.d||x.w>WEEKS)continue;
+    for(const t of [x.h,x.a]){if(!t)continue;const o=m[t]||(m[t]={});if(!o[x.w]||x.d<o[x.w])o[x.w]=x.d}
+    if(x.d>=AF_DAY&&x.w<w0)w0=x.w}
+  return _afS={day:AF_DAY,m,w0};
+}
+/* the spot keys a league had before v973 (the old reading of its saved roster, or the fixed spots of old drafts) */
+function afOldKeys(r){const o=Object.assign({},ROSTER_LEGACY,r),ks=[];let t=0;
+  for(const k of Object.keys(o)){if(k==='v')continue;let n=Math.floor(+o[k]);if(!(n>=0))n=0;n=Math.min(n,k==='FLEX'?2:k==='BN'?ROSTER_BENCH_MAX:ROSTER_MAX);
+    if(k!=='BN')t+=n;for(let i=1;i<=n;i++)ks.push(i===1?k:k+i)}
+  return t<1||t>ROSTER_TOTAL_MAX?afOldKeys(ROSTER_OLD):ks}
+const _afK=new WeakMap();
+function afLeague(g){   /* the spots v973 added to this league, or null when the fill does not apply to it */
+  if(!g||!g.mode||(g.roster?g.roster.v===ROSTER_V:!(g.draft&&(g.draft.order||g.draft.picks))))return null;
+  if(g.mode!=='budget'){const st=draftInfo(g).status;if(st!=='done'&&st!=='off')return null}
+  let v=_afK.get(g);if(v&&v.r===g.roster)return v.k;
+  const SL=slotsOf(g);let k=null;
+  if(SL!==SLOTS){const old=new Set(afOldKeys(g.roster||ROSTER_SLOTS_DRAFT));k=SL.map(s=>s.k).filter(x=>!old.has(x));if(!k.length)k=null}
+  _afK.set(g,{r:g.roster,k});return k;
+}
+/* saved a lineup since v973 in a week up to lim (the baseline snapshot '0' is the lineup before any save, so it does not count) */
+function afSaved(g,uid,lim,nk){const h=lineupHist(g.id,uid);if(!h)return false;
+  return Object.keys(h).some(n=>+n>=1&&+n<=lim&&h[n]&&nk.some(k=>k_in(h[n],k)))}
+function afFill(g,uid,o,w,lim){
+  const nk=afLeague(g);if(!nk)return o;
+  const sc=afSched();if(!(w>=sc.w0)||afSaved(g,uid,lim,nk))return o;
+  const SL=slotsOf(g);let r=null;
+  for(const s of SL){const cur=r||o;if(s.bench||cur[s.k])continue;
+    let best=null;
+    for(const b of SL){if(!b.bench)continue;const p=pByKey(cur[b.k]);if(!p||!slotOk(s,p))continue;
+      const d=sc.m[p.school];if(d?d[w]&&d[w]<AF_DAY:w===sc.w0)continue;   /* already played this week before the fill existed (unknown schedule: not in its first week) */
+      const v=autoVal(d&&!d[w]?0:proj(p,w).pts||0,p.games.reduce((a,x,i)=>a+(x&&i+1<w?pts(x.stat):0),0));
+      if(!best||v>best.v||(v===best.v&&p.key<best.p.key))best={p,b,v}}
+    if(best){r=r||Object.assign({},o);r[s.k]=best.p.key;r[best.b.k]=null}
+  }
+  return r||o;
+}
 /* slots that score: the bench is left out */
 const slotsFor=gid=>slotsOf(S.groups[gid]).filter(s=>!s.bench);
 const SLOTS=[
@@ -5301,7 +5351,7 @@ function applyTrades(g,uid,r,w){
       const fs=sk(t.fs,t.give),ts=sk(t.ts,t.want);
       if(t.from===uid&&o[fs]===t.give)o[fs]=t.want;else if(t.to===uid&&o[ts]===t.want)o[ts]=t.give;continue}
     const ch=t.from===uid?t.fc:t.to===uid?t.tc:null;
-    if(ch)for(const c of ch){const s=sk(c.s,c.o);if((o[s]||'')===(c.o||''))o[s]=c.n||null}
+    if(ch)for(const c of ch){const s=sk(c.s,c.o);if((o[s]||'')===(c.o||'')&&!(c.n&&!c.o&&Object.values(o).includes(c.n)))o[s]=c.n||null}   /* v981: never a second copy of a player the team already has (a later move or the bench fill) */
   }
   return luMig(g,o);
 }
@@ -5312,7 +5362,9 @@ const lineupRaw=(gid,uid)=>{
   const base={};for(const x of Object.values(pk))if(x&&x.uid===uid&&x.slot)base[x.slot]=x.key;
   return Object.assign(base,own);
 };
-const lineupOf=(gid,uid,w)=>applyTrades(S.groups[gid],uid,lineupRaw(gid,uid),w);
+/* lineupOf0: before the v981 bench fill (trades are planned on it); lineupOf: what everyone sees and what scores */
+const lineupOf0=(gid,uid,w)=>applyTrades(S.groups[gid],uid,lineupRaw(gid,uid),w);
+const lineupOf=(gid,uid,w)=>{const cw=CURW(),live=w==null||w>=cw;return afFill(S.groups[gid],uid,lineupOf0(gid,uid,w),live?cw:w,live?Infinity:w)};
 /* ---- weekly lineups ----
    Each week is its own matchup: only that week's game for whoever was starting counts, and it starts at 0 until stats come in.
    Weeks that are over are frozen from history (lineups/<uid>.lh[<league>][<week>] = the lineup after a change made that week,
@@ -5322,18 +5374,20 @@ function lineupAt(gid,uid,w){
   const cur=lineupOf(gid,uid);if(w>=CURW())return cur;
   const h=lineupHist(gid,uid);if(!h)return lineupOf(gid,uid,w);
   let best=-1;for(const k of Object.keys(h)){const n=+k;if(n<=w&&n>best)best=n}
-  return best<0?lineupOf(gid,uid,w):applyTrades(S.groups[gid],uid,h[best],w);
+  return best<0?lineupOf(gid,uid,w):afFill(S.groups[gid],uid,applyTrades(S.groups[gid],uid,h[best],w),w,w);
 }
 /* a player whose stat line for the current week is in is locked (cannot be swapped, subbed or dropped) until the next week */
 const statsIn=p=>!!(p&&p.games&&p.games[CURW()-1]);
 const LOCK_MSG=p=>p.name+' already has stats this week, so they are locked until next week';
 /* every lineup change also records the resulting lineup for the current week, so past weeks never change */
 async function saveLineup(g,patch,msg){
-  const cur=lineupOf(g.id,ME.uid),next=Object.assign({},cur,patch),SL=slotsOf(g),snap={},lh={};
+  const cur=lineupOf(g.id,ME.uid),cur0=lineupOf0(g.id,ME.uid),next=Object.assign({},cur,patch),SL=slotsOf(g),snap={},lh={};
   SL.forEach(s=>{snap[s.k]=next[s.k]||null});
   /* v973: the first save after a spot was removed writes the whole moved lineup and clears the old spot, so a dropped player cannot come back */
-  const raw=lineupRaw(g.id,ME.uid);if(ROSTER_GONE.some(k=>raw[k]!=null)&&!SL.some(s=>ROSTER_GONE.includes(s.k))){patch=Object.assign({},snap,patch);ROSTER_GONE.forEach(k=>{if(raw[k]!=null)patch[k]=null})}
-  if(!lineupHist(g.id,ME.uid)){const b={};SL.forEach(s=>{b[s.k]=cur[s.k]||null});lh['0']=b}
+  /* v981: the same when the bench fill moved someone, so the filled lineup is kept once the fill stops for this team (afSaved) */
+  const raw=lineupRaw(g.id,ME.uid),filled=SL.some(s=>(cur[s.k]||null)!==(cur0[s.k]||null));
+  if(filled||(ROSTER_GONE.some(k=>raw[k]!=null)&&!SL.some(s=>ROSTER_GONE.includes(s.k)))){patch=Object.assign({},snap,patch);ROSTER_GONE.forEach(k=>{if(raw[k]!=null)patch[k]=null})}
+  if(!lineupHist(g.id,ME.uid)){const b={};SL.forEach(s=>{b[s.k]=cur0[s.k]||null});lh['0']=b}   /* before the fill: earlier weeks re-fill from it the same way */
   lh[String(CURW())]=snap;
   return act(()=>upsert('lineups/'+ME.uid,{g:{[g.id]:patch},lh:{[g.id]:lh}}),msg);
 }
@@ -5644,17 +5698,18 @@ function oppInfo(school){
   const d=(OPP.teams||{})[n.opp]||null;
   return {opp:n.opp,date:n.date,home:n.home,w:n.w,def:d};
 }
-function proj(p){
+/* aw (v981): the projection as it stood at the start of week aw (games before it only, no opponent or bye), so it never changes later (bench fill, afVal) */
+function proj(p,aw){
   const k=nextWeek()+'|'+UI.scope;if(_pjK!==k){_pj={};_pjK=k}
-  if(_pj[p.key])return _pj[p.key];
-  const cw=nextWeek(),gs=p.games.map((g,i)=>g&&i+1<cw?{w:i+1,s:g.stat}:null).filter(Boolean);
-  if(!gs.length)return _pj[p.key]={pts:0,n:0,stat:null,f:1,info:p.ext?null:oppInfo(p.school)};
+  const ck=aw?aw+'|'+p.key:p.key;if(_pj[ck])return _pj[ck];
+  const cw=aw||nextWeek(),gs=p.games.map((g,i)=>g&&i+1<cw?{w:i+1,s:g.stat}:null).filter(Boolean);
+  if(!gs.length)return _pj[ck]={pts:0,n:0,stat:null,f:1,info:aw||p.ext?null:oppInfo(p.school)};
   let wsum=0;const st=blank();
   gs.forEach(g=>{const w=Math.pow(.82,cw-1-g.w);wsum+=w;KEYS.forEach(k=>{st[k]+=(g.s[k]||0)*w})});
   KEYS.forEach(k=>{st[k]=st[k]/wsum});
   /* a small pull toward the season average keeps one huge game from taking over */
   const base=pts(st);
-  const info=p.ext?null:oppInfo(p.school);let f=1;
+  const info=aw||p.ext?null:oppInfo(p.school);let f=1;
   if(info&&info.def&&OPP.avg){
     if(p.pos==='DEF'){f=Math.pow((info.def.pf||OPP.avg)/OPP.avg,.35)}
     else{f=Math.pow((info.def.pa||OPP.avg)/OPP.avg,.6)}
@@ -5663,7 +5718,7 @@ function proj(p){
   const ps={};KEYS.forEach(k=>{ps[k]=st[k]*(p.pos==='DEF'||k.startsWith('x')||k.startsWith('fg')?Math.sqrt(f):f)});
   const shrink=Math.sqrt(Math.min(1,gs.length/4));   /* one or two big games shouldn't make someone a top projection */
   const out={pts:info&&info.bye?0:Math.round(base*f*shrink*10)/10,n:gs.length,stat:ps,f,info,base:Math.round(base*10)/10};
-  return _pj[p.key]=out;
+  return _pj[ck]=out;
 }
 function projLine(p){
   const j=proj(p);if(!j.n)return 'No games yet';
@@ -11385,7 +11440,7 @@ const trArr=v=>Array.isArray(v)?v:(v?[v]:[]);
 /* where a team's players would sit after a trade: matches each incoming player to a spot that is open, being vacated or being dropped.
    returns the spot changes, or null if somebody has nowhere to go */
 function planSide(g,uid,out,inc,drops){
-  const SL=slotsOf(g),ro=lineupOf(g.id,uid),mine=new Set(Object.values(ro).filter(Boolean));
+  const SL=slotsOf(g),ro=lineupOf0(g.id,uid),mine=new Set(Object.values(ro).filter(Boolean));
   const outS=new Set(out),dropS=new Set(drops);
   if(out.some(k=>!mine.has(k))||drops.some(k=>!mine.has(k)||outS.has(k)))return null;
   const free=SL.filter(s=>!ro[s.k]||outS.has(ro[s.k])||dropS.has(ro[s.k]));
@@ -11723,14 +11778,14 @@ function bestAvail(g,pos,n){
   return lgPool(g).filter(p=>!taken.has(p.key)&&slotsOf(g).some(s=>slotOk(s,p))&&(pos==='ALL'||posMatch(p,pos)))
     .map(p=>({p,v:proj(p).pts||0,s:agg(p,'season').v})).sort((a,b)=>(b.v-a.v)||(b.s-a.s)).slice(0,n);
 }
-/* the best player who fits one of this team's open spots */
+/* the best player who fits one of this team's open spots (its ranking, autoVal, is also the v981 bench fill's) */
 function autoChoice(g,uid){
   const all=openSlots(g,uid);if(!all.length)return null;
   const open=all.some(s=>!s.bench)?all.filter(s=>!s.bench):all;   /* fill the starting spots first, bench last */
   const taken=draftedSet(g);
   let best=null;
   for(const p of lgPool(g)){if(taken.has(p.key))continue;const s=open.find(x=>slotOk(x,p));if(!s)continue;
-    const v=(proj(p).pts||0)+agg(p,'season').v/40;if(!best||v>best.v)best={p,s,v}}
+    const v=autoVal(proj(p).pts||0,agg(p,'season').v);if(!best||v>best.v)best={p,s,v}}
   return best;
 }
 function picksUntil(di,uid){if(di.status!=='live')return null;const n=di.order.length;for(let k=0;k<n*2+2;k++){const i=di.i+k;if(i>=di.total)return null;const r=Math.floor(i/n),j=i%n,u=r%2===0?di.order[j]:di.order[n-1-j];if(u===uid)return k}return null}

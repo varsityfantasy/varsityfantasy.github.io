@@ -506,14 +506,15 @@ def transform(s, mp, games, seeds, teams, prior):
     s = line_replace(s, 'const SD_SCHOOLS=', 'const SD_SCHOOLS=' + json.dumps(teams) + '.sort((a,b)=>a.localeCompare(b));')
     # v633 (owner): basketball projections. Before a player has a 2026-27 game the projection is last season's per-game line (BB_PST: pts, reb, ast, 3pm, gp, fantasy, stl, blk, tov);
     # once games come in they count for more and last season's line counts as up to 2 games (less if he played under 12). Opponent adjustment stays.
-    s = between(s, 'function proj(p){', '\nfunction projLine',
-                "function proj(p){\n"
+    s = between(s, '/* aw (v981): the projection as it stood', '\nfunction projLine',
+                "/* aw (v981): the projection as it stood at the start of week aw (games before it only, no opponent or bye), so it never changes later (bench fill, afVal) */\n"
+                "function proj(p,aw){\n"
                 "  const k=nextWeek()+'|'+UI.scope;if(_pjK!==k){_pj={};_pjK=k}\n"
-                "  if(_pj[p.key])return _pj[p.key];\n"
-                "  const cw=nextWeek(),gs=p.games.map((g,i)=>g&&i+1<cw?{w:i+1,s:g.stat}:null).filter(Boolean);\n"
+                "  const ck=aw?aw+'|'+p.key:p.key;if(_pj[ck])return _pj[ck];\n"
+                "  const cw=aw||nextWeek(),gs=p.games.map((g,i)=>g&&i+1<cw?{w:i+1,s:g.stat}:null).filter(Boolean);\n"
                 "  const q=p.ext?null:(window.BB_PST||{})[p.key],pr=q&&q[4]>0?{pts:q[0],reb:q[1],ast:q[2],stl:q[6]||0,blk:q[7]||0,tov:q[8]||0}:null;\n"
-                "  const info=p.ext?null:oppInfo(p.school);\n"
-                "  if(!gs.length&&!pr)return _pj[p.key]={pts:0,n:0,stat:null,f:1,info};\n"
+                "  const info=aw||p.ext?null:oppInfo(p.school);\n"
+                "  if(!gs.length&&!pr)return _pj[ck]={pts:0,n:0,stat:null,f:1,info};\n"
                 "  const PW=pr?2*Math.min(1,q[4]/12):0;let wsum=0;const st=blank();\n"
                 "  gs.forEach(g=>{const w=Math.pow(.82,cw-1-g.w);wsum+=w;KEYS.forEach(k=>{st[k]+=(g.s[k]||0)*w})});\n"
                 "  if(pr){KEYS.forEach(k=>{st[k]+=(pr[k]||0)*PW});wsum+=PW}\n"
@@ -522,7 +523,7 @@ def transform(s, mp, games, seeds, teams, prior):
                 "  if(info&&info.def&&OPP.avg){f=Math.pow((info.def.pa||OPP.avg)/OPP.avg,.6);f=Math.max(.72,Math.min(1.32,f))}\n"
                 "  const ps={};KEYS.forEach(k=>{ps[k]=st[k]*f});\n"
                 "  const shrink=gs.length?Math.sqrt(Math.min(1,(gs.length+PW)/4)):.95*Math.sqrt(Math.min(1,q[4]/8));\n"
-                "  return _pj[p.key]={pts:info&&info.bye?0:Math.round(base*f*shrink*10)/10,n:gs.length||1,pre:!gs.length,stat:ps,f,info,base:Math.round(base*10)/10};\n"
+                "  return _pj[ck]={pts:info&&info.bye?0:Math.round(base*f*shrink*10)/10,n:gs.length||1,pre:!gs.length,stat:ps,f,info,base:Math.round(base*10)/10};\n"
                 "}")
     s = rep(s, "(GAME_L==='Game'?'Based on recent games, the latest count most.':", "(GAME_L==='Game'?(j.pre?'Based on last season’s averages.':'Based on recent games, the latest count most; last season’s averages fill in early.'):")
     s = between(s, 'function projLine(p){', '\nfunction projTag',

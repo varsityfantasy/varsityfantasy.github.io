@@ -5058,7 +5058,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v972 · Dec 6';
+const APP_BUILD='v973 · Dec 6';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5179,8 +5179,15 @@ const SLOTS_DRAFT=[
   {k:'K',label:'K',elig:['K']}];
 const slotOk=(s,p)=>!!p&&s.elig.includes(p.pos)&&(!s.sub||s.sub.includes(p.sub||p.pos));
 /* Snake draft rosters are customizable. Default: one of each position, with two receivers. Leagues already drafting before this existed keep the old ten spots. */
-/* New snake drafts: 1 QB, 2 RB, 2 WR, 1 TE, 1 FLEX, 1 DL, 1 LB, 1 DB, 1 K plus 3 bench spots. Bench players are drafted and can be swapped into a starting spot, but never count toward the lineup total. */
-const ROSTER_DEFAULT={QB:1,RB:2,WR:2,TE:1,FLEX:1,DL:1,LB:1,DB:1,K:1,BN:3};
+/* New snake drafts: 1 QB, 2 RB, 2 WR, 1 TE, 1 FLEX, 1 DL, 1 LB, 1 DB, 1 K plus 5 bench spots (v973, was 3). Bench players are drafted and can be swapped into a starting spot, but never count toward the lineup total.
+   v973 roster standard (owner): a roster saved from v973 on carries v:ROSTER_V. One saved before (no v) is read as the new standard by rosterUp
+   (football: 5 bench; basketball: FLEX becomes G + F + a second C, 5 bench). Nothing is written back: drafts that started before keep their
+   round count (draftRounds), and players in a spot that no longer exists move to an open spot when the lineup is read (luMig). */
+const ROSTER_V=2,ROSTER_GONE=[];
+const ROSTER_DEFAULT={QB:1,RB:2,WR:2,TE:1,FLEX:1,DL:1,LB:1,DB:1,K:1,BN:5,v:ROSTER_V};
+/* the default before v973 (old mock drafts keep its round count) and the fixed ten spots of drafts started before rosters were saved */
+const ROSTER_OLD={QB:1,RB:2,WR:2,TE:1,FLEX:1,DL:1,LB:1,DB:1,K:1,BN:3};
+const ROSTER_SLOTS_DRAFT={QB:1,RB:2,WR:1,TE:1,FLEX:1,DL:1,LB:1,DB:1,K:1,BN:0};
 /* a league that saved a roster before bench spots existed keeps exactly what it had: missing counts fall back to these, not to the new default */
 const ROSTER_LEGACY={QB:1,RB:1,WR:2,TE:1,DL:1,LB:1,DB:1,K:1,FLEX:0,BN:0};
 const ROSTER_ORDER=['QB','RB','WR','TE','FLEX','DL','LB','DB','K','BN'];
@@ -5188,7 +5195,13 @@ const ROSTER_DEF={QB:{elig:['QB']},RB:{elig:['RB']},WR:{elig:['WR']},TE:{elig:['
   DL:{elig:['DEF'],sub:['DL','DEF']},LB:{elig:['DEF'],sub:['LB','DEF']},DB:{elig:['DEF'],sub:['DB','CB','S','DEF']},K:{elig:['K']},
   BN:{elig:['QB','RB','WR','TE','DEF','K'],bench:true}};
 const ROSTER_MAX=3,ROSTER_TOTAL_MAX=14,ROSTER_BENCH_MAX=5;   /* TOTAL_MAX counts starting spots only */
-function cleanRoster(r){const base=r?ROSTER_LEGACY:ROSTER_DEFAULT,o={};let t=0;for(const k of ROSTER_ORDER){let n=r&&r[k]!=null?Math.floor(+r[k]):base[k];if(!(n>=0))n=0;n=Math.min(n,k==='FLEX'?2:k==='BN'?ROSTER_BENCH_MAX:ROSTER_MAX);o[k]=n;if(k!=='BN')t+=n}
+const rosterUp=o=>{o.BN=ROSTER_BENCH_MAX;return o};
+/* spots a roster saved before v973 had, counted the old way: the round count of a draft that started before v973 */
+function rosterSize0(r){const o=Object.assign({},ROSTER_LEGACY,r);let t=0,b=0;
+  for(const k of Object.keys(o)){if(k==='v')continue;let n=Math.floor(+o[k]);if(!(n>=0))n=0;n=Math.min(n,k==='FLEX'?2:k==='BN'?ROSTER_BENCH_MAX:ROSTER_MAX);if(k==='BN')b+=n;else t+=n}
+  return t<1||t>ROSTER_TOTAL_MAX?rosterSize0(ROSTER_OLD):t+b}
+function cleanRoster(r){if(r&&r.v!==ROSTER_V)r=rosterUp(Object.assign({},ROSTER_LEGACY,r));
+  const base=r?ROSTER_LEGACY:ROSTER_DEFAULT,o={v:ROSTER_V};let t=0;for(const k of ROSTER_ORDER){let n=r&&r[k]!=null?Math.floor(+r[k]):base[k];if(!(n>=0))n=0;n=Math.min(n,k==='FLEX'?2:k==='BN'?ROSTER_BENCH_MAX:ROSTER_MAX);o[k]=n;if(k!=='BN')t+=n}
   if(t<1||t>ROSTER_TOTAL_MAX)return Object.assign({},ROSTER_DEFAULT);return o}
 const _rosterCache={};
 function slotsFromRoster(r){r=cleanRoster(r);const key=JSON.stringify(r);if(_rosterCache[key])return _rosterCache[key];
@@ -5199,12 +5212,26 @@ const rosterText=r=>{r=cleanRoster(r);return ROSTER_ORDER.filter(k=>r[k]).map(k=
 const rosterCount=r=>{r=cleanRoster(r);return ROSTER_ORDER.reduce((a,k)=>k==='BN'?a:a+r[k],0)};
 function rosterPickerHTML(pre,r){r=cleanRoster(r);
   return `<div class="ro-grid" data-ro="${pre}">${ROSTER_ORDER.map(k=>`<label class="ro-cell"><span>${k==='BN'?'Bench':k}</span><select id="${pre}-${k}" aria-label="${k==='BN'?'Bench':k} spots">${Array.from({length:(k==='FLEX'?2:k==='BN'?ROSTER_BENCH_MAX:ROSTER_MAX)+1},(_,i)=>`<option value="${i}" ${i===r[k]?'selected':''}>${i}</option>`).join('')}</select></label>`).join('')}</div>`}
-function readRoster(pre){const r={};for(const k of ROSTER_ORDER){const e=document.getElementById(pre+'-'+k);r[k]=e?+e.value:ROSTER_DEFAULT[k]}return r}
+function readRoster(pre){const r={v:ROSTER_V};for(const k of ROSTER_ORDER){const e=document.getElementById(pre+'-'+k);r[k]=e?+e.value:ROSTER_DEFAULT[k]}return r}
 const slotsOf=g=>{
   if(!g||!g.mode||(g.mode==='budget'&&!g.roster))return SLOTS; /* budget leagues made before they shared the snake roster keep their seven spots */
   if(g.roster)return slotsFromRoster(g.roster);
-  const d=g.draft;return d&&(d.order||d.picks)?SLOTS_DRAFT:slotsFromRoster(ROSTER_DEFAULT);
+  const d=g.draft;return slotsFromRoster(d&&(d.order||d.picks)?ROSTER_SLOTS_DRAFT:ROSTER_DEFAULT);
 };
+/* draft rounds: a draft that started before v973 (its saved roster has no v) keeps the round count it started with, so a finished draft never reopens */
+const draftRounds=g=>{const d=(g&&g.draft)||{};return d.order&&!(g.roster&&g.roster.v===ROSTER_V)?rosterSize0(g.roster||ROSTER_SLOTS_DRAFT):slotsOf(g).length};
+/* v973: a player saved in a spot the league no longer has (basketball FLEX) moves to the first open spot he fits, a starting spot first,
+   so past weeks score the same. Read-time only; the next lineup save writes the moved lineup (saveLineup). */
+function luMig(g,o){
+  if(!ROSTER_GONE.length||!o||!ROSTER_GONE.some(k=>o[k]!=null))return o;
+  const SL=slotsOf(g);if(SL.some(s=>ROSTER_GONE.includes(s.k)))return o;   /* old budget leagues without a saved roster keep their FLEX */
+  const r=Object.assign({},o);
+  for(const k of ROSTER_GONE){const key=r[k];delete r[k];if(!key||Object.values(r).includes(key))continue;
+    const p=pByKey(key),open=SL.filter(s=>!r[s.k]);
+    const s=(p&&(open.find(s=>!s.bench&&slotOk(s,p))||open.find(s=>s.bench&&slotOk(s,p))))||open.find(s=>s.bench)||open[0];
+    r[s?s.k:k]=key}   /* no open spot at all: keep the old key so the player is never lost */
+  return r;
+}
 /* slots that score: the bench is left out */
 const slotsFor=gid=>slotsOf(S.groups[gid]).filter(s=>!s.bench);
 const SLOTS=[
@@ -5216,24 +5243,29 @@ const SLOTS=[
    A change only applies if that spot still holds who it held at the time, so any later edit to a lineup always wins.
    It counts from the week it was accepted. */
 function applyTrades(g,uid,r,w){
-  const T=g&&g.trades;if(!T)return r;
+  const T=g&&g.trades;if(!T)return luMig(g,r);
   const list=Object.values(T).filter(t=>t&&t.status==='accepted'&&(w==null||(t.w||0)<=w)).sort((a,b)=>(a.at||0)-(b.at||0));
-  if(!list.length)return r;
-  const o=Object.assign({},r);
+  if(!list.length)return luMig(g,r);
+  const o=luMig(g,Object.assign({},r));
+  /* v973: a trade saved with a spot that no longer exists (basketball FLEX) applies to wherever that player sits now */
+  const sk=(s,v)=>{if(!ROSTER_GONE.includes(s)||k_in(o,s)||!v)return s;const f=Object.keys(o).find(k=>o[k]===v);return f||s};
   for(const t of list){
     if(!t.fc&&t.fs){   /* trades made when they were one for one */
-      if(t.from===uid&&o[t.fs]===t.give)o[t.fs]=t.want;else if(t.to===uid&&o[t.ts]===t.want)o[t.ts]=t.give;continue}
+      const fs=sk(t.fs,t.give),ts=sk(t.ts,t.want);
+      if(t.from===uid&&o[fs]===t.give)o[fs]=t.want;else if(t.to===uid&&o[ts]===t.want)o[ts]=t.give;continue}
     const ch=t.from===uid?t.fc:t.to===uid?t.tc:null;
-    if(ch)for(const c of ch)if((o[c.s]||'')===(c.o||''))o[c.s]=c.n||null;
+    if(ch)for(const c of ch){const s=sk(c.s,c.o);if((o[s]||'')===(c.o||''))o[s]=c.n||null}
   }
-  return o;
+  return luMig(g,o);
 }
-const lineupOf=(gid,uid,w)=>{
+/* the saved lineup before trades and the v973 spot move: draft picks with the team's own changes on top */
+const lineupRaw=(gid,uid)=>{
   const own=((S.lineups[uid]||{}).g||{})[gid]||{},g=S.groups[gid],pk=g&&g.draft&&g.draft.picks;
-  if(!pk)return applyTrades(g,uid,own,w);
+  if(!pk)return own;
   const base={};for(const x of Object.values(pk))if(x&&x.uid===uid&&x.slot)base[x.slot]=x.key;
-  return applyTrades(g,uid,Object.assign(base,own),w);
+  return Object.assign(base,own);
 };
+const lineupOf=(gid,uid,w)=>applyTrades(S.groups[gid],uid,lineupRaw(gid,uid),w);
 /* ---- weekly lineups ----
    Each week is its own matchup: only that week's game for whoever was starting counts, and it starts at 0 until stats come in.
    Weeks that are over are frozen from history (lineups/<uid>.lh[<league>][<week>] = the lineup after a change made that week,
@@ -5252,6 +5284,8 @@ const LOCK_MSG=p=>p.name+' already has stats this week, so they are locked until
 async function saveLineup(g,patch,msg){
   const cur=lineupOf(g.id,ME.uid),next=Object.assign({},cur,patch),SL=slotsOf(g),snap={},lh={};
   SL.forEach(s=>{snap[s.k]=next[s.k]||null});
+  /* v973: the first save after a spot was removed writes the whole moved lineup and clears the old spot, so a dropped player cannot come back */
+  const raw=lineupRaw(g.id,ME.uid);if(ROSTER_GONE.some(k=>raw[k]!=null)&&!SL.some(s=>ROSTER_GONE.includes(s.k))){patch=Object.assign({},snap,patch);ROSTER_GONE.forEach(k=>{if(raw[k]!=null)patch[k]=null})}
   if(!lineupHist(g.id,ME.uid)){const b={};SL.forEach(s=>{b[s.k]=cur[s.k]||null});lh['0']=b}
   lh[String(CURW())]=snap;
   return act(()=>upsert('lineups/'+ME.uid,{g:{[g.id]:patch},lh:{[g.id]:lh}}),msg);
@@ -8744,13 +8778,18 @@ function propsHTML(){
 /* ---- Mock drafts: practice against AI teams, or join other people's mock draft ---- */
 S.mocks=S.mocks||{};
 const AI_NAMES=['Blitz Bot','Coach Algo','Auto Al','Pixel Pete','Neural Nate','Sir Sacks-a-Lot','Captain Cache','Deep Dive Dan','Turbo Tom','Quantum Quinn','Byte Bryant'];
-UI.mk={set:{size:8,rounds:10,level:'normal',clock:45},id:null,loc:null,tab:'best',pos:'ALL',busy:''};
+UI.mk={set:{size:8,rounds:rosterCount(ROSTER_DEFAULT),level:'normal',clock:45},id:null,loc:null,tab:'best',pos:'ALL',busy:''};
 const mkMe=()=>ME.uid||'me';
-const mkSlots=m=>slotsFromRoster(ROSTER_DEFAULT).filter(s=>m.rounds>=13||!s.bench);
+/* v973: a mock is either the starting spots only or the full roster with the bench (m.v=ROSTER_V, rounds = that count).
+   Mocks made before v973 (no v: rounds 10 = starters, 13 = with bench) keep their old round count so a finished one never reopens. */
+const MK_ST=rosterCount(ROSTER_DEFAULT),MK_ALL=slotsFromRoster(ROSTER_DEFAULT).length;
+const mkBench=m=>m.v===ROSTER_V?m.rounds>MK_ST:m.rounds>=13;
+const mkSlots=m=>slotsFromRoster(ROSTER_DEFAULT).filter(s=>mkBench(m)||!s.bench);
+const mkRounds=m=>m.v===ROSTER_V?mkSlots(m).length:rosterSize0(Object.assign({},ROSTER_OLD,mkBench(m)?{}:{BN:0}));
 const mkGet=()=>UI.mk.id==='local'?UI.mk.loc:(UI.mk.id&&S.mocks[UI.mk.id]?Object.assign({id:UI.mk.id},S.mocks[UI.mk.id]):null);
 const mkName=(t,m)=>t.startsWith('ai')?AI_NAMES[(+t.slice(2)-1)%AI_NAMES.length]+' (AI)':t===mkMe()?'You':nm(t);
 function mkInfo(m){
-  const order=m.order||[],picks=Object.keys(m.picks||{}).map(Number).sort((a,b)=>a-b).map(i=>m.picks[i]),n=order.length,total=n*mkSlots(m).length,i=picks.length;
+  const order=m.order||[],picks=Object.keys(m.picks||{}).map(Number).sort((a,b)=>a-b).map(i=>m.picks[i]),n=order.length,total=n*mkRounds(m),i=picks.length;
   if(m.status!=='live')return{status:m.status||'lobby',order,picks,total,i};
   if(!n||i>=total)return{status:'done',order,picks,total,i};
   const r=Math.floor(i/n),j=i%n;
@@ -8774,7 +8813,7 @@ function mkPool(){
 function _rng(str){let h=2166136261;for(let k=0;k<str.length;k++){h^=str.charCodeAt(k);h=Math.imul(h,16777619)}return()=>{h+=0x6D2B79F5;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* the AI (and autopick) choice: deterministic for a given draft state so every screen agrees on it */
 function mkChoice(m,t,i,level){
-  const taken=mkTaken(m),ro=mkRoster(m,t),R=mkSlots(m).length,rnd=Math.floor(i/m.order.length)+1;
+  const taken=mkTaken(m),ro=mkRoster(m,t),R=mkRounds(m),rnd=Math.floor(i/m.order.length)+1;
   let c=mkPool().filter(x=>!taken.has(x.p.key)&&ro.open.some(s=>slotOk(s,x.p)));
   const st=ro.open.filter(s=>!s.bench);if(st.length){const a=c.filter(x=>st.some(s=>slotOk(s,x.p)));if(a.length)c=a}
   if(rnd<R-2){const a=c.filter(x=>x.p.pos!=='K');if(a.length)c=a}
@@ -8809,14 +8848,14 @@ function mkTick(){
 setInterval(()=>{if(!document.hidden)mkTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{mkTick()}catch(_){}});   /* paused while the tab is hidden, catches up at once on return */
 function mkSetChips(){
   const s=UI.mk.set,row=(f,lab,opts)=>`<div class="mk-row"><small class="muted">${lab}</small><div class="chips">${opts.map(([v,l])=>`<button class="chip" data-act="mkSet" data-f="${f}" data-v="${v}" aria-pressed="${s[f]===v}">${l}</button>`).join('')}</div></div>`;
-  return row('size','Teams',[4,6,8,10,12].map(v=>[v,v]))+row('rounds','Rounds',[[10,'10 · starters'],[13,'13 · with bench']])+row('level','AI skill',[['easy','Easy'],['normal','Normal'],['hard','Hard']])+row('clock','Pick clock',[[30,'30 sec'],[45,'45 sec'],[90,'90 sec'],[0,'None']]);
+  return row('size','Teams',[4,6,8,10,12].map(v=>[v,v]))+row('rounds','Rounds',[[MK_ST,MK_ST+' · starters'],[MK_ALL,MK_ALL+' · with bench']])+row('level','AI skill',[['easy','Easy'],['normal','Normal'],['hard','Hard']])+row('clock','Pick clock',[[30,'30 sec'],[45,'45 sec'],[90,'90 sec'],[0,'None']]);
 }
 function mkHome(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',now=NOW(),day=864e5;
   const all=Object.entries(S.mocks).map(([id,m])=>Object.assign({id},m)).filter(m=>m.createdAt>now-day);
   const open=all.filter(m=>m.status==='lobby'&&!(m.members||{})[mkMe()]);
   const mine=all.filter(m=>(m.members||{})[mkMe()]&&m.status!=='cancelled').sort((a,b)=>b.createdAt-a.createdAt);
-  const row=(m,btn)=>`<div class="mk-lb"><div><b>${esc(m.name)}</b><small class="muted">${Object.keys(m.members||{}).length} of ${m.size} seats · ${m.rounds} rounds · ${m.clock?m.clock+' sec clock':'no clock'} · AI fills the rest</small></div>${btn}</div>`;
+  const row=(m,btn)=>`<div class="mk-lb"><div><b>${esc(m.name)}</b><small class="muted">${Object.keys(m.members||{}).length} of ${m.size} seats · ${mkRounds(m)} rounds · ${m.clock?m.clock+' sec clock':'no clock'} · AI fills the rest</small></div>${btn}</div>`;
   const lob=UI.mk.loc&&UI.mk.loc.status==='live'?`<div class="mk-lb"><div><b>Draft vs AI in progress</b><small class="muted">${UI.mk.loc.size} teams</small></div><button class="btn sm" data-act="mkOpen" data-id="local">Resume</button></div>`:'';
   return `<section class="card"><div class="qh"><h3>Mock draft settings</h3></div>${mkSetChips()}
     <div class="bt-go"><button class="btn" data-act="mkSolo">Draft against AI</button>${can?`<button class="btn ghost" data-act="mkLobby">Open a lobby for others</button>`:''}</div>
@@ -8825,7 +8864,7 @@ function mkHome(){
     <section class="card"><div class="qh"><h3>Join a mock draft</h3></div>${open.length?open.map(m=>row(m,`<button class="btn sm" data-act="mkJoin" data-id="${esc(m.id)}" ${can&&Object.keys(m.members||{}).length<m.size?'':'disabled'}>Join</button>`)).join(''):'<p class="muted">No open lobbies right now. Open one and others can join with a tap.</p>'}</section>`;
 }
 function mkBoard(m,di){
-  const n=di.order.length,R=mkSlots(m).length;let rows='';
+  const n=di.order.length,R=mkRounds(m);let rows='';
   for(let r=0;r<R;r++){let c='';for(let j=0;j<n;j++){const i=r*n+(r%2===0?j:n-1-j),x=di.picks[i],pl=x&&pByKey(x.key);
     c+=`<td class="${i===di.i&&di.status==='live'?'now':''} ${x&&x.t===mkMe()?'me':''}">${pl?`<span class="pos ${pl.pos}">${pl.sub&&pl.pos==='DEF'?pl.sub:pl.pos}</span><b>${esc(pl.name)}</b><small>${esc(pl.school)}</small>`:i===di.i&&di.status==='live'?'<span class="muted">on the clock</span>':''}</td>`}
     rows+=`<tr><th>Rd ${r+1}</th>${c}</tr>`}
@@ -8840,7 +8879,7 @@ function mkRoomHTML(m){
   if(di.status==='lobby'){
     const own=m.ownerId===mkMe(),im=!!(m.members||{})[mkMe()],can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
     return `<section class="card"><div class="qh"><h3>${esc(m.name)}</h3><span class="pill pending">Lobby</span></div>
-      <p class="muted">${hum.length} of ${m.size} seats taken. ${m.size-hum.length} AI ${m.size-hum.length===1?'team fills':'teams fill'} the rest when the draft starts. ${m.rounds} rounds, ${m.clock?m.clock+' sec clock':'no clock'}.</p>
+      <p class="muted">${hum.length} of ${m.size} seats taken. ${m.size-hum.length} AI ${m.size-hum.length===1?'team fills':'teams fill'} the rest when the draft starts. ${mkRounds(m)} rounds, ${m.clock?m.clock+' sec clock':'no clock'}.</p>
       <div class="lg-order">${hum.map(u=>`<span class="lg-ch">${av(nm(u),u,26)}${esc(u===mkMe()?'You':nm(u))}</span>`).join('')}</div>
       <div class="bt-go">${own?`<button class="btn" data-act="mkStart">Start the draft</button><button class="btn ghost" data-act="mkCancel">Cancel lobby</button>`:im?`<span class="hint">Waiting for ${esc(nm(m.ownerId))} to start. Keep this page open.</span>`:`<button class="btn" data-act="mkJoin" data-id="${esc(m.id)}" ${can&&hum.length<m.size?'':'disabled'}>Join</button>`}${back}</div></section>`;
   }
@@ -8854,7 +8893,7 @@ function mkRoomHTML(m){
       <h4>Your team</h4>${mkTeamHTML(m,mkMe())}<details><summary>See the full draft board</summary>${mkBoard(m,di)}</details></section>`;
   }
   /* live: the draft itself happens in the full-screen room (dxMount); people watching someone else's mock see this */
-  return `<section class="card lg-draft"><div class="qh"><h3>${esc(m.name||'Mock draft')}</h3><span class="pill live">Round ${di.round} of ${mkSlots(m).length} · Pick ${di.i+1} of ${di.total}</span></div>
+  return `<section class="card lg-draft"><div class="qh"><h3>${esc(m.name||'Mock draft')}</h3><span class="pill live">Round ${di.round} of ${mkRounds(m)} · Pick ${di.i+1} of ${di.total}</span></div>
     <p class="dx-en">On the clock: <b>${esc(mkName(di.t,m))}</b>.</p><div class="bt-go">${back}</div></section>`;
 }
 function mockHTML(){
@@ -11156,7 +11195,7 @@ function draftInfo(g){
   if(lgMode(g)!=='draft')return{status:'off'};
   if(!d.status){return{status:g.createdAt&&!g.mode?'done':'pending',picks:[],order:[]}}   /* leagues made before formats existed skip the draft */
   const order=d.order||[],picks=Object.keys(d.picks||{}).map(Number).sort((a,b)=>a-b).map(i=>d.picks[i]);
-  const n=order.length,total=n*slotsOf(g).length,i=picks.length;
+  const n=order.length,total=n*draftRounds(g),i=picks.length;
   if(d.status!=='live'||i>=total)return{status:i>=total&&n?'done':d.status,order,picks,total};
   const r=Math.floor(i/n),j=i%n,uid=r%2===0?order[j]:order[n-1-j];
   return{status:'live',order,picks,total,i,round:r+1,inRound:j+1,uid};
@@ -11491,7 +11530,7 @@ function viewGroups0(){
   const drH=draftRoomHTML(g),drI=draftInfo(g),drDone=drI.status==='done';
   if(!drDone&&drH&&UI.lgDraft===g.id)return `${topRow}<div class="fz-bar"><button class="fz-chip fz-bk" data-act="lgDraftOpen" data-v="">${FZI.back}League home</button><span class="fz-now">Draft room</span></div>${drH}`;
   const myT=drI.status==='live'&&drI.uid===ME.uid,pu=drI.status==='live'?picksUntil(drI,ME.uid):null,nIn=ids.length;
-  const drCard=drDone||!drH?'':`<section class="fz-dr${myT?' turn':''}"><div class="fz-meta"><span>${drI.status==='live'?`Draft live · Round ${drI.round} of ${slotsOf(g).length}`:'Snake draft'}</span><span>${drI.status==='live'?`Pick ${drI.i+1} of ${drI.total}`:`${nIn} ${nIn===1?'team':'teams'} in`}</span></div>
+  const drCard=drDone||!drH?'':`<section class="fz-dr${myT?' turn':''}"><div class="fz-meta"><span>${drI.status==='live'?`Draft live · Round ${drI.round} of ${draftRounds(g)}`:'Snake draft'}</span><span>${drI.status==='live'?`Pick ${drI.i+1} of ${drI.total}`:`${nIn} ${nIn===1?'team':'teams'} in`}</span></div>
       <h3>${myT?'You’re on the clock':drI.status==='live'?esc(nm(drI.uid))+' is picking':'Draft not started'}</h3>
       <p>${myT?'Make your pick before the clock runs out.':drI.status==='live'?(pu===1?'You pick after this one.':pu?`Your pick is ${pu} picks away.`:'Follow every pick in the draft room.'):own?'Start the draft when everyone is in. Send the invite code to fill the league.':esc(nm(g.ownerId))+' starts the draft when everyone is in.'}</p>
       <button class="btn fz-go" data-act="lgDraftOpen" data-v="${esc(g.id)}">${myT?'Pick now':drI.status==='live'?'Open draft room':'Open draft lobby'}</button></section>`;
@@ -11560,7 +11599,7 @@ function gradeOf(g){
   return Object.fromEntries(sc.map((x,i)=>[x.u,{g:G[Math.min(G.length-1,Math.round(i/(Math.max(1,sc.length-1))*(sc.length>2?5:3)))],v:x.v,rank:i+1}]));
 }
 function boardHTML(g,di){
-  const n=di.order.length,R=slotsOf(g).length;
+  const n=di.order.length,R=draftRounds(g);
   let rows='';for(let r=0;r<R;r++){let cells='';for(let j=0;j<n;j++){const i=r*n+(r%2===0?j:n-1-j),x=di.picks[i],pl=x&&pByKey(x.key);
       cells+=`<td class="${i===di.i&&di.status==='live'?'now':''} ${x&&x.uid===ME.uid?'me':''}">${pl?`<span class="pos ${pl.pos}">${pl.sub&&pl.pos==='DEF'?pl.sub:pl.pos}</span>${T10W(pl,`<b>${esc(pl.name)}</b>`)}<small>${esc(pl.school)}</small>`:i===di.i&&di.status==='live'?'<em>On the clock</em>':''}</td>`}
     rows+=`<tr><th>Rd ${r+1}</th>${cells}</tr>`}
@@ -11579,10 +11618,10 @@ function slotGridHTML(g,ids){const N=ids.length,by=slotClaims(g,ids),mine=Object
         :`<button class="dslot open" data-act="drSlot" data-n="${n}" aria-label="Take pick ${n}"><i>${n}</i><span>Open</span></button>`}).join('')}</div>
     ${(()=>{const left=ids.filter(u=>!Object.values(by).includes(u));return left.length?`<p class="dslot-left"><span>Still choosing:</span> ${left.map(u=>esc(u===ME.uid?'You':nm(u))).join(', ')}</p>`:''})()}
     <p class="muted">${R_TXT(g)} Open spots are filled at random when the draft starts. ${ids.length} of ${LG_MAX} teams.</p>`}
-const R_TXT=g=>`${slotsOf(g).length} rounds in snake order: the last pick of a round picks first in the next.`;
+const R_TXT=g=>`${draftRounds(g)} rounds in snake order: the last pick of a round picks first in the next.`;
 function draftRoomHTML(g){
   const di=draftInfo(g);if(di.status==='off')return '';
-  const ids=Object.keys(g.members),own=g.ownerId===ME.uid,R=slotsOf(g).length;
+  const ids=Object.keys(g.members),own=g.ownerId===ME.uid,R=draftRounds(g);
   if(di.status==='done'){
     if(!g.draft||!g.draft.order)return '';
     const gr=gradeOf(g),mine=gr[ME.uid];
@@ -11634,7 +11673,7 @@ function dxModel(){
     const g0=typeof curGroup==='function'&&curGroup();if(!g0||lgMode(g0)!=='draft'||!g0.members||!g0.members[ME.uid]||UI.dxHide[g0.id])return null;
     const g=S.groups[g0.id]?Object.assign({id:g0.id},S.groups[g0.id]):g0,di=draftInfo(g);if(di.status!=='live')return null;
     const SL=slotsOf(g),taken=draftedSet(g);di.picks.forEach(x=>x&&taken.add(x.key));
-    return{kind:'lg',key:'lg:'+g.id,g,name:g.name,me:ME.uid,order:di.order,n:di.order.length,R:SL.length,total:di.total,i:di.i,on:di.uid,
+    return{kind:'lg',key:'lg:'+g.id,g,name:g.name,me:ME.uid,order:di.order,n:di.order.length,R:draftRounds(g),total:di.total,i:di.i,on:di.uid,
       picks:di.picks.map(x=>({t:x.uid,key:x.key,auto:!!x.auto})),taken,clock:(g.draft&&g.draft.clock)||0,start:pickStart(g,di),
       auto:!!(g.draft&&g.draft.auto&&g.draft.auto[ME.uid]),ai:()=>false,tname:t=>t===ME.uid?'You':nm(t),
       pool:()=>lgPool(g).filter(p=>SL.some(s=>slotOk(s,p))),
@@ -11645,7 +11684,7 @@ function dxModel(){
     const m=typeof mkGet==='function'&&mkGet();if(!m)return null;const di=mkInfo(m),me=mkMe();
     if(di.status!=='live'||!di.order.includes(me))return null;
     const SL=mkSlots(m);
-    return{kind:'mk',key:'mk:'+m.id,m,name:m.local?'Mock draft':(m.name||'Mock draft'),me,order:di.order,n:di.order.length,R:SL.length,total:di.total,i:di.i,on:di.t,
+    return{kind:'mk',key:'mk:'+m.id,m,name:m.local?'Mock draft':(m.name||'Mock draft'),me,order:di.order,n:di.order.length,R:mkRounds(m),total:di.total,i:di.i,on:di.t,
       picks:di.picks.map(x=>({t:x.t,key:x.key,auto:!!x.auto})),taken:mkTaken(m),clock:m.clock||0,start:di.picks.length?di.picks[di.picks.length-1].at:(m.startedAt||NOW()),
       auto:!!UI.mk.auto,ai:t=>String(t).startsWith('ai'),tname:t=>mkName(t,m),
       pool:()=>mkPool().map(x=>x.p).filter(p=>SL.some(s=>slotOk(s,p))),
@@ -11929,7 +11968,7 @@ function viewScoring(){
       ${item('xpm','Extra point made')}${item('xpMiss','Extra point missed')}${item('fgm','Field goal made')}${item('fgMiss','Field goal missed')}${item('retTD','Kick return touchdown')}
     </ul></section>
     <section class="card"><h3>Lineups and matchups</h3>
-      <p><b>Snake draft leagues:</b> by default 1 QB, 2 RB, 2 WR, 1 TE, 1 FLEX (any RB, WR or TE), 1 DL, 1 LB, 1 DB and 1 K, plus 3 bench spots. Bench players do not count toward your lineup total, but you can swap one into a matching starting spot at any time after the draft. The league owner can change how many of each before the draft starts.</p><p><b>Budget leagues:</b> the same roster spots as a snake draft, with a $140.0M cap. Friends can pick the same players.</p>
+      <p><b>Snake draft leagues:</b> by default 1 QB, 2 RB, 2 WR, 1 TE, 1 FLEX (any RB, WR or TE), 1 DL, 1 LB, 1 DB and 1 K, plus 5 bench spots. Bench players do not count toward your lineup total, but you can swap one into a matching starting spot at any time after the draft. The league owner can change how many of each before the draft starts.</p><p><b>Budget leagues:</b> the same roster spots as a snake draft, with a $140.0M cap. Friends can pick the same players.</p>
       <p>In a league, you face one other member each week and the higher lineup total wins.</p>
       <p class="muted">Example: a QB with 250 passing yards, 3 passing TD, 1 INT and 30 rushing yards scores 10 + 12 − 2 + 3 = 23 points.</p></section>
   </div>`;
@@ -12795,7 +12834,7 @@ function dashData2(D){
   if(demo){hbA.n=34;hbA.free=20;hbA.wag=14;hbA.players=new Set(Array.from({length:12},(_,i)=>'h'+i));D.days.slice(-14).forEach((d,i)=>{hbA.day[d]=Math.round(rng(44+i)()*5)})}
   /* leagues */
   const L=(DASH.ex&&DASH.ex.leagues)||[...Object.entries(S.groups||{}),...Object.entries(S.fgroups||{})].filter(([,g])=>g).map(([id,g])=>({id,...g,lineups:Object.keys(g.members||{}).filter(u=>((S.lineups[u]||{}).g||{})[id]).length}));
-  const lg=L.map(g=>{const m=Object.keys(g.members||{}).length,st=g.draft?(g.draft.status==='done'||(g.draft.picks&&g.draft.order&&Object.keys(g.draft.picks).length>=g.draft.order.length*slotsOf(g).length)?'Draft done':g.draft.status==='live'?'Drafting':'Waiting to draft'):'No draft';
+  const lg=L.map(g=>{const m=Object.keys(g.members||{}).length,st=g.draft?(g.draft.status==='done'||(g.draft.picks&&g.draft.order&&Object.keys(g.draft.picks).length>=g.draft.order.length*draftRounds(g))?'Draft done':g.draft.status==='live'?'Drafting':'Waiting to draft'):'No draft';
     return {id:g.id,name:g.name||'League',m,st,lu:g.lineups||0,made:g.createdAt||g.at||null,health:m<2?'Empty':st==='Waiting to draft'?'Waiting':st==='Drafting'?'Drafting':(g.lineups||0)>=Math.ceil(m/2)?'Active':'Quiet'}});
   /* errors in range */
   const errs=[];Object.entries((DASH.ex&&DASH.ex.err)||{}).forEach(([uid,list])=>list.forEach(e=>{if(e&&e.t&&dKey(new Date(e.t))>=D.days[0])errs.push({...e,uid})}));errs.sort((a,b)=>b.t<a.t?-1:1);
@@ -13515,9 +13554,9 @@ document.addEventListener('click',async e=>{
   else if(a==='mkSet'){const f=t.dataset.f;UI.mk.set[f]=f==='level'?t.dataset.v:+t.dataset.v;render()}
   else if(a==='mkSolo'||a==='mkAgain'){const S0=a==='mkAgain'?UI.mk.loc:UI.mk.set,n=S0.size,teams=[mkMe(),...Array.from({length:n-1},(_,i)=>'ai'+(i+1))];
     for(let i=teams.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[teams[i],teams[j]]=[teams[j],teams[i]]}
-    UI.mk.auto=false;UI.mk.loc={id:'local-'+NOW(),local:true,name:'Mock draft vs AI',ownerId:mkMe(),status:'live',size:n,rounds:S0.rounds,level:S0.level,clock:S0.clock,order:teams,picks:{},startedAt:NOW()};UI.mk.id='local';UI.mk.tab='best';UI.mk.pos='ALL';render()}
+    UI.mk.auto=false;UI.mk.loc={id:'local-'+NOW(),local:true,name:'Mock draft vs AI',ownerId:mkMe(),status:'live',size:n,rounds:S0.v===ROSTER_V||S0===UI.mk.set?S0.rounds:(mkBench(S0)?MK_ALL:MK_ST),v:ROSTER_V,level:S0.level,clock:S0.clock,order:teams,picks:{},startedAt:NOW()};UI.mk.id='local';UI.mk.tab='best';UI.mk.pos='ALL';render()}
   else if(a==='mkLobby'){if(needJoin('open a mock draft'))return;const q=UI.mk.set;
-    try{const ref=await DB.collection('mocks').add({name:nm(ME.uid)+'’s mock draft',ownerId:ME.uid,createdAt:NOW(),status:'lobby',size:q.size,rounds:q.rounds,level:q.level,clock:q.clock,members:{[ME.uid]:NOW()},picks:{}});UI.mk.id=ref.id;UI.mk.tab='best';render()}
+    try{const ref=await DB.collection('mocks').add({name:nm(ME.uid)+'’s mock draft',ownerId:ME.uid,createdAt:NOW(),status:'lobby',size:q.size,rounds:q.rounds,v:ROSTER_V,level:q.level,clock:q.clock,members:{[ME.uid]:NOW()},picks:{}});UI.mk.id=ref.id;UI.mk.tab='best';render()}
     catch(e){say(e&&e.code==='invalid_argument'?'Drafting with other people is not switched on yet. Draft against AI for now.':'Could not open a lobby. Try again.')}}
   else if(a==='mkJoin'){if(needJoin('join a mock draft'))return;const id=t.dataset.id,d=S.mocks[id];if(!d||Object.keys(d.members||{}).length>=d.size){say('That lobby is full.');return}
     try{await upsert('mocks/'+id,{members:{[ME.uid]:NOW()}});UI.mk.id=id;render()}catch(_){say('Could not join. Try again.')}}

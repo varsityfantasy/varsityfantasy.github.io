@@ -471,7 +471,7 @@ def transform(s, mp, games, seeds, teams, prior):
 
     # --- positions, stats and scoring -------------------------------------------------------------------------------
     s = line_replace(s, 'const FILTERS=', "const FILTERS=['ALL','PG','SG','SF','PF','C'];")
-    s = line_replace(s, 'const posMatch=', "const posMatch=(p,f)=>f==='ALL'||p.pos===f;")
+    s = line_replace(s, 'const posMatch=', "const posMatch=(p,f)=>f==='ALL'||p.pos===f||(f==='G'&&(p.pos==='PG'||p.pos==='SG'))||(f==='F'&&(p.pos==='SF'||p.pos==='PF'));")
     # v608 (owner): 5 Card Draw deals anyone averaging more than 1 point a game this season, last season, or projected over 1 fantasy point, so a player with no 2026-27 game yet can still be drawn
     s = rep(s, "const fcPool=ex=>{", "const fcEl=p=>{const a=agg(p,'season'),pst=(window.BB_PST||{})[p.key];return (a.n>0&&(a.s.pts||0)/a.n>1)||(pst&&pst[0]>1)||proj(p).pts>1};\nconst fcPool=ex=>{")
     s = rep(s, "&&agg(p,'season').n>0&&(FC_DAILY", "&&fcEl(p)&&(FC_DAILY")
@@ -524,7 +524,8 @@ def transform(s, mp, games, seeds, teams, prior):
     s = rep(s, "const SHORT={", "const SHORT={pts:'Pts',reb:'Reb',ast:'Ast',stl:'Stl',blk:'Blk',tov:'TO',")
 
     # step 2 draft room: one position filter row for league and mock drafts (no Flex filter: basketball's FLEX takes any position)
-    s = rep(s, "const DX_POSF=['ALL','QB','RB','WR','TE','FLEX','DL','LB','DB','K'];", "const DX_POSF=['ALL','PG','SG','SF','PF','C'];")
+    s = rep(s, "const DX_POSF=['ALL','QB','RB','WR','TE','FLEX','DL','LB','DB','K'];", "const DX_POSF=['ALL','PG','SG','SF','PF','C','G','F'];")
+    s = rep(s, "U.pos==='FLEX'?'flex players':U.pos+'s'", "U.pos==='G'?'guards':U.pos==='F'?'forwards':U.pos+'s'")
     s = rep(s, "High school fantasy football", "High school fantasy basketball")
     s = rep(s, "p.pos='QB';p.posLabel='QB'", "void 0")
     # (owner design pass: the snake draft blurb no longer lists the roster, so no replacement needed)
@@ -540,18 +541,24 @@ def transform(s, mp, games, seeds, teams, prior):
     s = between(s, 'const SLOTS_DRAFT=[', 'const slotOk',
                 "const SLOTS_DRAFT=[\n  {k:'PG',label:'PG',elig:['PG']},{k:'SG',label:'SG',elig:['SG']},{k:'SF',label:'SF',elig:['SF']},{k:'PF',label:'PF',elig:['PF']},\n"
                 "  {k:'C',label:'C',elig:['C']},{k:'FLEX',label:'FLEX',elig:['PG','SG','SF','PF','C']}];\n")
-    s = line_replace(s, 'const ROSTER_DEFAULT=', "const ROSTER_DEFAULT={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:1,BN:3};")
+    # v973 roster standard (owner): PG, SG, SF, PF, 2 C, G (PG/SG), F (SF/PF), 5 bench; FLEX removed. Rosters saved before v973 are read
+    # as this standard (rosterUp) and a player in an old FLEX spot moves to an open G/F/C spot when the lineup is read (luMig, ROSTER_GONE).
+    s = rep(s, "const ROSTER_V=2,ROSTER_GONE=[];", "const ROSTER_V=2,ROSTER_GONE=['FLEX'];")
+    s = line_replace(s, 'const ROSTER_DEFAULT=', "const ROSTER_DEFAULT={PG:1,SG:1,SF:1,PF:1,C:2,G:1,F:1,BN:5,v:ROSTER_V};")
+    s = line_replace(s, 'const ROSTER_OLD=', "const ROSTER_OLD={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:1,BN:3};")
+    s = line_replace(s, 'const ROSTER_SLOTS_DRAFT=', "const ROSTER_SLOTS_DRAFT={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:1,BN:0};")
+    s = line_replace(s, 'const rosterUp=', "const rosterUp=o=>{o.C=Math.max(+o.C||0,2);o.G=Math.max(+o.G||0,1);o.F=Math.max(+o.F||0,1);delete o.FLEX;o.BN=ROSTER_BENCH_MAX;return o};")
     s = line_replace(s, 'const ROSTER_LEGACY=', "const ROSTER_LEGACY={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:0,BN:0};")
-    s = line_replace(s, 'const ROSTER_ORDER=', "const ROSTER_ORDER=['PG','SG','SF','PF','C','FLEX','BN'];")
+    s = line_replace(s, 'const ROSTER_ORDER=', "const ROSTER_ORDER=['PG','SG','SF','PF','C','G','F','BN'];")
     s = between(s, 'const ROSTER_DEF={', 'const ROSTER_MAX',
-                "const ROSTER_DEF={PG:{elig:['PG']},SG:{elig:['SG']},SF:{elig:['SF']},PF:{elig:['PF']},C:{elig:['C']},FLEX:{elig:['PG','SG','SF','PF','C']},\n"
+                "const ROSTER_DEF={PG:{elig:['PG']},SG:{elig:['SG']},SF:{elig:['SF']},PF:{elig:['PF']},C:{elig:['C']},G:{elig:['PG','SG']},F:{elig:['SF','PF']},\n"
                 "  BN:{elig:['PG','SG','SF','PF','C'],bench:true}};\n")
     s = between(s, 'const SLOTS=[', '/* Accepted trades',
                 "const SLOTS=SLOTS_DRAFT;\n")
     s = rep(s, "const what=s.bench?'a bench player':s.k==='FLEX'?'a RB, WR or TE':s.k==='DEF'?'a defender':s.k==='K'?'a kicker':s.k==='DL'?'a defensive lineman':s.k==='LB'?'a linebacker':s.k==='DB'?'a defensive back':'a '+s.label;",
-            "const what=s.bench?'a bench player':s.k==='FLEX'?'any position':'a '+s.label;")
+            "const what=s.bench?'a bench player':s.k==='G'?'a guard (PG or SG)':s.k==='F'?'a forward (SF or PF)':s.k==='FLEX'?'any position':'a '+s.label;")
     s = rep(s, "(s.bench?'bench player':s.k==='FLEX'?'FLEX (RB, WR or TE)':s.k==='DEF'?'defender':s.k==='K'?'kicker':s.k==='DL'?'defensive lineman':s.k==='LB'?'linebacker':s.k==='DB'?'defensive back':s.label)",
-            "(s.bench?'bench player':s.k==='FLEX'?'FLEX (any position)':s.label)")
+            "(s.bench?'bench player':s.k==='G'?'G (PG or SG)':s.k==='F'?'F (SF or PF)':s.k==='FLEX'?'FLEX (any position)':s.label)")
     s = rep(s, "const offS=s=>s.elig.some(e=>['QB','RB','WR','TE'].includes(e)),defS=s=>s.elig.includes('DEF');",
             "const offS=s=>true,defS=s=>false;")
     s = rep(s, "grp('Offense',ST.filter(offS))", "grp('Starters',ST.filter(offS))")
@@ -568,7 +575,7 @@ def transform(s, mp, games, seeds, teams, prior):
       ${item('stl','Steal')}${item('blk','Block')}${item('tov','Turnover')}
     </ul></section>
     <section class="card"><h3>Lineups and matchups</h3>
-      <p><b>Snake draft leagues:</b> by default 1 PG, 1 SG, 1 SF, 1 PF, 1 C and 1 FLEX (any position), plus 3 bench spots. Bench players do not count toward your lineup total, but you can swap one into a matching starting spot at any time after the draft. The league owner can change the roster before the draft.</p>
+      <p><b>Snake draft leagues:</b> by default 1 PG, 1 SG, 1 SF, 1 PF, 2 C, 1 G (PG or SG) and 1 F (SF or PF), plus 5 bench spots. Bench players do not count toward your lineup total, but you can swap one into a matching starting spot at any time after the draft. The league owner can change the roster before the draft.</p>
       <p>In a league, you face one other member each week and the higher lineup total wins.</p>
       <p class="muted">Example: 22 points, 8 rebounds, 5 assists, 2 steals, 1 block, and 3 turnovers scores 22 + 9.6 + 7.5 + 4 + 2 − 6 = 39.1 points.</p></section>
   </div>`;

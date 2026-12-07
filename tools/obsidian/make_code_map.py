@@ -5,7 +5,7 @@
 Writes (and only ever rewrites) these, so the owner's other notes are never touched:
   Code/<area>.md              one hub per area: which files, which agents and team own it
   Code/files/<file>.md        one note per css/ and js/ file: size, load order, what it holds, its functions
-  Code/App shell (index.html).md
+  Code/App shell (app.html).md
   5 Code map.canvas           every area as a box, its files inside, arrows in load order
 It also adds a 'path:Code' colour to the graph and a line to 'Start here.md' (once). Run it again after big code moves.
 """
@@ -87,7 +87,7 @@ def main():
             lines += ['> ' + about, '']
         lines += ['Area: [[%s]] · %d KB · loads #%d of %d' % (a[0], kb, i + 1, len(files)), '',
                   what, '',
-                  'Loads after: %s · before: %s' % ('[[%s]]' % prev if prev else '[[App shell (index.html)]]', '[[%s]]' % nxt if nxt else 'nothing (last)'), '',
+                  'Loads after: %s · before: %s' % ('[[%s]]' % prev if prev else '[[App shell (app.html)]]', '[[%s]]' % nxt if nxt else 'nothing (last)'), '',
                   'Open it: `~/varsity/%s` (find a function: `grep -n "function NAME" ~/varsity/%s`)' % (f, f)]
         open(os.path.join(VAULT, 'Code', 'files', name + '.md'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     # area hubs
@@ -99,23 +99,23 @@ def main():
                  'Agents: ' + ', '.join('[[%s]]' % n for n in ags if n), '',
                  '## Files (%d, %d KB)' % (len(mine), sum(x[3] for x in mine))]
         lines += ['- [[%s]] (%d KB)' % (x[1], x[3]) for x in mine]
-        lines += ['', 'Part of [[App shell (index.html)]].']
+        lines += ['', 'Part of [[App shell (app.html)]].']
         open(os.path.join(VAULT, 'Code', a[0] + '.md'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     total = sum(x[3] for x in info)
-    hub = ['---', 'tags: [code, lead]', '---', '# App shell (index.html)', '',
-           'Since v993 the app is no longer one 1.8 MB file. `index.html` is a %d KB shell (the page HTML, the login library, the iOS updater and `APP_BUILD`); it loads %d code files (%d KB) in order: %d CSS files, then %d JS files.' % (
+    hub = ['---', 'tags: [code, lead]', '---', '# App shell (app.html)', '',
+           'Since v993 the code is kept in small files so agents open only what they need. `app.html` is the %d KB page shell (page HTML, login library, iOS updater, `APP_BUILD`); it loads %d code files (%d KB) in order: %d CSS files, then %d JS files. Users still get ONE `index.html`: `tools/build_index.py` joins everything back into it.' % (
                round(len(shell.encode('utf-8')) / 1024), len(files), total, sum(1 for f in files if f.endswith('.css')), sum(1 for f in files if f.endswith('.js'))), '',
            'Agents open only the file they need, found through `docs/CODEMAP.md` (the same list as these notes).', '',
-           '## Areas'] + ['- [[%s]]' % a[0] for a in AREAS] + ['', 'Basketball: `basketball.html` is generated from this by `tools/make_basketball.py`; it shares the files it does not change. See [[Basketball]].',
+           '## Areas'] + ['- [[%s]]' % a[0] for a in AREAS] + ['', 'Basketball: `basketball.html` is generated from the built index.html by `tools/make_basketball.py`. See [[Basketball]].',
                                                              '', 'Rules: [[CLAUDE]] · Docs map: [[DOCMAP]]']
-    open(os.path.join(VAULT, 'Code', 'App shell (index.html).md'), 'w', encoding='utf-8').write('\n'.join(hub) + '\n')
+    open(os.path.join(VAULT, 'Code', 'App shell (app.html).md'), 'w', encoding='utf-8').write('\n'.join(hub) + '\n')
 
     # canvas: one group per area (3 per row), file nodes inside, load-order arrows
     nodes, edges = [], []
     nid = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())[:14] + '%08x' % zlib.crc32(s.encode())
     W, H, GAP = 300, 60, 14
     hub_id = 'shellhub0000'
-    nodes.append({'id': hub_id, 'type': 'file', 'file': 'Code/App shell (index.html).md', 'x': -340, 'y': -520, 'width': 680, 'height': 300, 'color': '#FFC23D'})
+    nodes.append({'id': hub_id, 'type': 'file', 'file': 'Code/App shell (app.html).md', 'x': -340, 'y': -520, 'width': 680, 'height': 300, 'color': '#FFC23D'})
     col_x = [-1500, -340, 820]
     col_y = [0, 0, 0]
     ids = {}
@@ -148,7 +148,7 @@ def main():
             json.dump(g, open(gp, 'w'), indent=1)
     ip = os.path.join(VAULT, 'Docs', 'index.md')   # the old "big file" note: now the page shell
     if os.path.exists(ip):
-        open(ip, 'w', encoding='utf-8').write('---\ntags: [doc]\n---\n# index.html\nFootball app page shell (%d KB since v993). The code is in css/ and js/: see [[App shell (index.html)]] and the **5 Code map** canvas.\n\nGroup: Big files\n' % round(len(shell.encode('utf-8')) / 1024))
+        open(ip, 'w', encoding='utf-8').write('---\ntags: [doc]\n---\n# index.html\nThe football app users load: one file GENERATED (since v993) from app.html (%d KB shell) + css/ + js/. Edit those: see [[App shell (app.html)]] and the **5 Code map** canvas.\n\nGroup: Big files\n' % round(len(shell.encode('utf-8')) / 1024))
     sp = os.path.join(VAULT, 'Start here.md')
     if os.path.exists(sp):
         s = open(sp, encoding='utf-8').read()

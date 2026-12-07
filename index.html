@@ -4150,6 +4150,20 @@ p.empty{border:0}
 .lg5-flow .lg-sec{margin:0 0 18px}
 .lg5-flow .lg-sec select{height:48px;border:0;border-radius:12px;background:var(--surface)}
 .lg5-flow .lg-sec small{font:400 13px/1.4 var(--f-body)}
+/* v978 Players from: Section / Whole state / All US, then the state and section selects */
+.lg-area{margin:0 0 18px;padding:0;border:0;min-width:0}
+.lg-area legend{padding:0;margin:0 0 8px;font:700 12px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lg-ar-seg{display:flex;padding:3px;margin:0 0 10px;border-radius:12px;background:var(--surface)}
+.lg-ar-seg label{flex:1 1 0;min-width:0;position:relative;cursor:pointer}
+.lg-ar-seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.lg-ar-seg span{display:block;height:40px;border-radius:9px;color:var(--muted);font:800 14px/40px var(--f-display);letter-spacing:.05em;text-transform:uppercase;text-align:center;white-space:nowrap}
+.lg-ar-seg input:checked+span{background:#2F6BFF;color:#fff}
+.lg-ar-seg input:focus-visible+span{box-shadow:0 0 0 2px #FFC23D}
+.lg-ar-f{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:0 0 0 16px;border-radius:12px;background:var(--surface)}
+.lg-ar-f>span{flex:none;width:62px;font:600 13px/1 var(--f-body);color:var(--muted)}
+.lg-ar-f select{flex:1;min-width:0;height:48px;padding-left:0;border:0!important;border-radius:12px;box-shadow:none!important;background-color:var(--surface)!important;color:var(--ink);font:600 16px/1.2 var(--f-body)}
+.lg-area[data-k="us"] .lg-ar-st,.lg-area:not([data-k="sec"]) .lg-ar-sc{display:none}
+.lg-ar-n{margin:2px 0 0;font:400 13px/1.4 var(--f-body);color:var(--muted)}
 .lg5-pane .lg-tm b{font:500 15px/1.25 var(--f-body);text-transform:none;letter-spacing:0}
 .lg5-pane .lg-tm em:not(.po-tag){background:var(--tint);color:var(--muted);font:600 11px/1 var(--f-body)}
 .lg5-pane .fz-full select{border-color:transparent;background-color:var(--surface2)}
@@ -4409,9 +4423,53 @@ const secLive=id=>!!SECTIONS[id]&&SECTIONS[id].status==='live';
 const secOfPlayer=p=>(p&&p.sec&&SECTIONS[p.sec]?p.sec:secOfSchool(p&&p.school))||HOME_SEC;
 const lgSec=g=>g&&g.sec&&SECTIONS[g.sec]?g.sec:HOME_SEC;
 /* v936: a league plays on its own section's players (view-only section players become draftable inside that league); San Diego leagues are unchanged */
-const lgPool=g=>{const s=lgSec(g);if(s===HOME_SEC)return players();const S_=secPl(s);return S_?S_.list:[]};
+/* v978 (owner, Dec 7): a league's player area is g.sec: one section id (every older league, unchanged), 'st:XX' = every live
+   section in one state, or 'us' = every live section in the country. Only the app reads it (docs.data jsonb, no server check). */
+const areaMulti=a=>a==='us'||/^st:[A-Z]{2}$/.test(a||'');
+const lgArea=g=>{const v=g&&g.sec;return areaMulti(v)?v:lgSec(g)};
+const areaSecs=a=>a==='us'?Object.keys(SECTIONS).filter(secLive):areaMulti(a)?stSecs(a.slice(3)).filter(secLive):[a];
+const areaStNm=s=>STATES[s]||ST_NAMES[s]||s;
+const areaNm=a=>a==='us'?'All US':areaMulti(a)?areaStNm(a.slice(3))+' · whole state':(c=>areaStNm(secSt(c.id))+' · '+c.name)(SECTIONS[a]||SECTIONS[HOME_SEC]);
+/* how many of an area's sections are still loading. Starts every missing one at once (parallel fetches; secRender batches the redraws).
+   Then the draft pool is built in small slices so nothing freezes: each key once (a few basketball players are listed by two
+   sections under the same id: the first copy is kept), and at most AREA_TOP players per position, best season points first
+   (all US football is 230k players; the cap keeps the draft room as quick as one big section). Rostered players outside the
+   cap still resolve through pByKey. 0 = ready. */
+const _arP={},AREA_TOP=3000;
+function areaLeft(a){if(!areaMulti(a))return a===HOME_SEC||secPl(a)||secState(a)!=='loading'?0:1;
+  if(!SBR.idx&&!SBR.err.idx){sbIdx();return 1}
+  const ids=areaSecs(a);let n=0;for(const id of ids){if(id===HOME_SEC||SECP[id]||SBR.err['wk:'+id])continue;secPl(id);if(!SECP[id]&&!SBR.err['wk:'+id])n++}if(n)return n;
+  const ok=ids.filter(id=>id===HOME_SEC||SECP[id]),k=ok.join(','),w=_arP[a];if(w&&w.k===k)return w.list?0:1;
+  const seen=new Set(),raw=[];ok.forEach(id=>(id===HOME_SEC?players():SECP[id].list).forEach(p=>{if(!seen.has(p.key)){seen.add(p.key);raw.push(p)}}));
+  const W=_arP[a]={k,list:null,i:0},step=()=>{if(_arP[a]!==W)return;const e=Math.min(raw.length,W.i+4000);for(;W.i<e;W.i++)agg(raw[W.i],'season');
+    if(W.i<raw.length){setTimeout(step,0);return}
+    const by={},L=[],v=p=>agg(p,'season');raw.forEach(p=>{const g=p.pos==='DEF'?p.sub||'DEF':p.pos;(by[g]=by[g]||[]).push(p)});
+    for(const g in by){const x=by[g];if(x.length>AREA_TOP)x.sort((p,q)=>v(q).v-v(p).v||v(q).n-v(p).n);for(const p of x.slice(0,AREA_TOP))L.push(p)}
+    W.list=L;W.raw=raw.length;secRender()};
+  setTimeout(step,0);return 1}
+const areaPool=a=>(_arP[a]&&_arP[a].list)||[];
+const lgPool=g=>{const a=lgArea(g);if(a===HOME_SEC)return players();if(areaMulti(a))return areaLeft(a)?[]:areaPool(a);const S_=secPl(a);return S_?S_.list:[]};
 const secSel=(id,cur)=>`<label class="fld lg-sec"><span>Section</span><select id="${id}" aria-label="League section">${stHas().map(st=>`<optgroup label="${esc(STATES[st])}">${Object.values(SECTIONS).filter(x=>secSt(x.id)===st).map(x=>`<option value="${x.id}" ${secLive(x.id)?'':'disabled'} ${x.id===cur?'selected':''}>${esc(x.name)}${secLive(x.id)?'':' (coming soon)'}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">A league plays in one section only: its players, games and standings. You cannot change it later.</small></label>`;
-const newSec=id=>{const e=document.getElementById(id),v=e&&e.value;return v&&secLive(v)?v:secOfProfile(myProfile())};
+const newSec=id=>{const e=document.getElementById(id),v=e&&e.value;return v&&(secLive(v)||(areaMulti(v)&&areaSecs(v).length))?v:secOfProfile(myProfile())};
+/* v978 (owner): New league step 2 'Players from': one section (as before), a whole state, or all US. The answer sits in the hidden
+   #<id> so newSec / lgKeep / createGroup read it as they did; areaSync keeps the two selects and the note in step */
+const areaSel=(id,cur)=>{sbIdx();const my=secOfProfile(myProfile()),a=areaMulti(cur)||SECTIONS[cur]?cur:my,sc=a==='us'?'us':areaMulti(a)?'st':'sec';
+  const sts=stHas().filter(s=>stSecs(s).some(secLive)),st0=a==='us'?secSt(my):areaMulti(a)?a.slice(3):secSt(a),st=sts.includes(st0)?st0:sts[0];
+  const rb=(v,t)=>`<label><input type="radio" name="${id}-k" value="${v}"${sc===v?' checked':''}><span>${t}</span></label>`;
+  return `<fieldset class="lg-area" id="${id}-f" data-k="${sc}"><legend>Players from</legend>
+    <div class="lg-ar-seg" role="radiogroup" aria-label="Players from">${rb('sec','Section')}${rb('st','Whole state')}${rb('us','All US')}</div>
+    <label class="lg-ar-f lg-ar-st"><span>State</span><select id="${id}-st" aria-label="State">${sts.map(s=>`<option value="${s}"${s===st?' selected':''}>${esc(areaStNm(s))}</option>`).join('')}</select></label>
+    <label class="lg-ar-f lg-ar-sc"><span>Section</span><select id="${id}-sc" aria-label="Section" data-st="${st}">${areaOpts(st,sc==='sec'?a:my)}</select></label>
+    <p class="lg-ar-n"><span id="${id}-n">${esc(areaNote(sc==='us'?'us':sc==='st'?'st:'+st:a))}</span> You cannot change it later.</p>
+        <input type="hidden" id="${id}" value="${esc(sc==='us'?'us':sc==='st'?'st:'+st:a)}"></fieldset>`};
+const areaOpts=(st,cur)=>{const L=stSecs(st).filter(secLive).sort((a,b)=>/-(private|other)$/.test(a)-/-(private|other)$/.test(b));return L.map(x=>`<option value="${x}"${x===cur||(!L.includes(cur)&&x===L[0])?' selected':''}>${esc(SECTIONS[x].name)}</option>`).join('')};
+const areaNote=a=>{const L=areaSecs(a),n=L.length;if(a==='us')return `Every player in the country: ${n} sections in ${new Set(L.map(secSt)).size} states. The first load takes a few seconds.`;
+  if(areaMulti(a))return `Every player in ${areaStNm(a.slice(3))}: ${n===1?'1 section':n+' sections'}.`;return `Only players from the ${(SECTIONS[a]||{}).full||'section'}.`};
+function areaSync(id){const f=document.getElementById(id+'-f');if(!f)return;const k=(f.querySelector(`input[name="${id}-k"]:checked`)||{}).value||'sec',
+  s=document.getElementById(id+'-st'),c=document.getElementById(id+'-sc'),st=s&&s.value;
+  if(c&&st&&c.dataset.st!==st){c.innerHTML=areaOpts(st,secOfProfile(myProfile()));c.dataset.st=st}
+  const v=k==='us'?'us':k==='st'?'st:'+st:(c&&c.value)||secOfProfile(myProfile());f.dataset.k=k;document.getElementById(id).value=v;
+  const n=document.getElementById(id+'-n');if(n)n.textContent=areaNote(v)}
 /* v497 (owner): every section's school list (teams.json) so the sign-up team picker covers all sections; kept apart from SECTIONS[].schools so San Diego players are never moved by a shared school name */
 const SEC_SCH={},SEC_SCH_BUSY={};
 function secSchools(){for(const id in SECTIONS){if(id===HOME_SEC||SEC_SCH[id]||SEC_SCH_BUSY[id])continue;SEC_SCH_BUSY[id]=1;
@@ -4653,7 +4711,7 @@ function secPl(id){if(!id||id===HOME_SEC||!SECTIONS[id])return null;if(SECP[id])
 let _srT=0;const secRender=()=>{if(_srT)return;_srT=setTimeout(()=>{_srT=0;render()},60)};
 const secTot=sc=>!!(sc&&SECP[sc]&&SECP[sc].tot);
 /* v497: section loading screen: a field being "scouted" instead of plain Loading text */
-const secLoad=(what,id)=>{const sc=(typeof SECTIONS!=='undefined'&&SECTIONS[id])||null,nm=sc?sc.name:'',w=['Scouting','Pulling film on','Warming up','Lining up'][(nm.length+String(what).length)%4];
+const secLoad=(what,id,nm0)=>{const sc=(typeof SECTIONS!=='undefined'&&SECTIONS[id])||null,nm=nm0||(sc?sc.name:''),w=['Scouting','Pulling film on','Warming up','Lining up'][(nm.length+String(what).length)%4];
   return `<div class="sl${typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb'?' bb':''}" role="status" aria-live="polite"><div class="sl-fld" aria-hidden="true"><i class="sl-yd"></i><i class="sl-yd"></i><i class="sl-yd"></i><i class="sl-yd"></i><i class="sl-yd"></i><i class="sl-scan"></i><i class="sl-ball"></i><i class="sl-shadow"></i></div><b class="sl-t">${w} ${nm?esc(nm):'the section'}</b><span class="sl-s">${esc(what)}<em class="sl-dots"><u>.</u><u>.</u><u>.</u></em></span><div class="sl-load" aria-hidden="true"><i></i></div></div>`};
 const secState=id=>SECP[id]?'ready':SBR.err['wk:'+id]?'none':'loading';
 const secByKey=k=>{if(typeof k!=='string'||k[0]!=='x')return undefined;for(const id in SECP){const p=SECP[id].map[k];if(p)return p}return undefined};
@@ -5105,7 +5163,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v981 · Dec 7';
+const APP_BUILD='v982 · Dec 7';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5192,7 +5250,7 @@ const pByKey=k=>{players();return k?(_pl.map[k]||secByKey(k)||goneByKey(k)):unde
 const scoped=(p,scope)=>scope==='season'?p.games.filter(Boolean):[p.games[scope-1]].filter(Boolean);
 function agg(p,scope){
   /* memoised per player for the current data revision (the Stats tab calls this thousands of times per render) */
-  const c=p._ag;if(c&&c.r===_rev&&c.sc===scope&&c.g===p.games)return c.v;
+  const c=p._ag;if(c&&(c.r===_rev||p.ext)&&c.sc===scope&&c.g===p.games)return c.v;   /* v978: other sections' players never change after loading, so their memo outlives _rev (a whole-US pool is 230k players) */
   const g=scoped(p,scope);
   const s=sum(g.map(x=>x.stat));
   const v={n:g.reduce((a,x)=>a+(x.n||1),0),s,v:Math.round(g.reduce((a,x)=>a+pts(x.stat),0)*10)/10,unv:g.some(x=>x.ver==='self'),ver:g.length>0&&g.every(x=>x.ver==='verified')};
@@ -9086,6 +9144,7 @@ function lgSettingsHTML(g){
   const sc=viewScoring().replace(/^<div class="head">[\s\S]*?<\/div>/,'');
   return `<section class="card ls-card"><div class="qh"><h3>League settings</h3><button class="btn sm ghost" data-act="lgSet">Close</button></div>
     ${row('League type',bud?'Budget · '+money(capOf(g))+' salary cap':'Snake draft')}
+    ${row('Players from',esc(areaNm(lgArea(g))))}
     ${row('Roster',esc(rosterText(g.roster||ROSTER_DEFAULT)))}
     ${bud?'':row('Draft',di.status==='done'?'Complete':di.status==='live'?'Live now':'Not started')+(clk?row('Pick clock',clk>=60&&clk%60===0?clk/60+' min':clk+' sec'):'')}
     ${row('Teams',Object.keys(g.members).filter(u=>g.members[u]).length)}
@@ -11639,7 +11698,7 @@ function fzLineupHTML(g,uid){
   return `<ol class="fz-lu">${rows}</ol>`;
 }
 function viewGroups0(){
-  const gs=myGroups(),g=curGroup();if(g&&lgSec(g)!==HOME_SEC)secPl(lgSec(g));
+  const gs=myGroups(),g=curGroup(),gA=g?lgArea(g):HOME_SEC,gLeft=gA===HOME_SEC?0:areaLeft(gA);
   /* v971: New league is a full-screen step flow (name, then format and roster, then the invite screen). Every field stays in
      one form so the submit handler reads them as before; UI.cl keeps the answers if a background render redraws the form. */
   const cl=UI.cl||(UI.cl={step:1,name:'',mode:'draft'});
@@ -11651,7 +11710,7 @@ function viewGroups0(){
       <div class="lg5-st" data-s="2"><h2>How do you want to play?</h2><p>Pick a format. Everything else starts on the usual settings.</p>
         <div class="lg-modes" role="radiogroup" aria-label="League format">${md('draft','Snake draft','Take turns picking real players. Each player is on one team.')}${md('pk','Weekly Pick ’em','Pick the winner of every game. Best percent correct wins. No draft.')}${md('budget','Budget','Build a team under '+money(CAP_FULL)+'. Friends can pick the same players.')}</div>
         <details class="ro-wrap lg5-ro" id="ro-new-d"${cl.roOpen?' open':''}><summary><span><b>Roster spots</b><small id="ro-new-sum">${esc(rosterText(cl.ro||ROSTER_DEFAULT))}</small></span><em>Edit</em></summary><p>Bench players do not score. Swap them into a starting spot any time after the draft.</p>${rosterPickerHTML('ro-new',cl.ro||ROSTER_DEFAULT)}</details>
-        ${secSel('new-sec',cl.sec||secOfProfile(myProfile()))}
+        ${areaSel('new-sec',cl.sec||secOfProfile(myProfile()))}
         <button class="btn fz-go" type="submit">Create league</button></div></form>`;
   const joinForm=`<form class="lg5-flow" id="join-form"><div class="lg5-st"><h2>Join a league</h2><p>Type the invite code a friend sent you.</p>
       <input id="join-code" maxlength="12" placeholder="FNL-7Q2K" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Invite code" value="${esc(UI.joinCode||'')}">
@@ -11686,6 +11745,8 @@ function viewGroups0(){
       <li><button data-act="ltab" data-v="mock"><span class="fz-oi">${FZI.mock}</span><span class="fz-ot"><b>Try a mock draft</b><small>Practice against AI teams. It never counts.</small></span>${FZI.chev}</button></li>
       ${refQ()?`<li><button data-act="refShare"><span class="fz-oi">${FZI.team}</span><span class="fz-ot"><b>Invite friends to Varsity</b><small>You each get ${refPayTxt()} when they sign up</small></span>${FZI.chev}</button></li>`:''}
     </ul>`;
+  /* v978: a league's players load first (a whole state or all US is many files, fetched at once) */
+  if(gLeft){const n=areaSecs(gA).length,rk=_arP[gA]&&!_arP[gA].list;return topRow+secLoad(rk?'Ranking every player':areaMulti(gA)?`Loading ${n-gLeft} of ${n} sections`:'Rounding up players',gA,gA==='us'?'the whole country':areaMulti(gA)?areaStNm(gA.slice(3)):'')}
   const ids=Object.keys(g.members),cw=CURW(),mem=UI.member&&g.members[UI.member]?UI.member:ME.uid;
   const st=standingsOf(g),myI=st.findIndex(x=>x.uid===ME.uid),me=st[myI];
   const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
@@ -11749,7 +11810,7 @@ function viewGroups0(){
      trades. Standings: table, playoffs, draft recap. League: invite, chat, settings, trophy, invite rewards, other leagues, leave/delete. */
   const tab=['matchup','lineup','standings','league'].includes(UI.lgTab)?UI.lgTab:'matchup';
   const played=drDone||!drH,recS=me?`${me.rec.w}-${me.rec.l}${me.rec.t?'-'+me.rec.t:''}`:'0-0';
-  const meta=[lgMode(g)==='budget'?'Budget · '+money(capOf(g))+' cap':'Snake draft',ids.length+' '+(ids.length===1?'team':'teams'),played&&myI>=0&&ids.length>1?`You’re ${ordinal(myI+1)}, ${recS}`:'','Week '+cw].filter(Boolean).join(' · ');
+  const meta=[lgMode(g)==='budget'?'Budget · '+money(capOf(g))+' cap':'Snake draft',gA!==HOME_SEC?areaNm(gA):'',ids.length+' '+(ids.length===1?'team':'teams'),played&&myI>=0&&ids.length>1?`You’re ${ordinal(myI+1)}, ${recS}`:'','Week '+cw].filter(Boolean).join(' · ');
   const head=`<div class="lg5-hd"><div class="fz-bar fz-top"><div class="fz-sww"><button class="lg5-nm" data-act="lgMenu" aria-haspopup="menu" aria-expanded="${!!UI.lgMenu}" aria-label="${esc(g.name)}. Switch league"><span>${esc(g.name)}</span>${FZI.caret}</button>${menu}</div><button class="fz-chip" data-act="ltab" data-v="mock">${FZI.mock}Mock draft</button></div><p>${meta}</p></div>`;
   const preMu=`<section class="fz-mu"><div class="fz-meta"><span>Week ${cw}</span><span>${ids.length<2?'Waiting for teams':'After the draft'}</span></div><p class="fz-msg">${ids.length<2?`You need at least one opponent. Send your friends the invite code <b class="lg-code">${esc(g.code)}</b>.`:'Matchups start once the draft is done. Each week you face one team, and the higher lineup total wins.'}</p>${ids.length<2?`<div class="fz-ib"><button class="fz-chip" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy code</button></div>`:''}</section>`;
   const invCard=`<section class="lg5-inv"><div class="lg5-code"><span><small>Invite code</small><code id="code">${esc(g.code)}</code></span><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy</button></div>
@@ -11866,7 +11927,7 @@ const dxIc=k=>`<svg class="dx-ic" viewBox="0 0 24 24" aria-hidden="true">${DXI[k
 function dxModel(){
   const v=UI.view;
   if(v==='groups'&&UI.ltab!=='mock'&&UI.lgk!=='pk'){
-    const g0=typeof curGroup==='function'&&curGroup();if(!g0||lgMode(g0)!=='draft'||!g0.members||!g0.members[ME.uid]||UI.dxHide[g0.id])return null;
+    const g0=typeof curGroup==='function'&&curGroup();if(!g0||lgMode(g0)!=='draft'||!g0.members||!g0.members[ME.uid]||UI.dxHide[g0.id]||(lgArea(g0)!==HOME_SEC&&areaLeft(lgArea(g0))))return null;
     const g=S.groups[g0.id]?Object.assign({id:g0.id},S.groups[g0.id]):g0,di=draftInfo(g);if(di.status!=='live')return null;
     const SL=slotsOf(g),taken=draftedSet(g);di.picks.forEach(x=>x&&taken.add(x.key));
     return{kind:'lg',key:'lg:'+g.id,g,name:g.name,me:ME.uid,order:di.order,n:di.order.length,R:draftRounds(g),total:di.total,i:di.i,on:di.uid,
@@ -13942,7 +14003,7 @@ function lgStep(n){const f=document.getElementById('create-form'),i=document.get
   if(n===2&&!i.value.trim()){say('Give your league a name first');i.focus();return}
   const c=UI.cl||(UI.cl={});c.step=n;c.name=i.value;f.dataset.step=n;const s=document.getElementById('lg5-stp');if(s)s.textContent='Step '+n+' of 3';
   window.scrollTo(0,0);if(n===1)i.focus()}
-function lgKeep(e){const f=e.target&&e.target.closest&&e.target.closest('#create-form');if(!f)return;const c=UI.cl||(UI.cl={step:1});
+function lgKeep(e){const f=e.target&&e.target.closest&&e.target.closest('#create-form');if(!f)return;const c=UI.cl||(UI.cl={step:1});areaSync('new-sec');
   const i=document.getElementById('new-name'),m=f.querySelector('input[name=lg-mode]:checked'),sc=document.getElementById('new-sec');
   c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
 document.addEventListener('input',lgKeep);document.addEventListener('change',lgKeep);

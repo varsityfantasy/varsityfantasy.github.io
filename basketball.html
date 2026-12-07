@@ -3731,15 +3731,17 @@ body.t2-cb #main{padding-bottom:72px}
 @media (min-width:760px){.t2-cbar{bottom:20px}}
 /* Play: Bowl hero, game list */
 .t2-bowl{border-radius:16px;overflow:hidden;background:var(--surface)}
-.t2-fld{height:132px;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#1E5A38 0 13%,#21633D 13% 26%)}
-.t2-fld .ez{position:absolute;left:0;top:0;bottom:0;width:13%;min-width:44px;display:grid;place-items:center;background:var(--ez,#174A2E)}
-.t2-fld .ez span{transform:rotate(-90deg);font:900 italic 16px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);white-space:nowrap}
-.t2-fld .yl{position:absolute;top:0;bottom:0;width:1.5px;background:rgba(255,255,255,.26)}
-.t2-fld .hm{position:absolute;top:22px;height:8px;width:1.5px;background:rgba(255,255,255,.2)}
-.t2-fld .hm.b{top:auto;bottom:40px}
-.t2-fld .yn{position:absolute;bottom:10px;font:800 22px/1 var(--f-display);color:rgba(255,255,255,.32);transform:translateX(-50%)}
-.t2-fld .los{position:absolute;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--accent) 80%,transparent)}
-.t2-fld .sb{position:absolute;right:12px;top:12px;padding:5px 8px 4px;border-radius:6px;background:rgba(5,12,26,.55);font:800 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.t2-vs{height:132px;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,260px) auto minmax(0,260px);justify-content:center;align-items:center;padding:26px 12px 4px;background:linear-gradient(104deg,var(--ca) calc(50% - 1px),var(--line) calc(50% - 1px) calc(50% + 1px),var(--cb) calc(50% + 1px))}
+.t2-vs .sb{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:6px 12px 5px;border-radius:0 0 8px 8px;background:var(--bg);box-shadow:inset 0 -1px 0 var(--line),inset 1px 0 0 var(--line),inset -1px 0 0 var(--line);font:800 13px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.t2-vs .tm{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.t2-vs .lg{width:56px;height:56px;display:grid;place-items:center}
+.t2-vs .lg img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.t2-vs .mn{display:none;width:52px;height:52px;border-radius:50%;place-items:center;background:var(--m1,var(--tint));box-shadow:inset 0 0 0 2px var(--m2,var(--muted)),0 2px 4px rgba(0,0,0,.4);font:900 italic 22px/1 var(--f-display);color:var(--ink);text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.t2-vs .lg.nl .mn{display:grid}
+.t2-vs .lg.q .mn{display:grid;background:none;box-shadow:none;border:2px dashed color-mix(in srgb,var(--ink) 40%,transparent)}
+.t2-vs .tm b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 17px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.03em;color:var(--ink)}
+.t2-vs .v{padding:0 6px 24px;font:900 italic 30px/1 var(--f-display);color:var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.4)}
+@media (max-width:380px){.t2-vs{padding-left:8px;padding-right:8px}.t2-vs .tm b{font-size:15px}.t2-vs .v{font-size:26px;padding:0 4px 22px}}
 .t2-crt{height:132px;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#8A5A2E 0 22px,#94633A 22px 44px)}
 .t2-crt::before{content:"";position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
 .t2-crt::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.45)}
@@ -3818,7 +3820,6 @@ body.t2-lock{overflow:hidden}
 .t2-rm>.t2-rk{grid-column:1}.t2-rm>.av{grid-column:2}.t2-rm>.t2-nm{grid-column:3}.t2-rm>.t2-pt{grid-column:4}
 .t2-pl .st-grid>.st-side{order:0}
 .t2-tn .tlk{color:inherit!important;font-weight:inherit;text-decoration:none}
-.t2-fld .los{background:#3D7BFF}
 .t2 .t2-sel .sch-in{width:min(210px,58vw)!important;height:30px!important;min-height:0!important;padding:0 28px 0 12px!important;border-radius:15px!important;border:1px solid var(--line)!important;background:var(--surface)!important;box-shadow:none!important;color:var(--ink)!important;font:500 13px/1 var(--f-body)!important;text-overflow:ellipsis}
 .t2 .t2-sel .sch-in::placeholder{color:var(--ink);opacity:1}
 .t2-tabs.many{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:22px}
@@ -5097,7 +5098,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v975 · Dec 6';
+const APP_BUILD='v976 · Dec 6';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -10965,16 +10966,25 @@ function vbSeason(){try{const raw=localStorage.getItem('vs-vb-ssn5');if(!raw)ret
   const all=JSON.parse(raw)||{};let cf={};try{cf=JSON.parse(localStorage.getItem('vs-vb-cfg')||'{}')||{}}catch(_){}
   const tid=cf.mode==='cards'?'cards':cf.school?'s:'+cf.school:'',open=k=>all[k]&&!all[k].done&&Array.isArray(all[k].sl),k=tid&&open(tid)?tid:Object.keys(all).find(x=>open(x)&&(all[x].res||[]).length);let v=null;
   if(k){const S0=all[k],res=(S0.res||[]).filter(r=>r&&!r.bye),nx=(S0.sl||[])[(S0.res||[]).length]||null;
-    v={team:k==='cards'?'':k.slice(2),w:res.filter(r=>r.me>r.op).length,l:res.filter(r=>r.me<r.op).length,g:res.length+1,opp:nx&&!nx.bye&&nx.o?String(nx.o.s||nx.o.n||''):'',home:!nx||!!nx.h,po:!!(nx&&nx.po),bye:!!(nx&&nx.bye)}}
+    v={team:k==='cards'?'':k.slice(2),oc:nx&&nx.o&&nx.o.c1?[nx.o.c1,nx.o.c2]:null,w:res.filter(r=>r.me>r.op).length,l:res.filter(r=>r.me<r.op).length,g:res.length+1,opp:nx&&!nx.bye&&nx.o?String(nx.o.s||nx.o.n||''):'',home:!nx||!!nx.h,po:!!(nx&&nx.po),bye:!!(nx&&nx.bye)}}
   window.__t2vb={k:ck,v};return v}catch(_){return null}}
-function t2Bowl(){const can=!!ME.uid&&ME.mode!=='guest',r=vbRec(),s=vbSeason(),me=(myProfile()||{}).school||'',tm=(s&&s.team)||me,c=tm&&schCol(tm);
-  const ln=[1,2,3,4,5,6,7,8].map(i=>`<i class="yl" style="left:${13+i*10}%"></i><i class="hm" style="left:${18+i*10}%"></i><i class="hm b" style="left:${18+i*10}%"></i>`).join('')+[2,4,6].map(i=>`<span class="yn" style="left:${13+i*10}%">${i*5}</span>`).join('');
-  const rec=r.w||r.l||r.t?`your record ${r.w||0}-${r.l||0}${r.t?'-'+r.t:''}`:'';
-  const tag=s?(s.bye?'Bye week':s.po?'Playoffs':'Game '+s.g)+(s.opp?' · '+(s.home?'Home':'Away'):''):'Kickoff';
-  return `<section class="t2-bowl"><div class="t2-fld" aria-hidden="true"${c?` style="--ez:color-mix(in srgb,${esc(c[0])} 72%,#06140C)"`:''}><div class="ez"><span>${esc(tm||'Varsity')}</span></div>${ln}<i class="los" style="left:67%"></i><span class="sb">${esc(tag)}</span></div>
-    <div class="bd"><small>${s?`Varsity Bowl · season, you’re ${s.w}-${s.l}`:rec?'Varsity Bowl · '+rec:'Football from above. Play as any school.'}</small><h3>${s&&s.opp?esc(tm||'My team')+' vs '+esc(s.opp):'Varsity Bowl'}</h3>
+/* v976 (owner): the Bowl hero is a matchup, your logo VS the next opponent. Team = open Bowl season > the Bowl's picked school (vs-vb-cfg) > profile school.
+   Opponent = next game of that Bowl season; with no season, the team's real 2026 opener (Bowl year 1 plays the real schedule); no team = an open slot vs the Open Division champion. */
+function vbOpener(tm){try{if(!tm||!GAMES)return'';const g=(GAMES.games||[]).filter(g=>g.k!=='P'&&(g.h===tm||g.a===tm)).sort((a,b)=>a.d<b.d?-1:1)[0];return g?(g.h===tm?g.a:g.h):''}catch(_){return''}}
+function vbMono(n){const w=String(n||'').replace(/[^A-Za-z .'-]/g,'').split(/[\s-]+/).filter(x=>x&&!/^(of|the|and|high|school|academy)$/i.test(x));return (w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,1)).toUpperCase()}
+function t2VsTeam(n,cl,q){const u=n&&logoFor(n),c=n&&schCol(n)||cl,nm=String(n||'').replace(/\s+High( School)?$/i,'');
+  return `<div class="tm"><span class="lg${q?' q':u?'':' nl'}"${c?` style="--m1:${esc(c[0])};--m2:${esc(c[1]||'#EEF3FB')}"`:''}>${u?`<img src="${u}" alt="" width="56" height="56" decoding="async" onerror="this.parentNode.classList.add('nl');this.remove()">`:''}<i class="mn">${q?'':esc(vbMono(n))}</i></span><b>${esc(q?'Your team':nm)}</b></div>`}
+function t2Bowl(){const can=!!ME.uid&&ME.mode!=='guest',r=vbRec(),s=vbSeason();let cf={};try{cf=JSON.parse(localStorage.getItem('vs-vb-cfg')||'{}')||{}}catch(_){}
+  const me=(myProfile()||{}).school||'',tm=s?(s.team||cf.cardSchool||me):(cf.mode==='school'&&cf.school)||me;
+  let op=s?s.opp:vbOpener(tm),oc=s&&s.oc,tag=s?(s.bye?'Bye week':s.po?'Playoffs':'Game '+s.g)+(s.opp?' · '+(s.home?'Home':'Away'):''):tm?'Opener':'Kickoff';
+  if(!tm&&!op){try{const f=(GAMES.games||[]).filter(g=>g.k==='P'&&/^open/i.test(g.dv||'')&&g.hs!=null&&g.as!=null&&g.hs!==g.as).sort((a,b)=>a.d<b.d?1:-1)[0];op=f?(f.hs>f.as?f.h:f.a):'';if(op)tag='Open champs'}catch(_){}}
+  const ca=tm&&schCol(tm),cb=op&&schCol(op)||oc,mx=c=>c?`color-mix(in srgb,${esc(c[0])} 42%,var(--bg))`:'var(--surface2)';
+  const rec=r.w||r.l||r.t?`Your record ${r.w||0}-${r.l||0}${r.t?'-'+r.t:''}`:'',lbl=(tm||'Your team')+(op?' vs '+op:'')+', '+tag;
+  return `<section class="t2-bowl"><div class="t2-vs" role="img" aria-label="${esc(lbl)}" style="--ca:${mx(ca)};--cb:${mx(cb)}"><span class="sb">${esc(tag)}</span>
+    ${tm?t2VsTeam(tm):t2VsTeam('',null,1)}<span class="v">VS</span>${op?t2VsTeam(op,oc):t2VsTeam('',null,1).replace('Your team','Any school')}</div>
+    <div class="bd"><small>${s?`Season, you’re ${s.w}-${s.l}`:rec||'Football from above. Play as any school.'}</small><h3>Varsity Bowl</h3>
     <p>${s&&s.bye?'Bye week next, then back to it. ':''}Call the plays, throw and run. Your cards set how good your players are.${can?'':' Log in to play with your own cards.'}</p>
-    <button type="button" class="t2-go" data-act="vbOpen">${s?'Continue season':'Play'}</button><button type="button" class="t2-lk" data-act="mtab" data-v="vb">How to play</button></div></section>`}
+    <button type="button" class="t2-go" data-act="vbOpen">${s?'Continue season':tm?'Play':'Pick your team'}</button><button type="button" class="t2-lk" data-act="mtab" data-v="vb">How to play</button></div></section>`}
 function t2Hoops(){return `<section class="t2-bowl"><div class="t2-crt" aria-hidden="true"><i class="l"></i><i class="r"></i></div><div class="bd"><small>Hoops</small><h3>1-on-1</h3><p>One-on-one hoops against another player.</p><button type="button" class="t2-go" data-act="mtab" data-v="hb">Open 1-on-1</button></div></section>`}
 function t2Minis(MGI){const bb=FG_SPORT==='bb',can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';let fg='',pk='',pp='';
   try{if(can){const d=fgDay(ME.uid);fg=d&&d.best?'Best '+d.best:fgTriesLeft()?fgTriesLeft()+(fgTriesLeft()===1?' try':' tries'):''}}catch(_){}

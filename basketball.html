@@ -3891,6 +3891,16 @@ body.t2-lock{overflow:hidden}
 .me5-gl li:last-child{border-bottom:0}
 .me5-row{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 0;border:0;background:none;color:var(--ink);text-align:left;text-decoration:none;font:inherit;cursor:pointer}
 .me5-row:active{opacity:.75}
+/* v975 invite banner (Me top) and invite note on the sign-up screen: real pack art, flat surface, outlined button (gold stays on the screen's main action) */
+.inv5{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:14px 14px 14px 12px;border-radius:16px;background:var(--surface)}
+.inv5-art{flex:0 0 44px;width:44px;transform:rotate(-6deg)}.inv5-art svg{display:block;width:100%;height:auto}
+.inv5-tx{flex:1 1 auto;min-width:0}
+.inv5-tx b{display:block;font:italic 900 20px/1 var(--f-display);text-transform:uppercase;color:var(--ink)}
+.inv5-tx p{margin:5px 0 0;font:400 13px/1.35 var(--f-body);color:var(--ink)}
+.inv5-tx small{display:block;margin-top:5px;font:500 12px/1.2 var(--f-body);color:var(--muted)}
+.inv5-go{flex:0 0 auto;height:38px;padding:0 16px;border:0;border-radius:12px;background:none;box-shadow:inset 0 0 0 1px #2B4271;color:var(--ink);font:800 15px/38px var(--f-display);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.inv5-go:active{transform:scale(.97)}
+.au-ref{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--surface2);font:500 13px/1.35 var(--f-body);color:var(--ink)}
 .me5-set .me5-row{min-height:50px}
 .me5-set{margin-top:0}
 .me5-gi{width:38px;height:38px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;color:#B9C6DB;flex:none}
@@ -4755,6 +4765,7 @@ function authHTML(){
     <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
     <h2 id="au-t">${rs?'Reset your password':up?'Create your account':'Log in'}</h2>
     <p class="muted">${rs?'Enter your email and we’ll send you a link to set a new password.':up?'Free to play. Make an account to get started.':(()=>{try{return sessionStorage.getItem('vs-reauth')}catch(_){return null}})()?'Varsity got an update. Log in again with your email and password to keep playing.':'Log in to keep playing. Varsity is free.'}</p>
+    ${!rs&&(()=>{try{return localStorage.getItem('vs-ref')}catch(_){return null}})()?`<p class="au-ref">A friend invited you. Create your account and you both get ${refPayTxt()}.</p>`:''}
     ${rs?'':`<div class="au-tabs" role="tablist"><button role="tab" aria-selected="${!up}" data-au="in">Log in</button><button role="tab" aria-selected="${up}" data-au="up">Create account</button></div>`}
     <form id="au-form" class="au-form">
       <label class="fld"><span>Email</span><input id="au-email" type="email" autocomplete="email" required></label>
@@ -5086,7 +5097,7 @@ let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
 const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
-const APP_BUILD='v974 · Dec 6';
+const APP_BUILD='v975 · Dec 6';
 const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
   entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
 let _rev=0;
@@ -5518,6 +5529,8 @@ function extraNotes(at){const out=[],day0=ptAt(0),gm=FG_SPORT==='bb'?'Hoops':'Fi
   /* prizes waiting */
   const pz=(typeof fgPrizes==='function'?fgPrizes(ME.uid).length+dgPrizes(ME.uid).length:0)+(typeof fcPrizes==='function'?fcPrizes(ME.uid).length:0)+(typeof cupPrizes==='function'?cupPrizes(ME.uid).length:0)+(typeof bkPrizes==='function'?bkPrizes(ME.uid).length:0);
   if(pz&&day0>at)out.push({c:'prize',t:day0,k:'up',text:`You placed on a leaderboard. ${pz} prize ${pz===1?'pack is':'packs are'} waiting in the Shop.`});
+  /* v975: a friend joined with your invite (new invites only) */
+  try{for(const x of refKids(ME.uid))if(x.v&&x.at>at)out.push({c:'prize',t:x.at,k:'up',text:`${nm(x.u)} joined with your invite. You got ${refPayTxt()} (open it in the Shop).`})}catch(_){}
   /* streak about to end (after 5 PM, not played today) */
   const sk=fgStreak(ME.uid),rec=strOf(ME.uid);
   if(sk>=2&&rec.last!==TODAY()&&ptHour()>=17&&ptAt(17)>at)out.push({c:'streak',t:ptAt(17),k:'dn',text:`Play any game today to keep your ${sk}-day streak going.`});
@@ -5725,34 +5738,52 @@ const TOK0=200;   /* v358 (owner): everyone starts with 200 (was 100). Balances 
 /* v558 (owner): invite link. Everyone has a link <site>/?ref=<8 letters of their id>. A new account that signs up through it and finishes its profile gets
    REF_PAY tokens, and so does the person who invited them. It is stored on the new person's PROFILE (profiles/<uid>.ref={by,at}), which both apps share, so
    the tokens show in football and basketball. Balances are worked out from the profiles (like gifts): bank() and earned() add refBonus(). Only the first REF_MAX
-   friends pay out, so a pile of fake accounts can't run up the token leaderboard. */
-const REF_PAY=500,REF_MAX=25,REF_NEW_MS=3*864e5;
+   friends pay out, so a pile of fake accounts can't run up the token leaderboard.
+   v975 (owner): NEW invites (ref.v=2, written from v975 on) pay REF_PAY2 tokens to both people and give each one a Player + Team pack (REF_PK), with no
+   friend limit. Old refs (no v) keep exactly REF_PAY with the old first-REF_MAX rule (counted among old refs only, so nobody already paid changes).
+   The packs are worked out like prize packs: refPacks(u) lists them, inv.fr.ref={<id>:1} marks opened ones, so each app (football / basketball keep
+   their own picks) gives one pack per invite side, once. Only brand-new accounts (REF_NEW_MS) can be referred, never yourself. */
+const REF_PAY=500,REF_MAX=25,REF_NEW_MS=3*864e5,REF_PAY2=1000,REF_PK='cards';
 const refCode=u=>String(u||'').replace(/-/g,'').slice(0,8).toLowerCase();
 const refLink=()=>location.origin+'/?ref='+refCode(ME.uid);
+/* v975: league and Pick 'em invite texts carry your invite code too, so a friend new to Varsity who signs up from them counts as your invite */
+const refOn=()=>!!ME.uid&&!['guest','readonly','offline'].includes(ME.mode)&&!VA;
+const refQ=()=>refOn()?'?ref='+refCode(ME.uid):'';
+const refTail=()=>refQ()?`\n\nNew to Varsity? Sign up from this link and we both get ${refPayTxt()}.`:'';
 function refFind(code){code=String(code||'').toLowerCase();if(!/^[0-9a-f]{8}$/.test(code))return null;for(const u of Object.keys(S.profiles||{}))if(refCode(u)===code)return u;return null}
 const refOk=(f,p)=>!!(p&&p.ref&&p.ref.by&&p.ref.by!==f&&S.profiles[p.ref.by]);
+const refV2=p=>+((p&&p.ref)||{}).v===2;
 var _rf={at:0,m:{}};
-function refBuild(){if(Date.now()-_rf.at<1500)return;const m={};for(const [f,p] of Object.entries(S.profiles||{}))if(refOk(f,p))(m[p.ref.by]=m[p.ref.by]||[]).push({u:f,at:+p.ref.at||0});for(const k in m)m[k].sort((a,b)=>a.at-b.at||(a.u<b.u?-1:1));_rf={at:Date.now(),m}}
-const refKids=u=>{refBuild();return (_rf.m[u]||[]).slice(0,REF_MAX)};
-function refBonus(u){const p=S.profiles[u];let t=refKids(u).length*REF_PAY;if(refOk(u,p)&&refKids(p.ref.by).some(x=>x.u===u))t+=REF_PAY;return t}
+function refBuild(){if(Date.now()-_rf.at<1500)return;const m={};for(const [f,p] of Object.entries(S.profiles||{}))if(refOk(f,p))(m[p.ref.by]=m[p.ref.by]||[]).push({u:f,at:+p.ref.at||0,v:refV2(p)?2:0});for(const k in m)m[k].sort((a,b)=>a.at-b.at||(a.u<b.u?-1:1));_rf={at:Date.now(),m}}
+/* the friends that pay out: the first REF_MAX old invites, plus every new (v2) invite */
+const refKids=u=>{refBuild();const l=_rf.m[u]||[];return l.filter(x=>!x.v).slice(0,REF_MAX).concat(l.filter(x=>x.v))};
+const refAmt=x=>x.v?REF_PAY2:REF_PAY;
+function refBonus(u){const p=S.profiles[u];let t=0;for(const x of refKids(u))t+=refAmt(x);if(refOk(u,p)){const me=refKids(p.ref.by).find(x=>x.u===u);if(me)t+=refAmt(me)}return t}
+/* Player + Team packs owed for new invites: 'k:<friend uid>' per friend you invited, 'me' if you joined with a new invite */
+function refPacks(u){if(!u)return[];try{const cl=((invOf(u).fr||{}).ref)||{},p=S.profiles[u],out=refKids(u).filter(x=>x.v).map(x=>({id:'k:'+x.u,u:x.u,type:REF_PK}));
+  if(refOk(u,p)&&refV2(p))out.unshift({id:'me',u:p.ref.by,type:REF_PK});return out.filter(x=>!cl[x.id]&&PACKS[x.type])}catch(_){return[]}}
+const refPayTxt=()=>`${REF_PAY2.toLocaleString()} tokens and a ${PACKS[REF_PK].n}`;
 let refPend=false;
 function refClaim(){
   if(refPend||!ME.uid||ME.mode!=='live'||VA||!S.loaded.profiles)return;let c='';try{c=localStorage.getItem('vs-ref')||''}catch(_){}if(!c)return;
   const p=myProfile();if(!p||typeof mustSetup==='function'&&mustSetup())return;   /* wait until the profile step is done */
   const done=()=>{try{localStorage.removeItem('vs-ref')}catch(_){}};
   if(p.ref){done();return}
-  const by=refFind(c);if(!by||by===ME.uid||!(ME.created&&Date.now()-ME.created<REF_NEW_MS)||refKids(by).length>=REF_MAX){done();return}   /* only brand-new accounts, only real inviters, only while they have room */
-  refPend=true;const r={by,at:NOW()};
+  const by=refFind(c);if(!by||by===ME.uid||!(ME.created&&Date.now()-ME.created<REF_NEW_MS)){done();return}   /* only brand-new accounts, only real inviters (v975: no friend limit for new invites) */
+  refPend=true;const r={by,at:NOW(),v:2};
   S.profiles[ME.uid]=Object.assign({},p,{ref:r});_rf.at=0;
-  upsert('profiles/'+ME.uid,{ref:r}).then(()=>{done();say(`+${REF_PAY} tokens · ${nm(by)} invited you`);render(true)},()=>{refPend=false;S.profiles[ME.uid]=p;_rf.at=0})}
-function refShare(){const m=`Join me on Varsity, the free fantasy game for high school sports. Sign up with my link and we both get ${REF_PAY} tokens: ${refLink()}`;
+  upsert('profiles/'+ME.uid,{ref:r}).then(()=>{done();say(`${nm(by)} invited you: +${REF_PAY2.toLocaleString()} tokens and a ${PACKS[REF_PK].n} (in the Shop)`);render(true)},()=>{refPend=false;S.profiles[ME.uid]=p;_rf.at=0})}
+function refShare(){const m=`Join me on Varsity, the free fantasy game for high school sports. Sign up with my link and we both get ${refPayTxt()}: ${refLink()}`;
   if(navigator.share){navigator.share({title:'Varsity',text:m}).catch(()=>{});return}
   if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){location.href='sms:?&body='+encodeURIComponent(m);return}
   copyText(m,'Invite message copied. Paste it into a text.')}
-function refCard(){if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline')return '';const k=refKids(ME.uid),full=k.length>=REF_MAX;
-  return `<div class="refc"><div class="refc-h"><b>Invite friends</b><em>+${REF_PAY} each</em></div><p>You and every friend who signs up with your link each get <b>${REF_PAY} tokens</b>.${k.length?` ${k.length} ${k.length===1?'friend has':'friends have'} joined (+${(k.length*REF_PAY).toLocaleString()} tokens).`:''}${full?' You reached the limit of '+REF_MAX+' friends.':''}</p>
+function refCard(){if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline')return '';const k=refKids(ME.uid),got=k.reduce((a,x)=>a+refAmt(x),0);
+  return `<div class="refc"><div class="refc-h"><b>Invite friends</b><em>+${REF_PAY2.toLocaleString()} and a pack</em></div><p>Every friend who signs up with your link gets <b>${refPayTxt()}</b>, and so do you. Invite as many as you want.${k.length?` ${k.length} ${k.length===1?'friend has':'friends have'} joined (+${got.toLocaleString()} tokens).`:''}</p>
     <div class="refc-l"><code id="ref-link">${esc(refLink().replace(/^https?:\/\//,''))}</code><button type="button" class="btn sm" data-act="refCopy">Copy</button></div>
     <button type="button" class="btn refc-s" data-act="refShare">Share my invite link</button></div>`}
+/* v975 (owner): the invite banner at the top of Me: the real Player + Team pack art, what both people get, one outlined button (gold stays on the screen's main action) */
+function refBanner(){if(!refOn())return '';const k=refKids(ME.uid),got=k.reduce((a,x)=>a+refAmt(x),0);
+  return `<section class="inv5" aria-label="Invite friends"><div class="inv5-art">${lkArt(REF_PK,PACKS[REF_PK].c,'cards')}</div><div class="inv5-tx"><b>Invite friends</b><p>When a friend signs up with your link, you each get ${refPayTxt()}.</p><small>${k.length?`${k.length} ${k.length===1?'friend':'friends'} joined · +${got.toLocaleString()} tokens`:'No limit on friends'}</small></div><button type="button" class="inv5-go" data-act="refShare">Invite</button></section>`}
 /* Rewarded sponsor spots: watch a short sponsor message, earn tokens. Sponsors are plain data below (no ad network, no tracking).
    Swap the placeholder for a real sponsor: name, a line, an optional image and an optional link. */
 const ADS={reward:20,perDay:5,secs:10,sponsors:[{name:'FOGO',line:'Face-off timing and leaderboards.',video:'ads/fogo.mp4',img:'',url:''}]};   /* video: a short mp4 in ads/; the Collect button unlocks when it ends */
@@ -7302,6 +7333,7 @@ async function packOpen(type,how,day,team){
   if(how==='gift'&&!giftPacks(ME.uid).some(x=>x.id===day&&x.type===type)){say('That pack was already opened.');return}
   if(how==='bk'&&!bkPrizes(ME.uid).some(x=>x.type===type)){say('That prize was already opened.');return}
   if(how==='cup'&&!cupPrizes(ME.uid).some(x=>String(x.w)===String(day))){say('That prize was already opened.');return}
+  if(how==='ref'&&!refPacks(ME.uid).some(x=>x.id===day&&x.type===type)){say('That pack was already opened.');return}
   if(how==='fclb'&&!fcPrizes(ME.uid).some(x=>String(x.w)===String(day)&&x.type===type)){say('That prize was already opened.');return}
   const v=invOf(ME.uid),it=Object.assign({},v.it),got=[];let dup=0;
   const cards=Object.assign({},v.cards);let gotCard=false;
@@ -7329,6 +7361,7 @@ async function packOpen(type,how,day,team){
   if(how==='gift'){patch.fr=Object.assign({},v.fr,{gpo:Object.assign({},(v.fr||{}).gpo,{[day]:1})})}
   if(how==='bk'){patch.fr=Object.assign({},v.fr,{bk:1})}
   if(how==='cup'){patch.fr=Object.assign({},v.fr,{cup:Object.assign({},(v.fr||{}).cup,{[day]:1})})}
+  if(how==='ref'){patch.fr=Object.assign({},v.fr,{ref:Object.assign({},(v.fr||{}).ref,{[day]:1})})}
   if(how==='fclb'){patch.fr=Object.assign({},v.fr,{fc:Object.assign({},(v.fr||{}).fc,{[day]:1})})}
   const prevPk=S.picks[ME.uid];   /* a failed save puts everything back (tokens, cards, free-pack flags) */
   S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
@@ -7345,7 +7378,7 @@ const pkpOf=u=>{const p=invOf(u).pkp;return p&&!p.d&&Array.isArray(p.o)&&p.o.len
 /* v416 (owner): the header Locker button has a red badge = packs waiting to be opened + bets that have a result you have not looked at.
    "Looked at" = you opened Pick ’em (its picks) or Player props (props + parlays) after they were settled. Kept per device in localStorage vs-betseen-<uid>. */
 function lkPacksWaiting(u){let n=0;if(!u)return 0;
-  for(const f of [()=>freePacks(u),()=>giftPacks(u).length,()=>fgPrizes(u).length,()=>dgPrizes(u).length,()=>fcPrizes(u).length,()=>bkPrizes(u).length,()=>cupPrizes(u).length,()=>pkpOf(u)?1:0])try{n+=+f()||0}catch(_){}
+  for(const f of [()=>freePacks(u),()=>giftPacks(u).length,()=>fgPrizes(u).length,()=>dgPrizes(u).length,()=>fcPrizes(u).length,()=>bkPrizes(u).length,()=>cupPrizes(u).length,()=>refPacks(u).length,()=>pkpOf(u)?1:0])try{n+=+f()||0}catch(_){}
   return n}
 function lkBetKeys(u){const gm=gameMap(),o={pk:[],pp:[]};
   try{Object.entries(betsOf(u)).forEach(([id,b])=>{if(betResult(b,gm[id])!=='open')o.pk.push('p|'+id)})}catch(_){}
@@ -7372,6 +7405,7 @@ function lkOpenNext(){const u=ME.uid;if(!u)return;
     x=fcPrizes(u)[0];if(x){packOpen(x.type,'fclb',String(x.w));return}
     x=bkPrizes(u)[0];if(x){packOpen(x.type,'bk','bk');return}
     x=cupPrizes(u)[0];if(x){packOpen(x.type,'cup',String(x.w));return}
+    x=refPacks(u)[0];if(x){packOpen(x.type,'ref',x.id);return}
     if(freePacks(u)>0){packOpen('rookie','free');return}}catch(e){console.error(e)}
   location.hash='#shop'}
 function pkpRoll(u,all){
@@ -8078,12 +8112,13 @@ function viewShop(){
     const prizes=pend+gifts+dgPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Daily ${dgNm(x.g)} challenge, ${fmtDay(x.day)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="dglb" data-d="${x.g}|${x.day}">Open prize</button></section>`).join('')+fgPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Daily ${gm} challenge, ${fmtDay(x.day)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="lb" data-d="${x.day}">Open prize</button></section>`).join('')
       +fcPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">5 Card Draw, ${fcLabel(x.w)}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="fclb" data-d="${x.w}">Open prize</button></section>`).join('')
       +bkPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>${ord[x.place]} place · ${esc(PACKS[x.type].n)}</b><small class="muted">Playoff Bracket Challenge.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="bk" data-d="bk">Open prize</button></section>`).join('')
-      +cupPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>Top scorer · ${esc(PACKS[x.type].n)}</b><small class="muted">School Cup, week ${x.w}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="cup" data-d="${x.w}">Open prize</button></section>`).join('');
+      +cupPrizes(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>Top scorer · ${esc(PACKS[x.type].n)}</b><small class="muted">School Cup, week ${x.w}.</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="cup" data-d="${x.w}">Open prize</button></section>`).join('')
+      +refPacks(ME.uid).map(x=>`<section class="card lk-free lk-prize"><div><b>Invite reward · ${esc(PACKS[x.type].n)}</b><small class="muted">${x.id==='me'?`${esc(nm(x.u))} invited you to Varsity.`:`${esc(nm(x.u))} joined with your invite.`}</small></div><button class="btn" data-act="pkOpen" data-v="${x.type}" data-h="ref" data-d="${esc(x.id)}">Open pack</button></section>`).join('');
     const myLg=myGroups().filter(g=>g.ownerId===ME.uid);
     const giftTop=`<section class="card sh-gift"><div><b>Send a gift</b><small class="muted">Any amount of tokens, or a cosmetic, to a friend.</small></div><button class="btn" data-act="gfOpen">Send a gift</button></section>`;   /* v571 (owner): Send a gift is the first card in the Shop */
     const extras=`<div>
       <section class="card sh-tro"><div><b>League trophy</b><small class="muted">${myLg.length?`Design the trophy for a league you run · ${TRO_TOK.toLocaleString()} tokens`:'Start a league to design its trophy.'}</small></div>${myLg.map(g=>`<button class="btn ghost sm" data-act="troOpen" data-gid="${esc(g.id)}">${esc(g.name)}${g.trophy?' · edit':''}</button>`).join('')}</section></div>`;
-    body=giftTop+dgShopCard()+spShopCard()+wpShopCard()+pkpBanner()+prizes+free+`<section class="card lk-adp"><div class="lk-adp-ic" aria-hidden="true">▶</div><div><b>Free pack</b><small class="muted">${adDone?'Back tomorrow for another.':'Watch a short video. Once a day.'}</small></div><button class="btn" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Back tomorrow':'Watch ad'}</button></section>
+    body=giftTop+dgShopCard()+spShopCard()+wpShopCard()+pkpBanner()+prizes+free+(refQ()?`<section class="card lk-free sh-inv"><div><b>Free ${esc(PACKS[REF_PK].n)}</b><small class="muted">Invite a friend. When they sign up with your link, you each get one, plus ${REF_PAY2.toLocaleString()} tokens.</small></div><button class="btn ghost sm" data-act="refShare">Invite</button></section>`:'')+`<section class="card lk-adp"><div class="lk-adp-ic" aria-hidden="true">▶</div><div><b>Free pack</b><small class="muted">${adDone?'Back tomorrow for another.':'Watch a short video. Once a day.'}</small></div><button class="btn" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Back tomorrow':'Watch ad'}</button></section>
       ${shopHTML()}<h3 class="sh-h">Packs</h3><div class="lk-packs">${Object.entries(PACKS).filter(([k,P])=>!P.off&&!(P.gear&&FG_SPORT==='bb')).sort((a,b)=>a[1].tok-b[1].tok)/* owner: cheapest pack first, most expensive last */.map(([k,P])=>P.pick?pkpShopCard(k,P,bal):`<article class="card lk-pack lk-${k}"><div class="lk-art">${lkArt(k,P.c,P.cards?(P.c===1?'card':'cards'):'items')}</div><h3>${esc(P.n)}</h3>
       <p class="muted">${P.spc?'Special player cards only · Prizm, Ticket, Hot Streak, Playbook and more · Epic or better':P.duo?'Duo cards only · two teammates on one double-sided card · Epic or better · unlocks parlays':P.team?'You pick the team · its player and team cards only':P.gear?'Bobblehead gear only · arm sleeves and back plates':P.cards?'Player and team cards only':P.cos?(ACH_CHANCE[k]?`Cosmetics, plus a ${ACH_CHANCE[k]}% Immortal card chance per item`:'Cosmetics only'):'Cosmetics and cards'} · ${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}${P.g?` · the last one is ${RAR[P.g].n} or better, the rest are random`:P.c===1?', random rarity':', all random'}</p>
       <details class="lk-odds"><summary>Odds</summary><ul>${Object.entries(P.odds).map(([r,p])=>`<li><span style="color:${RAR[r].c}">${RAR[r].n}</span><b>${p}%</b></li>`).join('')}${ACH_CHANCE[k]?`<li><span style="color:${RAR.x.c}">${RAR.x.n} card (per slot)</span><b>${ACH_CHANCE[k]}%</b></li>`:''}</ul><small class="muted">Each ${P.cards?'card':'item'} rolls these odds${P.g?`, except the last one, which is at least ${RAR[P.g].n}`:''}. Duplicate ${P.cards?'cards':P.cos&&!ACH_CHANCE[k]?'cosmetics':'cosmetics and cards'} turn into tokens.</small></details>
@@ -11484,7 +11519,7 @@ function viewGroups0(){
   if(nw||lp==='new'||lp==='join'){
     const bar=`<div class="fz-bar fz-top lg5-fb">${nw?'':`<button class="fz-chip fz-bk" data-act="lgBack">${FZI.back}Back</button>`}<span class="fz-now" id="lg5-stp">${nw?'Step 3 of 3':lp==='new'?'Step '+(cl.step===2?2:1)+' of 3':''}</span></div>`;
     if(!nw)return bar+(lp==='new'?newForm:joinForm);
-    return bar+`<section class="lg5-flow"><div class="lg5-st"><h2>Invite your friends</h2><p>${esc(nw.name)} is ready. Send your friends this code. They tap Join with code in Fantasy and type it in.</p>
+    return bar+`<section class="lg5-flow"><div class="lg5-st"><h2>Invite your friends</h2><p>${esc(nw.name)} is ready. Send your friends this code. They tap Join with code in Fantasy and type it in.${refQ()?` Friends new to Varsity who sign up from your text get ${refPayTxt()}, and so do you.`:''}</p>
       <div class="lg5-code"><code id="code">${esc(nw.code)}</code><button class="fz-chip" data-act="copy" data-code="${esc(nw.code)}">Copy</button></div>
       <button class="btn fz-go" data-act="${nwK==='pk'?'pklInv':'smsInv'}" data-gid="${esc(UI.lgNew.id)}">Text invite</button>
       <button class="lg5-skip" data-act="lgNewDone">Go to league</button></div></section>`;
@@ -11496,6 +11531,7 @@ function viewGroups0(){
     <ul class="fz-opts">
       <li><button data-act="lgPanel" data-v="join"><span class="fz-oi">${FZI.key}</span><span class="fz-ot"><b>Join with code</b><small>Type the invite code a friend sent you</small></span>${FZI.chev}</button></li>
       <li><button data-act="ltab" data-v="mock"><span class="fz-oi">${FZI.mock}</span><span class="fz-ot"><b>Try a mock draft</b><small>Practice against AI teams. It never counts.</small></span>${FZI.chev}</button></li>
+      ${refQ()?`<li><button data-act="refShare"><span class="fz-oi">${FZI.team}</span><span class="fz-ot"><b>Invite friends to Varsity</b><small>You each get ${refPayTxt()} when they sign up</small></span>${FZI.chev}</button></li>`:''}
     </ul>`;
   const ids=Object.keys(g.members),cw=CURW(),mem=UI.member&&g.members[UI.member]?UI.member:ME.uid;
   const st=standingsOf(g),myI=st.findIndex(x=>x.uid===ME.uid),me=st[myI];
@@ -12030,7 +12066,7 @@ function viewMe0(){
       lkNew?`${lkNew} new`:'')}
     ${row('#shop','','<span class="me5-gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>','Shop',
       fp?`${fp===1?'A free pack is':fp+' free packs are'} waiting`:'Packs and gear for tokens',fp?`${fp} free`:'')}
-    ${live&&ME.mode!=='readonly'&&ME.mode!=='offline'?row('','refShare','<span class="me5-gi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M18.5 8v6M15.5 11h6"/></svg></span>','Invite friends',`You both get ${REF_PAY} tokens when they sign up`):''}</ul>`;
+    </ul>`;
   const rwc=(()=>{if(!live)return '';const Lr=rwList(),have=rwOf(ME.uid),left=Lr.filter(([k])=>!have[k]),done=Lr.length-left.length;if(!left.length)return '';
     const open=!!UI.meRw,show=open?left:left.slice(0,2);
     return `<section class="me5-rw" aria-label="Starter rewards"><div class="me5-rwh"><h2>Starter rewards</h2><span>${done} of ${Lr.length} done</span></div>
@@ -12038,7 +12074,7 @@ function viewMe0(){
       <ul>${show.map(([k,l])=>`<li><span class="me5-cb" aria-hidden="true"></span><span>${esc(l)}</span><em>+${RW_PAY}</em></li>`).join('')}</ul>
       ${left.length>2?`<button type="button" class="me5-more" data-act="meRw" aria-expanded="${open}">${open?'Show less':`Show ${left.length-2} more`}</button>`:''}</section>`})();
   const sets=`<div class="me5-sh"><h2>Settings</h2></div><ul class="me5-gl me5-set">${row('#account','','','Account information','')}${row('','ntSettings','','Notification settings','')}${row('','tutOpen','','How Varsity works','')}${row('#privacy','','','Privacy &amp; terms','')}</ul>`;
-  const tail=lks+rwc;
+  const tail=refBanner()+lks+rwc;
   const bnK=pr&&eqOf(ME.uid,'banner'),bnH=bnK?`<div class="me-bn bn ${bnK}" style="${cosStyle(bnK)}" aria-hidden="true"></div>`:'';
   const ROLE={player:'Athlete',coach:'Coach or scorekeeper',fan:'Fan'};
   const pc=(inner,extra,edit)=>`<section class="me5-pc${bnK?' has-bn':''}">${bnH}<div class="me5-r1">${av(pr.name,pr.school,58,ME.uid)}<div class="me5-id"><b class="me5-nm">${nmC(ME.uid,esc(pr.name))}</b>${titleOf(ME.uid)?`<span class="ti r-${ITEM[eqOf(ME.uid,'title')].r}">${esc(titleOf(ME.uid))}</span>`:''}${inner}</div>${edit||`<button type="button" class="me5-edit" data-act="consent">Edit</button>`}</div>${extra||''}</section>`;
@@ -12615,10 +12651,11 @@ function dashData(){
 /* v558: referral numbers for the admin Growth page, worked out from the profiles */
 function refAdm(){const all=Object.entries(S.profiles||{}),by={};let joined=0;
   for(const [f,p] of all){if(!refOk(f,p))continue;joined++;(by[p.ref.by]=by[p.ref.by]||[]).push({u:f,at:+p.ref.at||0})}
-  const paid=Object.keys(by).reduce((a,u)=>a+Math.min(by[u].length,REF_MAX),0),tops=Object.keys(by).map(u=>({u,n:by[u].length,paid:Math.min(by[u].length,REF_MAX),last:Math.max(...by[u].map(x=>x.at))})).sort((a,b)=>b.n-a.n||b.last-a.last);
+  const paid=Object.keys(by).reduce((a,u)=>a+refKids(u).length,0),tops=Object.keys(by).map(u=>({u,n:by[u].length,paid:refKids(u).length,last:Math.max(...by[u].map(x=>x.at))})).sort((a,b)=>b.n-a.n||b.last-a.last);
   const recent=[].concat(...Object.keys(by).map(u=>by[u].map(x=>({u:x.u,by:u,at:x.at})))).sort((a,b)=>b.at-a.at).slice(0,10);
   const w7=recent.length?Object.values(by).reduce((a,l)=>a+l.filter(x=>Date.now()-x.at<7*864e5).length,0):0;
-  return {joined,paid,tokens:(paid+Math.min(joined,paid))*REF_PAY,inviters:tops.length,pct:all.length?joined/all.length:0,w7,tops,recent,total:all.length}}
+  let tokens=0;for(const [f] of all)tokens+=refBonus(f);
+  return {joined,paid,tokens,inviters:tops.length,pct:all.length?joined/all.length:0,w7,tops,recent,total:all.length}}
 const ADM_NAV=[['overview','Overview','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['usage','App usage','M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'],['growth','Growth','M3 17l6-6 4 4 8-8M15 7h6v6'],
   ['users','Users','M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6'],['schools','Schools','M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6'],['engagement','Engagement','M4 20V10M10 20V4M16 20v-7M22 20H2'],['sponsors','Sponsors & tokens','M4 5h16v14H4zM10 9l5 3-5 3z'],
   ['games','Games','M6 12h4M8 10v4M15 11h.01M18 13h.01M7 6h10a5 5 0 0 1 5 5v2a4 4 0 0 1-7 2.5L13.5 14h-3L9 15.5A4 4 0 0 1 2 13v-2a5 5 0 0 1 5-5z'],['leagues','Leagues','M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'],
@@ -12980,11 +13017,11 @@ function admPages(P,D,K,X,kpi,title,sel,hbars,dl){
     <div class="adm-grid"><div class="adm-card adm-span2"><div class="adm-ch"><h3>New vs returning people</h3><span class="adm-chip">per week</span></div><div class="adm-leg"><span><i style="background:#5B9BD5"></i>Returning</span><span><i style="background:#25C26E"></i>New</span></div>${admStack(X.weeks.map(w=>(+w.slice(5,7))+'/'+(+w.slice(8))),[{n:'returning',v:X.wkRet,c:'#5B9BD5'},{n:'new',v:X.wkNew,c:'#25C26E'}])}</div>
       <div class="adm-card"><div class="adm-ch"><h3>Sign-up funnel</h3><span class="adm-chip">all time</span></div><div class="adm-fun">${X.funnel.map(([l,v],i)=>`<div><div class="adm-fun-h"><span>${esc(l)}</span><b>${v}</b></div><span class="adm-hbt"><i style="width:${v/f0*100}%;background:${['#5B9BD5','#A78BFA','#25C26E','#25C26E','#D9A441','#E5404F'][i]}"></i></span><small>${Math.round(v/f0*100)}% of sign-ups${i&&i<5?` · ${Math.round(v/Math.max(1,X.funnel[i-1][1])*100)}% of the step before`:''}</small></div>`).join('')}</div></div>
       ${(()=>{const R=refAdm(),ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
-        return `<div class="adm-card adm-span2"><div class="adm-ch"><h3>Invite link</h3><span class="adm-chip">${REF_PAY} tokens each</span></div>
+        return `<div class="adm-card adm-span2"><div class="adm-ch"><h3>Invite link</h3><span class="adm-chip">${REF_PAY2.toLocaleString()} tokens + pack each</span></div>
         <div class="adm-glance"><div><small>Joined by invite</small><b>${R.joined}</b></div><div><small>Share of all accounts</small><b>${Math.round(R.pct*100)}%</b></div><div><small>This week</small><b>${R.w7}</b></div><div><small>People who invited</small><b>${R.inviters}</b></div><div><small>Tokens paid out</small><b>${R.tokens.toLocaleString()}</b></div></div>
-        ${R.tops.length?`<div class="adm-tw"><table class="adm-t"><thead><tr><th>Top inviters</th><th>School</th><th class="n">Friends</th><th class="n">Tokens</th><th class="n">Last invite</th></tr></thead><tbody>${R.tops.slice(0,10).map(x=>`<tr><td>${esc(nm(x.u))}</td><td>${esc((S.profiles[x.u]||{}).school||'')}</td><td class="n">${x.n}${x.n>REF_MAX?' <span class="adm-mut">(limit '+REF_MAX+')</span>':''}</td><td class="n">${(x.paid*REF_PAY).toLocaleString()}</td><td class="n adm-mut">${ago(x.last)}</td></tr>`).join('')}</tbody></table></div>
+        ${R.tops.length?`<div class="adm-tw"><table class="adm-t"><thead><tr><th>Top inviters</th><th>School</th><th class="n">Friends</th><th class="n">Tokens</th><th class="n">Last invite</th></tr></thead><tbody>${R.tops.slice(0,10).map(x=>`<tr><td>${esc(nm(x.u))}</td><td>${esc((S.profiles[x.u]||{}).school||'')}</td><td class="n">${x.n}${x.n>refKids(x.u).length?' <span class="adm-mut">('+(x.n-refKids(x.u).length)+' old over limit)</span>':''}</td><td class="n">${refKids(x.u).reduce((a,y)=>a+refAmt(y),0).toLocaleString()}</td><td class="n adm-mut">${ago(x.last)}</td></tr>`).join('')}</tbody></table></div>
         <div class="adm-tw" style="margin-top:12px"><table class="adm-t"><thead><tr><th>Newest sign-ups by invite</th><th>Invited by</th><th class="n">When</th></tr></thead><tbody>${R.recent.map(x=>`<tr><td>${esc(nm(x.u))}</td><td>${esc(nm(x.by))}</td><td class="n adm-mut">${ago(x.at)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="adm-mut" style="margin:12px 0 0">Nobody has joined through an invite link yet. The link is in each person\'s Get tokens window and on the Fantasy tab.</p>'}
-        <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Both people get ${REF_PAY} tokens (in football and basketball) once the new person finishes their profile. Only brand-new accounts count, and each person's first ${REF_MAX} friends pay out.</p></div>`})()}
+        <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Invites from v975 on: both people get ${refPayTxt()} (in football and in basketball) once the new person finishes their profile, with no friend limit. Older invites keep ${REF_PAY} tokens each for the first ${REF_MAX} friends. Only brand-new accounts count.</p></div>`})()}
       <div class="adm-card adm-span2"><div class="adm-ch"><h3>Busiest times</h3><span class="adm-chip">time on the app</span></div>${admHeat(X.hr)}</div>
       <div class="adm-card"><div class="adm-ch"><h3>Weekly groups</h3><span class="adm-chip">% back each week</span></div><div class="adm-tw"><table class="adm-t adm-coh"><thead><tr><th>Joined week of</th><th class="n">People</th><th class="n">W1</th><th class="n">W2</th><th class="n">W3</th><th class="n">W4</th></tr></thead><tbody>
       ${X.cohorts.map(c=>`<tr><td>${+c.w.slice(5,7)}/${+c.w.slice(8)}</td><td class="n">${c.n}</td>${c.cells.map(v=>v==null?'<td class="n adm-mut">—</td>':`<td class="n"><span class="adm-cell" style="background:rgba(34,176,125,${(.1+v*.8).toFixed(2)})">${Math.round(v*100)}%</span></td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>`}
@@ -13359,7 +13396,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.t2a&&document.qu
 /* league invite as a text message: opens Messages with the invite written; on a computer the message is copied instead */
 function invText(g){const bb=typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb',st=draftInfo(g).status;
   const when=st==='pending'?' Get in before the draft starts.':st==='live'?' The draft is live right now!':'';
-  return `Join my ${bb?'basketball':'football'} league "${g.name}" on Varsity ${bb?'🏀':'🏈'}${when}\n\nTap to join: ${SITE_URL}#join=${g.code}`}
+  return `Join my ${bb?'basketball':'football'} league "${g.name}" on Varsity ${bb?'🏀':'🏈'}${when}\n\nTap to join: ${SITE_URL}${refQ()}#join=${g.code}${refTail()}`}
 function smsInvite(g){const m=invText(g),phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
   if(phone)location.href='sms:?&body='+encodeURIComponent(m);else copyText(m,'Invite message copied. Paste it into a text.')}
 async function copyText(text,okMsg,sel){
@@ -13620,7 +13657,7 @@ document.addEventListener('click',async e=>{
   else if(a==='pklSel'){UI.lgMenu=false;UI.pkli=t.dataset.v;UI.pkls={};UI.pklw=null;UI.lgk='pk';render()}
   else if(a==='pklNew'){UI.pklNew=!UI.pklNew;render()}
   else if(a==='pklWk'){UI.pklw=+t.dataset.w;render()}
-  else if(a==='pklInv'){const g=S.fgroups[t.dataset.gid];if(g){const bb=FG_SPORT==='bb',m=`Join my ${bb?'basketball':'football'} Pick ’em league "${g.name}" on Varsity. Pick every game each week and see who’s most accurate.\n\nOpen ${SITE_URL}#groups, tap Join with code, and enter ${g.code}`;
+  else if(a==='pklInv'){const g=S.fgroups[t.dataset.gid];if(g){const bb=FG_SPORT==='bb',m=`Join my ${bb?'basketball':'football'} Pick ’em league "${g.name}" on Varsity. Pick every game each week and see who’s most accurate.\n\nOpen ${SITE_URL}${refQ()}#groups, tap Join with code, and enter ${g.code}${refTail()}`;
       const phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);if(phone)location.href='sms:?&body='+encodeURIComponent(m);else copyText(m,'Invite message copied. Paste it into a text.')}}
   else if(a==='pklPick'){const id=t.dataset.g,sd=t.dataset.s,cur=(UI.pkls||{})[id]||pklOf(ME.uid)[id];UI.pkls=Object.assign({},UI.pkls);if(cur===sd&&!pklOf(ME.uid)[id])delete UI.pkls[id];else if(pklOf(ME.uid)[id]===sd)delete UI.pkls[id];else UI.pkls[id]=sd;render(true)}
   else if(a==='cupWin'){UI.cupWin=!UI.cupWin;render(true)}

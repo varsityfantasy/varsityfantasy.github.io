@@ -3,7 +3,7 @@ function guestGate(){if(!window.AUTH_READY&&NEEDS_SERVER)return;if(ME.mode==='li
 window.addEventListener('hashchange',route);
 /* phones: swipe a player card (or notifications) down to close it. Works when the sheet is scrolled to the top. */
 (()=>{let y0=0,x0=0,dy=0,t0=0,dp=null,drag=false;
-  document.addEventListener('touchstart',e=>{const d=e.target.closest('.dr .dp');if(!d||innerWidth>=760||e.touches.length>1)return;
+  document.addEventListener('touchstart',e=>{const d=e.target.closest('.dr .dp');if(!d||d.closest('#drawer')||innerWidth>=760||e.touches.length>1)return;
     if(d.scrollTop>0&&!e.target.closest('.dh'))return;dp=d;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;t0=Date.now();drag=false},{passive:true});
   document.addEventListener('touchmove',e=>{if(!dp)return;const y=e.touches[0].clientY-y0,x=e.touches[0].clientX-x0;
     if(!drag){if(Math.abs(y)<8)return;if(y<0||Math.abs(x)>Math.abs(y)||(dp.scrollTop>0&&!e.target.closest('.dh'))){dp=null;return}drag=true;dp.style.transition='none'}

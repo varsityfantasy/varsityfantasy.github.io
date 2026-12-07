@@ -150,8 +150,8 @@ function tmSheet(o){
     +bx('Streak',st,done.length?'current':'')
     +bx('Schedule',sos?Math.round(sos.pct*100)+'%':'—',sos?sos.label+' · #'+fmtK(sos.rank):'opponents’ win %')
     +bx('Last 5',done.length?`<span class="tm-form">${done.slice(-5).map(g=>`<i class="${g.res}">${g.res}</i>`).join('')}</span>`:'—','');
-  return `<aside class="dp tm-dp" role="dialog" aria-modal="true" aria-label="${esc(o.name)}">
-    <div class="dh"><div class="dhl">${o.logo}<div><h2>${esc(o.name)}</h2><div class="sub"><span>${esc(o.sub||'')}</span></div></div></div><div class="dh-btns"><button class="btn ghost sm" data-act="close" id="dclose">Close</button></div></div>
+  return `<aside class="dp tm-dp" role="dialog" aria-modal="true" aria-label="${esc(o.name)}"><div class="t2-back dp-back"><button type="button" data-act="close" id="dclose">${t2ic('back',2.4)}<span>Back</span></button></div>
+    <div class="dh"><div class="dhl">${o.logo}<div><h2>${esc(o.name)}</h2><div class="sub"><span>${esc(o.sub||'')}</span></div></div></div></div>
     <div class="tm-bxs">${boxes}</div>${tmTabs(o.T,o.nInj)}${o.body}</aside>`;
 }
 /* game by game: one bar per finished game, up for a win, down for a loss, height = margin */
@@ -176,7 +176,7 @@ function tmMakeup(ps){
   return tmSh('Roster makeup',P.length+' players')+(cn?`<div class="tm-mkr">${seg(cl,cn)}</div>`:'')+`<div class="tm-mkr tm-mkp">${seg(Object.fromEntries(Object.entries(pos).sort((a,b)=>b[1]-a[1])),P.length)}</div>`;
 }
 function openTeam(st){
-  UI.tmS=st;if(!UI.ttab)UI.ttab='ov';const d=$('#drawer');if(!d)return;
+  UI.tmS=st;UI.tmBack=null;if(!UI.ttab)UI.ttab='ov';const d=$('#drawer');if(!d)return;
   drawTeam(true);sheetPush();
 }
 function drawTeam(fresh){

@@ -89,3 +89,10 @@
 .pko-up i:nth-child(1){animation-delay:.3s}.pko-up i:nth-child(2){animation-delay:.15s}
 .pko-c .pko-eqb{position:absolute;bottom:-32px;left:50%;transform:translateX(-50%);z-index:4;background:#2fe36b;color:#06240f;border:0;font-weight:800;padding:5px 14px;white-space:nowrap}
 @keyframes pkoUp{0%,100%{opacity:.65}50%{opacity:1}}
+
+/* v993 (owner): player and team open as full pages, not sheets: #drawer covers the screen on the night background, content column centered on wide screens */
+#drawer.dr{background:var(--bg);backdrop-filter:none;display:block}
+#drawer .dp{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;background:var(--bg);box-shadow:none;transform:none;
+  padding:max(14px,env(safe-area-inset-top,0px)) max(16px,calc((100% - 760px)/2),env(safe-area-inset-right,0px)) max(28px,env(safe-area-inset-bottom,0px)) max(16px,calc((100% - 760px)/2),env(safe-area-inset-left,0px))}
+#drawer .dp::before{display:none!important}
+#drawer .dp-back{margin:0 0 2px}

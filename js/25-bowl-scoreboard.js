@@ -179,8 +179,8 @@ function sbPlayerSheet(id,gi){
   const same=D.players.map((y,i)=>({y,i})).filter(o=>o.y[2]===r[2]),prk=same.findIndex(o=>o.i===gi)+1;
   const rows=keys.filter(k=>st[k]).map(k=>[k,st[k]]);
   const tr=rows.map(([k,v])=>`<tr><td>${esc(LABEL[k]||k)}</td><td class="n">${Math.round(v*10)/10}</td><td class="n">${(PTS[k]||0)?f1(v*PTS[k]):'—'}</td></tr>`).join('');
-  return `<aside class="dp" role="dialog" aria-modal="true" aria-label="${esc(r[0])}">
-    <div class="dh"><div class="dhl">${av(r[0],r[1],56)}<div><h2>${gi<10?`<span class="nmt">${esc(r[0])}<em class="top10">TOP 10</em></span>`:esc(r[0])}</h2><div class="sub">${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}, ${r[3]} game${r[3]===1?'':'s'}</span></div></div></div><div class="dh-btns"><button class="btn ghost sm" data-act="close" id="dclose">Close</button></div></div>
+  return `<aside class="dp" role="dialog" aria-modal="true" aria-label="${esc(r[0])}"><div class="t2-back dp-back"><button type="button" data-act="close" id="dclose">${t2ic('back',2.4)}<span>Back</span></button></div>
+    <div class="dh"><div class="dhl">${av(r[0],r[1],56)}<div><h2>${gi<10?`<span class="nmt">${esc(r[0])}<em class="top10">TOP 10</em></span>`:esc(r[0])}</h2><div class="sub">${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}, ${r[3]} game${r[3]===1?'':'s'}</span></div></div></div></div>
     <div class="big"><div><span class="lbl">Season pts</span><b>${f1(r[4])}</b></div><div><span class="lbl">Per game</span><b>${f1(per)}</b></div><div><span class="lbl">${r[2]?esc(r[2])+' rank':'Rank'}</span><b>#${r[2]?prk:gi+1}</b></div></div>
     <div class="sx-tiles" style="margin:10px 0"><div class="sx-tile"><div class="sx-tb"><b>#${gi+1}</b><small>in ${esc(SECTIONS[id].name)}</small></div></div><div class="sx-tile"><div class="sx-tb"><b>${esc(line(pos,st))}</b><small>season line</small></div></div></div>
     <div class="scroll"><table><thead><tr><th>Stat</th><th class="n">Total</th><th class="n">Pts</th></tr></thead><tbody>${tr}</tbody></table></div>

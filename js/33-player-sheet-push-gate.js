@@ -1,6 +1,6 @@
 function openPlayer(key){
   const p=pByKey(key);if(!p)return;
-  const d=$("#drawer");d.dataset.id=key;delete d.dataset.tm;{const h=drawerHTML(p);d.innerHTML=h;d.__html=h}d.hidden=false;
+  const d=$("#drawer");UI.tmBack=d&&!d.hidden&&d.dataset.tm&&UI.tmS?UI.tmS:(d&&!d.hidden&&d.dataset.id?UI.tmBack:null);d.dataset.id=key;delete d.dataset.tm;{const h=drawerHTML(p);d.innerHTML=h;d.__html=h}d.hidden=false;
   const c=$('#dclose');if(c)c.focus();
   sheetPush();
 }
@@ -8,9 +8,11 @@ function openPlayer(key){
    opening a sheet adds a history entry, Back removes it, and a popstate closes the sheet */
 let SHEET=false;
 function sheetPush(){if(SHEET)return;try{history.pushState({sheet:1},'',location.href);SHEET=true}catch(_){}}
-function sheetClose(){if(SHEET){try{history.back();return}catch(_){SHEET=false}}closePlayer();closeNotes()}
-window.addEventListener('popstate',()=>{if(SHEET){SHEET=false;closePlayer();closeNotes()}});
-function closePlayer(){closeCard();const d=$('#drawer');if(!d)return;d.hidden=true;d.innerHTML='';delete d.dataset.id;delete d.dataset.tm;UI.tmS=null}   /* v897: null-safe (error log: '#drawer' missing on some devices) */
+function sheetClose(){if(SHEET){try{history.back();return}catch(_){SHEET=false}}closePlayer(1);closeNotes()}
+window.addEventListener('popstate',()=>{if(SHEET){SHEET=false;closePlayer(1);closeNotes()}});
+function closePlayer(back){closeCard();const d=$('#drawer');if(!d)return;
+  if(back&&UI.tmBack&&d.dataset.id&&!d.hidden){UI.tmS=UI.tmBack;UI.tmBack=null;drawTeam(true);sheetPush();return}   /* v993: Back on a player opened from a team page goes back to the team */
+  UI.tmBack=null;d.hidden=true;d.innerHTML='';delete d.dataset.id;delete d.dataset.tm;UI.tmS=null}   /* v897: null-safe (error log: '#drawer' missing on some devices) */
 /* live refresh of an open player card: unchanged -> leave it alone; changed -> redraw but keep the scroll position (no focus jump) */
 function refreshDrawer(){const d=$('#drawer');if(!d.hidden&&d.dataset.tm&&!d.dataset.id&&UI.tmS){drawTeam(false);return}if(!d.hidden&&d.dataset.id){const p=pByKey(d.dataset.id);if(!p){closePlayer();return}
   const h=drawerHTML(p);if(h===d.__html)return;const sp=d.querySelector('.dp'),y=sp?sp.scrollTop:0;d.innerHTML=h;d.__html=h;const np=d.querySelector('.dp');if(np){np.style.animation='none';np.scrollTop=y}}}

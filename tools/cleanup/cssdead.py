@@ -1,9 +1,9 @@
 """Find dead CSS in index.html.
   A) declarations redefined later by the exact same selector (same or unconditional context, same/greater !important)
   B) whole rules whose selector names a class/id that appears nowhere in the app's HTML/JS (or tools that inject markup)
-Writes plan to cssplan.json; with --apply writes index.html."""
+Writes plan to cssplan.json; with --apply writes the changed css/ files back (v993 split)."""
 import re,sys,json,os
-import os;ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))+'/';src=open(ROOT+'index.html').read()
+import os;ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))+'/';import sys as _s;_s.path.insert(0,ROOT+'tools');import appsrc;src=appsrc.read_app(ROOT)   # v993: the split css/ + js/ files, inlined
 # --- scan <style> blocks
 blocks=[(m.start(1),m.end(1)) for m in re.finditer(r'<style[^>]*>(.*?)</style>',src,re.S)]
 def skip_ws_comments(s,i,end):
@@ -228,7 +228,7 @@ json.dump(edits,open(os.environ.get('CSSPLAN','/tmp/cssplan.json'),'w'))
 if '--apply' in sys.argv:
     out=src
     for a,b,k,_ in sorted(edits,reverse=True):out=out[:a]+(k[4:] if k.startswith('sel:') else '')+out[b:]
-    open(ROOT+'index.html','w').write(out);print('applied',len(src)//1024,'->',len(out)//1024,'KB')
+    appsrc.write_back(ROOT,out);print('applied',len(src)//1024,'->',len(out)//1024,'KB')
 if '--why' in sys.argv:
     import random;random.seed(1)
     for ri,st in random.sample(sorted(crossdead),12):

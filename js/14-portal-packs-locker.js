@@ -1,0 +1,247 @@
+function tpListSheet(id,r){
+  const c=cardInfo(id),R=RAR[r],sug=Math.max(5,(SELL[r]||5)*3);
+  confirmBox('List '+c.name+' ('+R.n+')',`<span class="tp-f"><label>Starting bid (tokens)<input id="tp-s" type="number" min="1" inputmode="numeric" value="${sug}"></label>
+    <label>Buy-now price (optional)<input id="tp-b" type="number" min="1" inputmode="numeric" placeholder="none"></label>
+    <label>Lasts<select id="tp-h">${TP_HRS.map(h=>`<option value="${h}" ${h===24?'selected':''}>${h===1?'1 hour':h<24?h+' hours':h/24+(h===24?' day':' days')}</option>`).join('')}</select></label></span>
+    <small class="muted">The card leaves your locker until it sells or ends. ${TP_FEE}% fee on the sale.</small>`,'List it',async()=>{
+      const s=Math.round(+$('#tp-s').value),bn=$('#tp-b').value?Math.round(+$('#tp-b').value):null,h=+$('#tp-h').value;
+      if(!(s>=1)){say('Enter a starting bid.');return}if(bn!=null&&bn<=s){say('Buy now has to be above the starting bid.');return}
+      if(await tpCall('tp_list',{p_pre:tpPre(),p_card:id,p_ver:r,p_start:s,p_buy:bn,p_hours:h},'Listed on the Transfer Portal')){TP.tab='mine';render()}})}
+function tpBidSheet(l){
+  const c=cardInfo(l.card),min=tpMin(l),bal=bank(ME.uid);
+  confirmBox('Bid on '+c.name,`<span class="tp-f"><label>Your bid (min ${min})<input id="tp-a" type="number" min="${min}" inputmode="numeric" value="${min}"></label></span><small class="muted">You have ${Math.round(bal)} tokens. Your bid is held until you are outbid or it ends. If you win, the card lands in your locker.</small>`,'Place bid',async()=>{
+    const a=Math.round(+$('#tp-a').value);if(!(a>=min)){say('Bid at least '+min+' tokens.');return}
+    await tpCall('tp_bid',{p_id:l.id,p_amt:a,p_bal:Math.round(bank(ME.uid))},'Bid placed')})}
+
+/* v437 (owner): card-for-card trades. Server: tools/sql/transfer_trades.sql (owner runs it once). The proposer's card is held while the offer is open. */
+const trMini=(id,r,z)=>{const c=cardInfo(id),R=RAR[r]||RAR.c;return `<span class="tr-m" style="--rc:${R.c}">${cardArt(id,r,z||64)}<b>${esc(c.name)}</b><small style="color:${R.c}">${R.n}</small></span>`};
+const trUsers=()=>{const q=nmNorm(TRX.q||'');return Object.keys(S.picks).filter(u=>u!==ME.uid&&S.profiles[u]&&Object.keys(cardsOf(u)).some(id=>cardVers(u,id).length)).map(u=>({u,n:nm(u)})).filter(x=>!q||nmNorm(x.n).includes(q)).sort((a,b)=>a.n.localeCompare(b.n)).slice(0,12)};
+const trUsersHTML=()=>{const L=trUsers();return L.length?L.map(x=>`<button type="button" class="tr-u" data-act="trTo" data-id="${esc(x.u)}"><b>${esc(x.n)}</b><small class="muted">${Object.keys(cardsOf(x.u)).filter(id=>cardVers(x.u,id).length).length} cards</small></button>`).join(''):'<p class="empty">No players found.</p>'};
+function trPick(u,mine,sel,act){const own=cardsOf(u),other=cardsOf(mine?ME.uid:TRX.to),items=[];
+  Object.keys(own).forEach(id=>cardVers(u,id).forEach(r=>{if(!cardVers(mine?TRX.to:ME.uid,id).includes(r))items.push({id,r})}));
+  const ord={m:0,x:0,l:1,e:2,r:3,u:4,c:5};items.sort((a,b)=>ord[a.r]-ord[b.r]||cardInfo(a.id).name.localeCompare(cardInfo(b.id).name));
+  return items.length?`<div class="tp-sell">${items.map(x=>{const c=cardInfo(x.id),R=RAR[x.r],on=sel&&sel.id===x.id&&sel.r===x.r;return `<button type="button" class="card tp-s${on?' on':''}" style="--rc:${R.c}" aria-pressed="${on}" data-act="${act}" data-id="${esc(x.id)}" data-r="${x.r}">${cardArt(x.id,x.r,c.duo?80:56)}<b>${esc(c.name)}</b><small style="color:${R.c}">${R.n}</small></button>`}).join('')}</div>`:'<p class="empty">No cards to pick from.</p>'}
+function trHTML(){
+  if(!TP.trOk)return `<p class="empty">Trading is not open yet${TP.trErr?' ('+esc(TP.trErr)+')':''}. Try again soon.</p>`;
+  const me=ME.uid,P=TP.tr.filter(x=>x.status==='pending'),inc=P.filter(x=>x.to_uid===me),out=P.filter(x=>x.from_uid===me),done=TP.tr.filter(x=>x.status!=='pending').slice(0,8);
+  const row=(x,kind)=>{const who=kind==='in'?x.from_uid:x.to_uid;
+    return `<article class="card tr-row"><div class="tr-top"><b>${kind==='in'?esc(nm(who))+' offers you a trade':'Your offer to '+esc(nm(who))}</b></div><div class="tr-pair">${trMini(x.give_card,x.give_ver)}<span class="tr-sw" aria-hidden="true">⇄</span>${trMini(x.want_card,x.want_ver)}</div><div class="tr-lb"><small class="muted">${kind==='in'?'You get the first card and give the second.':'You give the first card and get the second.'}</small></div><div class="tp-bt">${kind==='in'?`<button class="btn sm" data-act="trAccept" data-id="${x.id}">Accept</button><button class="btn ghost sm" data-act="trDecline" data-id="${x.id}">Decline</button>`:`<button class="btn ghost sm" data-act="trCancel" data-id="${x.id}">Take it back</button>`}</div></article>`};
+  const stl={accepted:'Accepted',declined:'Declined',cancelled:'Cancelled',expired:'Ended with no answer, card returned'};
+  const hist=x=>`<article class="card tr-row tr-done"><div class="tr-top"><b>${x.from_uid===me?'To '+esc(nm(x.to_uid)):'From '+esc(nm(x.from_uid))}</b><small class="muted"> · ${stl[x.status]||x.status}</small></div><div class="tr-pair">${trMini(x.give_card,x.give_ver,44)}<span class="tr-sw" aria-hidden="true">⇄</span>${trMini(x.want_card,x.want_ver,44)}</div></article>`;
+  let prop;
+  if(!TRX.to)prop=`<section class="card tr-new"><h3>Propose a trade</h3><p class="muted">Pick a player to trade with.</p><input id="tr-q" class="pt-q" type="search" placeholder="Search players" autocomplete="off" value="${esc(TRX.q||'')}" aria-label="Search players"><div id="tr-users" class="tr-users">${trUsersHTML()}</div></section>`;
+  else{const ok=TRX.give&&TRX.want;
+    prop=`<section class="card tr-new"><div class="qh"><h3>Trade with ${esc(nm(TRX.to))}</h3><button type="button" class="btn ghost sm" data-act="trClear">Change player</button></div>
+      <h4 class="tr-h">You give</h4>${trPick(me,true,TRX.give,'trGive')}<h4 class="tr-h">You get</h4>${trPick(TRX.to,false,TRX.want,'trWant')}
+      ${ok?`<div class="tr-pair tr-sum">${trMini(TRX.give.id,TRX.give.r)}<span class="tr-sw" aria-hidden="true">⇄</span>${trMini(TRX.want.id,TRX.want.r)}</div>`:''}
+      <div class="gbtns"><button class="btn" data-act="trSend" ${ok?'':'disabled'}>Send trade offer</button></div><small class="muted">Your card is held while the offer is open. If ${esc(nm(TRX.to))} declines or doesn’t answer in 7 days, it comes back.</small></section>`}
+  return (inc.length?`<h3 class="tr-sec">Offers to you</h3>`+inc.map(x=>row(x,'in')).join(''):'')+prop+(out.length?`<h3 class="tr-sec">Your open offers</h3>`+out.map(x=>row(x,'out')).join(''):'')+(done.length?`<h3 class="tr-sec">Recent</h3>`+done.map(hist).join(''):'')}
+document.addEventListener('input',e=>{const q=e.target&&e.target.id==='tr-q';if(!q)return;TRX.q=e.target.value;const u=document.getElementById('tr-users');if(u)u.innerHTML=trUsersHTML()});
+setInterval(()=>{if(UI.view!=='portal'||document.hidden)return;const n=Date.now();let end=0;document.querySelectorAll('.tp-left').forEach(e=>{const ms=+e.dataset.e-n;e.textContent=tpLeft(ms);if(ms<=0)end=1});if(end)tpLoad(true);else if(n-TP.t>15000)tpLoad(true)},1000);
+const cardTag=(u,id)=>{const p=cardPct(u,id);return p?`<span class="cb-tag" title="You own this card">Card +${p}%</span>`:''};
+function rollGear(r){let i=RAR_ORD.indexOf(r);for(;i>=0;i--){const pool=ITEMS.filter(x=>x.r===RAR_ORD[i]&&BH_K.includes(x.k));if(pool.length)return pool[fcRnd(pool.length)].id}return 'bhs_black'}
+function rollItem(r,cosOnly){const pool=ITEMS.filter(x=>x.r===r&&!x.ex&&itemSp(x)&&!BH_K.includes(x.k)),use=pool.filter(x=>x.k==='perk'||x.k==='tboost'),cos=pool.filter(x=>!(x.k==='perk'||x.k==='tboost'));
+  const P=use.length&&!(cosOnly&&cos.length)&&(!cos.length||fcRnd(100)<18)?use:cos;return P[fcRnd(P.length)].id}
+/* v571 (owner): the admin dashboard counts opened packs. Each open adds to inv.pk (by pack), inv.ph (by where it came from: tokens, free, ad, gift, prize...) and inv.pd (by day). Opens before v571 are only in inv.n. */
+function pkTrack(v,type,how){const b=o=>Object.assign({},o),pk=b(v.pk),ph=b(v.ph),pd=b(v.pd),d=TODAY();pk[type]=(+pk[type]||0)+1;ph[how]=(+ph[how]||0)+1;pd[d]=(+pd[d]||0)+1;return {pk,ph,pd}}
+async function packOpen(type,how,day,team){
+  const P=PACKS[type];if(!P)return;
+  if(!ME.uid||ME.mode==='guest'){try{openAuth()}catch(_){}return}
+  if(mustSetup()){setupCheck();return}
+  if(P.team&&!team){ptSheet(type,how,day);return}
+  if(ME.mode==='readonly'||ME.mode==='offline'){say('Can’t open packs right now.');return}
+  if(how==='tok'&&bank(ME.uid)<P.tok){say(`You need ${P.tok} tokens for the ${P.n}.`);return}
+  if(how==='duog'&&!dgCan()){say('You already opened your Duo gift.');return}
+  if(how==='free'&&freePacks(ME.uid)<1){say('No free packs right now.');return}
+  if(how==='ad'&&((invOf(ME.uid).fr||{}).ad===TODAY())){say('You already got today’s free pack. Come back tomorrow.');return}
+  if(how==='dglb'&&!dgPrizes(ME.uid).some(x=>x.g+'|'+x.day===day&&x.type===type)){say('That prize was already opened.');return}
+  if(how==='lb'&&!fgPrizes(ME.uid).some(x=>x.day===day&&x.type===type)){say('That prize was already opened.');return}
+  if(how==='gift'&&!giftPacks(ME.uid).some(x=>x.id===day&&x.type===type)){say('That pack was already opened.');return}
+  if(how==='bk'&&!bkPrizes(ME.uid).some(x=>x.type===type)){say('That prize was already opened.');return}
+  if(how==='cup'&&!cupPrizes(ME.uid).some(x=>String(x.w)===String(day))){say('That prize was already opened.');return}
+  if(how==='ref'&&!refPacks(ME.uid).some(x=>x.id===day&&x.type===type)){say('That pack was already opened.');return}
+  if(how==='fclb'&&!fcPrizes(ME.uid).some(x=>String(x.w)===String(day)&&x.type===type)){say('That prize was already opened.');return}
+  const v=invOf(ME.uid),it=Object.assign({},v.it),got=[];let dup=0;
+  const cards=Object.assign({},v.cards);let gotCard=false;
+  /* owner Nov 29: chance of a special card is per PACK (at most one), not per card: Rookie 1%, Pro 2.5%, Pick Your Team 5%, Player + Team 10%, Champion 25%. That slot is Epic+ (Immortal 1%). */
+  const spSlot=!P.spc&&fcRnd(10000)<(SPC_PACK[type]||0)*100?fcRnd(P.c):-1;
+  for(let i=0;i<P.c;i++){let r=rollRarity(P.odds,i===P.c-1?P.g:'');
+    if(i===spSlot){r=SPC_R.includes(r)?r:(fcRnd(100)<1?'x':rollRarity({e:73,l:22,m:5}));
+      const st=Object.keys(SPEC)[fcRnd(Object.keys(SPEC).length)],pk=P.team?bandPick(players().filter(p=>!p.sample&&!/x$/.test(p.key)&&p.school===team).map(p=>'pc:'+p.key),r):'',cid=P.team?(pk?'sc:'+st+':'+pk.slice(3):''):rollSpec(st,r);
+      if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
+    if(P.spc){const cid=rollSpec(P.each?Object.keys(SPEC)[i%Object.keys(SPEC).length]:'',r);if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
+    if(P.duo){const cid=team?rollDuoTeam(team):rollDuo();if(cid){const dr=duoRar(cid),cur=Object.assign({},cards[cid]),isDup=Object.keys(cur).some(k=>cur[k]);if(isDup)dup+=RAR[dr].dup;else{cur[dr]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r:dr,dup:isDup});continue}}
+    if(P.team){const cid=rollTeamCard(team,r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
+    if(fcRnd(10000)<(ACH_CHANCE[type]||0)*100){const aid=rollAch();if(aid){const cur=Object.assign({},cards[aid]),isDup=!!cur.x;if(isDup)dup+=RAR.x.dup;else{cur.x=1;cards[aid]=cur;gotCard=true}got.push({card:aid,r:'x',dup:isDup});continue}}
+    if(!P.cos&&!P.gear&&(P.cards||fcRnd(100)<CARD_CHANCE)){let cid=rollCard(r);if(P.cards)for(let k=0;!cid&&k<5;k++)cid=rollCard(r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
+    const id=P.gear?rollGear(r):rollItem(r,!!P.cos);
+    const was=Math.max(+it[id]||0,invHas(ME.uid,id)),isDup=isCos(id)&&was>0;if(isDup)dup+=RAR[r].dup;else it[id]=(+it[id]||0)+1;got.push({id,r,dup:isDup})}
+  const patch=Object.assign({it,n:(+v.n||0)+1},pkTrack(v,type,how));if(gotCard)patch.cards=cards;
+  if(how==='tok')patch.sp=(+v.sp||0)+P.tok;
+  if(dup)patch.dup=(+v.dup||0)+dup;
+  if(how==='free'){const fr=Object.assign({},v.fr);if(!fr.st)fr.st=NOW();else fr.d7=(+fr.d7||0)+1;patch.fr=fr}
+  if(how==='ad'){patch.fr=Object.assign({},v.fr,{ad:TODAY()})}
+  if(how==='duog'){patch.fr=Object.assign({},v.fr,{duog:NOW()})}
+  if(how==='dglb'){patch.fr=Object.assign({},v.fr,{dg:Object.assign({},(v.fr||{}).dg,{[day]:1})})}
+  if(how==='lb'){patch.fr=Object.assign({},v.fr,{lb:Object.assign({},(v.fr||{}).lb,{[day]:1})})}
+  if(how==='gift'){patch.fr=Object.assign({},v.fr,{gpo:Object.assign({},(v.fr||{}).gpo,{[day]:1})})}
+  if(how==='bk'){patch.fr=Object.assign({},v.fr,{bk:1})}
+  if(how==='cup'){patch.fr=Object.assign({},v.fr,{cup:Object.assign({},(v.fr||{}).cup,{[day]:1})})}
+  if(how==='ref'){patch.fr=Object.assign({},v.fr,{ref:Object.assign({},(v.fr||{}).ref,{[day]:1})})}
+  if(how==='fclb'){patch.fr=Object.assign({},v.fr,{fc:Object.assign({},(v.fr||{}).fc,{[day]:1})})}
+  const prevPk=S.picks[ME.uid];   /* a failed save puts everything back (tokens, cards, free-pack flags) */
+  S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
+  try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=prevPk;say('That did not save. Try again.');try{render()}catch(_){}return}
+  packShow(P,got);
+}
+/* ---------- Pick 1 of 5 pack (v366, owner) ----------
+   Buy it in the Shop: you get 5 players and keep 1. One is a Top 10 Immortal card (+400%; it prefers one you don't own yet), the other
+   four are Rare or better player cards. The offer is saved the moment you pay, in inv.pkp = {o:['<card id>|<rarity>',...], g:<index of the
+   Top 10 card>, t, d}, so closing the app keeps it waiting in the Shop (d=1 once you have picked; then o is empty). A FIFA-style walkout
+   (position, team, best stat, then the player) plays for the Top 10 player, then the pick screen. Your pick is final; the other four go back. */
+const posOf=q=>q.pos==='DEF'?(q.sub||'DEF'):q.pos;
+const pkpOf=u=>{const p=invOf(u).pkp;return p&&!p.d&&Array.isArray(p.o)&&p.o.length?p:null};
+/* v416 (owner): the header Locker button has a red badge = packs waiting to be opened + bets that have a result you have not looked at.
+   "Looked at" = you opened Pick ’em (its picks) or Player props (props + parlays) after they were settled. Kept per device in localStorage vs-betseen-<uid>. */
+function lkPacksWaiting(u){let n=0;if(!u)return 0;
+  for(const f of [()=>freePacks(u),()=>giftPacks(u).length,()=>fgPrizes(u).length,()=>dgPrizes(u).length,()=>fcPrizes(u).length,()=>bkPrizes(u).length,()=>cupPrizes(u).length,()=>refPacks(u).length,()=>pkpOf(u)?1:0])try{n+=+f()||0}catch(_){}
+  return n}
+function lkBetKeys(u){const gm=gameMap(),o={pk:[],pp:[]};
+  try{Object.entries(betsOf(u)).forEach(([id,b])=>{if(betResult(b,gm[id])!=='open')o.pk.push('p|'+id)})}catch(_){}
+  try{Object.entries(propsOf(u)).forEach(([id,b])=>{if(propResult(b,gm)!=='open')o.pp.push('o|'+id)})}catch(_){}
+  try{Object.entries(parlOf(u)).forEach(([id,b])=>{if(parlResult(b,gm)!=='open')o.pp.push('l|'+id)})}catch(_){}
+  return o}
+const lkSeenKey=()=>'vs-betseen-'+(ME.uid||'');
+function lkSeen(){try{return new Set(JSON.parse(localStorage.getItem(lkSeenKey())||'[]'))}catch(_){return new Set()}}
+function lkUnseen(u){const k=lkBetKeys(u),s=lkSeen();return{pk:k.pk.filter(x=>!s.has(x)),pp:k.pp.filter(x=>!s.has(x))}}
+function lkMarkSeen(which){if(!ME.uid)return;const s=lkSeen();let ch=false;lkBetKeys(ME.uid)[which].forEach(x=>{if(!s.has(x)){s.add(x);ch=true}});
+  if(ch){try{localStorage.setItem(lkSeenKey(),JSON.stringify([...s]))}catch(_){}}}
+function lkCount(){if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly')return 0;const b=lkUnseen(ME.uid);return (spCan()?1:0)+lkPacksWaiting(ME.uid)+b.pk.length+b.pp.length}
+/* what is new, at the top of the Locker */
+function lkNote(){const u=ME.uid,pk=lkPacksWaiting(u),b=lkUnseen(u),nb=b.pk.length+b.pp.length;
+  const row=(t,sub,btn)=>`<section class="card lk-free lk-nt"><div><b>${t}</b><small class="muted">${sub}</small></div>${btn}</section>`;
+  return (spCan()?row('Your Welcome pack is waiting','Pick a team and open it when you are ready.','<button class="btn" data-act="spOpen">Open Welcome pack</button>'):'')+(pk?row(`${pk} ${pk===1?'pack is':'packs are'} waiting to be opened`,'Open them in the Shop.','<button class="btn" data-act="lkOpenPk">Open packs</button>'):'')
+    +(nb?row(`${nb} ${nb===1?'bet has':'bets have'} a result`,'Settled since you last looked.','<button class="btn" data-act="lkBets">See results</button>'):'')}
+/* v910 (owner): the Locker's 'Open packs' button opens the next waiting pack itself (same order as the Shop lists them) instead of sending you to the Shop */
+function lkOpenNext(){const u=ME.uid;if(!u)return;
+  try{if(pkpOf(u)){pkpShow();return}
+    const g=giftPacks(u)[0];if(g){const P=PACKS[g.type];if(P.pick)pkpBuy(g.id,g.type);else if(P.team)ptSheet(g.type,'gift',g.id);else packOpen(g.type,'gift',g.id);return}
+    let x=dgPrizes(u)[0];if(x){packOpen(x.type,'dglb',x.g+'|'+x.day);return}
+    x=fgPrizes(u)[0];if(x){packOpen(x.type,'lb',x.day);return}
+    x=fcPrizes(u)[0];if(x){packOpen(x.type,'fclb',String(x.w));return}
+    x=bkPrizes(u)[0];if(x){packOpen(x.type,'bk','bk');return}
+    x=cupPrizes(u)[0];if(x){packOpen(x.type,'cup',String(x.w));return}
+    x=refPacks(u)[0];if(x){packOpen(x.type,'ref',x.id);return}
+    if(freePacks(u)>0){packOpen('rookie','free');return}}catch(e){console.error(e)}
+  location.hash='#shop'}
+function pkpRoll(u,all){
+  if(all){const D0=achData(),own0=cardsOf(u),ids0=D0.pool.t10.filter(id=>pByKey(achParse(id).key)),fr=ids0.filter(id=>!(own0[id]||{}).x),pool=fr.concat(ids0.filter(id=>(own0[id]||{}).x)),o=[];
+    while(o.length<5&&pool.length)o.push(pool.shift()+'|x');if(o.length<5)return null;for(let i=o.length-1;i>0;i--){const j=fcRnd(i+1);[o[i],o[j]]=[o[j],o[i]]}return {o,g:0}}
+  const D=achData(),own=cardsOf(u),ids=D.pool.t10.filter(id=>pByKey(achParse(id).key));if(!ids.length)return null;
+  const fresh=ids.filter(id=>!(own[id]||{}).x),src=fresh.length?fresh:ids,god=src[fcRnd(src.length)],gk=achParse(god).key;
+  const pl=cardPools().pl.filter(id=>id.slice(3)!==gk),pick=[];
+  while(pick.length<4&&pl.length){const id=bandPick(pl,rollRarity(PACKS.pick.odds));pl.splice(pl.indexOf(id),1);pick.push(id)}
+  if(pick.length<4)return null;
+  const o=pick.map(id=>id+'|'+(pcBand(id)||'c')),g=fcRnd(5);o.splice(g,0,god+'|x');return {o,g}}
+/* his best stat for the walkout: the stat that earned him the most fantasy points this season (a season total); before any real stats
+   (basketball preseason) it shows his rank in the Top 10 instead */
+function pkStat(key,rank){const p=pByKey(key),a=p?agg(p,'season'):null;
+  if(a&&a.n>0){const k=Object.keys(PTS).filter(z=>PTS[z]>0&&(a.s[z]||0)>0).sort((x,y)=>a.s[y]*PTS[y]-a.s[x]*PTS[x])[0];
+    if(k)return {n:Math.round(a.s[k]),l:LABEL[k]||k,sub:`${a.v} fantasy points this season`}}
+  return {n:0,big:'#'+rank,l:'Top 10 right now',sub:'Ranked by fantasy points'}}
+let _pkBusy=false;
+async function pkpBuy(gid,key){
+  key=key||'pick';const P=PACKS[key];
+  if(_pkBusy)return;
+  if(!ME.uid||ME.mode==='guest'){try{openAuth()}catch(_){}return}
+  if(mustSetup()){setupCheck();return}
+  if(ME.mode==='readonly'||ME.mode==='offline'){say('Can’t open packs right now.');return}
+  if(pkpOf(ME.uid)){pkpShow();return}
+  if(gid&&!giftPacks(ME.uid).some(x=>x.id===gid&&x.type===key)){say('That pack was already opened.');return}
+  if(!gid&&bank(ME.uid)<P.tok){say(`You need ${P.tok} tokens for the ${P.n}.`);return}
+  _pkBusy=true;
+  try{const R=pkpRoll(ME.uid,P.all);if(!R){say('The Top 10 is not set yet. Try again soon.');return}
+    const v=invOf(ME.uid),patch=Object.assign({n:(+v.n||0)+1,pkp:{o:R.o,g:R.g,t:NOW(),d:0}},pkTrack(v,key,gid?'gift':'tok'));if(gid)patch.fr=Object.assign({},v.fr,{gpo:Object.assign({},(v.fr||{}).gpo,{[gid]:1})});else patch.sp=(+v.sp||0)+P.tok;
+    S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
+    try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v});say('That did not save. Try again.');return}
+    pkWalkout(R,pkpShow)}finally{_pkBusy=false}}
+async function pkpTake(i){
+  if(_pkBusy)return null;_pkBusy=true;
+  try{const v=invOf(ME.uid),pk=v.pkp;if(!pk||pk.d||!pk.o||!pk.o[i]){say('That pack was already used.');return null}
+    const [cid,r]=pk.o[i].split('|'),cards=Object.assign({},v.cards),cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),dup=!!cur[r];
+    const patch={pkp:{o:[],g:-1,t:pk.t,d:1,c:pk.o[i]}};
+    if(dup)patch.dup=(+v.dup||0)+RAR[r].dup;else{cur[r]=1;cards[cid]=cur;patch.cards=cards}
+    S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
+    try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v});say('That did not save. Try again.');return null}
+    return {dup,tok:RAR[r].dup}}finally{_pkBusy=false}}
+function pkpShopCard(k,P,bal){const pend=!!pkpOf(ME.uid);
+  return `<article class="card lk-pack lk-${k}"><div class="lk-art">${lkArt(k,'1/'+P.c,'pick one')}</div><h3>${esc(P.n)}</h3>
+    <p class="muted">${P.all?`${P.c} players, you keep 1 · all ${P.c} are Top 10 Immortal cards (+${ACH.t10.pct}% on his props)`:`${P.c} players, you keep 1 · one is a Top 10 Immortal card (+${ACH.t10.pct}% on his props), the other 4 are ${RAR.r.n} or better player cards`}</p>
+    ${P.all?'':`<details class="lk-odds"><summary>Odds</summary><ul><li><span style="color:${RAR.x.c}">${RAR.x.n} Top 10 card (always 1 of the 5)</span><b>100%</b></li>${Object.entries(P.odds).map(([r,p])=>`<li><span style="color:${RAR[r].c}">${RAR[r].n} (each of the other 4)</span><b>${p}%</b></li>`).join('')}</ul><small class="muted">The Top 10 card is one you don’t own yet when there is one. Your pick is final; the other four go back. A duplicate turns into tokens.</small></details>`}
+    <button class="btn" data-act="pkOpen" data-v="${k}" data-h="tok" ${!pend&&bal<P.tok?'disabled':''}>${pend?'Pick your player':P.tok.toLocaleString()+' tokens'}</button></article>`}
+function pkpBanner(){return pkpOf(ME.uid)?`<section class="card lk-free lk-prize"><div><b>Pick 1 of 5 · your pack is open</b><small class="muted">Choose the player you want to keep.</small></div><button class="btn" data-act="pkOpen" data-v="pick" data-h="tok">Pick now</button></section>`:''}
+/* the walkout: dark tunnel, then position, team, best stat and the player. Tap to move on, Skip to jump to the player. */
+/* v425 (owner): every special card style has its own walkout scene (colour, background, moving layer, intro words, title, sound). */
+const WKS={prizm:{c:'#7CF3FF',k0:'Refracting',t:'PRISM PULL!',snd:'shimmer'},ticket:{c:'#FFD24A',k0:'Admit one',t:'GAME TIME!',snd:'ticket'},streak:{c:'#FF8A1F',k0:'He is heating up',t:'ON FIRE!',snd:'fire'},
+  playbook:{c:'#4C8DFF',k0:'Drawing it up',t:'TOUCHDOWN CALL!',snd:'whistle'},signature:{c:'#FFC23D',k0:'Signed and sealed',t:'SIGNED!',snd:'chime'},fnl:{c:'#FFE27A',k0:'Under the lights',t:'FRIDAY NIGHT!',snd:'horn'},
+  headline:{c:'#F4F1E8',k0:'Breaking news',t:'EXTRA! EXTRA!',snd:'press'},rivalry:{c:'#FF2E88',k0:'Rivals collide',t:'RIVALRY WEEK!',snd:'clash'},arcade:{c:'#C06BFF',k0:'Insert coin',t:'NEW HIGH SCORE!',snd:'chip'},
+  captain:{c:'#2EE6C5',k0:'Wearing the C',t:'TEAM CAPTAIN!',snd:'whistle'},hometurf:{c:'#9BE15D',k0:'Defend the field',t:'HOME TURF!',snd:'horn'}};
+function pkWalkout(R,done,X){
+  if(X&&!X.c&&!X.p){try{done&&done()}catch(_){}return}   /* v897: an entry with no player or card would crash on X.p.key (error log); skip its walkout */
+  /* X = {p,r,dup}: a Welcome pack walkout for a player card of rarity r (R is null); otherwise R is a Pick 1 of 5 offer */
+  const pn=pctNew(),C=X&&X.c,id=X?'':R.o[R.g].split('|')[0],ai=X?{key:C?'':X.p.key,rank:0,pct:X.pct||(X.c?0:cardRoll('pc:'+X.p.key,X.r))}:achInfo(id),p=C?{name:C.name,school:C.school}:X?X.p:pByKey(ai.key);if(!p){done();return}
+  let st=C?{n:0,big:'+'+ai.pct+'%',l:C.on,sub:'Card boost'}:pkStat(ai.key,ai.rank);if(!C&&X&&st.big==='#0')st={n:0,big:'+'+ai.pct+'%',l:'on his props',sub:'Card boost'};
+  const pos=C?C.pos:posOf(p),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,ini=String(p.school).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  const o=document.createElement('div');const rr=X?X.r:'x',big=['l','m','x'].includes(rr),lock=['m','x'].includes(rr)&&!calm,mult={e:1,l:1.3,m:1.6,x:1.8}[rr]||1;
+  const SC=C&&C.st?WKS[C.st]:null;o.className='wko wr-'+rr+(big?' wk-big':'')+(SC?' wks wks-'+C.st:'');o.style.setProperty('--rc',SC?SC.c:(RAR[rr]||RAR.e).c);o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Walkout');o.dataset.s='0';
+  o.innerHTML=`<div class="wko-bg" aria-hidden="true"></div><i class="wko-beams" aria-hidden="true"></i><i class="wko-crowd" aria-hidden="true"></i><i class="wko-lamps" aria-hidden="true"></i><i class="wko-bolt" aria-hidden="true"></i><i class="wko-fl" aria-hidden="true"></i>${SC?'<i class="wko-sc" aria-hidden="true"></i><i class="wko-sc2" aria-hidden="true"></i>':''}
+    <i class="wko-door l" aria-hidden="true"></i><i class="wko-door r" aria-hidden="true"></i>
+    <div class="wko-st wko-s0"><i class="wko-ring"></i><b class="wko-k">${SC?esc(SC.k0):X?esc(X.k||'Walkout'):'Immortal pull'}</b></div>
+    <div class="wko-st wko-s1"><b class="wko-k">${C?esc(C.k1):'Position'}</b>${C&&C.duo?`<div class="wko-split">${C.duo.map((q,i)=>`<div class="wko-h ${i?'r':'l'}">${av(q.name,q.school,84)}<b>${esc(q.key?posOf(q):'')}</b><span>${esc(lastN(q.name))}</span></div>`).join('')}<i class="wko-slash"></i></div>`:`<div class="wko-pos${C?' sm':''}">${esc(pos)}</div>`}</div>
+    <div class="wko-st wko-s2"><b class="wko-k">Team</b><div class="wko-logo">${logoFor(p.school)?slogo(p.school,150):`<span class="wko-ini">${esc(ini)}</span>`}</div><div class="wko-sch">${esc(p.school)}</div></div>
+    <div class="wko-st wko-s3"><b class="wko-k">${C?'Boost':st.big?'Rank':'Season best stat'}</b><div class="wko-num">${st.big?esc(st.big):'0'}</div><div class="wko-lb">${esc(st.l)}</div><small class="wko-sub">${esc(st.sub)}</small></div>
+    <div class="wko-st wko-s4"><i class="wko-rays"></i><div class="wko-ttl">${SC?esc(SC.t):X?esc(RAR[X.r].n.toUpperCase())+'!':'IMMORTAL!'}</div>
+      <div class="wko-card"><div class="wko-ct"><span>${X?esc(RAR[X.r].n)+' '+(C?C.kind:'player')+' card':'TOP 10 · #'+ai.rank}</span><span>+${ai.pct}%</span></div>${C?C.art:av(p.name,p.school,124)}<h3>${esc(p.name)}</h3><p>${esc(pos)} · ${slogo(p.school,18)} ${esc(p.school)}</p><em>${esc(st.big?st.l:st.n.toLocaleString()+' '+st.l)}</em><i class="wko-shine"></i></div>${pn?`<p class="wko-pn">${PCT_NOTE}</p>`:''}<i class="wko-pts"></i>
+      <button class="btn wko-go" type="button">${X?esc(X.btn||'Next'):'Pick your player'}</button></div>
+    ${lock?'':'<button class="wko-skip" type="button">Skip</button>'}<button class="wko-snd" type="button" aria-pressed="${SFX.on()}" aria-label="Sound">${SFX.on()?'Sound on':'Sound off'}</button>`;
+  if(pn)pctMark();document.body.appendChild(o);document.documentElement.style.overflow='hidden';
+  const T=[1100,1500,1700,2400].map(x=>Math.round(x*mult));let s=0,tm,raf,fin=false;
+  const fl=o.querySelector('.wko-fl'),vib=x=>{try{navigator.vibrate&&navigator.vibrate(x)}catch(_){}};
+  const sparks=()=>{if(calm)return;const box=o.querySelector('.wko-pts');let h='';for(let i=0;i<64;i++){const a=Math.PI*2*i/64+Math.random()*.3,d=110+Math.random()*210,z=3+Math.random()*6;
+    h+=`<i style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;--z:${z.toFixed(1)}px;--t:${(.8+Math.random()*.8).toFixed(2)}s"></i>`}box.innerHTML=h;setTimeout(()=>{box.innerHTML=''},2000)};
+  const count=()=>{const el=o.querySelector('.wko-num');if(st.big||calm){if(!st.big)el.textContent=st.n.toLocaleString();return}
+    const t0=performance.now(),D=1300,step=t=>{const x=Math.min(1,(t-t0)/D);el.textContent=Math.round(st.n*(1-Math.pow(1-x,3))).toLocaleString();if(x<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+  const go=n=>{if(fin)return;clearTimeout(tm);cancelAnimationFrame(raf);s=n;o.dataset.s=n;
+    if(n>0&&!calm){fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')}
+    vib(n===4?(big?[60,40,160,40,300,60,400]:[40,40,120,40,220]):n>0?[35,30,35]:[20]);
+    if(!calm){if(SC&&(n===0||n===4))SFX.scene(SC.snd,n);if(n===0){SFX.door();SFX.crowd(T[0]/1000+1.2,.05)}else if(n<4){SFX.thump(n);SFX.crowd(T[n]/1000,.04+n*.015)}if(n===3)SFX.riser(T[3]/1000);if(n===4)SFX.hit(big)}
+    if(n===3)count();
+    if(n===4){fin=true;sparks();if(big&&!calm){setTimeout(sparks,700);setTimeout(sparks,1500);if(lock)setTimeout(sparks,2300)}return}
+    tm=setTimeout(()=>go(n+1),T[n])};
+  const close=()=>{clearTimeout(tm);cancelAnimationFrame(raf);o.remove();document.documentElement.style.overflow='';done()};
+  o.addEventListener('click',e=>{const sb=e.target.closest('.wko-snd');if(sb){const v=!SFX.on();SFX.set(v);sb.setAttribute('aria-pressed',v);sb.textContent=v?'Sound on':'Sound off';return}
+    if(e.target.closest('.wko-go')){close();return}if(e.target.closest('.wko-skip')){go(4);return}if(!fin&&!lock)go(s+1)});
+  if(calm){go(4)}else go(0)}
+function pkpShow(){
+  if(document.querySelector('.pkp'))return;
+  const pk=pkpOf(ME.uid);if(!pk)return;
+  const own=cardsOf(ME.uid),M=pk.o.map((z,i)=>{const [id,r]=z.split('|');return {i,id,r,c:cardInfo(id),R:RAR[r],dup:!!(own[id]||{})[r]}});
+  const tile=m=>{const x=m.r==='x',c=m.c,q=c.key?pByKey(c.key):null,sub=x&&q?`${posOf(q)} · ${q.school}`:c.sub;
+    return `<button type="button" class="pkp-c${x?' x':''}" style="--rc:${m.R.c};--i:${m.i}" data-i="${m.i}" aria-pressed="false">${x?'<i class="pkp-tag">TOP 10 · IMMORTAL</i>':''}${cardArt(m.id,m.r,x?100:84)}
+      <b>${esc(c.name)}</b><small>${esc(sub)}</small><span class="pkp-r" style="color:${m.R.c}">${x?esc(c.line):m.R.n+' player card'}</span>
+      <em>${m.dup?`You own this · +${m.R.dup} tokens`:`+${x?c.pct:cardRoll(m.id,m.r)}% on his props`}</em><i class="pkp-pts"></i></button>`};
+  const o=document.createElement('div');o.className='pkp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Pick 1 of 5');
+  o.innerHTML=`<div class="pkp-in"><h2>Pick 1 of 5</h2><p class="pkp-s">Tap the player you want to keep. Your pick is final and the other four go back in the box.</p><div class="pkp-g">${M.map(tile).join('')}</div></div>
+    <div class="pkp-bar"><button class="btn ghost pkp-later" type="button">Later</button><button class="btn pkp-take" type="button" disabled>Pick a player</button></div>`;
+  document.body.appendChild(o);document.documentElement.style.overflow='hidden';
+  const tiles=[...o.querySelectorAll('.pkp-c')],take=o.querySelector('.pkp-take'),later=o.querySelector('.pkp-later'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let sel=-1,done=false;
+  const close=()=>{o.remove();document.documentElement.style.overflow='';render()};
+  tiles.forEach(t=>t.addEventListener('click',()=>{if(done)return;sel=+t.dataset.i;tiles.forEach(x=>{const on=x===t;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
+    take.disabled=false;take.textContent='Take '+M[sel].c.name.split(' ')[0];try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}));
+  later.onclick=close;
+  take.onclick=async()=>{if(sel<0||done)return;take.disabled=true;const res=await pkpTake(sel);if(!res){take.disabled=false;return}
+    done=true;o.classList.add('done');const w=tiles[sel];w.classList.add('won');tiles.forEach(x=>{if(x!==w)x.disabled=true});
+    if(!calm){const m=M[sel],box=w.querySelector('.pkp-pts');let h='';for(let i=0;i<36;i++){const a=Math.PI*2*i/36+Math.random()*.4,d=60+Math.random()*120,z=3+Math.random()*5;h+=`<i style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d)}px;--z:${z.toFixed(1)}px;--t:${(.7+Math.random()*.6).toFixed(2)}s"></i>`}box.innerHTML=h;setTimeout(()=>{box.innerHTML=''},1500)}
+    o.querySelector('.pkp-s').textContent=res.dup?`Duplicate · +${res.tok} tokens`:'Added to your cards. Your props get the boost.';o.querySelector('.pkp-in h2').textContent='Nice pick!';
+    later.hidden=true;take.disabled=false;take.textContent='Done';take.onclick=close}}

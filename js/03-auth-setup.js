@@ -1,0 +1,300 @@
+const secState=id=>SECP[id]?'ready':SBR.err['wk:'+id]?'none':'loading';
+const secByKey=k=>{if(typeof k!=='string'||k[0]!=='x')return undefined;for(const id in SECP){const p=SECP[id].map[k];if(p)return p}return undefined};
+const secT10=sc=>{const S_=SECP[sc];if(!S_)return new Set();if(!S_.t10)S_.t10=new Set(S_.list.map(x=>({k:x.key,v:agg(x,'season')})).filter(x=>x.v.n>0).sort((a,b)=>b.v.v-a.v.v).slice(0,10).map(x=>x.k));return S_.t10};
+function secPOTW(sc){const S_=SECP[sc];if(!S_||S_.tot)return{w:0,list:[]};if(!S_.potw||S_.potw.d!==TODAY()){let w=0,w2=0;const lim=potwLim();S_.list.forEach(p=>p.games.forEach((g,i)=>{if(g&&g.stat&&!g.zero){if(i+1>w2)w2=i+1;if(i+1<=lim&&i+1>w)w=i+1}}));if(!w)w=w2;
+  S_.potw={d:TODAY(),w,list:w?S_.list.map(p=>{const g=p.games[w-1];return g&&g.stat?{p,v:pts(g.stat)}:null}).filter(Boolean).sort((a,b)=>b.v-a.v).slice(0,3):[]}}return S_.potw}
+/* the section whose players the Players / Stats tabs are showing ('' = San Diego and "All sections") */
+const vsec=()=>UI.psec&&UI.psec!=='ALL'&&UI.psec!==HOME_SEC&&SECP[UI.psec]?UI.psec:'';
+const vpl=()=>{const sc=vsec();return sc?SECP[sc].list:players()};
+/* a section player by name + school (+ position): links rows built from players.json to their full card */
+const secFind=(sc,n,sch,pos)=>{const S_=SECP[sc];if(!S_)return null;if(!S_.ns){S_.ns={};S_.list.forEach(p=>{const k=p.name+'|'+p.school;(S_.ns[k]=S_.ns[k]||[]).push(p)})}const L=S_.ns[n+'|'+sch]||[];return L.find(p=>p.pos===pos)||L[0]||null};
+const secRank=sc=>{const S_=SECP[sc];if(!S_)return{};if(!S_.rank){S_.rank={};S_.list.map(p=>({p,a:agg(p,'season')})).filter(x=>x.a.n>0).sort((x,y)=>y.a.v-x.a.v).forEach((x,i)=>{S_.rank[x.p.key]=i+1})}return S_.rank};
+const sbSecNow=()=>UI.view==='games'?UI.sb:(UI.psec==='ALL'?allSec():UI.psec);
+const sampleP=RAW.map((r,i)=>({key:'s'+i,name:r[0],school:r[1],pos:r[2],sub:['CB','S'].includes(r[3])?'DB':(r[3]||r[2]),sample:true,games:[]}));
+sampleP.forEach((p,i)=>{
+  const r=rng(i*7919+101),t=.75+r()*.6,bye=1+hash(p.school)%9;
+  for(let w=1;w<=9;w++)p.games.push(w===bye?null:{stat:gen(p.pos,r,t),ver:'sample'});
+  p.games.push(null);
+});
+
+/* ---------- data layer ---------- */
+function memDb(){
+  const store=new Map(),subs=[];
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const parent=p=>p.split('/').slice(0,-1).join('/');
+  const meta={fromCache:false,hasPendingWrites:false};
+  const snap=p=>{const d=store.get(p);return{id:p.split('/').pop(),exists:d!==undefined,data:()=>d===undefined?undefined:clone(d),metadata:meta}};
+  const qsnap=(c,fl)=>{const docs=[...store.keys()].filter(k=>parent(k)===c).sort().map(snap).filter(d=>fl.every(f=>f(d.data())));return{docs,size:docs.length,empty:!docs.length,metadata:meta}};
+  const fire=()=>subs.slice().forEach(s=>s.run());
+  const merge=(a,b)=>{for(const k of Object.keys(b)){const v=b[k];if(v&&typeof v==='object'&&!Array.isArray(v)){a[k]=merge(a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])?a[k]:{},v)}else a[k]=v}return a};
+  const listen=run=>{const s={run};subs.push(s);setTimeout(run,0);return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}};
+  const rid=()=>Math.random().toString(36).slice(2,10);
+  function doc(p){return{id:p.split('/').pop(),path:p,
+    get:async()=>snap(p),
+    set:async d=>{store.set(p,clone(d));fire()},
+    update:async d=>{if(!store.has(p))throw{code:'invalid_argument',message:'missing'};store.set(p,merge(store.get(p),clone(d)));fire()},
+    delete:async()=>{store.delete(p);fire()},
+    onSnapshot:fn=>listen(()=>fn(snap(p))),
+    collection:c=>col(p+'/'+c)}}
+  function query(c,fl){return{
+    where:(f,op,v)=>query(c,[...fl,d=>op==='=='?d[f]===v:true]),
+    get:async()=>qsnap(c,fl),
+    onSnapshot:fn=>listen(()=>fn(qsnap(c,fl)))}}
+  function col(c){return Object.assign({path:c,doc:id=>doc(c+'/'+(id||rid())),add:async d=>{const r=doc(c+'/'+rid());await r.set(d);return r}},query(c,[]))}
+  return{doc,collection:col};
+}
+
+
+/* ---------- Supabase: accounts and the shared database ---------- */
+/* the real site needs the server: when the login library cannot load, the app says so instead of starting a
+   local-only profile that never saves (the single-file previews set this to false and run in demo mode) */
+let _tdC=0,_tdV='',_tdF=null;
+const TODAY=()=>{const n=Date.now();if(n-_tdC<1000&&_tdV)return _tdV;try{if(!_tdF)_tdF=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'});_tdV=_tdF.format(n)}catch(_){const d=new Date(n-8*36e5);_tdV=d.toISOString().slice(0,10)}_tdC=n;return _tdV};
+/* games close at kickoff/tip-off, San Diego time. Games without a listed time are treated as 7:00 pm starts. */
+let _npC=0,_npV='',_npF=null;
+const NOWPT=()=>{const n=Date.now();if(n-_npC<1000&&_npV)return _npV;try{const o={};if(!_npF)_npF=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});_npF.formatToParts(n).forEach(x=>o[x.type]=x.value);_npV=o.year+'-'+o.month+'-'+o.day+'T'+o.hour+':'+o.minute}catch(_){_npV=new Date(n-8*36e5).toISOString().slice(0,16)}_npC=n;return _npV};
+const KICK='19:00';
+const tipped=g=>!!g&&NOWPT()>=g.d+'T'+(g.t||KICK);   /* the game's own tip-off */
+/* v582 (owner): basketball Pick ’em and Player props for a day close at 7:00 PM Pacific for ALL of that day's games */
+const started=g=>GAME_L==='Game'?(!!g&&NOWPT()>=g.d+'T19:00'):tipped(g);
+/* a player's game this week has started (5 Card Draw locks that card) */
+const NEEDS_SERVER=true;
+const SB_URL='https://urdkamhsdjhzhrjwzyoq.supabase.co',SB_KEY='sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb';
+const SITE_URL=location.origin+location.pathname;
+let SB=null;
+/* Same doc/collection interface the app already uses, backed by one Postgres table of JSON documents.
+   Live updates come from Supabase Realtime, with a refresh every 20 seconds as a backstop. */
+function supaDb(sb){
+  const split=p=>{const a=p.split('/');return{c:a.slice(0,-1).join('/'),id:a[a.length-1]}};
+  const fail=e=>Object.assign(new Error(e.message||'error'),{code:(e.code==='42501'||/row-level security|permission/i.test(e.message||''))?'invalid_argument':e.code});
+  const meta={fromCache:false,hasPendingWrites:false};
+  const mk=(id,d)=>({id,exists:d!=null,data:()=>d==null?undefined:JSON.parse(JSON.stringify(d)),metadata:meta});
+  const ls=new Map();let ch=null;
+  const ping=c=>{const s=c!=null?ls.get(c):null;if(s)s.forEach(f=>f());else if(c==null)ls.forEach(s=>s.forEach(f=>f()))};
+  const ensure=()=>{if(ch)return;ch=sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>ping((pl.new&&pl.new.coll)||(pl.old&&pl.old.coll)||null)).subscribe()};
+  setInterval(()=>{if(!document.hidden)ping(null)},20000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping(null)});
+  const watch=(c,fn)=>{ensure();let t=null;const deb=()=>{clearTimeout(t);t=setTimeout(fn,150)};if(!ls.has(c))ls.set(c,new Set());ls.get(c).add(deb);fn();return()=>ls.get(c).delete(deb)};
+  const after=c=>setTimeout(()=>ping(c),60);   /* show your own write at once, without waiting for Realtime */
+  function doc(p){const {c,id}=split(p);return{id,path:p,
+    get:async()=>{const {data,error}=await sb.from('docs').select('data').eq('coll',c).eq('id',id).maybeSingle();if(error)throw fail(error);return mk(id,data?data.data:null)},
+    set:async d=>{const {error}=await sb.from('docs').upsert({coll:c,id,data:d,updated_at:new Date().toISOString()});if(error)throw fail(error);after(c)},
+    update:async d=>{const {error}=await sb.rpc('merge_doc',{p_coll:c,p_id:id,p_patch:d});if(error)throw fail(error);after(c)},
+    delete:async()=>{const {error}=await sb.from('docs').delete().eq('coll',c).eq('id',id);if(error)throw fail(error);after(c)},
+    onSnapshot:(fn,onErr)=>watch(c,()=>doc(p).get().then(fn,e=>onErr&&onErr(e))),
+    collection:x=>col(p+'/'+x)}}
+  function query(c,fl){return{
+    where:(f,op,v)=>query(c,[...fl,[f,v]]),
+    get:async()=>{let q=sb.from('docs').select('id,data').eq('coll',c);for(const [f,v] of fl)q=q.eq('data->>'+f,String(v));const {data,error}=await q.limit(5000);if(error)throw fail(error);const docs=data.map(r=>mk(r.id,r.data));return{docs,size:docs.length,empty:!docs.length,metadata:meta}},
+    onSnapshot:(fn,onErr)=>watch(c,()=>query(c,fl).get().then(fn,e=>onErr&&onErr(e)))}}
+  const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+  function col(c){return Object.assign({path:c,doc:id=>doc(c+'/'+(id||uid())),add:async d=>{const r=doc(c+'/'+uid());await r.set(d);return r}},query(c,[]))}
+  return{doc,collection:col};
+}
+/* log in / create account screen */
+const AUTH={mode:(()=>{try{return sessionStorage.getItem('vs-reauth')?'in':'up'}catch(_){return 'up'}})(),busy:false,msg:'',err:'',step:1,pin:'',age:false};
+function authHTML(){
+  if(AUTH.mode==='admin'){const live=ME.mode==='live'&&ME.uid,two=AUTH.step===2;
+    return `<div class="gcard au" role="dialog" aria-modal="true" aria-labelledby="au-t">
+    <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
+    <h2 id="au-t">Admin log in</h2>
+    ${two?`<p class="muted">PIN accepted. Which admin are you signing in as?</p>
+    <div class="au-form">${ADMIN_NAMES.map(n=>`<button class="btn" type="button" data-adpick="${n}" ${AUTH.busy?'disabled':''}>${n}</button>`).join('')}
+      ${AUTH.err?`<p class="au-err" role="alert">${esc(AUTH.err)}</p>`:''}</div>
+    <div class="au-links"><button class="link" data-au="in">Back</button></div>`
+    :`<p class="muted">For Varsity admins. Enter the admin PIN, then choose which admin you are.</p>
+    <form id="au-admin" class="au-form">
+      ${live?`<p class="muted">Logged in as ${esc(ME.email||'')}.</p>`:''}
+      <label class="fld"><span>Admin PIN</span><input id="aa-pin" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="## - ## - ####" required></label>
+      ${AUTH.err?`<p class="au-err" role="alert">${esc(AUTH.err)}</p>`:''}${AUTH.msg?`<p class="au-ok" role="status">${esc(AUTH.msg)}</p>`:''}
+      <button class="btn" type="submit" ${AUTH.busy?'disabled':''}>${AUTH.busy?'One moment…':'Continue'}</button>
+    </form>
+    <div class="au-links"><button class="link" data-au="in">Back</button></div>`}
+  </div>`}
+  const up=AUTH.mode==='up',rs=AUTH.mode==='reset';
+  return `<div class="gcard au" role="dialog" aria-modal="true" aria-labelledby="au-t">
+    <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
+    <h2 id="au-t">${rs?'Reset your password':up?'Create your account':'Log in'}</h2>
+    <p class="muted">${rs?'Enter your email and we’ll send you a link to set a new password.':up?'Free to play. Make an account to get started.':(()=>{try{return sessionStorage.getItem('vs-reauth')}catch(_){return null}})()?'Varsity got an update. Log in again with your email and password to keep playing.':'Log in to keep playing. Varsity is free.'}</p>
+    ${!rs&&(()=>{try{return localStorage.getItem('vs-ref')}catch(_){return null}})()?`<p class="au-ref">A friend invited you. Create your account and you both get ${refPayTxt((()=>{try{return localStorage.getItem('vs-ref-sp')}catch(_){return ''}})()||FG_SPORT)}.</p>`:''}
+    ${rs?'':`<div class="au-tabs" role="tablist"><button role="tab" aria-selected="${!up}" data-au="in">Log in</button><button role="tab" aria-selected="${up}" data-au="up">Create account</button></div>`}
+    <form id="au-form" class="au-form">
+      <label class="fld"><span>Email</span><input id="au-email" type="email" autocomplete="email" required></label>
+      ${rs?'':`<label class="fld"><span>Password</span><input id="au-pass" type="password" autocomplete="${up?'new-password':'current-password'}" required>${up?'<small class="muted au-hint">At least 6 characters</small>':''}</label>`}
+      ${up?`<label class="gck au-age"><input type="checkbox" id="au-age" ${AUTH.age?'checked':''} required><span>I am 13 or older and agree to the <a href="#privacy" data-priv>terms and privacy policy</a>.</span></label>`:''}
+      ${AUTH.err?`<p class="au-err" role="alert">${esc(AUTH.err)}</p>`:''}${AUTH.msg?`<p class="au-ok" role="status">${esc(AUTH.msg)}</p>`:''}
+      <button class="btn" type="submit" ${AUTH.busy?'disabled':''}>${AUTH.busy?'One moment…':rs?'Send reset link':up?'Create account':'Log in'}</button>
+    </form>
+    <div class="au-links">${rs?'<button class="link" data-au="in">Back to log in</button>':'<button class="link" data-au="reset">Forgot password?</button>'+(up?'':'<button class="link" data-au="admin">Admin log in</button>')}<a class="link" href="#privacy" data-priv>Privacy &amp; terms</a></div>
+  </div>`;
+}
+/* v322 (owner): no "couldn't open login" popups. If the login library never loaded, quietly try to load it again and reload once it is there. */
+function libRetry(){if(SB||!NEEDS_SERVER||window.__lr||ME.mode!=='offline')return;let n=0;try{n=+sessionStorage.getItem('vs-lr')||0}catch(_){}if(n>=3)return;window.__lr=true;
+  (async()=>{for(const u of ['vendor/supabase.min.js?r='+Date.now(),'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js']){
+    await new Promise(r=>{const el=document.createElement('script');el.src=u;el.onload=el.onerror=()=>r();document.head.appendChild(el);setTimeout(r,8000)});
+    const ok=!!(window.supabase&&window.supabase.createClient);if(ok){try{sessionStorage.setItem('vs-lr',String(n+1))}catch(_){}location.reload();return}}
+    window.__lr=false})()}
+/* v357: route() can ask for the login screen before boot() has made the client. Wait for boot instead of calling
+   libRetry (which reloaded logged-out visitors' page up to 3 times, and forever where sessionStorage is blocked) */
+/* v403 (owner): no login screen until boot() has checked the saved login (AUTH_READY). Before, it opened while that check was still running and stayed up after it found the session, so people logged in 2-4 times */
+function openAuth(){if(!SB||!window.AUTH_READY){if(ME.mode==='offline')libRetry();else if(!window.__oaT)window.__oaT=setTimeout(()=>{window.__oaT=0;if(ME.mode==='guest'||ME.mode==='offline')openAuth()},150);return}const g=$('#gate');g.innerHTML=authHTML();g.hidden=false;document.body.style.overflow='hidden';const f=g.querySelector('#au-email');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
+/* v412 (owner): the school and position pick lists (.dd) are drawn on <body>, outside #gate, so this guard swallowed every tap on them and nobody could pick a school; .dd is now allowed. */
+/* v393 (owner): nobody uses the app (tabs, packs, buttons) before login AND the profile step are done: any click outside the login / profile screen reopens it */
+document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest||t.closest('#gate')||t.closest('.dd')||t.closest('[data-priv]')||t.closest('[data-admexit]'))return;
+  if(ME.mode==='guest'&&window.AUTH_READY&&location.hash!=='#privacy'){e.preventDefault();e.stopPropagation();openAuth();return}
+  if(mustSetup()&&location.hash!=='#privacy'){e.preventDefault();e.stopPropagation();setupCheck()}}catch(_){}},true);
+document.addEventListener('click',e=>{
+  if(e.target.closest&&e.target.closest('[data-priv]')){setTimeout(()=>{if(ME.mode==='guest'&&location.hash==='#privacy')closeGate()},0);return}
+  const b=e.target.closest&&e.target.closest('[data-au]');if(!b)return;e.preventDefault();
+  const v=b.dataset.au;
+  if(v==='browse'){if(ME.mode==='guest'){AUTH.mode='in';openAuth();return}try{localStorage.setItem('gf-browse','1')}catch(_){}closeGate();render();return}
+  AUTH.mode=v;AUTH.err='';AUTH.msg='';if(v==='admin'){AUTH.step=1;AUTH.pin=''}openAuth();
+});
+/* v508 (owner): admin login needs only the PIN. Logged out: the admin-pin-login function checks the PIN (same 5 wrong tries per 15 minutes), then a shared admin account is logged in. Already logged in: the old PIN check on your own account. */
+async function admFn(body){const r=await fetch(SB_URL+'/functions/v1/admin-pin-login',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(body)});return await r.json()}
+const admMsg=r=>r==='locked'?'Too many wrong tries. Wait 15 minutes and try again.':r==='denied'?'That account is not an admin.':r==='wrong'?'Wrong PIN.':'Could not log in. Try again.';
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='au-admin')return;e.preventDefault();e.stopImmediatePropagation();
+  const pin=$('#aa-pin').value;
+  AUTH.busy=true;AUTH.err='';AUTH.msg='';
+  const wasIn=ME.mode==='live'&&ME.uid;
+  try{
+    if(wasIn){const {data,error}=await SB.rpc('admin_verify_pin',{p_pin:pin});if(error)throw error;
+      if(data==='ok'){AUTH.pin=pin;AUTH.step=2;AUTH.wasIn=true}else AUTH.err=admMsg(data)}
+    else{const j=await admFn({pin});if(j&&j.r==='ok'){AUTH.pin=pin;AUTH.step=2;AUTH.wasIn=false}else AUTH.err=admMsg(j&&j.r)}
+  }catch(err){AUTH.err='Could not log in. Try again.'}
+  AUTH.busy=false;openAuth();
+},true);
+document.addEventListener('click',async e=>{
+  const b=e.target.closest&&e.target.closest('[data-adpick]');if(!b)return;
+  AUTH.busy=true;AUTH.err='';
+  try{
+    if(!(ME.mode==='live'&&ME.uid)){const j=await admFn({pin:AUTH.pin,username:b.dataset.adpick});
+      if(!j||j.r!=='ok'||!j.token_hash){AUTH.err=admMsg(j&&j.r);AUTH.step=1;AUTH.busy=false;openAuth();return}
+      const {error:ve}=await SB.auth.verifyOtp({token_hash:j.token_hash,type:'magiclink'});if(ve)throw ve}
+    const {data,error}=await SB.rpc('admin_unlock',{p_username:b.dataset.adpick,p_pin:AUTH.pin});if(error)throw error;
+    if(data==='ok'){AUTH.pin='';location.hash='#admin';location.reload();return}
+    AUTH.err='That did not work. Start again.';AUTH.step=1}
+  catch(_){AUTH.err='Could not log in. Try again.';AUTH.step=1}
+  AUTH.busy=false;openAuth();
+});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='au-age')AUTH.age=e.target.checked});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;
+  if(!t.dataset.secsel)return;if(t.value!=='ALL'&&SECTIONS[t.value])UI.pst=secSt(t.value);const b=document.createElement('button');b.hidden=true;b.dataset.act=t.dataset.secsel;b.dataset.v=t.value;document.body.appendChild(b);b.click();b.remove()});
+/* v390 (owner): codes put their own dashes in as you type. Admin PIN: ## - ## - #### (digits only). Invite codes (league, Pick 'em league): ABC-1234 (letters and digits, upper case). */
+document.addEventListener('input',e=>{const t=e.target,id=t&&t.id;if(!id)return;let v;
+  if(id==='aa-pin'||id==='ad-pin'){const d=t.value.replace(/\D/g,'').slice(0,8);v=d.slice(0,2)+(d.length>2?' - '+d.slice(2,4):'')+(d.length>4?' - '+d.slice(4):'')}
+  else if(id==='join-code'||id==='pkl-code'){const a=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);v=a.slice(0,3)+(a.length>3?'-'+a.slice(3):'')}
+  else return;
+  if(t.value!==v){t.value=v;try{t.setSelectionRange(v.length,v.length)}catch(_){}}});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='au-form')return;e.preventDefault();e.stopImmediatePropagation();
+  const email=$('#au-email').value.trim(),pw=$('#au-pass')?$('#au-pass').value:'';
+  if(AUTH.mode==='up'){const ag=$('#au-age');AUTH.age=!!(ag&&ag.checked);if(!AUTH.age){AUTH.err='Varsity is for people 13 and older. Tick the box to confirm.';openAuth();$('#au-email').value=email;return}
+    if(pw.length<6){AUTH.err='Use at least 6 characters for your password.';openAuth();$('#au-email').value=email;return}}
+  AUTH.busy=true;AUTH.err='';AUTH.msg='';openAuth();$('#au-email').value=email;
+  try{
+    if(AUTH.mode==='reset'){const {error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:SITE_URL});if(error)throw error;AUTH.msg='Check your email for the reset link.'}
+    else if(AUTH.mode==='up'){const {data,error}=await SB.auth.signUp({email,password:pw,options:{emailRedirectTo:SITE_URL}});if(error)throw error;
+      if(data.session){location.reload();return}
+      /* no email step: sign straight in with the password they just chose */
+      const r=await SB.auth.signInWithPassword({email,password:pw});
+      if(!r.error){location.reload();return}
+      AUTH.msg='Your account is made. Email confirmation is still switched on in Supabase, so open the link we emailed you, then log in here.';AUTH.mode='in'}
+    else{const {error}=await SB.auth.signInWithPassword({email,password:pw});if(error)throw error;location.reload();return}
+  }catch(err){const m=(err&&err.message)||'';AUTH.err=/invalid login/i.test(m)?'That email and password don’t match.':/not confirmed/i.test(m)?'Confirm your email first. Check your inbox for the link.':/already registered/i.test(m)?'That email already has an account. Log in instead.':/password/i.test(m)&&/6/.test(m)?'Use at least 6 characters for your password.':m||'Something went wrong. Try again.'}
+  AUTH.busy=false;openAuth();if($('#au-email'))$('#au-email').value=email;
+},true);
+
+/* ---------- no sign-up: a name is all it takes ----------
+   The first time someone starts or joins a league, they pick the name friends will see.
+   Behind the scenes this makes an anonymous Supabase account that stays on this device. */
+const NM={busy:false,err:'',role:'',sport:''};
+/* v370 (owner): signing in is required, and so is the profile step right after it: a logged-in account with no profile,
+   no Player/Fan role or no school can't close it, and it reopens whenever the app draws (touch/route). */
+/* v371 (owner): everyone already in the app redoes the whole process once: devices logged in before REAUTH_AT are logged out
+   (boot), and every profile without ob:2 goes through Player/Fan → name, school, position again (nothing pre-picked). */
+const REAUTH_AT=Date.parse('2026-11-09T22:20:00Z'),OB_V=2;
+const obDone=p=>(+((p||{}).ob)||0)>=OB_V;
+const mustSetup=()=>{if(ME.mode!=='live'||!ME.uid||!S.loaded.profiles)return false;if(/@admin\.varsity\.invalid$/.test(ME.email||''))return false;const p=myProfile();return !p||!p.role||!p.school||!obDone(p)};
+/* v359 (owner): players pick their main sport, and the positions follow it (both lists live here, so either app can make either kind) */
+const NM_SP={fb:{t:'Football',pos:[['QB','Quarterback'],['RB','Running back'],['WR','Wide receiver'],['TE','Tight end'],['DL','Defensive line'],['LB','Linebacker'],['DB','Defensive back'],['K','Kicker']],map:{QB:'QB',RB:'RB',WR:'WR',TE:'TE',DL:'DEF',LB:'DEF',DB:'DEF',K:'K'}},
+  bb:{t:'Basketball',pos:[['PG','Point guard'],['SG','Shooting guard'],['SF','Small forward'],['PF','Power forward'],['C','Center']],map:{PG:'PG',SG:'SG',SF:'SF',PF:'PF',C:'C'}}};
+const nmPosOpts=(sp,sel)=>{const L=NM_SP[sp].pos;if(!L.some(x=>x[0]===sel))sel='';return (sel?'':'<option value="" selected disabled>Choose your position</option>')+L.map(([k,n])=>`<option value="${k}" ${k===sel?'selected':''}>${n} (${k})</option>`).join('')};
+/* v358 (owner): after the email step everyone picks Player or Fan first. Fans give their name and the school they
+   root for; players give their name, school and position. */
+/* v-onboarding (owner): the Let's play / Save button only exists once role, sport, name, school and position (players) or name and school (fans) are filled in; nmSync() adds or removes it live while typing, without redrawing the form */
+const nmBtn=()=>`<button class="btn" type="submit" id="nm-go" ${NM.busy?'disabled':''}>${NM.busy?'One moment…':mustSetup()?'Let’s play':'Save'}</button>`;
+function nmReady(R,SP,pr,sch,pos,dom){
+  if(!R||(R==='player'&&!SP))return false;
+  const f=$('#nm-form'),live=dom&&f&&$('#nm-name');
+  const name=live?$('#nm-name').value:(NM.name!=null?NM.name:pr.name||''),school=live?($('#nm-school')||{}).value:(NM.school!=null?NM.school:sch);
+  if((name||'').trim().length<2||!school)return false;
+  if(R==='player'){let po=live&&$('#nm-pos')?$('#nm-pos').value:(NM.pos!=null?NM.pos:(pr.posLabel||pos||''));if(!NM_SP[SP]||!NM_SP[SP].pos.some(x=>x[0]===po))return false}
+  return true}
+function nmSync(){const b=$('#nm-btns');if(!b||!$('#nm-form'))return;if(NM.busy)return;
+  const pr=myProfile()||{},R=NM.role||(myProfile()&&pr.role&&obDone(pr)?(pr.role==='player'?'player':'fan'):''),SP=R==='player'?(NM.sport||(pr.role==='player'&&obDone(pr)?pr.sport||FG_SPORT:'')):'';
+  const ok=nmReady(R,SP,pr,pr.school||'',pr.pos||'',true),has=!!$('#nm-go');
+  if(ok&&!has)b.insertAdjacentHTML('afterbegin',nmBtn());else if(!ok&&has)$('#nm-go').remove()}
+document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#nm-form'))nmSync()});
+document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('#nm-form'))nmSync()});
+function nameHTML(){
+  const pr=myProfile()||{},sch=pr.school||'',pos=pr.pos||'',R=NM.role||(myProfile()&&pr.role&&obDone(pr)?(pr.role==='player'?'player':'fan'):'');
+  const SP=R==='player'?(NM.sport||(pr.role==='player'&&obDone(pr)?pr.sport||FG_SPORT:'')):'';
+  const rb=(v,t,d,ic)=>`<button type="button" class="nm-rb${R===v?' on':''}" data-nm-role="${v}" aria-pressed="${R===v}"><span class="nm-ri" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${d}</small></span></button>`;
+  return `<div class="gcard nm" role="dialog" aria-modal="true" aria-labelledby="nm-t">
+    <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
+    <h2 id="nm-t">${mustSetup()?'Are you a player or a fan?':'Your profile'}</h2>
+    <p class="muted">${mustSetup()?'Last step. Pick one, then add your name and school.':'Change your name, school or position.'}</p>
+    <form id="nm-form" class="au-form">
+      <div class="nm-roles" role="group" aria-label="Player or fan">${rb('player','Player','I play high school sports','<svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg>')}${rb('fan','Fan','I root for a school','<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>')}</div>
+      ${R==='player'?`<div class="nm-sp"><span class="nm-spl">Main sport</span><div class="nm-sps" role="group" aria-label="Main sport">${Object.entries(NM_SP).map(([k,x])=>`<button type="button" class="nm-spb${SP===k?' on':''}" data-nm-sport="${k}" aria-pressed="${SP===k}">${x.t}</button>`).join('')}</div><small class="muted">The app opens on this sport.</small></div>`:''}
+      ${R&&(R==='fan'||SP)?`<label class="fld"><span>Your full name</span><input id="nm-name" maxlength="40" autocomplete="name" value="${esc(NM.name!=null?NM.name:pr.name||'')}" placeholder="First and last name" required></label>
+      <div class="nm-play${R==='fan'?' fan':''}">
+        <label class="fld"><span>${R==='fan'?'School you’re a fan of':'Your school'}</span><select id="nm-school"><option value="">Pick a school</option>${nmSchoolOpts(NM.school!=null?NM.school:sch,NM.sec!=null?NM.sec:(pr.sec||''))}</select></label>
+        ${R==='player'?`<label class="fld"><span>Position</span><select id="nm-pos">${nmPosOpts(SP,NM.pos!=null?NM.pos:(pr.posLabel||pos||''))}</select></label>`:''}
+      </div>`:''}
+      ${NM.err?`<p class="au-err" role="alert">${esc(NM.err)}</p>`:''}
+      <div class="btns" id="nm-btns">${nmReady(R,SP,pr,sch,pos)?nmBtn():''}${mustSetup()?'':'<button class="btn ghost" type="button" data-nm="close">Close</button>'}</div>
+    </form>
+  </div>`;
+}
+/* keep what was typed when the form is drawn again */
+function nmKeep(){const v=id=>{const e=$('#'+id);return e?e.value:null};const n=v('nm-name'),sc=v('nm-school'),po=v('nm-pos');if(n!=null)NM.name=n;if(sc!=null){NM.school=sc;const o=$('#nm-school'),op=o&&o.selectedOptions&&o.selectedOptions[0];NM.sec=op&&op.dataset.sec||HOME_SEC}if(po!=null)NM.pos=po}
+function openName(){const g=$('#gate');g.innerHTML=nameHTML();g.hidden=false;document.body.style.overflow='hidden';const f=$('#nm-name');if(f&&!f.value&&matchMedia('(pointer:fine)').matches)f.focus()}
+document.addEventListener('click',e=>{if(!e.target.closest)return;
+  if(e.target.closest('[data-nm=close]')){if(mustSetup())return;NM.err='';NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=null;closeGate();return}
+  const r=e.target.closest('[data-nm-role]');if(r){nmKeep();NM.role=r.dataset.nmRole;NM.err='';openName();return}
+  const sp=e.target.closest('[data-nm-sport]');if(sp){nmKeep();if(NM.sport!==sp.dataset.nmSport)NM.pos=null;NM.sport=sp.dataset.nmSport;NM.err='';openName()}});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='nm-form')return;e.preventDefault();e.stopImmediatePropagation();
+  nmKeep();const role=NM.role||(obDone(myProfile())?((myProfile()||{}).role==='player'?'player':(myProfile()||{}).role?'fan':''):'');
+  const pr0=myProfile()||{},sport=role==='player'?(NM.sport||(pr0.role==='player'&&obDone(pr0)?pr0.sport||FG_SPORT:'')):'';
+  const name=(NM.name||'').trim(),school=NM.school||'',pos=role==='player'?(NM.pos||''):'';
+  const fail=m=>{NM.err=m;openName()};
+  if(!role)return fail('Pick Player or Fan.');
+  if(role==='player'&&!sport)return fail('Pick your main sport.');
+  if(name.length<2)return fail('Type at least 2 letters for your name.');
+  if(!school)return fail(role==='fan'?'Pick the school you’re a fan of.':'Pick your school.');
+  if(role==='player'&&!pos)return fail('Pick your position.');
+  NM.busy=true;NM.err='';openName();
+  try{
+    if(!ME.uid){NM.busy=false;openAuth();return}
+    const fresh=!myProfile();
+    const prev=myProfile()||{};
+    const profile=Object.assign({},prev,{name,school,role,v:2,ob:OB_V,joinedAt:prev.joinedAt||NOW(),joined:prev.joined||FG_SPORT});
+    /* v497: the section of the team you picked; San Diego stores nothing */
+    {const sc=NM.sec!=null?NM.sec:(prev.school===school?prev.sec||HOME_SEC:HOME_SEC);if(sc&&sc!==HOME_SEC&&SECTIONS[sc])profile.sec=sc;else delete profile.sec}
+    if(role==='player'){profile.sport=sport;profile.posLabel=pos;profile.pos=NM_SP[sport].map[pos]||null;if(!profile.pos)delete profile.pos}else{delete profile.pos;delete profile.posLabel;delete profile.sport}
+    /* v378: a near-miss name is saved as the box-score player's real name */
+    let fixedName='';if(role==='player'&&sport===FG_SPORT){const mn=mpFind(profile);if(mn&&mn!==profile.name){profile.name=mn;fixedName=mn}}
+    await setDoc('profiles/'+ME.uid,profile);
+    NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=null;
+    closeGate();say(fixedName?'Found you: '+fixedName+', '+profile.school:fresh?'Welcome to Varsity, '+name.split(' ')[0]:'Saved');
+    if(role==='player'&&sport!==FG_SPORT)landGo();
+  }catch(err){
+    NM.busy=false;
+    NM.err='That didn’t save. Check your connection and try again.';
+    openName();
+  }
+},true);

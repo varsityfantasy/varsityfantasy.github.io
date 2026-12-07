@@ -23,7 +23,7 @@ OUTSIDE = json.load(open('tools/data/outside_teams.json'))['fb']   # hand-set op
 KEY = {'QB': ['passYd', 'passTD', 'rushYd'], 'RB': ['rushYd', 'rushTD', 'recYd'], 'WR': ['recYd', 'rec', 'recTD'], 'TE': ['recYd', 'rec', 'recTD'],
        'DL': ['sack', 'tfl', 'tkl'], 'LB': ['tkl', 'tfl', 'sack'], 'DB': ['tkl', 'dInt', 'pbu'], 'DEF': ['tkl', 'tfl', 'sack', 'dInt'], 'K': ['fgm', 'xpm']}
 DIVM = {'Open Division': 1.05, 'Division I': 1.0, 'Division II': .96, 'Division III': .92, 'Division IV': .88, 'Division V': .84, 'Division V-AA': .80}   # owner Dec 1: softened (was 1.10 ... .60)
-src = open('index.html').read(); part = src[src.index('const PO_DEFS='):src.index('function buildBrackets')]; DIV = {}
+sys.path.insert(0, 'tools'); import appsrc; src = appsrc.read_app('.'); part = src[src.index('const PO_DEFS='):src.index('function buildBrackets')]; DIV = {}
 for ln in part.split('\n'):
     m = re.search(r"(Open Division|Division [IVA-]+)'", ln)
     if m:

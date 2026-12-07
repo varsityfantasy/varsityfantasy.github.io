@@ -1,0 +1,358 @@
+
+/* Me tab, redesign 5B (Dec 2026): profile card, rank card, Locker / Shop / Invite rows, starter rewards, settings.
+   Quiet surfaces and thin lines; the rank card image is the one loud thing, gold only on the save button and rewards. */
+.me5{width:100%;max-width:640px;min-width:0;box-sizing:border-box;align-self:center;padding-bottom:8px}
+.me5 h2,.me5 h3{margin:0}
+.me5-pc{position:relative;overflow:hidden;border-radius:16px;background:var(--surface);padding:16px;margin-top:4px}
+.me5-r1{display:flex;align-items:center;gap:14px}
+.me5-r1>.av{flex:none}
+.me5-id{flex:1;min-width:0}
+.me5-nm{display:block;font:800 26px/1.02 var(--f-display);text-transform:uppercase;letter-spacing:.01em;color:var(--ink);overflow-wrap:anywhere}
+.me5-id>small{display:flex;align-items:center;gap:6px;margin-top:5px;font:400 13px/1.3 var(--f-body);color:var(--muted)}
+.me5-id>small img{width:16px;height:16px;flex:none}
+.me5-id .ti{margin:5px 0 0;display:inline-block}
+.me5 .me-pos{gap:6px;margin-top:8px}
+.me5 .me-two{font:700 11px/1 var(--f-body);letter-spacing:.06em;color:var(--muted);margin-right:0}
+.me5 .me-pp{font:800 14px/1 var(--f-display);letter-spacing:.04em;padding:5px 10px 4px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--ink);min-height:0}
+.me5 .me-pp.on,.me5 .me-pp[aria-pressed=true]{background:#2F6BFF;border-color:#2F6BFF;color:#fff}
+.me5-edit{align-self:flex-start;flex:none;height:32px;padding:0 14px;border:0;border-radius:16px;background:var(--surface2);color:var(--ink);font:500 13px/1 var(--f-body);cursor:pointer}
+.me5-edit:focus-visible,.me5-row:focus-visible,.me5-more:focus-visible,.me5-save:focus-visible,.me5-cta:focus-visible{outline:2px solid #2F6BFF;outline-offset:2px}
+.me5-pc .pform{margin:14px 0 2px}
+.me5-st{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.me5-st b{display:block;font:800 22px/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.me5-st small{display:block;font:400 12px/1.2 var(--f-body);color:var(--muted);margin-top:4px}
+.me5-pc.has-bn .me-bn{height:72px;margin:-16px -16px 0;border-bottom:1px solid var(--line)}
+.me5-pc.has-bn .me5-r1{position:relative;margin-top:-22px;align-items:flex-end}
+.me5-pc.has-bn .me5-r1>.av:not(.avf){box-shadow:0 0 0 3px var(--surface)}
+.me5-pc.has-bn .me5-edit{align-self:flex-end}
+.me5-ph{width:58px;height:58px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;color:var(--muted);flex:none}
+.me5-ph svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.me5-new .me5-id>small{display:block;font-size:14px;line-height:1.4}
+.me5-note{margin:14px 0 0;font:400 14px/1.45 var(--f-body);color:var(--muted)}
+.me5-cta,.me5-save{display:block;width:100%;box-sizing:border-box;height:48px;margin-top:14px;border:0;border-radius:14px;background:#FFC23D;color:#1E1400;
+  font:800 17px/48px var(--f-display);font-style:italic;letter-spacing:.03em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer}
+.me5-cta:active,.me5-save:active{transform:scale(.98)}
+.me5-sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:24px 0 10px}
+.me5-sh h2,.me5-rwh h2{font:800 18px/1 var(--f-display);font-size:18px!important;line-height:1!important;font-weight:800!important;font-style:italic;text-transform:uppercase;color:var(--ink)}
+.me5-sh span,.me5-rwh span{font:500 13px/1 var(--f-body);color:var(--muted);white-space:nowrap}
+/* rank card */
+.me5-tools{display:grid;gap:10px;margin-bottom:14px}
+.me5-tools .fld{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.me5-tools .fld>span{font-family:var(--f-body)!important;font-weight:500!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted);white-space:nowrap}
+.me5-tools select,.me5-tools .sch-in{flex:none;width:170px!important;max-width:62%;height:38px;min-height:0;padding:0 14px;border:0;border-radius:19px;background-color:var(--surface2);font-size:16px;box-shadow:none}
+.me5-tools .fld:has(.chips)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.me5-tools .chips{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;padding:3px;border-radius:12px;background:var(--surface)}
+.me5-tools .chip{min-width:0;min-height:34px;padding:0 4px!important;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--muted);font-size:13px!important;letter-spacing:.04em!important;white-space:nowrap;justify-content:center}
+.me5-tools .chip[aria-pressed=true]{background:#2F6BFF;color:#fff;box-shadow:none}
+.me5 .rk-pv{max-width:340px;margin:0 auto}
+.me5 .rk-pv img{border-radius:14px}
+.me5-h3{font:800 15px/1 var(--f-display);font-size:15px!important;letter-spacing:.03em!important;font-style:italic;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);margin:20px 0 10px!important}
+.me5 .metric-grid{grid-template-columns:1fr 1fr;gap:8px}
+.me5 .metric{border:0!important;border-radius:12px;background:var(--surface)!important;padding:12px 12px 11px;box-shadow:none!important;transform:none!important}
+.me5 .metric::after{display:none}
+.me5 .metric small{display:block;font:400 12px/1.3 var(--f-body);color:var(--muted)}
+.me5 .metric b{color:var(--ink)!important;font:800 22px/1 var(--f-display);font-size:22px!important;font-variant-numeric:tabular-nums;margin:6px 0 3px}
+.me5-ig{margin:8px 0 0;text-align:center;font:400 13px/1.35 var(--f-body);color:var(--muted)}
+.me5 .me-empty{margin:4px 0 0;padding:14px 16px;border-radius:14px;background:var(--surface);font:400 14px/1.45 var(--f-body);color:var(--muted)}
+/* rows: Locker, Shop, Invite, settings */
+.me5-gl{list-style:none;margin:18px 0 0;padding:0}
+.me5-gl li{border-bottom:1px solid rgba(26,45,82,.6)}
+.me5-gl li:last-child{border-bottom:0}
+.me5-row{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 0;border:0;background:none;color:var(--ink);text-align:left;text-decoration:none;font:inherit;cursor:pointer}
+.me5-row:active{opacity:.75}
+/* v975 invite banner (Me top) and invite note on the sign-up screen: real pack art, flat surface, outlined button (gold stays on the screen's main action) */
+.inv5{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:14px 14px 14px 12px;border-radius:16px;background:var(--surface)}
+.inv5-art{flex:0 0 44px;width:44px;transform:rotate(-6deg)}.inv5-art svg{display:block;width:100%;height:auto}
+.inv5-tx{flex:1 1 auto;min-width:0}
+.inv5-tx b{display:block;font:italic 900 20px/1 var(--f-display);text-transform:uppercase;color:var(--ink)}
+.inv5-tx p{margin:5px 0 0;font:400 13px/1.35 var(--f-body);color:var(--ink)}
+.inv5-tx small{display:block;margin-top:5px;font:500 12px/1.2 var(--f-body);color:var(--muted)}
+.inv5-go{flex:0 0 auto;height:38px;padding:0 16px;border:0;border-radius:12px;background:none;box-shadow:inset 0 0 0 1px #2B4271;color:var(--ink);font:800 15px/38px var(--f-display);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.inv5-go:active{transform:scale(.97)}
+.au-ref{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--surface2);font:500 13px/1.35 var(--f-body);color:var(--ink)}
+.me5-set .me5-row{min-height:50px}
+.me5-set{margin-top:0}
+.me5-gi{width:38px;height:38px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;color:#B9C6DB;flex:none}
+.me5-gi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.me5-fan{display:flex;flex:none;width:38px;height:38px;align-items:center;justify-content:center}
+.me5-fan i{width:15px;height:22px;border-radius:3px;margin:0 -3px;box-shadow:0 0 0 1.5px var(--bg)}
+.me5-fan i:nth-child(1){background:var(--rb);transform:rotate(-12deg)}.me5-fan i:nth-child(2){background:var(--wr);transform:translateY(-2px)}.me5-fan i:nth-child(3){background:var(--te);transform:rotate(12deg)}
+.me5-tx{flex:1;min-width:0}
+.me5-tx b{display:block;font:500 15px/1.25 var(--f-body);color:var(--ink)}
+.me5-tx small{display:block;margin-top:2px;font:400 13px/1.25 var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me5-bd{display:inline-block;margin-left:7px;padding:3px 6px 2px;border-radius:7px;background:rgba(255,194,61,.16);color:#FFC23D;font:700 12px/1 var(--f-display);letter-spacing:.03em;text-transform:uppercase;vertical-align:1px}
+.me5-chev{width:18px;height:18px;flex:none;fill:none;stroke:#5C6F92;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* starter rewards */
+.me5-rw{margin-top:18px;border-radius:16px;background:var(--surface);padding:14px 16px 4px}
+.me5-rwh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.me5-bar{height:4px;border-radius:2px;background:var(--line);margin:12px 0 4px;overflow:hidden}
+.me5-bar i{display:block;height:100%;background:#FFC23D;border-radius:2px}
+.me5-rw ul{list-style:none;margin:0;padding:0}
+.me5-rw li{display:flex;align-items:center;gap:12px;min-height:44px}
+.me5-cb{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #3A5280;flex:none}
+.me5-rw li>span:nth-child(2){flex:1;min-width:0;font:400 15px/1.25 var(--f-body);color:var(--ink)}
+.me5-rw em{font:700 14px/1 var(--f-display);font-style:normal;letter-spacing:.04em;color:#FFC23D}
+.me5-more{display:block;width:calc(100% + 32px);margin:2px -16px 0;height:44px;border:0;border-top:1px solid var(--line);background:none;color:#6FA8FF;font:500 14px/1 var(--f-body);cursor:pointer}
+/* the detailed stat sections keep their tables; headers go quiet to match */
+.me5 .me-sec{margin-top:16px;border:0;border-radius:16px;background:var(--surface);box-shadow:none}
+.me5 .me-sec>h3{margin:0 0 6px!important;padding:16px 0 0;background:none;color:var(--ink);font:800 18px/1.1 var(--f-display);font-size:18px!important;letter-spacing:.02em!important;font-style:italic;text-transform:uppercase;}
+.me5 .me-sec>p.muted{font-size:13px;line-height:1.4}
+.me5 .me-sec .board{border:0;background:none;box-shadow:none}
+.me5 .rkt.wkt tr.best td:first-child{padding-left:10px}
+.me5 .rkt:not(.wkt) th{white-space:normal;line-height:1.15;vertical-align:bottom}
+.me5 .rkt:not(.wkt) td>small{display:block;margin-top:3px;font-size:12px}
+@media (prefers-reduced-motion:reduce){.me5-cta:active,.me5-save:active{transform:none}}
+/* v968 theme pass: the screens the 5B redesign did not rebuild get its look. Flat surfaces, quiet italic section titles
+   (no colored underline), list rows like the Me tab, blue for selected, gold only for the main action, wins and scores. */
+/* page titles on sub-pages (Shop, Locker, Account, Privacy, Team, Stat desk, minigames) */
+.head h2{font-size:26px!important;line-height:1!important;padding-bottom:0!important;font-style:italic;letter-spacing:.02em!important}
+.head h2::after{display:none!important}
+.head{margin-bottom:2px}
+.head .ib{width:20px;height:20px;margin-left:8px;border-width:1px;font-size:12px;opacity:.7;vertical-align:3px}
+.head .ib-pop{border:0;background:var(--surface);border-radius:12px;font-size:14px}
+a.t2-bk,.t2-back a{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 4px;margin-left:-4px;border-radius:9px;color:var(--muted);font:800 15px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;text-decoration:none}
+.t2-back a svg{width:18px;height:18px}
+/* section titles inside cards: same as the 5B section headers */
+.card:not(.lk-pack)>h3,.card>.qh>h3,.card>h2{font:italic 800 18px/1.1 var(--f-display)!important;font-size:18px!important;letter-spacing:.02em!important;text-transform:uppercase}
+.card>.qh{align-items:baseline}
+/* secondary buttons inside cards: an outlined chip, so gold stays for the one main action */
+.th-chip,.lk-top .btn,.lg-hero .btn,.tro-card .btn,.tr-card>.qh .btn,.lg-acts .btn,.cmp-card .qh .btn{min-height:34px;height:auto;padding:8px 13px!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important;font:700 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;filter:none!important;animation:none!important}
+.lg-acts .btn:disabled{opacity:.45}
+/* Shop and Locker rows (gifts, prizes, free packs, Send a gift): Me-style rows with a small gold action on the right */
+section.lk-free,section.sh-gift,section.lk-adp{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between;gap:12px!important;padding:14px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important;text-align:left!important}
+section.lk-free>div,section.sh-gift>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+section.lk-free b,section.sh-gift b,section.lk-adp b{font:500 15px/1.25 var(--f-body)!important;color:var(--ink);text-transform:none!important;letter-spacing:0!important}
+section.lk-free small,section.sh-gift small,section.lk-adp small{display:block;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted)}
+section.lk-free .btn,section.sh-gift .btn,section.lk-adp .btn{flex:none;align-self:center;width:auto!important;min-height:34px;padding:8px 13px!important;margin:0!important;border:0!important;border-radius:18px!important;background:rgba(255,194,61,.14)!important;box-shadow:none!important;color:#FFC23D!important;font:800 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;white-space:nowrap;animation:none!important;transform:none!important}
+section.lk-free .btn::after{display:none!important}
+section.lk-free .btn:disabled,section.lk-adp .btn:disabled{background:var(--surface2)!important;color:var(--muted)!important}
+section.lk-adp .lk-adp-ic{width:38px;height:38px;border-radius:10px;font-size:.9rem}
+section.lk-free+section.lk-free,section.sh-gift+section.lk-free{margin-top:8px}
+/* Shop top: tokens on the left, Locker / Transfer Portal chips on the right */
+section.lk-top{display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:wrap;gap:10px!important;padding:14px 16px!important}
+section.lk-top>div{flex:1 1 auto;min-width:0}
+section.lk-top .bt-n{color:#FFC23D}
+/* Locker header and tabs */
+.lk-hero{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:16px!important}
+.lk-hero::before,.lk-hero::after{display:none!important}
+div.lk-seg,.lk-seg{gap:0!important;padding:3px!important;border:0!important;border-radius:12px!important;background:var(--surface)!important}
+div.lk-seg button,.lk-seg button{min-height:40px;padding:7px 2px 6px!important;border:0!important;border-radius:9px!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;transform:none!important;font-size:13px!important}
+.lk-seg button[aria-selected="true"]{background:#2F6BFF!important;color:#fff!important}
+/* Players: Players of the week and Compare go quiet (gold stays on the #1 points) */
+.pw-card{border:0!important;background:var(--surface)!important;box-shadow:none!important}
+.pw-card::after{display:none!important;animation:none!important}
+.cmp-card{background:var(--surface)!important}
+.cmp-card::before{display:none}
+.cmp-pl.empty{background:var(--surface2)!important;border:0!important}
+.pw-card .pw-h h3{font:italic 800 18px/1.1 var(--f-display)!important;letter-spacing:.02em!important;background:none!important;-webkit-text-fill-color:var(--ink)!important;color:var(--ink)!important;filter:none!important;text-shadow:none!important}
+.pw-card .pw-wk{border-color:var(--line)!important;color:var(--muted)!important}
+/* Predict: Player Props / Pick 'em as a segmented control */
+.pr-big{gap:0;padding:3px;border-radius:12px;background:var(--surface)}
+.pr-bt{padding:8px 10px;border:0;border-radius:9px;background:none;box-shadow:none!important;transform:none!important}
+.pr-bt .pr-ic{width:30px;height:30px;border-radius:8px;background:var(--surface2)}
+.pr-bt[aria-pressed=true]{background:#2F6BFF;border:0}
+.pr-bt[aria-pressed=true] .pr-ic{background:rgba(255,255,255,.18);color:#fff}
+.pr-bt[aria-pressed=true] b,.pr-bt[aria-pressed=true] small{color:#fff!important}
+/* league home, lower half: league card without the blue gradient tile */
+.lg-hero{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:16px!important;color:var(--ink)}
+.lg-hero::after{display:none}
+.lg-hero .lbl,.lg-hl p,.lg-stats small{color:var(--muted)!important}
+.lg-hl h2{font-size:26px!important}
+.lg-stats>div{background:var(--surface2)!important;border:0!important;border-radius:12px!important}
+.lg-stats b{font-size:1.6rem}
+.lg-inv{border-top-color:var(--line)!important}
+.lg-hero .lg-inv code{background:var(--surface2)!important;border-color:var(--line)!important;color:var(--ink)}
+/* invite card: quiet surface, gold reward tag, one gold Share button */
+.refc{border:0!important;background:var(--surface2)!important;border-radius:14px}
+.card.refcard .refc{background:var(--surface)!important;margin:0}
+.refc-h em{background:rgba(255,194,61,.14)!important;color:#FFC23D!important}
+.refc-l .btn{background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important}
+.refc-s{background:linear-gradient(135deg,#FFD15A,#FFAD19)!important;border-color:transparent!important;color:var(--accent-ink)!important}
+/* team page */
+.tm-hero{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;text-align:left!important;gap:14px!important}
+.tm-hero .tm-logo{flex:none}.tm-hero .tm-logo img{width:52px;height:52px}
+.tm-hero>div{min-width:0}
+.tm-hero h2{font:900 italic 26px/1 var(--f-display)!important;margin:0 0 4px!important}
+.tm-hero p{font-size:13px}
+/* stat desk: the Hide sample players checkbox wraps under Current week instead of running off the screen */
+.tools .ck{flex:1 1 100%;min-width:0}.tools .ck>span{min-width:0}.tools .ck input{width:18px;height:18px;min-height:0;flex:none}
+/* privacy policy sections */
+.pvs h3{font:italic 800 18px/1.1 var(--f-display)!important;font-size:18px!important}
+.pvs p,.pvs li{font:400 15px/1.5 var(--f-body);color:var(--ink);text-transform:none}
+.pvs ul{margin:6px 0 0 18px;display:grid;gap:6px}.pvs p{margin:4px 0 0}
+/* v969 league theme pass: the Fantasy league screens below the 5B top half get the same look (flat rows, no outlines,
+   blue for selected, quiet status chips, italic section titles). Lineup skins (.lu) keep their own card look. */
+.lg-cards:not(.lu) .lg-card{border:0;background:var(--surface2);border-radius:14px}
+.lg-cards:not(.lu) .lg-card .lg-slot{background:var(--surface);color:var(--muted);border-radius:8px}
+.lg-who .lt>b,.lg-who .nmt>b{font:600 15px/1.25 var(--f-body)!important;text-transform:none!important;letter-spacing:0!important}
+.lg-lock{border:0;background:var(--surface);font:600 12px/1 var(--f-body)}
+.lg-bench-h h4{font:700 12px/1 var(--f-display);letter-spacing:.08em;color:var(--muted)}
+.lg-foot{border:0;background:var(--surface);border-radius:16px}
+/* status chips on league cards (In progress, Final, Complete, Round x): quiet, blue while live */
+body[data-view=groups] .card>.qh .pill{border:0;padding:6px 10px;border-radius:999px;background:var(--surface2);color:var(--muted);font:700 12px/1 var(--f-display);text-transform:uppercase}
+body[data-view=groups] .card>.qh .pill.live{background:rgba(47,107,255,.16);color:#9DB8FF}
+/* week chips in All matchups: flat blue when selected, like the Me tab */
+body[data-view=groups] .wks .chip[aria-pressed="true"]{background:#2F6BFF;box-shadow:none;color:#fff}
+.mu{border-top-color:rgba(26,45,82,.6)}
+.mu .side b{font:500 15px/1.2 var(--f-body)}
+.mu .win b{text-decoration-color:#FFC23D}
+/* invite and trophy cards line up with the other cards, with the same section title */
+body[data-view=groups] .card.refcard{padding:0!important}
+body[data-view=groups] .card.refcard .refc{padding:16px;border-radius:16px}
+body[data-view=groups] .refc-h b,.tro-card>div>b{font:italic 800 18px/1.1 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
+.tro-card>div>small{margin-top:4px}
+.tro-none{align-items:flex-end}
+/* start a league: format options and roster box without outlines, blue for the picked format */
+.lg-mode{border:0;background:var(--surface2)}
+.lg-mode input{accent-color:#2F6BFF}
+.lg-mode:has(input:checked){border:0;background:var(--tint);box-shadow:inset 0 0 0 2px #2F6BFF}
+.ro-wrap{border:0;background:var(--surface2)}
+/* picker sheets (trade, add player): padded content, flat rows, 5B title */
+.pk{border:0}
+.pk-h h3{font:italic 800 22px/1.1 var(--f-display);text-transform:uppercase}
+.pk .tr-form{padding:4px 16px 16px}
+.tr-pl{border:0;background:var(--surface2)}
+/* v970 theme pass: the sub-screens and sheets off Players, Play, Scores and Me, plus the Mock draft screens, get the 5B look
+   (flat surfaces with no outlines, segmented controls with blue for selected, quiet secondary chips, gold only for the main action). */
+/* segmented controls: Daily challenge / Unlimited (Field Goal, Hoops, Ring Chaser, 10-0), mock draft settings, team page tabs */
+.fg-seg,.mk-row .chips,.tm-tabs{display:flex;flex-wrap:nowrap;gap:0!important;padding:3px;border-radius:12px;background:var(--surface2)}
+.tm-tabs{background:var(--surface)}
+.fg-seg .chip,.mk-row .chip,.tm-tabs .chip{flex:1 1 0;min-width:0;min-height:38px;padding:0 4px!important;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--muted);font-size:13px!important;white-space:nowrap;justify-content:center;text-align:center}
+.fg-seg .chip[aria-pressed=true],.mk-row .chip[aria-pressed=true],.tm-tabs .chip[aria-pressed=true]{background:#2F6BFF;color:#fff;box-shadow:none}
+/* filter chips (divisions, bracket toggle, locker card types, leaderboard period): flat, blue when picked */
+.gm-divs .chip,.gpl .chip,.lk-ty .chip,.card>.qh .chips .chip{border-color:transparent;background:var(--surface2);box-shadow:none;color:var(--muted)}
+.gm-divs .chip[aria-pressed=true],.gpl .chip[aria-pressed=true],.lk-ty .chip[aria-pressed=true],.card>.qh .chips .chip[aria-pressed=true]{background:#2F6BFF;color:#fff;box-shadow:none}
+.gpl .bk-chip[aria-pressed=false]{border-color:transparent;background:rgba(255,194,61,.14);color:#FFC23D}
+/* minigame stat tiles, Golden ball row, empty notes */
+.fc-bar>div,.fg-gold{border:0!important;background:var(--surface2)}
+p.empty{border:0}
+.card p.empty{background:var(--surface2)}
+/* secondary buttons on these screens: the quiet outlined chip */
+.bt-go .btn.ghost,.dh-btns .btn.ghost,.lk-sr .btn.ghost{min-height:34px;height:auto;padding:8px 13px!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important;font:700 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase}
+.lk-sr input{border:0;background:var(--surface2)}
+/* mock drafts: list rows like the Me tab, small gold action, quiet team chips on the recap */
+.mk-lb{border-top:0;padding:12px 14px;margin-top:8px;border-radius:14px;background:var(--surface2)}
+.mk-lb b{font:500 15px/1.25 var(--f-body)}
+.mk-lb .btn.sm:not(.ghost){min-height:34px;padding:8px 13px!important;border:0!important;border-radius:18px!important;background:rgba(255,194,61,.14)!important;box-shadow:none!important;color:#FFC23D!important;font:800 13px/1 var(--f-display)!important;letter-spacing:.05em!important}
+.mk-lb .btn.sm:disabled{background:var(--surface)!important;color:var(--muted)!important}
+.lg-ch{border:0}
+/* player sheet: two-way note and projection without outlines or the blue gradient */
+.tw-note{border:0!important;background:var(--surface2)!important}
+.pj-card{border:0;background:var(--surface2);color:var(--ink)}
+/* Players: compare picks and Players of the week rows (gold stays on #1) */
+.cmp-pl:not(.ahead){border:0!important;background:var(--surface2)!important}
+.pw-r.silver{border-color:transparent}
+.pw-card .pw-wk{border:0!important;background:var(--surface2)}
+/* team page roster: names in the body font, like league rows */
+.tm-row .lt>b,.tm-row .nmt>b{font:600 15px/1.25 var(--f-body)!important;text-transform:none!important;letter-spacing:0!important}
+/* bracket games sit flat inside the bracket card */
+.br-games .gm{border:0;background:var(--surface2);box-shadow:none}
+/* Get tokens sheet: sponsor video as a quiet row with a green reward tag, flat invite link */
+.tok-opt{border:0}
+.tok-opt.tok-ad{background:var(--surface2);border:0;box-shadow:none;color:var(--ink)}
+.tok-opt.tok-ad .tok-ic{background:rgba(61,220,151,.16);color:#3DDC97}
+.tok-opt.tok-ad em{background:rgba(61,220,151,.16);color:#3DDC97}
+.refc-l code{border:0!important;background:var(--surface)!important}
+/* intro Skip */
+#intro .in-skip{border:0;background:rgba(255,255,255,.1)}
+/* v971 league pass: the league page is a compact header (the name opens the switcher) plus segmented tabs, and New league /
+   Join with code are full-screen steps. Flat 5B surfaces with no outlines, blue for selected, gold for the one main action. */
+.fz-mu,.fz-dr,.fz-none{box-shadow:none}
+.fz-dr.turn{box-shadow:inset 0 0 0 1.5px rgba(255,194,61,.55)}
+.lg5-hd{margin:0 0 14px}
+.lg5-hd>p{margin:4px 0 0;font:400 13px/1.35 var(--f-body);color:var(--muted)}
+.lg5-nm{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;height:40px;padding:0;border:0;background:none;color:var(--ink);font:italic 900 28px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em;cursor:pointer}
+.lg5-nm>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:3px}
+.lg5-nm svg{width:20px;height:20px;color:var(--muted);transition:transform .15s}
+.lg5-nm[aria-expanded="true"] svg{transform:rotate(180deg)}
+.lg5-nm:active{transform:scale(.98)}
+.lg5-seg{display:flex;gap:0;padding:3px;margin:14px 0;border-radius:12px;background:var(--surface)}
+.lg5-hd+.lg5-seg{margin-top:0}
+.lg5-seg button{flex:1 1 0;min-width:0;height:36px;padding:0 4px;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--muted);font:800 14px/36px var(--f-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.lg5-seg button[aria-selected="true"]{background:#2F6BFF;color:#fff}
+.lg5-pane>.card,.lg5-pane>section,.lg5-pane>.fz-more,.lg5-pane>.lg-foot,.lg5-pane>.fz-acts{margin-top:14px}
+.lg5-pane>:first-child{margin-top:0}
+.lg5-pane>.fz-lu+.fz-more{margin-top:6px}
+.lg5-pane>.fz-acts{margin-top:10px}
+.lg5-pane .ch-form .btn{background:var(--surface2)!important;box-shadow:none!important;color:var(--ink)!important}
+.lg5-pane .ch-form .btn::after{display:none}
+.lg5-pane .refc-s{background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important}
+/* invite: the code in jersey type with a quiet Copy chip, one gold Text invite */
+.lg5-inv{padding:14px 16px 16px;border-radius:16px;background:var(--surface)}
+.lg5-code{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;margin:0 0 14px;border-radius:14px;background:var(--surface)}
+.lg5-inv .lg5-code{padding:0;margin:0 0 8px;background:none}
+.lg5-code>span{min-width:0}
+.lg5-code small{display:block;margin-bottom:6px;font:500 13px/1 var(--f-body);color:var(--muted)}
+.lg5-code code{display:block;padding:0;border:0;background:none;color:var(--ink);font:900 34px/1 var(--f-display);letter-spacing:.08em;white-space:nowrap}
+.lg5-inv>p{margin:0 0 14px;font:400 14px/1.4 var(--f-body);color:var(--muted)}
+.lg5-inv>p:last-child{margin-bottom:0}
+/* step screens */
+.lg5-fb{margin-bottom:4px}
+.lg5-st h2{margin:12px 0 6px;font:italic 900 30px/1 var(--f-display);text-transform:uppercase;}
+.lg5-st>p{margin:0 0 18px;font:400 15px/1.45 var(--f-body);color:var(--muted)}
+#create-form[data-step="1"] [data-s="2"],#create-form[data-step="2"] [data-s="1"]{display:none}
+.lg5-flow #new-name,.lg5-flow #join-code{display:block;width:100%;height:54px;margin:0 0 16px;padding:0 16px;border:0;border-radius:14px;background:var(--surface);box-shadow:none;outline:none;color:var(--ink);font:500 18px/54px var(--f-body)}
+.lg5-flow #new-name:focus,.lg5-flow #join-code:focus{box-shadow:inset 0 0 0 2px #2F6BFF}
+.lg5-flow #join-code{font:800 26px/54px var(--f-display);letter-spacing:.14em;text-transform:uppercase}
+.lg5-flow #new-name::placeholder,.lg5-flow #join-code::placeholder{color:#4F628A}
+.lg5-flow .lg-modes{grid-template-columns:1fr;gap:8px;margin:0 0 8px}
+.lg5-flow .lg-mode{align-items:center;gap:12px;padding:14px 16px;border:0;border-radius:14px;background:var(--surface)}
+.lg5-flow .lg-mode input{width:18px;height:18px;margin:0;flex:none}
+.lg5-flow .lg-mode b{font:600 16px/1.2 var(--f-body);text-transform:none;letter-spacing:0}
+.lg5-flow .lg-mode small{font:400 13px/1.35 var(--f-body)}
+.lg5-flow .lg-mode:has(input:checked){background:var(--tint);box-shadow:inset 0 0 0 2px #2F6BFF}
+.lg5-flow .ro-wrap.lg5-ro{display:block;margin:0 0 16px;padding:0;border:0;border-radius:14px;background:var(--surface)}
+.lg5-ro summary{display:flex;align-items:center;gap:12px;padding:14px 16px;list-style:none;cursor:pointer}
+.lg5-ro summary::-webkit-details-marker{display:none}
+.lg5-ro summary>span{flex:1;min-width:0}
+.lg5-ro summary b{display:block;font:600 16px/1.2 var(--f-body)}
+.lg5-ro summary small{display:block;margin-top:3px;font:400 13px/1.35 var(--f-body);color:var(--muted)}
+.lg5-ro summary em{flex:none;padding:9px 13px;border-radius:18px;box-shadow:inset 0 0 0 1px #2B4271;color:var(--ink);font:normal 700 13px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+.lg5-ro[open] summary em{background:#2F6BFF;box-shadow:none;color:#fff}
+.lg5-ro>p{margin:0;padding:0 16px 10px;font:400 13px/1.4 var(--f-body);color:var(--muted)}
+.lg5-ro .ro-grid{padding:0 16px 16px}
+
+.lg5-flow .lg-sec{margin:0 0 18px}
+.lg5-flow .lg-sec select{height:48px;border-radius:12px;}
+.lg5-flow .lg-sec small{font:400 13px/1.4 var(--f-body)}
+/* v978 Players from: Section / Whole state / All US, then the state and section selects */
+.lg-area{margin:0 0 18px;padding:0;border:0;min-width:0}
+.lg-area legend{padding:0;margin:0 0 8px;font:700 12px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lg-ar-seg{display:flex;padding:3px;margin:0 0 10px;border-radius:12px;background:var(--surface)}
+.lg-ar-seg label{flex:1 1 0;min-width:0;position:relative;cursor:pointer}
+.lg-ar-seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.lg-ar-seg span{display:block;height:40px;border-radius:9px;color:var(--muted);font:800 14px/40px var(--f-display);letter-spacing:.05em;text-transform:uppercase;text-align:center;white-space:nowrap}
+.lg-ar-seg input:checked+span{background:#2F6BFF;color:#fff}
+.lg-ar-seg input:focus-visible+span{box-shadow:0 0 0 2px #FFC23D}
+.lg-ar-f{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:0 0 0 16px;border-radius:12px;background:var(--surface)}
+.lg-ar-f>span{flex:none;width:62px;font:600 13px/1 var(--f-body);color:var(--muted)}
+.lg-ar-f select{flex:1;min-width:0;height:48px;padding-left:0;border:0!important;border-radius:12px;box-shadow:none!important;background-color:transparent!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FFC23D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-position:right 14px center!important;font:600 16px/1.2 var(--f-body)}
+.lg-area[data-k="us"] .lg-ar-st,.lg-area:not([data-k="sec"]) .lg-ar-sc{display:none}
+.lg-ar-n{margin:2px 0 0;font:400 13px/1.4 var(--f-body);color:var(--muted)}
+.card .lg-area{margin:4px 0 12px}.card .lg-ar-seg,.card .lg-ar-f{background:var(--surface2)}
+.lg5-pane .lg-tm b{font:500 15px/1.25 var(--f-body);text-transform:none;letter-spacing:0}
+.lg5-pane .lg-tm em:not(.po-tag){background:var(--tint);color:var(--muted);font:600 11px/1 var(--f-body)}
+.lg5-pane .fz-full select{border-color:transparent;background-color:var(--surface2)}
+/* All matchups on small phones: smaller crests and names that wrap between words, not inside them */
+@media (max-width:420px){.lg5-pane .mu{gap:8px}.lg5-pane .mu .side{gap:7px}.lg5-pane .mu .side .av,.lg5-pane .mu .side .crest{width:28px!important;height:28px!important;font-size:11px}.lg5-pane .mu .side b{font-size:14px;overflow-wrap:normal;word-break:normal;hyphens:none}.lg5-pane .mu .sc{font-size:17px}}
+@media (max-width:380px){.lg5-nm{font-size:24px}}
+@media (min-width:900px){.lg5-hd,.lg5-seg,.lg5-pane,.lg5-hd~.fz-dr,.lg5-flow,.lg5-fb{max-width:760px;margin-left:auto;margin-right:auto}}
+.lg5-skip{display:block;width:100%;height:46px;margin-top:8px;border:0;background:none;color:var(--muted);font:700 15px/46px var(--f-display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.lg5-nm svg{transition:none}.lg5-nm:active{transform:none}}
+/* v974 players pass: the Players tab tags come back in the 5B look. Overall chip (quiet; ice only for the 99 Club, like the card; no gold, the top of the list is mostly 90+),
+   champion ring and POTW chip beside the name, a green mark for the 5 On the rise players, metal colours on ranks 1-3. Static, no glows. */
+.t2-rm .t2-nm b{display:flex;align-items:center;gap:5px;min-width:0}
+.t2-rm .t2-nm b>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t2 .chring{flex:none;margin:0;font-size:14px;vertical-align:-2px}.t2 .chring svg{filter:none}
+.t2-fc .t2-fx b .t2-nw{white-space:nowrap}
+.t2-fc .t2-fx b .chring{font-size:17px;margin-left:6px;vertical-align:1px}
+.t2-ov{flex:none;display:inline-flex;align-items:baseline;gap:2px;padding:2px 5px 1px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--line);background:var(--surface2);color:var(--ink);font:800 12px/1 var(--f-display);font-style:normal;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.t2-ov i{font:700 8px/1 var(--f-body);font-style:normal;letter-spacing:.06em;color:var(--muted)}
+.t2-ov.club{color:#bfe9ff;box-shadow:inset 0 0 0 1px color-mix(in srgb,#bfe9ff 55%,transparent)}.t2-ov.club i{color:#bfe9ff;opacity:.75}
+.t2-potw{flex:none;padding:2px 4px 1px;border-radius:4px;background:#C9D3E0;color:#0B1220;font:800 10px/1 var(--f-display);font-style:normal;letter-spacing:.06em}
+.t2-potw.g{background:var(--accent);color:var(--accent-ink)}
+.t2-up{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:2px;color:var(--pos)}.t2-up svg{display:block;width:100%;height:100%;fill:currentColor}
+.t2-fc .t2-fx small:has(.t2-potw){display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.t2-rm .t2-rk.m1,.t2-rm .t2-rk.m2,.t2-rm .t2-rk.m3{font:800 17px/1 var(--f-display)}
+.t2-rm .t2-rk.k4{font-size:11px;letter-spacing:-.03em}
+.t2-rm .t2-rk.m1{color:var(--accent)}.t2-rm .t2-rk.m2{color:#C9D3E0}.t2-rm .t2-rk.m3{color:#D69A6A}

@@ -12,7 +12,7 @@ def font(pat):
 ANTON=font('anton-latin-400-normal.woff2');B6=font('barlow-condensed-latin-600-normal.woff2');B8=font('barlow-condensed-latin-800-normal.woff2')
 s=open(os.path.join(R,'stats.js')).read();D,_=json.JSONDecoder().raw_decode(s[s.index('window.MAXPREPS=')+16:])
 L=open(os.path.join(R,'logos.js')).read();LOGOS,_=json.JSONDecoder().raw_decode(L[L.index('{'):])
-ix=open(os.path.join(R,'index.html')).read()
+sys.path.insert(0,os.path.join(R,'tools'));import appsrc;ix=appsrc.read_app(R)   # v993: split index.html
 ALIAS=dict(re.findall(r"'([^']+)':'([^']+)'",re.search(r"const LOGO_ALIAS=\{(.*?)\};",ix).group(1)))
 PTS={k:float(v) for k,v in re.findall(r"(\w+):(-?[\d.]+)",re.search(r"const PTS=\{(.*?)\};",ix).group(1))}
 F=['passYd','passTD','int','rushYd','rushTD','rec','recYd','recTD','fumLost','tkl','sack','dInt','ff','fr','dTD']

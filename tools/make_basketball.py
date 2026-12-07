@@ -788,7 +788,9 @@ COURT_URI = _court_uri()
 
 if __name__ == '__main__':
     mp, games, seeds, teams, prior = build_data()
-    src = open(SRC, encoding='utf-8').read()
+    import build_index   # v993: index.html is generated from app.html + css/ + js/; build it first, then work on the single file
+    print(build_index.sync())
+    src = build_index.plain(open(SRC, encoding='utf-8').read())
     out = transform(src, mp, games, seeds, teams, prior)
     open(OUT, 'w', encoding='utf-8').write(out)
     if os.path.abspath(OUT) == os.path.join(ROOT, 'basketball.html') and os.environ.get('BB_IDS_RO') is None:

@@ -5,7 +5,7 @@ description: Audit Varsity data for problems: 'Player' placeholder cards, missin
 
 # Data audit (read-only first, report, then fix only what is clearly wrong)
 Checks:
-- Basketball/football cards that show the name "Player" or the old design: players missing from rosters (see `t['gone']`, `bb_gone_extra.json`, `goneByKey` in index.html).
+- Basketball/football cards that show the name "Player" or the old design: players missing from rosters (see `t['gone']`, `bb_gone_extra.json`, `goneByKey` in js/: `grep -n goneByKey js/*.js`).
 - Schools with no logo (`logos.js`, `logoFor` aliases): known: 4 schools.
 - Removed teams must stay out: St. Joseph, Francis Parker and other 8-man teams.
 - `tools/data/team_aliases.txt`: wrong aliases (Castle vs Castle Park), duplicate teams in games lists.

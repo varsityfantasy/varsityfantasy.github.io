@@ -1,0 +1,45 @@
+
+/* display/design pass (owner approved) */
+/* Games page: one pill style for Schedule/Standings, Bracket/Challenge and division pills */
+.chips.gpl{gap:8px;margin:0 0 12px}
+.chips.gpl .chip{flex:none;min-height:40px;padding:8px 16px;font-size:.78rem;line-height:1.1;white-space:nowrap;border-radius:999px;border-width:1px}
+.chips.gm-tabs.gpl{display:flex;grid-template-columns:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.chips.gm-tabs.gpl .chip{min-width:0;padding:8px 16px;font-size:.78rem;word-break:normal;overflow-wrap:normal}
+.chips.gpl::-webkit-scrollbar{display:none}
+/* Games page: same gap above and below every section heading */
+#main:has(.gm-tabs.gpl) .qh{margin:24px 0 12px}
+#main:has(.gm-tabs.gpl) .h-sec,#main:has(.gm-tabs.gpl) .qh h3{margin:0}
+/* playoff bracket: one full round per swipe on phones, so no slivers of the next or previous round */
+@media (max-width:759px){.br{grid-template-columns:repeat(var(--cols),100%);gap:0}.br-col{min-width:0;box-sizing:border-box;padding-right:10px}.br-col:not(:first-child) h4::before{content:'\2039  ';opacity:.7}.br-col:not(:last-child):not(.now) h4::after{content:'  \203A';opacity:.7}}
+/* ticker: soft fade at both ends */
+.mast-tick{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}
+/* gold is for main actions: active sport = blue, Shop / Locker = teal */
+.sport-opt.on{background:linear-gradient(135deg,#1F4FD1,#2F6BFF);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.3)}
+.hdr-shop,.mast .hdr-shop,.mast-mini .hdr-shop{background:linear-gradient(135deg,#2DD4E8,#0FA3C4);color:#031a22;border-color:#C4F5FC!important}
+@keyframes hdrShopGlow{0%,100%{box-shadow:0 0 8px rgba(60,190,210,.45)}50%{box-shadow:0 0 16px 2px rgba(60,190,210,.75)}}
+.hdr-lkb{border-color:#C4F5FC;background:linear-gradient(135deg,#2DD4E8,#0FA3C4);color:#031a22}
+.me-tile.sh{background:linear-gradient(145deg,#0E8FA3,#0B4F73 80%);color:#fff}
+/* welcome button: soft gold glow instead of an expanding ring */
+@keyframes wpSoft{0%,100%{box-shadow:0 0 14px 1px rgba(255,194,61,.35),0 8px 20px -10px rgba(255,170,30,.6),inset 0 1px 0 rgba(255,255,255,.65)}50%{box-shadow:0 0 28px 5px rgba(255,194,61,.55),0 8px 20px -10px rgba(255,170,30,.6),inset 0 1px 0 rgba(255,255,255,.65)}}
+.btn.wp-go{animation:wpSoft 2.6s ease-in-out infinite}
+/* Players: section select half width, fade cue on the position pills */
+.tools.lite .sec-dd{width:50%;max-width:none}
+@media (max-width:759px){.tools .chips[aria-label="Position"].fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}}
+/* Players of the Week: full name */
+.pw-nm b{white-space:normal;overflow:visible;text-overflow:clip}
+/* Token leaderboard: right-aligned numbers, gold edge on your row */
+.tk-board .bt-h>.tk-v,.rw li>.tk-v{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.tk-board .bt-h.me{border-left:3px solid #FFC23D;padding-left:8px!important;background:rgba(255,194,61,.06)}
+.rw li.me:has(.tk-v){border-left:3px solid #FFC23D;padding-left:8px}
+/* week-by-week table */
+.rkt.wkt th{color:#E3ECFA;}
+.wkt .wl-l{display:block;font-size:.66rem;font-weight:600;color:var(--muted);margin-top:2px}
+.wl{font-weight:900;padding:0 3px;border-radius:4px}.wl.W{color:#4ADE80}.wl.L{color:#F87171}.wl.T{color:#CBD5E1}
+.wkt tr.best .wl.W{color:#4ADE80}.wkt tr.best .wl.L{color:#F87171}
+/* rank tiles: lighter small text */
+.rk-poster:not(.rk-sk) .rk-cols small,.rk-poster:not(.rk-sk) .rk-hero small,.rk-poster:not(.rk-sk) .rk-hero span{opacity:1;color:#EEF4FF}
+.rk-poster .metric small{color:#EEF4FF}.rkt .rc small{color:#CAD7EC}
+/* one field size: dropdowns and search boxes */
+#main:not(:has(.adm)) :is(select,input[type=search],input[type=text]):not(.ctl-i){min-height:44px;height:44px;box-sizing:border-box;border-radius:12px;font-size:16px;padding-top:0;padding-bottom:0}
+/* long stat lines wrap instead of clipping */
+.row .ln{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}

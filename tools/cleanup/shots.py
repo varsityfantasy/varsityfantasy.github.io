@@ -31,7 +31,7 @@ with sync_playwright() as p:
                 c=b.new_context(viewport={'width':400,'height':860},device_scale_factor=1);c.add_init_script(INIT);c.route(re.compile(r'^https?://'),lambda r:r.abort())
                 c.add_init_script("window.open=()=>null;document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a&&!a.getAttribute('href').startsWith('#'))e.preventDefault()},true)")
                 q=c.new_page();q.set_default_timeout(10000);q.on('pageerror',lambda e:errs.append(str(e)[:200]))
-                q.goto('file://'+os.path.abspath(f)+'#'+H,wait_until='domcontentloaded',timeout=30000);q.wait_for_timeout(2500);clean(q);return c,q
+                q.goto('file://'+os.path.abspath(f)+'#'+H,wait_until='domcontentloaded',timeout=30000);q.wait_for_timeout(5000);clean(q);return c,q   # v993: 5 s (basketball renders at ~3.4 s under the fixed clock)
             ctx,pg=fresh()
             pg.evaluate("()=>{try{location.hash='#%s';render()}catch(e){}}"%H);pg.wait_for_timeout(400)
             snap(pg,f'{sp}_{H}_0',errs)

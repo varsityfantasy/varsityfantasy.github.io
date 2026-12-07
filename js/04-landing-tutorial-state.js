@@ -1,0 +1,249 @@
+/* v359 (owner): a player's main sport is where the app opens. Once per visit (tab session): if you open the other sport's page,
+   it switches to yours. Tapping the sport switch after that is never undone. */
+/* v497 (owner): after login the Players, Stats and Games pages open on the section of the team you picked */
+function secLand(){if(ME.mode!=='live'||!ME.uid||!(S.loaded.profiles||S.profiles[ME.uid])||!myProfile()||!myProfile().school)return;secSchools();const m=mySec();try{localStorage.setItem('vs-sec',m)}catch(_){}if(window.__secLand===m)return;window.__secLand=m;
+  if(SECTIONS[m]){UI.psec=m;UI.sb=m;UI.sbtm=null;UI.sbw=null;UI.sbl='ALL';UI.school='ALL';UI.grade=0;if(m!==HOME_SEC)secPl(m);setTimeout(render,0)}}
+function landGo(){const a=document.querySelector('a.sport-opt:not(.on)');if(!a)return;window.__landGo=1;sportCut(a.getAttribute('href'),(a.getAttribute('title')||'').toUpperCase(),{})}
+/* v374 (owner): named accounts that must log in again and redo the profile step, once (marker saved on the profile as redo[id]) */
+const REDO=[{id:'is-1',who:/^\s*isaac\s+smedra\s*$/i}];
+/* v379 (owner): put specific accounts on their box-score player's profile. Matched by the login email or a profile name
+   within 2 letters; the profile is set (and marked done, so no forced redo/setup) once per account (fx[id]). */
+const PROFILE_FIX=[{id:'is-p1',em:/smedra/i,nm:'isaac smedra',set:{name:'Isaac Smedra',school:"Bishop's",role:'player',sport:'fb',pos:'DEF',posLabel:'DL'},redo:'is-1'},
+  {id:'jp-p1',em:/peacock/i,nm:'justin peacock',sn:'peacock',sch:/san diego/i,set:{name:'Justin Peacock',school:'San Diego',role:'player',sport:'fb',pos:'DEF',posLabel:'DL'}},
+  {id:'aa-p1',em:/abdallah/i,nm:'abdulhalam abdallah',sn:'abdallah',sch:/hoover/i,set:{name:'Abdul Abdallah',school:'Hoover',role:'player',sport:'fb'},msg:'You are now linked to your player profile, Abdul Abdallah (Hoover). Refresh the site to see your profile and stats in the Me tab.'}];   /* v716 owner: Abdulhalam Abdallah (Hoover) is the box-score player Abdul Abdallah */   /* v702 owner: put this account on Justin Peacock's player profile */
+function profileFix(){if(ME.mode!=='live'||!ME.uid||VA||!S.loaded.profiles||window.__pfx)return;const p=myProfile()||{};
+  for(const f of PROFILE_FIX){if((p.fx||{})[f.id]){/* already linked before the message existed: still send it once */if(f.msg&&S.loaded.picks&&!window.__pfm&&!((S.picks[ME.uid]||{}).an||{})['pf-'+f.id]&&nmNorm(p.name||'')===nmNorm(f.set.name)){window.__pfm=1;const pk=S.picks[ME.uid]||{},an=Object.assign({},pk.an,{['pf-'+f.id]:{m:f.msg,t:'Player profile linked',at:NOW()}});S.picks[ME.uid]=Object.assign({},pk,{an});upsert('picks/'+ME.uid,{an}).catch(()=>{})}continue}
+    const hit=f.em.test(String(ME.email||''))||(p.name&&nmLev(nmNorm(p.name),f.nm)<=2)||(f.sn&&p.name&&nmNorm(p.name).includes(f.sn)&&f.sch&&f.sch.test(String(p.school||'')));if(!hit)continue;window.__pfx=1;
+    const np=Object.assign({},p,f.set,{v:2,ob:OB_V,joinedAt:p.joinedAt||NOW(),fx:Object.assign({},p.fx,{[f.id]:1})});
+    if(f.redo)np.redo=Object.assign({},p.redo,{[f.redo]:1});
+    setDoc('profiles/'+ME.uid,np).then(()=>{/* v717: optional admin message, shown as the 'Message from Varsity' pop-up */if(f.msg){const pk=S.picks[ME.uid]||{},nt={m:f.msg,t:'Player profile linked',at:NOW()},an=Object.assign({},pk.an,{['pf-'+f.id]:nt});S.picks[ME.uid]=Object.assign({},pk,{an});upsert('picks/'+ME.uid,{an}).catch(()=>{})}
+      if(!$('#gate').hidden&&$('#nm-form'))closeGate();say('Logged in as '+f.set.name+', '+f.set.school);render()}).catch(()=>{window.__pfx=0});return}}
+function redoCheck(){if(ME.mode!=='live'||!ME.uid||VA||!S.loaded.profiles||window.__redo)return;const p=myProfile();if(!p)return;
+  for(const r of REDO){if(!r.who.test(String(p.name||''))||(p.redo||{})[r.id])continue;window.__redo=1;
+    upsert('profiles/'+ME.uid,{ob:0,redo:Object.assign({},p.redo,{[r.id]:1})}).then(()=>{try{sessionStorage.setItem('vs-reauth','1')}catch(_){}return SB.auth.signOut({scope:'local'})}).catch(()=>{}).finally(()=>location.reload());return}}
+function setupCheck(){if(location.hash!=='#privacy'&&mustSetup()&&($('#gate').hidden||!$('#nm-form')))openName()}
+function landCheck(){
+  if(window.__land||!ME.uid||ME.mode!=='live'||!(S.loaded.profiles||S.profiles[ME.uid]))return;window.__land=1;
+  let first=true;try{first=!sessionStorage.getItem('vs-landed');sessionStorage.setItem('vs-landed','1')}catch(_){first=!/vs-landed/.test(window.name);try{window.name+=' vs-landed'}catch(_){}}
+  const pr=myProfile();try{champPop(pr)}catch(_){}if(first&&pr&&pr.role==='player'&&pr.sport&&pr.sport!==FG_SPORT)landGo();
+}
+/* v784 (owner): a football player from a school that won its division gets the Champions pop-up once per device (key vs-champ-<school>-<year>) */
+function champPop(pr){if(!pr||pr.role!=='player'||(pr.sport&&pr.sport!=='fb')||!pr.school)return;const dv=champOf(pr.school);if(!dv)return;
+  const k='vs-champ-2026-'+pr.school;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(_){return}
+  const g=((window.VARSITY_GAMES||{}).games||[]).filter(x=>x.k==='P'&&x.dv===dv).sort((a,b)=>a.d<b.d?1:-1)[0],w=g&&(g.hs>g.as?g.hs:g.as),l=g&&(g.hs>g.as?g.as:g.hs);
+  setTimeout(()=>champShow(pr.school,dv,g?`Won the final ${w}-${l}`:''),1800)}
+function champShow(school,dv,line){
+  document.querySelectorAll('.cpx').forEach(e=>e.remove());
+  const o=document.createElement('div');o.className='cpx';o.setAttribute('role','dialog');o.setAttribute('aria-label',school+' won the '+dv+' championship');
+  const cup='M26 20h68c0 40-10 62-34 66-24-4-34-26-34-66z';
+  const svg=`<svg viewBox="0 0 120 140" aria-hidden="true"><defs><linearGradient id="cpG" x1="0" x2="1"><stop offset="0" stop-color="#B8791A"/><stop offset=".35" stop-color="#FFE08A"/><stop offset=".6" stop-color="#FFC23D"/><stop offset="1" stop-color="#A86A10"/></linearGradient><linearGradient id="cpB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5a3a08"/><stop offset="1" stop-color="#2b1a03"/></linearGradient><linearGradient id="cpS" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="cpC"><path d="${cup}"/><rect x="22" y="14" width="76" height="10" rx="5"/></clipPath></defs>
+   <path d="M26 30c-20 0-22 28 6 38M94 30c20 0 22 28-6 38" fill="none" stroke="url(#cpG)" stroke-width="6" stroke-linecap="round"/>
+   <path d="M52 86h16l3 22H49z" fill="url(#cpG)"/><rect x="38" y="106" width="44" height="12" rx="3" fill="url(#cpG)"/><rect x="28" y="116" width="64" height="16" rx="4" fill="url(#cpB)"/><rect x="28" y="116" width="64" height="3" rx="1.5" fill="#FFC23D"/><rect x="44" y="122" width="32" height="6" rx="2" fill="#FFC23D" opacity=".85"/>
+   <path d="${cup}" fill="url(#cpG)"/><rect x="22" y="14" width="76" height="10" rx="5" fill="#FFE08A"/><rect x="22" y="14" width="76" height="3" rx="1.5" fill="#fff6c8"/>
+   <path d="M34 26c0 28 6 44 20 54-10-14-12-32-12-54z" fill="#fff" opacity=".28"/>
+   <g clip-path="url(#cpC)"><rect class="cpx-sh" x="-30" y="0" width="34" height="140" fill="url(#cpS)" transform="skewX(-18)"/></g></svg>`;
+  const T='CHAMPIONS'.split('').map((c,i)=>`<i style="animation-delay:${(1.3+i*.07).toFixed(2)}s">${c}</i>`).join('');
+  let sp='';for(let i=0;i<16;i++){const a=Math.random()*6.28,r=110+Math.random()*90;sp+=`<b class="cpx-sp" style="left:calc(50% + ${Math.cos(a)*r}px);top:calc(38% + ${Math.sin(a)*r*.8}px);--z:${8+Math.random()*12|0}px;--d:${(1.4+Math.random()*2.2).toFixed(2)}s"></b>`}
+  o.innerHTML=`<div class="cpx-rays"></div><div class="cpx-glow"></div>${sp}<div class="cpx-stage"><div class="cpx-fl"><div class="cpx-tr">${svg}</div><div class="cpx-lg">${slogo(school,64)}</div></div><div class="cpx-ring"></div></div><div class="cpx-t" aria-hidden="true">${T}</div><div class="cpx-s">${esc(school)}</div><div class="cpx-d">${esc(dv)} · 2026</div>${line?`<div class="cpx-f">${esc(line)}</div>`:''}<button class="cpx-b" type="button">Let's go</button>`;
+  document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate([40,30,40,30,120])}catch(_){}
+  /* confetti cannons from both bottom corners at the moment the trophy lands */
+  setTimeout(()=>{if(!o.isConnected)return;const cols=['#FFC23D','#FFE08A','#fff','#2F6BFF','#3DDC84','#FF4F6D'],W=innerWidth,H=innerHeight;
+    for(let n=0;n<110;n++){const left=n%2===0,e=document.createElement('i');e.className='cpx-cf';const w=6+Math.random()*7,h=w*(.4+Math.random()*.5);
+      e.style.cssText=`left:${left?-6:W+6}px;top:${H+6}px;width:${w}px;height:${h}px;background:${cols[n%cols.length]};border-radius:${Math.random()<.3?'50%':'1px'}`;o.appendChild(e);
+      const dx=(left?1:-1)*(W*(.25+Math.random()*.7)),up=H*(.45+Math.random()*.5),rot=(Math.random()*900-450);
+      const a=e.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx*.6}px,${-up}px) rotate(${rot*.5}deg)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${H*.35}px) rotate(${rot}deg)`,opacity:0}],{duration:2400+Math.random()*1800,delay:Math.random()*350,easing:'cubic-bezier(.2,.7,.4,1)',fill:'forwards'});a.onfinish=()=>e.remove()}},1050);
+  const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),420)};o.querySelector('.cpx-b').addEventListener('click',close);o.addEventListener('click',e=>{if(e.target===o)close()});setTimeout(()=>{if(o.isConnected)close()},20000);
+}
+/* ---------- v488 (owner): first-login tutorial ----------
+   Every account sees it once, right after the profile step (profile.tut = TUT_V). Accounts that existed before it was added have no
+   tut, so they see it the next time they open the app. Skip counts as seen. Settings > "How Varsity works" replays it. Bump TUT_V to show
+   it to everyone again. It runs before the Welcome pack / gift popups (they wait while it is open) and uses its own #tut layer. */
+const TUT_V=1;
+const TUT={i:0,el:null,prev:null,replay:false,set:'main'};
+const tutSvg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+function tutSteps(){
+  if(TUT.set==='tp'||TUT.set==='promo')return tpTutSteps(TUT.set);
+  const bb=FG_SPORT==='bb',fan=((myProfile()||{}).role==='fan'),sim=bb?'82-0':'10-0',hoop=bb?'Hoops':'Field Goal';
+  const L=[
+    {c:'#2F6BFF',w:'',ic:'<img src="logo.png" alt="" width="56" height="56">',t:'Welcome to Varsity',
+     b:`<p>Fantasy for high school sports. Real players, real games: their stats turn into points, and you score by calling it right.</p><p>It’s free to play. Tokens are just for fun and have no cash value. Here’s a quick tour.</p>`},
+    {c:'#2F6BFF',w:'',ic:tutSvg('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'),t:'How points work',
+     b:`<p>Every player earns fantasy points from real stats (yards, TDs, tackles). Cards add a boost.</p>`},
+    {c:'#3DB36B',w:'Fantasy tab',ic:tutSvg('<path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/>'),t:'Play with friends',
+     b:`<p>Start a league or join a friend’s. Your matchup and lineup open first, and the draft room and mock drafts are here too. Pick ’em leagues run week by week with a standings table.</p>`},
+    {c:'#FFB21A',w:'Players tab',ic:tutSvg('<rect x="5" y="3.5" width="14" height="17" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M8.3 17c.6-2.1 2-3.2 3.7-3.2s3.1 1.1 3.7 3.2"/>'),t:'Every player, ranked',
+     b:`<p>The leaderboard ranks players by fantasy points. Search by name, filter by position or school, and see who’s <b>on the rise</b> and who’s <b>cooling off</b>. Tap a player to open their card.</p>`},
+    {c:'#FF4F6D',w:'Play, the gold button',ic:tutSvg('<path d="M7.5 8h9a4.5 4.5 0 0 1 4.3 5.8l-1 3.3a2.3 2.3 0 0 1-3.9.9L14 16h-4l-1.9 2a2.3 2.3 0 0 1-3.9-.9l-1-3.3A4.5 4.5 0 0 1 7.5 8z"/><path d="M8 10.8v3M6.5 12.3h3"/>'),t:'Predict and play',
+     b:`<p><b>Predict:</b> pick Over or Under on a player’s stat line, combine picks into a parlay, or pick game winners with Pick ’em. Picks use tokens and are final once saved.</p><p><b>5 Card Draw:</b> get 5 random players each week and redraw a few.</p><p><b>${sim}:</b> build a team and simulate a season.</p><p><b>Ring Chaser:</b> spin a school, pick a player.</p><p><b>${hoop}:</b> tap to fly through the goals. The daily course is the same for everyone.</p>`},
+    {c:'#08A6A6',w:'Scores tab',ic:tutSvg('<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M12 5v13M6.5 10h3v4h-3zM14.5 10h3v4h-3zM8 21h8"/>'),t:'Schedules and standings',
+     b:`<p>Every game, score, the standings and the playoff bracket are in <b>Scores</b>. Tap a team to see its schedule and roster.</p>`},
+    {c:'#7A4DFF',w:'Me tab',ic:tutSvg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),t:'Your home base',
+     b:fan?`<p>Your profile and the school you root for live here. You can change them any time from <b>Settings</b> (the gear at the top).</p>`
+          :`<p>If you’re in the box score, your own stat line and fantasy points show up here. Change your name, school or position any time from <b>Settings</b> (the gear at the top).</p>`},
+    {c:'#FF8A1F',w:'Shop & Locker',ic:tutSvg('<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),t:`Tokens, packs and cards`,
+     b:`<p>You start with <b>${typeof TOK0==='number'?TOK0:200} tokens</b>. Earn more by playing, then spend them on card packs in the <b>Shop</b>.</p><p>Everything you pull goes in your <b>Locker</b>. Both are in the <b>Me</b> tab. Epic and better cards get a full walkout reveal.</p>`}
+  ];
+  let wp=false;try{wp=!!spCan()}catch(_){}
+  L.push({c:'#FFB21A',w:'',ic:tutSvg('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>'),t:'You’re ready',
+    b:wp?`<p>Your free <b>Welcome pack</b> is next. Pick a team and walk out a random player from it, plus 10 more cards.</p>`:`<p>That’s the tour. You can replay it any time from <b>Settings › How Varsity works</b>.</p>`,
+    cta:wp?'Open my Welcome pack':'Let’s play'});
+  return L;
+}
+/* v550 (owner): Transfer Portal tutorial (first time you open the Portal, profiles.tpt) and a one-time big announcement of the
+   listing bonus on the next app open (profiles.tpp). Both reuse the tour overlay (TUT.set 'tp' / 'promo'). */
+function tpTutSteps(set){
+  const coin=tutSvg('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5"/>'),
+    portal=tutSvg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4"/>'),
+    gavel=tutSvg('<path d="M14 4l6 6M11 7l6 6M8 10l6-6 6 6-6 6zM4 20l7-7"/>'),
+    swap=tutSvg('<path d="M4 8h14l-3-3M20 16H6l3 3"/>'),
+    box=tutSvg('<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>');
+  const bonus=`<p><b>${TP_BONUS} free tokens + a ${PACKS[TP_BPACK].n}</b> the first time you put a card on the Portal. One time only.</p>`;
+  if(set==='promo')return [{c:'#FFC23D',w:'New · limited',ic:coin,t:'Sell a card. Get tokens.',
+    b:`<p style="font-size:1.25rem;line-height:1.3">Put any card on the <b>Transfer Portal</b> (where players sell and trade cards with each other) and get <b style="color:#FFC23D">+${TP_BONUS} tokens</b> and a free <b style="color:#FFC23D">${PACKS[TP_BPACK].n}</b>.</p><p class="muted">One time per account. Tokens have no cash value.</p>`,cta:'Take me to the Portal'}];
+  return [
+    {c:'#FFC23D',w:'Transfer Portal',ic:portal,t:'Welcome to the Portal',b:`<p>The Transfer Portal is where players buy, sell and trade cards with each other, all with tokens. No real money.</p>`+bonus},
+    {c:'#3D7BFF',w:'Auctions',ic:gavel,t:'Bid on cards',b:`<p>The <b>Auctions</b> tab shows every card for sale. Bid tokens or hit <b>Buy now</b>. Your bid is held until you’re outbid or the auction ends, and a bid in the last 2 minutes adds 2 minutes.</p>`},
+    {c:'#36D0C4',w:'Sell a card',ic:coin,t:'Auction your cards',b:`<p>Pick a card, set a starting bid, an optional buy-now price and how long it lasts. The card leaves your Locker while it’s listed and comes back if nobody bids. A ${TP_FEE}% fee comes off the sale.</p>`},
+    {c:'#E86A2C',w:'Trades',ic:swap,t:'Trade card for card',b:`<p>Pick a player, choose the card you give and the card you want. Your card is held while the offer is open and comes back if they decline or don’t answer in 7 days.</p>`},
+    {c:'#FFC23D',w:'Your bonus',ic:box,t:'List one to get paid',b:bonus+`<p class="muted">Track everything in <b>My bids &amp; listings</b>.</p>`,cta:'Got it'}]}
+function tpTutMaybe(){if(TUT.el||ME.mode!=='live'||!ME.uid||VA||mustSetup())return;const p=myProfile();if(!p||p.tpt)return;setTimeout(()=>{if(UI.view==='portal')tutOpen(false,'tp')},300)}
+function tpPromoMaybe(){if(window.__tpPromo||TUT.el||(+invOf(ME.uid).n||0)<1||document.querySelector('.pko,.wko,.wpk')||ME.mode!=='live'||!ME.uid||VA||!S.loaded.profiles||mustSetup())return;const p=myProfile();if(!p||p.tpp)return;
+  const c=$('#cfm');if(c&&!c.hidden)return;window.__tpPromo=1;tutOpen(false,'promo')}
+function tutNeed(){if(ME.mode!=='live'||!ME.uid||VA||!S.loaded.profiles||mustSetup())return false;const p=myProfile();return !!p&&(+p.tut||0)<TUT_V}
+function tutMaybe(){if(window.__tutSeen||TUT.el||!tutNeed())return;window.__tutSeen=1;tutOpen(false)}
+function tutOpen(replay,set){
+  if(TUT.el)return;TUT.i=0;TUT.replay=!!replay;TUT.set=set||'main';TUT.prev=document.activeElement;
+  const o=document.createElement('div');o.id='tut';o.className='tut';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','tut-t');
+  TUT.el=o;window.__tutOpen=1;document.body.style.overflow='hidden';document.body.appendChild(o);
+  o.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tut]');if(!b)return;const a=b.dataset.tut;
+    if(a==='next')tutGo(1);else if(a==='back')tutGo(-1);else if(a==='skip')tutClose()});
+  document.addEventListener('keydown',tutKey,true);tutDraw();
+}
+function tutGo(d){const n=tutSteps().length,j=TUT.i+d;if(j>=n){TUT.go=1;tutClose();return}if(j<0)return;TUT.i=j;tutDraw()}
+function tutDraw(){const o=TUT.el;if(!o)return;document.body.style.overflow='hidden';const L=tutSteps(),n=L.length,x=L[TUT.i],last=TUT.i===n-1;
+  o.innerHTML=`<div class="gcard tut-card${TUT.set==='promo'?' tut-big':''}">${TUT.set==='promo'?'<button type="button" class="tut-skip" data-tut="skip">Not now</button>':last?'':'<button type="button" class="tut-skip" data-tut="skip">Skip</button>'}
+    <div class="tut-art" aria-hidden="true" style="--tc:${x.c}">${x.ic}</div>
+    ${x.w?`<span class="tut-where">${x.w}</span>`:''}
+    <h2 id="tut-t">${x.t}</h2>
+    <div class="tut-b" aria-live="polite">${x.b}</div>
+    <div class="tut-dots" role="img" aria-label="Step ${TUT.i+1} of ${n}">${L.map((_,i)=>`<i class="${i===TUT.i?'on':i<TUT.i?'done':''}"></i>`).join('')}</div>
+    <div class="gbtns tut-btns"><button type="button" class="btn ghost" data-tut="back"${TUT.i?'':' hidden'}>Back</button><button type="button" class="btn" data-tut="next">${last?(x.cta||'Done'):'Next'}</button></div></div>`;
+  const nb=o.querySelector('[data-tut=next]');if(nb)nb.focus({preventScroll:true})}
+function tutKey(e){if(!TUT.el)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();tutClose();return}
+  if(e.key==='ArrowRight'){e.preventDefault();tutGo(1);return}
+  if(e.key==='ArrowLeft'){e.preventDefault();tutGo(-1);return}
+  if(e.key==='Tab'){const f=[...TUT.el.querySelectorAll('button:not([hidden])')];if(!f.length)return;const a=document.activeElement,i=f.indexOf(a);
+    if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===f.length-1||i<0)){e.preventDefault();f[0].focus()}}}
+function tutClose(){const o=TUT.el;if(!o)return;
+  document.removeEventListener('keydown',tutKey,true);o.remove();TUT.el=null;window.__tutOpen=0;document.body.style.overflow=$('#gate').hidden?'':'hidden';
+  try{TUT.prev&&TUT.prev.isConnected&&TUT.prev.focus&&TUT.prev.focus({preventScroll:true})}catch(_){}
+  const set=TUT.set;TUT.set='main';
+  if(!TUT.replay&&ME.mode==='live'&&ME.uid&&!VA){const p=myProfile(),k=set==='tp'?{tpt:1}:set==='promo'?{tpp:1}:{tut:TUT_V};
+    if(p){S.profiles[ME.uid]=Object.assign({},p,k);upsert('profiles/'+ME.uid,k).catch(()=>{})}}
+  if(set==='promo'&&TUT.go){TUT.go=0;location.hash='#portal'}
+  try{touch()}catch(_){}}
+async function signOut(){try{await pushOff()}catch(_){}try{await SB.auth.signOut()}catch(_){}try{localStorage.removeItem('gf-browse');sessionStorage.removeItem('varsity-viewas')}catch(_){}location.reload()}
+let DB=null;
+let VA=null; /* admin view-as: {uid,name,real} */
+const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
+const S={mocks:{},picks:{},profiles:{},games:{},verified:{},queue:{},groups:{},fgroups:{},lineups:{},schedule:{},settings:{},seen:undefined,loaded:{},err:{}};
+const UI={view:'groups',more:false,scope:'season',rank:'total',pos:'ALL',school:'ALL',grade:0,q:'',gi:null,fi:null,member:null,mw:null,tw:null,
+  entry:{pid:'',week:1,vals:{}},meEntry:{week:1,vals:{}},csv:null,approve:false};
+let _rev=0;
+const CURW=()=>Math.min(WEEKS,Math.max(1,parseInt(S.settings&&S.settings.week,10)||WEEKS));
+/* v562 (owner): the week shown in the header is the real calendar week (Mon-Sun, `wkOf(TODAY())`), not stuck at WEEKS=12: Nov 16-22 is week 14 = Playoffs 3. Capped at the last week that has games (football); basketball keeps CURW. */
+const CALW=()=>{if(FG_SPORT==='bb')return CURW();try{const gs=(GAMES&&GAMES.games)||[];const mx=gs.reduce((m,g)=>Math.max(m,+g.w||0),0)||WEEKS;return Math.max(CURW(),Math.min(mx,wkOf(TODAY())))}catch(_){return CURW()}};
+const myProfile=()=>S.profiles[ME.uid];
+const canDesk=()=>ME.admin||(myProfile()&&myProfile().role==='coach');
+const nm=u=>{const p=S.profiles[u];return p&&p.name?p.name:'Former member'};
+
+const wq={};
+const wr=(path,fn)=>{wq[path]=(wq[path]||Promise.resolve()).catch(()=>{}).then(fn);return wq[path]};
+/* v311: saving any of these keys in your picks doc counts as playing a game today (daily bonus + account streak, see playMark) */
+const PLAY_K=['fc','sim','cup','fg','rc','bk','pkl','bets','props','ats'];
+const playHook=(path,data,r)=>{if(ME.uid&&path==='picks/'+ME.uid&&data&&typeof data==='object'&&PLAY_K.some(k=>k in data))setTimeout(()=>{try{playMark()}catch(_){}try{dtMark(PLAY_K.filter(k=>k in data))}catch(_){}},0);return r};
+/* v522: while an admin is viewing as someone, nothing may be written to that person's docs */
+const vaBlock=path=>{if(VA&&ME.uid&&String(path).endsWith('/'+ME.uid)){try{say('View only. Nothing was changed.')}catch(_){}return true}return false};
+function upsert(path,data){
+  if(vaBlock(path))return Promise.reject({code:'view-only'});
+  const ref=DB.doc(path);
+  return wr(path,async()=>{try{await ref.update(data)}catch(e){if(e&&e.code==='invalid_argument')await ref.set(data);else throw e}}).then(r=>playHook(path,data,r));
+}
+const setDoc=(path,data)=>vaBlock(path)?Promise.reject({code:'view-only'}):wr(path,()=>DB.doc(path).set(data)).then(r=>playHook(path,data,r));
+const delDoc=path=>vaBlock(path)?Promise.reject({code:'view-only'}):wr(path,()=>DB.doc(path).delete());
+
+/* ---------- derived data ---------- */
+/* Only admin-approved lines count. Player-entered lines wait in the approval queue. */
+function effGames(uid){
+  const v=(S.verified[uid]||{}).weeks||{};
+  return Array.from({length:WEEKS},(_,i)=>{const ve=v[String(i+1)];return ve&&ve.status==='approved'?{stat:S0(ve.stat),ver:'verified'}:null});
+}
+/* Basketball: schools that never post stats (none last season, none yet this season) stay out of the minigames until at least
+   3 of their players have a real stat line. Football has no such list (window.BB_NOSTAT is only set in basketball.html). */
+let _nsR=-1,_nsL=null,_nsS=null;
+function mgOk(p){
+  if(_nsS===null)_nsS=new Set(window.BB_NOSTAT||[]);
+  if(!_nsS.size||!p.school||!_nsS.has(p.school))return true;
+  if(_nsR!==_rev){_nsR=_rev;_nsL={};players().forEach(x=>{if(x.mp&&x.games.some(Boolean))_nsL[x.school]=(_nsL[x.school]||0)+1})}
+  return (_nsL[p.school]||0)>=3;
+}
+let _pl=null;
+const nmNorm=x=>String(x||'').trim().toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ');
+const nmKey=(n,s)=>nmNorm(n)+'|'+nmNorm(SCH_PL[s]||s);
+/* v378 (owner): a player profile whose name is off by a letter or two still finds its box-score player ("Zeed Hornby" → Zed Hornby).
+   Same school required; edit distance ≤1 (≤2 for names of 10+ letters); if two names tie, the one at the profile's position wins, else no match. */
+function nmLev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let v=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){let pv=v[0];v[0]=i;for(let j=1;j<=n;j++){const t=v[j];v[j]=Math.min(v[j]+1,v[j-1]+1,pv+(a[i-1]===b[j-1]?0:1));pv=t}}return v[n]}
+let _mpS=null;
+function mpFind(pr){
+  if(!pr||pr.role!=='player'||!pr.school||!pr.name)return null;
+  if(!_mpS){_mpS={};mpP.forEach(p=>{(_mpS[nmNorm(p.school)]=_mpS[nmNorm(p.school)]||[]).push(p)})}
+  const pool=_mpS[nmNorm(SCH_PL[pr.school]||pr.school)]||_mpS[nmNorm(pr.school)];if(!pool)return null;return mpMatch(pr,pool)}
+/* v596: the matching itself, on any pool of {name,pos} (the admin page also checks the other sport's names from claimidx.js) */
+function mpMatch(pr,pool){const n=nmNorm(pr.name);
+  const ex=pool.find(p=>nmNorm(p.name)===n);if(ex)return ex.name;
+  const maxD=n.replace(/[^a-z]/g,'').length>=10?2:1;let bd=99,best=[];
+  for(const nm of new Set(pool.map(p=>p.name))){const d=nmLev(nmNorm(nm),n);if(d<bd){bd=d;best=[nm]}else if(d===bd)best.push(nm)}
+  if(bd>maxD){/* v716 (owner, Nov 25): same last name and one first name starts with the other ('Abdulhalam' / 'Abdul', 'Chris' / 'Christopher'), only when exactly one player fits */
+    const tk=x=>x.split(/\s+/).filter(Boolean),a=tk(n);if(a.length<2)return null;const af=a[0],al=a[a.length-1];
+    const pf=[...new Set(pool.map(p=>p.name))].filter(nm=>{const b=tk(nmNorm(nm));if(b.length<2)return false;const bf=b[0],bl=b[b.length-1];return (bl===al||nmLev(bl,al)<=(al.length>=7?1:0))&&Math.min(af.length,bf.length)>=3&&(af.startsWith(bf)||bf.startsWith(af))});
+    return pf.length===1?pf[0]:null}
+  if(best.length>1){const bp=best.filter(nm=>pool.some(p=>p.name===nm&&p.pos===pr.pos));if(bp.length!==1)return null;best=bp}
+  return best[0];
+}
+/* v596 (owner): Claimed = a player profile that matches a player in our data (stats or a roster spot). claimidx.js holds both sports' names; admins load it on demand. */
+let _ciS=null,_ciLoad=false;
+function claimIdx(){if(window.CLAIMIDX)return window.CLAIMIDX;if(!_ciLoad){_ciLoad=true;const e=document.createElement('script');e.src='claimidx.js';e.onload=()=>{try{render(true)}catch(_){}};document.head.appendChild(e)}return null}
+function claimOf(pr){if(!pr||pr.role!=='player')return '';const sp=pr.sport||'fb',ci=claimIdx();
+  if(ci&&ci[sp]){_ciS=_ciS||{};const m=_ciS[sp]||(_ciS[sp]=(()=>{const o={};for(const [sc,l] of Object.entries(ci[sp]))o[nmNorm(sc)]=l.map(x=>({name:x[0],pos:x[1]}));return o})());
+    const pool=m[nmNorm(pr.school||'')];return pool&&pr.name&&mpMatch(pr,pool)?'yes':'no'}
+  return sp===FG_SPORT?(mpFind(pr)?'yes':'no'):''}
+function players(){
+  if(_pl&&_pl.rev===_rev)return _pl.list;
+  /* v376 (owner): a player profile that matches a box-score player (same name and school) IS that player: no second, empty entry.
+     Profiles with no box-score match still get their own entry, labelled with the position they picked (DL/LB/DB, not DEF). */
+  const pal={};/* v983: a profile that now matches a roster player keeps its saved cards (pc:<uid>): they show that roster player (cardAlias) */
+  const real=Object.entries(S.profiles).filter(([id,p])=>{if(!(p&&p.role==='player'&&FIELDS[p.pos]))return false;const m=mpFind(p);if(m)pal[id]=[m,p];return !m}).map(([uid,p])=>({key:uid,uid,name:p.name||'Player',school:p.school||'',pos:p.pos,sub:p.pos==='DEF'&&['DL','LB','DB'].includes(p.posLabel)?p.posLabel:p.pos,sample:false,gr:classOf(p.name,p.school),games:effGames(uid)}));
+  const list=[...real,...mpP,...(MP||(S.settings&&S.settings.hideSample)?[]:sampleP)];
+  _pl={rev:_rev,list,map:Object.fromEntries(list.map(p=>[p.key,p])),pal};
+  return list;
+}
+/* players who left a roster (graduated) keep their saved cards: MAXPREPS.gone = {key:[name,school,pos]} (written by make_basketball.py), shown as a normal card, never the blank 'Player' one */
+const _goneP={};function goneByKey(k){const g=window.MAXPREPS&&MAXPREPS.gone&&MAXPREPS.gone[k];if(!g)return;return _goneP[k]||(_goneP[k]={key:k,name:g[0],school:g[1],pos:g[2]||'G',sub:g[2]||'G',sample:false,gr:4,games:[],alum:1})}
+/* v983 (owner Dec 7: "fix the unidentified cards"): keys that left the data but are still on saved cards. MAXPREPS.alias = {old key: key now}
+   (basketball ids before v852 were positions, e.g. mp4032 = Bryce McMillan when it was opened; written by make_basketball.py), and player
+   profiles that now match a roster player (players() leaves them out, so pc:<uid> cards showed as 'Player'). Only used when nothing else matches. */
+function cardAlias(k){const a=window.MAXPREPS&&MAXPREPS.alias&&MAXPREPS.alias[k];if(a&&a!==k)return _pl.map[a]||goneByKey(a);
+  const q=_pl.pal&&_pl.pal[k];if(!q||!_mpS)return;const [m,p]=q,pool=_mpS[nmNorm(SCH_PL[p.school]||p.school)]||_mpS[nmNorm(p.school)]||[],x=pool.find(x=>x.name===m&&x.pos===p.pos)||pool.find(x=>x.name===m);return x&&(_pl.map[x.key]||x)}
+const pByKey=k=>{players();return k?(_pl.map[k]||secByKey(k)||goneByKey(k)||cardAlias(k)):undefined};
+const scoped=(p,scope)=>scope==='season'?p.games.filter(Boolean):[p.games[scope-1]].filter(Boolean);
+function agg(p,scope){
+  /* memoised per player for the current data revision (the Stats tab calls this thousands of times per render) */
+  const c=p._ag;if(c&&(c.r===_rev||p.ext)&&c.sc===scope&&c.g===p.games)return c.v;   /* v978: other sections' players never change after loading, so their memo outlives _rev (a whole-US pool is 230k players) */
+  const g=scoped(p,scope);
+  const s=sum(g.map(x=>x.stat));
+  const v={n:g.reduce((a,x)=>a+(x.n||1),0),s,v:Math.round(g.reduce((a,x)=>a+pts(x.stat),0)*10)/10,unv:g.some(x=>x.ver==='self'),ver:g.length>0&&g.every(x=>x.ver==='verified')};
+  try{p._ag={r:_rev,sc:scope,g:p.games,v}}catch(_){}
+  return v;
+}

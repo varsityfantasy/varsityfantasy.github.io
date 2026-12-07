@@ -37,6 +37,13 @@ BB_FILE = os.path.join(ROOT, 'tools', 'data', 'bb_2627_games.txt')
 FB_REMOVED = {'Francis Parker', 'Public Safety Academy', 'Poly/Pasadena', 'California Lutheran', 'St. Joseph Academy'}
 ALIAS_FILE = os.path.join(ROOT, 'tools', 'data', 'team_aliases.txt')
 INDEX = os.path.join(ROOT, 'index.html')
+
+
+def _app():
+    """index.html with its split css/ + js/ files inlined (v993)."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import appsrc
+    return appsrc.read_app(ROOT)
 FB_WEEK1_MONDAY = datetime.date(2026, 8, 17)     # football week 1 is the week of Aug 17, 2026
 LIMITS = {'fb': (0, 130), 'bb': (5, 180)}
 WINDOW = {'fb': 3, 'bb': 1}
@@ -104,7 +111,7 @@ def fb_save(head, data, tail):
 
 
 def fb_sd_schools():
-    m = re.search(r'SD_SCHOOLS=(\[[^\]]*\])', open(INDEX, encoding='utf-8').read())
+    m = re.search(r'SD_SCHOOLS=(\[[^\]]*\])', _app())
     return json.loads(m.group(1)) if m else []
 
 

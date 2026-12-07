@@ -7,7 +7,7 @@ description: Varsity's visual identity and the rules that keep screens from look
 
 Varsity is a fantasy app for San Diego high school sports. It should feel like **Friday night under the stadium lights**: a dark night sky, a gold scoreboard and condensed type you'd see on a jersey. Every visual choice should come from that world (stadiums, jerseys, scoreboards, trading cards, the local school), not from generic app templates.
 
-## The tokens (already in index.html: reuse them, never invent new ones)
+## The tokens (already in css/02-base.css and css/01-head.css: reuse them, never invent new ones)
 - Night: `--bg #050C1A`, surfaces `--surface #0B1730`, `--surface2 #0F1E3B`, `--tint #142748`, lines `--line #1A2D52`
 - Text: `--ink #EEF3FB`, secondary `--muted #93A3BF`
 - Gold (scoreboard, main actions, wins): `--accent #FFC23D` with `--accent-ink #1E1400`
@@ -16,7 +16,7 @@ Varsity is a fantasy app for San Diego high school sports. It should feel like *
 - Position colors (cards, rosters, Bowl): QB `--qb #FF8A4C`, RB `--rb #35D0B5`, WR `--wr #6FA8FF`, TE `--te #C690FF`, DEF `--df #9AA8BF`
 - Type: display `--f-display` (Barlow Condensed, 800 to 900, uppercase, can go italic for headlines), body `--f-body` (Jost 400 to 600). No other families. Card fonts live in cardfonts.css (never open it).
 - The site is always dark. Do not add a light theme.
-- Find any token with `grep -n "\-\-accent\|--f-display" index.html | cut -c1-200`.
+- Find any token with `grep -n "\-\-accent\|--f-display" css/*.css | cut -c1-200`.
 
 ## What makes it look like Varsity
 1. **One loud thing per screen.** Usually a score, a rank, a player card or a big gold number. Everything around it stays quiet: muted text, thin lines, no extra glows.

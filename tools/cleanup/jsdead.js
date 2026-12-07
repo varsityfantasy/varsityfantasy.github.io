@@ -1,6 +1,6 @@
 // Find top-level declarations in index.html's inline scripts that nothing references.
 const fs=require('fs'),acorn=require('acorn'),walk=require('acorn-walk');
-const ROOT=require('path').resolve(__dirname,'../..')+'/';const src=fs.readFileSync(ROOT+'index.html','utf8');
+const ROOT=require('path').resolve(__dirname,'../..')+'/';const src=fs.readFileSync(process.env.APP_HTML||ROOT+'index.html','utf8');   // v993: set APP_HTML to the assembled page (python3 -c "import sys;sys.path.insert(0,'tools');import appsrc;print(appsrc.read_app('.'),end='')" > /tmp/app.html); plan offsets then refer to that file
 const re=/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;let m;const scripts=[];
 while((m=re.exec(src))){scripts.push({start:m.index+m[0].indexOf('>')+1,code:m[1]})}
 // reference corpus outside index scripts: tools that inject code + other files

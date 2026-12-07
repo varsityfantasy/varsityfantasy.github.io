@@ -22,8 +22,9 @@ DOCS = [
  ("README.md", "Repo overview", "Rarely", "Read whole (small)"),
 ]
 BIG = [
- ("index.html", "Football app, source of truth", "grep -n NAME index.html | cut -c1-200 | head"),
- ("basketball.html", "GENERATED from index.html; never edit or read", "edit tools/make_basketball.py instead"),
+ ("index.html", "Football app page shell (v993): HTML + tags; the code is in css/ and js/", "see docs/CODEMAP.md"),
+ ("docs/CODEMAP.md", "GENERATED: every css/ js/ file of the app with its functions and classes", "grep -n NAME docs/CODEMAP.md"),
+ ("basketball.html", "GENERATED from index.html + css/ + js/; never edit or read", "edit tools/make_basketball.py instead"),
  ("tools/gridiron/varsity-bowl.html", "Varsity Bowl mini game", "grep -n 'function NAME' then read 20-40 lines"),
  ("stats.js", "Football MaxPreps stats", "only when the owner asks about player stats"),
  ("ovr.js", "Player overalls (generated)", "never read; rebuild with tools/ovr/update_ovr.py"),

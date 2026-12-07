@@ -2,7 +2,8 @@ import re, base64, sys
 root = sys.argv[1]; out = sys.argv[2]
 def b64(p, mime):
     return f"data:{mime};base64," + base64.b64encode(open(f"{root}/{p}", 'rb').read()).decode()
-html = open(f"{root}/{sys.argv[3] if len(sys.argv)>3 else 'index.html'}", encoding="utf-8").read()
+sys.path.insert(0, f"{root}/tools"); import appsrc   # v993: inline the split css/ + js/ files (single-file previews)
+html = appsrc.strip_markers(appsrc.read_app(root, sys.argv[3] if len(sys.argv)>3 else 'index.html'))
 css = open(f"{root}/fonts.css", encoding='utf-8').read()
 css = re.sub(r'url\(["\']?(?:\./)?(fonts/[^)"\']+\.woff2)["\']?\)', lambda m: f'url({b64(m.group(1), "font/woff2")})', css)
 html = html.replace('<link rel="stylesheet" href="fonts.css">', '<style>' + css + '</style>')

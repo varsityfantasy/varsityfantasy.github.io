@@ -1,0 +1,313 @@
+function openPlayer(key){
+  const p=pByKey(key);if(!p)return;
+  const d=$("#drawer");d.dataset.id=key;delete d.dataset.tm;{const h=drawerHTML(p);d.innerHTML=h;d.__html=h}d.hidden=false;
+  const c=$('#dclose');if(c)c.focus();
+  sheetPush();
+}
+/* the phone's Back button closes an open sheet (player card, notifications) instead of leaving the app:
+   opening a sheet adds a history entry, Back removes it, and a popstate closes the sheet */
+let SHEET=false;
+function sheetPush(){if(SHEET)return;try{history.pushState({sheet:1},'',location.href);SHEET=true}catch(_){}}
+function sheetClose(){if(SHEET){try{history.back();return}catch(_){SHEET=false}}closePlayer();closeNotes()}
+window.addEventListener('popstate',()=>{if(SHEET){SHEET=false;closePlayer();closeNotes()}});
+function closePlayer(){closeCard();const d=$('#drawer');if(!d)return;d.hidden=true;d.innerHTML='';delete d.dataset.id;delete d.dataset.tm;UI.tmS=null}   /* v897: null-safe (error log: '#drawer' missing on some devices) */
+/* live refresh of an open player card: unchanged -> leave it alone; changed -> redraw but keep the scroll position (no focus jump) */
+function refreshDrawer(){const d=$('#drawer');if(!d.hidden&&d.dataset.tm&&!d.dataset.id&&UI.tmS){drawTeam(false);return}if(!d.hidden&&d.dataset.id){const p=pByKey(d.dataset.id);if(!p){closePlayer();return}
+  const h=drawerHTML(p);if(h===d.__html)return;const sp=d.querySelector('.dp'),y=sp?sp.scrollTop:0;d.innerHTML=h;d.__html=h;const np=d.querySelector('.dp');if(np){np.style.animation='none';np.scrollTop=y}}}
+
+/* ---------- notifications ---------- */
+/* notification preferences, saved on this device. Sound is shared with the draft sounds switch. */
+const NT_KINDS=[
+  ['mystats','Your stats','When your own player profile gets a new or updated stat line.'],
+  ['team','Your fantasy players','When a player on one of your fantasy teams gets a stat line.'],
+  ['chat','League chat','New messages in your league chats.'],
+  ['results','Matchup results','How your fantasy matchup in each group finished.'],
+  ['ranks','Group rankings','When you move up or down in a friends group.'],
+  ['members','New members','When someone joins a group you are in.'],
+  ['verified','Stat line checks','When an admin approves or rejects a stat line you entered.'],
+  ['gift','Gifts','When a friend sends you tokens or an item.'],
+  ['prize','Prizes','When you placed on a leaderboard and a prize pack is waiting.'],
+  ['streak','Streak reminders','In the evening, a reminder if you haven’t played yet today.'],
+  ['lock','Picks and hands','Games starting today you haven’t picked, and an undealt 5 Card Draw hand.'],
+  ['gstart','Game day','On days your school plays.'],
+  ['hand','New hand','Monday morning, when the week’s 5 Card Draw hand opens.'],['recap','Sunday recap','Sunday evening, your week in review.'],
+  ['shop','Daily shop','Once a day, what’s new in the shop.'],
+  ['sound','Draft sounds','The chime when a pick is in and when you are on the clock.']
+];
+/* v294 phone notifications: shows each new note as a system notification (lock screen / notification centre) while Varsity is open
+   or running in the background. Fully closed apps need a push server (not set up yet). On iPhone it needs Varsity on the Home Screen. */
+/* v720 (owner, Nov 26): phone notifications removed. PUSH_OFF hides every phone-alert control, stops local alerts and the prompt,
+   and unsubscribes devices that had turned them on. The sender workflow (.github/workflows/push.yml) is off too. */
+const PUSH_OFF=true;
+const ntPhoneOK=()=>!PUSH_OFF&&'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('vs-push')!=='off';
+/* v320: closed-app push. This phone subscribes to Web Push (VAPID_PUB is the public key; the private key lives in the GitHub secret VAPID_PRIVATE_KEY),
+   saves the subscription with your alert choices through the push_save function (tools/sql/push.sql), and tools/push/send.mjs sends what is due every 5 minutes.
+   push_save returns when the sender last ran: only if that is recent does this app stop showing its own system notifications (pushSrv), so nothing doubles. */
+const VAPID_PUB='BF4iv6DaX_MbN-6lVO_3PfyuZCt-phrU7E5SpyZZQna89rWg_mlFCD2G_pUxOpndLixM8iQYzGBT5lYesrGKnXU';
+const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const pushSrv=()=>{try{return NOW()-(+localStorage.getItem('vs-pushsrv')||0)<36*36e5}catch(_){return false}};
+async function pushSync(force){if(PUSH_OFF){try{if(!localStorage.getItem('vs-pushgone')){localStorage.setItem('vs-pushgone','1');localStorage.setItem('vs-push','off');pushOff()}}catch(_){}return}
+  try{
+    if(!SB||!ME.uid||ME.mode!=='live'||!ntPhoneOK()||!('serviceWorker' in navigator)||!('PushManager' in window)||location.protocol!=='https:')return;
+    if(!force&&NOW()-(+localStorage.getItem('vs-pushsync')||0)<6*36e5)return;
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+    const j=sub.toJSON();
+    const {data,error}=await SB.rpc('push_save',{p_endpoint:j.endpoint,p_sport:FG_SPORT,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_school:(myProfile()||{}).school||'',
+      p_tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'America/Los_Angeles',p_cats:pushCats(),p_quiet:quietOf()});
+    if(error)throw error;
+    localStorage.setItem('vs-pushsync',String(NOW()));
+    if(data&&NOW()-Date.parse(data)<45*6e4)localStorage.setItem('vs-pushsrv',String(NOW()));else localStorage.removeItem('vs-pushsrv');
+  }catch(_){}
+}
+async function pushOff(){
+  try{if('serviceWorker' in navigator&&'PushManager' in window){const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    if(sub){const ep=sub.endpoint;if(SB&&ME.uid)try{await SB.rpc('push_remove',{p_endpoint:ep})}catch(_){}try{await sub.unsubscribe()}catch(_){}}}}catch(_){}
+  try{localStorage.removeItem('vs-pushsrv');localStorage.removeItem('vs-pushsync')}catch(_){}
+}
+async function ntPhoneAsk(){if(PUSH_OFF)return;if(!('Notification' in window)){say('This browser can’t show notifications. On iPhone, add Varsity to your Home Screen first.');return}
+  if(Notification.permission==='denied'){say('Notifications are blocked. Allow them for Varsity in your phone or browser settings.');return}
+  if(localStorage.getItem('vs-push')==='off'&&Notification.permission==='granted'){localStorage.removeItem('vs-push')}
+  else{const r=await Notification.requestPermission();if(r!=='granted'){say('Notifications stay off.');return}}
+  localStorage.removeItem('vs-pushed');ntPush(true);pushSync(true);say('Phone notifications are on');if(UI.notifView==='settings')openNotes()}
+/* v311: phone alerts come in five categories (game start, picks lock, results, chat, Sunday recap) and respect quiet hours (this device).
+   Quiet hours hold alerts back: nothing is marked as sent, so they show once quiet hours end. We ask for permission only after your first win. */
+const PUSH_CATS=[['gstart','Game start','On days your school plays.'],['lock','Picks lock','Games you haven’t picked and an undealt hand.'],['results','Results','How your matchups finished.'],['chat','Chat','New messages in your leagues.'],['recap','Sunday recap','Sunday evening, your week in review.']];
+function pushCats(){let o={};try{o=JSON.parse(localStorage.getItem('vs-pushcat')||'{}')}catch(_){}const p={};PUSH_CATS.forEach(([k])=>p[k]=o[k]!==false);return p}
+function quietOf(){let q={};try{q=JSON.parse(localStorage.getItem('vs-quiet')||'{}')}catch(_){}return{on:q.on!==false,from:q.from==null?21:+q.from,to:q.to==null?8:+q.to}}
+function inQuiet(){const q=quietOf();if(!q.on||q.from===q.to)return false;const h=new Date().getHours();return q.from>q.to?(h>=q.from||h<q.to):(h>=q.from&&h<q.to)}
+const hr12=h=>(h%12||12)+(h<12?' AM':' PM');
+function firstWin(u){try{if((+((rcRec(u).on||{}).w)||0)>0||(+rcRec(u).w||0)>0)return true;const gm=gameMap();
+  return Object.entries(betsOf(u)).some(([id,b])=>{const g=gm[id];return g&&gDone(g)&&g.hs!==g.as&&(g.hs>g.as?'h':'a')===b.s})}catch(_){return false}}
+function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline'||!('Notification' in window)||Notification.permission!=='default')return;
+  try{if(localStorage.getItem('vs-pushasked'))return}catch(_){return}
+  if(!S.loaded.picks||!firstWin(ME.uid)||!$('#cfm').hidden||!$('#gate').hidden)return;
+  try{localStorage.setItem('vs-pushasked',String(NOW()))}catch(_){}
+  confirmBox('Nice win!','Want a heads-up on your phone for game start, picks lock, results, chat and the Sunday recap? You choose which ones and set quiet hours.','Choose alerts',()=>{UI.notifView='settings';openNotes()})}
+function ntPush(seedOnly){if(!ntPhoneOK()||!ME.uid)return;if(seedOnly!==true&&(inQuiet()||pushSrv()))return;const p=ntPrefs(),pc=pushCats(),notes=computeNotes().filter(x=>x.c&&p[x.c]!==false&&pc[x.c]===true),key=n=>n.c+'|'+n.text;
+  let had=null;try{had=JSON.parse(localStorage.getItem('vs-pushed')||'null')}catch(_){}
+  if(!had||seedOnly===true){try{localStorage.setItem('vs-pushed',JSON.stringify(notes.map(key).slice(-300)))}catch(_){}return}
+  const fresh=notes.filter(n=>!had.includes(key(n)));if(!fresh.length)return;
+  try{localStorage.setItem('vs-pushed',JSON.stringify(had.concat(fresh.map(key)).slice(-300)))}catch(_){}
+  const show=n=>{const o={body:n.text,tag:'vs-'+n.c+'-'+hash(n.text),icon:'icons/icon-192-v2.png',badge:'icons/icon-192-v2.png',data:{url:location.href.split('#')[0]}};
+    if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification('Varsity',o)).catch(()=>{});else try{new Notification('Varsity',o)}catch(_){}};
+  fresh.slice(0,3).forEach(show)}
+setInterval(()=>{try{ntPush()}catch(_){}},5*60*1000);
+function ntPrefs(){let o={};try{o=JSON.parse(localStorage.getItem('vs-notif')||'{}')}catch(_){}
+  const p={};NT_KINDS.forEach(([k])=>{p[k]=k==='sound'?(typeof sndOn==='function'?sndOn():true):o[k]!==false});return p}
+function ntSave(p){const o={};NT_KINDS.forEach(([k])=>{if(k!=='sound')o[k]=!!p[k]});try{localStorage.setItem('vs-notif',JSON.stringify(o));localStorage.setItem('vs-snd',p.sound?'on':'off')}catch(_){}}
+function ntSettingsHTML(){const p=ntPrefs();
+  return `<div class="dh"><h2>Notification settings</h2><button class="btn ghost sm" data-act="ntBack">Back</button></div>
+    ${PUSH_OFF?'':`<div class="nt-phone"><div><b>Phone notifications</b><small class="muted">${ntPhoneOK()?(pushSrv()?'On. Alerts reach your lock screen even when Varsity is closed.':'On. New alerts show on your lock screen while Varsity is open or in the background.'):'Get these on your lock screen. On iPhone, add Varsity to your Home Screen first.'}</small></div>${ntPhoneOK()?`<button class="btn ghost sm" data-act="ntPhoneOff">Turn off</button>`:`<button class="btn sm" data-act="ntPhone">Turn on</button>`}</div>`}
+    ${ntPhoneOK()?`<div class="nt-pc"><h3>Phone alerts</h3><ul class="nt-set">${PUSH_CATS.map(([k,label,hint])=>`<li><span><b>${esc(label)}</b><small class="muted">${esc(hint)}</small></span><button class="nt-sw" role="switch" aria-checked="${pushCats()[k]}" data-act="ptToggle" data-v="${k}"><i></i><span class="sr">${esc(label)}</span></button></li>`).join('')}
+      <li><span><b>Quiet hours</b><small class="muted">No phone alerts from ${hr12(quietOf().from)} to ${hr12(quietOf().to)}.</small></span><button class="nt-sw" role="switch" aria-checked="${quietOf().on}" data-act="ptQuiet"><i></i><span class="sr">Quiet hours</span></button></li></ul>
+      ${quietOf().on?`<div class="nt-q"><label class="fld"><span>From</span><select data-act="ptQ" data-w="from">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===quietOf().from?'selected':''}>${hr12(h)}</option>`).join('')}</select></label><label class="fld"><span>To</span><select data-act="ptQ" data-w="to">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===quietOf().to?'selected':''}>${hr12(h)}</option>`).join('')}</select></label></div>`:''}</div>`:''}
+    <h3 class="nt-h">In the app</h3>
+    <ul class="nt-set">${NT_KINDS.map(([k,label,hint])=>`<li><span><b>${esc(label)}</b><small class="muted">${esc(hint)}</small></span><button class="nt-sw" role="switch" aria-checked="${p[k]}" data-act="ntToggle" data-v="${k}"><i></i><span class="sr">${esc(label)}</span></button></li>`).join('')}</ul>
+    <p class="muted nt-foot">Changes apply to this device only.</p>`}
+function openNotes(){
+  const d=$('#notif');
+  if(UI.notifView==='settings'){d.innerHTML=`<aside class="dp narrow" role="dialog" aria-modal="true" aria-label="Notification settings">${ntSettingsHTML()}</aside>`;d.hidden=false;const b=d.querySelector('[data-act="ntBack"]');if(b)b.focus();sheetPush();return}
+  const p=ntPrefs(),n=computeNotes().filter(x=>!x.c||p[x.c]!==false);
+  d.innerHTML=`<aside class="dp narrow" role="dialog" aria-modal="true" aria-label="Notifications">
+    <div class="dh"><h2>Notifications</h2><div class="btns" style="margin:0"><button class="btn ghost sm" data-act="ntSettings">Settings</button><button class="btn ghost sm" data-act="closeNotes" id="nclose">Close</button></div></div>
+    ${n.length?`<ul class="nt">${n.map(x=>`<li><span class="ic ${x.k}">${x.k==='up'||x.k==='ok'?'▲':x.k==='dn'||x.k==='rejected'?'▼':'+'}</span><span>${esc(x.text)}</span></li>`).join('')}</ul><button class="btn" data-act="markRead">Mark all as read</button>`:'<p class="empty">Nothing new since you last looked.</p>'}
+    ${ntPhoneOK()||PUSH_OFF?'':`<button class="btn ghost sm nt-on" data-act="ntPhone">Get these on your phone</button>`}
+  </aside>`;
+  d.hidden=false;const c=$('#nclose');if(c)c.focus();
+  sheetPush();
+}
+function closeNotes(){UI.notifView=null;const d=$('#notif');if(!d)return;d.hidden=true;d.innerHTML=''}
+function writeSeen(){
+  if(!ME.uid||ME.mode==='readonly')return Promise.resolve();
+  return setDoc('data/users/'+ME.uid+'/seen',{at:NOW(),ranks:fgRanks(),members:memberSets(),week:CURW(),st:statSnap()});
+}
+let seenInit=false,stPend='';
+/* a player who joins one of your teams (or your own profile) starts being watched from now, without notifying old stats */
+function stWatchNew(){
+  if(!ME.uid||ME.mode==='readonly'||!S.seen||!S.seen.st)return;
+  const miss={};for(const k of new Set([...meKeys(),...Object.keys(teamKeys())]))if(!S.seen.st[k]){const p=pByKey(k);if(p)miss[k]=statSig(p)}
+  const sig=Object.keys(miss).sort().join(',');if(!sig||sig===stPend)return;stPend=sig;
+  upsert('data/users/'+ME.uid+'/seen',{st:miss}).catch(()=>{stPend=''});
+}
+function maybeInitSeen(){
+  if(seenInit||!ME.uid||ME.mode==='readonly')return;
+  if(!(S.loaded.seen&&S.loaded.profiles&&S.loaded.verified&&S.loaded.groups&&S.loaded.fgroups&&S.loaded.games&&S.loaded.lineups&&S.loaded.settings))return;
+  if(S.seen&&!S.seen.st&&myProfile()){seenInit=true;upsert('data/users/'+ME.uid+'/seen',{st:statSnap()}).catch(()=>{seenInit=false});return}   /* older accounts: start watching stats from now */
+  if(S.seen!==null||!myProfile())return;
+  seenInit=true;writeSeen().catch(()=>{seenInit=false});
+}
+
+/* ---------- share card ---------- */
+/* v277: show the finished card as a real picture first. Phones: press and hold it to Save to Photos, or tap Save / Share (a fresh tap, so the
+   share sheet gets the image with its preview). Computers: Download saves the PNG. */
+function cardPreview(blob,fn,title){
+  document.querySelector('.shp')&&document.querySelector('.shp').remove();
+  const url=URL.createObjectURL(blob),phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent),o=document.createElement('div');o.className='shp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',title||'Card');
+  let file=null;try{file=new File([blob],fn,{type:'image/png',lastModified:Date.now()})}catch(_){}
+  const canShare=!!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));
+  o.innerHTML=`<div class="shp-in"><img src="${url}" alt="${esc(title||'Card')}"><p class="shp-tip">${phone?'Press and hold the picture to save it to Photos':'Your card is ready'}</p>
+    <div class="shp-btns">${canShare?'<button class="btn shp-sh" type="button">Save / Share</button>':''}<button class="btn ${canShare?'ghost':''} shp-dl" type="button">Download</button><button class="btn ghost shp-x" type="button">Close</button></div></div>`;
+  document.body.appendChild(o);
+  const close=()=>{o.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+  o.querySelector('.shp-x').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});
+  const sh=o.querySelector('.shp-sh');if(sh)sh.onclick=async()=>{let ok=false;try{await navigator.share({files:[file],title:title||'Varsity'});ok=true}catch(_){}if(ok){if(fn==='varsity-rank.png')dtMark(['ig']);else shPay()}};
+  o.querySelector('.shp-dl').onclick=async()=>{if(DL){try{await DL.save({filename:fn,data:blob});say('Saved to your device')}catch(_){}}else{const l=document.createElement('a');l.href=url;l.download=fn;document.body.appendChild(l);l.click();l.remove();say('Saved')}};
+}
+/* Me tab: the rank card preview is the real share PNG, cached so re-renders do not redraw it */
+const RKP={k:'',u:'',p:''};
+function rkPvFill(key,info,me){if(RKP.p===key)return;RKP.p=key;Promise.resolve(cardBlob(info,me)).then(b=>{if(RKP.p!==key||!b)return;if(RKP.u)URL.revokeObjectURL(RKP.u);RKP.k=key;RKP.u=URL.createObjectURL(b);RKP.p='';const el=document.querySelector('.rk-pv');if(el){el.textContent='';const im=new Image();im.src=RKP.u;im.alt='Your rank card, as it looks when you share it';el.appendChild(im)}}).catch(()=>{RKP.p='';const el=document.querySelector('.rk-pv .rk-pv-ld');if(el)el.textContent='Tap to make your rank card'})}
+function cardBlob(info,me){
+  {const sk=ME.uid&&eqOf(ME.uid,'share');if(sk&&SHARE[sk.slice(3)])return shareDraw(sk.slice(3),me,info)}
+  return new Promise(res=>{
+    const W=1080,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;
+    const x=c.getContext('2d'),g=x.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#1C4E8C');g.addColorStop(1,'#2878B3');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<W;i+=54)x.fillRect(i,0,3,H);
+    const F=(w,s,f)=>`${w} ${s}px ${f}`,disp='"Barlow Condensed","Arial Narrow",Arial,sans-serif',body='Manrope,system-ui,Arial,sans-serif';
+    x.fillStyle='#fff';x.textBaseline='alphabetic';
+    x.font=F(800,64,disp);x.fillText('VARSITY',72,120);
+    x.font=F(500,30,body);x.fillStyle='rgba(255,255,255,.85)';x.fillText('High school fantasy football',72,168);
+    x.fillStyle='#fff';x.font=F(800,76,body);x.fillText(me.name.slice(0,26),72,330);
+    x.font=F(500,38,body);x.fillStyle='rgba(255,255,255,.9)';x.fillText(`${me.school} · ${me.pos}`,72,384);
+    {const o=ovrOf(me.key);if(o){const X=838,Y=60,bw=170;x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.roundRect?x.roundRect(X,Y,bw,bw,24):x.rect(X,Y,bw,bw);x.fill();x.strokeStyle='#FFC21A';x.lineWidth=4;x.stroke();
+      x.textAlign='center';x.fillStyle='#FFC21A';x.font=F(800,104,disp);x.fillText(String(o),X+bw/2,Y+108);x.fillStyle='#fff';x.font=F(700,28,body);x.fillText('OVR',X+bw/2,Y+148);x.textAlign='left';x.fillStyle='#fff'}}
+    const sr=info.section.pos.rank,byO=UI.rank==='ovr';x.fillStyle='#FFC21A';x.font=F(800,sr?380:230,disp);x.fillText(sr?'#'+sr:byO?'NO OVR':'NO GAME',66,720);
+    {const t=sr?`of ${fmtK(info.section.pos.of)} ${posNm(me)}s in the section${rkBy()?' '+rkBy():''}`:byO?'Not rated yet':GAME_L==='Game'?'Not yet this season':'Last week';let f=48;x.fillStyle='#fff';x.font=F(600,f,body);while(f>30&&x.measureText(t).width>936)x.font=F(600,f-=2,body);x.fillText(t,72,790)}
+    const cols=[[f1(info.a.v),UI.scope==='season'?'Season points':'Week points'],[f1(info.a.v/info.a.n),'Per game'],[info.school.pos.rank?'#'+fmtK(info.school.pos.rank)+' of '+fmtK(info.school.pos.of):'–',posNm(me)+'s at '+me.school.slice(0,16)]];
+    cols.forEach((cc,i)=>{const cx=72+i*320;x.fillStyle='#fff';x.font=F(800,64,disp);x.fillText(cc[0],cx,930);x.fillStyle='rgba(255,255,255,.8)';x.font=F(500,28,body);x.fillText(cc[1],cx,972)});
+    x.fillStyle='rgba(255,255,255,.7)';x.font=F(500,24,body);x.fillText('Approved stats only',72,1030);
+    c.toBlob(b=>res(b),'image/png');
+  });
+}
+
+/* ---------- consent and join ---------- */
+const ROLES={
+  player:{t:'A player',s:'My own stats are ranked in the league.',c:'I agree that Varsity may show my name, school, position and game stats to everyone in the app, and use them to calculate fantasy points. If I am under 18, my parent or guardian has agreed too.'},
+  fan:{t:'A fan joining to compete with friends',s:'I only want to build lineups.',c:'I understand that players appear here only with their own or a parent’s or guardian’s agreement, and I will use their names and stats only inside this app.'}
+};
+const OTHER='__other';
+const G={role:'',name:'',school:'',other:'',pos:'',agree:false,withdrawn:false};
+const shareHTML=`<div class="gshare"><div><b>Shown to everyone in the app</b>Name, school, position, game stats and fantasy points.</div><div><b>Never shown</b>Photo, birthday, phone number, email or home address.</div></div>`;
+function gateHTML(){
+  return `<div class="gcard" role="dialog" aria-modal="true" aria-labelledby="g-t">
+    <div><h2 id="g-t">Before you join</h2></div>
+    ${G.withdrawn?'<p class="note">Consent withdrawn. Your stats were removed from the rankings.</p>':''}
+    <p>Varsity ranks San Diego high school players by fantasy points from their game stats. Player stats come from box scores posted for San Diego Section teams, so a few schools have none yet. Players can also join to add their own games.</p>
+    <fieldset class="gopts"><legend class="lbl">I am</legend>
+      ${Object.entries(ROLES).map(([k,r])=>`<label class="gopt"><input type="radio" name="g-role" value="${k}"><span><b>${r.t}</b><small>${r.s}</small></span></label>`).join('')}
+    </fieldset>
+    <div class="gform" id="g-form" hidden>
+      <label class="fld"><span>Your full name</span><input id="g-name" maxlength="60" autocomplete="name"></label>
+      <label class="fld"><span>Your school</span><select id="g-school"><option value="">Choose your school</option>${SD_SCHOOLS.map(x=>`<option>${esc(x)}</option>`).join('')}<option value="${OTHER}">My school isn’t listed</option></select></label>
+      <label class="fld" id="g-owrap" hidden><span>School name</span><input id="g-other" maxlength="60" autocomplete="off"></label>
+      <label class="fld" id="g-pwrap" hidden><span>Position</span><select id="g-pos">${posOptions(G.pos)}</select></label>
+      ${shareHTML}
+      <label class="gck"><input type="checkbox" id="g-agree"><span id="g-text"></span></label>
+      <p class="muted">You can withdraw any time from Consent settings. Your stats then come out of the rankings.</p>
+    </div>
+    <button class="btn" id="g-go" data-g="go" disabled>Agree and join</button>
+    <button class="btn ghost" data-g="browse">Just look around</button>
+    <p class="muted g-browse">Browse the boards, players and stats without joining. You can join any time from Account info.</p>
+  </div>`;
+}
+function manageHTML(){
+  const p=myProfile(),r=ROLES[p.role]||ROLES.fan;
+  return `<div class="gcard" role="dialog" aria-modal="true" aria-labelledby="g-t">
+    <h2 id="g-t">Consent settings</h2>
+    <p>${esc(p.name)} agreed on ${esc(new Date(p.consentAt||NOW()).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))} as ${esc(r.t.toLowerCase())} at ${esc(p.school)}.</p>
+    ${shareHTML}
+    <div class="gbtns"><button class="btn" data-g="keep">Keep my consent</button><button class="btn ghost" data-g="withdraw">Withdraw consent</button></div>
+  </div>`;
+}
+const gateSchool=()=>G.school===OTHER?G.other.trim():G.school;
+function updateGate(){
+  const r=ROLES[G.role];
+  $('#g-form').hidden=!r;
+  if(r){$('#g-text').textContent=r.c;$('#g-owrap').hidden=G.school!==OTHER;$('#g-pwrap').hidden=G.role!=='player'}
+  $('#g-go').disabled=!(r&&G.name.trim().length>1&&gateSchool().length>1&&G.agree&&(G.role!=='player'||!!G.pos));
+}
+function openGate(){
+  if(ME.mode==='guest'){openAuth();return}
+  if(ME.mode!=='demo'){openName();return}
+  const g=$('#gate');
+  if(myProfile())g.innerHTML=manageHTML();
+  else{Object.assign(G,{role:'',name:'',school:'',other:'',pos:'',agree:false});g.innerHTML=gateHTML();updateGate()}
+  g.hidden=false;document.body.style.overflow='hidden';
+  const f=g.querySelector('input,button');if(f)f.focus();
+}
+function closeGate(){$('#gate').hidden=true;document.body.style.overflow=''}
+function onGateInput(e){
+  const t=e.target;
+  if(t.name==='g-role')G.role=t.value;
+  else if(t.id==='g-name')G.name=t.value;
+  else if(t.id==='g-school')G.school=t.value;
+  else if(t.id==='g-other')G.other=t.value;
+  else if(t.id==='g-pos')G.pos=t.value;
+  else if(t.id==='g-agree')G.agree=t.checked;
+  else return;
+  updateGate();
+}
+async function gateGo(){
+  const profile={role:G.role,name:G.name.trim(),school:gateSchool(),consentAt:NOW(),v:1};
+  if(G.role==='player'){profile.posLabel=G.pos;if(POS_MAP[G.pos])profile.pos=POS_MAP[G.pos]}
+  const ok=await act(()=>setDoc('profiles/'+ME.uid,profile));
+  if(!ok)return;
+  if(ME.mode==='demo'){try{localStorage.setItem('gsd-demo-profile',JSON.stringify(profile))}catch(_){}}
+  G.withdrawn=false;closeGate();say('Welcome to Varsity');
+}
+async function gateWithdraw(){
+  const ok=await act(async()=>{await delDoc('games/'+ME.uid);await delDoc('profiles/'+ME.uid)});
+  if(!ok)return;
+  if(ME.mode==='demo'){try{localStorage.removeItem('gsd-demo-profile')}catch(_){}}
+  G.withdrawn=true;seenInit=false;openGate();
+}
+
+/* ---------- usage tracking: how long people spend on the app ----------
+   Each logged-in person's own private doc data/users/<uid>/usage (only they and the admins can read it):
+   {first, last, dev, days:{'YYYY-MM-DD':seconds}, ses:{day:opens}, ads:{day:sponsor videos}}.
+   Time only counts while the app is on screen and the person has touched it in the last 2 minutes. */
+const USE={doc:null,loading:false,tick:0,lastAct:Date.now(),dirty:false};
+const useDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const useOn=()=>ME.uid&&ME.mode==='live'&&!VA&&!ME.admin;   /* v541: was !ME.adminAcct, which is true for every account (anyone may try the admin PIN), so NOBODY was tracked: 4 usage docs for 169 users on Nov 16. Unlocked admins are skipped here and admin rows are left out of the dashboard anyway. */
+async function useLoad(){if(USE.doc||USE.loading||!useOn())return;USE.loading=true;
+  try{const s=await DB.doc('data/users/'+ME.uid+'/usage').get();const d=(s.exists&&s.data())||{};
+    USE.doc={...d,first:d.first||NOW(),last:NOW(),dev:matchMedia('(max-width:759px)').matches?'phone':'desktop',days:d.days||{},ses:d.ses||{},ads:d.ads||{},tv:d.tv||{},tc:d.tc||{}};
+    const k=useDay();USE.doc.ses[k]=(+USE.doc.ses[k]||0)+1;USE.dirty=true;useSave()}catch(_){}USE.loading=false}
+function useSave(){if(!USE.doc||!USE.dirty||!useOn())return;USE.dirty=false;USE.doc.last=NOW();DB.doc('data/users/'+ME.uid+'/usage').set(USE.doc).catch(()=>{USE.dirty=true})}
+function useAd(){if(!USE.doc)return;const k=useDay();USE.doc.ads[k]=(+USE.doc.ads[k]||0)+1;USE.dirty=true;useSave()}
+['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,()=>{USE.lastAct=Date.now()},{passive:true,capture:true}));
+/* which part of the app is on screen: the tab, plus the sub-tab for Stats, Leagues and Minigames */
+const useTab=()=>{try{if(typeof FG!=='undefined'&&FG)return 'mg:fgplay';const d=$('#drawer');if(d&&!d.hidden)return 'player';const v=UI.view;
+  if(v==='minigames')return 'mg:'+(UI.mtab||'picks');if(v==='groups')return UI.ltab==='mock'?'mock':UI.ltab==='cup'?'cup':UI.lgk==='pk'?'pkl':'leagues';if(v==='league')return 'stats:'+(UI.stab||'players');return v}catch(_){return 'other'}};
+setInterval(()=>{if(!useOn())return;if(!USE.doc){if(++USE.tick%8===0)useLoad();return}
+  const k=useDay(),t=useTab();if(t==='admin'||t==='desk'||t==='controls')return;
+  if(t!==USE.tab){USE.tab=t;const c=USE.doc.tc[k]||(USE.doc.tc[k]={});c[t]=(+c[t]||0)+1;USE.dirty=true}
+  if(document.visibilityState==='visible'&&Date.now()-USE.lastAct<120000){USE.doc.days[k]=(+USE.doc.days[k]||0)+2;const v=USE.doc.tv[k]||(USE.doc.tv[k]={});v[t]=(+v[t]||0)+2;USE.dirty=true}
+  if(++USE.tick%30===0)useSave()},2000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')useSave()});
+
+/* ---------- admin dashboard: users, time on the app, sponsor videos, games ---------- */
+const DASH={rng:30,sport:'all',role:'all',q:'',sort:'time',dir:-1,show:20,use:null,loading:false,err:''};
+/* v291: read every row, 1000 at a time (the server caps one request at 1000 rows, so big lists were cut short) */
+async function admAll(id,pre){let all=[],i=0;for(;;){const {data,error}=await SB.from('docs').select('coll,data').eq('id',id).like('coll',pre+'%').range(i,i+999);if(error)throw error;all=all.concat(data||[]);if(!data||data.length<1000)break;i+=1000}return all}
+async function dashLoad(){
+  if(DASH.loading)return;DASH.loading=true;DASH.err='';
+  try{
+    if(ME.mode==='demo'){DASH.use={};DASH.ex={err:{},leagues:[]}}
+    else{const out={},PRE=['data/users/','bb_data/users/'],got=await Promise.all(PRE.map(p=>admAll('usage',p)));for(let pi=0;pi<PRE.length;pi++){const pre=PRE[pi],data=got[pi];
+        for(const r of data||[]){const uid=r.coll.slice(pre.length),sp=pre.startsWith('bb')?'bb':'fb',o=out[uid]||(out[uid]={days:{},ses:{},ads:{},sp:{},first:null,last:null,dev:null});o.sp[sp]=1;
+          for(const f of ['days','ses','ads'])for(const [k,v] of Object.entries(r.data[f]||{})){o[f][k]=(o[f][k]||0)+(+v||0);(o.spd||(o.spd={}))[sp+k]=1}
+          for(const f of ['as'])for(const [k,v] of Object.entries(r.data[f]||{})){(o[f]||(o[f]={}))[k]=(o[f][k]||0)+(+v||0)}
+          for(const f of ['hr','ann'])for(const [k,v] of Object.entries(r.data[f]||{})){(o[f]||(o[f]={}))[k]=(o[f][k]||0)+(+v||0)}
+          for(const f of ['tv','tc'])for(const [d,m] of Object.entries(r.data[f]||{})){const t=(o[f]||(o[f]={}))[d]||(o[f][d]={});for(const [tab,v] of Object.entries(m||{})){const key=(sp==='bb'?'bb|':'fb|')+tab;t[key]=(t[key]||0)+(+v||0)}}
+          if(!o.first||r.data.first<o.first)o.first=r.data.first;if(!o.last||r.data.last>o.last)o.last=r.data.last;o.dev=r.data.dev||o.dev}}
+      DASH.use=out;
+      /* v539 (owner asked why everyone shows 0 visits): the server hides other people's usage rows without an error when it does not see an admin session, so say so instead of showing zeros */
+      if(!Object.keys(out).length){let adm=null;try{adm=!!(await SB.rpc('is_admin')).data}catch(_){}
+        DASH.err=adm===false?'Usage is hidden: the server no longer sees your admin unlock. Tap Lock admin, unlock again, then Refresh.':'The server sent back 0 usage rows (admin check: '+(adm===null?'failed':'ok')+'). Visits and time will show 0 until this is fixed.'}}
+    DASH.ex=DASH.ex||{err:{},leagues:null,rem:[]};dashLoadExtra().then(()=>{if(UI.view==='admin'&&!ADMR.busy)render()}).catch(()=>{});
+  }catch(e){DASH.err='Could not load usage. Your admin unlock may have timed out. Lock admin and unlock again.';DASH.use=DASH.use||{}}
+  DASH.loading=false;if(UI.view==='admin'&&!ADMR.busy)render();
+}

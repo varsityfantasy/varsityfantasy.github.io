@@ -36,7 +36,8 @@ def keyrank(L, vals):
 DIV_RATE = {'Open Division': 1.0, 'Division I': .85, 'Division II': .70, 'Division III': .55, 'Division IV': .40, 'Division V': .25, 'Division V-AA': .10}
 def fb_divisions():
     import re
-    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'index.html')).read()
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); import appsrc   # v993: split index.html
+    src = appsrc.read_app(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
     src = src[src.index('const PO_DEFS='):src.index('function buildBrackets')]; div = {}
     for ln in src.split('\n'):
         m = re.search(r"(Open Division|Division [IVA-]+)'", ln)

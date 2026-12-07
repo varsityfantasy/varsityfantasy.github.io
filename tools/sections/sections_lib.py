@@ -7,10 +7,17 @@ Normalized section data (one JSON file per section, see README.md):
    "games":   [{"id","sport","date","home","away","hs","as"}],      # hs/as are null until final
    "lines":   [{"game","player","stats":{...},"v":1}]}               # v goes up every time a stat line is corrected
 """
-import json, os, random, re, zlib, datetime
+import json, os, random, re, sys, zlib, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 INDEX = os.path.join(ROOT, 'index.html')
+
+
+def _app():
+    """index.html with its split css/ + js/ files inlined (v993)."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import appsrc
+    return appsrc.read_app(ROOT)
 DATA_DIR = os.path.join(ROOT, 'data', 'sections')
 BAR = 0.90   # a section can go live when this share of its schools has a roster, games and stats
 
@@ -19,7 +26,7 @@ SPORT_MIN_ROSTER = {'fb': 11, 'bb': 5}
 
 def registry():
     """Read SECTIONS from index.html so there is one source of truth: {id: {name, full, state, status}}."""
-    s = open(INDEX, encoding='utf-8').read()
+    s = _app()
     out = {}
     for m in re.finditer(r"\{id:'([a-z-]+)',name:'([^']*)',full:'([^']*)',state:'(\w+)',status:'(\w+)'", s):
         out[m.group(1)] = {'name': m.group(2), 'full': m.group(3), 'state': m.group(4), 'status': m.group(5)}
@@ -110,7 +117,7 @@ class MaxPrepsAdapter(Adapter):
         import maxpreps as M
         names = _read_lines(os.path.join(SEED_DIR, section + '.names.txt'))
         if not names and section == 'san-diego':
-            m = re.search(r"const SD_SCHOOLS=(\[.*?\]);", open(INDEX, encoding='utf-8').read())
+            m = re.search(r"const SD_SCHOOLS=(\[.*?\]);", _app())
             names = json.loads(m.group(1)) if m else []
             al = os.path.join(ROOT, 'tools', 'data', 'team_aliases.txt')
             for line in _read_lines(al):

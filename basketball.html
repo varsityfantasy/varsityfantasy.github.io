@@ -2999,6 +2999,15 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 .lk-shelf-e{margin:6px 2px;color:var(--muted);font-size:.9rem}.lk-shelf-e a{color:var(--accent);font-weight:600}
 .lk-shelf-w{margin:10px 2px 0;font-size:.78rem}
 #toast .tst-lk{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;margin-left:4px;pointer-events:auto}
+
+/* v1014: free pack ready sheet (after the video) */
+.adr{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,14,.72)}
+.adr-s{width:min(440px,100%);padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:var(--surface);box-shadow:inset 0 1px 0 var(--line);text-align:center}
+.adr-art{display:block;width:120px;margin:0 auto 12px}
+.adr-s h3{margin:0;font:900 italic 28px/1 var(--f-display);text-transform:uppercase}
+.adr-s p{margin:6px 0 16px;font:400 14px/1.4 var(--f-body);color:var(--muted)}
+.adr-go{width:100%;min-height:50px;font-size:19px}
+.adr-no{display:block;width:100%;margin-top:6px;padding:12px;border:0;background:none;color:var(--muted);font:600 14px var(--f-body);cursor:pointer}
 .av.avf.f_gold{box-shadow:inset 0 0 0 3.5px #F2BE2C,0 0 10px rgba(255,210,63,.6)!important}
 .av.avf.f_plat{box-shadow:inset 0 0 0 3.5px #DCE3EC,0 0 8px rgba(255,255,255,.4)!important}
 .av.avf.f_letter{box-shadow:inset 0 0 0 2.5px #7A1F2B,inset 0 0 0 5px #E3B23C!important}
@@ -3990,6 +3999,31 @@ body.t2-lock{overflow:hidden}
 .hb-tx{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.45;max-width:30em}
 .hb-bt{display:grid;gap:8px;margin-top:14px}
 .hb-bt .btn{width:100%;min-height:48px}
+
+/* v1014: Play tab token leaderboard (podium + rows) */
+.tkb{margin-top:14px;padding:16px 14px 12px;border-radius:18px;background:var(--surface)}
+.tkb-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.tkb-hd h3{margin:0;font:900 italic 24px/1 var(--f-display)!important;text-transform:uppercase}
+.tkb-hd small{font:400 12px/1 var(--f-body);color:var(--muted)}
+.tkb-pod{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px}
+.tkp{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.tkp .av{box-shadow:0 0 0 2px var(--rk)}
+.tkp-n{max-width:100%;font:800 15px/1 var(--f-display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkp-t{font:900 20px/1 var(--f-display);color:var(--ink)}
+.tkp1 .tkp-t{font-size:24px;color:var(--accent)}
+.tkp-b{width:100%;display:grid;place-items:start center;padding-top:6px;border-radius:10px 10px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--rk) 34%,var(--tint)),var(--tint));font:900 italic 26px/1 var(--f-display);color:var(--rk);height:52px}
+.tkp1{--rk:#FFC23D}.tkp1 .tkp-b{height:72px}.tkp2{--rk:#C9D3E3}.tkp3{--rk:#D9925B}.tkp3 .tkp-b{height:40px}
+.tkp.me .tkp-n{color:#6FA8FF}
+.tkb-rows{list-style:none;margin:2px 0 0;padding:0;border-top:1px solid var(--line)}
+.tkr{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.tkr-r{width:22px;text-align:center;font:800 16px/1 var(--f-display);color:var(--muted)}
+.tkr b{flex:1;min-width:0;font:600 14px/1.2 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkr b em{font:800 11px/1 var(--f-display);font-style:normal;text-transform:uppercase;letter-spacing:.06em;color:#6FA8FF;margin-left:4px}
+.tkr-t{font:800 17px/1 var(--f-display)}
+.tkr.me{background:rgba(47,107,255,.12);border-radius:10px;border-bottom-color:transparent}
+.tkr-gap{height:10px;border-bottom:1px dashed var(--line)}
+.tkb-more{display:block;margin:10px auto 0;padding:8px 14px;border:0;background:none;color:#6FA8FF;font:800 14px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.tkp1{grid-column:2;grid-row:1}.tkp2{grid-column:1;grid-row:1}.tkp3{grid-column:3;grid-row:1}
 </style>
 <style id="me5">
 /* Me tab, redesign 5B (Dec 2026): profile card, rank card, Locker / Shop / Invite rows, starter rewards, settings.
@@ -4472,6 +4506,23 @@ p.empty{border:0}
 .me5 .me5-save.me5-save2,.me5:has(.inv6) .me5-save.me5-save2{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;margin:12px 0 4px;background:#2F6BFF;color:#fff;box-shadow:0 6px 18px rgba(47,107,255,.35);font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
 .me5-save2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .me5-save2+.me5-ig{margin:0 0 6px}
+
+/* v1014: Props / Pick 'em top */
+.pr-hd{position:relative;overflow:hidden;margin:10px 0 12px;padding:14px 14px 16px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 22%,var(--surface)),var(--surface) 85%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 30%,transparent)}
+.pr-hd.pr-props{--pc:#2F6BFF}.pr-hd.pr-picks{--pc:#1D9BF0}
+.pr-sw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(5,12,26,.55)}
+.pr-sw button{display:flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:999px;background:none;color:var(--muted);font:800 15px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.pr-sw svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pr-sw button[aria-pressed=true]{background:#2F6BFF;color:#fff}
+.pr-hd h2{margin:14px 0 4px;font:900 italic 38px/.9 var(--f-display)!important;text-transform:uppercase}
+.pr-hd p{margin:0;font:400 14px/1.4 var(--f-body);color:#B9C6DB;max-width:28em}
+.mg-v2 .bf-bar{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:0 0 12px;padding:0;background:none;box-shadow:none;border:0;scrollbar-width:none}
+.mg-v2 .bf-bar::-webkit-scrollbar{display:none}
+.mg-v2 .bf-bar .fld{flex:none}
+.mg-v2 .bf-bar .fld>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mg-v2 .bf-bar select{width:auto;min-height:36px;padding:0 30px 0 14px;border-radius:999px;border:1px solid var(--line);background-color:var(--surface);font:600 13px/1 var(--f-body);color:var(--ink)}
+.mg-v2 .bf-bar .btn{flex:none;grid-column:auto;min-height:36px;border-radius:999px}
+.mg-v2 .bf-bar{justify-content:flex-start}.mg-v2 .bf-bar .fld{margin:0!important;width:auto!important}
 </style><style id="bb-theme">
 .bb-pre{display:flex;flex-direction:column;gap:4px;margin:12px 0;border-color:rgba(255,194,61,.45);background:radial-gradient(120% 100% at 0 0,rgba(255,194,61,.14),transparent 60%),var(--card,#132235)}
 .bb-pre b{font:800 1.15rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#FFC23D}.bb-pre span{opacity:.8}
@@ -4609,7 +4660,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1013 · Dec 8';</script>
+<script>const APP_BUILD='v1014 · Dec 8';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -6361,6 +6412,14 @@ function earned(u){
 function tokRows(){const ids=new Set(Object.keys(S.picks).filter(u=>S.profiles[u]));if(ME.uid&&ME.mode!=='guest')ids.add(ME.uid);
   return [...ids].filter(u=>!/^\s*ari\s+borkar\s*$/i.test((S.profiles[u]||{}).name||'')).map(u=>({u,t:earned(u),b:bank(u)})).sort((a,b)=>b.t-a.t||b.b-a.b)}
 const tokBoard=()=>mgBoard('Token leaderboard',tokRows().map(x=>({u:x.u,h:`<span class="tk-v"><b>${x.t.toLocaleString()}</b><small>${x.b.toLocaleString()} now</small></span>`})),'No one is on the board yet.','Ranked by total tokens earned · “now” is what they have today');
+/* v1014 (owner: make the token leaderboard nicer): Play tab board. Top 3 on a podium, then the next ranks, your own row always shown. */
+function tokBoardHub(){const R=tokRows().filter(x=>x.t>0||x.u===ME.uid);if(!R.length)return '';
+  const N=Math.min(R.length,8+10*(+UI.mgN||0)),meI=R.findIndex(x=>x.u===ME.uid),sn=u=>{const p=String(nm(u)||'Player').trim().split(/\s+/);return esc(p[0]+(p[1]?' '+p[1][0]+'.':''))};
+  const pod=[1,0,2].filter(i=>R[i]).map(i=>{const x=R[i];return `<li class="tkp tkp${i+1}${x.u===ME.uid?' me':''}">${av(nm(x.u),x.u,i?44:56)}<b class="tkp-n">${sn(x.u)}</b><span class="tkp-t">${x.t.toLocaleString()}</span><span class="tkp-b">${i+1}</span></li>`}).join('');
+  const row=(x,i)=>`<li class="tkr${x.u===ME.uid?' me':''}"><span class="tkr-r">${i+1}</span>${av(nm(x.u),x.u,30)}<b>${sn(x.u)}${x.u===ME.uid?' <em>you</em>':''}</b><span class="tkr-t">${x.t.toLocaleString()}</span></li>`;
+  const rest=R.slice(3,N).map((x,k)=>row(x,k+3)).join('')+(meI>=N?`<li class="tkr-gap" aria-hidden="true"></li>${row(R[meI],meI)}`:'');
+  const more=R.length>N?`<button type="button" class="tkb-more" data-act="mgMore">Show more</button>`:R.length>8?`<button type="button" class="tkb-more" data-act="mgMore" data-reset="1">Show less</button>`:'';
+  return `<section class="tkb" aria-labelledby="tkb-h"><div class="tkb-hd"><h3 id="tkb-h">Token leaderboard</h3><small>Total tokens earned</small></div><ol class="tkb-pod">${pod}</ol>${rest?`<ol class="tkb-rows">${rest}</ol>`:''}${more}</section>`}
 const rwBonus=u=>RW_PAY*rwList().filter(([k])=>rwOf(u)[k]).length;
 let rwPend='';
 function rwClaim(){
@@ -7896,8 +7955,17 @@ async function pkGet(type,how){const P=PACKS[type];if(!P||_pkGetBusy)return;
     const prevPk=S.picks[ME.uid];S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
     try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=prevPk;say('That did not save. Try again.');try{render()}catch(_){}return}
     try{render()}catch(_){}
+    if(how==='ad'){adPackReady(type,k);return}   /* v1014 (owner): a pack from a video opens right away; prizes and bought packs wait in the Locker */
     say(`${P.n}: it’s in your Locker.`);const t=$('#toast');if(t){const a=document.createElement('a');a.href='#locker';a.className='tst-lk';a.textContent='Open Locker';t.append(' ',a)}
   }finally{_pkGetBusy=false}}
+/* v1014: right after the video, a sheet with the pack's art and Open pack (Later leaves it in the Locker) */
+function adPackReady(type,key){const P=PACKS[type];if(!P)return;document.querySelectorAll('.adr').forEach(e=>e.remove());
+  const c=P.pick?'1/'+P.c:P.c,lab=P.pick?'pick one':(P.cards||P.spc||P.duo||P.team?'card':'item')+(c===1?'':'s');
+  const el=document.createElement('div');el.className='adr';el.setAttribute('role','dialog');el.setAttribute('aria-label','Free pack ready');
+  el.innerHTML=`<div class="adr-s"><span class="adr-art">${lkArt(type,c,lab)}</span><h3>${esc(P.n)} ready</h3><p>Thanks for watching. Open it now or find it in your Locker later.</p><button type="button" class="btn adr-go">Open pack</button><button type="button" class="adr-no">Later</button></div>`;
+  const close=()=>el.remove();el.addEventListener('click',e=>{if(e.target===el)close()});el.querySelector('.adr-no').addEventListener('click',close);
+  el.querySelector('.adr-go').addEventListener('click',()=>{close();try{P.pick?pkpBuy(0,type,key):packOpen(type,'own',key)}catch(e){console.error(e);location.hash='#locker'}});
+  document.body.appendChild(el);try{el.querySelector('.adr-go').focus()}catch(_){}}
 /* every pack waiting to be opened, in open order: [{type, lab (where it came from), go()}] */
 function lkPackSrc(u){const L=[],ord=['','1st','2nd','3rd'],add=(type,lab,go)=>{if(PACKS[type]||type==='welcome')L.push({type,lab,go})};if(!u)return L;
   try{if(spCan())add('welcome','Free · you pick the team',spSheet)}catch(_){}
@@ -10791,9 +10859,10 @@ const MGI=(()=>{const w=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</sv
   fg:w('<path d="M12 20.5v-8M6 3.5V9a6 6 0 0 0 12 0V3.5"/>'),
   hoop:w('<circle cx="12" cy="4.6" r="2.6"/><ellipse cx="12" cy="11" rx="7" ry="2"/><path d="M5.4 12l2.6 7M18.6 12l-2.6 7M10 13l.8 6.4M14 13l-.8 6.4"/>')}})();
   const tabs=`<div class="mg-tiles mg-six" role="group" aria-label="Minigames">${[['predict','Predict',MGI.predict,'#2F6BFF'],['draw','5 Card Draw',MGI.draw,'#7A4DFF'],['sim','82-0',MGI.sim,'#FF4F6D'],['rc','Ring Chaser',MGI.rc,'#3DDC84'],['fg',FG_SPORT==='bb'?'Hoops':'Field Goal',FG_SPORT==='bb'?MGI.hoop:MGI.fg,'#FF9A1F'],...(FG_SPORT==='bb'?[['hb','1-on-1',MGI.rc,'#E65B28']]:[]),...(FG_SPORT!=='bb'?[['vb','Varsity Bowl',MGI.vb,'#1D9BF0']]:[])].map(([v,l,ic,c])=>`<button class="mg-tile" style="--tc:${c}" data-act="mtab" data-v="${v}" aria-pressed="${v===T}"><span class="mg-ti" aria-hidden="true">${ic}</span><b>${l}</b></button>`).join('')}</div>`;
-  if(UI.mtab==='home')return `<div class="head mg-head"><div><h2>Play</h2><p>Minigames earn the tokens that open packs.</p></div>${tkn}</div><div class="t2 t2-play">${FG_SPORT==='bb'?t2Hoops():t2Bowl()}<section class="t2-ern" aria-labelledby="t2-ern-h"><div class="t2-ern-hd"><h2 id="t2-ern-h">Earn tokens</h2><p>Win a board, win a ${esc(PACKS.player.n)}.</p></div>${t2Minis(MGI)}</section></div>${tokBoard()}${activeCard()}`;
+  if(UI.mtab==='home')return `<div class="head mg-head"><div><h2>Play</h2><p>Minigames earn the tokens that open packs.</p></div>${tkn}</div><div class="t2 t2-play">${FG_SPORT==='bb'?t2Hoops():t2Bowl()}<section class="t2-ern" aria-labelledby="t2-ern-h"><div class="t2-ern-hd"><h2 id="t2-ern-h">Earn tokens</h2><p>Win a board, win a ${esc(PACKS.player.n)}.</p></div>${t2Minis(MGI)}</section></div>${tokBoardHub()}${activeCard()}`;
   const back=`<div class="t2-back"><button type="button" data-act="mtab" data-v="home">${t2ic('back',2.4)}<span>All games</span></button></div>`;
-  const sub=T==='predict'?`<div class="pr-big" role="group" aria-label="Predict">${[['props','Player Props (Over/Under)','Pick over or under on a stat line','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"/></svg>'],['picks','Pick ’em','Pick the winners of the games','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h12l-3 4.5 3 4.5H6"/></svg>']].map(([v,l,d,ic])=>`<button class="pr-bt" data-act="mtab" data-v="${v}" aria-pressed="${PT===v}"><span class="pr-ic" aria-hidden="true">${ic}</span><span class="pr-tx"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>`:'';
+  /* v1014 (owner: make the Props / Pick 'em screen nicer): a slim switch, then the game's name big with one plain line; filters sit in one row of pills */
+  const sub=T==='predict'?`<div class="pr-hd pr-${PT}"><div class="pr-sw" role="group" aria-label="Predict">${[['props','Player props','<path d="M7 10l5-5 5 5M7 14l5 5 5-5"/>'],['picks','Pick ’em','<path d="M6 21V4M6 4h12l-3 4.5 3 4.5H6"/>']].map(([v,l,ic])=>`<button type="button" data-act="mtab" data-v="${v}" aria-pressed="${PT===v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('')}</div><h2>${PT==='props'?'Player props':'Pick ’em'}</h2><p>${PT==='props'?'Pick over or under on 2 to 6 players, then wager on the whole slip.':'Pick the winner of each game. Underdogs pay more.'}</p></div>`:'';
   const simBody=()=>viewSim().replace(/^<div class="head"><h2>[^<]*<\/h2><p>[\s\S]*?<\/p><\/div>/,'');
   return head+back+'<div class="mg-v2">'+sub+(T==='vb'?vbHTML():T==='hb'?hbHTML():T==='rc'?rcHTML():T==='fg'?fgHTML():T==='draw'?fcHTML():T==='mock'?mockHTML():T==='sim'?simBody():PT==='props'?propsHTML():PT==='pkl'?pklHTML():picksHTML())+'</div>';
 }

@@ -77,6 +77,14 @@ function earned(u){
 function tokRows(){const ids=new Set(Object.keys(S.picks).filter(u=>S.profiles[u]));if(ME.uid&&ME.mode!=='guest')ids.add(ME.uid);
   return [...ids].filter(u=>!/^\s*ari\s+borkar\s*$/i.test((S.profiles[u]||{}).name||'')).map(u=>({u,t:earned(u),b:bank(u)})).sort((a,b)=>b.t-a.t||b.b-a.b)}
 const tokBoard=()=>mgBoard('Token leaderboard',tokRows().map(x=>({u:x.u,h:`<span class="tk-v"><b>${x.t.toLocaleString()}</b><small>${x.b.toLocaleString()} now</small></span>`})),'No one is on the board yet.','Ranked by total tokens earned · “now” is what they have today');
+/* v1014 (owner: make the token leaderboard nicer): Play tab board. Top 3 on a podium, then the next ranks, your own row always shown. */
+function tokBoardHub(){const R=tokRows().filter(x=>x.t>0||x.u===ME.uid);if(!R.length)return '';
+  const N=Math.min(R.length,8+10*(+UI.mgN||0)),meI=R.findIndex(x=>x.u===ME.uid),sn=u=>{const p=String(nm(u)||'Player').trim().split(/\s+/);return esc(p[0]+(p[1]?' '+p[1][0]+'.':''))};
+  const pod=[1,0,2].filter(i=>R[i]).map(i=>{const x=R[i];return `<li class="tkp tkp${i+1}${x.u===ME.uid?' me':''}">${av(nm(x.u),x.u,i?44:56)}<b class="tkp-n">${sn(x.u)}</b><span class="tkp-t">${x.t.toLocaleString()}</span><span class="tkp-b">${i+1}</span></li>`}).join('');
+  const row=(x,i)=>`<li class="tkr${x.u===ME.uid?' me':''}"><span class="tkr-r">${i+1}</span>${av(nm(x.u),x.u,30)}<b>${sn(x.u)}${x.u===ME.uid?' <em>you</em>':''}</b><span class="tkr-t">${x.t.toLocaleString()}</span></li>`;
+  const rest=R.slice(3,N).map((x,k)=>row(x,k+3)).join('')+(meI>=N?`<li class="tkr-gap" aria-hidden="true"></li>${row(R[meI],meI)}`:'');
+  const more=R.length>N?`<button type="button" class="tkb-more" data-act="mgMore">Show more</button>`:R.length>8?`<button type="button" class="tkb-more" data-act="mgMore" data-reset="1">Show less</button>`:'';
+  return `<section class="tkb" aria-labelledby="tkb-h"><div class="tkb-hd"><h3 id="tkb-h">Token leaderboard</h3><small>Total tokens earned</small></div><ol class="tkb-pod">${pod}</ol>${rest?`<ol class="tkb-rows">${rest}</ol>`:''}${more}</section>`}
 const rwBonus=u=>RW_PAY*rwList().filter(([k])=>rwOf(u)[k]).length;
 let rwPend='';
 function rwClaim(){

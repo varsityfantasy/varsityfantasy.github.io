@@ -479,3 +479,20 @@ p.empty{border:0}
 .me5 .me5-save.me5-save2,.me5:has(.inv6) .me5-save.me5-save2{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;margin:12px 0 4px;background:#2F6BFF;color:#fff;box-shadow:0 6px 18px rgba(47,107,255,.35);font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
 .me5-save2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .me5-save2+.me5-ig{margin:0 0 6px}
+
+/* v1014: Props / Pick 'em top */
+.pr-hd{position:relative;overflow:hidden;margin:10px 0 12px;padding:14px 14px 16px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 22%,var(--surface)),var(--surface) 85%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 30%,transparent)}
+.pr-hd.pr-props{--pc:#2F6BFF}.pr-hd.pr-picks{--pc:#1D9BF0}
+.pr-sw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(5,12,26,.55)}
+.pr-sw button{display:flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:999px;background:none;color:var(--muted);font:800 15px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.pr-sw svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pr-sw button[aria-pressed=true]{background:#2F6BFF;color:#fff}
+.pr-hd h2{margin:14px 0 4px;font:900 italic 38px/.9 var(--f-display)!important;text-transform:uppercase}
+.pr-hd p{margin:0;font:400 14px/1.4 var(--f-body);color:#B9C6DB;max-width:28em}
+.mg-v2 .bf-bar{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:0 0 12px;padding:0;background:none;box-shadow:none;border:0;scrollbar-width:none}
+.mg-v2 .bf-bar::-webkit-scrollbar{display:none}
+.mg-v2 .bf-bar .fld{flex:none}
+.mg-v2 .bf-bar .fld>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mg-v2 .bf-bar select{width:auto;min-height:36px;padding:0 30px 0 14px;border-radius:999px;border:1px solid var(--line);background-color:var(--surface);font:600 13px/1 var(--f-body);color:var(--ink)}
+.mg-v2 .bf-bar .btn{flex:none;grid-column:auto;min-height:36px;border-radius:999px}
+.mg-v2 .bf-bar{justify-content:flex-start}.mg-v2 .bf-bar .fld{margin:0!important;width:auto!important}

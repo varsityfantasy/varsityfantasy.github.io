@@ -79,8 +79,12 @@ function dashData2(D){
   if(demo){hbA.n=34;hbA.free=20;hbA.wag=14;hbA.players=new Set(Array.from({length:12},(_,i)=>'h'+i));D.days.slice(-14).forEach((d,i)=>{hbA.day[d]=Math.round(rng(44+i)()*5)})}
   /* leagues */
   const L=(DASH.ex&&DASH.ex.leagues)||[...Object.entries(S.groups||{}),...Object.entries(S.fgroups||{})].filter(([,g])=>g).map(([id,g])=>({id,...g,lineups:Object.keys(g.members||{}).filter(u=>((S.lineups[u]||{}).g||{})[id]).length}));
-  const lg=L.map(g=>{const m=Object.keys(g.members||{}).length,st=g.draft?(g.draft.status==='done'||(g.draft.picks&&g.draft.order&&Object.keys(g.draft.picks).length>=g.draft.order.length*draftRounds(g))?'Draft done':g.draft.status==='live'?'Drafting':'Waiting to draft'):'No draft';
-    return {id:g.id,name:g.name||'League',m,st,lu:g.lineups||0,made:g.createdAt||g.at||null,health:m<2?'Empty':st==='Waiting to draft'?'Waiting':st==='Drafting'?'Drafting':(g.lineups||0)>=Math.ceil(m/2)?'Active':'Quiet'}});
+  /* v999 (owner): two tags. Completed = drafted (the app's own draftInfo), or a Budget / Pick 'em league (no draft) with 2+ teams.
+     Needs players = not drafted yet (a started draft that never finished counts here too, so nothing shows "drafting" forever). */
+  const lg=L.map(g=>{const m=Object.keys(g.members||{}).filter(u=>g.members[u]).length,pk=g.kind==='pk',fmt=pk?'Pick ’em':lgMode(g)==='budget'?'Budget':'Snake draft',
+      di=pk?{status:'off'}:draftInfo(g),done=di.status==='done'||(di.status==='off'&&m>=2);
+    const st=di.status==='done'?'Drafted':di.status==='live'?`Started, ${di.i||0} of ${di.total} picks`:di.status==='off'?'No draft':'Not started';
+    return {id:g.id,name:g.name||'League',m,fmt,st,lu:g.lineups||0,made:g.createdAt||g.at||null,health:done?'Completed':'Needs players'}});
   /* errors in range */
   const errs=[];Object.entries((DASH.ex&&DASH.ex.err)||{}).forEach(([uid,list])=>list.forEach(e=>{if(e&&e.t&&dKey(new Date(e.t))>=D.days[0])errs.push({...e,uid})}));errs.sort((a,b)=>b.t<a.t?-1:1);
   const byMsg={};errs.forEach(e=>{const k=e.m.slice(0,120);(byMsg[k]=byMsg[k]||{m:k,n:0,u:new Set(),last:e.t,v:e.v}).n++;byMsg[k].u.add(e.uid)});
@@ -106,7 +110,7 @@ function admHeat(hr){const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mx=M
   return `<div class="adm-heat"><div class="adm-hrow adm-hh"><span></span>${[...Array(24)].map((_,h)=>`<i>${h%3===0?lab(h):''}</i>`).join('')}</div>${days.map((dn,d)=>`<div class="adm-hrow"><span>${dn}</span>${[...Array(24)].map((_,h)=>`<b title="${dn} ${lab(h)}: ${fmtDur(hr[d+'-'+h]||0)}" style="background:rgba(91,95,239,${(.06+c(d,h)*.94).toFixed(2)})"></b>`).join('')}</div>`).join('')}</div>
     ${best?`<p class="adm-mut" style="margin:10px 0 0">Busiest: <b style="color:#E6EDE9">${days[+best[0].split('-')[0]]} around ${lab(+best[0].split('-')[1])}</b>. Times are in each person's own time zone.</p>`:''}`}
 function admAlerts(X){const a=[];if(X.health.noScore.length)a.push(['r',`${X.health.noScore.length} played games have no score`,'health']);if(X.health.gaps.length)a.push(['o',`${X.health.gaps.reduce((t,x)=>t+x.miss.length,0)} scored games have no player stats yet`,'health']);
-  const e7=X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length;if(e7)a.push(['r',`${e7} app errors in the last week`,'errors']);const st=X.lg.filter(x=>x.health==='Waiting').length;if(st)a.push(['o',`${st} leagues are waiting to draft`,'leagues']);
+  const e7=X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length;if(e7)a.push(['r',`${e7} app errors in the last week`,'errors']);const st=X.lg.filter(x=>x.health==='Needs players').length;if(st)a.push(['o',`${st} ${st===1?'league needs':'leagues need'} players (not drafted yet)`,'leagues']);
   return a.length?`<div class="adm-alerts">${a.map(([c,t,p])=>`<button class="adm-alert ${c}" data-admp="${p}">${admIco('M12 8v4M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z')}<span>${t}</span><b>View →</b></button>`).join('')}</div>`:''}
 /* ---------- Admin controls (v382, owner): ban with a message, appeals, and gift / add / remove cards, packs, items and tokens on any account ----------
    Admins can write every picks doc (is_admin() policy). Cards are removed by setting that rarity to 0 (merges can't delete keys); tokens are

@@ -174,7 +174,7 @@ openPlayer, SHEET, sheetPush, sheetClose, closePlayer, refreshDrawer, NT_KINDS, 
 ## js/34-admin-dashboard.js (38 KB)
 dKey, ON_MS, fmtExact, fmtDur, dashData, refAdm, ADM_NAV, ADM_GROUPS, ADM_DESC, ADM_MAIN, admIco, admAgo, admSpark, admBars, admDonut, admHTML
 
-## js/35-admin-tabs-controls.js (30 KB)
+## js/35-admin-tabs-controls.js (31 KB)
 TAB_NAMES, TAB_MORE, admWhere, tabName, useAdStart, ERRQ, logErr, dashLoadExtra, remList, remDone, dashData2, admStack, admHeat, admAlerts, CTL, ctlNote, ctlName, ctlCardRes, ctlResHTML, viewControls, ctlHTML
 
 ## js/36-admin-pages-weekly.js (30 KB)

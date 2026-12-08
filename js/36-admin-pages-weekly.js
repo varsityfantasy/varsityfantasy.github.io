@@ -77,14 +77,14 @@ function admPages(P,D,K,X,kpi,title,sel,hbars,dl){
         <h4 style="margin:14px 0 6px">Gifts per day</h4>${admBars(days,dv,{c:'#B78CFF',label:'Gifts sent per day'})}
         <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Friend gifts are counted from everything ever sent. Admin gifts are counted exactly from v600 on${A.old?`; ${A.old} earlier ${A.old===1?'one is':'ones are'} counted from the message the person got (amounts for tokens only)`:''}. This app only: football and basketball are counted separately.</p></div>`})()}
       <div class="adm-card adm-span3"><div class="adm-ch"><h3>Top watchers</h3>${sel}</div>${hbars(D.users.filter(u=>u.a).sort((a,b)=>b.a-a.a).slice(0,10).map(u=>[u.name,u.a]),'#E5404F')}</div></div>`}
-  if(P==='leagues'){const L=X.lg,cnt=h=>L.filter(x=>x.health===h).length,col={Active:'g',Quiet:'b',Drafting:'o',Waiting:'r',Empty:'x'};
-    return title('League health','Every fantasy league: is it drafting, playing or waiting?')+`<div class="adm-kpis">
+  if(P==='leagues'){const L=X.lg,cnt=h=>L.filter(x=>x.health===h).length,col={Completed:'g','Needs players':'r'};
+    return title('League health','Every league: completed (drafted and playing) or still needs players.')+`<div class="adm-kpis">
       ${kpi('M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6','#5B9BD5','Leagues',L.length,`<span class="adm-dl">${f1(L.reduce((a,x)=>a+x.m,0)/Math.max(1,L.length))} members on average</span>`,L.map(x=>x.m))}
-      ${kpi('M5 12l5 5L20 7','#25C26E','Active',cnt('Active'),'<span class="adm-dl">most members set a lineup</span>',L.map(x=>x.lu))}
-      ${kpi('M12 8v4M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z','#E5404F','Waiting to draft',cnt('Waiting'),'<span class="adm-dl">never started drafting</span>',L.map(x=>x.m))}
-      ${kpi('M16 11a4 4 0 1 0-8 0','#25C26E','Empty',cnt('Empty'),'<span class="adm-dl">only the owner</span>',L.map(x=>x.m))}</div>
-    <div class="adm-card"><div class="adm-ch"><h3>All leagues</h3></div><div class="adm-tw"><table class="adm-t"><thead><tr><th>League</th><th>Status</th><th class="n">Members</th><th class="adm-hs">Draft</th><th class="n adm-hs">Lineups set</th><th class="adm-hs">Made</th></tr></thead><tbody>
-      ${L.sort((a,b)=>b.m-a.m).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td><span class="adm-pill ${col[x.health]}">${x.health}</span></td><td class="n">${x.m}</td><td class="adm-hs">${x.st}</td><td class="n adm-hs">${x.lu} of ${x.m}</td><td class="adm-hs adm-mut">${x.made?admAgo(x.made):'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="adm-mut">No leagues yet.</td></tr>'}</tbody></table></div></div>`}
+      ${kpi('M5 12l5 5L20 7','#25C26E','Completed',cnt('Completed'),'<span class="adm-dl">drafted and playing</span>',L.map(x=>x.lu))}
+      ${kpi('M12 8v4M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z','#E5404F','Needs players',cnt('Needs players'),'<span class="adm-dl">not drafted yet</span>',L.map(x=>x.m))}
+      ${kpi('M16 11a4 4 0 1 0-8 0','#5B9BD5','Only the owner',L.filter(x=>x.m<2).length,'<span class="adm-dl">nobody has joined</span>',L.map(x=>x.m))}</div>
+    <div class="adm-card"><div class="adm-ch"><h3>All leagues</h3></div><div class="adm-tw"><table class="adm-t"><thead><tr><th>League</th><th>Status</th><th class="n">Members</th><th class="adm-hs">Format</th><th class="adm-hs">Draft</th><th class="n adm-hs">Lineups set</th><th class="adm-hs">Made</th></tr></thead><tbody>
+      ${L.sort((a,b)=>b.m-a.m).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td><span class="adm-pill ${col[x.health]}">${x.health}</span></td><td class="n">${x.m}</td><td class="adm-hs">${x.fmt}</td><td class="adm-hs">${x.st}</td><td class="n adm-hs">${x.lu} of ${x.m}</td><td class="adm-hs adm-mut">${x.made?admAgo(x.made):'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="adm-mut">No leagues yet.</td></tr>'}</tbody></table></div></div>`}
   if(P==='health'){const H=X.health,warn=H.noScore.length+H.gaps.length;
     return title('Data health','Is the app’s data complete? Check here before your users notice.')+`<div class="adm-kpis">
       ${kpi('M12 7v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z','#5B9BD5','Player stats updated',esc(H.updated||'—'),`<span class="adm-dl">${esc(H.through||'')}</span>`,D.dau)}

@@ -4368,7 +4368,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v998 · Dec 7';</script>
+<script>const APP_BUILD='v999 · Dec 7';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -13126,7 +13126,7 @@ function admHTML(){
   const sel=`<span class="adm-chip">${rngLbl}</span>`;
   const tabBars=list=>{const mx=Math.max(1,...list.map(x=>x.t)),tot=D.tabList.reduce((a,x)=>a+x.t,0)||1;return `<div class="adm-hb adm-tb">${list.map(x=>`<div><span>${esc(x.n)}</span><span class="adm-hbt"><i style="width:${x.t/mx*100}%;background:${x.mg?'#25C26E':'#5B9BD5'}"></i></span><b>${fmtDur(x.t)}</b><em>${Math.round(x.t/tot*100)}%</em></div>`).join('')||'<p class="adm-mut">No tab data yet. It starts collecting the day this ships.</p>'}</div>`};
   const rc=k=>D.pool.filter(r=>!r.is_admin&&(k?(r.p&&r.p.role)===k:!(r.p&&['player','fan'].includes(r.p.role)))).length,roles=[['Players',rc('player'),'#25C26E'],['Fans',rc('fan'),'#5B9BD5'],['No profile',rc(''),'#2A3F34']].filter(p=>p[1]>0);
-  const X=dashData2(D);try{BDG={removals:remList().filter(r=>r.st!=='done').length,errors:X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length,health:X.health.noScore.length,leagues:X.lg.filter(x=>x.health==='Waiting').length}}catch(_){}const ext=admPages(P,D,K,X,kpi,title,sel,hbars,dl);
+  const X=dashData2(D);try{BDG={removals:remList().filter(r=>r.st!=='done').length,errors:X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length,health:X.health.noScore.length,leagues:X.lg.filter(x=>x.health==='Needs players').length}}catch(_){}const ext=admPages(P,D,K,X,kpi,title,sel,hbars,dl);
   let body='';
   if(ext)body=ext;
   else if(P==='overview')body=title('Overview','How Varsity is doing: users, time on the app and sponsor videos.')+admAlerts(X)+kpis+`<div class="adm-grid">
@@ -13262,8 +13262,12 @@ function dashData2(D){
   if(demo){hbA.n=34;hbA.free=20;hbA.wag=14;hbA.players=new Set(Array.from({length:12},(_,i)=>'h'+i));D.days.slice(-14).forEach((d,i)=>{hbA.day[d]=Math.round(rng(44+i)()*5)})}
   /* leagues */
   const L=(DASH.ex&&DASH.ex.leagues)||[...Object.entries(S.groups||{}),...Object.entries(S.fgroups||{})].filter(([,g])=>g).map(([id,g])=>({id,...g,lineups:Object.keys(g.members||{}).filter(u=>((S.lineups[u]||{}).g||{})[id]).length}));
-  const lg=L.map(g=>{const m=Object.keys(g.members||{}).length,st=g.draft?(g.draft.status==='done'||(g.draft.picks&&g.draft.order&&Object.keys(g.draft.picks).length>=g.draft.order.length*draftRounds(g))?'Draft done':g.draft.status==='live'?'Drafting':'Waiting to draft'):'No draft';
-    return {id:g.id,name:g.name||'League',m,st,lu:g.lineups||0,made:g.createdAt||g.at||null,health:m<2?'Empty':st==='Waiting to draft'?'Waiting':st==='Drafting'?'Drafting':(g.lineups||0)>=Math.ceil(m/2)?'Active':'Quiet'}});
+  /* v999 (owner): two tags. Completed = drafted (the app's own draftInfo), or a Budget / Pick 'em league (no draft) with 2+ teams.
+     Needs players = not drafted yet (a started draft that never finished counts here too, so nothing shows "drafting" forever). */
+  const lg=L.map(g=>{const m=Object.keys(g.members||{}).filter(u=>g.members[u]).length,pk=g.kind==='pk',fmt=pk?'Pick ’em':lgMode(g)==='budget'?'Budget':'Snake draft',
+      di=pk?{status:'off'}:draftInfo(g),done=di.status==='done'||(di.status==='off'&&m>=2);
+    const st=di.status==='done'?'Drafted':di.status==='live'?`Started, ${di.i||0} of ${di.total} picks`:di.status==='off'?'No draft':'Not started';
+    return {id:g.id,name:g.name||'League',m,fmt,st,lu:g.lineups||0,made:g.createdAt||g.at||null,health:done?'Completed':'Needs players'}});
   /* errors in range */
   const errs=[];Object.entries((DASH.ex&&DASH.ex.err)||{}).forEach(([uid,list])=>list.forEach(e=>{if(e&&e.t&&dKey(new Date(e.t))>=D.days[0])errs.push({...e,uid})}));errs.sort((a,b)=>b.t<a.t?-1:1);
   const byMsg={};errs.forEach(e=>{const k=e.m.slice(0,120);(byMsg[k]=byMsg[k]||{m:k,n:0,u:new Set(),last:e.t,v:e.v}).n++;byMsg[k].u.add(e.uid)});
@@ -13289,7 +13293,7 @@ function admHeat(hr){const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mx=M
   return `<div class="adm-heat"><div class="adm-hrow adm-hh"><span></span>${[...Array(24)].map((_,h)=>`<i>${h%3===0?lab(h):''}</i>`).join('')}</div>${days.map((dn,d)=>`<div class="adm-hrow"><span>${dn}</span>${[...Array(24)].map((_,h)=>`<b title="${dn} ${lab(h)}: ${fmtDur(hr[d+'-'+h]||0)}" style="background:rgba(91,95,239,${(.06+c(d,h)*.94).toFixed(2)})"></b>`).join('')}</div>`).join('')}</div>
     ${best?`<p class="adm-mut" style="margin:10px 0 0">Busiest: <b style="color:#E6EDE9">${days[+best[0].split('-')[0]]} around ${lab(+best[0].split('-')[1])}</b>. Times are in each person's own time zone.</p>`:''}`}
 function admAlerts(X){const a=[];if(X.health.noScore.length)a.push(['r',`${X.health.noScore.length} played games have no score`,'health']);if(X.health.gaps.length)a.push(['o',`${X.health.gaps.reduce((t,x)=>t+x.miss.length,0)} scored games have no player stats yet`,'health']);
-  const e7=X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length;if(e7)a.push(['r',`${e7} app errors in the last week`,'errors']);const st=X.lg.filter(x=>x.health==='Waiting').length;if(st)a.push(['o',`${st} leagues are waiting to draft`,'leagues']);
+  const e7=X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length;if(e7)a.push(['r',`${e7} app errors in the last week`,'errors']);const st=X.lg.filter(x=>x.health==='Needs players').length;if(st)a.push(['o',`${st} ${st===1?'league needs':'leagues need'} players (not drafted yet)`,'leagues']);
   return a.length?`<div class="adm-alerts">${a.map(([c,t,p])=>`<button class="adm-alert ${c}" data-admp="${p}">${admIco('M12 8v4M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z')}<span>${t}</span><b>View →</b></button>`).join('')}</div>`:''}
 /* ---------- Admin controls (v382, owner): ban with a message, appeals, and gift / add / remove cards, packs, items and tokens on any account ----------
    Admins can write every picks doc (is_admin() policy). Cards are removed by setting that rarity to 0 (merges can't delete keys); tokens are
@@ -13438,14 +13442,14 @@ function admPages(P,D,K,X,kpi,title,sel,hbars,dl){
         <h4 style="margin:14px 0 6px">Gifts per day</h4>${admBars(days,dv,{c:'#B78CFF',label:'Gifts sent per day'})}
         <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Friend gifts are counted from everything ever sent. Admin gifts are counted exactly from v600 on${A.old?`; ${A.old} earlier ${A.old===1?'one is':'ones are'} counted from the message the person got (amounts for tokens only)`:''}. This app only: football and basketball are counted separately.</p></div>`})()}
       <div class="adm-card adm-span3"><div class="adm-ch"><h3>Top watchers</h3>${sel}</div>${hbars(D.users.filter(u=>u.a).sort((a,b)=>b.a-a.a).slice(0,10).map(u=>[u.name,u.a]),'#E5404F')}</div></div>`}
-  if(P==='leagues'){const L=X.lg,cnt=h=>L.filter(x=>x.health===h).length,col={Active:'g',Quiet:'b',Drafting:'o',Waiting:'r',Empty:'x'};
-    return title('League health','Every fantasy league: is it drafting, playing or waiting?')+`<div class="adm-kpis">
+  if(P==='leagues'){const L=X.lg,cnt=h=>L.filter(x=>x.health===h).length,col={Completed:'g','Needs players':'r'};
+    return title('League health','Every league: completed (drafted and playing) or still needs players.')+`<div class="adm-kpis">
       ${kpi('M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6','#5B9BD5','Leagues',L.length,`<span class="adm-dl">${f1(L.reduce((a,x)=>a+x.m,0)/Math.max(1,L.length))} members on average</span>`,L.map(x=>x.m))}
-      ${kpi('M5 12l5 5L20 7','#25C26E','Active',cnt('Active'),'<span class="adm-dl">most members set a lineup</span>',L.map(x=>x.lu))}
-      ${kpi('M12 8v4M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z','#E5404F','Waiting to draft',cnt('Waiting'),'<span class="adm-dl">never started drafting</span>',L.map(x=>x.m))}
-      ${kpi('M16 11a4 4 0 1 0-8 0','#25C26E','Empty',cnt('Empty'),'<span class="adm-dl">only the owner</span>',L.map(x=>x.m))}</div>
-    <div class="adm-card"><div class="adm-ch"><h3>All leagues</h3></div><div class="adm-tw"><table class="adm-t"><thead><tr><th>League</th><th>Status</th><th class="n">Members</th><th class="adm-hs">Draft</th><th class="n adm-hs">Lineups set</th><th class="adm-hs">Made</th></tr></thead><tbody>
-      ${L.sort((a,b)=>b.m-a.m).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td><span class="adm-pill ${col[x.health]}">${x.health}</span></td><td class="n">${x.m}</td><td class="adm-hs">${x.st}</td><td class="n adm-hs">${x.lu} of ${x.m}</td><td class="adm-hs adm-mut">${x.made?admAgo(x.made):'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="adm-mut">No leagues yet.</td></tr>'}</tbody></table></div></div>`}
+      ${kpi('M5 12l5 5L20 7','#25C26E','Completed',cnt('Completed'),'<span class="adm-dl">drafted and playing</span>',L.map(x=>x.lu))}
+      ${kpi('M12 8v4M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z','#E5404F','Needs players',cnt('Needs players'),'<span class="adm-dl">not drafted yet</span>',L.map(x=>x.m))}
+      ${kpi('M16 11a4 4 0 1 0-8 0','#5B9BD5','Only the owner',L.filter(x=>x.m<2).length,'<span class="adm-dl">nobody has joined</span>',L.map(x=>x.m))}</div>
+    <div class="adm-card"><div class="adm-ch"><h3>All leagues</h3></div><div class="adm-tw"><table class="adm-t"><thead><tr><th>League</th><th>Status</th><th class="n">Members</th><th class="adm-hs">Format</th><th class="adm-hs">Draft</th><th class="n adm-hs">Lineups set</th><th class="adm-hs">Made</th></tr></thead><tbody>
+      ${L.sort((a,b)=>b.m-a.m).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td><span class="adm-pill ${col[x.health]}">${x.health}</span></td><td class="n">${x.m}</td><td class="adm-hs">${x.fmt}</td><td class="adm-hs">${x.st}</td><td class="n adm-hs">${x.lu} of ${x.m}</td><td class="adm-hs adm-mut">${x.made?admAgo(x.made):'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="adm-mut">No leagues yet.</td></tr>'}</tbody></table></div></div>`}
   if(P==='health'){const H=X.health,warn=H.noScore.length+H.gaps.length;
     return title('Data health','Is the app’s data complete? Check here before your users notice.')+`<div class="adm-kpis">
       ${kpi('M12 7v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z','#5B9BD5','Player stats updated',esc(H.updated||'—'),`<span class="adm-dl">${esc(H.through||'')}</span>`,D.dau)}

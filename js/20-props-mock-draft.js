@@ -147,7 +147,7 @@ function mkTick(){
 setInterval(()=>{if(!document.hidden)mkTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{mkTick()}catch(_){}});   /* paused while the tab is hidden, catches up at once on return */
 function mkSetChips(){
   const s=UI.mk.set,row=(f,lab,opts)=>`<div class="mk-row"><small class="muted">${lab}</small><div class="chips">${opts.map(([v,l])=>`<button class="chip" data-act="mkSet" data-f="${f}" data-v="${v}" aria-pressed="${s[f]===v}">${l}</button>`).join('')}</div></div>`;
-  return row('size','Teams',[4,6,8,10,12].map(v=>[v,v]))+row('rounds','Bench spots',Array.from({length:MK_ALL-MK_ST+1},(_,i)=>[MK_ST+i,i===0?'0 · starters only':String(i)]))+row('level','AI skill',[['easy','Easy'],['normal','Normal'],['hard','Hard']])+row('clock','Pick clock',[[30,'30 sec'],[45,'45 sec'],[90,'90 sec'],[0,'None']]);
+  return row('size','Teams',[4,6,8,10,12].map(v=>[v,v]))+row('rounds','Bench spots',Array.from({length:MK_ALL-MK_ST+1},(_,i)=>[MK_ST+i,i===0?'None':String(i)]))+row('level','AI skill',[['easy','Easy'],['normal','Normal'],['hard','Hard']])+row('clock','Pick clock',[[30,'30 sec'],[45,'45 sec'],[90,'90 sec'],[0,'None']]);
 }
 function mkHome(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',now=NOW(),day=864e5;
@@ -156,8 +156,8 @@ function mkHome(){
   const mine=all.filter(m=>(m.members||{})[mkMe()]&&m.status!=='cancelled').sort((a,b)=>b.createdAt-a.createdAt);
   const row=(m,btn)=>`<div class="mk-lb"><div><b>${esc(m.name)}</b><small class="muted">${Object.keys(m.members||{}).length} of ${m.size} seats · ${mkRounds(m)} rounds · ${m.clock?m.clock+' sec clock':'no clock'} · AI fills the rest</small></div>${btn}</div>`;
   const lob=UI.mk.loc&&UI.mk.loc.status==='live'?`<div class="mk-lb"><div><b>Draft vs AI in progress</b><small class="muted">${UI.mk.loc.size} teams</small></div><button class="btn sm" data-act="mkOpen" data-id="local">Resume</button></div>`:'';
-  return `<section class="card"><div class="qh"><h3>Mock draft settings</h3></div>${mkSetChips()}${areaSel('mk-sec',UI.mk.set.sec||secOfProfile(myProfile()))}
-    <div class="bt-go"><button class="btn" data-act="mkSolo">Draft against AI</button>${can?`<button class="btn ghost" data-act="mkLobby">Open a lobby for others</button>`:''}</div>
+  return `<section class="card mk-set"><div class="qh"><h3>Mock draft settings</h3></div>${mkSetChips()}${areaSel('mk-sec',UI.mk.set.sec||secOfProfile(myProfile()))}
+    <div class="bt-go"><button class="btn" data-act="mkSolo">Draft against AI</button>${can?`<button class="btn ghost" data-act="mkLobby">Open a lobby</button>`:''}</div>
     <p class="muted">Practice only. Nothing here touches your leagues or tokens.${can?'':' Log in to draft with other people.'}</p></section>
     ${lob||mine.length?`<section class="card"><div class="qh"><h3>Your mock drafts</h3></div>${lob}${mine.slice(0,6).map(m=>row(m,`<button class="btn sm" data-act="mkOpen" data-id="${esc(m.id)}">${m.status==='done'?'Recap':m.status==='live'?'Resume':'Open lobby'}</button>`)).join('')}</section>`:''}
     <section class="card"><div class="qh"><h3>Join a mock draft</h3></div>${open.length?open.map(m=>row(m,`<button class="btn sm" data-act="mkJoin" data-id="${esc(m.id)}" ${can&&Object.keys(m.members||{}).length<m.size?'':'disabled'}>Join</button>`)).join(''):'<p class="muted">No open lobbies right now. Open one and others can join with a tap.</p>'}</section>`;

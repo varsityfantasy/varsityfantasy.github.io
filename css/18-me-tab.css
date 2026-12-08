@@ -496,3 +496,77 @@ p.empty{border:0}
 .mg-v2 .bf-bar select{width:auto;min-height:36px;padding:0 30px 0 14px;border-radius:999px;border:1px solid var(--line);background-color:var(--surface);font:600 13px/1 var(--f-body);color:var(--ink)}
 .mg-v2 .bf-bar .btn{flex:none;grid-column:auto;min-height:36px;border-radius:999px}
 .mg-v2 .bf-bar{justify-content:flex-start}.mg-v2 .bf-bar .fld{margin:0!important;width:auto!important}
+
+/* ===== owner Dec 8 tidy-up ("these pages don't look nice"): mock draft settings, Me rank lists, Players of the Week,
+   Compare players, and the area under the Pick 'em / Player props header. Layout and type only. ===== */
+/* Mock draft settings: one row per setting, label left, control right; every label in the same jersey caps */
+.mk-set .mk-row{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:10px;margin:0 0 8px}
+.mk-set .mk-row>small,.mk-set .lg-area legend{font:800 13px/1 var(--f-display)!important;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;color:var(--muted)!important}
+.mk-set .mk-row .chips{padding:2px;border-radius:10px}
+.mk-set .mk-row .chip{min-height:34px;border-radius:8px;font:800 14px/1 var(--f-display)!important;letter-spacing:.04em;text-transform:uppercase}
+.mk-set .lg-area{margin:0 0 4px}
+.mk-set .lg-area legend{float:left;width:84px;margin:0;padding-top:13px;line-height:1}
+.mk-set .lg-ar-seg{margin:0 0 8px 94px;padding:2px;border-radius:10px}
+.mk-set .lg-ar-seg span{height:34px;line-height:34px;border-radius:8px;font-size:13px;letter-spacing:.03em}
+.mk-set .lg-ar-f{clear:both;margin:0 0 6px;padding-left:12px;border-radius:10px}
+.mk-set .lg-ar-f>span{width:76px;font:800 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.mk-set .lg-ar-f select{height:40px;font-size:15px}
+.mk-set .lg-ar-n{clear:both;font-size:12px}
+.mk-set .bt-go{display:flex;gap:8px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.mk-set .bt-go .btn{flex:1 1 0;min-width:0;margin:0}
+.mk-set>p.muted{margin:10px 0 0;font-size:12px;line-height:1.4}
+
+/* Me tab rank lists (school and section): compact rows, one stat line that truncates */
+.me-sec .row.me-rk{grid-template-columns:22px 32px minmax(0,1fr) auto;gap:1px 10px;padding:8px 10px;border-radius:10px}
+.me-sec .row.me-rk .rk{font-size:15px!important;font-weight:800}
+.me-sec .row.me-rk .av{width:32px!important;height:32px!important;font-size:12px}
+.me-sec .row.me-rk .who{flex-direction:row;align-items:center;gap:6px;min-width:0}
+.me-sec .row.me-rk .who b,.me-sec .row.me-rk .who .nmt{min-width:0;font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-sec .row.me-rk .who .vt{flex:none;font-size:10px;padding:2px 6px}
+.me-sec .row.me-rk .ln{grid-area:ln;display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;line-height:1.2;color:var(--muted);white-space:nowrap}
+.me-sec .row.me-rk .ln>span,.me-sec .row.me-rk .ln{overflow:hidden;text-overflow:ellipsis}
+.me-sec .row.me-rk .ln .slogo{flex:none;width:14px;height:14px;margin:0;vertical-align:0}
+.me-sec .row.me-rk .pt{text-align:right}
+.me-sec .row.me-rk .pt b{font:800 19px/1 var(--f-display)}
+.me-sec .row.me-rk .pt small{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+.me-sec .row.me-rk.me .who b::after{font-size:10px;padding:2px 6px;margin-left:6px}
+
+/* Players of the Week: three identical rows; #1 is marked by its gold rank and gold points only */
+.pw-card .pw-r,.pw-card .pw-r.gold,.pw-card .pw-r.silver{gap:10px;margin:0;padding:10px 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none!important;box-shadow:none!important;animation:none!important}
+.pw-card .pw-body .pw-r:first-child{border-top:0}
+.pw-card .pw-k,.pw-card .gold .pw-k,.pw-card .silver .pw-k{width:18px;height:auto;background:none!important;box-shadow:none!important;animation:none!important;color:var(--muted);font:800 17px/1 var(--f-display)}
+.pw-card .gold .pw-k{color:var(--accent)}
+.pw-card .pw-nm b,.pw-card .gold .pw-nm b{font-size:15px}
+.pw-card .pw-who small{font-size:12px;opacity:1;color:var(--muted);margin-top:2px}
+.pw-card .pw-pt,.pw-card .gold .pw-pt{font:800 22px/1 var(--f-display);color:var(--ink);background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none}
+.pw-card .gold .pw-pt{color:var(--accent)}
+.pw-card .pw-pt i{font:600 10px/1 var(--f-body);letter-spacing:.08em;color:var(--muted);opacity:1;margin-top:3px}
+
+/* Compare players, before both are picked: two plain search fields with a small VS between, no boxes */
+.cmp-card>p.muted{margin:2px 0 0;font-size:13px}
+.cmp-top:has(.cmp-pl.empty){margin:10px 0 2px;gap:4px!important}
+.cmp-pl.empty{padding:0!important;border:0!important;background:none!important;border-radius:0}
+.cmp-pl.empty .fld{flex-direction:row;align-items:center;gap:10px;margin:0;text-align:left}
+.cmp-pl.empty .fld>span{flex:none;width:58px;font:800 13px/1 var(--f-display)!important;letter-spacing:.06em!important;text-transform:uppercase;color:var(--muted)}
+.cmp-pl.empty .fld input{flex:1;min-width:0;height:42px}
+.cmp-top:has(.cmp-pl.empty) .cmp-vs{width:auto;height:auto;margin:0;justify-self:start;padding-left:68px}
+.cmp-top:has(.cmp-pl.empty) .cmp-vs::before{display:none}
+.cmp-top:has(.cmp-pl.empty) .cmp-vs b{font:800 12px/1 var(--f-display);letter-spacing:.1em;color:var(--muted);text-shadow:none}
+@media (min-width:600px){.cmp-top:has(.cmp-pl.empty) .cmp-vs{padding:0 4px;justify-self:center}}
+
+/* Pick 'em / Player props, under the header: one heading style, a scoreboard record strip, quiet empty state */
+.mg-v2 .act-picks.act-0{padding-top:12px;padding-bottom:12px}
+.mg-v2 .act-picks.act-0>.qh{margin:0}
+.mg-v2 .bt-rec{padding:12px 6px;text-align:center}
+.mg-v2 .bt-rc,.mg-v2 .bt-rc:first-child{align-items:center;padding:0 6px}
+.mg-v2 .bt-rc b{font-size:26px}
+.mg-v2 .bt-rc-wl.on b{color:var(--accent)}
+.mg-v2 .bt-rc small{font:800 12px/1.1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mg-v2 .adv-top b{font:italic 800 18px/1.1 var(--f-display)!important;letter-spacing:.02em;text-transform:uppercase}
+.mg-v2 .adv-top i{color:var(--muted);font-style:normal}
+.mg-v2 .bt-res .bt-r{margin:0;padding:10px 0;border:0;border-radius:0;border-top:1px solid var(--line);background:none}
+.mg-v2 .bt-res .qh+.bt-r{border-top:0}
+.mg-v2 .bt-res .bt-r b:first-child{font-weight:600}
+.mg-v2 .bt-res .bt-r .d{font:800 17px/1 var(--f-display);min-width:44px;text-align:right}
+.mg-v2 .bt-res .bt-r.won .d{color:var(--pos)}.mg-v2 .bt-res .bt-r.lost .d{color:var(--neg)}
+.mg-v2 .adv>.adv-top{padding:2px 0;border:0;border-radius:0;background:none;box-shadow:none}

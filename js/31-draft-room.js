@@ -102,7 +102,8 @@ function dxPlayers(M,R,Q,mine){
       <span class="dx-rk">${r.rk}</span><button class="dx-lgb" data-act="player" data-id="${esc(p.key)}" aria-label="Open ${esc(p.name)}’s card">${dxLogo(p)}</button>
       <div class="dx-nm"><b>${esc(p.name)}</b><small>${dxChip(p)}<span>${esc(p.school)}</span></small></div>
       <span class="dx-ad">${r.adp}</span><span class="dx-pt">${r.pts?f1(r.pts):'–'}</span>
-      <button class="dx-qb${qn?' on':''}" data-act="dxQ" data-key="${esc(p.key)}" aria-label="${qn?'Remove '+esc(p.name)+' from your queue':'Add '+esc(p.name)+' to your queue'}">${qn?'Queued '+qn:'Queue'}</button></li>`});
+      ${myTurn?`<button class="dx-qb dx-db" data-act="dxDraft" data-key="${esc(p.key)}"${fit?'':' disabled'} aria-label="Draft ${esc(p.name)}">Draft</button>`   /* owner: on the clock you draft, you cannot queue */
+        :`<button class="dx-qb${qn?' on':''}" data-act="dxQ" data-key="${esc(p.key)}" aria-label="${qn?'Remove '+esc(p.name)+' from your queue':'Add '+esc(p.name)+' to your queue'}">${qn?'Queued '+qn:'Queue'}</button>`}</li>`});
   if(marks.has(shown.length))rows+=dxMark(M,marks.get(shown.length));
   const POS=DX_POSF.map(x=>`<button class="${U.pos===x?'on':''}" data-act="dxPos" data-v="${x}" aria-pressed="${U.pos===x}">${x==='ALL'?'All':x==='FLEX'?'Flex':x}</button>`).join('');
   const flt=U.srch?`<div class="dx-flt srch"><input id="dx-q" type="search" placeholder="Search players or schools" value="${esc(U.q||'')}" autocomplete="off" enterkeyhint="search" aria-label="Search players or schools"><button class="dx-sr" data-act="dxSrch" aria-label="Close search">${dxIc('x')}</button></div>`
@@ -250,7 +251,7 @@ document.addEventListener('click',async e=>{
   else if(a==='dxPos'){U.pos=t.dataset.v;dxMount()}
   else if(a==='dxSrch'){U.srch=!U.srch;if(!U.srch)U.q='';dxMount();if(U.srch){const f=document.getElementById('dx-q');if(f)f.focus()}}
   else if(a==='dxRow'){if(M.on===M.me){U.sel=t.dataset.key;dxMount()}else openPlayer(t.dataset.key)}
-  else if(a==='dxQ'){const o=dxQRaw(M.me,M.key),k=t.dataset.key,i=o.q.indexOf(k);if(i>=0)o.q.splice(i,1);else o.q.push(k);dxQSave(M.me,M.key,o);dxMount()}
+  else if(a==='dxQ'){if(M.on===M.me)return;const o=dxQRaw(M.me,M.key),k=t.dataset.key,i=o.q.indexOf(k);if(i>=0)o.q.splice(i,1);else o.q.push(k);dxQSave(M.me,M.key,o);dxMount()}
   else if(a==='dxQDel'){const o=dxQRaw(M.me,M.key);o.q=o.q.filter(k=>k!==t.dataset.key);dxQSave(M.me,M.key,o);dxMount()}
   else if(a==='dxQAuto'){const o=dxQRaw(M.me,M.key);o.auto=o.auto===false;dxQSave(M.me,M.key,o);dxMount();say(o.auto?'Autopick takes your queue first.':'Autopick takes the best player for your open spots.')}
   else if(a==='dxAuto'){

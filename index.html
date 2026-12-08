@@ -1221,6 +1221,23 @@ html.dx-on #toast.top{top:auto!important;bottom:calc(190px + env(safe-area-inset
 .dx-ap{display:flex;align-items:center;gap:8px;font-size:13px!important;color:var(--muted)!important;height:40px}
 .dx-tg{width:36px;height:22px;border-radius:11px;background:var(--tint);position:relative;flex:none;transition:background .15s}
 .dx-tg::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:left .15s}
+
+/* ---------- League tokens (Dec 2026): buy-in pot, weekly wager, commissioner reward line (js/29 lgPotHTML, wgCardHTML) ---------- */
+.lgt-pot{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,194,61,.28)}
+.lgt-pot>div{display:flex;flex-direction:column;align-items:flex-start;min-width:72px}
+.lgt-pot small{font:600 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lgt-pot>div b{font:900 28px/1.05 var(--f-display);color:var(--accent)}
+.lgt-pot>div span{font:500 12px/1 var(--f-body);color:var(--muted)}
+.lgt-pot p{margin:0;min-width:0;font:400 13px/1.35 var(--f-body);color:var(--muted)}
+.lgt-pot p b{display:block;color:var(--ink);font:700 14px/1.3 var(--f-body)}
+.lgt-pot p small{display:block;margin-top:2px;font:400 13px/1.35 var(--f-body);letter-spacing:0;text-transform:none}
+.lgt-wg p{margin:0 0 10px;font:400 14px/1.4 var(--f-body)}
+.lgt-wg p:last-child{margin-bottom:0}
+.lgt-wg .gbtns{display:flex;gap:8px;flex-wrap:wrap}
+.lgt-amt{margin:0 0 10px}
+.lgt-rew{margin:0 0 12px!important;font:700 14px/1.3 var(--f-body)!important;color:var(--accent)!important}
+.lgt-rew.lgt-mu{font-weight:400!important;color:var(--muted)!important}
+#create-form:has(input[name=lg-mode][value=pk]:checked) .lg5-buy{display:none}
 /*@file css/05-draft-room.css*/
 .dx-tg.on{background:var(--accent)}.dx-tg.on::after{left:17px;background:#fff}
 /* the clock: gold when it's you, calm navy when someone else is picking */
@@ -1474,6 +1491,10 @@ html.dx-on #toast.top{top:auto!important;bottom:calc(190px + env(safe-area-inset
 
 /* header: a normal green football field, two rows of hash marks and yard numbers. Pills, tabs and the stat ticker get dark green glass so they read on the grass. */
 .mast{background:linear-gradient(90deg,rgba(2,18,7,.5),rgba(2,18,7,0) 40%,rgba(2,18,7,0) 70%,rgba(2,18,7,.4)),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 170%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Crect x=%220%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%23267A34%22/%3E%3Crect x=%2280%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%232E8B3E%22/%3E%3Crect x=%22160%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%23267A34%22/%3E%3Crect x=%22240%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%232E8B3E%22/%3E%3Crect x=%22320%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%23267A34%22/%3E%3Crect x=%22400%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%232E8B3E%22/%3E%3Crect x=%22480%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%23267A34%22/%3E%3Crect x=%22560%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%232E8B3E%22/%3E%3Crect x=%22640%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%23267A34%22/%3E%3Crect x=%22720%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%232E8B3E%22/%3E%3Crect x=%22800%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%23267A34%22/%3E%3Crect x=%22880%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%232E8B3E%22/%3E%3Crect x=%22960%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%23267A34%22/%3E%3Crect x=%221040%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%232E8B3E%22/%3E%3Crect x=%221120%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%23267A34%22/%3E%3Crect x=%221200%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%232E8B3E%22/%3E%3Crect x=%221280%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%23267A34%22/%3E%3Crect x=%221360%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%232E8B3E%22/%3E%3Crect x=%221440%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%23267A34%22/%3E%3Crect x=%221520%22 y=%220%22 width=%2280%22 height=%22170%22 fill=%22%232E8B3E%22/%3E%3Crect x=%220%22 y=%220%22 width=%221600%22 height=%225%22 fill=%22%23fff%22 fill-opacity=%22.92%22/%3E%3Crect x=%220%22 y=%22165%22 width=%221600%22 height=%225%22 fill=%22%23fff%22 fill-opacity=%22.92%22/%3E%3Cg stroke=%22%23fff%22 stroke-opacity=%22.92%22%3E%3Cline x1=%220%22 y1=%225%22 x2=%220%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%2216%22 y1=%225%22 x2=%2216%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%2216%22 y1=%22156%22 x2=%2216%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%2216%22 y1=%2262%22 x2=%2216%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%2216%22 y1=%2296%22 x2=%2216%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%2232%22 y1=%225%22 x2=%2232%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%2232%22 y1=%22156%22 x2=%2232%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%2232%22 y1=%2262%22 x2=%2232%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%2232%22 y1=%2296%22 x2=%2232%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%2248%22 y1=%225%22 x2=%2248%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%2248%22 y1=%22156%22 x2=%2248%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%2248%22 y1=%2262%22 x2=%2248%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%2248%22 y1=%2296%22 x2=%2248%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%2264%22 y1=%225%22 x2=%2264%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%2264%22 y1=%22156%22 x2=%2264%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%2264%22 y1=%2262%22 x2=%2264%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%2264%22 y1=%2296%22 x2=%2264%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%2280%22 y1=%225%22 x2=%2280%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%2296%22 y1=%225%22 x2=%2296%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%2296%22 y1=%22156%22 x2=%2296%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%2296%22 y1=%2262%22 x2=%2296%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%2296%22 y1=%2296%22 x2=%2296%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22112%22 y1=%225%22 x2=%22112%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22112%22 y1=%22156%22 x2=%22112%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22112%22 y1=%2262%22 x2=%22112%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22112%22 y1=%2296%22 x2=%22112%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22128%22 y1=%225%22 x2=%22128%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22128%22 y1=%22156%22 x2=%22128%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22128%22 y1=%2262%22 x2=%22128%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22128%22 y1=%2296%22 x2=%22128%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22144%22 y1=%225%22 x2=%22144%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22144%22 y1=%22156%22 x2=%22144%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22144%22 y1=%2262%22 x2=%22144%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22144%22 y1=%2296%22 x2=%22144%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22160%22 y1=%225%22 x2=%22160%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%22176%22 y1=%225%22 x2=%22176%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22176%22 y1=%22156%22 x2=%22176%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22176%22 y1=%2262%22 x2=%22176%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22176%22 y1=%2296%22 x2=%22176%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22192%22 y1=%225%22 x2=%22192%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22192%22 y1=%22156%22 x2=%22192%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22192%22 y1=%2262%22 x2=%22192%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22192%22 y1=%2296%22 x2=%22192%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22208%22 y1=%225%22 x2=%22208%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22208%22 y1=%22156%22 x2=%22208%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22208%22 y1=%2262%22 x2=%22208%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22208%22 y1=%2296%22 x2=%22208%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22224%22 y1=%225%22 x2=%22224%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22224%22 y1=%22156%22 x2=%22224%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22224%22 y1=%2262%22 x2=%22224%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22224%22 y1=%2296%22 x2=%22224%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22240%22 y1=%225%22 x2=%22240%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%22256%22 y1=%225%22 x2=%22256%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22256%22 y1=%22156%22 x2=%22256%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22256%22 y1=%2262%22 x2=%22256%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22256%22 y1=%2296%22 x2=%22256%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22272%22 y1=%225%22 x2=%22272%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22272%22 y1=%22156%22 x2=%22272%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22272%22 y1=%2262%22 x2=%22272%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22272%22 y1=%2296%22 x2=%22272%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22288%22 y1=%225%22 x2=%22288%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22288%22 y1=%22156%22 x2=%22288%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22288%22 y1=%2262%22 x2=%22288%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22288%22 y1=%2296%22 x2=%22288%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22304%22 y1=%225%22 x2=%22304%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22304%22 y1=%22156%22 x2=%22304%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22304%22 y1=%2262%22 x2=%22304%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22304%22 y1=%2296%22 x2=%22304%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22320%22 y1=%225%22 x2=%22320%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%22336%22 y1=%225%22 x2=%22336%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22336%22 y1=%22156%22 x2=%22336%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22336%22 y1=%2262%22 x2=%22336%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22336%22 y1=%2296%22 x2=%22336%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22352%22 y1=%225%22 x2=%22352%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22352%22 y1=%22156%22 x2=%22352%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22352%22 y1=%2262%22 x2=%22352%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22352%22 y1=%2296%22 x2=%22352%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22368%22 y1=%225%22 x2=%22368%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22368%22 y1=%22156%22 x2=%22368%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22368%22 y1=%2262%22 x2=%22368%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22368%22 y1=%2296%22 x2=%22368%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22384%22 y1=%225%22 x2=%22384%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22384%22 y1=%22156%22 x2=%22384%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22384%22 y1=%2262%22 x2=%22384%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22384%22 y1=%2296%22 x2=%22384%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22400%22 y1=%225%22 x2=%22400%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%22416%22 y1=%225%22 x2=%22416%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22416%22 y1=%22156%22 x2=%22416%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22416%22 y1=%2262%22 x2=%22416%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22416%22 y1=%2296%22 x2=%22416%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22432%22 y1=%225%22 x2=%22432%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22432%22 y1=%22156%22 x2=%22432%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22432%22 y1=%2262%22 x2=%22432%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22432%22 y1=%2296%22 x2=%22432%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22448%22 y1=%225%22 x2=%22448%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22448%22 y1=%22156%22 x2=%22448%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22448%22 y1=%2262%22 x2=%22448%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22448%22 y1=%2296%22 x2=%22448%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22464%22 y1=%225%22 x2=%22464%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22464%22 y1=%22156%22 x2=%22464%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22464%22 y1=%2262%22 x2=%22464%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22464%22 y1=%2296%22 x2=%22464%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22480%22 y1=%225%22 x2=%22480%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%22496%22 y1=%225%22 x2=%22496%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22496%22 y1=%22156%22 x2=%22496%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22496%22 y1=%2262%22 x2=%22496%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22496%22 y1=%2296%22 x2=%22496%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22512%22 y1=%225%22 x2=%22512%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22512%22 y1=%22156%22 x2=%22512%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22512%22 y1=%2262%22 x2=%22512%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22512%22 y1=%2296%22 x2=%22512%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22528%22 y1=%225%22 x2=%22528%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22528%22 y1=%22156%22 x2=%22528%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22528%22 y1=%2262%22 x2=%22528%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22528%22 y1=%2296%22 x2=%22528%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22544%22 y1=%225%22 x2=%22544%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22544%22 y1=%22156%22 x2=%22544%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22544%22 y1=%2262%22 x2=%22544%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22544%22 y1=%2296%22 x2=%22544%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22560%22 y1=%225%22 x2=%22560%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%22576%22 y1=%225%22 x2=%22576%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22576%22 y1=%22156%22 x2=%22576%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22576%22 y1=%2262%22 x2=%22576%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22576%22 y1=%2296%22 x2=%22576%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22592%22 y1=%225%22 x2=%22592%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22592%22 y1=%22156%22 x2=%22592%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22592%22 y1=%2262%22 x2=%22592%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22592%22 y1=%2296%22 x2=%22592%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22608%22 y1=%225%22 x2=%22608%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22608%22 y1=%22156%22 x2=%22608%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22608%22 y1=%2262%22 x2=%22608%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22608%22 y1=%2296%22 x2=%22608%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22624%22 y1=%225%22 x2=%22624%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22624%22 y1=%22156%22 x2=%22624%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22624%22 y1=%2262%22 x2=%22624%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22624%22 y1=%2296%22 x2=%22624%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22640%22 y1=%225%22 x2=%22640%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%22656%22 y1=%225%22 x2=%22656%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22656%22 y1=%22156%22 x2=%22656%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22656%22 y1=%2262%22 x2=%22656%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22656%22 y1=%2296%22 x2=%22656%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22672%22 y1=%225%22 x2=%22672%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22672%22 y1=%22156%22 x2=%22672%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22672%22 y1=%2262%22 x2=%22672%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22672%22 y1=%2296%22 x2=%22672%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22688%22 y1=%225%22 x2=%22688%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22688%22 y1=%22156%22 x2=%22688%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22688%22 y1=%2262%22 x2=%22688%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22688%22 y1=%2296%22 x2=%22688%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22704%22 y1=%225%22 x2=%22704%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22704%22 y1=%22156%22 x2=%22704%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22704%22 y1=%2262%22 x2=%22704%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22704%22 y1=%2296%22 x2=%22704%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22720%22 y1=%225%22 x2=%22720%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%22736%22 y1=%225%22 x2=%22736%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22736%22 y1=%22156%22 x2=%22736%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22736%22 y1=%2262%22 x2=%22736%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22736%22 y1=%2296%22 x2=%22736%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22752%22 y1=%225%22 x2=%22752%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22752%22 y1=%22156%22 x2=%22752%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22752%22 y1=%2262%22 x2=%22752%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22752%22 y1=%2296%22 x2=%22752%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22768%22 y1=%225%22 x2=%22768%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22768%22 y1=%22156%22 x2=%22768%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22768%22 y1=%2262%22 x2=%22768%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22768%22 y1=%2296%22 x2=%22768%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22784%22 y1=%225%22 x2=%22784%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22784%22 y1=%22156%22 x2=%22784%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22784%22 y1=%2262%22 x2=%22784%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22784%22 y1=%2296%22 x2=%22784%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22800%22 y1=%225%22 x2=%22800%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%22816%22 y1=%225%22 x2=%22816%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22816%22 y1=%22156%22 x2=%22816%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22816%22 y1=%2262%22 x2=%22816%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22816%22 y1=%2296%22 x2=%22816%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22832%22 y1=%225%22 x2=%22832%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22832%22 y1=%22156%22 x2=%22832%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22832%22 y1=%2262%22 x2=%22832%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22832%22 y1=%2296%22 x2=%22832%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22848%22 y1=%225%22 x2=%22848%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22848%22 y1=%22156%22 x2=%22848%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22848%22 y1=%2262%22 x2=%22848%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22848%22 y1=%2296%22 x2=%22848%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22864%22 y1=%225%22 x2=%22864%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22864%22 y1=%22156%22 x2=%22864%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22864%22 y1=%2262%22 x2=%22864%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22864%22 y1=%2296%22 x2=%22864%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22880%22 y1=%225%22 x2=%22880%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%22896%22 y1=%225%22 x2=%22896%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22896%22 y1=%22156%22 x2=%22896%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22896%22 y1=%2262%22 x2=%22896%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22896%22 y1=%2296%22 x2=%22896%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22912%22 y1=%225%22 x2=%22912%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22912%22 y1=%22156%22 x2=%22912%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22912%22 y1=%2262%22 x2=%22912%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22912%22 y1=%2296%22 x2=%22912%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22928%22 y1=%225%22 x2=%22928%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22928%22 y1=%22156%22 x2=%22928%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22928%22 y1=%2262%22 x2=%22928%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22928%22 y1=%2296%22 x2=%22928%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22944%22 y1=%225%22 x2=%22944%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22944%22 y1=%22156%22 x2=%22944%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22944%22 y1=%2262%22 x2=%22944%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22944%22 y1=%2296%22 x2=%22944%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22960%22 y1=%225%22 x2=%22960%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%22976%22 y1=%225%22 x2=%22976%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22976%22 y1=%22156%22 x2=%22976%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22976%22 y1=%2262%22 x2=%22976%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22976%22 y1=%2296%22 x2=%22976%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%22992%22 y1=%225%22 x2=%22992%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%22992%22 y1=%22156%22 x2=%22992%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%22992%22 y1=%2262%22 x2=%22992%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%22992%22 y1=%2296%22 x2=%22992%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221008%22 y1=%225%22 x2=%221008%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221008%22 y1=%22156%22 x2=%221008%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221008%22 y1=%2262%22 x2=%221008%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221008%22 y1=%2296%22 x2=%221008%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221024%22 y1=%225%22 x2=%221024%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221024%22 y1=%22156%22 x2=%221024%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221024%22 y1=%2262%22 x2=%221024%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221024%22 y1=%2296%22 x2=%221024%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221040%22 y1=%225%22 x2=%221040%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%221056%22 y1=%225%22 x2=%221056%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221056%22 y1=%22156%22 x2=%221056%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221056%22 y1=%2262%22 x2=%221056%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221056%22 y1=%2296%22 x2=%221056%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221072%22 y1=%225%22 x2=%221072%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221072%22 y1=%22156%22 x2=%221072%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221072%22 y1=%2262%22 x2=%221072%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221072%22 y1=%2296%22 x2=%221072%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221088%22 y1=%225%22 x2=%221088%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221088%22 y1=%22156%22 x2=%221088%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221088%22 y1=%2262%22 x2=%221088%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221088%22 y1=%2296%22 x2=%221088%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221104%22 y1=%225%22 x2=%221104%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221104%22 y1=%22156%22 x2=%221104%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221104%22 y1=%2262%22 x2=%221104%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221104%22 y1=%2296%22 x2=%221104%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221120%22 y1=%225%22 x2=%221120%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%221136%22 y1=%225%22 x2=%221136%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221136%22 y1=%22156%22 x2=%221136%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221136%22 y1=%2262%22 x2=%221136%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221136%22 y1=%2296%22 x2=%221136%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221152%22 y1=%225%22 x2=%221152%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221152%22 y1=%22156%22 x2=%221152%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221152%22 y1=%2262%22 x2=%221152%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221152%22 y1=%2296%22 x2=%221152%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221168%22 y1=%225%22 x2=%221168%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221168%22 y1=%22156%22 x2=%221168%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221168%22 y1=%2262%22 x2=%221168%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221168%22 y1=%2296%22 x2=%221168%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221184%22 y1=%225%22 x2=%221184%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221184%22 y1=%22156%22 x2=%221184%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221184%22 y1=%2262%22 x2=%221184%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221184%22 y1=%2296%22 x2=%221184%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221200%22 y1=%225%22 x2=%221200%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%221216%22 y1=%225%22 x2=%221216%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221216%22 y1=%22156%22 x2=%221216%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221216%22 y1=%2262%22 x2=%221216%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221216%22 y1=%2296%22 x2=%221216%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221232%22 y1=%225%22 x2=%221232%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221232%22 y1=%22156%22 x2=%221232%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221232%22 y1=%2262%22 x2=%221232%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221232%22 y1=%2296%22 x2=%221232%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221248%22 y1=%225%22 x2=%221248%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221248%22 y1=%22156%22 x2=%221248%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221248%22 y1=%2262%22 x2=%221248%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221248%22 y1=%2296%22 x2=%221248%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221264%22 y1=%225%22 x2=%221264%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221264%22 y1=%22156%22 x2=%221264%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221264%22 y1=%2262%22 x2=%221264%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221264%22 y1=%2296%22 x2=%221264%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221280%22 y1=%225%22 x2=%221280%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%221296%22 y1=%225%22 x2=%221296%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221296%22 y1=%22156%22 x2=%221296%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221296%22 y1=%2262%22 x2=%221296%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221296%22 y1=%2296%22 x2=%221296%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221312%22 y1=%225%22 x2=%221312%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221312%22 y1=%22156%22 x2=%221312%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221312%22 y1=%2262%22 x2=%221312%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221312%22 y1=%2296%22 x2=%221312%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221328%22 y1=%225%22 x2=%221328%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221328%22 y1=%22156%22 x2=%221328%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221328%22 y1=%2262%22 x2=%221328%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221328%22 y1=%2296%22 x2=%221328%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221344%22 y1=%225%22 x2=%221344%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221344%22 y1=%22156%22 x2=%221344%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221344%22 y1=%2262%22 x2=%221344%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221344%22 y1=%2296%22 x2=%221344%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221360%22 y1=%225%22 x2=%221360%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%221376%22 y1=%225%22 x2=%221376%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221376%22 y1=%22156%22 x2=%221376%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221376%22 y1=%2262%22 x2=%221376%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221376%22 y1=%2296%22 x2=%221376%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221392%22 y1=%225%22 x2=%221392%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221392%22 y1=%22156%22 x2=%221392%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221392%22 y1=%2262%22 x2=%221392%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221392%22 y1=%2296%22 x2=%221392%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221408%22 y1=%225%22 x2=%221408%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221408%22 y1=%22156%22 x2=%221408%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221408%22 y1=%2262%22 x2=%221408%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221408%22 y1=%2296%22 x2=%221408%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221424%22 y1=%225%22 x2=%221424%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221424%22 y1=%22156%22 x2=%221424%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221424%22 y1=%2262%22 x2=%221424%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221424%22 y1=%2296%22 x2=%221424%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221440%22 y1=%225%22 x2=%221440%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%221456%22 y1=%225%22 x2=%221456%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221456%22 y1=%22156%22 x2=%221456%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221456%22 y1=%2262%22 x2=%221456%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221456%22 y1=%2296%22 x2=%221456%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221472%22 y1=%225%22 x2=%221472%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221472%22 y1=%22156%22 x2=%221472%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221472%22 y1=%2262%22 x2=%221472%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221472%22 y1=%2296%22 x2=%221472%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221488%22 y1=%225%22 x2=%221488%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221488%22 y1=%22156%22 x2=%221488%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221488%22 y1=%2262%22 x2=%221488%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221488%22 y1=%2296%22 x2=%221488%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221504%22 y1=%225%22 x2=%221504%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221504%22 y1=%22156%22 x2=%221504%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221504%22 y1=%2262%22 x2=%221504%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221504%22 y1=%2296%22 x2=%221504%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221520%22 y1=%225%22 x2=%221520%22 y2=%22165%22 stroke-width=%223%22/%3E%3Cline x1=%221536%22 y1=%225%22 x2=%221536%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221536%22 y1=%22156%22 x2=%221536%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221536%22 y1=%2262%22 x2=%221536%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221536%22 y1=%2296%22 x2=%221536%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221552%22 y1=%225%22 x2=%221552%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221552%22 y1=%22156%22 x2=%221552%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221552%22 y1=%2262%22 x2=%221552%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221552%22 y1=%2296%22 x2=%221552%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221568%22 y1=%225%22 x2=%221568%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221568%22 y1=%22156%22 x2=%221568%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221568%22 y1=%2262%22 x2=%221568%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221568%22 y1=%2296%22 x2=%221568%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221584%22 y1=%225%22 x2=%221584%22 y2=%2214%22 stroke-width=%222%22/%3E%3Cline x1=%221584%22 y1=%22156%22 x2=%221584%22 y2=%22165%22 stroke-width=%222%22/%3E%3Cline x1=%221584%22 y1=%2262%22 x2=%221584%22 y2=%2274%22 stroke-width=%222%22/%3E%3Cline x1=%221584%22 y1=%2296%22 x2=%221584%22 y2=%22108%22 stroke-width=%222%22/%3E%3Cline x1=%221600%22 y1=%225%22 x2=%221600%22 y2=%22165%22 stroke-width=%223%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22 fill-opacity=%22.92%22 font-family=%22Arial Black,Impact,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2224%22 text-anchor=%22middle%22%3E%3Ctext x=%22160%22 y=%22146%22%3E1%E2%80%890%3C/text%3E%3Ctext x=%22160%22 y=%2242%22 transform=%22rotate%28180 160 33%29%22%3E1%E2%80%890%3C/text%3E%3Ctext x=%22320%22 y=%22146%22%3E2%E2%80%890%3C/text%3E%3Ctext x=%22320%22 y=%2242%22 transform=%22rotate%28180 320 33%29%22%3E2%E2%80%890%3C/text%3E%3Ctext x=%22480%22 y=%22146%22%3E3%E2%80%890%3C/text%3E%3Ctext x=%22480%22 y=%2242%22 transform=%22rotate%28180 480 33%29%22%3E3%E2%80%890%3C/text%3E%3Ctext x=%22640%22 y=%22146%22%3E4%E2%80%890%3C/text%3E%3Ctext x=%22640%22 y=%2242%22 transform=%22rotate%28180 640 33%29%22%3E4%E2%80%890%3C/text%3E%3Ctext x=%22800%22 y=%22146%22%3E5%E2%80%890%3C/text%3E%3Ctext x=%22800%22 y=%2242%22 transform=%22rotate%28180 800 33%29%22%3E5%E2%80%890%3C/text%3E%3Ctext x=%22960%22 y=%22146%22%3E4%E2%80%890%3C/text%3E%3Ctext x=%22960%22 y=%2242%22 transform=%22rotate%28180 960 33%29%22%3E4%E2%80%890%3C/text%3E%3Ctext x=%221120%22 y=%22146%22%3E3%E2%80%890%3C/text%3E%3Ctext x=%221120%22 y=%2242%22 transform=%22rotate%28180 1120 33%29%22%3E3%E2%80%890%3C/text%3E%3Ctext x=%221280%22 y=%22146%22%3E2%E2%80%890%3C/text%3E%3Ctext x=%221280%22 y=%2242%22 transform=%22rotate%28180 1280 33%29%22%3E2%E2%80%890%3C/text%3E%3Ctext x=%221440%22 y=%22146%22%3E1%E2%80%890%3C/text%3E%3Ctext x=%221440%22 y=%2242%22 transform=%22rotate%28180 1440 33%29%22%3E1%E2%80%890%3C/text%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat,#267A34!important;border-bottom:1px solid rgba(255,255,255,.35)!important;box-shadow:0 10px 26px rgba(2,18,7,.45)!important}
+
+/* ---------- Draft room: on the clock the row button drafts instead of queueing (js/31 dxPlayers) ---------- */
+.dx-qb.dx-db{box-shadow:none;background:var(--accent)!important;color:var(--accent-ink)!important;font-weight:800!important}
+.dx-qb.dx-db:disabled{opacity:.35}
 /*@file css/06-scoreboard-teams-compare.css*/
 .mast::before,.mast::after{display:none!important;content:none!important;animation:none!important}
 .mast .wk,.mast .bell{background:rgba(4,22,10,.78)!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:0 4px 12px rgba(2,18,7,.35)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -4541,6 +4562,80 @@ p.empty{border:0}
 .mg-v2 .bf-bar select{width:auto;min-height:36px;padding:0 30px 0 14px;border-radius:999px;border:1px solid var(--line);background-color:var(--surface);font:600 13px/1 var(--f-body);color:var(--ink)}
 .mg-v2 .bf-bar .btn{flex:none;grid-column:auto;min-height:36px;border-radius:999px}
 .mg-v2 .bf-bar{justify-content:flex-start}.mg-v2 .bf-bar .fld{margin:0!important;width:auto!important}
+
+/* ===== owner Dec 8 tidy-up ("these pages don't look nice"): mock draft settings, Me rank lists, Players of the Week,
+   Compare players, and the area under the Pick 'em / Player props header. Layout and type only. ===== */
+/* Mock draft settings: one row per setting, label left, control right; every label in the same jersey caps */
+.mk-set .mk-row{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:10px;margin:0 0 8px}
+.mk-set .mk-row>small,.mk-set .lg-area legend{font:800 13px/1 var(--f-display)!important;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;color:var(--muted)!important}
+.mk-set .mk-row .chips{padding:2px;border-radius:10px}
+.mk-set .mk-row .chip{min-height:34px;border-radius:8px;font:800 14px/1 var(--f-display)!important;letter-spacing:.04em;text-transform:uppercase}
+.mk-set .lg-area{margin:0 0 4px}
+.mk-set .lg-area legend{float:left;width:84px;margin:0;padding-top:13px;line-height:1}
+.mk-set .lg-ar-seg{margin:0 0 8px 94px;padding:2px;border-radius:10px}
+.mk-set .lg-ar-seg span{height:34px;line-height:34px;border-radius:8px;font-size:13px;letter-spacing:.03em}
+.mk-set .lg-ar-f{clear:both;margin:0 0 6px;padding-left:12px;border-radius:10px}
+.mk-set .lg-ar-f>span{width:76px;font:800 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.mk-set .lg-ar-f select{height:40px;font-size:15px}
+.mk-set .lg-ar-n{clear:both;font-size:12px}
+.mk-set .bt-go{display:flex;gap:8px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.mk-set .bt-go .btn{flex:1 1 0;min-width:0;margin:0}
+.mk-set>p.muted{margin:10px 0 0;font-size:12px;line-height:1.4}
+
+/* Me tab rank lists (school and section): compact rows, one stat line that truncates */
+.me-sec .row.me-rk{grid-template-columns:22px 32px minmax(0,1fr) auto;gap:1px 10px;padding:8px 10px;border-radius:10px}
+.me-sec .row.me-rk .rk{font-size:15px!important;font-weight:800}
+.me-sec .row.me-rk .av{width:32px!important;height:32px!important;font-size:12px}
+.me-sec .row.me-rk .who{flex-direction:row;align-items:center;gap:6px;min-width:0}
+.me-sec .row.me-rk .who b,.me-sec .row.me-rk .who .nmt{min-width:0;font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-sec .row.me-rk .who .vt{flex:none;font-size:10px;padding:2px 6px}
+.me-sec .row.me-rk .ln{grid-area:ln;display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;line-height:1.2;color:var(--muted);white-space:nowrap}
+.me-sec .row.me-rk .ln>span,.me-sec .row.me-rk .ln{overflow:hidden;text-overflow:ellipsis}
+.me-sec .row.me-rk .ln .slogo{flex:none;width:14px;height:14px;margin:0;vertical-align:0}
+.me-sec .row.me-rk .pt{text-align:right}
+.me-sec .row.me-rk .pt b{font:800 19px/1 var(--f-display)}
+.me-sec .row.me-rk .pt small{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+.me-sec .row.me-rk.me .who b::after{font-size:10px;padding:2px 6px;margin-left:6px}
+
+/* Players of the Week: three identical rows; #1 is marked by its gold rank and gold points only */
+.pw-card .pw-r,.pw-card .pw-r.gold,.pw-card .pw-r.silver{gap:10px;margin:0;padding:10px 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none!important;box-shadow:none!important;animation:none!important}
+.pw-card .pw-body .pw-r:first-child{border-top:0}
+.pw-card .pw-k,.pw-card .gold .pw-k,.pw-card .silver .pw-k{width:18px;height:auto;background:none!important;box-shadow:none!important;animation:none!important;color:var(--muted);font:800 17px/1 var(--f-display)}
+.pw-card .gold .pw-k{color:var(--accent)}
+.pw-card .pw-nm b,.pw-card .gold .pw-nm b{font-size:15px}
+.pw-card .pw-who small{font-size:12px;opacity:1;color:var(--muted);margin-top:2px}
+.pw-card .pw-pt,.pw-card .gold .pw-pt{font:800 22px/1 var(--f-display);color:var(--ink);background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none}
+.pw-card .gold .pw-pt{color:var(--accent)}
+.pw-card .pw-pt i{font:600 10px/1 var(--f-body);letter-spacing:.08em;color:var(--muted);opacity:1;margin-top:3px}
+
+/* Compare players, before both are picked: two plain search fields with a small VS between, no boxes */
+.cmp-card>p.muted{margin:2px 0 0;font-size:13px}
+.cmp-top:has(.cmp-pl.empty){margin:10px 0 2px;gap:4px!important}
+.cmp-pl.empty{padding:0!important;border:0!important;background:none!important;border-radius:0}
+.cmp-pl.empty .fld{flex-direction:row;align-items:center;gap:10px;margin:0;text-align:left}
+.cmp-pl.empty .fld>span{flex:none;width:58px;font:800 13px/1 var(--f-display)!important;letter-spacing:.06em!important;text-transform:uppercase;color:var(--muted)}
+.cmp-pl.empty .fld input{flex:1;min-width:0;height:42px}
+.cmp-top:has(.cmp-pl.empty) .cmp-vs{width:auto;height:auto;margin:0;justify-self:start;padding-left:68px}
+.cmp-top:has(.cmp-pl.empty) .cmp-vs::before{display:none}
+.cmp-top:has(.cmp-pl.empty) .cmp-vs b{font:800 12px/1 var(--f-display);letter-spacing:.1em;color:var(--muted);text-shadow:none}
+@media (min-width:600px){.cmp-top:has(.cmp-pl.empty) .cmp-vs{padding:0 4px;justify-self:center}}
+
+/* Pick 'em / Player props, under the header: one heading style, a scoreboard record strip, quiet empty state */
+.mg-v2 .act-picks.act-0{padding-top:12px;padding-bottom:12px}
+.mg-v2 .act-picks.act-0>.qh{margin:0}
+.mg-v2 .bt-rec{padding:12px 6px;text-align:center}
+.mg-v2 .bt-rc,.mg-v2 .bt-rc:first-child{align-items:center;padding:0 6px}
+.mg-v2 .bt-rc b{font-size:26px}
+.mg-v2 .bt-rc-wl.on b{color:var(--accent)}
+.mg-v2 .bt-rc small{font:800 12px/1.1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mg-v2 .adv-top b{font:italic 800 18px/1.1 var(--f-display)!important;letter-spacing:.02em;text-transform:uppercase}
+.mg-v2 .adv-top i{color:var(--muted);font-style:normal}
+.mg-v2 .bt-res .bt-r{margin:0;padding:10px 0;border:0;border-radius:0;border-top:1px solid var(--line);background:none}
+.mg-v2 .bt-res .qh+.bt-r{border-top:0}
+.mg-v2 .bt-res .bt-r b:first-child{font-weight:600}
+.mg-v2 .bt-res .bt-r .d{font:800 17px/1 var(--f-display);min-width:44px;text-align:right}
+.mg-v2 .bt-res .bt-r.won .d{color:var(--pos)}.mg-v2 .bt-res .bt-r.lost .d{color:var(--neg)}
+.mg-v2 .adv>.adv-top{padding:2px 0;border:0;border-radius:0;background:none;box-shadow:none}
 </style>
 <header class="mast">
   <div class="wrap mast-in">
@@ -4655,7 +4750,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1014 · Dec 8';</script>
+<script>const APP_BUILD='v1015 · Dec 8';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -6395,7 +6490,7 @@ const betsOf=u=>((S.picks[u]||{}).bets)||{};
 const gameMap=()=>{const m={};((GAMES&&GAMES.games)||[]).forEach(g=>{m[gid(g)]=g});return m};
 function betResult(b,g){if(!g||!gDone(g))return'open';if(g.hs===g.as)return'push';return((b.s==='h')===(g.hs>g.as))?'won':'lost'}
 function bank(u){
-  const gm=gameMap();let t=TOK0+adBonus(u)+rwBonus(u)+lbtBonus(u)+dlyBonus(u)+bndBonus(u)+FG_DAY_PAY*(+fgRec(u).days||0)+invBonus(u)+arcBonus(u)+(+rcRec(u).wn||0)+(+hbRec(u).wn||0)+shBonus(u)+refBonus(u)+dtBonus(u);
+  const gm=gameMap();let t=TOK0+adBonus(u)+rwBonus(u)+lbtBonus(u)+dlyBonus(u)+bndBonus(u)+FG_DAY_PAY*(+fgRec(u).days||0)+invBonus(u)+arcBonus(u)+(+rcRec(u).wn||0)+(+hbRec(u).wn||0)+shBonus(u)+refBonus(u)+dtBonus(u)+lgBank(u);
   Object.entries(betsOf(u)).forEach(([id,b])=>{const st=+b.stake||0,res=betResult(b,gm[id]);t-=st;if(res==='won')t+=st+(st*b.odds-st)*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100);else if(res==='push'||(res==='lost'&&b.bx==='i'))t+=st});
   Object.entries(atsOf(u)).forEach(([id,b])=>{const st=+b.stake||0,res=atsResult(b,gm[id]);t-=st;if(res==='won')t+=st*b.odds;else if(res==='push')t+=st});
   Object.values(parlOf(u)).forEach(b=>{const st=+b.stake||0,res=parlResult(b,gm);t-=st;if(res==='won')t+=st+parlWin(b,gm);else if(res==='push')t+=st});
@@ -6425,7 +6520,7 @@ const rwOf=u=>((S.picks[u]||{}).rw)||{};
    challenge, minigame pay, duplicate refunds, gifts received, and winnings on picks and props). Spending tokens or
    losing a wager never lowers it. The current balance (bank) shows next to it and does not affect rank. */
 function earned(u){
-  const gm=gameMap(),v=invOf(u);let t=TOK0+adBonus(u)+rwBonus(u)+lbtBonus(u)+dlyBonus(u)+bndBonus(u)+FG_DAY_PAY*(+fgRec(u).days||0)+(+v.dup||0)+(+v.tpb||0)+arcBonus(u)+(+rcRec(u).wn||0)+(+hbRec(u).wn||0)+shBonus(u)+refBonus(u)+dtBonus(u);
+  const gm=gameMap(),v=invOf(u);let t=TOK0+adBonus(u)+rwBonus(u)+lbtBonus(u)+dlyBonus(u)+bndBonus(u)+FG_DAY_PAY*(+fgRec(u).days||0)+(+v.dup||0)+(+v.tpb||0)+arcBonus(u)+(+rcRec(u).wn||0)+(+hbRec(u).wn||0)+shBonus(u)+refBonus(u)+dtBonus(u)+lgEarn(u);
   for(const x of giftsIn(u))t+=+x.a||0;
   const win=b=>{const st=+b.stake||0;return (st*b.odds-st)*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100)};
   Object.entries(betsOf(u)).forEach(([id,b])=>{if(betResult(b,gm[id])==='won')t+=win(b)});
@@ -7280,7 +7375,7 @@ const SPEC={
   captain:{n:'Captain',c:'#2EE6C5',pc:{e:3,l:5,m:7,x:10},u:'%',tag:'TEAMMATES',w:'Every teammate’s props',d:'Wears the C. Every one of his teammates gets an extra boost on their props.'},
   hometurf:{n:'Home Turf',c:'#9BE15D',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'HOME GAMES',w:'His props in home games',d:'Defend the field. Extra boost on his props when his team is at home.'}};
 const ARC_OLD={e:2,l:4,m:8}; /* owner Nov 29: old Arcade card payout, kept only for the token history (inv.arcKeep) */
-const SPC_PACK={rookie:1,player:2.5,team:5,cards:10,champs:25};   /* % of Epic+ cards in ordinary packs that come out as a special card */
+const SPC_PACK={rookie:3,player:7.5,team:10,cards:20,champs:40};   /* % chance an ordinary pack has one special card (Epic+). v1015 (owner): 3 / 7.5 / 10 / 20 / 40 */
 function specRaw(u,st,key){const c=(invOf(u).cards||{})['sc:'+st+':'+key];if(!c)return '';let r='';if(typeof c==='string')r=SPC_R.includes(c)?c:'';else for(const x of SPC_R)if(c[x])r=x;return r?specCap('sc:'+st+':'+key,r):''}
 function specProp(u,key,ctx){let t=0;const p=pByKey(key),g=ctx&&ctx.game;
   for(const st of Object.keys(SPEC)){if(st==='captain')continue;const r=specRaw(u,st,key);if(!r)continue;const v=SPEC[st].pc[r]||0;
@@ -8921,7 +9016,7 @@ function activeCard(){
   /* v457: compact; first 3 rows, the rest behind one button */
   const all=[...pk.map(x=>[pkRow(x),'Pick ’em']),...pp.map(x=>[ppRow(x),'Player Props']),...par.map(b=>[parRow(b),'Parlays'])],cap=UI.apOpen?all.length:3;
   let last='',body='';all.slice(0,cap).forEach(([h,l])=>{if(l!==last){body+=`<div class="act-l">${l} <span class="muted">${all.filter(y=>y[1]===l).length}</span></div>`;last=l}body+=h});
-  return `<section class="card bt-mine act-picks"><div class="qh"><h3>Active picks</h3>${n?`<span class="muted">${n} open · ${tk(wag)} wagered</span>`:''}</div>${n?body+(all.length>3?`<button type="button" class="btn sm ghost bt-more" data-act="apMore">${UI.apOpen?'Show less':'Show all '+all.length+' picks'}</button>`:''):'<p class="muted">Nothing open right now. Your Pick ’em picks and player props show here until they are settled.</p>'}</section>`;
+  return `<section class="card bt-mine act-picks${n?'':' act-0'}"><div class="qh"><h3>Active picks</h3><span class="muted">${n?`${n} open · ${tk(wag)} wagered`:'None open'}</span></div>${n?body+(all.length>3?`<button type="button" class="btn sm ghost bt-more" data-act="apMore">${UI.apOpen?'Show less':'Show all '+all.length+' picks'}</button>`:''):''}</section>`;
 }
 function mgBoard(title,rows,empty,sub){
   if(!rows.length)return `<section class="card bt-board"><div class="qh"><h3>${title}</h3></div><p class="muted">${empty||'No one is on the board yet. Lock in a pick to be first.'}</p></section>`;
@@ -8939,7 +9034,7 @@ function resCard(hist,label){
 function wkOrder(arr){return [...new Set(arr.filter(g=>!gDone(g)).map(g=>g.w))].sort((a,b)=>a-b)}
 function recordCard(results){
   const n=results.length,w=results.filter(x=>x==='won').length,l=results.filter(x=>x==='lost').length,dec=w+l,pct=dec?Math.round(w/dec*100):null,open=results.filter(x=>x==='open').length;
-  return `<section class="card bt-rec"><div class="bt-rc"><b>${n}</b><small>${n===1?'game':'games'} predicted</small></div><div class="bt-rc"><b>${w}-${l}</b><small>${dec?'right-wrong':'no results yet'}</small></div><div class="bt-rc"><b>${pct===null?'-':pct+'%'}</b><small>correct${open?`, ${open} still open`:''}</small></div></section>`;
+  return `<section class="card bt-rec"><div class="bt-rc"><b>${n}</b><small>Predicted</small></div><div class="bt-rc bt-rc-wl${w?' on':''}"><b>${w}-${l}</b><small>Right-wrong</small></div><div class="bt-rc"><b>${pct===null?'-':pct+'%'}</b><small>${open?`Correct · ${open} open`:'Correct'}</small></div></section>`;
 }
 /* only the next week of games is drawn at first (a basketball season is ~1,400 games, far too many for a phone),
    and Show more adds the following week each time */
@@ -9549,7 +9644,7 @@ function mkTick(){
 setInterval(()=>{if(!document.hidden)mkTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{mkTick()}catch(_){}});   /* paused while the tab is hidden, catches up at once on return */
 function mkSetChips(){
   const s=UI.mk.set,row=(f,lab,opts)=>`<div class="mk-row"><small class="muted">${lab}</small><div class="chips">${opts.map(([v,l])=>`<button class="chip" data-act="mkSet" data-f="${f}" data-v="${v}" aria-pressed="${s[f]===v}">${l}</button>`).join('')}</div></div>`;
-  return row('size','Teams',[4,6,8,10,12].map(v=>[v,v]))+row('rounds','Bench spots',Array.from({length:MK_ALL-MK_ST+1},(_,i)=>[MK_ST+i,i===0?'0 · starters only':String(i)]))+row('level','AI skill',[['easy','Easy'],['normal','Normal'],['hard','Hard']])+row('clock','Pick clock',[[30,'30 sec'],[45,'45 sec'],[90,'90 sec'],[0,'None']]);
+  return row('size','Teams',[4,6,8,10,12].map(v=>[v,v]))+row('rounds','Bench spots',Array.from({length:MK_ALL-MK_ST+1},(_,i)=>[MK_ST+i,i===0?'None':String(i)]))+row('level','AI skill',[['easy','Easy'],['normal','Normal'],['hard','Hard']])+row('clock','Pick clock',[[30,'30 sec'],[45,'45 sec'],[90,'90 sec'],[0,'None']]);
 }
 function mkHome(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',now=NOW(),day=864e5;
@@ -9558,8 +9653,8 @@ function mkHome(){
   const mine=all.filter(m=>(m.members||{})[mkMe()]&&m.status!=='cancelled').sort((a,b)=>b.createdAt-a.createdAt);
   const row=(m,btn)=>`<div class="mk-lb"><div><b>${esc(m.name)}</b><small class="muted">${Object.keys(m.members||{}).length} of ${m.size} seats · ${mkRounds(m)} rounds · ${m.clock?m.clock+' sec clock':'no clock'} · AI fills the rest</small></div>${btn}</div>`;
   const lob=UI.mk.loc&&UI.mk.loc.status==='live'?`<div class="mk-lb"><div><b>Draft vs AI in progress</b><small class="muted">${UI.mk.loc.size} teams</small></div><button class="btn sm" data-act="mkOpen" data-id="local">Resume</button></div>`:'';
-  return `<section class="card"><div class="qh"><h3>Mock draft settings</h3></div>${mkSetChips()}${areaSel('mk-sec',UI.mk.set.sec||secOfProfile(myProfile()))}
-    <div class="bt-go"><button class="btn" data-act="mkSolo">Draft against AI</button>${can?`<button class="btn ghost" data-act="mkLobby">Open a lobby for others</button>`:''}</div>
+  return `<section class="card mk-set"><div class="qh"><h3>Mock draft settings</h3></div>${mkSetChips()}${areaSel('mk-sec',UI.mk.set.sec||secOfProfile(myProfile()))}
+    <div class="bt-go"><button class="btn" data-act="mkSolo">Draft against AI</button>${can?`<button class="btn ghost" data-act="mkLobby">Open a lobby</button>`:''}</div>
     <p class="muted">Practice only. Nothing here touches your leagues or tokens.${can?'':' Log in to draft with other people.'}</p></section>
     ${lob||mine.length?`<section class="card"><div class="qh"><h3>Your mock drafts</h3></div>${lob}${mine.slice(0,6).map(m=>row(m,`<button class="btn sm" data-act="mkOpen" data-id="${esc(m.id)}">${m.status==='done'?'Recap':m.status==='live'?'Resume':'Open lobby'}</button>`)).join('')}</section>`:''}
     <section class="card"><div class="qh"><h3>Join a mock draft</h3></div>${open.length?open.map(m=>row(m,`<button class="btn sm" data-act="mkJoin" data-id="${esc(m.id)}" ${can&&Object.keys(m.members||{}).length<m.size?'':'disabled'}>Join</button>`)).join(''):'<p class="muted">No open lobbies right now. Open one and others can join with a tap.</p>'}</section>`;
@@ -11538,7 +11633,7 @@ function hotHTML(sc,force){
   const AB={passYd:'pass yds',passTD:'pass TD',rushYd:'rush yds',rushTD:'rush TD',rec:'rec',recYd:'rec yds',recTD:'rec TD',tkl:'tkl',sack:'sacks',dInt:'INT',ff:'FF',fr:'FR',dTD:'def TD',retTD:'ret TD',fgm:'FG',xpm:'XP',tfl:'TFL',pbu:'PBU',pts:'pts',reb:'reb',ast:'ast',stl:'stl',blk:'blk',tpm:'3PM'};
   const sl=st=>Object.keys(AB).filter(k=>st&&st[k]>0).sort((x,y)=>Math.abs(st[y]*PTS[y])-Math.abs(st[x]*PTS[x])).slice(0,2).map(k=>`${st[k]>=1000?st[k].toLocaleString():st[k]} ${AB[k]}`).join(' · ');
   const row=(x,k)=>{const g=x.p.games[wt.w-1],m=k===1?'gold':'silver';return `<button class="pw-r ${m}" data-act="player" data-id="${esc(x.p.key)}">
-    <span class="pw-k">${k}</span>${av(x.p.name,x.p.school,k===1?46:38)}
+    <span class="pw-k">${k}</span>${av(x.p.name,x.p.school,40)}
     <span class="pw-who"><span class="pw-nm"><b>${esc(x.p.name)}</b></span><small>${esc(x.p.school)}${x.p.gr?' · '+gLbl(x.p.gr):''}</small>${sl(g&&g.stat)?`<small>${esc(sl(g&&g.stat))}</small>`:''}</span>
     <span class="pw-pt">${f1(x.v)}<i>pts</i></span></button>`};
   const shut=pwShut();return `<section class="card pw-card${shut?' pw-shut':''}"><button class="pw-h" data-act="pwT" aria-expanded="${!shut}"><h3>Players of the Week</h3><span class="pw-hr"><span class="pw-wk">Week ${wt.w}</span><svg class="pw-cv" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>${shut?'':`<div class="pw-body">${pd.map((x,i)=>row(x,i+1)).join('')}</div>`}</section>`;
@@ -11835,7 +11930,7 @@ function compareHTML(){
     ?`<div class="cmp-pl cmp-spin" style="--ac:${s?'#FF9F1C':'#2F6BFF'}">${reelHTML(p)}<small class="muted">Picking a player…</small></div>`
     :p
     ?`<div class="cmp-pl ${both&&lead===s?'ahead':''} ${UI.cmpNew===s?'cmp-in':''}" style="--ac:${s?'#FF9F1C':'#2F6BFF'}">${both&&lead===s?'<span class="cmp-crown">Leads</span>':''}<span class="cmp-ring"></span><div class="cmp-av">${av(p.name,p.school,64)}</div>${T10W(p,`<b>${esc(p.name)}</b>`)}<div class="cmp-sub">${pb(p.pos,p.sub,p.est)}${gtag(p)}</div><small class="muted">${slogo(p.school)}${esc(p.school)}</small><button class="btn sm ghost" data-act="cmpClear" data-s="${s}">Change</button></div>`
-    :`<div class="cmp-pl empty ${UI.cmpNew===s?'cmp-out':''}"><label class="fld"><span>Player ${s+1}</span><input id="cmp-q${s}" type="search" placeholder="Search a player or school" autocomplete="off"></label><ul class="cmp-res" id="cmp-r${s}"></ul></div>`};
+    :`<div class="cmp-pl empty ${UI.cmpNew===s?'cmp-out':''}"><label class="fld"><span>Player ${s+1}</span><input id="cmp-q${s}" type="search" placeholder="Name or school" autocomplete="off"></label><ul class="cmp-res" id="cmp-r${s}"></ul></div>`};
   let body='',stage='';
   if(both){
     const all=vpl().filter(p=>p.mp).map(p=>({p,v:agg(p,'season').v})).filter(x=>agg(x.p,'season').n>0).sort((a,b)=>b.v-a.v);
@@ -11868,7 +11963,7 @@ function compareHTML(){
     body=`<div class="cmp-body ${wait?'wait':'show'}">${sum}<div class="cmp-rows">${rows}</div>${stats?`<h4 class="cmp-h">Season stats</h4><div class="cmp-rows">${stats}</div>`:''}${wk?`<h4 class="cmp-h">Points by week</h4><div class="cmp-rows">${wk}</div>`:''}</div>`;
   }
   return `<section class="card cmp-card" id="compare"><div class="qh"><h3>Compare players</h3>${P[0]||P[1]?'<button class="btn sm ghost" data-act="cmpReset">Clear</button>':''}</div>
-    <p class="muted">Pick any two players to see their season side by side. The higher number in each row is highlighted.</p>
+    <p class="muted">Two players, season side by side. The better number in each row is highlighted.</p>
     ${both?stage:`<div class="cmp-top">${slot(0)}<span class="cmp-vs"><b>VS</b></span>${slot(1)}</div>`}${body}</section>`;
 }
 
@@ -12279,6 +12374,154 @@ function fzLineupHTML(g,uid){
   };
   return `<ol class="fz-lu">${ST.map(row).join('')}</ol>`+(BN.length?`<div class="fz-bn-h"><b>Bench</b><small>Doesn’t count toward your score</small></div><ol class="fz-lu fz-bn">${BN.map(row).join('')}</ol>`:'');
 }
+
+/* ---------- League tokens (owner, Dec 2026): commissioner reward, buy-in pot (winner take all), weekly head-to-head wager ----------
+   Every balance is worked out from picks docs (each person writes only their own), so a reload or a second tab never pays twice:
+   picks/<creator>.lgr = {gid:{uid:t}}  +100 for each member who ever joined a league you created (g.cb = you). Keys are never removed,
+                                        so leaving and rejoining pays nothing more. Only leagues made from now on carry g.cb.
+   picks/<u>.lgb = {gid:{a,t,o,r,w}}    a = buy-in paid (g.buy), r = 1 refunded (left before the draft), w = pot won as champion (written once)
+   picks/<u>.lgd = {gid:t}              the league was deleted before a champion: every buy-in is refunded (counted only from someone who paid in)
+   picks/<u>.lgw = {'gid|w':{o,a,k,t,d,r}}  weekly wager with opponent o: k 'p' offered, 'y' accepted their offer, 'n' declined; d = day (PT);
+                                        r = result once final (+a won, -a lost, 0 tie). An offer holds its stake until declined or expired. */
+const LG_REW=100,LG_BUYS=[0,100,250,500,1000],LG_WAGS=[25,50,100,250,500];
+const lgOf=(u,k)=>((S.picks[u]||{})[k])||{};
+let _lgV=0,_lgdK='',_lgdS=null;
+function lgDead(){const k=_rev+':'+_lgV;if(_lgdK===k&&_lgdS)return _lgdS;const s=new Set();
+  for(const d of Object.values(S.picks||{})){const x=d&&d.lgd;if(!x)continue;for(const gid of Object.keys(x))if(d.lgb&&d.lgb[gid])s.add(gid)}
+  if(s.size)for(const d of Object.values(S.picks||{}))for(const [gid,e] of Object.entries((d&&d.lgb)||{}))if(e&&+e.w)s.delete(gid);   /* a pot already won is never refunded */
+  _lgdK=k;return _lgdS=s}
+const lgPot=gid=>{if(lgDead().has(gid))return 0;let t=0;for(const d of Object.values(S.picks||{})){const e=d&&d.lgb&&d.lgb[gid];if(e&&!e.r)t+=+e.a||0}return t};
+const lgPaid=(u,gid)=>{const e=lgOf(u,'lgb')[gid];return !!(e&&+e.a&&!e.r)};
+/* buy-ins only while the season has 2+ weeks left, so there is a season to win */
+const lgBuyOk=()=>CURW()<WEEKS-1;
+/* after the draft (snake) or after the first week (budget) a buy-in stays in the pot */
+const lgBackTxt=g=>lgMode(g)==='draft'?'before the draft':'before next week';
+const lgBuyLock=g=>lgMode(g)==='draft'?['live','done'].includes(draftInfo(g).status):CURW()>startWeek(g);
+/* the league's champion: the playoff winner, or (no playoffs) first place once the last week is final */
+function lgChamp(g){if(!g||!g.members)return null;const ids=Object.keys(g.members);if(ids.length<2)return null;
+  if(lgMode(g)==='draft'&&draftInfo(g).status!=='done')return null;
+  const po=poBuild(g);if(po)return po.champion||null;
+  if(CURW()<WEEKS)return null;
+  const gs=((GAMES&&GAMES.games)||[]).filter(x=>x.w===WEEKS);
+  if(!ids.every(u=>lgReady(g,u,WEEKS))&&!(gs.length&&gs.every(gDone)))return null;
+  const rec=JSON.parse(JSON.stringify(records(g)));
+  for(const [a,b] of pairings(ids.slice().sort(),WEEKS)){if(!a||!b)continue;const sa=lineupWeek(g.id,a,WEEKS),sb=lineupWeek(g.id,b,WEEKS);rec[a].pf+=sa;rec[b].pf+=sb;if(sa>sb)rec[a].w++;else if(sb>sa)rec[b].w++;else{rec[a].t++;rec[b].t++}}
+  return ids.sort((a,b)=>(rec[b].w-rec[a].w)||(rec[b].t-rec[a].t)||(rec[b].pf-rec[a].pf)||(a<b?-1:1))[0]}
+/* wagers: a week closes on the day of its first game */
+const wgKey=(gid,w)=>gid+'|'+w;
+function wgFirst(w){let f='';for(const x of (GAMES&&GAMES.games)||[])if(x.w===w&&x.d&&(!f||x.d<f))f=x.d;return f}
+function wgLocked(g,a,b,w){if(w<CURW())return true;const f=wgFirst(w);if(f&&TODAY()>=f)return true;
+  for(const u of [a,b]){const ro=lineupAt(g.id,u,w);for(const s of slotsFor(g.id)){const p=pByKey(ro[s.k]);if(p&&p.games[w-1])return true}}return false}
+/* final: both lineups have every stat line and the week is over (past week, or every game that week is in); two weeks on it counts anyway */
+function wgWkDone(w){const gs=((GAMES&&GAMES.games)||[]).filter(x=>x.w===w);return !!gs.length&&gs.every(gDone)}
+const wgFinal=(g,a,b,w)=>w<CURW()-1||(w<=CURW()&&(w<CURW()||wgWkDone(w))&&lgReady(g,a,w)&&lgReady(g,b,w));
+/* one wager from u's side: st offered|on|won|lost|tie|declined|expired|void, net = what it does to u's balance now */
+function wgState(u,key){const e=lgOf(u,'lgw')[key];if(!e||!e.o)return null;
+  const i=key.lastIndexOf('|'),gid=key.slice(0,i),w=+key.slice(i+1),o=e.o,oe=lgOf(o,'lgw')[key],a=+e.a||0,f=wgFirst(w),inT=x=>!!x&&(!f||String(x.d||'')<f);
+  const R=(st,net,x)=>Object.assign({st,net,a,o,gid,w,k:e.k},x||{});
+  const mine=oe&&oe.o===u;
+  let on=false;
+  if(e.k==='n')return R('declined',0);
+  if(e.k==='p'){
+    if(mine&&oe.k==='y'&&+oe.a===a&&inT(oe))on=true;
+    else if(mine&&oe.k==='n')return R('declined',0);
+    else if(mine&&oe.k==='p'&&((+oe.t||0)<(+e.t||0)||((+oe.t||0)===(+e.t||0)&&o<u)))return R('void',0);   /* they offered first: theirs stands */
+    else{const g=S.groups[gid];return (!g||!inT(e)||wgLocked(g,u,o,w))?R('expired',0):R('offered',-a)}
+  }else if(e.k==='y'){if(mine&&oe.k==='p'&&+oe.a===a&&inT(e))on=true;else return R('void',0)}
+  else return null;
+  const rec=e.r!=null&&e.r!==''?+e.r:(oe&&oe.r!=null&&oe.r!==''?-oe.r:null);
+  if(rec!=null)return R(rec>0?'won':rec<0?'lost':'tie',rec,{done:1});
+  const g=S.groups[gid];if(!g)return R('void',0);
+  if(wgFinal(g,u,o,w)){const sa=lineupWeek(gid,u,w),sb=lineupWeek(gid,o,w),net=sa>sb?a:sb>sa?-a:0;return R(net>0?'won':net<0?'lost':'tie',net,{fin:1})}
+  return R('on',-a)}
+/* counted in bank() and earned() */
+function lgBank(u){const d=S.picks[u];if(!d||!(d.lgr||d.lgb||d.lgw))return 0;let t=0;
+  for(const m of Object.values(d.lgr||{}))t+=LG_REW*Object.keys(m||{}).length;
+  if(d.lgb){const dead=lgDead();for(const [gid,e] of Object.entries(d.lgb)){if(!e)continue;if(!e.r&&!dead.has(gid))t-=+e.a||0;t+=+e.w||0}}
+  for(const k of Object.keys(d.lgw||{})){const x=wgState(u,k);if(x)t+=x.net}
+  return t}
+function lgEarn(u){const d=S.picks[u];if(!d||!(d.lgr||d.lgb||d.lgw))return 0;let t=0;
+  for(const m of Object.values(d.lgr||{}))t+=LG_REW*Object.keys(m||{}).length;
+  for(const e of Object.values(d.lgb||{}))if(e&&+e.w)t+=Math.max(0,(+e.w)-(+e.a||0));
+  for(const k of Object.keys(d.lgw||{})){const x=wgState(u,k);if(x&&x.st==='won')t+=x.net}
+  return t}
+const lgCan=()=>ME.uid&&!['guest','readonly','offline'].includes(ME.mode)&&!VA;
+const lgBal=()=>Math.max(0,Math.floor(bank(ME.uid)));
+/* write into my own picks doc (deep merge) and keep the local copy in step so balances update at once */
+function lgSave(k,id,x){const me=S.picks[ME.uid]||{},old=(me[k]||{})[id];S.picks[ME.uid]=Object.assign({},me,{[k]:Object.assign({},me[k]||{},{[id]:x&&typeof x==='object'?Object.assign({},old&&typeof old==='object'?old:{},x):x})});_lgV++;
+  return upsert('picks/'+ME.uid,{[k]:{[id]:x}})}
+/* pay a league's buy-in (once: an unrefunded stake is never charged again) */
+async function lgPay(g){const buy=+g.buy||0;if(!buy||!lgCan())return true;if(lgPaid(ME.uid,g.id))return true;
+  if(lgBal()<buy)return false;
+  try{await lgSave('lgb',g.id,{a:buy,t:NOW(),o:g.ownerId||'',r:0})}catch(_){return false}return true}
+/* runs on every data change: commissioner rewards, buy-ins still owed, the champion's pot, finished wagers */
+let lgPend='';
+function lgClaim(){
+  if(!lgCan()||!S.loaded||!S.loaded.picks||!S.loaded.groups)return;
+  const me=ME.uid,jobs=[],sig=[];
+  const lgr=lgOf(me,'lgr');
+  for(const g of [...Object.values(S.groups||{}),...Object.values(S.fgroups||{})]){if(!g||g.cb!==me||!g.members||!g.members[me]||!g.id)continue;
+    const nw=Object.keys(g.members).filter(u=>u!==me&&!(lgr[g.id]||{})[u]);if(nw.length){sig.push('r'+g.id+nw.join());jobs.push(['lgr',g.id,Object.fromEntries(nw.map(u=>[u,NOW()])),`+${LG_REW*nw.length} tokens · ${nw.length===1?nm(nw[0])+' joined':nw.length+' friends joined'} ${g.name}`])}}
+  for(const g of Object.values(S.groups||{})){if(!g||!g.id||!g.members||!g.members[me]||!(+g.buy))continue;
+    const e=lgOf(me,'lgb')[g.id];
+    if(!lgPaid(me,g.id)&&!(e&&+e.w)&&lgBal()>=+g.buy){sig.push('b'+g.id);jobs.push(['lgb',g.id,{a:+g.buy,t:NOW(),o:g.ownerId||'',r:0},`Buy-in paid · ${(+g.buy).toLocaleString()} tokens · ${g.name}`])}
+    let ch=null;try{ch=lgChamp(g)}catch(_){}
+    if(ch===me&&!(e&&+e.w)){const pot=lgPot(g.id);if(pot>0){sig.push('w'+g.id);jobs.push(['lgb',g.id,{w:pot,wt:NOW()},`You won ${g.name} · +${pot.toLocaleString()} tokens`])}}}
+  for(const k of Object.keys(lgOf(me,'lgw'))){let x=null;try{x=wgState(me,k)}catch(_){}
+    if(x&&x.fin){sig.push('g'+k);jobs.push(['lgw',k,{r:x.net},x.net>0?`Wager won vs ${nm(x.o)} · +${x.a} tokens`:x.net<0?`Wager lost vs ${nm(x.o)} · -${x.a} tokens`:`Wager tied vs ${nm(x.o)} · stakes returned`])}}
+  const s=sig.join(';');if(!s||s===lgPend)return;lgPend=s;
+  (async()=>{const msg=[];for(const [k,id,x,m] of jobs){try{await lgSave(k,id,x);msg.push(m)}catch(_){lgPend=''}}
+    if(msg.length){say(msg.length===1?msg[0]:msg.join(' · '));render(true)}})()}
+/* the pot strip on the league page */
+function lgPotHTML(g){const buy=+g.buy||0;if(!buy)return '';
+  const pot=lgPot(g.id),e=lgOf(ME.uid,'lgb')[g.id],won=Object.keys(g.members||{}).find(u=>+(lgOf(u,'lgb')[g.id]||{}).w);
+  const sub=won?`${nmC(won,esc(won===ME.uid?'You':nm(won)))} won the pot`:lgPaid(ME.uid,g.id)?(lgBuyLock(g)?'You’re in. The champion takes it all.':`You’re in. Leave ${lgBackTxt(g)} to get it back.`):g.members&&g.members[ME.uid]?`You owe the ${buy.toLocaleString()}-token buy-in`:'';
+  return `<section class="lgt-pot"><div><small>Pot</small><b>${(won?+(lgOf(won,'lgb')[g.id]||{}).w:pot).toLocaleString()}</b><span>tokens</span></div><p><b>${buy.toLocaleString()} buy-in · winner take all</b>${sub?`<small>${sub}</small>`:''}</p></section>`}
+/* the wager card on the Matchup tab (this week, against this week's opponent) */
+function wgCardHTML(g){if(!lgCan()||!g.members[ME.uid])return '';
+  const cw=CURW(),pr=lgPairs(g,cw).find(p=>p.includes(ME.uid)),opp=pr?(pr[0]===ME.uid?pr[1]:pr[0]):null;if(!opp)return '';
+  const key=wgKey(g.id,cw),me=wgState(ME.uid,key),th=wgState(opp,key),on=nmC(opp,esc(nm(opp)));
+  const hd=(pill,cls)=>`<div class="qh"><h3>Week ${cw} wager</h3>${pill?`<span class="pill ${cls||''}">${pill}</span>`:''}</div>`;
+  const box=(pill,cls,body)=>`<section class="card lgt-wg">${hd(pill,cls)}${body}</section>`;
+  const x=me&&me.st!=='void'?me:null;
+  if(x){const a=x.a.toLocaleString();
+    if(x.st==='offered')return box('Offered','',`<p>You offered <b>${a} tokens</b>. Waiting for ${on}. Your stake is held until they answer or week ${cw} starts.</p>`);
+    if(x.st==='on')return box('Accepted','live',`<p><b>${a} tokens</b> each. The higher score this week takes <b>${(x.a*2).toLocaleString()}</b>. A tie gives both back.</p>`);
+    if(x.st==='won')return box('Won','final',`<p>You beat ${on} and won <b>${a} tokens</b>.</p>`);
+    if(x.st==='lost')return box('Lost','',`<p>${on} won this week. You lost <b>${a} tokens</b>.</p>`);
+    if(x.st==='tie')return box('Tie','',`<p>A tie. Both stakes went back.</p>`);
+    if(x.st==='declined')return box('Declined','',`<p>${x.k==='n'?`You declined ${on}’s offer.`:`${on} declined your offer.`} One wager per matchup each week.</p>`);
+    if(x.st==='expired')return box('Expired','',`<p>Your offer closed when week ${cw}’s games started. Your stake is back.</p>`);
+    return ''}
+  if(th&&th.st==='offered'&&th.o===ME.uid){const a=th.a,ok=lgBal()>=a;
+    return box('Offer','live',`<p>${on} offered a <b>${a.toLocaleString()}-token</b> wager on this week. Winner takes ${(a*2).toLocaleString()}. A tie gives both back.</p>
+      <div class="gbtns"><button class="btn" data-act="wgAcc" data-gid="${esc(g.id)}"${ok?'':' disabled'}>Accept ${a.toLocaleString()}</button><button class="btn ghost" data-act="wgDec" data-gid="${esc(g.id)}">Decline</button></div>${ok?'':`<p class="muted">You have ${lgBal().toLocaleString()} tokens.</p>`}`)}
+  if(wgLocked(g,ME.uid,opp,cw))return '';
+  const mx=Math.min(lgBal(),Math.max(0,Math.floor(bank(opp)))),amts=LG_WAGS.filter(v=>v<=mx);
+  if(!amts.length)return box('','',`<p class="muted">Wagers on your matchup need ${LG_WAGS[0]} tokens from each of you.</p>`);
+  const sel=amts.includes(+UI.wgA)?+UI.wgA:amts[0];
+  return box('','',`<p>Offer ${on} tokens on this week. If they accept, the higher score takes both stakes. Closes when the week’s games start.</p>
+    <div class="chips lgt-amt" role="group" aria-label="Wager amount">${amts.map(v=>`<button class="chip" data-act="wgAmt" data-v="${v}" aria-pressed="${v===sel}">${v.toLocaleString()}</button>`).join('')}</div>
+    <button class="btn" data-act="wgOffer" data-gid="${esc(g.id)}">Offer ${sel.toLocaleString()} tokens</button>`)}
+async function wgAct(a,gid){const g=S.groups[gid];if(!g||!lgCan()||!g.members[ME.uid])return;
+  const cw=CURW(),pr=lgPairs(g,cw).find(p=>p.includes(ME.uid)),opp=pr?(pr[0]===ME.uid?pr[1]:pr[0]):null;if(!opp){say('You have no opponent this week.');return}
+  const key=wgKey(gid,cw),me=wgState(ME.uid,key),th=wgState(opp,key);
+  if(wgLocked(g,ME.uid,opp,cw)){say('Week '+cw+' has started. Wagers are closed.');render(true);return}
+  if(me&&me.st!=='void'){say('One wager per matchup each week.');render(true);return}
+  const rec={o:opp,t:NOW(),d:TODAY()};
+  if(a==='wgOffer'){if(th&&th.st==='offered'&&th.o===ME.uid){say(nm(opp)+' already offered one. Answer it above.');render(true);return}
+    const v=+UI.wgA||LG_WAGS[0],amt=LG_WAGS.includes(v)?v:LG_WAGS[0];
+    if(lgBal()<amt){say('You need '+amt+' tokens.');return}if(Math.floor(bank(opp))<amt){say(nm(opp)+' doesn’t have '+amt+' tokens.');return}
+    if(!(await stakeOk(amt)))return;
+    if(await act(()=>lgSave('lgw',key,Object.assign(rec,{a:amt,k:'p'})),'Wager offered to '+nm(opp)))render(true);return}
+  if(!(th&&th.st==='offered'&&th.o===ME.uid)){say('That offer is gone.');render(true);return}
+  if(a==='wgDec'){if(await act(()=>lgSave('lgw',key,Object.assign(rec,{a:th.a,k:'n'})),'Wager declined'))render(true);return}
+  if(lgBal()<th.a){say('You need '+th.a+' tokens.');return}
+  if(!(await stakeOk(th.a)))return;
+  if(await act(()=>lgSave('lgw',key,Object.assign(rec,{a:th.a,k:'y'})),'Wager on. '+(th.a*2)+' tokens to the winner.'))render(true)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='wgAmt'){UI.wgA=+t.dataset.v;render(true)}
+  else if(a==='wgOffer'||a==='wgAcc'||a==='wgDec'){if(t.disabled)return;t.disabled=true;wgAct(a,t.dataset.gid).finally(()=>{t.disabled=false})}});
 /*@file js/30-draft-board.js*/
 function viewGroups0(){
   const gs=myGroups(),g=curGroup(),gA=g?lgArea(g):HOME_SEC,gLeft=gA===HOME_SEC?0:areaLeft(gA);
@@ -12294,6 +12537,7 @@ function viewGroups0(){
         <div class="lg-modes" role="radiogroup" aria-label="League format">${md('draft','Snake draft','Take turns picking real players. Each player is on one team.')}${md('pk','Weekly Pick ’em','Pick the winner of every game. Best percent correct wins. No draft.')}${md('budget','Budget','Build a team under '+money(CAP_FULL)+'. Friends can pick the same players.')}</div>
         <label class="lg5-size"><span><b>Teams</b><small>The league is full once this many have joined.</small></span><select id="new-size" aria-label="Number of teams">${Array.from({length:LG_MAX-1},(_,i)=>i+2).map(n=>`<option value="${n}"${n===(+cl.size||LG_SIZE)?' selected':''}>${n}</option>`).join('')}</select></label>
         <details class="ro-wrap lg5-ro" id="ro-new-d"${cl.roOpen?' open':''}><summary><span><b>Roster spots</b><small id="ro-new-sum">${esc(rosterText(cl.ro||ROSTER_DEFAULT))}</small></span><em>Edit</em></summary><p>Bench players do not score. Swap them into a starting spot any time after the draft.</p>${rosterPickerHTML('ro-new',cl.ro||ROSTER_DEFAULT)}</details>
+        ${lgBuyOk()?`<label class="lg5-size lg5-buy"><span><b>Buy-in</b><small>Tokens every team pays to join. The champion takes the pot.</small></span><select id="new-buy" aria-label="Buy-in in tokens">${LG_BUYS.map(v=>`<option value="${v}"${v===(+cl.buy||0)?' selected':''}>${v?v.toLocaleString():'Off'}</option>`).join('')}</select></label>`:''}
         ${areaSel('new-sec',cl.sec||secOfProfile(myProfile()))}
         <button class="btn fz-go" type="submit">Create league</button></div></form>`;
   const joinForm=`<form class="lg5-flow" id="join-form"><div class="lg5-st"><h2>Join a league</h2><p>Type the invite code a friend sent you.</p>
@@ -12316,7 +12560,7 @@ function viewGroups0(){
     const bar=`<div class="fz-bar fz-top lg5-fb">${nw?'':`<button class="fz-chip fz-bk" data-act="lgBack">${FZI.back}Back</button>`}<span class="fz-now" id="lg5-stp">${nw?'Step 3 of 3':lp==='new'?'Step '+(cl.step===2?2:1)+' of 3':''}</span></div>`;
     if(!nw)return bar+(lp==='new'?newForm:joinForm);
     return bar+`<section class="lg5-flow"><div class="lg5-st"><h2>Invite your friends</h2><p>${esc(nw.name)} is ready. Send your friends this code. They tap Join with code in Fantasy and type it in.${refQ()?` Friends new to Varsity who sign up from your text get ${refPayTxt()}, and so do you.`:''}</p>
-      <div class="lg5-code"><code id="code">${esc(nw.code)}</code><button class="fz-chip" data-act="copy" data-code="${esc(nw.code)}">Copy</button></div>
+      <div class="lg5-code"><code id="code">${esc(nw.code)}</code><button class="fz-chip" data-act="copy" data-code="${esc(nw.code)}">Copy</button></div>${nw.cb===ME.uid?`<p class="lgt-rew">+${LG_REW} tokens for each friend who joins</p>`:''}${+nw.buy?`<p class="lgt-rew lgt-mu">Buy-in ${(+nw.buy).toLocaleString()} tokens a team. The champion takes the pot.</p>`:''}
       <button class="btn fz-go" data-act="${nwK==='pk'?'pklInv':'smsInv'}" data-gid="${esc(UI.lgNew.id)}">Text invite</button>
       <button class="lg5-skip" data-act="lgNewDone">Go to league</button></div></section>`;
   }
@@ -12391,13 +12635,13 @@ function viewGroups0(){
   const head=`<div class="lg5-hd"><div class="fz-bar fz-top"><div class="fz-sww"><button class="lg5-nm" data-act="lgMenu" aria-haspopup="menu" aria-expanded="${!!UI.lgMenu}" aria-label="${esc(g.name)}. Switch league"><span>${esc(g.name)}</span>${FZI.caret}</button>${menu}</div><button class="fz-chip" data-act="ltab" data-v="mock">${FZI.mock}Mock draft</button></div><p>${meta}</p></div>`;
   const preMu=`<section class="fz-mu"><div class="fz-meta"><span>Week ${cw}</span><span>${ids.length<2?'Waiting for teams':'After the draft'}</span></div><p class="fz-msg">${ids.length<2?`You need at least one opponent. Send your friends the invite code <b class="lg-code">${esc(g.code)}</b>.`:'Matchups start once the draft is done. Each week you face one team, and the higher lineup total wins.'}</p>${ids.length<2?`<div class="fz-ib"><button class="fz-chip" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy code</button></div>`:''}</section>`;
   const invCard=`<section class="lg5-inv"><div class="lg5-code"><span><small>Invite code</small><code id="code">${esc(g.code)}</code></span><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy</button></div>
-      <p>Friends tap Join with code in Fantasy and type it in. ${ids.length} ${ids.length===1?'team':'teams'} so far, up to ${lgCap(g)}.</p>${ids.length<lgCap(g)?`<button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button>`:''}</section>`;
+      <p>Friends tap Join with code in Fantasy and type it in. ${ids.length} ${ids.length===1?'team':'teams'} so far, up to ${lgCap(g)}.</p>${g.cb===ME.uid?`<p class="lgt-rew">+${LG_REW} tokens for each friend who joins</p>`:''}${ids.length<lgCap(g)?`<button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button>`:''}</section>`;
   const setRow=UI.lgSet?lgSettingsHTML(g):`<button class="fz-more" data-act="lgSet" aria-expanded="false"><span><b>League settings</b><small>Format, roster, draft, playoffs and scoring rules</small></span>${FZI.chev}</button>`;
   const rc=refCard(),foot=`<div class="lg-foot"><span class="muted">${own?'You started '+esc(g.name)+'. Deleting it removes it for every team.':'You can rejoin later with the invite code.'}</span><button class="btn sm danger" data-act="${own?'delGroup':'leaveGroup'}" data-coll="groups" data-id="${esc(g.id)}">${own?'Delete league':'Leave league'}</button></div>`;
   const pane=tab==='lineup'?luSec+tradesHTML(g)
     :tab==='standings'?standings+poHTML(g)+(drDone?drH:'')
-    :tab==='league'?invCard+chatHTML(g)+setRow+trophyCard(g,st)+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot
-    :(played?matchup:preMu)+weeklyHTML(g)+matchupsHTML(g);
+    :tab==='league'?invCard+lgPotHTML(g)+chatHTML(g)+setRow+trophyCard(g,st)+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot
+    :lgPotHTML(g)+(played?matchup+wgCardHTML(g):preMu)+weeklyHTML(g)+matchupsHTML(g);
   const TABS=[['matchup','Matchup'],['lineup','Lineup'],['standings','Standings'],['league','League']];
   return `${head}${drCard}<div class="lg5-seg" role="tablist" aria-label="League">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-act="lgTab" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="lg5-pane" data-tab="${tab}">${pane}</div>`;
@@ -12612,7 +12856,8 @@ function dxPlayers(M,R,Q,mine){
       <span class="dx-rk">${r.rk}</span><button class="dx-lgb" data-act="player" data-id="${esc(p.key)}" aria-label="Open ${esc(p.name)}’s card">${dxLogo(p)}</button>
       <div class="dx-nm"><b>${esc(p.name)}</b><small>${dxChip(p)}<span>${esc(p.school)}</span></small></div>
       <span class="dx-ad">${r.adp}</span><span class="dx-pt">${r.pts?f1(r.pts):'–'}</span>
-      <button class="dx-qb${qn?' on':''}" data-act="dxQ" data-key="${esc(p.key)}" aria-label="${qn?'Remove '+esc(p.name)+' from your queue':'Add '+esc(p.name)+' to your queue'}">${qn?'Queued '+qn:'Queue'}</button></li>`});
+      ${myTurn?`<button class="dx-qb dx-db" data-act="dxDraft" data-key="${esc(p.key)}"${fit?'':' disabled'} aria-label="Draft ${esc(p.name)}">Draft</button>`   /* owner: on the clock you draft, you cannot queue */
+        :`<button class="dx-qb${qn?' on':''}" data-act="dxQ" data-key="${esc(p.key)}" aria-label="${qn?'Remove '+esc(p.name)+' from your queue':'Add '+esc(p.name)+' to your queue'}">${qn?'Queued '+qn:'Queue'}</button>`}</li>`});
   if(marks.has(shown.length))rows+=dxMark(M,marks.get(shown.length));
   const POS=DX_POSF.map(x=>`<button class="${U.pos===x?'on':''}" data-act="dxPos" data-v="${x}" aria-pressed="${U.pos===x}">${x==='ALL'?'All':x==='FLEX'?'Flex':x}</button>`).join('');
   const flt=U.srch?`<div class="dx-flt srch"><input id="dx-q" type="search" placeholder="Search players or schools" value="${esc(U.q||'')}" autocomplete="off" enterkeyhint="search" aria-label="Search players or schools"><button class="dx-sr" data-act="dxSrch" aria-label="Close search">${dxIc('x')}</button></div>`
@@ -12760,7 +13005,7 @@ document.addEventListener('click',async e=>{
   else if(a==='dxPos'){U.pos=t.dataset.v;dxMount()}
   else if(a==='dxSrch'){U.srch=!U.srch;if(!U.srch)U.q='';dxMount();if(U.srch){const f=document.getElementById('dx-q');if(f)f.focus()}}
   else if(a==='dxRow'){if(M.on===M.me){U.sel=t.dataset.key;dxMount()}else openPlayer(t.dataset.key)}
-  else if(a==='dxQ'){const o=dxQRaw(M.me,M.key),k=t.dataset.key,i=o.q.indexOf(k);if(i>=0)o.q.splice(i,1);else o.q.push(k);dxQSave(M.me,M.key,o);dxMount()}
+  else if(a==='dxQ'){if(M.on===M.me)return;const o=dxQRaw(M.me,M.key),k=t.dataset.key,i=o.q.indexOf(k);if(i>=0)o.q.splice(i,1);else o.q.push(k);dxQSave(M.me,M.key,o);dxMount()}
   else if(a==='dxQDel'){const o=dxQRaw(M.me,M.key);o.q=o.q.filter(k=>k!==t.dataset.key);dxQSave(M.me,M.key,o);dxMount()}
   else if(a==='dxQAuto'){const o=dxQRaw(M.me,M.key);o.auto=o.auto===false;dxQSave(M.me,M.key,o);dxMount();say(o.auto?'Autopick takes your queue first.':'Autopick takes the best player for your open spots.')}
   else if(a==='dxAuto'){
@@ -12911,7 +13156,9 @@ function viewMe0(){
     ranks=`<button class="rk-pv" type="button" data-act="share" aria-label="Save or share your rank card">${pvHit?`<img src="${RKP.u}" alt="Your rank card, as it looks when you share it">`:'<span class="rk-pv-ld">Drawing your card…</span>'}</button>
 <button class="me5-save me5-save2" type="button" data-act="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share your rank card</button>${live&&!dtDone(ME.uid).ig?`<p class="me5-ig">Share it to Instagram today for +${dtPay('ig')} tokens.</p>`:''}
       <h3 class="me5-h3">More ranks</h3><div class="metric-grid">${mc('Overall at '+esc(me.school),info.school.all)}${mc('Overall in the section',info.section.all)}${info.nat?mc('Among '+PW+'s nationally',info.nat.pos)+mc('Overall nationally',info.nat.all):'<div class="metric"><small>Nationally</small><b>…</b><small>loading every section</small></div>'}</div>`;
-    const brow=(x,i)=>`<div class="row ${x.p.key===me.key?'me':''}"><span class="rk">${i+1}</span>${av(x.p.name,x.p.school,40)}<span class="who"><b>${esc(x.p.name)}</b><i>${pb(x.p.pos)}<span>${slogo(x.p.school)}${esc(x.p.school)}</span>${vtag(x.p,x.a)}</i></span><span class="ln">${line(x.p.pos,x.a.s)}</span><span class="pt"><b>${bigV(x.a)}</b><small>${subV(x.a)}</small></span></div>`;
+    /* owner Dec 8: compact rank rows: one stat line (first 3 stats, truncates), small avatar, no repeated position chip */
+    const ln3=(pos,s,n)=>String(line(pos,s)||'').split(' · ').slice(0,n||3).join(' · ');
+    const brow=(x,i)=>`<div class="row me-rk ${x.p.key===me.key?'me':''}"><span class="rk">${i+1}</span>${av(x.p.name,x.p.school,32)}<span class="who"><b>${esc(x.p.name)}</b>${vtag(x.p,x.a)}</span><span class="ln">${ln3(x.p.pos,x.a.s)}</span><span class="pt"><b>${bigV(x.a)}</b><small>${subV(x.a)}</small></span></div>`;
     const schPos=info.pool.filter(x=>x.p.school===me.school&&posK(x.p)===posK(me)),secPos=info.pool.filter(x=>posK(x.p)===posK(me));
     const sl=[...schPos].sort((p,q)=>info.mv(q)-info.mv(p)),si=sl.findIndex(x=>x.p.key===me.key);
     const unit=UI.rank==='ovr'?'overall':UI.rank==='prev'?'points in their last game':'points';
@@ -12941,7 +13188,7 @@ function viewMe0(){
     const list=info.pool.filter(x=>x.p.pos===me.pos).sort((a,b)=>info.mv(b)-info.mv(a));
     const idx=list.findIndex(x=>x.p.key===me.key),start=Math.max(0,Math.min(idx-2,list.length-5));
     const gap=idx<0?'':idx===0?`You lead the section among ${PW}s.`:`${f1(info.mv(list[idx-1])-info.val)} ${UI.rank==='ovr'?'overall':'points'} behind ${esc(list[idx-1].p.name)}, the next spot up.`;
-    near=`<section class="card me-sec"><h3>Around you in the ${esc((SECTIONS[me.ext&&me.sec||HOME_SEC]||{}).name||'San Diego')} section</h3><p class="muted">${PW}s only. ${gap}</p><div class="board">${list.slice(start,start+5).map((x,i)=>`<div class="row ${x.p.key===me.key?'me':''}"><span class="rk">${start+i+1}</span>${av(x.p.name,x.p.school,40)}<span class="who">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}<i>${pb(me.pos,me.sub,me.est)}<span>${slogo(x.p.school)}${esc(x.p.school)}</span>${vtag(x.p,x.a)}</i></span><span class="ln">${line(me.pos,x.a.s)}</span><span class="pt"><b>${bigV(x.a)}</b></span></div>`).join('')}</div></section>`;
+    near=`<section class="card me-sec"><h3>Around you in the ${esc((SECTIONS[me.ext&&me.sec||HOME_SEC]||{}).name||'San Diego')} section</h3><p class="muted">${PW}s only. ${gap}</p><div class="board">${list.slice(start,start+5).map((x,i)=>`<div class="row me-rk ${x.p.key===me.key?'me':''}"><span class="rk">${start+i+1}</span>${av(x.p.name,x.p.school,32)}<span class="who">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}${vtag(x.p,x.a)}</span><span class="ln">${slogo(x.p.school)}<span>${esc(x.p.school)} · ${ln3(me.pos,x.a.s,2)}</span></span><span class="pt"><b>${bigV(x.a)}</b></span></div>`).join('')}</div></section>`;
   }else ranks=`<p class="hint me-empty">${noGames?'No games counted yet. Your stats will show up after your next game is scored.':'No games in this period. Pick another period above to see your rank.'}</p>`;
   const stats=info?`<div class="me5-st"><div><b>${f1(info.a.v)}</b><small>${UI.scope==='season'?'Season pts':'Week pts'}</small></div><div><b>${info.a.n}</b><small>Games</small></div><div><b>${f1(info.a.v/info.a.n)}</b><small>Per game</small></div></div>`:'';
   const edit=`<button type="button" class="me5-edit" data-act="meEdit" aria-expanded="${!!UI.meEdit}">${UI.meEdit?'Done':'Edit'}</button>`;
@@ -14202,7 +14449,7 @@ function needJoin(what){if(myProfile())return false;openGate();return true}
 function touch(){
   _rev++;
   if(ME.early){if(!rq){rq=true;requestAnimationFrame(()=>{rq=false;render(true)})}return}   /* v-quick: account shown from the saved copy: redraw only, no claims or writes yet */
-  maybeInitSeen();stWatchNew();rwClaim();try{refClaim()}catch(_){}try{pushSync()}catch(_){}try{lbTokClaim()}catch(_){}try{banCheck()}catch(_){}try{pcSync()}catch(_){}try{if(ME.admin&&AD.rows===null&&!AD.loading)adLoad();if(ME.admin&&DASH.use===null&&!DASH.loading)dashLoad()}catch(_){}try{secLand()}catch(_){}try{profileFix()}catch(_){}if(window.__pfx===1&&!(myProfile()||{}).fx)return;try{redoCheck()}catch(_){}if(window.__redo)return;try{landCheck()}catch(_){}try{setupCheck()}catch(_){}if(!window.__landGo&&!mustSetup()){try{tutMaybe()}catch(_){}if(!window.__tutOpen){try{giftPopup()}catch(_){}try{anPopup()}catch(_){}try{annPopup()}catch(_){}try{tpPromoMaybe()}catch(_){}try{spRevoke()}catch(_){}try{cardFix()}catch(_){}try{wpMaybe()}catch(_){}}}if(!window.__tutOpen){try{pushAskMaybe()}catch(_){}}try{bndClaim()}catch(_){}
+  maybeInitSeen();stWatchNew();rwClaim();try{refClaim()}catch(_){}try{pushSync()}catch(_){}try{lbTokClaim()}catch(_){}try{lgClaim()}catch(_){}try{banCheck()}catch(_){}try{pcSync()}catch(_){}try{if(ME.admin&&AD.rows===null&&!AD.loading)adLoad();if(ME.admin&&DASH.use===null&&!DASH.loading)dashLoad()}catch(_){}try{secLand()}catch(_){}try{profileFix()}catch(_){}if(window.__pfx===1&&!(myProfile()||{}).fx)return;try{redoCheck()}catch(_){}if(window.__redo)return;try{landCheck()}catch(_){}try{setupCheck()}catch(_){}if(!window.__landGo&&!mustSetup()){try{tutMaybe()}catch(_){}if(!window.__tutOpen){try{giftPopup()}catch(_){}try{anPopup()}catch(_){}try{annPopup()}catch(_){}try{tpPromoMaybe()}catch(_){}try{spRevoke()}catch(_){}try{cardFix()}catch(_){}try{wpMaybe()}catch(_){}}}if(!window.__tutOpen){try{pushAskMaybe()}catch(_){}}try{bndClaim()}catch(_){}
   if(ME.mode==='guest'){if(AUTH.mode==='admin'&&!AUTH.step)AUTH.mode='in';guestGate()}
   if(!gateChecked&&S.loaded.profiles){gateChecked=true;if((ME.mode==='demo'&&!browsing()||ME.mode==='live')&&!myProfile())openGate()}
   if(rq)return;rq=true;
@@ -14658,7 +14905,7 @@ function lgStep(n){const f=document.getElementById('create-form'),i=document.get
   window.scrollTo(0,0);if(n===1)i.focus()}
 function lgKeep(e){const f=e.target&&e.target.closest&&e.target.closest('#create-form');if(!f)return;const c=UI.cl||(UI.cl={step:1});areaSync('new-sec');
   const i=document.getElementById('new-name'),m=f.querySelector('input[name=lg-mode]:checked'),sc=document.getElementById('new-sec');
-  c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sz=document.getElementById('new-size');if(sz)c.size=+sz.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
+  c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sz=document.getElementById('new-size');if(sz)c.size=+sz.value;const nb=document.getElementById('new-buy');if(nb)c.buy=+nb.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
 document.addEventListener('input',lgKeep);
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='lg-cap')return;const g=S.groups[t.dataset.gid];if(!g||g.ownerId!==ME.uid)return;
   const v=Math.max(Object.keys(g.members).length,Math.min(LG_MAX,+t.value||LG_SIZE));act(()=>upsert('groups/'+g.id,{size:v}),'League now holds '+v+' teams')});document.addEventListener('change',lgKeep);
@@ -14669,19 +14916,31 @@ const newSize=()=>{const e=document.getElementById('new-size');return Math.min(L
 async function createGroup(coll,name,stateKey){
   if(needJoin('start a league'))return;
   const code=makeCode(name,'GRP'),now=NOW();
+  /* owner (Dec 2026): optional token buy-in, winner take all; the creator pays it too. cb = who created it (earns +100 per member who joins) */
+  const nb=document.getElementById('new-buy'),buy=coll==='groups'&&nb&&lgBuyOk()&&LG_BUYS.includes(+nb.value)?+nb.value:0;
+  if(buy&&lgBal()<buy){say('You need '+buy.toLocaleString()+' tokens for that buy-in. You have '+lgBal().toLocaleString()+'.');return}
   let ref=null;
-  const ok=await act(async()=>{ref=await DB.collection(coll).add(Object.assign({name,code,ownerId:ME.uid,createdAt:now,sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()},coll==='groups'?(()=>{const md=(window.__pendMode||(document.querySelector('input[name=lg-mode]:checked')||{}).value)==='budget'?'budget':'draft';return {mode:md,roster:cleanRoster(window.__pendRoster||readRoster('ro-new'))}})():{}))},'League created. Share code '+code);
-  if(ok&&ref){UI[stateKey]=ref.id;UI.member=null}
+  const ok=await act(async()=>{ref=await DB.collection(coll).add(Object.assign({name,code,ownerId:ME.uid,cb:ME.uid,createdAt:now,sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()},buy?{buy}:{},coll==='groups'?(()=>{const md=(window.__pendMode||(document.querySelector('input[name=lg-mode]:checked')||{}).value)==='budget'?'budget':'draft';return {mode:md,roster:cleanRoster(window.__pendRoster||readRoster('ro-new'))}})():{}))},'League created. Share code '+code);
+  if(ok&&ref){UI[stateKey]=ref.id;UI.member=null;if(buy)await lgPay({id:ref.id,buy,ownerId:ME.uid})}
 }
+/* owner (Dec 2026): a league with a buy-in asks once, then charges it right after you join; can't afford it = you are taken back out */
+const lgBuyAsk=g=>{const b=+(g&&g.buy)||0;if(!b||(g.members||{})[ME.uid])return Promise.resolve(true);
+  if(lgBal()<b){say(`${g.name} has a ${b.toLocaleString()}-token buy-in. You have ${lgBal().toLocaleString()}.`);return Promise.resolve(false)}
+  return new Promise(res=>confirmBox('Join '+g.name+'?',`It has a <b>${b.toLocaleString()}-token</b> buy-in. The champion takes the pot. You get it back if you leave ${lgBackTxt(g)}.`,'Pay and join',()=>res(true),()=>res(false)))};
+async function lgAfterJoin(coll,id){if(coll!=='groups')return;let g=S.groups[id];
+  for(let i=0;i<20&&!g;i++){await new Promise(r=>setTimeout(r,150));g=S.groups[id]}
+  if(!g||!(+g.buy))return;if(await lgPay(Object.assign({id},g)))return;
+  say(`${g.name} has a ${(+g.buy).toLocaleString()}-token buy-in. You have ${lgBal().toLocaleString()}.`);try{await leaveGroupDoc('groups',Object.assign({id},g))}catch(_){}}
 async function joinGroup(coll,code,stateKey,quiet){
   if(needJoin('join a league'))return;
   if(!code){say('Enter an invite code');return}
   /* join through the server so non-members never need write access to a league (falls back if the function is not installed) */
   const pre=Object.values(S[coll]||{}).find(x=>x&&x.code===code);   /* full already: say so and do not join */
   if(pre&&!(pre.members||{})[ME.uid]&&(pre.size||coll==='groups')&&Object.keys(pre.members||{}).length>=lgCap(pre)){say('That league is full ('+lgCap(pre)+' teams). Ask the commissioner to add spots.');return}
+  if(pre&&!(await lgBuyAsk(pre)))return;
   if(typeof SB!=='undefined'&&SB&&ME.mode==='live'){let r=null;try{r=await SB.rpc('join_league',{p_coll:DB.collection(coll).path,p_code:code})}catch(_){}
     if(r&&r.error&&/full/i.test(r.error.message||'')){say('That league is full');return}
-    if(r&&!r.error){if(!r.data){if(quiet)return 'nf';say('No league found for that code');return}UI[stateKey]=r.data;UI.member=null;say('Joined the league');render();return}}
+    if(r&&!r.error){if(!r.data){if(quiet)return 'nf';say('No league found for that code');return}UI[stateKey]=r.data;UI.member=null;say('Joined the league');render();await lgAfterJoin(coll,r.data);return}}
   let snap;
   try{snap=await DB.collection(coll).where('code','==',code).get()}catch(_){say('Could not look that code up. Try again.');return}
   const d=snap.docs[0];
@@ -14689,8 +14948,9 @@ async function joinGroup(coll,code,stateKey,quiet){
   const g=d.data();
   if(g.members&&g.members[ME.uid]){say('You are already in that league');UI[stateKey]=d.id;render();return}
   if((g.size||coll==='groups')&&Object.keys(g.members||{}).length>=lgCap(g)){say('That league is full ('+lgCap(g)+' teams). Ask the commissioner to add spots.');return}
+  if(!pre&&!(await lgBuyAsk(g)))return;
   const ok=await act(()=>upsert(coll+'/'+d.id,{members:{[ME.uid]:NOW()}}),'Joined '+g.name);
-  if(ok){UI[stateKey]=d.id;UI.member=null}
+  if(ok){UI[stateKey]=d.id;UI.member=null;await lgAfterJoin(coll,d.id)}
 }
 document.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -14698,14 +14958,14 @@ document.addEventListener('submit',async e=>{
   if(id==='create-form'){if(e.target.dataset.step!=='2'){lgStep(2);return}const n=$('#new-name').value.trim();if(!n){lgStep(1);say('Give your league a name first');return}
     if(!myProfile()){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'create',n,m:(document.querySelector('input[name=lg-mode]:checked')||{}).value||'draft',r:readRoster('ro-new'),s:newSize()}))}catch(_){}}
     UI.lgp=null;if((document.querySelector('input[name=lg-mode]:checked')||{}).value==='pk'){if(needJoin('start a league'))return;const now=NOW();let ref=null;
-      const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,createdAt:now,kind:'pk',sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()})},'League created. Send your friends the code.');
+      const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,cb:ME.uid,createdAt:now,kind:'pk',sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()})},'League created. Send your friends the code.');
       if(ok&&ref){UI.pkli=ref.id;UI.lgk='pk';UI.cl=null;UI.lgNew={k:'pk',id:ref.id};render();window.scrollTo(0,0)}return}
     const gi0=UI.gi;await createGroup('groups',n,'gi');if(UI.gi&&UI.gi!==gi0){UI.cl=null;UI.lgNew={k:'g',id:UI.gi};UI.lgTab='matchup'}UI.lgk='';render();window.scrollTo(0,0)}
   else if(id==='join-form'){const c=$('#join-code').value.trim().toUpperCase();if(!myProfile()&&c){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'join',c}))}catch(_){}}
     UI.lgp=null;if(await joinGroup('groups',c,'gi',true)==='nf'){if(await joinGroup('fgroups',c,'pkli',true)==='nf')say('No league found for that code');else{UI.lgk='pk';render()}}else{UI.lgk='';render()}}
   else if(id==='pkl-create'){const n=$('#pkl-name').value.trim();if(!n){say('Give your league a name first');return}
     if(needJoin('start a league'))return;const now=NOW();let ref=null;
-    const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,createdAt:now,kind:'pk',sec:newSec('pkl-sec'),members:{[ME.uid]:now}})},'League created. Send your friends the code.');
+    const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,cb:ME.uid,createdAt:now,kind:'pk',sec:newSec('pkl-sec'),members:{[ME.uid]:now}})},'League created. Send your friends the code.');
     if(ok&&ref){UI.pkli=ref.id;UI.pklNew=false;render()}}
   else if(id==='pkl-join'){const c=$('#pkl-code').value.trim().toUpperCase();UI.pklNew=false;await joinGroup('fgroups',c,'pkli');render()}
   else if(id==='fcreate-form'){const n=$('#fnew-name').value.trim();if(!n){say('Give your league a name first');return}await createGroup('fgroups',n,'fi')}
@@ -14832,10 +15092,15 @@ document.addEventListener('click',e=>{
     });
   }else if(a==='delGroup'||a==='leaveGroup'){
     const coll=t.dataset.coll,g=(coll==='groups'?S.groups:S.fgroups)[t.dataset.id];if(!g)return;
-    if(a==='delGroup')confirmBox('Delete '+g.name+'?','This deletes the league for all '+Object.keys(g.members).length+' members, with its lineups, matchups and standings. It cannot be undone.','Delete league',async()=>{
+    /* owner (Dec 2026): buy-ins come back if the league is deleted before a champion (lgd), or if you leave before the draft (r) */
+    const buy=coll==='groups'?+g.buy||0:0,paid=buy&&lgPaid(ME.uid,g.id),champ=buy?(()=>{try{return lgChamp(g)}catch(_){return null}})():null,
+      last=Object.keys(g.members).length<=1,back=paid&&(!lgBuyLock(g)),refAll=buy&&!champ&&lgPaid(ME.uid,g.id)&&!Object.keys(g.members).some(u=>+(lgOf(u,'lgb')[g.id]||{}).w);
+    if(a==='delGroup')confirmBox('Delete '+g.name+'?','This deletes the league for all '+Object.keys(g.members).length+' members, with its lineups, matchups and standings.'+(refAll?' Every buy-in is refunded.':'')+' It cannot be undone.','Delete league',async()=>{
+      if(refAll)try{await lgSave('lgd',g.id,NOW())}catch(_){say('That did not save. Try again.');return}
       if(await act(()=>delDoc(coll+'/'+g.id),g.name+' was deleted')){UI.gi=null;UI.fi=null}
     });
-    else confirmBox('Leave '+g.name+'?','You come off this league’s standings. You can rejoin later with the invite code.','Leave league',async()=>{
+    else confirmBox('Leave '+g.name+'?','You come off this league’s standings. You can rejoin later with the invite code.'+(paid?(back?` Your ${buy.toLocaleString()}-token buy-in comes back.`:last&&!champ?' You are the last team, so every buy-in is refunded.':' Your buy-in stays in the pot.'):''),'Leave league',async()=>{
+      if(paid&&(back||(last&&!champ)))try{await lgSave(back?'lgb':'lgd',g.id,back?{r:1}:NOW())}catch(_){say('That did not save. Try again.');return}
       if(await act(()=>leaveGroupDoc(coll,g),'You left '+g.name)){UI.gi=null;UI.fi=null}
     });
   }

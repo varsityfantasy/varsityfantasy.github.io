@@ -37,7 +37,6 @@ class BlackHoleMap {
     this.btnHome = this.button('⌂ Home', () => this.home()); this.btnBack = this.button('← All groups', () => this.home()); this.btnBack.style.display = 'none';
     this.hud = document.createElement('div'); this.hud.className = 'vbh-hud'; host.appendChild(this.hud);
     this.tip = document.createElement('div'); this.tip.className = 'vbh-tip'; host.appendChild(this.tip);
-    this.pill = document.createElement('button'); this.pill.className = 'vbh-pill'; this.pill.textContent = 'Varsity'; this.pill.onclick = () => this.home(); host.appendChild(this.pill);
     this.cam = { yaw: 0.6, pitch: 0.13, dist: 1450, tx: 0, ty: 0, tz: 0 };
     this.goal = { yaw: 0.6, pitch: 0.13, dist: 1450, tx: 0, ty: 0, tz: 0 };
     this.t = 0; this.last = 0; this.lastInput = -1e9; this.stars = []; this.groups = []; this.links = []; this.web = [];
@@ -273,7 +272,6 @@ class BlackHoleMap {
     x.globalCompositeOperation = 'source-over';
     this.drawLabels(x);
     this.pickHover(sp);
-    if (o) { this.pill.style.display = ''; this.pill.style.left = o[0] + 'px'; this.pill.style.top = (o[1] + 62 * o[2] * 2.2) + "px"; } else this.pill.style.display = 'none';
   }
   drawComets(x) {
     for (const cm of this.comets) {

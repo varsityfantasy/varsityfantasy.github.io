@@ -49,7 +49,7 @@ function lgStep(n){const f=document.getElementById('create-form'),i=document.get
   window.scrollTo(0,0);if(n===1)i.focus()}
 function lgKeep(e){const f=e.target&&e.target.closest&&e.target.closest('#create-form');if(!f)return;const c=UI.cl||(UI.cl={step:1});areaSync('new-sec');
   const i=document.getElementById('new-name'),m=f.querySelector('input[name=lg-mode]:checked'),sc=document.getElementById('new-sec');
-  c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sz=document.getElementById('new-size');if(sz)c.size=+sz.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
+  c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sz=document.getElementById('new-size');if(sz)c.size=+sz.value;const nb=document.getElementById('new-buy');if(nb)c.buy=+nb.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
 document.addEventListener('input',lgKeep);
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='lg-cap')return;const g=S.groups[t.dataset.gid];if(!g||g.ownerId!==ME.uid)return;
   const v=Math.max(Object.keys(g.members).length,Math.min(LG_MAX,+t.value||LG_SIZE));act(()=>upsert('groups/'+g.id,{size:v}),'League now holds '+v+' teams')});document.addEventListener('change',lgKeep);
@@ -60,19 +60,31 @@ const newSize=()=>{const e=document.getElementById('new-size');return Math.min(L
 async function createGroup(coll,name,stateKey){
   if(needJoin('start a league'))return;
   const code=makeCode(name,'GRP'),now=NOW();
+  /* owner (Dec 2026): optional token buy-in, winner take all; the creator pays it too. cb = who created it (earns +100 per member who joins) */
+  const nb=document.getElementById('new-buy'),buy=coll==='groups'&&nb&&lgBuyOk()&&LG_BUYS.includes(+nb.value)?+nb.value:0;
+  if(buy&&lgBal()<buy){say('You need '+buy.toLocaleString()+' tokens for that buy-in. You have '+lgBal().toLocaleString()+'.');return}
   let ref=null;
-  const ok=await act(async()=>{ref=await DB.collection(coll).add(Object.assign({name,code,ownerId:ME.uid,createdAt:now,sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()},coll==='groups'?(()=>{const md=(window.__pendMode||(document.querySelector('input[name=lg-mode]:checked')||{}).value)==='budget'?'budget':'draft';return {mode:md,roster:cleanRoster(window.__pendRoster||readRoster('ro-new'))}})():{}))},'League created. Share code '+code);
-  if(ok&&ref){UI[stateKey]=ref.id;UI.member=null}
+  const ok=await act(async()=>{ref=await DB.collection(coll).add(Object.assign({name,code,ownerId:ME.uid,cb:ME.uid,createdAt:now,sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()},buy?{buy}:{},coll==='groups'?(()=>{const md=(window.__pendMode||(document.querySelector('input[name=lg-mode]:checked')||{}).value)==='budget'?'budget':'draft';return {mode:md,roster:cleanRoster(window.__pendRoster||readRoster('ro-new'))}})():{}))},'League created. Share code '+code);
+  if(ok&&ref){UI[stateKey]=ref.id;UI.member=null;if(buy)await lgPay({id:ref.id,buy,ownerId:ME.uid})}
 }
+/* owner (Dec 2026): a league with a buy-in asks once, then charges it right after you join; can't afford it = you are taken back out */
+const lgBuyAsk=g=>{const b=+(g&&g.buy)||0;if(!b||(g.members||{})[ME.uid])return Promise.resolve(true);
+  if(lgBal()<b){say(`${g.name} has a ${b.toLocaleString()}-token buy-in. You have ${lgBal().toLocaleString()}.`);return Promise.resolve(false)}
+  return new Promise(res=>confirmBox('Join '+g.name+'?',`It has a <b>${b.toLocaleString()}-token</b> buy-in. The champion takes the pot. You get it back if you leave ${lgBackTxt(g)}.`,'Pay and join',()=>res(true),()=>res(false)))};
+async function lgAfterJoin(coll,id){if(coll!=='groups')return;let g=S.groups[id];
+  for(let i=0;i<20&&!g;i++){await new Promise(r=>setTimeout(r,150));g=S.groups[id]}
+  if(!g||!(+g.buy))return;if(await lgPay(Object.assign({id},g)))return;
+  say(`${g.name} has a ${(+g.buy).toLocaleString()}-token buy-in. You have ${lgBal().toLocaleString()}.`);try{await leaveGroupDoc('groups',Object.assign({id},g))}catch(_){}}
 async function joinGroup(coll,code,stateKey,quiet){
   if(needJoin('join a league'))return;
   if(!code){say('Enter an invite code');return}
   /* join through the server so non-members never need write access to a league (falls back if the function is not installed) */
   const pre=Object.values(S[coll]||{}).find(x=>x&&x.code===code);   /* full already: say so and do not join */
   if(pre&&!(pre.members||{})[ME.uid]&&(pre.size||coll==='groups')&&Object.keys(pre.members||{}).length>=lgCap(pre)){say('That league is full ('+lgCap(pre)+' teams). Ask the commissioner to add spots.');return}
+  if(pre&&!(await lgBuyAsk(pre)))return;
   if(typeof SB!=='undefined'&&SB&&ME.mode==='live'){let r=null;try{r=await SB.rpc('join_league',{p_coll:DB.collection(coll).path,p_code:code})}catch(_){}
     if(r&&r.error&&/full/i.test(r.error.message||'')){say('That league is full');return}
-    if(r&&!r.error){if(!r.data){if(quiet)return 'nf';say('No league found for that code');return}UI[stateKey]=r.data;UI.member=null;say('Joined the league');render();return}}
+    if(r&&!r.error){if(!r.data){if(quiet)return 'nf';say('No league found for that code');return}UI[stateKey]=r.data;UI.member=null;say('Joined the league');render();await lgAfterJoin(coll,r.data);return}}
   let snap;
   try{snap=await DB.collection(coll).where('code','==',code).get()}catch(_){say('Could not look that code up. Try again.');return}
   const d=snap.docs[0];
@@ -80,8 +92,9 @@ async function joinGroup(coll,code,stateKey,quiet){
   const g=d.data();
   if(g.members&&g.members[ME.uid]){say('You are already in that league');UI[stateKey]=d.id;render();return}
   if((g.size||coll==='groups')&&Object.keys(g.members||{}).length>=lgCap(g)){say('That league is full ('+lgCap(g)+' teams). Ask the commissioner to add spots.');return}
+  if(!pre&&!(await lgBuyAsk(g)))return;
   const ok=await act(()=>upsert(coll+'/'+d.id,{members:{[ME.uid]:NOW()}}),'Joined '+g.name);
-  if(ok){UI[stateKey]=d.id;UI.member=null}
+  if(ok){UI[stateKey]=d.id;UI.member=null;await lgAfterJoin(coll,d.id)}
 }
 document.addEventListener('submit',async e=>{
   e.preventDefault();
@@ -89,14 +102,14 @@ document.addEventListener('submit',async e=>{
   if(id==='create-form'){if(e.target.dataset.step!=='2'){lgStep(2);return}const n=$('#new-name').value.trim();if(!n){lgStep(1);say('Give your league a name first');return}
     if(!myProfile()){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'create',n,m:(document.querySelector('input[name=lg-mode]:checked')||{}).value||'draft',r:readRoster('ro-new'),s:newSize()}))}catch(_){}}
     UI.lgp=null;if((document.querySelector('input[name=lg-mode]:checked')||{}).value==='pk'){if(needJoin('start a league'))return;const now=NOW();let ref=null;
-      const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,createdAt:now,kind:'pk',sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()})},'League created. Send your friends the code.');
+      const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,cb:ME.uid,createdAt:now,kind:'pk',sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()})},'League created. Send your friends the code.');
       if(ok&&ref){UI.pkli=ref.id;UI.lgk='pk';UI.cl=null;UI.lgNew={k:'pk',id:ref.id};render();window.scrollTo(0,0)}return}
     const gi0=UI.gi;await createGroup('groups',n,'gi');if(UI.gi&&UI.gi!==gi0){UI.cl=null;UI.lgNew={k:'g',id:UI.gi};UI.lgTab='matchup'}UI.lgk='';render();window.scrollTo(0,0)}
   else if(id==='join-form'){const c=$('#join-code').value.trim().toUpperCase();if(!myProfile()&&c){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'join',c}))}catch(_){}}
     UI.lgp=null;if(await joinGroup('groups',c,'gi',true)==='nf'){if(await joinGroup('fgroups',c,'pkli',true)==='nf')say('No league found for that code');else{UI.lgk='pk';render()}}else{UI.lgk='';render()}}
   else if(id==='pkl-create'){const n=$('#pkl-name').value.trim();if(!n){say('Give your league a name first');return}
     if(needJoin('start a league'))return;const now=NOW();let ref=null;
-    const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,createdAt:now,kind:'pk',sec:newSec('pkl-sec'),members:{[ME.uid]:now}})},'League created. Send your friends the code.');
+    const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,cb:ME.uid,createdAt:now,kind:'pk',sec:newSec('pkl-sec'),members:{[ME.uid]:now}})},'League created. Send your friends the code.');
     if(ok&&ref){UI.pkli=ref.id;UI.pklNew=false;render()}}
   else if(id==='pkl-join'){const c=$('#pkl-code').value.trim().toUpperCase();UI.pklNew=false;await joinGroup('fgroups',c,'pkli');render()}
   else if(id==='fcreate-form'){const n=$('#fnew-name').value.trim();if(!n){say('Give your league a name first');return}await createGroup('fgroups',n,'fi')}
@@ -223,10 +236,15 @@ document.addEventListener('click',e=>{
     });
   }else if(a==='delGroup'||a==='leaveGroup'){
     const coll=t.dataset.coll,g=(coll==='groups'?S.groups:S.fgroups)[t.dataset.id];if(!g)return;
-    if(a==='delGroup')confirmBox('Delete '+g.name+'?','This deletes the league for all '+Object.keys(g.members).length+' members, with its lineups, matchups and standings. It cannot be undone.','Delete league',async()=>{
+    /* owner (Dec 2026): buy-ins come back if the league is deleted before a champion (lgd), or if you leave before the draft (r) */
+    const buy=coll==='groups'?+g.buy||0:0,paid=buy&&lgPaid(ME.uid,g.id),champ=buy?(()=>{try{return lgChamp(g)}catch(_){return null}})():null,
+      last=Object.keys(g.members).length<=1,back=paid&&(!lgBuyLock(g)),refAll=buy&&!champ&&lgPaid(ME.uid,g.id)&&!Object.keys(g.members).some(u=>+(lgOf(u,'lgb')[g.id]||{}).w);
+    if(a==='delGroup')confirmBox('Delete '+g.name+'?','This deletes the league for all '+Object.keys(g.members).length+' members, with its lineups, matchups and standings.'+(refAll?' Every buy-in is refunded.':'')+' It cannot be undone.','Delete league',async()=>{
+      if(refAll)try{await lgSave('lgd',g.id,NOW())}catch(_){say('That did not save. Try again.');return}
       if(await act(()=>delDoc(coll+'/'+g.id),g.name+' was deleted')){UI.gi=null;UI.fi=null}
     });
-    else confirmBox('Leave '+g.name+'?','You come off this league’s standings. You can rejoin later with the invite code.','Leave league',async()=>{
+    else confirmBox('Leave '+g.name+'?','You come off this league’s standings. You can rejoin later with the invite code.'+(paid?(back?` Your ${buy.toLocaleString()}-token buy-in comes back.`:last&&!champ?' You are the last team, so every buy-in is refunded.':' Your buy-in stays in the pot.'):''),'Leave league',async()=>{
+      if(paid&&(back||(last&&!champ)))try{await lgSave(back?'lgb':'lgd',g.id,back?{r:1}:NOW())}catch(_){say('That did not save. Try again.');return}
       if(await act(()=>leaveGroupDoc(coll,g),'You left '+g.name)){UI.gi=null;UI.fi=null}
     });
   }

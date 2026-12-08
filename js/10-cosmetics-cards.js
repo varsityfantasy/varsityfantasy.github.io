@@ -217,7 +217,7 @@ const SPEC={
   captain:{n:'Captain',c:'#2EE6C5',pc:{e:3,l:5,m:7,x:10},u:'%',tag:'TEAMMATES',w:'Every teammate’s props',d:'Wears the C. Every one of his teammates gets an extra boost on their props.'},
   hometurf:{n:'Home Turf',c:'#9BE15D',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'HOME GAMES',w:'His props in home games',d:'Defend the field. Extra boost on his props when his team is at home.'}};
 const ARC_OLD={e:2,l:4,m:8}; /* owner Nov 29: old Arcade card payout, kept only for the token history (inv.arcKeep) */
-const SPC_PACK={rookie:1,player:2.5,team:5,cards:10,champs:25};   /* % of Epic+ cards in ordinary packs that come out as a special card */
+const SPC_PACK={rookie:3,player:7.5,team:10,cards:20,champs:40};   /* % chance an ordinary pack has one special card (Epic+). v1015 (owner): 3 / 7.5 / 10 / 20 / 40 */
 function specRaw(u,st,key){const c=(invOf(u).cards||{})['sc:'+st+':'+key];if(!c)return '';let r='';if(typeof c==='string')r=SPC_R.includes(c)?c:'';else for(const x of SPC_R)if(c[x])r=x;return r?specCap('sc:'+st+':'+key,r):''}
 function specProp(u,key,ctx){let t=0;const p=pByKey(key),g=ctx&&ctx.game;
   for(const st of Object.keys(SPEC)){if(st==='captain')continue;const r=specRaw(u,st,key);if(!r)continue;const v=SPEC[st].pc[r]||0;

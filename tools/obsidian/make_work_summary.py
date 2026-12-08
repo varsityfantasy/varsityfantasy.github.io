@@ -17,6 +17,7 @@ from _vaultio import open  # noqa: E402,A001  (written only when changed)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VAULT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/Documents/Varsity Maps')
 AUTHOR = 'Zed Hornby'
+OBS = ('tools/obsidian/',)
 
 
 def short(s):
@@ -31,16 +32,19 @@ def short(s):
 
 
 def main():
-    out = subprocess.run(['git', 'log', '--no-merges', '--author=' + AUTHOR, '--format=%ad\t%s', '--date=format:%a %b %-d %Y'],
+    out = subprocess.run(['git', 'log', '--no-merges', '--author=' + AUTHOR, '--format=@@%ad\t%s', '--date=format:%a %b %-d %Y', '--name-only'],
                          cwd=ROOT, capture_output=True, text=True).stdout
     days = OrderedDict()
-    for line in out.splitlines():
-        day, _, subj = line.partition('\t')
+    for chunk in out.split('@@')[1:]:
+        head, *files = [l for l in chunk.splitlines() if l.strip()]
+        day, _, subj = head.partition('\t')
+        if files and all(f.startswith(OBS) for f in files) or re.search(r'^(Black hole map|Obsidian)\b|Obsidian vault', subj):
+            continue   # owner: work on the Obsidian vault itself is not app work
         days.setdefault(day, []).append(short(subj))
     n = sum(len(v) for v in days.values())
     lines = ['---', 'tags: [work, lead]', '---', '# Work summary',
              'Every change Zed shipped, newest first: one line each. Rebuilt from git on every build '
-             '(history in git starts Dec 6 2026; scores/stats bots and other people are left out).', '',
+             '(history in git starts Dec 6 2026; Obsidian vault work, scores/stats bots and other people are left out).', '',
              '**%d changes over %d days**' % (n, len(days)), '']
     for day, items in days.items():
         lines += ['## %s (%d)' % (day, len(items))]

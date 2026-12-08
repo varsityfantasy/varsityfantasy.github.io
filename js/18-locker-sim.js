@@ -27,7 +27,7 @@ function activeCard(){
   /* v457: compact; first 3 rows, the rest behind one button */
   const all=[...pk.map(x=>[pkRow(x),'Pick ’em']),...pp.map(x=>[ppRow(x),'Player Props']),...par.map(b=>[parRow(b),'Parlays'])],cap=UI.apOpen?all.length:3;
   let last='',body='';all.slice(0,cap).forEach(([h,l])=>{if(l!==last){body+=`<div class="act-l">${l} <span class="muted">${all.filter(y=>y[1]===l).length}</span></div>`;last=l}body+=h});
-  return `<section class="card bt-mine act-picks"><div class="qh"><h3>Active picks</h3>${n?`<span class="muted">${n} open · ${tk(wag)} wagered</span>`:''}</div>${n?body+(all.length>3?`<button type="button" class="btn sm ghost bt-more" data-act="apMore">${UI.apOpen?'Show less':'Show all '+all.length+' picks'}</button>`:''):'<p class="muted">Nothing open right now. Your Pick ’em picks and player props show here until they are settled.</p>'}</section>`;
+  return `<section class="card bt-mine act-picks${n?'':' act-0'}"><div class="qh"><h3>Active picks</h3><span class="muted">${n?`${n} open · ${tk(wag)} wagered`:'None open'}</span></div>${n?body+(all.length>3?`<button type="button" class="btn sm ghost bt-more" data-act="apMore">${UI.apOpen?'Show less':'Show all '+all.length+' picks'}</button>`:''):''}</section>`;
 }
 function mgBoard(title,rows,empty,sub){
   if(!rows.length)return `<section class="card bt-board"><div class="qh"><h3>${title}</h3></div><p class="muted">${empty||'No one is on the board yet. Lock in a pick to be first.'}</p></section>`;
@@ -45,7 +45,7 @@ function resCard(hist,label){
 function wkOrder(arr){return [...new Set(arr.filter(g=>!gDone(g)).map(g=>g.w))].sort((a,b)=>a-b)}
 function recordCard(results){
   const n=results.length,w=results.filter(x=>x==='won').length,l=results.filter(x=>x==='lost').length,dec=w+l,pct=dec?Math.round(w/dec*100):null,open=results.filter(x=>x==='open').length;
-  return `<section class="card bt-rec"><div class="bt-rc"><b>${n}</b><small>${n===1?'game':'games'} predicted</small></div><div class="bt-rc"><b>${w}-${l}</b><small>${dec?'right-wrong':'no results yet'}</small></div><div class="bt-rc"><b>${pct===null?'-':pct+'%'}</b><small>correct${open?`, ${open} still open`:''}</small></div></section>`;
+  return `<section class="card bt-rec"><div class="bt-rc"><b>${n}</b><small>Predicted</small></div><div class="bt-rc bt-rc-wl${w?' on':''}"><b>${w}-${l}</b><small>Right-wrong</small></div><div class="bt-rc"><b>${pct===null?'-':pct+'%'}</b><small>${open?`Correct · ${open} open`:'Correct'}</small></div></section>`;
 }
 /* only the next week of games is drawn at first (a basketball season is ~1,400 games, far too many for a phone),
    and Show more adds the following week each time */

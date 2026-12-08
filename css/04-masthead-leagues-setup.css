@@ -355,3 +355,20 @@ html.dx-on #toast.top{top:auto!important;bottom:calc(190px + env(safe-area-inset
 .dx-ap{display:flex;align-items:center;gap:8px;font-size:13px!important;color:var(--muted)!important;height:40px}
 .dx-tg{width:36px;height:22px;border-radius:11px;background:var(--tint);position:relative;flex:none;transition:background .15s}
 .dx-tg::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:left .15s}
+
+/* ---------- League tokens (Dec 2026): buy-in pot, weekly wager, commissioner reward line (js/29 lgPotHTML, wgCardHTML) ---------- */
+.lgt-pot{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,194,61,.28)}
+.lgt-pot>div{display:flex;flex-direction:column;align-items:flex-start;min-width:72px}
+.lgt-pot small{font:600 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lgt-pot>div b{font:900 28px/1.05 var(--f-display);color:var(--accent)}
+.lgt-pot>div span{font:500 12px/1 var(--f-body);color:var(--muted)}
+.lgt-pot p{margin:0;min-width:0;font:400 13px/1.35 var(--f-body);color:var(--muted)}
+.lgt-pot p b{display:block;color:var(--ink);font:700 14px/1.3 var(--f-body)}
+.lgt-pot p small{display:block;margin-top:2px;font:400 13px/1.35 var(--f-body);letter-spacing:0;text-transform:none}
+.lgt-wg p{margin:0 0 10px;font:400 14px/1.4 var(--f-body)}
+.lgt-wg p:last-child{margin-bottom:0}
+.lgt-wg .gbtns{display:flex;gap:8px;flex-wrap:wrap}
+.lgt-amt{margin:0 0 10px}
+.lgt-rew{margin:0 0 12px!important;font:700 14px/1.3 var(--f-body)!important;color:var(--accent)!important}
+.lgt-rew.lgt-mu{font-weight:400!important;color:var(--muted)!important}
+#create-form:has(input[name=lg-mode][value=pk]:checked) .lg5-buy{display:none}

@@ -12,6 +12,7 @@ function viewGroups0(){
         <div class="lg-modes" role="radiogroup" aria-label="League format">${md('draft','Snake draft','Take turns picking real players. Each player is on one team.')}${md('pk','Weekly Pick ’em','Pick the winner of every game. Best percent correct wins. No draft.')}${md('budget','Budget','Build a team under '+money(CAP_FULL)+'. Friends can pick the same players.')}</div>
         <label class="lg5-size"><span><b>Teams</b><small>The league is full once this many have joined.</small></span><select id="new-size" aria-label="Number of teams">${Array.from({length:LG_MAX-1},(_,i)=>i+2).map(n=>`<option value="${n}"${n===(+cl.size||LG_SIZE)?' selected':''}>${n}</option>`).join('')}</select></label>
         <details class="ro-wrap lg5-ro" id="ro-new-d"${cl.roOpen?' open':''}><summary><span><b>Roster spots</b><small id="ro-new-sum">${esc(rosterText(cl.ro||ROSTER_DEFAULT))}</small></span><em>Edit</em></summary><p>Bench players do not score. Swap them into a starting spot any time after the draft.</p>${rosterPickerHTML('ro-new',cl.ro||ROSTER_DEFAULT)}</details>
+        ${lgBuyOk()?`<label class="lg5-size lg5-buy"><span><b>Buy-in</b><small>Tokens every team pays to join. The champion takes the pot.</small></span><select id="new-buy" aria-label="Buy-in in tokens">${LG_BUYS.map(v=>`<option value="${v}"${v===(+cl.buy||0)?' selected':''}>${v?v.toLocaleString():'Off'}</option>`).join('')}</select></label>`:''}
         ${areaSel('new-sec',cl.sec||secOfProfile(myProfile()))}
         <button class="btn fz-go" type="submit">Create league</button></div></form>`;
   const joinForm=`<form class="lg5-flow" id="join-form"><div class="lg5-st"><h2>Join a league</h2><p>Type the invite code a friend sent you.</p>
@@ -34,7 +35,7 @@ function viewGroups0(){
     const bar=`<div class="fz-bar fz-top lg5-fb">${nw?'':`<button class="fz-chip fz-bk" data-act="lgBack">${FZI.back}Back</button>`}<span class="fz-now" id="lg5-stp">${nw?'Step 3 of 3':lp==='new'?'Step '+(cl.step===2?2:1)+' of 3':''}</span></div>`;
     if(!nw)return bar+(lp==='new'?newForm:joinForm);
     return bar+`<section class="lg5-flow"><div class="lg5-st"><h2>Invite your friends</h2><p>${esc(nw.name)} is ready. Send your friends this code. They tap Join with code in Fantasy and type it in.${refQ()?` Friends new to Varsity who sign up from your text get ${refPayTxt()}, and so do you.`:''}</p>
-      <div class="lg5-code"><code id="code">${esc(nw.code)}</code><button class="fz-chip" data-act="copy" data-code="${esc(nw.code)}">Copy</button></div>
+      <div class="lg5-code"><code id="code">${esc(nw.code)}</code><button class="fz-chip" data-act="copy" data-code="${esc(nw.code)}">Copy</button></div>${nw.cb===ME.uid?`<p class="lgt-rew">+${LG_REW} tokens for each friend who joins</p>`:''}${+nw.buy?`<p class="lgt-rew lgt-mu">Buy-in ${(+nw.buy).toLocaleString()} tokens a team. The champion takes the pot.</p>`:''}
       <button class="btn fz-go" data-act="${nwK==='pk'?'pklInv':'smsInv'}" data-gid="${esc(UI.lgNew.id)}">Text invite</button>
       <button class="lg5-skip" data-act="lgNewDone">Go to league</button></div></section>`;
   }
@@ -109,13 +110,13 @@ function viewGroups0(){
   const head=`<div class="lg5-hd"><div class="fz-bar fz-top"><div class="fz-sww"><button class="lg5-nm" data-act="lgMenu" aria-haspopup="menu" aria-expanded="${!!UI.lgMenu}" aria-label="${esc(g.name)}. Switch league"><span>${esc(g.name)}</span>${FZI.caret}</button>${menu}</div><button class="fz-chip" data-act="ltab" data-v="mock">${FZI.mock}Mock draft</button></div><p>${meta}</p></div>`;
   const preMu=`<section class="fz-mu"><div class="fz-meta"><span>Week ${cw}</span><span>${ids.length<2?'Waiting for teams':'After the draft'}</span></div><p class="fz-msg">${ids.length<2?`You need at least one opponent. Send your friends the invite code <b class="lg-code">${esc(g.code)}</b>.`:'Matchups start once the draft is done. Each week you face one team, and the higher lineup total wins.'}</p>${ids.length<2?`<div class="fz-ib"><button class="fz-chip" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy code</button></div>`:''}</section>`;
   const invCard=`<section class="lg5-inv"><div class="lg5-code"><span><small>Invite code</small><code id="code">${esc(g.code)}</code></span><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy</button></div>
-      <p>Friends tap Join with code in Fantasy and type it in. ${ids.length} ${ids.length===1?'team':'teams'} so far, up to ${lgCap(g)}.</p>${ids.length<lgCap(g)?`<button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button>`:''}</section>`;
+      <p>Friends tap Join with code in Fantasy and type it in. ${ids.length} ${ids.length===1?'team':'teams'} so far, up to ${lgCap(g)}.</p>${g.cb===ME.uid?`<p class="lgt-rew">+${LG_REW} tokens for each friend who joins</p>`:''}${ids.length<lgCap(g)?`<button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button>`:''}</section>`;
   const setRow=UI.lgSet?lgSettingsHTML(g):`<button class="fz-more" data-act="lgSet" aria-expanded="false"><span><b>League settings</b><small>Format, roster, draft, playoffs and scoring rules</small></span>${FZI.chev}</button>`;
   const rc=refCard(),foot=`<div class="lg-foot"><span class="muted">${own?'You started '+esc(g.name)+'. Deleting it removes it for every team.':'You can rejoin later with the invite code.'}</span><button class="btn sm danger" data-act="${own?'delGroup':'leaveGroup'}" data-coll="groups" data-id="${esc(g.id)}">${own?'Delete league':'Leave league'}</button></div>`;
   const pane=tab==='lineup'?luSec+tradesHTML(g)
     :tab==='standings'?standings+poHTML(g)+(drDone?drH:'')
-    :tab==='league'?invCard+chatHTML(g)+setRow+trophyCard(g,st)+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot
-    :(played?matchup:preMu)+weeklyHTML(g)+matchupsHTML(g);
+    :tab==='league'?invCard+lgPotHTML(g)+chatHTML(g)+setRow+trophyCard(g,st)+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot
+    :lgPotHTML(g)+(played?matchup+wgCardHTML(g):preMu)+weeklyHTML(g)+matchupsHTML(g);
   const TABS=[['matchup','Matchup'],['lineup','Lineup'],['standings','Standings'],['league','League']];
   return `${head}${drCard}<div class="lg5-seg" role="tablist" aria-label="League">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-act="lgTab" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="lg5-pane" data-tab="${tab}">${pane}</div>`;

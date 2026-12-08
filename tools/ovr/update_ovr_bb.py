@@ -1,9 +1,10 @@
 """Basketball overalls, every section in every state (owner, Nov 28 2026, v789). usage: python3 tools/ovr/update_ovr_bb.py [dump dir] [--reset]
 --reset (owner Dec 8, run once): players with games this season get exactly this season's score, no old-rating pull and no weekly cap; the next normal run caps at 3.5 a week from there.
 Same engine as update_ovr.py: statewide team ratings, each game's stats weighted by the opponent (scaled within the section), players ranked
-in their section, 60% fantasy points per game / 30% position stats per game / 10% season total, teammates have stats but he has none = 0.
+in their section with ALL positions together (owner Dec 8): 70% fantasy points per game played (opponent-adjusted, blended with 3 games of the
+section average so 1-2 game players don't jump) / 20% all-around (how many of pts, reb, ast, stl, blk, 3s he is clearly above most players in) / 10% season total.
 This season counts against a starting rating (old overall pulled 15% to average, new player 62) that is worth 4 games. First run: at most 5
-from the old number; after that at most 3.5 per new week. Playoff loss (from Feb 13) locks. 99 only if earned, 6+ games, at most 1 per 400 players per section, rounded up (owner Dec 6, v961). Seniors are not removed.
+from the old number; after that at most 3.5 per new week. Playoff loss (from Feb 13) locks. 99 only if earned, 6+ games, at most 1 per 375 players per section, rounded up (owner Dec 8). Seniors are not removed.
 Writes ovr.js bb, ovr/bb-<section>.json, tools/data/ovr_state_bb.json."""
 import os, sys, json, glob, subprocess, tempfile, collections, datetime as dt, re
 import numpy as np
@@ -18,9 +19,8 @@ STEP, FIRST, PULL, PRIOR_G, NEW, PO = 3.5, 5, .15, 4, 62, '2027-02-13'
 W1 = dt.date(2026, 11, 9); SEASON = 2026
 STATE = 'tools/data/ovr_state_bb.json'
 EARN99, MIN99G = 98.5, 6   # owner Dec 6: a 99 must be earned (score rounds to 99) with 6+ games
-def MAX99(n): return -(-n // 400)   # owner Dec 6 (v961): at most 1 per 400 players per section, rounded UP (1,225 -> 4); a max, not a quota
+def MAX99(n): return -(-n // 375)   # owner Dec 8: at most 1 per 375 players per section, rounded UP (1,248 -> 4); a max, not a quota
 OUTSIDE = json.load(open('tools/data/outside_teams.json'))['bb']
-KEY = {'PG': ['pts', 'ast', 'stl'], 'SG': ['pts', 'tpm', 'stl'], 'SF': ['pts', 'reb', 'stl'], 'PF': ['reb', 'pts', 'blk'], 'C': ['reb', 'blk', 'pts']}
 low = lambda s: re.sub(r'[^a-z]', '', s.lower())
 LO, HI = '2026-11-01', '2027-07-01'   # owner Dec 6: games before Nov 1 (summer/fall circuit) do not count; the same game twice counts once
 secg = {f.split('/')[3]: CL.dedupe_games([x for x in json.load(open(f))['games'] if LO <= x['date'][:10] < HI]) for f in glob.glob('api/v1/sections/*/bb/games.json')}
@@ -86,19 +86,18 @@ def section(sec):
                 if isinstance(v, (int, float)): st[k] += v * m
         rows.append(dict(key=p['key'], sub=p['sub'], tot=tot, n=n, st=st, lvl=.75 * ((np.mean(ms[s]) if ms[s] else 1) - 1), played=len(mine)))
     target = {}
-    if rows:
-        grp = collections.defaultdict(list)
-        for r in rows: grp[r['sub']].append(r)
-        for g, L in grp.items():
-            mean = sum(r['tot'] for r in L) / sum(r['n'] for r in L)
-            a = np.array([(r['tot'] + 3 * mean) / (r['n'] + 3) for r in L]); b = np.array([r['tot'] for r in L])
-            kp = np.mean([pctiles([r['st'].get(k, 0) / (r['n'] + 3) for r in L]) for k in KEY.get(g, KEY['SF'])], axis=0)
-            for i, r in enumerate(L): r['za'] = (a[i] - a.mean()) / (a.std() or 1); r['zb'] = (b[i] - b.mean()) / (b.std() or 1); r['pk'] = kp[i]
-        A = pctiles([r['za'] for r in rows]); B = pctiles([r['zb'] for r in rows])
-        C = pctiles([.6 * A[i] + .1 * B[i] + .3 * r['pk'] for i, r in enumerate(rows)]); S = pctiles([r['lvl'] for r in rows]); ml = np.mean([r['lvl'] for r in rows])
+    if rows:   # owner Dec 8: basketball players are compared across ALL positions; fantasy points per game lead, single stats don't
+        CATS = [k for k in ('pts', 'reb', 'ast', 'stl', 'blk', 'tpm') if any(r['st'].get(k) for r in rows)]   # 3s are not in every section's box scores
+        mean = sum(r['tot'] for r in rows) / max(1, sum(r['played'] for r in rows))
+        a = [(r['tot'] + 3 * mean) / (r['played'] + 3) for r in rows]   # per game PLAYED, 3 games of section average blended in
+        b = [r['tot'] for r in rows]
+        cp = [pctiles([r['st'].get(k, 0) / (r['played'] + 1) for r in rows]) for k in CATS]
+        br = [sum(1 for c in cp if c[i] >= .75) + float(np.mean([c[i] for c in cp])) for i in range(len(rows))]   # categories he is top-quarter in, mean rank breaks ties
+        A, B, K = pctiles(a), pctiles(b), pctiles(br)
+        C = pctiles([.7 * A[i] + .1 * B[i] + .2 * K[i] for i in range(len(rows))]); S = pctiles([r['lvl'] for r in rows]); ml = np.mean([r['lvl'] for r in rows])
         for i, r in enumerate(rows):
             v = 70 + 11 * norm.ppf(min(C[i], 1 - .5 / len(rows))) + 15.4 * (r['lvl'] - ml)
-            target[r['key']] = (float(v), r['played'], [max(1, min(99, int(round(x * 100)))) for x in (A[i], B[i], r['pk'], S[i])])
+            target[r['key']] = (float(v), r['played'], [max(1, min(99, int(round(x * 100)))) for x in (A[i], B[i], K[i], S[i])])
     return d, target, latest, {p['key'] for p in P if p['school'] in out}
 js = open('ovr.js').read(); OVR = json.loads(js[js.index('OVR_ALL=') + 8:js.rindex(';')])
 state = json.load(open(STATE)) if os.path.exists(STATE) else None

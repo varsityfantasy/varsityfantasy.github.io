@@ -533,7 +533,7 @@ def transform(s, mp, games, seeds, teams, prior):
                 "const POS_ALL=[['PG','Point guard'],['SG','Shooting guard'],['SF','Small forward'],['PF','Power forward'],['C','Center']];\n"
                 "const POS_MAP={PG:'PG',SG:'SG',SF:'SF',PF:'PF',C:'C'};\nconst POS_PICK=null;\n")
     s = between(s, 'function line(pos,s){', '\nconst SD_SCHOOLS',
-                "function line(pos,s){return `${s.pts} pts · ${s.reb} reb · ${s.ast} ast`}\n")
+                "function line(pos,s){return `${s.pts} pts · ${s.reb} reb · ${s.ast} ast · ${s.stl||0} stl · ${s.blk||0} blk · ${s.tov||0} TO`}\n")   # owner Dec 8: steals, blocks, turnovers in profiles and game logs
     s = between(s, 'const RAW=[', '\nfunction gen', 'const RAW=[];')
     s = rep(s, "const avg=tg?tp/tg:21;", "const avg=tg?tp/tg:62;")
     s = rep(s, 'LAM=12,CAP=21', 'LAM=12,CAP=30')
@@ -563,7 +563,7 @@ def transform(s, mp, games, seeds, teams, prior):
     s = rep(s, "(GAME_L==='Game'?'Based on recent games, the latest count most.':", "(GAME_L==='Game'?(j.pre?'Based on last season’s averages.':'Based on recent games, the latest count most; last season’s averages fill in early.'):")
     s = between(s, 'function projLine(p){', '\nfunction projTag',
                 "function projLine(p){\n  const j=proj(p);if(!j.n)return 'No games yet';\n  if(j.info&&j.info.bye)return 'No game this week';\n"
-                "  const s=j.stat;return `${s.pts.toFixed(1)} pts · ${s.reb.toFixed(1)} reb · ${s.ast.toFixed(1)} ast`;\n}")
+                "  const s=j.stat,f=v=>(+v||0).toFixed(1);return `${f(s.pts)} pts · ${f(s.reb)} reb · ${f(s.ast)} ast · ${f(s.stl)} stl · ${f(s.blk)} blk · ${f(s.tov)} TO`;\n}")
     s = between(s, 'function tickLine(p,a,pg){', '\nfunction updateTicker',
                 "function tickLine(p,a,pg){const x=a.s||{},n=v=>pg?(Math.round((v||0)/(a.n||1)*10)/10).toLocaleString():Math.round(v||0).toLocaleString();\n"
                 "  return `${n(x.pts)} pts · ${n(x.reb)} reb · ${n(x.ast)} ast`}")

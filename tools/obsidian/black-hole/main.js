@@ -15,14 +15,14 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const ago = ms => { const m = Math.round(ms / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 
 // cluster tints (soft, mostly white stars like a real galaxy)
-// owner (Dec 8): dim, near-white stars like a real night sky; each cluster keeps only a faint hint of its colour
+// owner (Dec 8): bright, crisp, near-white stars spread out like a real sky; each cluster keeps only a faint hint of its colour
 const TINT = { Agents: [150, 190, 255], Memory: [120, 235, 220], Code: [255, 190, 120], Docs: [255, 150, 150], Skills: [170, 240, 160], Teams: [210, 170, 255] };
-const tintOf = g => (TINT[g] || [220, 220, 230]).map(v => Math.round(v * 0.18 + 214 * 0.82));
+const tintOf = g => (TINT[g] || [220, 220, 230]).map(v => Math.round(v * 0.25 + 222 * 0.75));
 
 function sprite(rgb, size) {
   const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
   const g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(250,250,255,0.95)'); g.addColorStop(0.09, `rgba(${rgb},0.75)`); g.addColorStop(0.22, `rgba(${rgb},0.1)`); g.addColorStop(1, `rgba(${rgb},0)`);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.1, `rgba(${rgb},0.95)`); g.addColorStop(0.24, `rgba(${rgb},0.18)`); g.addColorStop(1, `rgba(${rgb},0)`);
   x.fillStyle = g; x.fillRect(0, 0, size, size); return c;
 }
 
@@ -55,9 +55,9 @@ class BlackHoleMap {
     data.groups.forEach((g, gi) => {
       const r0 = rng(hashStr(g.name)); const root = g.name === 'Start';
       const a = (gi / Math.max(1, n - (names.includes('Start') ? 1 : 0))) * TAU + 0.4;
-      const R = root ? 200 : 430 + r0() * 60;
+      const R = root ? 220 : 540 + r0() * 80;
       const c = { x: Math.cos(a) * R, y: gauss(r0) * 30, z: Math.sin(a) * R };
-      const sig = 45 + Math.sqrt(g.notes.length) * 10;
+      const sig = 85 + Math.sqrt(g.notes.length) * 19;   // owner: stars less packed together
       const grp = { name: g.name, c, sig, count: g.notes.length, tint: tintOf(g.name), spr: sprite(tintOf(g.name).join(','), 48) };
       this.groups.push(grp);
       g.notes.forEach(nt => {
@@ -246,7 +246,7 @@ class BlackHoleMap {
     for (const [p, d] of dp) {
       if ((p[3] > oz) !== back) continue;
       const near = clamp(1.6 / p[2], 0, 1);   // fade dust that comes very close to the camera
-      x.fillStyle = d.warm ? `rgba(235,225,210,${d.al * 0.42 * near})` : `rgba(215,218,228,${d.al * 0.5 * near})`;
+      x.fillStyle = d.warm ? `rgba(235,225,210,${d.al * 0.55 * near})` : `rgba(215,218,228,${d.al * 0.65 * near})`;
       const s = Math.min(1.8, d.s * Math.max(0.6, p[2] * 1.2)); x.fillRect(p[0] - s / 2, p[1] - s / 2, s, s);
     }
   }
@@ -268,8 +268,8 @@ class BlackHoleMap {
       if ((p[3] > oz) !== back) continue;
       const tw = 0.82 + 0.18 * Math.sin(this.t * 2.2 + s.tw);
       s.boost = Math.max(0, (s.boost || 0) - 0.006);
-      const r = (s.size * 4.4 + s.boost * 22) * Math.max(0.45, p[2] * 1.5) * tw * (s === this.hover ? 1.6 : 1);
-      x.globalAlpha = clamp(0.55 + s.boost, 0, 1); x.drawImage(s.group.spr, p[0] - r / 2, p[1] - r / 2, r, r); x.globalAlpha = 1;
+      const r = (s.size * 4 + s.boost * 22) * Math.max(0.45, p[2] * 1.5) * tw * (s === this.hover ? 1.6 : 1);
+      x.globalAlpha = clamp(0.95 + s.boost, 0, 1); x.drawImage(s.group.spr, p[0] - r / 2, p[1] - r / 2, r, r); x.globalAlpha = 1;
     }
   }
   drawHole(x, o) {

@@ -123,22 +123,19 @@ a.t2-bk,.t2-back a{display:inline-flex;align-items:center;gap:4px;height:32px;pa
 .th-chip,.lk-top .btn,.lg-hero .btn,.tro-card .btn,.tr-card>.qh .btn,.lg-acts .btn,.cmp-card .qh .btn{min-height:34px;height:auto;padding:8px 13px!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important;font:700 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;filter:none!important;animation:none!important}
 .lg-acts .btn:disabled{opacity:.45}
 /* Shop and Locker rows (gifts, prizes, free packs, Send a gift): Me-style rows with a small gold action on the right */
-section.lk-free,section.sh-gift,section.lk-adp{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between;gap:12px!important;padding:14px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important;text-align:left!important}
-section.lk-free>div,section.sh-gift>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
-section.lk-free b,section.sh-gift b,section.lk-adp b{font:500 15px/1.25 var(--f-body)!important;color:var(--ink);text-transform:none!important;letter-spacing:0!important}
-section.lk-free small,section.sh-gift small,section.lk-adp small{display:block;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted)}
-section.lk-free .btn,section.sh-gift .btn,section.lk-adp .btn{flex:none;align-self:center;width:auto!important;min-height:34px;padding:8px 13px!important;margin:0!important;border:0!important;border-radius:18px!important;background:rgba(255,194,61,.14)!important;box-shadow:none!important;color:#FFC23D!important;font:800 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;white-space:nowrap;animation:none!important;transform:none!important}
+section.lk-free{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between;gap:12px!important;padding:14px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important;text-align:left!important}
+section.lk-free>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+section.lk-free b,.sh-free b{font:500 15px/1.25 var(--f-body)!important;color:var(--ink);text-transform:none!important;letter-spacing:0!important}
+section.lk-free small,.sh-free small{display:block;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted)}
+section.lk-free .btn,.sh-free .btn{flex:none;align-self:center;width:auto!important;min-height:34px;padding:8px 13px!important;margin:0!important;border:0!important;border-radius:18px!important;background:rgba(255,194,61,.14)!important;box-shadow:none!important;color:#FFC23D!important;font:800 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;white-space:nowrap;animation:none!important;transform:none!important}
 section.lk-free .btn::after{display:none!important}
-section.lk-free .btn:disabled,section.lk-adp .btn:disabled{background:var(--surface2)!important;color:var(--muted)!important}
-section.lk-adp .lk-adp-ic{width:38px;height:38px;border-radius:10px;font-size:.9rem}
-section.lk-free+section.lk-free,section.sh-gift+section.lk-free{margin-top:8px}
+section.lk-free .btn:disabled,.sh-free .btn:disabled{background:var(--surface2)!important;color:var(--muted)!important}
+section.lk-free+section.lk-free{margin-top:8px}
 /* Shop top: tokens on the left, Locker / Transfer Portal chips on the right */
 section.lk-top{display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:wrap;gap:10px!important;padding:14px 16px!important}
 section.lk-top>div{flex:1 1 auto;min-width:0}
 section.lk-top .bt-n{color:#FFC23D}
 /* Locker header and tabs */
-.lk-hero{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:16px!important}
-.lk-hero::before,.lk-hero::after{display:none!important}
 div.lk-seg,.lk-seg{gap:0!important;padding:3px!important;border:0!important;border-radius:12px!important;background:var(--surface)!important}
 div.lk-seg button,.lk-seg button{min-height:40px;padding:7px 2px 6px!important;border:0!important;border-radius:9px!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;transform:none!important;font-size:13px!important}
 .lk-seg button[aria-selected="true"]{background:#2F6BFF!important;color:#fff!important}
@@ -459,3 +456,18 @@ p.empty{border:0}
 /* 5 Card Draw hand: Lock in hand is the one gold action; respins go quiet */
 .mg-v2 .btn[data-act="fcRedraw"]{background:var(--tint);color:var(--ink);border:0}
 .mg-v2 .btn[data-act="fcLock"]{display:block;width:100%;height:46px;font-size:18px}
+/* v1005 (owner): masthead names the page, so Shop/Locker drop their title; the (i) sits at the right of the "< Me" row */
+.hd-row{display:flex;flex-wrap:wrap;align-items:center;min-height:32px;margin:0 0 6px}.hd-row .t2-back{margin:0}
+.hd-row .head.hd-min{display:contents}.hd-row .hd-min h2{margin:0 0 0 auto;font-size:0!important}.hd-row .hd-min h2 .ib{margin:0;vertical-align:0}
+.hd-row .ib-pop{flex:1 0 100%}
+/* Shop: one card holding gift, invite and ad rows */
+.sh-free{display:flex;flex-direction:column;padding:4px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important}
+.sf-row{display:flex;align-items:center;gap:12px;padding:12px 0}.sf-row+.sf-row{border-top:1px solid var(--line,#22344B)}
+.sf-row>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.sf-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,194,61,.12);color:#FFC23D}
+.sf-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sf-wk{margin:0;padding:10px 0 12px;border-top:1px solid var(--line,#22344B);font-size:12.5px;line-height:1.35;color:var(--muted)}.sf-wk b{color:var(--ink);font-weight:600;white-space:nowrap}
+/* Locker: slim collection progress line */
+.lk-prog{margin:12px 0;padding:0 2px}.lk-pl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.lk-pl b{font:600 14px/1.2 var(--f-body);color:var(--ink)}.lk-pl em{font-style:normal;color:var(--muted);font-weight:500;margin-left:4px}.lk-pl small{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.lk-bar{height:6px;border-radius:6px;background:var(--surface2,rgba(255,255,255,.08));overflow:hidden}.lk-bar i{display:block;height:100%;min-width:0;border-radius:6px;background:#FFC23D}

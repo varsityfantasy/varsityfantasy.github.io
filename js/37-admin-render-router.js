@@ -121,7 +121,7 @@ function fitTtl(){const e=document.getElementById('mastTtl');if(!e)return;const 
 addEventListener('resize',()=>{try{fitTtl()}catch(_){}},{passive:true});
 const TAB_ALIAS={fantasy:'groups',leagues:'groups',players:'league',stats:'league',play:'minigames',scores:'games'};
 /* header title on phones: the tab you are on (5B) */
-const TAB_TTL={groups:'Fantasy',league:'Players',minigames:'Play',simulate:'Play',games:'Scores',team:'Scores',me:'Me',account:'Me',locker:'Me',shop:'Me',portal:'Me'};
+const TAB_TTL={groups:'Fantasy',league:'Players',minigames:'Play',simulate:'Play',games:'Scores',team:'Scores',me:'Me',account:'Me',locker:'Locker',shop:'Shop',portal:'Me',privacy:'Privacy'};
 const viewOK=v=>VIEWS.includes(v)&&(v!=='team'||!!UI.team)&&(v!=='admin'||ME.admin)&&(v!=='desk'||canDesk())&&(v!=='controls'||ME.admin);
 function bannerHTML(){
   const b=[];

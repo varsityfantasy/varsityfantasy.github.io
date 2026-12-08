@@ -2275,7 +2275,7 @@ html,body{overflow-x:clip;max-width:100%}
 .sh-it b{font-size:.85rem;line-height:1.2}.sh-it small{font-size:.72rem;font-weight:700}.sh-it .btn{margin-top:auto;width:100%}
 .sh-art{min-height:56px;display:grid;place-items:center}.sh-t{color:#FFC93A}.sh-note{margin:10px 0 0;font-size:.8rem}
 .sh-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media (max-width:620px){.sh-two{grid-template-columns:1fr}}
-.sh-gift,.sh-tro{display:flex;flex-direction:column;gap:10px}.sh-gift small,.sh-tro small{display:block;margin-top:2px}.sh-tro .btn{align-self:flex-start}
+.sh-tro{display:flex;flex-direction:column;gap:10px}.sh-tro small{display:block;margin-top:2px}.sh-tro .btn{align-self:flex-start}
 .gf-sec{display:flex;flex-direction:column;gap:8px;margin:12px 0}.gf-sec>b{font-size:.9rem}.gf-ppl{max-height:140px;overflow:auto}
 .gf-who{display:inline-flex;align-items:center;gap:6px}.gf-who .av{margin:0!important}
 .gf-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:262px;overflow:auto;padding:2px}
@@ -2778,11 +2778,6 @@ html[data-ai="ai_gold"] .logo img,html[data-ai="ai_gold"] .mm-brand img,.ai-tile
 #dr-ann.wu_gold .an-t{color:#FFD36B!important}
 @media (prefers-reduced-motion:reduce){#dr-ann::before,#dr-ann::after,#dr-ann .wf,#dr-ann .wg,#dr-ann .wb{animation:none!important}}
 /* v255: My Locker look + pack opening */
-.lk-hero{display:grid;align-items:center;}
-.lk-ring{--p:0;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--surface) 78%,transparent 80% 100%),conic-gradient(#FFC23D calc(var(--p)*1%),rgba(255,255,255,.08) 0)}
-.lk-ring b{font:900 1.5rem/1 var(--f-display,inherit)}.lk-ring small{color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.lk-hs{display:grid;}.lk-hs div{display:flex;flex-direction:column}.lk-hs b{font:900 1.35rem/1.1 var(--f-display,inherit)}.lk-hs small{color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.lk-shopb{align-self:center}
 .cv-close{width:100%;min-height:56px;font-size:1.05rem;margin:4px 0 calc(env(safe-area-inset-bottom,0px) + 8px)}
 .cv-x::after{content:"";position:absolute;inset:-12px}
 
@@ -2810,10 +2805,6 @@ html[data-ai="ai_gold"] .logo img,html[data-ai="ai_gold"] .mm-brand img,.ai-tile
 .lk-flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}.lk-flt #lk-q{grid-column:1/-1}.lk-flt input,.lk-flt select{width:100%;min-width:0}.lk-flt .btn{grid-column:1/-1;justify-self:start}.lk-flt select{min-height:42px}
 
 /* v487 (owner): Locker layout tidied: slim hero, one tab strip (Cards first), notes as one row, boosts as one scrolling row, Immortal collapsed when empty, search then Sort + Filters, roomier calmer card grid */
-.lk-hero{gap:14px;padding:12px 16px;margin-bottom:12px}
-.lk-ring{width:64px;height:64px}.lk-ring b{font-size:1.05rem}.lk-ring small{font-size:.5rem}
-.lk-hs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lk-hs b{font-size:1.1rem}.lk-hs small{font-size:.6rem}
-.lk-hero{grid-template-columns:auto minmax(0,1fr)}
 .lk-free.lk-nt{flex-direction:row;flex-wrap:nowrap;text-align:left;padding:10px 14px;margin:10px 0 0;border-radius:14px}.lk-nt>div{min-width:0;flex:1}.lk-nt b{font-size:.92rem}.lk-nt small{font-size:.74rem}.lk-nt .btn{flex:none;min-height:38px;padding:0 14px;font-size:.78rem}
 div.lk-seg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-bottom:12px}div.lk-seg button{letter-spacing:.03em;white-space:nowrap}
 .card.lk-imm{padding:0!important;gap:0;display:block}.lk-imm>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 16px;cursor:pointer;list-style:none}.lk-imm>summary::-webkit-details-marker{display:none}.lk-imm>summary h3{margin:0;flex:1}.lk-imm>summary::after{content:"›";font-size:1.4rem;line-height:1;color:var(--muted);transition:transform .2s}.lk-imm[open]>summary::after{transform:rotate(90deg)}
@@ -2839,7 +2830,6 @@ div.lk-seg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:mi
 .lk-cardsb[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 28px -8px var(--accent)}
 .lk-cbi{flex:none;width:34px;height:46px;border-radius:6px;background:linear-gradient(135deg,#FFC93A,#FF4F9A 55%,#7CF3FF);box-shadow:5px 3px 0 -1px rgba(255,255,255,.4),0 0 14px rgba(255,201,58,.5);transform:rotate(-8deg)}
 
-@media (max-width:560px){.lk-hero{grid-template-columns:auto minmax(0,1fr)}.lk-shopb{grid-column:1/-1;justify-self:stretch;text-align:center}}
 .lk-seg{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:14px}
 .lk-seg button{font:800 .82rem var(--f-display,inherit);text-transform:uppercase;letter-spacing:.06em;}
 
@@ -2868,8 +2858,6 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 .lk-it:hover:not(.lock){transform:translateY(-2px)}
 .lk-it.r-l,.lk-it.r-m{box-shadow:0 0 18px -6px var(--rc)}
 .lk-it.on::after{content:"Equipped";position:absolute;top:6px;right:-26px;transform:rotate(35deg);background:var(--accent);color:var(--accent-ink);font:900 .55rem var(--f-display,inherit);letter-spacing:.08em;text-transform:uppercase;padding:2px 28px}
-.lk-adp{display:flex;flex-direction:row!important;align-items:center;gap:14px;background:linear-gradient(120deg,rgba(61,220,132,.16),rgba(47,107,255,.12)),var(--surface)!important}
-.lk-adp>div:nth-child(2){flex:1;display:flex;flex-direction:column}.lk-adp-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#3DDC84;color:#062;font-size:1.1rem;flex:none}
 /* pack opening */
 .pko-in h2{margin:0}.pko-hint{margin:-8px 0 0;color:var(--muted,#98A8BA);font-size:.85rem}
 .pko-c{width:118px;height:168px;perspective:900px;position:relative;cursor:pointer;outline:none;animation:pkoDeal .45s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*70ms)}
@@ -2914,7 +2902,7 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 .tok-sheet .rw ul{max-height:none;overflow:visible}
 .tok-x{position:sticky;top:0;align-self:flex-end;flex:none;margin:-10px -10px -56px 0;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(5,12,30,.9);color:#fff;font:700 1.05rem/1 inherit;cursor:pointer;display:grid;place-items:center}
 .tok-x:hover{background:#13284D}
-.tok-ic svg,.lk-adp-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tok-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .mast-tick{background:rgba(3,14,8,.92)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)!important}
 .mast-tick::after{display:none!important}
 .mt-i{text-shadow:none!important}
@@ -4107,22 +4095,19 @@ a.t2-bk,.t2-back a{display:inline-flex;align-items:center;gap:4px;height:32px;pa
 .th-chip,.lk-top .btn,.lg-hero .btn,.tro-card .btn,.tr-card>.qh .btn,.lg-acts .btn,.cmp-card .qh .btn{min-height:34px;height:auto;padding:8px 13px!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important;font:700 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;filter:none!important;animation:none!important}
 .lg-acts .btn:disabled{opacity:.45}
 /* Shop and Locker rows (gifts, prizes, free packs, Send a gift): Me-style rows with a small gold action on the right */
-section.lk-free,section.sh-gift,section.lk-adp{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between;gap:12px!important;padding:14px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important;text-align:left!important}
-section.lk-free>div,section.sh-gift>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
-section.lk-free b,section.sh-gift b,section.lk-adp b{font:500 15px/1.25 var(--f-body)!important;color:var(--ink);text-transform:none!important;letter-spacing:0!important}
-section.lk-free small,section.sh-gift small,section.lk-adp small{display:block;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted)}
-section.lk-free .btn,section.sh-gift .btn,section.lk-adp .btn{flex:none;align-self:center;width:auto!important;min-height:34px;padding:8px 13px!important;margin:0!important;border:0!important;border-radius:18px!important;background:rgba(255,194,61,.14)!important;box-shadow:none!important;color:#FFC23D!important;font:800 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;white-space:nowrap;animation:none!important;transform:none!important}
+section.lk-free{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between;gap:12px!important;padding:14px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important;text-align:left!important}
+section.lk-free>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+section.lk-free b,.sh-free b{font:500 15px/1.25 var(--f-body)!important;color:var(--ink);text-transform:none!important;letter-spacing:0!important}
+section.lk-free small,.sh-free small{display:block;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted)}
+section.lk-free .btn,.sh-free .btn{flex:none;align-self:center;width:auto!important;min-height:34px;padding:8px 13px!important;margin:0!important;border:0!important;border-radius:18px!important;background:rgba(255,194,61,.14)!important;box-shadow:none!important;color:#FFC23D!important;font:800 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;white-space:nowrap;animation:none!important;transform:none!important}
 section.lk-free .btn::after{display:none!important}
-section.lk-free .btn:disabled,section.lk-adp .btn:disabled{background:var(--surface2)!important;color:var(--muted)!important}
-section.lk-adp .lk-adp-ic{width:38px;height:38px;border-radius:10px;font-size:.9rem}
-section.lk-free+section.lk-free,section.sh-gift+section.lk-free{margin-top:8px}
+section.lk-free .btn:disabled,.sh-free .btn:disabled{background:var(--surface2)!important;color:var(--muted)!important}
+section.lk-free+section.lk-free{margin-top:8px}
 /* Shop top: tokens on the left, Locker / Transfer Portal chips on the right */
 section.lk-top{display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:wrap;gap:10px!important;padding:14px 16px!important}
 section.lk-top>div{flex:1 1 auto;min-width:0}
 section.lk-top .bt-n{color:#FFC23D}
 /* Locker header and tabs */
-.lk-hero{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:16px!important}
-.lk-hero::before,.lk-hero::after{display:none!important}
 div.lk-seg,.lk-seg{gap:0!important;padding:3px!important;border:0!important;border-radius:12px!important;background:var(--surface)!important}
 div.lk-seg button,.lk-seg button{min-height:40px;padding:7px 2px 6px!important;border:0!important;border-radius:9px!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;transform:none!important;font-size:13px!important}
 .lk-seg button[aria-selected="true"]{background:#2F6BFF!important;color:#fff!important}
@@ -4443,6 +4428,21 @@ p.empty{border:0}
 /* 5 Card Draw hand: Lock in hand is the one gold action; respins go quiet */
 .mg-v2 .btn[data-act="fcRedraw"]{background:var(--tint);color:var(--ink);border:0}
 .mg-v2 .btn[data-act="fcLock"]{display:block;width:100%;height:46px;font-size:18px}
+/* v1005 (owner): masthead names the page, so Shop/Locker drop their title; the (i) sits at the right of the "< Me" row */
+.hd-row{display:flex;flex-wrap:wrap;align-items:center;min-height:32px;margin:0 0 6px}.hd-row .t2-back{margin:0}
+.hd-row .head.hd-min{display:contents}.hd-row .hd-min h2{margin:0 0 0 auto;font-size:0!important}.hd-row .hd-min h2 .ib{margin:0;vertical-align:0}
+.hd-row .ib-pop{flex:1 0 100%}
+/* Shop: one card holding gift, invite and ad rows */
+.sh-free{display:flex;flex-direction:column;padding:4px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important}
+.sf-row{display:flex;align-items:center;gap:12px;padding:12px 0}.sf-row+.sf-row{border-top:1px solid var(--line,#22344B)}
+.sf-row>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.sf-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,194,61,.12);color:#FFC23D}
+.sf-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sf-wk{margin:0;padding:10px 0 12px;border-top:1px solid var(--line,#22344B);font-size:12.5px;line-height:1.35;color:var(--muted)}.sf-wk b{color:var(--ink);font-weight:600;white-space:nowrap}
+/* Locker: slim collection progress line */
+.lk-prog{margin:12px 0;padding:0 2px}.lk-pl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.lk-pl b{font:600 14px/1.2 var(--f-body);color:var(--ink)}.lk-pl em{font-style:normal;color:var(--muted);font-weight:500;margin-left:4px}.lk-pl small{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.lk-bar{height:6px;border-radius:6px;background:var(--surface2,rgba(255,255,255,.08));overflow:hidden}.lk-bar i{display:block;height:100%;min-width:0;border-radius:6px;background:#FFC23D}
 </style>
 <header class="mast">
   <div class="wrap mast-in">
@@ -4556,7 +4556,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1004 · Dec 8';</script>
+<script>const APP_BUILD='v1005 · Dec 8';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -8644,36 +8644,41 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 });
 function viewShop(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
-  const head=`<div class="head"><h2>Shop</h2><p>Get packs with tokens. Open them in your <a href="#locker">Locker</a>.</p></div>`;
-  if(!can)return head+'<p class="empty">Log in to get packs.</p>';
+  const head=`<div class="head hd-min"><h2><span class="sr-only">Shop</span></h2><p>Get packs with tokens. Open them in your <a href="#locker">Locker</a>.</p></div>`;
+  if(!can)return `<div class="hd-row">${head}</div>`+'<p class="empty">Log in to get packs.</p>';
   const v=invOf(ME.uid),bal=bank(ME.uid);
   const top=`<section class="card lk-top"><div><span class="lbl">Your tokens</span><b class="bt-n">${coinIc(ME.uid)}${Math.round(bal)}</b></div><a class="btn ghost sm" href="#locker">My Locker</a><a class="btn sm tp-go" href="#portal">Transfer Portal</a></section>`;
   let body='';
-    const free=`<p class="hint">Free Rookie pack for every 7 days you play the daily challenge (${(+fgRec(ME.uid).days||0)%7} of 7). It goes to your Locker.</p>`;
-    const adDone=(v.fr||{}).ad===TODAY();
+    const fd=(+fgRec(ME.uid).days||0)%7,adDone=(v.fr||{}).ad===TODAY();
     const myLg=myGroups().filter(g=>g.ownerId===ME.uid);
-    const giftTop=`<section class="card sh-gift"><div><b>Send a gift</b><small class="muted">Any amount of tokens, or a cosmetic, to a friend.</small></div><button class="btn" data-act="gfOpen">Send a gift</button></section>`;   /* v571 (owner): Send a gift is the first card in the Shop */
+    /* v1005 (owner): Send a gift, the invite pack and the ad pack are ONE card with three rows (same actions, same rules); the weekly Rookie line sits at its foot */
+    const sic=d=>`<span class="sf-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${d}</svg></span>`;
+    const row=(ic,t,m,btn)=>`<div class="sf-row">${sic(ic)}<div><b>${t}</b><small class="muted">${m}</small></div>${btn}</div>`;
+    const freeCard=`<section class="card sh-free">`+
+      row('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5-1.5S10 9 12 9zM12 9c1.5-3 5-4 5-1.5S14 9 12 9z"/>','Send a gift','Tokens or a cosmetic, to a friend.','<button class="btn" data-act="gfOpen">Send a gift</button>')+
+      (refQ()?row('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/>',`Free ${esc(PACKS[REF_PK].n)}`,`Invite a friend. You each get one in ${REF_SPN[FG_SPORT]}, plus ${REF_PAY2.toLocaleString()} tokens.`,'<button class="btn" data-act="refShare">Invite</button>'):'')+
+      row('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.6-2.8z"/>','Free pack',adDone?'Back tomorrow for another.':'Watch a short video. Once a day.',`<button class="btn" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Back tomorrow':'Watch ad'}</button>`)+
+      `<p class="sf-wk">Free Rookie pack for every 7 days you play the daily challenge <b>${fd} of 7</b></p></section>`;
     const extras=`<div>
       <section class="card sh-tro"><div><b>League trophy</b><small class="muted">${myLg.length?`Design the trophy for a league you run · ${TRO_TOK.toLocaleString()} tokens`:'Start a league to design its trophy.'}</small></div>${myLg.map(g=>`<button class="btn ghost sm" data-act="troOpen" data-gid="${esc(g.id)}">${esc(g.name)}${g.trophy?' · edit':''}</button>`).join('')}</section></div>`;
-    body=giftTop+free+(refQ()?`<section class="card lk-free sh-inv"><div><b>Free ${esc(PACKS[REF_PK].n)}</b><small class="muted">Invite a friend. When they sign up with your link, you each get one here in ${REF_SPN[FG_SPORT]}, plus ${REF_PAY2.toLocaleString()} tokens.</small></div><button class="btn ghost sm" data-act="refShare">Invite</button></section>`:'')+`<section class="card lk-adp"><div class="lk-adp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></div><div><b>Free pack</b><small class="muted">${adDone?'Back tomorrow for another.':'Watch a short video. Once a day.'}</small></div><button class="btn" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Back tomorrow':'Watch ad'}</button></section>
+    body=freeCard+`
       ${shopHTML()}<h3 class="sh-h">Packs</h3><div class="lk-packs">${Object.entries(PACKS).filter(([k,P])=>!P.off&&!(P.gear&&FG_SPORT==='bb')).sort((a,b)=>a[1].tok-b[1].tok)/* owner: cheapest pack first, most expensive last */.map(([k,P])=>P.pick?pkpShopCard(k,P,bal):`<article class="card lk-pack lk-${k}"><div class="lk-art">${lkArt(k,P.c,P.cards?(P.c===1?'card':'cards'):'items')}</div><h3>${esc(P.n)}</h3>
       <p class="muted">${P.spc?'Special player cards only · Prizm, Ticket, Hot Streak, Playbook and more · Epic or better':P.duo?'Duo cards only · two teammates on one double-sided card · Epic or better · unlocks parlays':P.team?'You pick the team · its player and team cards only':P.gear?'Bobblehead gear only · arm sleeves and back plates':P.cards?'Player and team cards only':P.cos?(ACH_CHANCE[k]?`Cosmetics, plus a ${ACH_CHANCE[k]}% Immortal card chance per item`:'Cosmetics only'):'Cosmetics and cards'} · ${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}${P.g?` · the last one is ${RAR[P.g].n} or better, the rest are random`:P.c===1?', random rarity':', all random'}</p>
       <details class="lk-odds"><summary>Odds</summary><ul>${Object.entries(P.odds).map(([r,p])=>`<li><span style="color:${RAR[r].c}">${RAR[r].n}</span><b>${p}%</b></li>`).join('')}${ACH_CHANCE[k]?`<li><span style="color:${RAR.x.c}">${RAR.x.n} card (per slot)</span><b>${ACH_CHANCE[k]}%</b></li>`:''}</ul><small class="muted">Each ${P.cards?'card':'item'} rolls these odds${P.g?`, except the last one, which is at least ${RAR[P.g].n}`:''}. Duplicate ${P.cards?'cards':P.cos&&!ACH_CHANCE[k]?'cosmetics':'cosmetics and cards'} turn into tokens.</small></details>
       <button class="btn" data-act="pkBuy" data-v="${k}" ${bal<P.tok?'disabled':''}>${P.tok.toLocaleString()} tokens</button></article>`).join('')}</div>
       <p class="muted lk-note">Items have no cash value. Cards can be traded for tokens on the Transfer Portal.</p>`+extras;
-  return meBack()+head+top+body;
+  return `<div class="hd-row">${meBack()}${head}</div>`+top+body;   /* v1005 (owner): the masthead says SHOP, so the page title is gone; (i) sits on the back row */
 }
 function viewLocker(){
   const can=ME.uid&&ME.mode!=='guest'&&(ME.mode!=='readonly'||!!VA);   /* v522 (owner): admin view-as can open the person's Locker (view only, writes are blocked below) */
-  const head=`<div class="head"><h2>My Locker</h2><p>Everything you have pulled. Tap a cosmetic to equip it. Epic+ pulls get a walkout ${ii('walkout')}</p></div>`;
-  if(!can)return head+'<p class="empty">Log in to keep your items.</p>';
+  const head=`<div class="head hd-min"><h2><span class="sr-only">My Locker</span></h2><p>Everything you have pulled. Tap a cosmetic to equip it. Epic+ pulls get a walkout ${ii('walkout')}</p></div>`;
+  if(!can)return `<div class="hd-row">${head}</div>`+'<p class="empty">Log in to keep your items.</p>';
   const ownN=cosOwnCount(ME.uid),totN=cosTotal(),cardN=Object.keys(cardsOf(ME.uid)).reduce((n,id)=>n+cardVers(ME.uid,id).length,0)+achOwned(ME.uid).length,pct=Math.min(100,ownN/Math.max(1,totN)*100);
   const v=invOf(ME.uid),bal=bank(ME.uid),eq=v.eq||{};
   const BHON=false&&FG_SPORT!=='bb',tab=['cards','cos','boost','bnd'].concat(BHON?['av']:[]).includes(UI.lk)?UI.lk:'cards';   /* v427 (owner): the Locker opens on Cards */
   const tabs=`<div class="lk-seg" role="tablist" aria-label="Locker">${[['cards','Cards','🃏',cardN],['av','Avatar','🧑',''],['cos','Cosmetics','🎨',ownN],['boost','Boosts','⚡',''],['bnd','Binder','📒','']].filter(x=>x[0]!=='av'||BHON).map(([k,l,e,n])=>`<button role="tab" data-act="lkTab" data-v="${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}"><span class="lk-tl">${l}</span>${n!==''?`<em>${n}</em>`:''}</button>`).join('')}</div>`;
-  const top=`<section class="lk-hero"><div class="lk-ring" style="--p:${pct.toFixed(1)}"><b>${pct>0&&pct<1?'<1':Math.floor(pct)}%</b><small>collected</small></div>
-    <div class="lk-hs"><div><b>${ownN}</b><small>cosmetics</small></div><div><b>${cardN}</b><small>cards</small></div><div><b>${coinIc(ME.uid)}${Math.round(bal)}</b><small>tokens</small></div></div>
-    </section>`;
+  /* v1005 (owner): one slim progress line instead of the four-box strip (tokens live in the header) */
+  const top=`<section class="lk-prog"><div class="lk-pl"><b>Collection <em>${ownN} of ${totN}</em></b><small>${cardN} card${cardN===1?'':'s'} · ${ownN} cosmetic${ownN===1?'':'s'}</small></div><div class="lk-bar" role="progressbar" aria-label="Collection" aria-valuemin="0" aria-valuemax="${totN}" aria-valuenow="${ownN}"><i style="width:${pct.toFixed(1)}%"></i></div></section>`;
   let body='';
   if(tab==='av'){
     /* v400: your bobblehead + its gear slots (arm sleeves, back plate). Gear comes from the Accessories pack. */
@@ -8768,7 +8773,7 @@ function viewLocker(){
     body=`<section class="card"><div class="qh"><h3>Boosts & perks</h3></div><div class="lk-list">${ITEMS.filter(x=>x.k==='perk'||x.k==='tboost').map(x=>`<div class="lk-row">${itemArt(x.id,42)}<span><b>${esc(x.n)}</b><small class="muted">${esc(x.d)}</small></span><b class="lk-n">${invLeft(ME.uid,x.id)}</b></div>`).join('')}</div>
       <p class="muted">Token boosts go on a Pick ’em or player prop pick from the pick itself, before the game starts. Perks show up in the game they belong to.</p></section>`;
   }
-  return meBack()+head+lkShelf()+lkNote()+top+tabs+body;   /* v487 (owner): the big My Cards button is now the first tab of the strip */
+  return `<div class="hd-row">${meBack()}${head}</div>`+lkShelf()+lkNote()+top+tabs+body;   /* v487 (owner): the big My Cards button is now the first tab of the strip */
 }
 /*@file js/18-locker-sim.js*/
 /* boost chips on a locked-in pick that hasn't started */
@@ -13970,7 +13975,7 @@ function fitTtl(){const e=document.getElementById('mastTtl');if(!e)return;const 
 addEventListener('resize',()=>{try{fitTtl()}catch(_){}},{passive:true});
 const TAB_ALIAS={fantasy:'groups',leagues:'groups',players:'league',stats:'league',play:'minigames',scores:'games'};
 /* header title on phones: the tab you are on (5B) */
-const TAB_TTL={groups:'Fantasy',league:'Players',minigames:'Play',simulate:'Play',games:'Scores',team:'Scores',me:'Me',account:'Me',locker:'Me',shop:'Me',portal:'Me'};
+const TAB_TTL={groups:'Fantasy',league:'Players',minigames:'Play',simulate:'Play',games:'Scores',team:'Scores',me:'Me',account:'Me',locker:'Locker',shop:'Shop',portal:'Me',privacy:'Privacy'};
 const viewOK=v=>VIEWS.includes(v)&&(v!=='team'||!!UI.team)&&(v!=='admin'||ME.admin)&&(v!=='desk'||canDesk())&&(v!=='controls'||ME.admin);
 function bannerHTML(){
   const b=[];

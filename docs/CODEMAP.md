@@ -28,13 +28,13 @@ classes: .lk* (70), .pkl* (66), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .
 classes: .bt* (34), .me* (31), .pw* (30), .fc* (28), .ia* (23), .tok* (17), .nc* (16), .rw* (14), .bn* (13), .pp* (12), .pko* (11), .av* (10), .bu* (9), .cb* (9)
 
 ## css/09-admin.css (33 KB)
-classes: .adm* (240), .wpk* (81), .gp* (21), .gf* (19), .sh* (16), .btn* (10), .wp* (10), .dtab* (9), .tro* (8), .fc* (6), .ann* (3), .av* (3), .gbtns* (3), .nt* (3)
+classes: .adm* (240), .wpk* (81), .gp* (21), .gf* (19), .sh* (14), .btn* (10), .wp* (10), .dtab* (9), .tro* (8), .fc* (6), .ann* (3), .av* (3), .gbtns* (3), .nt* (3)
 
 ## css/10-admin-recruit-stats.css (33 KB)
 classes: .adm* (85), .sx* (73), .rc* (57), .rco* (37), .rk* (35), .lg* (23), .coin* (14), .ai* (13), .fg* (12), .st* (12), .pos* (11), .logo* (11), .fgx* (9), .lu* (8)
 
-## css/11-locker-shop-avatars.css (34 KB)
-classes: .lk* (164), .pko* (43), .pp* (21), .cpx* (21), .champ* (13), .ia* (12), .rank* (9), .rk* (8), .av* (6), .tok* (5), .pt* (5), .shp* (5), .chip* (4), .btn* (4)
+## css/11-locker-shop-avatars.css (33 KB)
+classes: .lk* (142), .pko* (43), .pp* (21), .cpx* (21), .champ* (13), .ia* (12), .rank* (9), .rk* (8), .av* (6), .tok* (5), .pt* (5), .shp* (5), .chip* (4), .btn* (4)
 
 ## css/12-walkout-duos-parlays.css (31 KB)
 classes: .wko* (91), .tc* (39), .duo* (34), .lk* (31), .mg* (24), .pkp* (23), .wks* (23), .sl* (22), .mast* (16), .pr* (11), .hdr* (9), .parl* (8), .bt* (6), .tabs* (6)
@@ -54,8 +54,8 @@ classes: .fz* (147), .mast* (31), .hdr* (20), .tp* (6), .logo* (4), .brand* (4),
 ## css/17-stats-tab.css (22 KB)
 classes: .t2* (254), .lg* (11), .ou* (10), .ft* (9), .hd* (7), .pos* (6), .mn* (5), .who* (5), .ar* (5), .usm* (4), .tm* (3), .ov* (3), .pn* (3), .ln* (3)
 
-## css/18-me-tab.css (44 KB)
-classes: .me5* (108), .mg* (103), .lg5* (80), .lg* (58), .t2* (37), .btn* (30), .bt* (29), .rc* (27), .card* (22), .chip* (20), .sim* (15), .tm* (14), .fg* (13), .inv6* (12)
+## css/18-me-tab.css (45 KB)
+classes: .me5* (108), .mg* (103), .lg5* (80), .lg* (58), .t2* (38), .btn* (29), .bt* (29), .rc* (27), .card* (22), .chip* (20), .lk* (15), .sim* (15), .tm* (14), .fg* (13)
 
 ## js/01-core-logos-sections.js (29 KB)
 $, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
@@ -111,7 +111,7 @@ SFX, packShow1, packShow, packShow0, bhPat, BH_ART, bhArt, BH_V, bhCfg, bhMount,
 ## js/16-shop-gifts-pickem.js (34 KB)
 frameOf, ballOf, eqOf, nmC, SHOP_PRICE, SHOP_SLOTS, shopToday, ptLeft, shopHTML, KIND_N, shopBuy, GIFT_AMTS, _gIn, gBuild, giftsIn, giftsOut, gDelta, giftBonus, giftFriends, GF, GIFT_K, giftSheet, WP_ODDS, wpDone, wpCan, _wpAsked, wpTeams, WP_POS, wpTop, wpRoll, wpMaybe, wpCan0, WP_SEC, wpOld, wpLsK, wpSec, wpLeft, spCan, wpTick, wpSave, wpUnlock, _spAsked, spSheet, spGo, wpOpen, wpEase, wpShow, _gPop, spRevoke, ML, CARD_FIX, cardFix
 
-## js/17-gifts-trophies-shop.js (41 KB)
+## js/17-gifts-trophies-shop.js (42 KB)
 _v605 (owner): a gift's message opens first, big; the gift itself shows after the tap_
 banCheck, giftPopup, _anPop, anPopup, _ancPop, annPopup, giftSend, TRO_TOK, TRO_SH, TRO_MT, TRO_BS, trophySVG, trophyCard, TR, troSheet, troSave, _lkMoreT, viewShop, viewLocker
 

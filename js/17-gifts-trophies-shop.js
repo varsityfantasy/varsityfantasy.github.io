@@ -119,36 +119,41 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 });
 function viewShop(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
-  const head=`<div class="head"><h2>Shop</h2><p>Get packs with tokens. Open them in your <a href="#locker">Locker</a>.</p></div>`;
-  if(!can)return head+'<p class="empty">Log in to get packs.</p>';
+  const head=`<div class="head hd-min"><h2><span class="sr-only">Shop</span></h2><p>Get packs with tokens. Open them in your <a href="#locker">Locker</a>.</p></div>`;
+  if(!can)return `<div class="hd-row">${head}</div>`+'<p class="empty">Log in to get packs.</p>';
   const v=invOf(ME.uid),bal=bank(ME.uid);
   const top=`<section class="card lk-top"><div><span class="lbl">Your tokens</span><b class="bt-n">${coinIc(ME.uid)}${Math.round(bal)}</b></div><a class="btn ghost sm" href="#locker">My Locker</a><a class="btn sm tp-go" href="#portal">Transfer Portal</a></section>`;
   let body='';
-    const free=`<p class="hint">Free Rookie pack for every 7 days you play the daily challenge (${(+fgRec(ME.uid).days||0)%7} of 7). It goes to your Locker.</p>`;
-    const adDone=(v.fr||{}).ad===TODAY();
+    const fd=(+fgRec(ME.uid).days||0)%7,adDone=(v.fr||{}).ad===TODAY();
     const myLg=myGroups().filter(g=>g.ownerId===ME.uid);
-    const giftTop=`<section class="card sh-gift"><div><b>Send a gift</b><small class="muted">Any amount of tokens, or a cosmetic, to a friend.</small></div><button class="btn" data-act="gfOpen">Send a gift</button></section>`;   /* v571 (owner): Send a gift is the first card in the Shop */
+    /* v1005 (owner): Send a gift, the invite pack and the ad pack are ONE card with three rows (same actions, same rules); the weekly Rookie line sits at its foot */
+    const sic=d=>`<span class="sf-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${d}</svg></span>`;
+    const row=(ic,t,m,btn)=>`<div class="sf-row">${sic(ic)}<div><b>${t}</b><small class="muted">${m}</small></div>${btn}</div>`;
+    const freeCard=`<section class="card sh-free">`+
+      row('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5-1.5S10 9 12 9zM12 9c1.5-3 5-4 5-1.5S14 9 12 9z"/>','Send a gift','Tokens or a cosmetic, to a friend.','<button class="btn" data-act="gfOpen">Send a gift</button>')+
+      (refQ()?row('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/>',`Free ${esc(PACKS[REF_PK].n)}`,`Invite a friend. You each get one in ${REF_SPN[FG_SPORT]}, plus ${REF_PAY2.toLocaleString()} tokens.`,'<button class="btn" data-act="refShare">Invite</button>'):'')+
+      row('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.6-2.8z"/>','Free pack',adDone?'Back tomorrow for another.':'Watch a short video. Once a day.',`<button class="btn" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Back tomorrow':'Watch ad'}</button>`)+
+      `<p class="sf-wk">Free Rookie pack for every 7 days you play the daily challenge <b>${fd} of 7</b></p></section>`;
     const extras=`<div>
       <section class="card sh-tro"><div><b>League trophy</b><small class="muted">${myLg.length?`Design the trophy for a league you run · ${TRO_TOK.toLocaleString()} tokens`:'Start a league to design its trophy.'}</small></div>${myLg.map(g=>`<button class="btn ghost sm" data-act="troOpen" data-gid="${esc(g.id)}">${esc(g.name)}${g.trophy?' · edit':''}</button>`).join('')}</section></div>`;
-    body=giftTop+free+(refQ()?`<section class="card lk-free sh-inv"><div><b>Free ${esc(PACKS[REF_PK].n)}</b><small class="muted">Invite a friend. When they sign up with your link, you each get one here in ${REF_SPN[FG_SPORT]}, plus ${REF_PAY2.toLocaleString()} tokens.</small></div><button class="btn ghost sm" data-act="refShare">Invite</button></section>`:'')+`<section class="card lk-adp"><div class="lk-adp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></div><div><b>Free pack</b><small class="muted">${adDone?'Back tomorrow for another.':'Watch a short video. Once a day.'}</small></div><button class="btn" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Back tomorrow':'Watch ad'}</button></section>
+    body=freeCard+`
       ${shopHTML()}<h3 class="sh-h">Packs</h3><div class="lk-packs">${Object.entries(PACKS).filter(([k,P])=>!P.off&&!(P.gear&&FG_SPORT==='bb')).sort((a,b)=>a[1].tok-b[1].tok)/* owner: cheapest pack first, most expensive last */.map(([k,P])=>P.pick?pkpShopCard(k,P,bal):`<article class="card lk-pack lk-${k}"><div class="lk-art">${lkArt(k,P.c,P.cards?(P.c===1?'card':'cards'):'items')}</div><h3>${esc(P.n)}</h3>
       <p class="muted">${P.spc?'Special player cards only · Prizm, Ticket, Hot Streak, Playbook and more · Epic or better':P.duo?'Duo cards only · two teammates on one double-sided card · Epic or better · unlocks parlays':P.team?'You pick the team · its player and team cards only':P.gear?'Bobblehead gear only · arm sleeves and back plates':P.cards?'Player and team cards only':P.cos?(ACH_CHANCE[k]?`Cosmetics, plus a ${ACH_CHANCE[k]}% Immortal card chance per item`:'Cosmetics only'):'Cosmetics and cards'} · ${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}${P.g?` · the last one is ${RAR[P.g].n} or better, the rest are random`:P.c===1?', random rarity':', all random'}</p>
       <details class="lk-odds"><summary>Odds</summary><ul>${Object.entries(P.odds).map(([r,p])=>`<li><span style="color:${RAR[r].c}">${RAR[r].n}</span><b>${p}%</b></li>`).join('')}${ACH_CHANCE[k]?`<li><span style="color:${RAR.x.c}">${RAR.x.n} card (per slot)</span><b>${ACH_CHANCE[k]}%</b></li>`:''}</ul><small class="muted">Each ${P.cards?'card':'item'} rolls these odds${P.g?`, except the last one, which is at least ${RAR[P.g].n}`:''}. Duplicate ${P.cards?'cards':P.cos&&!ACH_CHANCE[k]?'cosmetics':'cosmetics and cards'} turn into tokens.</small></details>
       <button class="btn" data-act="pkBuy" data-v="${k}" ${bal<P.tok?'disabled':''}>${P.tok.toLocaleString()} tokens</button></article>`).join('')}</div>
       <p class="muted lk-note">Items have no cash value. Cards can be traded for tokens on the Transfer Portal.</p>`+extras;
-  return meBack()+head+top+body;
+  return `<div class="hd-row">${meBack()}${head}</div>`+top+body;   /* v1005 (owner): the masthead says SHOP, so the page title is gone; (i) sits on the back row */
 }
 function viewLocker(){
   const can=ME.uid&&ME.mode!=='guest'&&(ME.mode!=='readonly'||!!VA);   /* v522 (owner): admin view-as can open the person's Locker (view only, writes are blocked below) */
-  const head=`<div class="head"><h2>My Locker</h2><p>Everything you have pulled. Tap a cosmetic to equip it. Epic+ pulls get a walkout ${ii('walkout')}</p></div>`;
-  if(!can)return head+'<p class="empty">Log in to keep your items.</p>';
+  const head=`<div class="head hd-min"><h2><span class="sr-only">My Locker</span></h2><p>Everything you have pulled. Tap a cosmetic to equip it. Epic+ pulls get a walkout ${ii('walkout')}</p></div>`;
+  if(!can)return `<div class="hd-row">${head}</div>`+'<p class="empty">Log in to keep your items.</p>';
   const ownN=cosOwnCount(ME.uid),totN=cosTotal(),cardN=Object.keys(cardsOf(ME.uid)).reduce((n,id)=>n+cardVers(ME.uid,id).length,0)+achOwned(ME.uid).length,pct=Math.min(100,ownN/Math.max(1,totN)*100);
   const v=invOf(ME.uid),bal=bank(ME.uid),eq=v.eq||{};
   const BHON=false&&FG_SPORT!=='bb',tab=['cards','cos','boost','bnd'].concat(BHON?['av']:[]).includes(UI.lk)?UI.lk:'cards';   /* v427 (owner): the Locker opens on Cards */
   const tabs=`<div class="lk-seg" role="tablist" aria-label="Locker">${[['cards','Cards','🃏',cardN],['av','Avatar','🧑',''],['cos','Cosmetics','🎨',ownN],['boost','Boosts','⚡',''],['bnd','Binder','📒','']].filter(x=>x[0]!=='av'||BHON).map(([k,l,e,n])=>`<button role="tab" data-act="lkTab" data-v="${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}"><span class="lk-tl">${l}</span>${n!==''?`<em>${n}</em>`:''}</button>`).join('')}</div>`;
-  const top=`<section class="lk-hero"><div class="lk-ring" style="--p:${pct.toFixed(1)}"><b>${pct>0&&pct<1?'<1':Math.floor(pct)}%</b><small>collected</small></div>
-    <div class="lk-hs"><div><b>${ownN}</b><small>cosmetics</small></div><div><b>${cardN}</b><small>cards</small></div><div><b>${coinIc(ME.uid)}${Math.round(bal)}</b><small>tokens</small></div></div>
-    </section>`;
+  /* v1005 (owner): one slim progress line instead of the four-box strip (tokens live in the header) */
+  const top=`<section class="lk-prog"><div class="lk-pl"><b>Collection <em>${ownN} of ${totN}</em></b><small>${cardN} card${cardN===1?'':'s'} · ${ownN} cosmetic${ownN===1?'':'s'}</small></div><div class="lk-bar" role="progressbar" aria-label="Collection" aria-valuemin="0" aria-valuemax="${totN}" aria-valuenow="${ownN}"><i style="width:${pct.toFixed(1)}%"></i></div></section>`;
   let body='';
   if(tab==='av'){
     /* v400: your bobblehead + its gear slots (arm sleeves, back plate). Gear comes from the Accessories pack. */
@@ -243,5 +248,5 @@ function viewLocker(){
     body=`<section class="card"><div class="qh"><h3>Boosts & perks</h3></div><div class="lk-list">${ITEMS.filter(x=>x.k==='perk'||x.k==='tboost').map(x=>`<div class="lk-row">${itemArt(x.id,42)}<span><b>${esc(x.n)}</b><small class="muted">${esc(x.d)}</small></span><b class="lk-n">${invLeft(ME.uid,x.id)}</b></div>`).join('')}</div>
       <p class="muted">Token boosts go on a Pick ’em or player prop pick from the pick itself, before the game starts. Perks show up in the game they belong to.</p></section>`;
   }
-  return meBack()+head+lkShelf()+lkNote()+top+tabs+body;   /* v487 (owner): the big My Cards button is now the first tab of the strip */
+  return `<div class="hd-row">${meBack()}${head}</div>`+lkShelf()+lkNote()+top+tabs+body;   /* v487 (owner): the big My Cards button is now the first tab of the strip */
 }

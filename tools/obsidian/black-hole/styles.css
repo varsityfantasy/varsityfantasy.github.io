@@ -10,3 +10,6 @@
 .vbh-hud .vbh-live { color: #ffc23d; }
 .vbh-tip { position: absolute; display: none; z-index: 3; pointer-events: none; font: 500 11px var(--font-interface, system-ui); color: #eee; background: rgba(12, 12, 14, 0.88); border: 1px solid rgba(255, 214, 150, 0.25); border-radius: 8px; padding: 6px 9px; max-width: 260px; line-height: 1.45; }
 .vbh-tip span { color: rgba(200, 200, 210, 0.7); }
+.vbh-work { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.vbh-work b { color: #fff; }
+.vbh-work div { color: #fff; max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

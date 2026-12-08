@@ -81,21 +81,25 @@ class BlackHoleMap {
     this.updateHud();
   }
   updateHud() {
-    const n = this.seen || 0, last = this.lastAct;
-    this.hud.innerHTML = `<span class="vbh-live">● Live</span>` + (this.watching ? ` <span>· vault + ~/varsity</span>` : ` <span>· vault</span>`) +
-      `<br><b>${n}</b> event${n === 1 ? "" : "s"} since you opened the map` + (last ? `<br><span>last: ${esc(last.name)} · ${ago(Date.now() - last.at)}</span>` : '<br><span>no activity yet</span>');
+    const n = this.seen || 0, last = this.lastAct, w = this.working || [];
+    this.hud.innerHTML = `<span class="vbh-live">● Live</span>` + (this.watching ? ` <span>· vault + ~/varsity${this.agentsOn ? ' + agents' : ''}${this.gitOn ? ' + GitHub' : ''}</span>` : ` <span>· vault</span>`) +
+      `<br><b>${n}</b> event${n === 1 ? "" : "s"} since you opened the map` + (last ? `<br><span>last: ${esc(last.name)} · ${ago(Date.now() - last.at)}</span>` : '<br><span>no activity yet</span>') +
+      (w.length ? `<div class="vbh-work"><b>Working now</b>` + w.map(a => `<div>● ${esc(a.name)}<span>${a.task ? ' · ' + esc(a.task) : ''}</span></div>`).join('') + `</div>` : '');
   }
+  setWorking(list) { this.working = list; this.active = new Set(list.map(a => this.byPath && this.byPath.get(a.note)).filter(Boolean)); this.updateHud(); }
   // a real change: star flies from the note that did the work (src, optional) to the note that changed
-  activity(path, srcPath, verb) {
+  // srcPath 'hole' = the main Claude session (the black hole itself); dim = a read or search (faint star, no label)
+  activity(path, srcPath, verb, dim) {
     const s = this.byPath && this.byPath.get(path); if (!s) return false;
-    const src = srcPath ? this.byPath.get(srcPath) : this.sourceFor(s);
+    const src = srcPath === 'hole' ? HOLE : srcPath ? this.byPath.get(srcPath) : this.sourceFor(s);
     s.mtime = Date.now(); this.count(s.name, verb);
-    this.shoot(s, src && src !== s ? src : null); return true;
+    this.shoot(s, src && src !== s ? src : null, dim); return true;
   }
   // a change to a repo file with no note of its own (games.js, tools/*.py, index.html...): a star falls into the black hole
-  intoHole(name) {
-    this.count(name, 'changed');
-    this.shoot({ x: 0, y: 0, z: 0, name, group: null, boost: 0 }, null);
+  intoHole(name, verb, srcPath) {
+    this.count(name, verb || 'changed');
+    const src = srcPath && srcPath !== 'hole' && this.byPath ? this.byPath.get(srcPath) : null;
+    this.shoot({ x: 0, y: 0, z: 0, name, group: null, boost: 0 }, src);
   }
   count(name, verb) { this.seen = (this.seen || 0) + 1; this.lastAct = { name: (verb ? verb + ' ' : '') + name, at: Date.now() }; this.updateHud(); }
   sourceFor(s) {   // nearest linked agent (1-2 links away), else any linked note
@@ -105,11 +109,11 @@ class BlackHoleMap {
     for (const o of one) { const two = (nb.get(o) || []).filter(q => q.group.name === 'Agents'); if (two.length) return two[hashStr(s.path) % two.length]; }
     return one[0] || null;
   }
-  shoot(s, src) {
+  shoot(s, src, dim) {
     const r = Math.random;
-    if (src) { this.shots.push({ s, src, t0: this.t, dur: 3.4, fx: src.x, fy: src.y, fz: src.z }); return; }
+    if (src) { this.shots.push({ s, src, dim, t0: this.t, dur: 3.4, fx: src.x, fy: src.y, fz: src.z }); return; }
     const dx = s.x + (r() - 0.5) * 400, dz = s.z + (r() - 0.5) * 400, L = Math.hypot(dx, dz) || 1, d = 600 + r() * 400;
-    this.shots.push({ s, t0: this.t, dur: 3, fx: s.x + dx / L * d, fy: s.y - 250 - r() * 250, fz: s.z + dz / L * d });
+    this.shots.push({ s, dim, t0: this.t, dur: 3, fx: s.x + dx / L * d, fy: s.y - 250 - r() * 250, fz: s.z + dz / L * d });
   }
 
   // ---------- scenery
@@ -311,7 +315,7 @@ class BlackHoleMap {
     const out = [];
     for (const sh of this.shots) {
       const p = (this.t - sh.t0) / sh.dur;
-      if (p >= 1) { sh.s.boost = 1; this.flashes.push({ s: sh.s, t0: this.t, live: true }); continue; }
+      if (p >= 1) { sh.s.boost = sh.dim ? 0.4 : 1; if (!sh.dim) this.flashes.push({ s: sh.s, t0: this.t, live: true }); continue; }
       if (p === 0 || (sh.src && !sh.lit)) { sh.lit = true; if (sh.src) sh.src.boost = 0.6; }
       out.push(sh);
       const s = sh.s, ez = q => sh.src ? q * q * (3 - 2 * q) : q * q;
@@ -321,7 +325,7 @@ class BlackHoleMap {
       const pts = []; for (let i = 0; i <= 12; i++) { const P = this.proj(...at(Math.max(0, p - 0.25 + 0.25 * i / 12))); if (P) pts.push(P); }
       if (pts.length < 2) continue; const H = pts[pts.length - 1];
       x.lineCap = 'round';
-      for (let i = 1; i < pts.length; i++) { const a = i / pts.length; x.strokeStyle = `rgba(255,255,255,${0.95 * a * a})`; x.lineWidth = (0.6 + 1.8 * a) * Math.max(0.7, H[2] * 1.6); x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke(); }
+      for (let i = 1; i < pts.length; i++) { const a = i / pts.length; x.strokeStyle = `rgba(255,255,255,${(sh.dim ? 0.4 : 0.95) * a * a})`; x.lineWidth = (0.6 + 1.8 * a) * (sh.dim ? 0.55 : 1) * Math.max(0.7, H[2] * 1.6); x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke(); }
       const gl = x.createRadialGradient(H[0], H[1], 0, H[0], H[1], 9); gl.addColorStop(0, 'rgba(255,255,255,1)'); gl.addColorStop(1, 'rgba(220,230,255,0)');
       x.fillStyle = gl; x.beginPath(); x.arc(H[0], H[1], 9, 0, TAU); x.fill();
     }
@@ -339,6 +343,11 @@ class BlackHoleMap {
   }
   drawLabels(x) {
     x.textAlign = 'center';
+    if (this.active) for (const s of this.active) if (s.p) {
+      const k = 0.5 + 0.5 * Math.sin(this.t * 3);
+      x.strokeStyle = `rgba(255,255,255,${0.35 + 0.4 * k})`; x.lineWidth = 1.2; x.beginPath(); x.arc(s.p[0], s.p[1], 9 + 4 * k, 0, TAU); x.stroke();
+      x.font = '600 11px var(--font-interface, system-ui)'; x.fillStyle = 'rgba(255,255,255,0.9)'; x.fillText(s.name, s.p[0], s.p[1] - 18);
+    }
     for (const g of this.groups) {
       const p = this.proj(g.c.x, g.c.y - g.sig * 1.25, g.c.z); g.hit = null; if (!p) continue;
       const big = this.focus === g; const fs = big ? 15 : 12;
@@ -422,6 +431,7 @@ const GLHole = {
   }
 };
 
+const HOLE = { x: 0, y: 0, z: 0, name: 'Claude', group: null, boost: 0 };
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 // ---------- Obsidian side
@@ -467,6 +477,8 @@ class BlackHoleView extends obs.ItemView {
       if (from !== f.path) this.map.activity(f.path, from || undefined, 'opened');
     }));
     this.watchRepo(fire);
+    this.watchAgents(fire);
+    this.watchGitHub();
     this.registerEvent(this.app.vault.on('delete', refresh));
     this.registerEvent(this.app.vault.on('rename', refresh));
     this.registerEvent(this.app.metadataCache.on('resolved', refresh));
@@ -475,6 +487,7 @@ class BlackHoleView extends obs.ItemView {
   watchRepo(fire) {
     let fs, path, os; try { fs = require('fs'); path = require('path'); os = require('os'); } catch (e) { return; }
     const repo = path.join(os.homedir(), 'varsity'); if (!fs.existsSync(path.join(repo, 'app.html'))) return;
+    this.repo = repo;
     const has = p => !!this.app.vault.getAbstractFileByPath(p);
     const agentNote = n => { const t = n.replace(/-/g, ' ').toLowerCase(); const f = this.app.vault.getMarkdownFiles().find(f => f.path.startsWith('Agents/') && f.basename.toLowerCase() === t); return f && f.path; };
     const map = rel => {
@@ -487,6 +500,7 @@ class BlackHoleView extends obs.ItemView {
       if ((m = rel.match(/^(?:docs\/)?([\w.-]+)\.md$/))) return has('Docs/' + m[1] + '.md') ? 'Docs/' + m[1] + '.md' : null;
       return null;
     };
+    this.noteForRel = map; this.agentNote = agentNote;
     try {
       this.watcher = fs.watch(repo, { recursive: true }, (ev, rel) => {
         if (!rel) return; rel = rel.split(path.sep).join('/');
@@ -496,7 +510,89 @@ class BlackHoleView extends obs.ItemView {
       this.map.watching = true; this.map.updateHud();
     } catch (e) { console.warn('black hole map: cannot watch ~/varsity', e); }
   }
-  async onClose() { if (this.watcher) this.watcher.close(); if (this.map) this.map.destroy(); this.map = null; }
+  // Claude Code writes a log of every session on this Mac (~/.claude/projects/**.jsonl). Reading it costs nothing:
+  // every file an agent reads or edits becomes a star from that agent (main session = the black hole) to the file.
+  watchAgents(fire) {
+    let fs, path, os; try { fs = require('fs'); path = require('path'); os = require('os'); } catch (e) { return; }
+    const dir = path.join(os.homedir(), '.claude', 'projects'); if (!fs.existsSync(dir) || !this.repo) return;
+    const vault = this.app.vault.adapter.basePath || '';
+    const off = new Map(), rest = new Map(), meta = new Map(), seen = new Map();
+    const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith('.jsonl')) off.set(p, fs.statSync(p).size); } };
+    try { walk(dir); } catch (e) { return; }   // start at the end of every log: nothing old is replayed
+    const who = file => {
+      const m = file.match(/subagents\/agent-([\w]+)\.jsonl$/); if (!m) return { key: file, name: 'Claude (main)', note: 'hole', task: '' };
+      if (!meta.has(file)) { let j = {}; try { j = JSON.parse(fs.readFileSync(file.replace(/\.jsonl$/, '.meta.json'), 'utf8')); } catch (e) {} meta.set(file, j); }
+      const j = meta.get(file), type = j.agentType || 'agent';
+      return { key: file, name: type, note: this.agentNote(type) || 'hole', task: j.description || '' };
+    };
+    const noteFor = abs => {
+      if (!abs || typeof abs !== 'string') return null;
+      if (vault && abs.startsWith(vault + '/')) return abs.slice(vault.length + 1);
+      if (abs.startsWith(this.repo + '/')) return this.noteForRel(abs.slice(this.repo.length + 1));
+      return null;
+    };
+    const touches = abs => typeof abs === 'string' && (abs.startsWith(this.repo + '/') || abs === this.repo || (vault && abs.startsWith(vault)));
+    const handle = (file, e) => {
+      if (e.type !== 'assistant' || !e.message || !Array.isArray(e.message.content)) return;
+      const a = who(file);
+      for (const c of e.message.content) {
+        if (c.type !== 'tool_use' || !c.input) continue;
+        const i = c.input, f = i.file_path || i.notebook_path || i.path || null;
+        const cmd = typeof i.command === 'string' ? i.command : '';
+        const varsity = touches(f) || cmd.includes('varsity') || (e.cwd || '').includes('varsity');
+        if (!varsity) continue;
+        seen.set(a.key, { ...a, at: Date.now() });
+        const note = noteFor(f);
+        if (/^(Edit|Write|MultiEdit|NotebookEdit)$/.test(c.name)) { if (note) fire(note, a.note, a.name + ' edited'); else if (f) this.map && this.map.intoHole(path.basename(f), a.name + ' edited', a.note); }
+        else if (/^(Read|Grep|Glob)$/.test(c.name) && note && this.map) this.map.activity(note, a.note, a.name + (c.name === 'Read' ? ' read' : ' searched'), true);
+        else if (c.name === 'Bash' && /git (push|commit)/.test(cmd) && this.map) this.map.intoHole(/git push/.test(cmd) ? 'GitHub' : 'a commit', a.name + (/git push/.test(cmd) ? ' pushed to' : ' made'), a.note);
+      }
+    };
+    const read = file => {
+      let size; try { size = fs.statSync(file).size; } catch (e) { return; }
+      const from = off.has(file) ? off.get(file) : 0; if (size <= from) { off.set(file, size); return; }
+      const fd = fs.openSync(file, 'r'), buf = Buffer.alloc(Math.min(size - from, 4e6)); fs.readSync(fd, buf, 0, buf.length, from); fs.closeSync(fd);
+      off.set(file, from + buf.length);
+      const lines = ((rest.get(file) || '') + buf.toString('utf8')).split('\n'); rest.set(file, lines.pop());
+      for (const l of lines) { if (!l.includes('tool_use')) continue; try { handle(file, JSON.parse(l)); } catch (e) {} }
+    };
+    try {
+      this.agentWatcher = fs.watch(dir, { recursive: true }, (ev, rel) => { if (rel && rel.endsWith('.jsonl')) read(path.join(dir, rel)); });
+    } catch (e) { return; }
+    this.registerInterval(window.setInterval(() => {   // "working now": agents active in the last 90 s
+      if (!this.map) return; const now = Date.now();
+      const list = [...seen.values()].filter(a => now - a.at < 90000).sort((p, q) => q.at - p.at);
+      this.map.setWorking(list);
+    }, 3000));
+    this.map.agentsOn = true; this.map.updateHud();
+  }
+  // teammates: every 3 min fetch GitHub (reads only, changes no files) and show each file in new commits by someone else
+  watchGitHub() {
+    let cp; try { cp = require('child_process'); } catch (e) { return; }
+    if (!this.repo) return;
+    const git = (args, cb) => cp.execFile('/usr/bin/git', ['-C', this.repo, ...args], { timeout: 60000 }, (err, out) => cb(err ? null : String(out).trim()));
+    let last = null, me = '';
+    git(['config', 'user.name'], n => { me = n || ''; });
+    const poll = () => git(['fetch', '-q', 'origin'], () => git(['rev-parse', 'origin/main'], head => {
+      if (!head || !this.map) return; if (last === null || head === last) { last = head; return; }
+      const from = last; last = head;
+      git(['log', '--format=%H%x09%an', from + '..' + head], log => {
+        for (const ln of (log || '').split('\n').filter(Boolean).slice(0, 10)) {
+          const [h, author] = ln.split('\t'); if (!h || author === me) continue;
+          git(['diff-tree', '--no-commit-id', '--name-only', '-r', h], files => {
+            for (const rel of (files || '').split('\n').filter(Boolean).slice(0, 25)) {
+              const n = this.noteForRel(rel);
+              if (n && this.map.activity(n, undefined, author + ' pushed')) continue;
+              this.map.intoHole(rel.split('/').pop(), author + ' pushed');
+            }
+          });
+        }
+      });
+    }));
+    poll(); this.registerInterval(window.setInterval(poll, 180000));
+    this.map.gitOn = true; this.map.updateHud();
+  }
+  async onClose() { if (this.watcher) this.watcher.close(); if (this.agentWatcher) this.agentWatcher.close(); if (this.map) this.map.destroy(); this.map = null; }
 }
 
 class VarsityBlackHole extends obs.Plugin {

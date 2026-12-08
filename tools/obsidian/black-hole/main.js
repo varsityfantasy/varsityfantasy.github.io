@@ -36,8 +36,8 @@ class BlackHoleMap {
     this.hud = document.createElement('div'); this.hud.className = 'vbh-hud'; host.appendChild(this.hud);
     this.tip = document.createElement('div'); this.tip.className = 'vbh-tip'; host.appendChild(this.tip);
     this.pill = document.createElement('button'); this.pill.className = 'vbh-pill'; this.pill.textContent = 'Varsity'; this.pill.onclick = () => this.home(); host.appendChild(this.pill);
-    this.cam = { yaw: 0.6, pitch: 0.24, dist: 1450, tx: 0, ty: 0, tz: 0 };
-    this.goal = { yaw: 0.6, pitch: 0.24, dist: 1450, tx: 0, ty: 0, tz: 0 };
+    this.cam = { yaw: 0.6, pitch: 0.13, dist: 1450, tx: 0, ty: 0, tz: 0 };
+    this.goal = { yaw: 0.6, pitch: 0.13, dist: 1450, tx: 0, ty: 0, tz: 0 };
     this.t = 0; this.last = 0; this.lastInput = -1e9; this.stars = []; this.groups = []; this.links = []; this.web = [];
     this.shots = []; this.flashes = []; this.focus = null; this.hover = null;
     this.makeDust(); this.makeComets(); this.bindInput();
@@ -127,10 +127,10 @@ class BlackHoleMap {
 
   // ---------- scenery
   makeDust() {
-    const N = 2600, r = rng(7); this.dust = [];
+    const N = 5200, r = rng(7); this.dust = [];   // owner: a dense field of tiny stars like the reference
     for (let i = 0; i < N; i++) {
       const rad = 85 + Math.pow(r(), 1.6) * 1000;
-      this.dust.push({ r: rad, a: r() * TAU, y: gauss(r) * (6 + rad * 0.05), w: 0.9 / Math.sqrt(rad / 40), s: 0.5 + r() * 1.1, al: 0.12 + r() * 0.5 * (rad < 260 ? 1.4 : 1), warm: rad < 260 ? 1 : 0 });
+      this.dust.push({ r: rad, a: r() * TAU, y: gauss(r) * (6 + rad * 0.05), w: 0.9 / Math.sqrt(rad / 40), s: 0.5 + r() * 1.1, al: 0.16 + r() * 0.55 * (rad < 260 ? 1.4 : 1), warm: rad < 260 ? 1 : 0 });
     }
   }
   makeComets() {
@@ -152,11 +152,34 @@ class BlackHoleMap {
     const n = this.neb = document.createElement('canvas'); n.width = w * dpr; n.height = h * dpr; const x = n.getContext('2d'); x.scale(dpr, dpr);
     x.fillStyle = '#000'; x.fillRect(0, 0, w, h); const r = rng(3);
     for (let i = 0; i < 18; i++) {
-      const cx = r() * w, cy = r() * h, rad = (0.15 + r() * 0.4) * Math.max(w, h), al = 0.025 + r() * 0.05;
+      const cx = r() * w, cy = r() * h, rad = (0.15 + r() * 0.4) * Math.max(w, h), al = 0.012 + r() * 0.03;
       const g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); g.addColorStop(0, `rgba(150,150,165,${al})`); g.addColorStop(1, 'rgba(150,150,165,0)');
       x.fillStyle = g; x.fillRect(0, 0, w, h);
     }
-    for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(255,255,255,${0.1 + r() * 0.45})`; const s = r() < 0.06 ? 1.4 : 0.7; x.fillRect(r() * w, r() * h, s, s); }
+    // smoky grey clouds around the middle (owner's reference)
+    for (let i = 0; i < 26; i++) {
+      const cx = w / 2 + gauss(r) * w * 0.22, cy = h / 2 + gauss(r) * h * 0.2, rad = (0.08 + r() * 0.22) * Math.max(w, h), al = 0.007 + r() * 0.018;
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); g.addColorStop(0, `rgba(175,175,185,${al})`); g.addColorStop(1, 'rgba(175,175,185,0)');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+    }
+    // faint milky way: a soft diagonal band of glow, dark dust lanes and thousands of tiny stars
+    const mw = (u) => [(-0.1 + 1.2 * u) * w, (0.86 - 0.72 * u) * h], ang = Math.atan2(-0.72 * h, 1.2 * w), bw = Math.min(w, h) * 0.11;
+    for (let i = 0; i <= 40; i++) {
+      const [cx, cy] = mw(i / 40), rad = bw * (0.8 + r() * 0.9), al = 0.022 + r() * 0.026;
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); g.addColorStop(0, `rgba(215,205,190,${al})`); g.addColorStop(1, 'rgba(215,205,190,0)');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+    }
+    for (let i = 0; i < 14; i++) {
+      const [cx, cy] = mw(r()), o = gauss(r) * bw * 0.25, rad = bw * (0.25 + r() * 0.4);
+      const px = cx - Math.sin(ang) * o, py = cy + Math.cos(ang) * o;
+      const g = x.createRadialGradient(px, py, 0, px, py, rad); g.addColorStop(0, 'rgba(0,0,0,0.05)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+    }
+    for (let i = 0; i < 4200; i++) {
+      const [cx, cy] = mw(r()), o = gauss(r) * bw * 0.4;
+      x.fillStyle = `rgba(255,250,240,${0.06 + r() * 0.3})`; x.fillRect(cx - Math.sin(ang) * o, cy + Math.cos(ang) * o, 0.6, 0.6);
+    }
+    for (let i = 0; i < 520; i++) { x.fillStyle = `rgba(255,255,255,${0.1 + r() * 0.45})`; const s = r() < 0.06 ? 1.4 : 0.7; x.fillRect(r() * w, r() * h, s, s); }
     const vg = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.65)');
     x.fillStyle = vg; x.fillRect(0, 0, w, h);
   }
@@ -170,7 +193,7 @@ class BlackHoleMap {
     if (z2 < 30) return null;
     const s = this.F / z2; return [this.W / 2 + x1 * s, this.H / 2 + y2 * s, s, z2];
   }
-  home() { Object.assign(this.goal, { tx: 0, ty: 0, tz: 0, dist: 1450, pitch: 0.24 }); this.focus = null; this.btnBack.style.display = 'none'; this.lastInput = this.t; }
+  home() { Object.assign(this.goal, { tx: 0, ty: 0, tz: 0, dist: 1450, pitch: 0.13 }); this.focus = null; this.btnBack.style.display = 'none'; this.lastInput = this.t; }
   focusGroup(g) { Object.assign(this.goal, { tx: g.c.x, ty: g.c.y, tz: g.c.z, dist: 380 + g.sig * 4, pitch: 0.5 }); this.focus = g; this.btnBack.style.display = ''; this.lastInput = this.t; }
 
   bindInput() {

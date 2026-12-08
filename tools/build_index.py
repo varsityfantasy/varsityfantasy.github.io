@@ -134,20 +134,38 @@ def write_split(html):
         _write(os.path.join(ROOT, p), t)
 
 
+def _last_path():
+    """Where this clone keeps a copy of the last index.html it built (inside .git, never committed). It tells a rebuild
+    after more source edits apart from someone editing index.html itself, before anything is committed."""
+    try:
+        return os.path.join(ROOT, _git('rev-parse', '--git-path', 'build_index_last.html').decode().strip())
+    except (subprocess.CalledProcessError, OSError):
+        return None
+
+
+def _built(path, s):
+    _write(path, s)
+    lp = _last_path()
+    if lp:
+        _write(lp, s)
+
+
 def _sync(force=False):
     want = current()
     path = os.path.join(ROOT, OUT)
     have = _read(path) if os.path.exists(path) else want
-    if have == want or force:
-        _write(path, want)
+    lp = _last_path()
+    last = _read(lp) if lp and os.path.exists(lp) else None
+    if have == want or force or have == last:
+        _built(path, want)
         return 'index.html is up to date' if have == want else 'index.html rebuilt'
     if '/*@file ' not in have:
         sys.exit('index.html is an old single-file copy: use python3 tools/port_old_edit.py <that file>, then run this again.')
-    base = _base()
+    base = last if last and '/*@file ' in last else _base()
     if base is None:
         sys.exit('index.html was edited, but no earlier built version was found to merge from. Check `git diff index.html`.')
     if base == have:            # only the sources changed
-        _write(path, want)
+        _built(path, want)
         return 'index.html rebuilt'
     import tempfile             # index.html itself was edited: merge those edits into the sources
     with tempfile.TemporaryDirectory() as d:
@@ -169,7 +187,7 @@ def _sync(force=False):
     want = current()
     if want != r.stdout:
         sys.exit('merge result did not round-trip; nothing more written. Check `git diff`.')
-    _write(path, want)
+    _built(path, want)
     return 'merged the edits made to index.html into app.html + css/ + js/, and rebuilt index.html'
 
 

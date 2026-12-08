@@ -189,10 +189,6 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 .rank-cta-t{display:flex;flex-direction:column;flex:1;min-width:0}.rank-cta-t b{font:900 italic 1.05rem/1.1 var(--f-display,inherit);text-transform:uppercase;letter-spacing:.02em}.rank-cta-t small{font-size:.78rem;opacity:.8;font-weight:600}
 .rank-cta-go{font-size:1.3rem;font-weight:900}
 @media (prefers-reduced-motion:reduce){.rank-cta::after{animation:none;display:none}}
-.pkl-lr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pkl-lr>div{background:var(--surface2,#0f1d36);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:2px}
-.pkl-lr small{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700}.pkl-lr b{font:900 1.5rem/1.1 var(--f-display,inherit)}
-.pkl-last{border-color:#3DDC84!important;background:linear-gradient(180deg,rgba(61,220,132,.08),transparent),var(--surface)!important}.pkl-next{margin:10px 0 0;color:#FFC23D;font-weight:800}
-.pkl-pct{font-size:.72rem;color:var(--muted);font-weight:700}.pkl-t.on .pkl-pct{color:#FFC23D}
 /* v282: profile frames never cut off: the Me card avatar sits above the banner, framed avatars keep room for their ring */
 .me-pro.has-bn .me-top{z-index:2}.me-pro .me-top>.av{flex:none;margin:6px}
 .av.avf{flex:none;}

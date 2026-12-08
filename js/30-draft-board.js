@@ -50,7 +50,6 @@ function viewGroups0(){
   if(gLeft){const n=areaSecs(gA).length,rk=_arP[gA]&&!_arP[gA].list;return topRow+secLoad(rk?'Ranking every player':areaMulti(gA)?`Loading ${n-gLeft} of ${n} sections`:'Rounding up players',gA,gA==='us'?'the whole country':areaMulti(gA)?areaStNm(gA.slice(3)):'')}
   const ids=Object.keys(g.members),cw=CURW(),mem=UI.member&&g.members[UI.member]?UI.member:ME.uid;
   const st=standingsOf(g),myI=st.findIndex(x=>x.uid===ME.uid),me=st[myI];
-  const ord=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
   /* this week's matchup */
   const po=poBuild(g),poW=po&&cw>=PO_W0,pr=lgPairs(g,cw).find(p=>p.includes(ME.uid));
   const opp=pr?(pr[0]===ME.uid?pr[1]:pr[0]):null;

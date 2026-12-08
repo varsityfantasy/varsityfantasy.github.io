@@ -21,8 +21,8 @@ classes: .dx* (176), .mast* (35), .dxp* (14), .mt* (10), .rn* (8), .clk* (4), .w
 ## css/06-scoreboard-teams-compare.css (39 KB)
 classes: .tm* (152), .cmp* (61), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .nt* (15), .act* (12), .gm* (11), .lg* (11), .tp* (10)
 
-## css/07-picks-locker-cards.css (33 KB)
-classes: .lk* (70), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .pkl* (21), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .pko* (7), .avt* (6)
+## css/07-picks-locker-cards.css (37 KB)
+classes: .lk* (70), .pkl* (66), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .pko* (7), .avt* (6)
 
 ## css/08-rewards-pickem-admin.css (33 KB)
 classes: .bt* (34), .me* (31), .pw* (30), .fc* (28), .ia* (23), .tok* (17), .nc* (16), .rw* (14), .bn* (13), .pp* (12), .pko* (11), .av* (10), .bu* (9), .cb* (9)
@@ -34,7 +34,7 @@ classes: .adm* (240), .wpk* (81), .gp* (21), .gf* (19), .sh* (16), .btn* (10), .
 classes: .adm* (85), .sx* (73), .rc* (57), .rco* (37), .rk* (35), .lg* (23), .coin* (14), .ai* (13), .fg* (12), .st* (12), .pos* (11), .logo* (11), .fgx* (9), .lu* (8)
 
 ## css/11-locker-shop-avatars.css (33 KB)
-classes: .lk* (146), .pko* (43), .pp* (21), .cpx* (21), .champ* (13), .ia* (12), .rank* (9), .pkl* (9), .rk* (8), .av* (6), .tok* (5), .pt* (5), .shp* (5), .chip* (4)
+classes: .lk* (146), .pko* (43), .pp* (21), .cpx* (21), .champ* (13), .ia* (12), .rank* (9), .rk* (8), .av* (6), .tok* (5), .pt* (5), .shp* (5), .chip* (4), .btn* (4)
 
 ## css/12-walkout-duos-parlays.css (33 KB)
 classes: .wko* (91), .tc* (39), .duo* (34), .hdr* (31), .lk* (28), .mg* (24), .pkp* (23), .wks* (23), .sl* (22), .mast* (20), .pr* (11), .parl* (8), .bt* (6), .tabs* (6)

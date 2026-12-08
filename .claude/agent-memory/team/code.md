@@ -3,3 +3,4 @@
 - Load order: code that runs at once may only use functions from the same or an earlier file (numbered order in app.html).
 - make_basketball.py patches strings in the football code and asserts each match count: renaming or deleting code it patches (e.g. spreadFor) breaks the basketball build. Run it after any js/ change.
 - Delete unused code whenever you find it (owner rule: no clutter). First prove nothing still uses it: vbKey looked unused but vbCutPx needed it. Then remove and run the pixel check (team/testing.md).
+- jsdead.js always flags spreadFor, vbKey, vbCutPx, vbCut: the football page does not call them but make_basketball.py patches them into basketball. Keep them.

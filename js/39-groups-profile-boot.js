@@ -242,9 +242,24 @@ async function meFirst(){const u=ME.uid;if(!u||ME.mode!=='live'||!DB)return;
   const [p,k]=await Promise.all([DB.doc('profiles/'+u).get().catch(()=>null),DB.doc('picks/'+u).get().catch(()=>null)]);
   if(ME.uid!==u)return;let ch=false;
   if(p&&S.meChk!==u){S.meChk=u;ch=true}   /* v-fast: we know whether this account has a profile, so the profile step can open without the full list */
-  if(!S.loaded.profiles&&p&&p.exists&&!S.profiles[u]){S.profiles[u]=Object.assign({},p.data(),{id:u});ch=true}
-  if(!S.loaded.picks&&k&&k.exists&&!S.picks[u]){S.picks[u]=Object.assign({},k.data(),{id:u});ch=true}
+  const cu=S.meCache===u;   /* v-quick: the copy saved on this device (meQuick) is replaced by the fresh one */
+  if(!S.loaded.profiles&&p&&(!S.profiles[u]||cu)){if(p.exists)S.profiles[u]=Object.assign({},p.data(),{id:u});else delete S.profiles[u];ch=true}
+  if(!S.loaded.picks&&k&&(!S.picks[u]||cu)){if(k.exists)S.picks[u]=Object.assign({},k.data(),{id:u});else delete S.picks[u];ch=true}
+  if(p&&k){S.meCache=null;meSave();if(ME.early){ME.early=0;ch=true}}
   if(ch)touch()}
+/* v-quick (owner: "each time i refresh the app it takes a long time to render my account"): your own profile and picks are saved on this device,
+   and on the next open the app shows your account from that copy at once, before the login check and the network answer. Until the fresh copy
+   arrives (ME.early) nothing is written: touch() only redraws and buttons that change data wait. A login that is gone goes back to the guest screen. */
+function meSave(){const u=ME.uid;if(!u||ME.mode!=='live'||VA||!S.profiles[u])return;
+  try{const j=JSON.stringify({u,p:S.profiles[u],k:S.picks[u]||null});if(j.length<1500000)localStorage.setItem('vs-me',j)}catch(_){}}
+function meQuick(){try{if(sessionStorage.getItem('varsity-viewas'))return;
+  const v=JSON.parse(localStorage.getItem('varsity-auth')||'null'),us=v&&(v.user||(v.currentSession&&v.currentSession.user)),c=JSON.parse(localStorage.getItem('vs-me')||'null');
+  if(!us||!us.id||!c||c.u!==us.id||!c.p||!(v.refresh_token||(v.currentSession&&v.currentSession.refresh_token)))return;
+  if(us.last_sign_in_at&&Date.parse(us.last_sign_in_at)<REAUTH_AT)return;
+  ME.uid=us.id;ME.email=us.email;ME.created=Date.parse(us.created_at)||0;ME.mode='live';ME.early=1;
+  S.profiles[us.id]=c.p;if(c.k)S.picks[us.id]=c.k;S.meChk=us.id;S.meCache=us.id;touch()}catch(_){}}
+function meQuickUndo(){if(!ME.early)return;const u=ME.uid;ME.early=0;if(S.meCache===u){delete S.profiles[u];delete S.picks[u];S.meCache=null}if(S.meChk===u)S.meChk=null;ME.uid=null;ME.mode='guest';try{if(!localStorage.getItem('varsity-auth'))localStorage.removeItem('vs-me')}catch(_){}}
+document.addEventListener('click',e=>{if(ME.early&&e.target.closest&&e.target.closest('[data-act]')){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* v998 (owner): a league's team cap is kept by the app itself. Members are counted in join order (the commissioner
    first); anyone past the cap, e.g. two people taking the last spot at the same moment, is not in the league.
    Fantasy leagues without a size hold LG_MAX; Pick 'em leagues without one have no cap. Removed members (null) drop out. */
@@ -260,7 +275,7 @@ function subscribe(){
     const o={};snap.docs.forEach(d=>{o[d.id]=Object.assign({},d.data(),{id:d.id})});
     if(k==='profiles'){Object.values(o).forEach(fixProfilePos);if(!window.__dataAt)window.__dataAt=performance.now()}   /* first data in: app load time (useLoadTime) */
     if(k==='groups'||k==='fgroups')Object.values(o).forEach(g=>lgTrim(g,k));
-    S[k]=o;S.loaded[k]=true;touch();
+    S[k]=o;S.loaded[k]=true;if((k==='profiles'||k==='picks')&&ME.uid&&o[ME.uid]){S.meCache=null;meSave()}if(ME.early&&S.loaded.profiles&&S.loaded.picks)ME.early=0;touch();
   },err=>{S.err[k]=err&&err.code;S.loaded[k]=true;touch()}));
   DB.doc('config/settings').onSnapshot(s=>{S.settings=s.exists?s.data():{};S.loaded.settings=true;touch()},()=>{S.loaded.settings=true;touch()});
   if(ME.uid)DB.doc('data/users/'+ME.uid+'/seen').onSnapshot(s=>{S.seen=s.exists?s.data():null;S.loaded.seen=true;touch()},()=>{S.loaded.seen=true;touch()});
@@ -298,6 +313,7 @@ async function boot(){
   if(window.supabase&&window.supabase.createClient){
     SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'varsity-auth'}});
     DB=supaDb(SB);
+    meQuick();
     try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}   /* v397: ask the browser not to clear the saved login */
     const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);   /* v987: a slow server can no longer leave boot (and every click) hanging */
     let session=null;try{session=(await TO(SB.auth.getSession(),8000)).data.session}catch(_){}
@@ -308,6 +324,7 @@ async function boot(){
           if(error&&error.status&&error.status>=400&&error.status<500)break}catch(_){}}}
     /* v371: a session from a login before REAUTH_AT is logged out once on this device, so everyone signs in again with email + password */
     if(session&&session.user&&session.user.last_sign_in_at&&Date.parse(session.user.last_sign_in_at)<REAUTH_AT){try{await SB.auth.signOut({scope:'local'})}catch(_){}session=null;try{sessionStorage.setItem('vs-reauth','1')}catch(_){}}
+    if(ME.early&&!(session&&session.user&&session.user.id===ME.uid))meQuickUndo();
     let earlyOn=false;try{earlyOn=!!session&&!sessionStorage.getItem('varsity-viewas')}catch(_){}
     if(session){ME.uid=session.user.id;ME.email=session.user.email;ME.created=Date.parse(session.user.created_at)||0;ME.mode='live';if(earlyOn){meFirst();subscribe()}/* v574: data starts loading now, not after the admin checks */ /* v544 (owner: refresh was slow for admins): the two admin checks run together, and the admin lists start loading right away instead of after the whole app has loaded */
       try{const [a,b]=await TO(Promise.all([SB.rpc('is_admin_account'),SB.rpc('is_admin')]),6000);ME.adminAcct=!!a.data;ME.admin=!!(a.data&&b.data)}catch(_){}

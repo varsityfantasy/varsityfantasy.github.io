@@ -13,11 +13,8 @@
 @media (max-width:759px){.br{grid-template-columns:repeat(var(--cols),100%);gap:0}.br-col{min-width:0;box-sizing:border-box;padding-right:10px}.br-col:not(:first-child) h4::before{content:'\2039  ';opacity:.7}.br-col:not(:last-child):not(.now) h4::after{content:'  \203A';opacity:.7}}
 /* ticker: soft fade at both ends */
 .mast-tick{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent 100%)}
-/* gold is for main actions: active sport = blue, Shop / Locker = teal */
+/* gold is for main actions: active sport = blue */
 .sport-opt.on{background:linear-gradient(135deg,#1F4FD1,#2F6BFF);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.3)}
-.hdr-shop,.mast .hdr-shop,.mast-mini .hdr-shop{background:linear-gradient(135deg,#2DD4E8,#0FA3C4);color:#031a22;border-color:#C4F5FC!important}
-@keyframes hdrShopGlow{0%,100%{box-shadow:0 0 8px rgba(60,190,210,.45)}50%{box-shadow:0 0 16px 2px rgba(60,190,210,.75)}}
-.hdr-lkb{border-color:#C4F5FC;background:linear-gradient(135deg,#2DD4E8,#0FA3C4);color:#031a22}
 .me-tile.sh{background:linear-gradient(145deg,#0E8FA3,#0B4F73 80%);color:#fff}
 /* welcome button: soft gold glow instead of an expanding ring */
 @keyframes wpSoft{0%,100%{box-shadow:0 0 14px 1px rgba(255,194,61,.35),0 8px 20px -10px rgba(255,170,30,.6),inset 0 1px 0 rgba(255,255,255,.65)}50%{box-shadow:0 0 28px 5px rgba(255,194,61,.55),0 8px 20px -10px rgba(255,170,30,.6),inset 0 1px 0 rgba(255,255,255,.65)}}

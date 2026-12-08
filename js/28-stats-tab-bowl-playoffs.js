@@ -52,51 +52,57 @@ function vbCut(im){if(im.dataset.k)return;im.dataset.k=1;const s=im.getAttribute
   const l=im.parentNode;l.className=l.className.replace(' ld','')+vbCutCls(R);if(R&&R.u)im.src=R.u}
 function t2VsTeam(n,cl,q){const u=n&&logoFor(n),c=n&&schCol(n)||cl,nm=String(n||'').replace(/\s+High( School)?$/i,''),R=u?(VBSOFT.has(n)?null:VBCUT[u]):undefined,k=R!==undefined;
   return `<div class="tm"><span class="lg${q?' q':u?(k?vbCutCls(R):' ld'):' nl'}"${c?` style="--m1:${esc(c[0])};--m2:${esc(c[1]||'#EEF3FB')}"`:''}>${u?`<img src="${k&&R&&R.u||u}" alt="" width="80" height="80" decoding="async"${k?' data-k="1"':' onload="vbCut(this)"'} onerror="this.parentNode.classList.add('nl');this.remove()">`:''}<i class="mn">${q?'?':esc(vbMono(n))}</i></span><b>${esc(q?'Your team':nm)}</b></div>`}
-/* owner Dec 7: before your first Bowl game the card shows the game itself (a field from above with a play drawn up), not an empty "?" matchup */
-function t2Field(tag){let st='',yl='';for(let x=30;x<340;x+=31)st+=`<rect x="${x}" y="0" width="31" height="132" fill="${(x-30)/31%2?'#276a2d':'#2f7a35'}"/>`;for(let x=61;x<340;x+=31)yl+=`<path d="M${x} 0v132M${x} 30v4M${x} 98v4" />`;
-  const d=(x,y,c,o)=>o?`<circle cx="${x}" cy="${y}" r="5.2" fill="none" stroke="${c}" stroke-width="2.2"/>`:`<circle cx="${x}" cy="${y}" r="5.6" fill="${c}" stroke="#050C1A" stroke-width="1.4"/>`;
-  return `<div class="t2-fld" role="img" aria-label="Varsity Bowl, a football field from above with a play drawn up"><span class="sb">${esc(tag)}</span><svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <rect width="400" height="132" fill="#276a2d"/>${st}<rect x="340" width="60" height="132" fill="#225e28"/><rect width="30" height="132" fill="#225e28"/>
-    <g stroke="rgba(255,255,255,.42)" stroke-width="1.6">${yl}<path d="M30 0v132M340 0v132"/></g>
-    <text x="370" y="66" transform="rotate(-90 370 66)" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,sans-serif" font-weight="900" font-style="italic" font-size="30" letter-spacing="2" fill="rgba(238,243,251,.82)">VARSITY</text>
-    <path d="M201 4v124" stroke="#2F6BFF" stroke-width="2.4"/>
-    <g fill="none" stroke="rgba(238,243,251,.78)" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"><path d="M197 14h66l26 26"/><path d="M197 118h52v-30"/><path d="M193 99q30 14 78 10"/><path d="M150 66q8 28 40 30"/></g>
-    <g fill="rgba(238,243,251,.78)"><path d="M292 43l-1-8-7 4z"/><path d="M249 84l4 6h-8z"/><path d="M276 109l-7-4 1 8z"/></g>
-    ${[51,58.5,66,73.5,81].map(y=>d(192,y,'var(--muted)')).join('')}${d(170,66,'var(--qb)')}${d(150,66,'var(--rb)')}${d(197,14,'var(--wr)')}${d(197,118,'var(--wr)')}${d(193,92,'var(--te)')}
-    ${[[210,55],[210,63],[210,71],[210,79],[232,40],[234,66],[232,94],[228,18],[228,114],[282,46],[282,88]].map(([x,y])=>d(x,y,'var(--df)',1)).join('')}
-    <ellipse cx="177" cy="66" rx="3.6" ry="2.4" fill="#94633A" stroke="#050C1A" stroke-width=".8"/></svg></div>`}
-function t2Bowl(){const can=!!ME.uid&&ME.mode!=='guest',r=vbRec(),s=vbSeason();let cf={};try{cf=JSON.parse(localStorage.getItem('vs-vb-cfg')||'{}')||{}}catch(_){}
-  const me=(myProfile()||{}).school||'',tm=s?(s.team||cf.cardSchool||me):(cf.mode==='school'&&cf.school)||me;
-  let op=s?s.opp:vbOpener(tm),oc=s&&s.oc,tag=s?(s.bye?'Bye week':s.po?'Playoffs':'Game '+s.g)+(s.opp?' · '+(s.home?'Home':'Away'):''):tm?'Opener':'Kickoff';
-  if(!tm&&!op){try{const f=(GAMES.games||[]).filter(g=>g.k==='P'&&/^open/i.test(g.dv||'')&&g.hs!=null&&g.as!=null&&g.hs!==g.as).sort((a,b)=>a.d<b.d?1:-1)[0];op=f?(f.hs>f.as?f.h:f.a):'';if(op)tag='Open champs'}catch(_){}}
-  const ca=tm&&schCol(tm),cb=op&&schCol(op)||oc,mx=(c,p,l)=>c?`color-mix(in srgb,color-mix(in srgb,${esc(c[0])} ${l||100}%,var(--ink)) ${p}%,transparent)`:`color-mix(in srgb,var(--tint) ${p+20}%,transparent)`;
-  const rec=r.w||r.l||r.t?`Your record ${r.w||0}-${r.l||0}${r.t?'-'+r.t:''}`:'',lbl=(tm||'Your team')+(op?' vs '+op:'')+', '+tag;
-  if(!s&&!(r.w||r.l||r.t))return `<section class="t2-bowl">${t2Field(tm?tag:'Kickoff')}
-    <div class="bd"><small>${tm&&op?esc(tm.replace(/\s+High( School)?$/i,''))+' vs '+esc(op.replace(/\s+High( School)?$/i,''))+' to start':'Football from above. Play as any school.'}</small><h3>Varsity Bowl</h3>
-    <p>Call the plays, throw and run. Your cards set how good your players are.${can?'':' Log in to play with your own cards.'}</p>
-    <button type="button" class="t2-go" data-act="vbOpen">${tm?'Play':'Pick your team'}</button><button type="button" class="t2-lk" data-act="mtab" data-v="vb">How to play</button></div></section>`;
-  return `<section class="t2-bowl"><div class="t2-vs" role="img" aria-label="${esc(lbl)}" style="--ca:${mx(ca,38)};--cb:${mx(cb,38)};--ga:${mx(ca,52,62)};--gb:${mx(cb,52,62)}"><span class="sb">${esc(tag)}</span>
-    ${tm?t2VsTeam(tm):t2VsTeam('',null,1)}<span class="v">VS</span>${op?t2VsTeam(op,oc):t2VsTeam('',null,1).replace('Your team','Any school')}</div>
-    <div class="bd"><small>${s?`Season, you’re ${s.w}-${s.l}`:rec||'Football from above. Play as any school.'}</small><h3>Varsity Bowl</h3>
-    <p>${s&&s.bye?'Bye week next, then back to it. ':''}Call the plays, throw and run. Your cards set how good your players are.${can?'':' Log in to play with your own cards.'}</p>
-    <button type="button" class="t2-go" data-act="vbOpen">${s?'Continue season':tm?'Play':'Pick your team'}</button><button type="button" class="t2-lk" data-act="mtab" data-v="vb">How to play</button></div></section>`}
-function t2Hoops(){return `<section class="t2-bowl"><div class="t2-crt" aria-hidden="true"><i class="l"></i><i class="r"></i></div><div class="bd"><small>Hoops</small><h3>1-on-1</h3><p>One-on-one hoops against another player.</p><button type="button" class="t2-go" data-act="mtab" data-v="hb">Open 1-on-1</button></div></section>`}
-function t2Minis(MGI){const bb=FG_SPORT==='bb',can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';let fg='',pk='',pp='';
-  try{if(can){const d=fgDay(ME.uid);fg=d&&d.best?'Best '+d.best:fgTriesLeft()?fgTriesLeft()+(fgTriesLeft()===1?' try':' tries'):''}}catch(_){}
-  try{const t=TODAY(),e=new Date(Date.parse(t+'T12:00:00Z')+7*864e5).toISOString().slice(0,10),op0=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t&&g.d<=e&&!started(g)).sort((a,b)=>a.d<b.d?-1:1),f=op0[0],op=f?op0.filter(g=>bb?g.d===f.d:g.w===f.w):[];if(op.length){const B=can?betsOf(ME.uid):{},m=op.filter(g=>B[gid(g)]).length;pk=can?m+' of '+op.length:op.length+(op.length===1?' game':' games')}}catch(_){}
-  try{const n=propCands().length;if(n)pp=n+(n===1?' line':' lines')}catch(_){}
-  const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-  const L=[['fg',bb?'Hoops':'Field Goal',bb?MGI.hoop:MGI.fg,'Today’s course, the same for everyone',fg],
-    ['picks','Pick ’em',ic('<path d="M6 21V4M6 4h12l-3 4.5 3 4.5H6"/>'),bb?'Pick the winners of the next game day':'Pick the winners of this week’s games',pk],
-    ['props','Player Props',ic('<path d="M7 10l5-5 5 5M7 14l5 5 5-5"/>'),'Over or under on a stat line',pp],
-    ['rc','Ring Chaser',MGI.rc,'Spin a school, pick a player. Best lineup wins.',''],
-    ['draw','5 Card Draw',MGI.draw,bb?'Get dealt 5 random players each game day':'Get dealt 5 random players each week',''],
-    ['sim','10-0',MGI.sim,'Draw a full team and swap players with respins','']];
-  /* owner Dec 7: minigames are how you earn tokens, so each row says what it pays (rules: LB_TOK boards in js/21, odds on picks) */
-  const PAY={fg:['+'+LB_TOK,'Daily'],rc:['+'+LB_TOK,'Daily'],sim:['+'+LB_TOK,'Daily'],draw:['+'+LB_TOK,bb?'Daily':'Weekly'],picks:['Odds','Per pick'],props:['Odds','Per pick']};
-  const cn=can?coinIc(ME.uid):'<i class="coin-i cn_def" aria-hidden="true">V</i>';
-  return `<ol class="t2-gl2 t2-earn">${L.map(([v,n,i,d,st])=>{const p=PAY[v];return `<li><button type="button" data-act="mtab" data-v="${v}" aria-label="${esc(n.replace('’',"'"))}. ${esc(d)}.${p?' Pays '+p[0]+' '+p[1].toLowerCase()+'.':''}${st?' '+esc(st)+'.':''}"><span class="t2-gi">${i}</span><span class="t2-tx"><b>${n}${st?`<em class="t2-st on">${esc(st)}</em>`:''}</b><small>${d}</small></span>${p?`<span class="t2-pay"><b>${p[0][0]==='+'?cn:''}${p[0]}</b><i>${p[1]}</i></span>`:''}${t2ic('chev',2.2).replace('<svg ','<svg class="t2-cv" ')}</button></li>`}).join('')}</ol>`}
-
+/* owner Dec 8: the Bowl card is the matchup on a field (your school vs the next opponent), each side's team OVR, and your record. No explanation text.
+   Team = open Bowl season > the Bowl's picked school > profile school > Carlsbad (the Bowl's own default). OVR = average of the 18 best players, like the Bowl's TEAM OVR. */
+const T2POS=['QB','RB','WR','TE','K','DEF'];
+function t2Ovr(sc,cards){try{let a;if(cards){a=vbRoster().pool.map(r=>r.o)}else{if(!sc)return 0;a=players().filter(p=>p&&p.school===sc&&T2POS.includes(p.pos)).map(p=>ovrOf(p.key)||0).filter(Boolean)}
+  if(a.length<9)return 0;a.sort((x,y)=>y-x);a=a.slice(0,18);return Math.round(a.reduce((x,y)=>x+y,0)/a.length)}catch(_){return 0}}
+function t2Bowl(){const r=vbRec(),s=vbSeason();let cf={};try{cf=JSON.parse(localStorage.getItem('vs-vb-cfg')||'{}')||{}}catch(_){}
+  const me=(myProfile()||{}).school||'',cards=s?s.team==='':cf.mode==='cards',tm=s?(s.team||cf.cardSchool||me):(cf.mode==='school'&&cf.school)||me||'Carlsbad';
+  const op=s?s.opp:vbOpener(tm),oc=s&&s.oc,tag=s?(s.bye?'Bye week':s.po?'Playoffs':'Game '+s.g)+(s.opp?' · '+(s.home?'Home':'Away'):''):'Opener';
+  const ca=tm&&schCol(tm),cb=op&&schCol(op)||oc,mx=(c,p)=>c?`color-mix(in srgb,${esc(c[0])} ${p}%,transparent)`:`color-mix(in srgb,var(--tint) ${p}%,transparent)`;
+  const oa=t2Ovr(tm,cards),ob=op?t2Ovr(op):0,ov=n=>`<span class="ov${n?'':' nil'}"${n?'':' aria-hidden="true"'}><small>OVR</small>${n||'—'}</span>`;
+  const w=s?s.w:r.w||0,l=s?s.l:r.l||0,t=s?0:r.t||0,rec=w+'-'+l+(t?'-'+t:''),lbl=(tm||'Your team')+(op?' vs '+op:'')+', '+tag;
+  return `<section class="t2-bowl"><div class="t2-vs" role="img" aria-label="${esc(lbl)}${oa?', team overall '+oa:''}" style="--ca:${mx(ca,70)};--cb:${mx(cb,70)}"><span class="sb">${esc(tag)}</span>
+    ${t2VsTeam(tm).replace('</b></div>','</b>'+ov(oa)+'</div>')}<span class="v">VS</span>${op?t2VsTeam(op,oc).replace('</b></div>','</b>'+ov(ob)+'</div>'):t2VsTeam('',null,1).replace('Your team','Any school')}</div>
+    <div class="bd"><div class="t2-bsb"><h3>Varsity Bowl</h3><span class="rc"><small>${s?'Season':'Record'}</small><b>${esc(rec)}</b></span></div>
+    <button type="button" class="t2-go" data-act="vbOpen">${s?'Continue season':'Play'}</button></div></section>`}
+function t2Hoops(){return `<section class="t2-bowl"><div class="t2-crt" aria-hidden="true"><i class="l"></i><i class="r"></i></div><div class="bd"><div class="t2-bsb"><h3>1-on-1 Hoops</h3></div><button type="button" class="t2-go" data-act="mtab" data-v="hb">Play</button></div></section>`}
+/* owner Dec 8: Earn tokens is a game menu, not a list of text. Player Props leads (a real line you can pick right here), then Pick 'em, then the four daily boards as tiles. */
+function t2Feat(){const bb=FG_SPORT==='bb',my=ME.uid?propsOf(ME.uid):{};let L=[];try{L=propCands().filter(x=>!started(x.game)&&!my[x.id])}catch(_){}
+  if(L.length){const w0=Math.min(...L.map(x=>bb?Date.parse(x.game.d):x.w)),own=new Set(ME.uid?Object.keys(cardsOf(ME.uid)):[]);
+    const c=L.filter(x=>(bb?Date.parse(x.game.d):x.w)===w0).sort((a,b)=>(own.has('pc:'+b.k)-own.has('pc:'+a.k))||((PP_MK[b.m].y||0)-(PP_MK[a.m].y||0))||b.mean/PP_MK[b.m].min-a.mean/PP_MK[a.m].min)[0];
+    return c?{x:c,n:L.length}:null}
+  return null}
+/* no open lines (football offseason): the hero still shows a real player, his biggest stat from his latest game, and when lines come back */
+function t2Star(){try{const c=window.__t2st;if(c&&c.k===FG_SPORT)return c.v;let B=null;const mk=Object.entries(PP_MK).filter(([m,M])=>M.y&&!M.off);
+  players().forEach(p=>{const G=p&&p.games;if(!G||!G.length)return;let i=G.length-1;while(i>=0&&!(G[i]&&G[i].stat))i--;if(i<0)return;const S=G[i].stat;
+    mk.forEach(([m,M])=>{if(M.pos&&!M.pos.includes(p.pos))return;const v=+M.f(S)||0,r=v/M.min;if(v>0&&(!B||i>B.i||i===B.i&&r>B.r))B={p,m,v,i,r}})});
+  window.__t2st={k:FG_SPORT,v:B};return B}catch(_){return null}}
+function t2NextDay(){try{const t=TODAY(),g=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t).sort((a,b)=>a.d<b.d?-1:1)[0];return g?fmtDate(g.d):''}catch(_){return''}}
+function t2Props(can,ic){const F=t2Feat(),legs=(UI.sl&&UI.sl.legs)||{},nl=Object.keys(legs).length;
+  if(!F){const st=t2Star(),nx=t2NextDay(),chip=`<span class="gd">Lines drop ${nx?'before '+esc(nx):'next season'}</span>`;
+    if(!st)return `<div class="t2-pp"><button type="button" class="hd" data-act="mtab" data-v="props"><b>Player Props</b>${chip}</button></div>`;
+    const {p,m,v}=st,pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[p.pos]||'df';
+    return `<div class="t2-pp t2-pp0"><button type="button" class="hd" data-act="mtab" data-v="props"><b>Player Props</b>${chip}</button>
+    <div class="pl"><button type="button" class="who" data-act="player" data-id="${esc(p.key)}">${slogo(p.school,44)}<span><b>${esc(p.name)}</b><small><i class="ps" style="--pc:var(--${pc})">${esc(posOf(p))}</i>${esc(String(p.school).replace(/\s+High( School)?$/i,''))}</small></span></button>
+      <div class="ln"><small>Last game, ${esc(PP_MK[m].l.toLowerCase())}</small><b>${fmtN(v)}</b></div></div>
+    <div class="bts"><button type="button" class="ou o" data-act="mtab" data-v="props"><b>Over</b></button><button type="button" class="ou u" data-act="mtab" data-v="props"><b>Under</b></button></div></div>`}
+  const x=F.x,M=PP_MK[x.m],pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[x.pos]||'df',sel=legs[x.id]||'',day=FG_SPORT==='bb'?dayLab(x.game.d):fmtDate(x.game.d);
+  const bt=(sd,t,o)=>can?`<button type="button" class="ou ${sd}${sel===sd?' on':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}" aria-pressed="${sel===sd}"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`:`<button type="button" class="ou ${sd}" data-act="mtab" data-v="props"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`;
+  return `<div class="t2-pp"><button type="button" class="hd" data-act="mtab" data-v="props"><b>Player Props</b><em>${F.n} ${F.n===1?'line':'lines'} open</em></button>
+    <div class="pl"><button type="button" class="who" data-act="player" data-id="${esc(x.k)}">${slogo(x.school,44)}<span><b>${esc(x.name)}</b><small><i class="ps" style="--pc:var(--${pc})">${esc(x.pos)}</i>${esc(String(x.school).replace(/\s+High( School)?$/i,''))} vs ${esc(String(x.opp).replace(/\s+High( School)?$/i,''))} · ${esc(day)}</small></span></button>
+      <div class="ln"><small>${esc(M.l)}</small><b>${fmtN(x.line)}</b></div></div>
+    <div class="bts">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>
+    <button type="button" class="ft" data-act="mtab" data-v="props">${nl?`${nl} in your slip. Set your stake`:`All ${F.n} lines`}${t2ic('chev',2.4)}</button></div>`}
+function t2Minis(MGI){const bb=FG_SPORT==='bb',can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';let fg='',pk='';
+  try{if(can){const d=fgDay(ME.uid);fg=d&&d.best?'Best '+d.best:fgTriesLeft()?fgTriesLeft()+(fgTriesLeft()===1?' try left':' tries left'):'Played'}}catch(_){}
+  try{const t=TODAY(),e=new Date(Date.parse(t+'T12:00:00Z')+7*864e5).toISOString().slice(0,10),op0=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t&&g.d<=e&&!started(g)).sort((a,b)=>a.d<b.d?-1:1),f=op0[0],op=f?op0.filter(g=>bb?g.d===f.d:g.w===f.w):[];if(op.length){const B=can?betsOf(ME.uid):{},m=op.filter(g=>B[gid(g)]).length;pk=can?m+' of '+op.length+' picked':op.length+(op.length===1?' game open':' games open')}}catch(_){}
+  const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,cn=can?coinIc(ME.uid):'<i class="coin-i cn_def" aria-hidden="true">V</i>',pay=`<span class="pay">${cn}+${LB_TOK}</span>`;
+  const T=[['fg',bb?'Hoops':'Field Goal',bb?MGI.hoop:MGI.fg,'#FF9A1F',fg||'Daily'],['rc','Ring Chaser',MGI.rc,'#3DDC84','Daily'],['draw','5 Card Draw',MGI.draw,'#7A4DFF',bb?'Daily':'Weekly'],['sim',bb?'82-0':'10-0',MGI.sim,'#FF4F6D','Daily']];
+  return `${t2Props(can,ic('<path d="M7 10l5-5 5 5M7 14l5 5 5-5"/>'))}
+  <button type="button" class="t2-pk" data-act="mtab" data-v="picks" style="--tc:#2F6BFF"><span class="ar">${ic('<path d="M6 21V4M6 4h12l-3 4.5 3 4.5H6"/>')}</span><span class="tx"><b>Pick ’em</b><small>${esc(pk||(bb?'Next game day':'This week’s games'))}</small></span><span class="pay od">Odds</span></button>
+  <div class="t2-tl">${T.map(([v,n,i,c,st])=>`<button type="button" data-act="mtab" data-v="${v}" style="--tc:${c}" aria-label="${esc(n)}. Top half wins ${LB_TOK} tokens. ${esc(st)}."><span class="ar">${i}</span><b>${n}</b><span class="ft">${pay}<small>${esc(st)}</small></span></button>`).join('')}</div>`}
 function viewLeague(){
   /* v490: another section's weekly file is fetched the first time it is picked; once it is in, everything below runs on its players */
   const xs=UI.psec!=='ALL'&&UI.psec!==HOME_SEC&&SECTIONS[UI.psec]?UI.psec:'',xr=xs?!!secPl(xs):false,xst=xs?secState(xs):'';

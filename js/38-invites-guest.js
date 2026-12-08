@@ -89,13 +89,12 @@ document.addEventListener('click',async e=>{
     c.innerHTML=`<div class="gcard tok-sheet" role="dialog" aria-modal="true" aria-labelledby="tk-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="tk-t">Get tokens</h2>
       <div class="tok-bal"><small>You have</small><b>${Math.round(bank(ME.uid))}</b><small>tokens</small></div>
       ${refCard()}
-      <button type="button" class="tok-opt tok-ad" data-act="adWatch" ${l?'':'disabled'}><span class="tok-ic" aria-hidden="true">▶</span><span><b>Watch a sponsor video</b><small>${l?l+' left today':'Back tomorrow'}</small></span><em>+${ADS.reward}</em></button>
+      <button type="button" class="tok-opt tok-ad" data-act="adWatch" ${l?'':'disabled'}><span class="tok-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span><span><b>Watch a sponsor video</b><small>${l?l+' left today':'Back tomorrow'}</small></span><em>+${ADS.reward}</em></button>
       ${dtHTML()}
-      <div class="tok-opt" style="cursor:default"><span class="tok-ic" aria-hidden="true">↻</span><span><b>Daily streak: ${fgStreak(ME.uid)} ${fgStreak(ME.uid)===1?'day':'days'}</b><small>Any game counts · ${strFreeLeft(ME.uid)} free ${strFreeLeft(ME.uid)===1?'freeze':'freezes'} left this month</small></span></div>
-      <button type="button" class="tok-opt" data-act="goLocker"><span class="tok-ic" aria-hidden="true">▣</span><span><b>Open packs in the Shop</b><small>${freePacks(ME.uid)?freePacks(ME.uid)+' free '+(freePacks(ME.uid)===1?'pack':'packs')+' waiting · ':''}Ball skins, frames, perks, boosts</small></span></button>
+      <div class="tok-opt" style="cursor:default"><span class="tok-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.1 0-3.4 2.6-5.3 3.6-8.4.4 1.9 1.6 3 2.6 3.4.3-2.6 1.6-5 3.6-6.9.2 3.4 3.2 5.4 3.2 9.6 0 4.2-2.6 8.4-6.5 8.4z"/></svg></span><span><b>Daily streak: ${fgStreak(ME.uid)} ${fgStreak(ME.uid)===1?'day':'days'}</b><small>Any game counts · ${strFreeLeft(ME.uid)} free ${strFreeLeft(ME.uid)===1?'freeze':'freezes'} left this month</small></span></div>
+      <button type="button" class="tok-opt" data-act="goShop"><span class="tok-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><span><b>Go to the Shop</b><small>${freePacks(ME.uid)?freePacks(ME.uid)+' free '+(freePacks(ME.uid)===1?'pack':'packs')+' waiting · ':''}Ball skins, frames, perks, boosts</small></span></button>
       ${(()=>{const r=tokRows(),i=r.findIndex(x=>x.u===ME.uid);return r.length?`<div class="rw"><div class="rw-h"><b>Token leaderboard</b><small class="muted">${i>=0?'You are #'+(i+1)+' of '+r.length:''}</small></div><ul>${r.slice(0,5).map((x,k)=>`<li class="${x.u===ME.uid?'me':''}"><span class="rw-c">${k+1}</span><span>${esc(x.u===ME.uid?'You':nm(x.u))}</span><span class="tk-v"><b>${x.t.toLocaleString()}</b><small>${x.b.toLocaleString()} now</small></span></li>`).join('')}</ul></div>`:''})()}
-      <p class="muted">Tokens are free, are shared by every game in Minigames, and have no cash value.</p>
-      <div class="gbtns"><button class="btn ghost" data-c="no">Close</button></div></div>`;
+      <p class="muted">Tokens are free, are shared by every game in Play, and have no cash value.</p></div>`;
     c.hidden=false;const b=c.querySelector('.tok-opt');if(b)b.focus()}
   else if(a==='ftoggle'){UI.fOpen=!UI.fOpen;const fp=document.querySelector('.fpanel');if(fp)fp.hidden=!UI.fOpen;t.setAttribute('aria-expanded',String(!!UI.fOpen))}
   else if(a==='pos'){const Q='.t2-pos,.tools .chips[aria-label="Position"]',bar=document.querySelector(Q),sx=bar?bar.scrollLeft:0;UI.pos=t.dataset.v;UI.more=false;render();const nb=document.querySelector(Q);if(nb)nb.scrollLeft=sx}
@@ -268,7 +267,7 @@ document.addEventListener('click',async e=>{
   else if(a==='lkBets'){const b=lkUnseen(ME.uid);UI.mtab=b.pp.length?'props':'picks';UI.mgRes=false;location.hash='#minigames';render();
     /* v700 (owner: "See results isn't working"): Your results is at the bottom of Pick 'em / Player props, so the button looked like it did nothing. Scroll to it and flash it. */
     let n=0;const go=()=>{const e=document.querySelector('.bt-res');if(e&&location.hash==='#minigames'){e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.remove('bt-flash');void e.offsetWidth;e.classList.add('bt-flash')}else if(++n<15)setTimeout(go,80)};setTimeout(go,120)}
-  else if(a==='goLocker'){const c=$('#cfm');if(c&&!c.hidden&&typeof closeConfirm==='function')closeConfirm();location.hash='#shop'}
+  else if(a==='goShop'){const c=$('#cfm');if(c&&!c.hidden&&typeof closeConfirm==='function')closeConfirm();location.hash='#shop'}
   else if(a==='lkTab'){UI.lk=t.dataset.v;render()}
   else if(a==='pkAd'){if(((invOf(ME.uid).fr||{}).ad)===TODAY()){say('Come back tomorrow for another free pack.');return}adPlay(()=>packOpen('rookie','ad'),1)}
   else if(a==='bndGo')bndGo(t.dataset.v);

@@ -17,10 +17,11 @@ function viewMe0(){
   const CHV='<svg class="me5-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   const row=(href,act,ic,t,sub,bd)=>`<li><${href?`a href="${href}"`:`button type="button" data-act="${act}"`} class="me5-row">${ic}<span class="me5-tx"><b>${t}${bd?`<span class="me5-bd">${bd}</span>`:''}</b>${sub?`<small>${sub}</small>`:''}</span>${CHV}</${href?'a':'button'}></li>`;
   const lkN=(()=>{if(!live)return null;try{return {c:Object.keys(cardsOf(ME.uid)).reduce((n,id)=>n+cardVers(ME.uid,id).length,0)+achOwned(ME.uid).length,o:cosOwnCount(ME.uid)}}catch(_){return null}})();
-  const fp=freePacks(ME.uid),lkNew=live?lkCount():0,wp=live&&spCan();
-  const lks=`<ul class="me5-gl me5-ls">${row('#locker','','<span class="me5-fan" aria-hidden="true"><i></i><i></i><i></i></span>','Locker',
-      wp?'Your Welcome pack is waiting':lkN&&(lkN.c||lkN.o)?`${lkN.c.toLocaleString()} ${lkN.c===1?'card':'cards'}, ${lkN.o} ${lkN.o===1?'cosmetic':'cosmetics'}`:'Your cards and gear',
-      lkNew?`${lkNew} new`:'')}
+  const fp=freePacks(ME.uid),wp=live&&spCan(),pkW=live?lkPacksWaiting(ME.uid):0,lkB=live?(b=>b.pk.length+b.pp.length)(lkUnseen(ME.uid)):0,pkN=(wp?1:0)+pkW;
+  const lkSub=wp?(pkW?`Your Welcome pack and ${pkW} more ${pkW===1?'pack':'packs'} to open`:'Your Welcome pack is waiting'):pkW?`${pkW} ${pkW===1?'pack':'packs'} to open`:lkB?`${lkB} ${lkB===1?'bet has':'bets have'} a result`
+      :lkN&&(lkN.c||lkN.o)?`${lkN.c.toLocaleString()} ${lkN.c===1?'card':'cards'}, ${lkN.o} ${lkN.o===1?'cosmetic':'cosmetics'}`:'Your cards and gear';
+  const lks=`<ul class="me5-gl me5-ls">${row('#locker','','<span class="me5-fan" aria-hidden="true"><i></i><i></i><i></i></span>','Locker',lkSub,
+      pkN?`${pkN} ${pkN===1?'pack':'packs'}`:lkB?`${lkB} new`:'')}
     ${row('#shop','','<span class="me5-gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>','Shop',
       fp?`${fp===1?'A free pack is':fp+' free packs are'} waiting`:'Packs and gear for tokens',fp?`${fp} free`:'')}
     </ul>`;
@@ -31,13 +32,13 @@ function viewMe0(){
       <ul>${show.map(([k,l])=>`<li><span class="me5-cb" aria-hidden="true"></span><span>${esc(l)}</span><em>+${RW_PAY}</em></li>`).join('')}</ul>
       ${left.length>2?`<button type="button" class="me5-more" data-act="meRw" aria-expanded="${open}">${open?'Show less':`Show ${left.length-2} more`}</button>`:''}</section>`})();
   const sets=`<div class="me5-sh"><h2>Settings</h2></div><ul class="me5-gl me5-set">${row('#account','','','Account information','')}${row('','ntSettings','','Notification settings','')}${row('','tutOpen','','How Varsity works','')}${row('#privacy','','','Privacy &amp; terms','')}</ul>`;
-  const tail=refBanner()+lks+rwc;
+  const inv=refBanner(),tail=lks+rwc;   /* owner, Dec 8: the invite card sits right under the profile card */
   const bnK=pr&&eqOf(ME.uid,'banner'),bnH=bnK?`<div class="me-bn bn ${bnK}" style="${cosStyle(bnK)}" aria-hidden="true"></div>`:'';
   const ROLE={player:'Athlete',coach:'Coach or scorekeeper',fan:'Fan'};
-  const pc=(inner,extra,edit)=>`<section class="me5-pc${bnK?' has-bn':''}">${bnH}<div class="me5-r1">${av(pr.name,pr.school,58,ME.uid)}<div class="me5-id"><b class="me5-nm">${nmC(ME.uid,esc(pr.name))}</b>${titleOf(ME.uid)?`<span class="ti r-${ITEM[eqOf(ME.uid,'title')].r}">${esc(titleOf(ME.uid))}</span>`:''}${inner}</div>${edit||`<button type="button" class="me5-edit" data-act="consent">Edit</button>`}</div>${extra||''}</section>`;
+  const pc=(inner,extra,edit)=>`<section class="me5-pc${bnK?' has-bn':''}">${bnH}<div class="me5-r1">${av(pr.name,pr.school,58,ME.uid)}<div class="me5-id"><b class="me5-nm">${nmC(ME.uid,esc(pr.name))}</b>${titleOf(ME.uid)?`<span class="ti r-${ITEM[eqOf(ME.uid,'title')].r}">${esc(titleOf(ME.uid))}</span>`:''}${inner}</div>${edit||`<button type="button" class="me5-edit" data-act="consent">Edit</button>`}</div>${extra||''}</section>`+inv;
   const addTxt='Play high school football? Add your school and position to see your own stats and where you rank.';
   const wrap=x=>head+`<div class="me5">${x}${sets}</div>`;
-  if(!pr)return wrap(`<section class="me5-pc me5-new"><div class="me5-r1"><span class="me5-ph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></span><div class="me5-id"><b class="me5-nm">${ME.mode==='guest'?'Not logged in':'No profile yet'}</b><small>${addTxt}</small></div></div><button type="button" class="me5-cta" data-act="consent">${ME.mode==='guest'?'Log in to get started':'Get started'}</button></section>`+tail);
+  if(!pr)return wrap(`<section class="me5-pc me5-new"><div class="me5-r1"><span class="me5-ph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></span><div class="me5-id"><b class="me5-nm">${ME.mode==='guest'?'Not logged in':'No profile yet'}</b><small>${addTxt}</small></div></div><button type="button" class="me5-cta" data-act="consent">${ME.mode==='guest'?'Log in to get started':'Get started'}</button></section>`+inv+tail);
   const subOf=p=>`<small>${p.school?slogo(p.school)+esc(p.school):'No school yet'}${p.role&&p.role!=='player'?' · '+ROLE[p.role]:''}</small>`;
   if(pr.role==='player'&&pr.sport&&pr.sport!==FG_SPORT){const o=document.querySelector('a.sport-opt:not(.on)');return wrap(pc(subOf(pr),`<p class="me5-note">Your player profile is for ${pr.sport==='bb'?'basketball':'football'}. Your own stats are on Varsity ${pr.sport==='bb'?'Basketball':'Football'}.</p>${o?`<a class="me5-cta" href="${esc(o.getAttribute('href'))}" data-sw="1">Go to ${pr.sport==='bb'?'basketball':'football'}</a>`:''}`)+tail)}
   if(pr.role==='player'&&pr.school&&!FIELDS[pr.pos])return wrap(pc(subOf(pr),`<p class="me5-note">Box scores don’t track stats for ${esc((POS_ALL.find(x=>x[0]===pr.posLabel)||[0,'your position'])[1].toLowerCase())} players, so there’s no fantasy stat line for you. You can still build lineups and play in leagues.</p>`)+tail);

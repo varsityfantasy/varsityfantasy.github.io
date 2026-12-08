@@ -26,7 +26,7 @@
     if(s.dataset.sx)return;s.dataset.sx='1';
     const o=s.options[s.selectedIndex],inp=document.createElement('input');
     inp.type='search';inp.className='sch-in';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('aria-label','Search schools');
-    inp.value=isDef(o)?'':(o?o.textContent:'');inp.placeholder=isDef(o)&&o?o.textContent+' – type to search':'Search schools';
+    inp.value=isDef(o)?'':(o?o.textContent:'');inp.placeholder=isDef(o)&&o?(/^all /i.test(o.textContent)?'Search '+o.textContent.toLowerCase():o.textContent):'Search schools';   /* short enough not to cut off on phones */
     s.style.display='none';s.after(inp);const c={s,inp,picked:false};
     inp.disabled=!!s.disabled;
     inp.addEventListener('input',()=>show(c));

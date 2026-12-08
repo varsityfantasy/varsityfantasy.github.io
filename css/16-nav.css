@@ -1,12 +1,23 @@
 
 /* 5B navigation (Dec 2026): Fantasy · Players · [Play] · Scores · Me. Phones get a compact turf header with the tab's name,
-   and a raised gold Play button in the middle of the bottom bar. Shop and Locker live in Me now (the header keeps tokens, sport and settings). */
+   and a raised gold Play button in the middle of the bottom bar. The header keeps tokens, Shop, Locker, sport and settings. */
 .tabs a{position:relative}
 .tabs a .tp-disc{display:contents}
 .tab-dot{position:absolute;top:4px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:#FFC23D;box-shadow:0 0 0 2px var(--navring,#050C20);pointer-events:none}
 
 .mast-ttl{display:none}
-.mast .hdr-shop,.mast .hdr-lkb,.mast-mini .hdr-shop,.mast-mini .hdr-lkb{display:none!important}
+/* Shop + Locker next to the token chip on every tab (owner, Dec 8: they were hidden in Me). Quiet round icon buttons like Settings; a gold dot = a free pack (Shop) or something waiting (Locker). Labels show on wide screens only. */
+.hdr-shop,.hdr-lkb{position:relative;flex:none;display:inline-grid;grid-auto-flow:column;place-items:center;gap:6px;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(4,22,10,.78);color:#fff;text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hdr-shop svg,.hdr-lkb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hdr-shop>span,.hdr-lkb>span{display:none}
+.hdr-shop.on,.hdr-lkb.on{border-color:#2F6BFF;box-shadow:0 0 0 1.5px #2F6BFF}
+.hdr-shop:active,.hdr-lkb:active{transform:scale(.95)}
+.hdr-dot{position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:#FFC23D;box-shadow:0 0 0 2px #050C1A;pointer-events:none}
+.mast-mini .hdr-shop,.mast-mini .hdr-lkb{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
+/* signed in on a phone the header carries five controls: the tab name keeps its room by dropping the logo (it is on the Varsity splash and the tab bar Me) */
+@media (max-width:419px){.mast:has(.hdr-tk:not([hidden])) .logo{display:none!important}}
+@media (max-width:389px){.mast:has(.hdr-tk:not([hidden])) .mast-ttl{font-size:1.6rem}}
+@media (min-width:760px){.mast .hdr-shop,.mast .hdr-lkb{width:auto;padding:0 12px;border-radius:18px;font:700 .9rem/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase}.mast .hdr-shop>span,.mast .hdr-lkb>span{display:inline}}
 body:not([data-view="league"]) .mast-tick,body:not([data-view="league"]) .mast-yards{display:none!important}
 @media (min-width:760px){.tab-dot{top:6px;left:auto;right:8px}}
 @media (max-width:759px){

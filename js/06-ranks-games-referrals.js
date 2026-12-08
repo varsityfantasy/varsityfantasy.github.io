@@ -287,9 +287,11 @@ function refCard(){if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode=
   return `<div class="refc"><div class="refc-h"><b>Invite friends</b><em>+${REF_PAY2.toLocaleString()} and a pack</em></div><p>Every friend who signs up with your link gets <b>${refPayTxt()}</b>, and so do you. Invite as many as you want.${k.length?` ${k.length} ${k.length===1?'friend has':'friends have'} joined (+${got.toLocaleString()} tokens).`:''}</p>
     <div class="refc-l"><code id="ref-link">${esc(refLink().replace(/^https?:\/\//,''))}</code><button type="button" class="btn sm" data-act="refCopy">Copy</button></div>
     <button type="button" class="btn refc-s" data-act="refShare">Share my invite link</button></div>`}
-/* v975 (owner): the invite banner at the top of Me: the real Player + Team pack art, what both people get, one outlined button (gold stays on the screen's main action) */
-function refBanner(){if(!refOn())return '';const k=refKids(ME.uid),got=k.reduce((a,x)=>a+refAmt(x),0);
-  return `<section class="inv5" aria-label="Invite friends"><div class="inv5-art">${lkArt(REF_PK,PACKS[REF_PK].c,'cards')}</div><div class="inv5-tx"><b>Invite friends</b><p>When a friend signs up with your link, you each get ${refPayTxt()}.</p><small>${k.length?`${k.length} ${k.length===1?'friend':'friends'} joined · +${got.toLocaleString()} tokens`:'No limit on friends'}</small></div><button type="button" class="inv5-go" data-act="refShare">Invite</button></section>`}
+/* Invite card right under the profile on Me (owner, Dec 8: "invite players for rewards need to be louder"): what you have earned so far, what each
+   friend is worth, and Share as the screen's one gold button. */
+function refBanner(){if(!refOn())return '';const k=refKids(ME.uid),got=k.reduce((a,x)=>a+refAmt(x),0),n=k.length;
+  return `<section class="inv6" aria-label="Invite friends"><div class="inv6-art" aria-hidden="true">${lkArt(REF_PK,PACKS[REF_PK].c,'cards')}</div><div class="inv6-tx">${n?`<b>You've earned ${got.toLocaleString()} tokens</b><small>from ${n} ${n===1?'friend':'friends'} so far. Every new friend gets you both ${refPayTxt()}.</small>`:`<b>${REF_PAY2.toLocaleString()} tokens per friend</b><small>Invite friends. When one signs up with your link, you both get ${refPayTxt()}.</small>`}</div>
+    <div class="inv6-acts"><button type="button" class="inv6-go" data-act="refShare">Share invite link</button><button type="button" class="inv6-cp" data-act="refCopy">Copy link</button></div></section>`}
 /* Rewarded sponsor spots: watch a short sponsor message, earn tokens. Sponsors are plain data below (no ad network, no tracking).
    Swap the placeholder for a real sponsor: name, a line, an optional image and an optional link. */
 const ADS={reward:20,perDay:5,secs:10,sponsors:[{name:'FOGO',line:'Face-off timing and leaderboards.',video:'ads/fogo.mp4',img:'',url:''}]};   /* video: a short mp4 in ads/; the Collect button unlocks when it ends */

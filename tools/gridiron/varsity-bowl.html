@@ -209,7 +209,12 @@ function defKeys(list){const used=new Set(),out=[];
  ['QB','RB','WR','WR','DL','LB','DB','DB','K'].forEach(sl=>{const r=list.filter(x=>x.slot===sl&&!used.has(x.key)).sort((x,y)=>y.o-x.o)[0];if(r){used.add(r.key);out.push(r.key)}});
  autoKeys(list).forEach(k=>{if(!used.has(k)){used.add(k);out.push(k)}});
  list.slice().sort((x,y)=>y.o-x.o).forEach(r=>{if(out.length<luCap()&&!used.has(r.key)){used.add(r.key);out.push(r.key)}});return out}
-function curLineup(){const list=fullPool(),id=luId();let k=CFG.lu[id];if(Array.isArray(k)){k=k.filter(x=>list.some(r=>r.key===x)).slice(0,luCap());CFG.lu[id]=k;return k}return defKeys(list)}
+/* owner Dec 7: the saved lineup must survive reopening. It used to be pruned IN MEMORY against whatever pool was loaded, and the game runs once
+   before the app sends your cards (demo pool), so every saved card was dropped and you got walk-ons. Now the saved list is never changed here:
+   cards you don't have right now are skipped, and only their spots are refilled with your best unused players (defKeys order: QB first). */
+function curLineup(){const list=fullPool(),id=luId(),sv=CFG.lu[id];if(!Array.isArray(sv))return defKeys(list);
+ const has=new Set(list.map(r=>r.key)),k=[...new Set(sv)].filter(x=>has.has(x)).slice(0,luCap()),want=Math.min(luCap(),sv.length);
+ if(k.length<want)for(const x of defKeys(list)){if(k.length>=want)break;if(!k.includes(x))k.push(x)}return k}
 function setLineup(k){CFG.lu[luId()]=k.slice(0,luCap());saveJ(LKEY,CFG.lu);applyTeam()}
 const schoolList=()=>VBD?Object.keys(VBD.schools):[];
 const schoolPool=sc=>{const d=VBD&&VBD.schools[sc];return d?d.r.map(x=>({slot:x[0],n:x[1],o:x[2],g:x[3],s:x[4],sc,key:'s:'+sc+'|'+x[0]+'|'+x[1]})):[]};

@@ -10,6 +10,8 @@ const TAU = Math.PI * 2;
 
 function hashStr(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm3 = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
 function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * r()); }
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const ago = ms => { const m = Math.round(ms / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
@@ -126,6 +128,45 @@ class BlackHoleMap {
   }
 
   // ---------- scenery
+  // owner (Dec 8): a Milky Way fixed in one part of space (3D): directions on a far-away sphere, turned only by the camera angle
+  makeSky() {
+    const r = rng(11), n = norm3(0.32, 0.78, -0.54), e1 = norm3(...cross3(n, [0, 0, 1])), e2 = cross3(n, e1), sky = this.sky = { glow: [], dark: [], st: [], far: [] };
+    const dir = (u, o) => norm3(...[0, 1, 2].map(i => Math.cos(u) * e1[i] + Math.sin(u) * e2[i] + o * n[i]));
+    const wid = u => { const d = Math.atan2(Math.sin(u), Math.cos(u)); return 0.07 + 0.11 * Math.exp(-d * d / 0.35); };   // fatter bulge round the galactic centre (u=0)
+    const lum = u => { const d = Math.atan2(Math.sin(u), Math.cos(u)); return 0.45 + 0.9 * Math.exp(-d * d / 0.5); };
+    for (let i = 0; i < 1100; i++) { const u = r() * TAU, w = wid(u); sky.glow.push({ d: dir(u, gauss(r) * w * 0.55), s: w * (0.5 + r() * 0.8), a: 0.03 * lum(u) * (0.5 + r()), warm: r() < 0.5 }); }
+    for (let i = 0; i < 260; i++) { const u = r() * TAU, w = wid(u); sky.dark.push({ d: dir(u, gauss(r) * w * 0.12 + w * 0.08), s: w * (0.15 + r() * 0.3), a: 0.12 + r() * 0.12 }); }   // the dark dust rift down the band
+    for (let i = 0; i < 9000; i++) { const u = r() * TAU, w = wid(u); sky.st.push({ d: dir(u, gauss(r) * w * 0.5), a: (0.08 + r() * 0.35) * Math.min(1, lum(u)), z: r() < 0.03 ? 1.3 : 0.6 }); }
+    for (let i = 0; i < 1400; i++) { const u = r() * 2 - 1, t = r() * TAU, q = Math.sqrt(1 - u * u); sky.far.push({ d: [q * Math.cos(t), u, q * Math.sin(t)], a: 0.12 + r() * 0.5, z: r() < 0.05 ? 1.4 : 0.7 }); }
+    const g = this.puff = document.createElement('canvas'); g.width = g.height = 64; const gx = g.getContext('2d'), gr = gx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); gx.fillStyle = gr; gx.fillRect(0, 0, 64, 64);
+  }
+  skyProj(d) {   // a direction at infinite distance: only the camera's turn matters, not where it is
+    const c = this.cam, cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
+    const x1 = d[0] * cy - d[2] * sy, z1 = d[0] * sy + d[2] * cy, y2 = d[1] * cp - z1 * sp, z2 = d[1] * sp + z1 * cp;
+    if (z2 < 0.05) return null; const k = this.F / z2; return [this.W / 2 + x1 * k, this.H / 2 + y2 * k, k];
+  }
+  drawSky(X) {
+    if (!this.sky) this.makeSky();
+    const c = this.cam, key = c.yaw.toFixed(3) + ',' + c.pitch.toFixed(3) + ',' + this.W + 'x' + this.H;
+    if (key !== this.skyKey) {
+      this.skyKey = key; const W = this.W, H = this.H, cv = this.skyCv || (this.skyCv = document.createElement('canvas'));
+      if (cv.width !== Math.round(W * this.dpr) || cv.height !== Math.round(H * this.dpr)) { cv.width = Math.round(W * this.dpr); cv.height = Math.round(H * this.dpr); }
+      const x = cv.getContext('2d'); x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.clearRect(0, 0, W, H);
+      const on = p => p && p[0] > -300 && p[0] < W + 300 && p[1] > -300 && p[1] < H + 300;
+      x.globalCompositeOperation = 'lighter';
+      for (const f of this.sky.far) { const p = this.skyProj(f.d); if (on(p)) { x.fillStyle = `rgba(255,255,255,${f.a})`; x.fillRect(p[0], p[1], f.z, f.z); } }
+      for (const g of this.sky.glow) { const p = this.skyProj(g.d); if (!on(p)) continue; const r = g.s * p[2]; x.globalAlpha = g.a; x.filter = 'none';
+        x.drawImage(this.puff, p[0] - r, p[1] - r, r * 2, r * 2); }
+      x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+      for (const g of this.sky.dark) { const p = this.skyProj(g.d); if (!on(p)) continue; const r = g.s * p[2], gr = x.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
+        gr.addColorStop(0, `rgba(0,0,0,${g.a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); }
+      x.globalCompositeOperation = 'lighter';
+      for (const t of this.sky.st) { const p = this.skyProj(t.d); if (on(p)) { x.fillStyle = `rgba(255,248,236,${t.a})`; x.fillRect(p[0], p[1], t.z, t.z); } }
+      x.globalCompositeOperation = 'source-over';
+    }
+    X.drawImage(this.skyCv, 0, 0, this.W, this.H);
+  }
   makeDust() {
     const N = 5200, r = rng(7); this.dust = [];   // owner: a dense field of tiny stars like the reference
     for (let i = 0; i < N; i++) {
@@ -162,24 +203,7 @@ class BlackHoleMap {
       const g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); g.addColorStop(0, `rgba(175,175,185,${al})`); g.addColorStop(1, 'rgba(175,175,185,0)');
       x.fillStyle = g; x.fillRect(0, 0, w, h);
     }
-    // faint milky way: a soft diagonal band of glow, dark dust lanes and thousands of tiny stars
-    const mw = (u) => [(-0.1 + 1.2 * u) * w, (0.86 - 0.72 * u) * h], ang = Math.atan2(-0.72 * h, 1.2 * w), bw = Math.min(w, h) * 0.11;
-    for (let i = 0; i <= 40; i++) {
-      const [cx, cy] = mw(i / 40), rad = bw * (0.8 + r() * 0.9), al = 0.022 + r() * 0.026;
-      const g = x.createRadialGradient(cx, cy, 0, cx, cy, rad); g.addColorStop(0, `rgba(215,205,190,${al})`); g.addColorStop(1, 'rgba(215,205,190,0)');
-      x.fillStyle = g; x.fillRect(0, 0, w, h);
-    }
-    for (let i = 0; i < 14; i++) {
-      const [cx, cy] = mw(r()), o = gauss(r) * bw * 0.25, rad = bw * (0.25 + r() * 0.4);
-      const px = cx - Math.sin(ang) * o, py = cy + Math.cos(ang) * o;
-      const g = x.createRadialGradient(px, py, 0, px, py, rad); g.addColorStop(0, 'rgba(0,0,0,0.05)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      x.fillStyle = g; x.fillRect(0, 0, w, h);
-    }
-    for (let i = 0; i < 4200; i++) {
-      const [cx, cy] = mw(r()), o = gauss(r) * bw * 0.4;
-      x.fillStyle = `rgba(255,250,240,${0.06 + r() * 0.3})`; x.fillRect(cx - Math.sin(ang) * o, cy + Math.cos(ang) * o, 0.6, 0.6);
-    }
-    for (let i = 0; i < 520; i++) { x.fillStyle = `rgba(255,255,255,${0.1 + r() * 0.45})`; const s = r() < 0.06 ? 1.4 : 0.7; x.fillRect(r() * w, r() * h, s, s); }
+    this.skyKey = '';   // the 3D sky (Milky Way + far stars) is redrawn when the view turns: see drawSky
     const vg = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.65)');
     x.fillStyle = vg; x.fillRect(0, 0, w, h);
   }
@@ -229,7 +253,7 @@ class BlackHoleMap {
   draw() {
     const x = this.ctx, W = this.W, H = this.H, t = this.t;
     x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    x.globalCompositeOperation = 'source-over'; x.drawImage(this.neb, 0, 0, W, H);
+    x.globalCompositeOperation = 'source-over'; x.drawImage(this.neb, 0, 0, W, H); this.drawSky(x);
     const o = this.proj(0, 0, 0); const oz = o ? o[3] : 1e9;
     // dust projected once
     const dp = [];

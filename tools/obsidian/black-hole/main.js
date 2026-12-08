@@ -1,12 +1,12 @@
 'use strict';
 /* Varsity black hole map: an Obsidian view that draws the vault as star clusters around a black hole.
    Every note is a star (bigger = more links), lines are links, each top folder is a cluster.
-   Shooting stars = activity: a note changed in the last 7 days (replayed when the map opens) or just now (live).
+   Shooting stars = LIVE activity only: when a note in the vault or a file in the Varsity repo (~/varsity) changes, a star
+   flies from the note that did the work (the owning agent) to the note that changed. Nothing is replayed or invented.
    Source: tools/obsidian/black-hole/ in the Varsity repo; installed by tools/obsidian/install_black_hole.py. */
 const obs = require('obsidian');
 const VIEW = 'varsity-black-hole';
 const TAU = Math.PI * 2;
-const WEEK = 7 * 864e5;
 
 function hashStr(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -38,7 +38,7 @@ class BlackHoleMap {
     this.cam = { yaw: 0.6, pitch: 0.24, dist: 1450, tx: 0, ty: 0, tz: 0 };
     this.goal = { yaw: 0.6, pitch: 0.24, dist: 1450, tx: 0, ty: 0, tz: 0 };
     this.t = 0; this.last = 0; this.lastInput = -1e9; this.stars = []; this.groups = []; this.links = []; this.web = [];
-    this.shots = []; this.flashes = []; this.queue = []; this.recent = []; this.nextReplay = 0; this.focus = null; this.hover = null;
+    this.shots = []; this.flashes = []; this.focus = null; this.hover = null;
     this.makeDust(); this.makeComets(); this.bindInput();
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host); this.resize();
     this.frame = this.frame.bind(this); this.raf = requestAnimationFrame(this.frame);
@@ -78,25 +78,32 @@ class BlackHoleMap {
         for (const [o] of near) this.web.push([s, o]);
       }
     }
-    const now = Date.now();
-    this.recent = this.stars.filter(s => now - s.mtime < WEEK).sort((a, b) => b.mtime - a.mtime);
-    if (!this.replayed) { this.replayed = true; this.queue = this.recent.slice(0, 40).reverse().map((s, i) => ({ s, at: this.t + 1.2 + i * 0.7 })); }
-    this.nextReplay = this.t + 4;
     this.updateHud();
   }
-  updateHud(live) {
-    const now = Date.now(); const last = this.recent[0];
-    this.hud.innerHTML = `<b>✦ ${this.recent.length}</b> notes changed this week` + (last ? `<br><span>last: ${esc(last.name)} · ${ago(now - last.mtime)}</span>` : '') + (live ? `<br><span class="vbh-live">● live</span>` : '');
+  updateHud() {
+    const n = this.seen || 0, last = this.lastAct;
+    this.hud.innerHTML = `<span class="vbh-live">● Live</span>` + (this.watching ? ` <span>· vault + ~/varsity</span>` : ` <span>· vault</span>`) +
+      `<br><b>${n}</b> change${n === 1 ? '' : 's'} since you opened the map` + (last ? `<br><span>last: ${esc(last.name)} · ${ago(Date.now() - last.at)}</span>` : '<br><span>no activity yet</span>');
   }
-  activity(path, live) {
-    const s = this.byPath && this.byPath.get(path); if (!s) return;
-    s.mtime = Date.now(); this.recent = [s].concat(this.recent.filter(x => x !== s)); this.updateHud(true);
-    this.shoot(s, live);
+  // a real change: star flies from the note that did the work (src, optional) to the note that changed
+  activity(path, srcPath) {
+    const s = this.byPath && this.byPath.get(path); if (!s) return false;
+    const src = srcPath ? this.byPath.get(srcPath) : this.sourceFor(s);
+    s.mtime = Date.now(); this.seen = (this.seen || 0) + 1; this.lastAct = { name: s.name, at: Date.now() }; this.updateHud();
+    this.shoot(s, src && src !== s ? src : null); return true;
   }
-  shoot(s, live) {
-    const r = Math.random; let dx = s.x + (r() - 0.5) * 400, dz = s.z + (r() - 0.5) * 400; const L = Math.hypot(dx, dz) || 1;
-    const d = 600 + r() * 400;
-    this.shots.push({ s, live, t0: this.t, dur: live ? 1.3 : 1.7, fx: s.x + dx / L * d, fy: s.y - 250 - r() * 250, fz: s.z + dz / L * d });
+  sourceFor(s) {   // nearest linked agent (1-2 links away), else any linked note
+    const nb = new Map(); for (const [a, b] of this.links) { (nb.get(a) || nb.set(a, []).get(a)).push(b); (nb.get(b) || nb.set(b, []).get(b)).push(a); }
+    const one = nb.get(s) || [];
+    const ag = one.filter(o => o.group.name === 'Agents'); if (ag.length) return ag[0];
+    for (const o of one) { const two = (nb.get(o) || []).filter(q => q.group.name === 'Agents'); if (two.length) return two[hashStr(s.path) % two.length]; }
+    return one[0] || null;
+  }
+  shoot(s, src) {
+    const r = Math.random;
+    if (src) { this.shots.push({ s, src, t0: this.t, dur: 1.8, fx: src.x, fy: src.y, fz: src.z }); return; }
+    const dx = s.x + (r() - 0.5) * 400, dz = s.z + (r() - 0.5) * 400, L = Math.hypot(dx, dz) || 1, d = 600 + r() * 400;
+    this.shots.push({ s, t0: this.t, dur: 1.4, fx: s.x + dx / L * d, fy: s.y - 250 - r() * 250, fz: s.z + dz / L * d });
   }
 
   // ---------- scenery
@@ -114,7 +121,7 @@ class BlackHoleMap {
       // orthonormal basis of a tilted circle
       const u = { x: Math.cos(rot), y: 0, z: Math.sin(rot) };
       const v = { x: -Math.sin(rot) * Math.cos(tilt), y: Math.sin(tilt), z: Math.cos(rot) * Math.cos(tilt) };
-      this.comets.push({ R: 720 + r() * 420, u, v, ph: r() * TAU, sp: (0.025 + r() * 0.05) * (r() < 0.5 ? 1 : -1), len: 0.3 + r() * 0.55 });
+      this.comets.push({ R: 720 + r() * 420, u, v, ph: r() * TAU, sp: (0.004 + r() * 0.006) * (r() < 0.5 ? 1 : -1), len: 0.6 + r() * 0.9 });   // faint, slow orbit lines (decoration, NOT activity)
     }
   }
   resize() {
@@ -173,11 +180,7 @@ class BlackHoleMap {
     const c = this.cam, g = this.goal, k = Math.min(1, dt * 3.2);
     if (this.t - this.lastInput > 3) g.yaw += dt * 0.03;
     for (const key of ['yaw', 'pitch', 'dist', 'tx', 'ty', 'tz']) c[key] += (g[key] - c[key]) * k;
-    while (this.queue.length && this.queue[0].at <= this.t) this.shoot(this.queue.shift().s, false);
-    if (!this.queue.length && this.recent.length && this.t > this.nextReplay) {
-      this.shoot(this.recent[Math.floor(Math.pow(Math.random(), 1.5) * this.recent.length)], false);
-      this.nextReplay = this.t + Math.max(2.2, 30 / this.recent.length) * (0.6 + Math.random() * 0.8);
-    }
+    if (this.lastAct && Math.floor(this.t) !== this.hudSec) { this.hudSec = Math.floor(this.t); if (this.hudSec % 20 === 0) this.updateHud(); }
     this.draw();
   }
   draw() {
@@ -215,10 +218,9 @@ class BlackHoleMap {
       }
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1], b = pts[i]; if (!a || !b) continue;
-        x.strokeStyle = `rgba(235,240,255,${0.5 * (i / pts.length) ** 2})`; x.lineWidth = 0.6 + 1.1 * (i / pts.length) * b[2];
+        const k = Math.sin(Math.PI * i / pts.length); x.strokeStyle = `rgba(225,230,245,${0.13 * k})`; x.lineWidth = 0.5 + 0.6 * k * b[2];
         x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke();
       }
-      const h = pts[pts.length - 1]; if (h) { x.fillStyle = 'rgba(255,255,255,0.9)'; x.beginPath(); x.arc(h[0], h[1], 1.1 + 1.2 * h[2], 0, TAU); x.fill(); }
     }
   }
   drawDust(x, dp, back, oz) {
@@ -303,15 +305,17 @@ class BlackHoleMap {
     const out = [];
     for (const sh of this.shots) {
       const p = (this.t - sh.t0) / sh.dur;
-      if (p >= 1) { sh.s.boost = 1; this.flashes.push({ s: sh.s, t0: this.t, live: sh.live }); continue; }
+      if (p >= 1) { sh.s.boost = 1; this.flashes.push({ s: sh.s, t0: this.t, live: true }); continue; }
+      if (p === 0 || (sh.src && !sh.lit)) { sh.lit = true; if (sh.src) sh.src.boost = 0.6; }
       out.push(sh);
-      const e = p * p, e0 = Math.max(0, p - 0.22) ** 2, s = sh.s;
-      const hx = sh.fx + (s.x - sh.fx) * e, hy = sh.fy + (s.y - sh.fy) * e, hz = sh.fz + (s.z - sh.fz) * e;
-      const tx = sh.fx + (s.x - sh.fx) * e0, ty = sh.fy + (s.y - sh.fy) * e0, tz = sh.fz + (s.z - sh.fz) * e0;
-      const H = this.proj(hx, hy, hz), T = this.proj(tx, ty, tz); if (!H || !T) continue;
-      const g = x.createLinearGradient(T[0], T[1], H[0], H[1]); g.addColorStop(0, 'rgba(255,200,120,0)'); g.addColorStop(1, sh.live ? 'rgba(255,225,160,1)' : 'rgba(255,205,130,0.85)');
-      x.strokeStyle = g; x.lineWidth = (sh.live ? 2.2 : 1.5) * Math.max(0.7, H[2] * 1.6); x.lineCap = 'round';
-      x.beginPath(); x.moveTo(T[0], T[1]); x.lineTo(H[0], H[1]); x.stroke();
+      const s = sh.s, ez = q => sh.src ? q * q * (3 - 2 * q) : q * q;
+      // between two stars the path arcs up and over (a quadratic curve); from space it is a straight dive
+      const lift = sh.src ? Math.hypot(s.x - sh.fx, s.z - sh.fz) * 0.35 + 60 : 0;
+      const at = q => { const e = ez(q), m = 4 * e * (1 - e); return [sh.fx + (s.x - sh.fx) * e, sh.fy + (s.y - sh.fy) * e - lift * m, sh.fz + (s.z - sh.fz) * e]; };
+      const pts = []; for (let i = 0; i <= 12; i++) { const P = this.proj(...at(Math.max(0, p - 0.25 + 0.25 * i / 12))); if (P) pts.push(P); }
+      if (pts.length < 2) continue; const H = pts[pts.length - 1];
+      x.lineCap = 'round';
+      for (let i = 1; i < pts.length; i++) { const a = i / pts.length; x.strokeStyle = `rgba(255,${200 + 30 * a | 0},${120 + 50 * a | 0},${a * a})`; x.lineWidth = (0.6 + 1.8 * a) * Math.max(0.7, H[2] * 1.6); x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke(); }
       const gl = x.createRadialGradient(H[0], H[1], 0, H[0], H[1], 9); gl.addColorStop(0, 'rgba(255,240,210,1)'); gl.addColorStop(1, 'rgba(255,190,110,0)');
       x.fillStyle = gl; x.beginPath(); x.arc(H[0], H[1], 9, 0, TAU); x.fill();
     }
@@ -319,8 +323,8 @@ class BlackHoleMap {
     const keep = [];
     x.font = '600 11px var(--font-interface, system-ui)'; x.textAlign = 'center';
     for (const fl of this.flashes) {
-      const a = (this.t - fl.t0) / (fl.live ? 5 : 3); if (a >= 1) continue; keep.push(fl); if (!fl.s.p) continue;
-      const showLabel = fl.live || this.flashes.filter(o => !o.live && o.t0 > fl.t0).length < 2;
+      const a = (this.t - fl.t0) / 5; if (a >= 1) continue; keep.push(fl); if (!fl.s.p) continue;
+      const showLabel = true;
       const p = fl.s.p, ring = Math.min(1, (this.t - fl.t0) / 1.2);
       if (ring < 1) { x.strokeStyle = `rgba(255,210,140,${0.8 * (1 - ring)})`; x.lineWidth = 1.5; x.beginPath(); x.arc(p[0], p[1], 4 + ring * 30, 0, TAU); x.stroke(); }
       if (showLabel) { x.fillStyle = `rgba(255,222,170,${0.95 * (1 - a * a)})`; x.fillText(fl.s.name, p[0], p[1] - 14); }
@@ -439,14 +443,44 @@ class BlackHoleView extends obs.ItemView {
     this.map = new BlackHoleMap(el, { open: p => { const f = this.app.vault.getAbstractFileByPath(p); if (f) this.app.workspace.getLeaf('tab').openFile(f); } });
     const refresh = obs.debounce(() => this.map && this.map.setData(vaultData(this.app)), 1200, true);
     this.map.setData(vaultData(this.app));
-    const live = f => { if (f && f.extension === 'md' && this.map) { if (this.map.byPath && this.map.byPath.has(f.path)) this.map.activity(f.path, true); else { refresh(); setTimeout(() => this.map && this.map.activity(f.path, true), 1500); } } };
-    this.registerEvent(this.app.vault.on('modify', live));
-    this.registerEvent(this.app.vault.on('create', live));
+    const fired = new Map();
+    const fire = p => {   // one star per note per 3 s (editors save several times)
+      if (!this.map || !p) return; const now = Date.now(); if (now - (fired.get(p) || 0) < 3000) return; fired.set(p, now);
+      if (!this.map.activity(p)) { refresh(); setTimeout(() => this.map && this.map.activity(p), 1500); }
+    };
+    const onVault = f => { if (f && f.extension === 'md') fire(f.path); };
+    this.registerEvent(this.app.vault.on('modify', onVault));
+    this.registerEvent(this.app.vault.on('create', onVault));
+    this.watchRepo(fire);
     this.registerEvent(this.app.vault.on('delete', refresh));
     this.registerEvent(this.app.vault.on('rename', refresh));
     this.registerEvent(this.app.metadataCache.on('resolved', refresh));
   }
-  async onClose() { if (this.map) this.map.destroy(); this.map = null; }
+  // the Varsity repo is outside the vault: watch it too and map each changed file to its note
+  watchRepo(fire) {
+    let fs, path, os; try { fs = require('fs'); path = require('path'); os = require('os'); } catch (e) { return; }
+    const repo = path.join(os.homedir(), 'varsity'); if (!fs.existsSync(path.join(repo, 'app.html'))) return;
+    const has = p => !!this.app.vault.getAbstractFileByPath(p);
+    const agentNote = n => { const t = n.replace(/-/g, ' ').toLowerCase(); const f = this.app.vault.getMarkdownFiles().find(f => f.path.startsWith('Agents/') && f.basename.toLowerCase() === t); return f && f.path; };
+    const map = rel => {
+      let m;
+      if ((m = rel.match(/^(css|js)\/([\w.-]+\.(?:css|js))$/))) return has('Code/files/' + m[2] + '.md') ? 'Code/files/' + m[2] + '.md' : null;
+      if (rel === 'app.html') return 'Code/App shell (app.html).md';
+      if ((m = rel.match(/^\.claude\/agent-memory\/(.+\.md)$/))) return 'Memory/Agent memory/' + m[1];
+      if ((m = rel.match(/^\.claude\/agents\/([\w-]+)\.md$/))) return agentNote(m[1]);
+      if ((m = rel.match(/^\.claude\/skills\/([\w-]+)\/SKILL\.md$/))) return has('Skills/' + m[1] + '.md') ? 'Skills/' + m[1] + '.md' : null;
+      if ((m = rel.match(/^(?:docs\/)?([\w.-]+)\.md$/))) return has('Docs/' + m[1] + '.md') ? 'Docs/' + m[1] + '.md' : null;
+      return null;
+    };
+    try {
+      this.watcher = fs.watch(repo, { recursive: true }, (ev, rel) => {
+        if (!rel || rel.startsWith('.git/') || rel.includes('node_modules')) return;
+        const p = map(rel.split(path.sep).join('/')); if (p && has(p)) fire(p);
+      });
+      this.map.watching = true; this.map.updateHud();
+    } catch (e) { console.warn('black hole map: cannot watch ~/varsity', e); }
+  }
+  async onClose() { if (this.watcher) this.watcher.close(); if (this.map) this.map.destroy(); this.map = null; }
 }
 
 class VarsityBlackHole extends obs.Plugin {

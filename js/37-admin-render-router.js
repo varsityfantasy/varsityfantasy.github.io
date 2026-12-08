@@ -177,7 +177,7 @@ function chrome(v){
 }
 /* While the opening animation plays, the app waits to draw itself: building the whole player list at the same moment makes the animation stutter.
    The intro calls releaseHold() as it ends, and a timer releases it anyway if the intro never does. */
-let HOLD=(()=>{try{return sessionStorage.getItem('vs-intro')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!document.getElementById('intro')&&!!document.createElement('i').animate}catch(_){return false}})();
+let HOLD=(()=>{try{return sessionStorage.getItem('vs-intro')!=='1'&&localStorage.getItem('vs-intro-seen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!document.getElementById('intro')&&!!document.createElement('i').animate}catch(_){return false}})();
 window.releaseHold=()=>{if(!HOLD)return;HOLD=false;try{render()}catch(_){}};
 setTimeout(()=>window.releaseHold(),9000);
 /* background refreshes (live data, the 20 s backstop) call render(true): when the page would come out exactly the same, the

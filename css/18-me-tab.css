@@ -475,3 +475,7 @@ p.empty{border:0}
 .lk-prog{margin:12px 0;padding:0 2px}.lk-pl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
 .lk-pl b{font:600 14px/1.2 var(--f-body);color:var(--ink)}.lk-pl em{font-style:normal;color:var(--muted);font-weight:500;margin-left:4px}.lk-pl small{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .lk-bar{height:6px;border-radius:6px;background:var(--surface2,rgba(255,255,255,.08));overflow:hidden}.lk-bar i{display:block;height:100%;min-width:0;border-radius:6px;background:#FFC23D}
+/* v1013 (owner): Share your rank card sits right under the card, above More ranks, as a solid button (it no longer fades to an outline when the invite card shows) */
+.me5 .me5-save.me5-save2,.me5:has(.inv6) .me5-save.me5-save2{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;margin:12px 0 4px;background:#2F6BFF;color:#fff;box-shadow:0 6px 18px rgba(47,107,255,.35);font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.me5-save2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.me5-save2+.me5-ig{margin:0 0 6px}

@@ -4,9 +4,9 @@
    players are real elements. The two players are drawn as articulated figures with a proper run cycle. */
 const __introRun=()=>{
   const el=document.getElementById('intro');if(!el)return;
-  let seen=false;try{seen=sessionStorage.getItem('vs-intro')==='1'}catch(_){}
+  let seen=false;try{seen=sessionStorage.getItem('vs-intro')==='1'||localStorage.getItem('vs-intro-seen')==='1'}catch(_){}
   if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches||!el.animate){el.remove();return}
-  try{sessionStorage.setItem('vs-intro','1')}catch(_){}
+  try{sessionStorage.setItem('vs-intro','1');localStorage.setItem('vs-intro-seen','1')}catch(_){}   /* v1013 (owner: opening the app was slow): the intro plays once per device, not on every open (it held the app ~3.5 s) */
   el.hidden=false;el.classList.add('go');document.documentElement.style.overflow='hidden';
   const $$=s=>el.querySelector(s),stage=$$('.in-stage'),halo=$$('.in-halo'),letters=[...el.querySelectorAll('.in-word span')],turf=$$('.in-turf'),tag=$$('.in-tag'),cv=$$('canvas'),cx=cv.getContext('2d');
   let done=false,timers=[],raf=0;
@@ -82,12 +82,12 @@ const __introRun=()=>{
       letters.forEach((l,i)=>{l.animate([{opacity:0,transform:'translateY(38px) scale(1.3)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:380,delay:80+i*60,fill:'both',easing:'cubic-bezier(.2,1.25,.3,1)'});
         l.animate([{backgroundPosition:'200% 0, 0 0'},{backgroundPosition:'-100% 0, 0 0'}],{duration:700,delay:520+i*55,fill:'both',easing:'ease-in-out'})});
       tag.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:450,delay:560,fill:'both',easing:'ease-out'});
-      at(1300,finish)};
+      at(900,finish)};
     raf=requestAnimationFrame(frame);
   };
 };
 /* start once the page has finished loading (at most 0.7 s), so the app's own start-up work never lands mid-animation */
-(()=>{const el=document.getElementById('intro');let seen=false;try{seen=sessionStorage.getItem('vs-intro')==='1'}catch(_){}
+(()=>{const el=document.getElementById('intro');let seen=false;try{seen=sessionStorage.getItem('vs-intro')==='1'||localStorage.getItem('vs-intro-seen')==='1'}catch(_){}
   if(!el||seen||matchMedia('(prefers-reduced-motion: reduce)').matches||!el.animate)return __introRun();
   el.hidden=false;let go=false;const run=()=>{if(go)return;go=true;requestAnimationFrame(()=>requestAnimationFrame(__introRun))};
   if(document.readyState==='complete')run();else{addEventListener('load',run,{once:true});setTimeout(run,300)}})();

@@ -70,6 +70,7 @@
   <div class="in-white"></div>
   <button class="in-skip" type="button">Skip</button>
 </div>
+<script>/* v1013: the intro has already played on this device: remove it before the first paint, so the app shows at once */try{if(sessionStorage.getItem('vs-intro')==='1'||localStorage.getItem('vs-intro-seen')==='1'){var _i=document.getElementById('intro');_i&&_i.remove()}}catch(e){}</script>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script src="vendor/supabase.min.js"></script>
 <script>/* v314: the login library is hosted with the app (vendor/). The two CDNs are only backups, for the rare case the local copy cannot load. Loaded with script elements (no document.write): the next one is tried when the previous fails */
@@ -133,7 +134,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1012 · Dec 8';</script>
+<script>const APP_BUILD='v1013 · Dec 8';</script>
 <script src="js/01-core-logos-sections.js"></script>
 <script src="js/02-section-map-schools.js"></script>
 <script src="js/03-auth-setup.js"></script>

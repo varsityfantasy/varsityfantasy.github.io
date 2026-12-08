@@ -4468,6 +4468,10 @@ p.empty{border:0}
 .lk-prog{margin:12px 0;padding:0 2px}.lk-pl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
 .lk-pl b{font:600 14px/1.2 var(--f-body);color:var(--ink)}.lk-pl em{font-style:normal;color:var(--muted);font-weight:500;margin-left:4px}.lk-pl small{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .lk-bar{height:6px;border-radius:6px;background:var(--surface2,rgba(255,255,255,.08));overflow:hidden}.lk-bar i{display:block;height:100%;min-width:0;border-radius:6px;background:#FFC23D}
+/* v1013 (owner): Share your rank card sits right under the card, above More ranks, as a solid button (it no longer fades to an outline when the invite card shows) */
+.me5 .me5-save.me5-save2,.me5:has(.inv6) .me5-save.me5-save2{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;margin:12px 0 4px;background:#2F6BFF;color:#fff;box-shadow:0 6px 18px rgba(47,107,255,.35);font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.me5-save2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.me5-save2+.me5-ig{margin:0 0 6px}
 </style><style id="bb-theme">
 .bb-pre{display:flex;flex-direction:column;gap:4px;margin:12px 0;border-color:rgba(255,194,61,.45);background:radial-gradient(120% 100% at 0 0,rgba(255,194,61,.14),transparent 60%),var(--card,#132235)}
 .bb-pre b{font:800 1.15rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#FFC23D}.bb-pre span{opacity:.8}
@@ -4528,6 +4532,7 @@ p.empty{border:0}
   <div class="in-white"></div>
   <button class="in-skip" type="button">Skip</button>
 </div>
+<script>/* v1013: the intro has already played on this device: remove it before the first paint, so the app shows at once */try{if(sessionStorage.getItem('vs-intro')==='1'||localStorage.getItem('vs-intro-seen')==='1'){var _i=document.getElementById('intro');_i&&_i.remove()}}catch(e){}</script>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script src="vendor/supabase.min.js"></script>
 <script>/* v314: the login library is hosted with the app (vendor/). The two CDNs are only backups, for the rare case the local copy cannot load. Loaded with script elements (no document.write): the next one is tried when the previous fails */
@@ -4604,7 +4609,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1012 · Dec 8';</script>
+<script>const APP_BUILD='v1013 · Dec 8';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -12753,8 +12758,8 @@ function viewMe0(){
     const pvKey=JSON.stringify([ME.uid,rkSk||'',UI.scope,UI.rank,info.section.pos.rank,info.section.pos.of,info.school.pos.rank,info.school.pos.of,f1(info.a.v),info.a.n,me.name,me.school,me.pos,ovrOf(me.key)]);
     const pvHit=RKP.k===pvKey&&RKP.u;if(!pvHit)setTimeout(()=>rkPvFill(pvKey,info,me),0);
     ranks=`<button class="rk-pv" type="button" data-act="share" aria-label="Save or share your rank card">${pvHit?`<img src="${RKP.u}" alt="Your rank card, as it looks when you share it">`:'<span class="rk-pv-ld">Drawing your card…</span>'}</button>
-      <h3 class="me5-h3">More ranks</h3><div class="metric-grid">${mc('Overall at '+esc(me.school),info.school.all)}${mc('Overall in the section',info.section.all)}${info.nat?mc('Among '+PW+'s nationally',info.nat.pos)+mc('Overall nationally',info.nat.all):'<div class="metric"><small>Nationally</small><b>…</b><small>loading every section</small></div>'}</div>
-      <button class="me5-save" type="button" data-act="share">Save or share your rank card</button>${live&&!dtDone(ME.uid).ig?`<p class="me5-ig">Share it to Instagram today for +${dtPay('ig')} tokens.</p>`:''}`;
+<button class="me5-save me5-save2" type="button" data-act="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share your rank card</button>${live&&!dtDone(ME.uid).ig?`<p class="me5-ig">Share it to Instagram today for +${dtPay('ig')} tokens.</p>`:''}
+      <h3 class="me5-h3">More ranks</h3><div class="metric-grid">${mc('Overall at '+esc(me.school),info.school.all)}${mc('Overall in the section',info.section.all)}${info.nat?mc('Among '+PW+'s nationally',info.nat.pos)+mc('Overall nationally',info.nat.all):'<div class="metric"><small>Nationally</small><b>…</b><small>loading every section</small></div>'}</div>`;
     const brow=(x,i)=>`<div class="row ${x.p.key===me.key?'me':''}"><span class="rk">${i+1}</span>${av(x.p.name,x.p.school,40)}<span class="who"><b>${esc(x.p.name)}</b><i>${pb(x.p.pos)}<span>${slogo(x.p.school)}${esc(x.p.school)}</span>${vtag(x.p,x.a)}</i></span><span class="ln">${line(x.p.pos,x.a.s)}</span><span class="pt"><b>${bigV(x.a)}</b><small>${subV(x.a)}</small></span></div>`;
     const schPos=info.pool.filter(x=>x.p.school===me.school&&posK(x.p)===posK(me)),secPos=info.pool.filter(x=>posK(x.p)===posK(me));
     const sl=[...schPos].sort((p,q)=>info.mv(q)-info.mv(p)),si=sl.findIndex(x=>x.p.key===me.key);
@@ -13994,7 +13999,7 @@ function chrome(v){
 }
 /* While the opening animation plays, the app waits to draw itself: building the whole player list at the same moment makes the animation stutter.
    The intro calls releaseHold() as it ends, and a timer releases it anyway if the intro never does. */
-let HOLD=(()=>{try{return sessionStorage.getItem('vs-intro')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!document.getElementById('intro')&&!!document.createElement('i').animate}catch(_){return false}})();
+let HOLD=(()=>{try{return sessionStorage.getItem('vs-intro')!=='1'&&localStorage.getItem('vs-intro-seen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!document.getElementById('intro')&&!!document.createElement('i').animate}catch(_){return false}})();
 window.releaseHold=()=>{if(!HOLD)return;HOLD=false;try{render()}catch(_){}};
 setTimeout(()=>window.releaseHold(),9000);
 /* background refreshes (live data, the 20 s backstop) call render(true): when the page would come out exactly the same, the
@@ -15346,9 +15351,9 @@ runInvite();
    players are real elements. The two players are drawn as articulated figures with a proper run cycle. */
 const __introRun=()=>{
   const el=document.getElementById('intro');if(!el)return;
-  let seen=false;try{seen=sessionStorage.getItem('vs-intro')==='1'}catch(_){}
+  let seen=false;try{seen=sessionStorage.getItem('vs-intro')==='1'||localStorage.getItem('vs-intro-seen')==='1'}catch(_){}
   if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches||!el.animate){el.remove();return}
-  try{sessionStorage.setItem('vs-intro','1')}catch(_){}
+  try{sessionStorage.setItem('vs-intro','1');localStorage.setItem('vs-intro-seen','1')}catch(_){}   /* v1013 (owner: opening the app was slow): the intro plays once per device, not on every open (it held the app ~3.5 s) */
   el.hidden=false;el.classList.add('go');document.documentElement.style.overflow='hidden';
   const $$=s=>el.querySelector(s),stage=$$('.in-stage'),halo=$$('.in-halo'),letters=[...el.querySelectorAll('.in-word span')],turf=$$('.in-turf'),tag=$$('.in-tag'),cv=$$('canvas'),cx=cv.getContext('2d');
   let done=false,timers=[],raf=0;
@@ -15424,12 +15429,12 @@ const __introRun=()=>{
       letters.forEach((l,i)=>{l.animate([{opacity:0,transform:'translateY(38px) scale(1.3)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:380,delay:80+i*60,fill:'both',easing:'cubic-bezier(.2,1.25,.3,1)'});
         l.animate([{backgroundPosition:'200% 0, 0 0'},{backgroundPosition:'-100% 0, 0 0'}],{duration:700,delay:520+i*55,fill:'both',easing:'ease-in-out'})});
       tag.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:450,delay:560,fill:'both',easing:'ease-out'});
-      at(1300,finish)};
+      at(900,finish)};
     raf=requestAnimationFrame(frame);
   };
 };
 /* start once the page has finished loading (at most 0.7 s), so the app's own start-up work never lands mid-animation */
-(()=>{const el=document.getElementById('intro');let seen=false;try{seen=sessionStorage.getItem('vs-intro')==='1'}catch(_){}
+(()=>{const el=document.getElementById('intro');let seen=false;try{seen=sessionStorage.getItem('vs-intro')==='1'||localStorage.getItem('vs-intro-seen')==='1'}catch(_){}
   if(!el||seen||matchMedia('(prefers-reduced-motion: reduce)').matches||!el.animate)return __introRun();
   el.hidden=false;let go=false;const run=()=>{if(go)return;go=true;requestAnimationFrame(()=>requestAnimationFrame(__introRun))};
   if(document.readyState==='complete')run();else{addEventListener('load',run,{once:true});setTimeout(run,300)}})();

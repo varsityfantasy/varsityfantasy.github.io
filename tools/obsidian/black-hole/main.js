@@ -11,6 +11,7 @@ const TAU = Math.PI * 2;
 function hashStr(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * r()); }
+const HOLE_TILT = 0.18;   // the black hole is always drawn at this tilt (the classic shape); the stars still orbit in full 3D
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const ago = ms => { const m = Math.round(ms / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 
@@ -277,16 +278,16 @@ class BlackHoleMap {
     if (this.gl === undefined) this.gl = GLHole.make();
     if (this.gl) {
       const S = Math.min(R * 13, Math.max(this.W, this.H) * 1.6);
-      const cv = this.gl.render(R, S, Math.abs(this.cam.pitch), this.t, this.dpr), under = this.cam.pitch < 0;   // the disk looks the same from below, mirrored
+      const cv = this.gl.render(R, S, HOLE_TILT, this.t, this.dpr);   // owner: one consistent shape from every angle
       x.globalCompositeOperation = 'lighter';
       let g = x.createRadialGradient(ox, oy, R, ox, oy, R * 10); g.addColorStop(0, 'rgba(255,185,115,0.12)'); g.addColorStop(0.35, 'rgba(255,150,80,0.03)'); g.addColorStop(1, 'rgba(255,150,80,0)');
       x.fillStyle = g; x.beginPath(); x.arc(ox, oy, R * 10, 0, TAU); x.fill();
-      x.save(); x.translate(ox, oy); if (under) x.scale(1, -1);
+      x.save(); x.translate(ox, oy);
       x.globalCompositeOperation = 'source-over'; x.drawImage(cv, -S / 2, -S / 2, S, S);
       x.globalCompositeOperation = 'lighter'; x.filter = `blur(${Math.max(3, R * 0.22)}px)`; x.globalAlpha = 0.5; x.drawImage(cv, -S / 2, -S / 2, S, S); x.restore();
       return;
     }
-    const f = clamp(Math.abs(Math.sin(this.cam.pitch)) * 0.55, 0.07, 0.6);
+    const f = clamp(Math.sin(HOLE_TILT) * 0.55, 0.07, 0.6);
     x.globalCompositeOperation = 'lighter';
     let g = x.createRadialGradient(ox, oy, R * 0.8, ox, oy, R * 9); g.addColorStop(0, 'rgba(255,190,120,0.22)'); g.addColorStop(0.3, 'rgba(255,160,90,0.07)'); g.addColorStop(1, 'rgba(255,150,80,0)');
     x.fillStyle = g; x.beginPath(); x.arc(ox, oy, R * 9, 0, TAU); x.fill();
@@ -421,7 +422,7 @@ void main(){
         float edge=smoothstep(2.6,3.2,rr)*(1.-smoothstep(6.5,14.,rr));
         float I=temp*n*edge*dop*2.2;
         vec3 em=mix(vec3(1.,.5,.2),vec3(1.,.92,.78),clamp(temp*1.1,0.,1.))*I;
-        float a=clamp(I*.9,0.,1.);
+        float a=clamp(I*2.4,0.,1.);   // near-opaque disk: no muddy see-through band over the shadow
         col+=em*(1.-al);al+=a*(1.-al);
       }
     }

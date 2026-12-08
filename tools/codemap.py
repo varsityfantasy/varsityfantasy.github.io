@@ -34,5 +34,7 @@ for f in files:
         out.append('## %s (%d KB)' % (f, kb))
         out.append('classes: ' + ', '.join('.%s* (%d)' % (k, n) for k, n in pre.most_common(14)))
     out.append('')
-open(os.path.join(ROOT, 'docs', 'CODEMAP.md'), 'w', encoding='utf-8').write('\n'.join(out))
+p = os.path.join(ROOT, 'docs', 'CODEMAP.md'); new = '\n'.join(out)
+if not os.path.exists(p) or open(p, encoding='utf-8').read() != new:   # write only when it changed
+    open(p, 'w', encoding='utf-8').write(new)
 print('docs/CODEMAP.md:', len(files), 'files')

@@ -8,10 +8,11 @@ plugin, then in Obsidian: Settings > Community plugins > reload (or restart Obsi
 """
 import json
 import os
-import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _vaultio import open, _open  # noqa: E402,A001  (files are written only when changed)
 VAULT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/Documents/Varsity Maps')
 OB = os.path.join(VAULT, '.obsidian')
 ID = 'varsity-black-hole'
@@ -45,7 +46,8 @@ def main():
     dst = os.path.join(OB, 'plugins', ID)
     os.makedirs(dst, exist_ok=True)
     for f in ('main.js', 'manifest.json', 'styles.css'):
-        shutil.copy(os.path.join(HERE, 'black-hole', f), os.path.join(dst, f))
+        with _open(os.path.join(HERE, 'black-hole', f), encoding='utf-8') as src:
+            open(os.path.join(dst, f), 'w', encoding='utf-8').write(src.read())
     cp = os.path.join(OB, 'community-plugins.json')
     ids = load(cp, [])
     if ID not in ids:

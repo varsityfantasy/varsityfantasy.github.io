@@ -10,6 +10,7 @@ again (consecutive tags, one per line, no attributes, file number below 90), and
 If someone edited index.html itself (an old habit, or another person's commit that changed only index.html), this
 merges those edits into app.html + css/ + js/ first (3-way, git merge-file, base = the last commit whose index.html
 matched its sources). On an overlapping edit it stops, writes nothing and prints the conflict.
+Afterwards it refreshes docs/CODEMAP.md, docs/DOCMAP.md and the owner's Obsidian vault (if this Mac has it).
 --check: only say whether index.html is up to date (exit 1 if not). --force: overwrite index.html (no merge).
 """
 import os
@@ -133,7 +134,7 @@ def write_split(html):
         _write(os.path.join(ROOT, p), t)
 
 
-def sync(force=False):
+def _sync(force=False):
     want = current()
     path = os.path.join(ROOT, OUT)
     have = _read(path) if os.path.exists(path) else want
@@ -170,6 +171,35 @@ def sync(force=False):
         sys.exit('merge result did not round-trip; nothing more written. Check `git diff`.')
     _write(path, want)
     return 'merged the edits made to index.html into app.html + css/ + js/, and rebuilt index.html'
+
+
+def refresh_maps():
+    """Keep the maps agents and the owner rely on current: docs/CODEMAP.md, docs/DOCMAP.md and (on a Mac that has it)
+    the Obsidian vault. Each writes only when something changed. Fast (<1 s); failures never stop a build."""
+    jobs = [['tools/codemap.py'], ['tools/docmap/make_docmap.py']]
+    if os.path.isdir(os.path.expanduser('~/Documents/Varsity Maps/.obsidian')):
+        jobs.append(['tools/obsidian/make_vault.py', '--quiet'])
+    for j in jobs:
+        if os.path.exists(os.path.join(ROOT, j[0])):
+            subprocess.run([sys.executable, *j], cwd=ROOT, capture_output=True, timeout=120)
+
+
+def sync(force=False):
+    """Build index.html (merging any direct edits to it into the sources), then refresh the maps."""
+    r = _sync(force)
+    refresh_maps()
+    ensure_hook()
+    return r
+
+
+def ensure_hook():
+    """Turn on the commit safety check (tools/hooks/pre-commit) in this clone, once. Local git setting only."""
+    try:
+        cur = subprocess.run(['git', 'config', 'core.hooksPath'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        if not cur and os.path.exists(os.path.join(ROOT, 'tools', 'hooks', 'pre-commit')):
+            subprocess.run(['git', 'config', 'core.hooksPath', 'tools/hooks'], cwd=ROOT, capture_output=True)
+    except OSError:
+        pass
 
 
 if __name__ == '__main__':

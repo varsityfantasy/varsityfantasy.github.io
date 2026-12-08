@@ -3,8 +3,8 @@
 Edit `app.html` (page shell) plus these files, loaded in this order (users get them all in one generated index.html). Find a name here, then open only that file
 (or `grep -n "function NAME" js/*.js`). Top-level code may only use functions from the same or an earlier file.
 
-## css/01-head.css (12 KB)
-classes: .cup* (65), .lg* (23), .bk* (15), .pko* (13), .mg* (10), .pw* (10), .sport* (7), .st* (5), .ds* (4), .pod* (3), .w* (1), .bt* (1), .pos* (1), .gr* (1)
+## css/01-head.css (13 KB)
+classes: .cup* (65), .lg* (23), .bk* (15), .pko* (13), .mg* (10), .pw* (10), .sport* (7), .st* (5), .ds* (4), .pod* (3), .dp* (3), .w* (1), .bt* (1), .pos* (1)
 
 ## css/02-base.css (33 KB)
 classes: .fc* (58), .sim* (37), .sb* (34), .cmp* (34), .ch* (22), .bt* (21), .fcv* (11), .tr* (11), .pt* (9), .tabs* (7), .who* (7), .pod* (7), .row* (7), .st* (7)
@@ -18,8 +18,8 @@ classes: .lg* (119), .gm* (24), .pk* (22), .po* (22), .au* (22), .nm* (22), .too
 ## css/05-draft-room.css (54 KB)
 classes: .dx* (176), .mast* (35), .dxp* (14), .mt* (10), .rn* (8), .clk* (4), .who* (3), .an* (3), .brand* (2), .tabs* (2), .r* (1), .nc* (1), .dg* (1), .n* (1)
 
-## css/06-scoreboard-teams-compare.css (36 KB)
-classes: .tm* (105), .cmp* (61), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .nt* (15), .act* (12), .gm* (11), .lg* (11), .tp* (10)
+## css/06-scoreboard-teams-compare.css (39 KB)
+classes: .tm* (152), .cmp* (61), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .nt* (15), .act* (12), .gm* (11), .lg* (11), .tp* (10)
 
 ## css/07-picks-locker-cards.css (33 KB)
 classes: .lk* (70), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .pkl* (21), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .pko* (7), .avt* (6)
@@ -144,8 +144,8 @@ RCO_COLL, RCO_ABC, rcoCode, rcoOpp, rcoWho, rcoView, rcoOut, rcoFirst, RCO_WG, r
 ## js/25-bowl-scoreboard.js (30 KB)
 vbTeams, vbHTML, VBS, vbSkip, vbKeys, vbDeep, vbMgPb, vbMerge, vbLoc, vbSync, vbOp, vbOpen, vbOpen2, viewMini, MGI, SEC_URL, SX_BASE, sxu, sxfetch, SBR, sbFetch, sbIdx, sbData, sbPrep, sbMon, sbDay, sbRec, sbPct, sbChips, secFullNm, stMerge, sbPlayers, SB_POS, sbPlList, sbPlRow, sbPlPodium, sbLeads, sbPlayerSheet, openSbPlayer, sbPlBody, sbPlayersHTML, sbTeamLink, sbLogo, sbTD, sbCard, sbWkN, sbWeeks, sbSchedBody, sbSched, sbStandBody
 
-## js/26-scoreboard-section-hub.js (36 KB)
-sbStand, SB_SORTS, sbTeamsBody, sbTeams, sbSecStats, sbOverall, TM_TABS, tmTab, tmTabs, tmPRow, tmSh, _sos, tmSos, tmTile, tmSosCard, tmOverview, tmStatsCard, tmInjList, tmInjCard, secTeamId, secTlk, sbTeamPage, sbRealPlayers, sbBrackets, sbPlayoffs, viewSection, viewGames, viewTeam, viewHub
+## js/26-scoreboard-section-hub.js (43 KB)
+sbStand, SB_SORTS, sbTeamsBody, sbTeams, sbSecStats, sbOverall, TM_TABS, tmTab, tmTabs, tmPRow, tmSh, _sos, tmSos, tmTile, tmSosCard, tmOverview, _tmr, tmRanks, tmSheet, tmGbg, tmLeaders, tmMakeup, openTeam, drawTeam, tmStatsCard, tmInjList, tmInjCard, secTeamId, secTlk, sbTeamPage, sbRealPlayers, sbBrackets, sbPlayoffs, viewSection, viewGames, viewTeam, viewHub
 
 ## js/27-leaders-stats-tab.js (29 KB)
 _---------- league ----------_
@@ -183,7 +183,7 @@ AGL_FROM, ctlSave, admPages, dashWeekly
 ## js/37-admin-render-router.js (29 KB)
 dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, viewAdmin, VIEWS, fitTtl, TAB_ALIAS, TAB_TTL, viewOK, bannerHTML, _tickRev, tickLine, updateTicker, updateVA, chrome, HOLD, LAST_HTML, render, typing, rq, browsing, needJoin, touch, FINGER, pdown, ADM_LEAVE, route
 
-## js/38-invites-guest.js (37 KB)
+## js/38-invites-guest.js (38 KB)
 _v311: logged-out visitors only see the login screen (and the privacy policy)_
 guestGate, invText, smsInvite, copyText, DL
 

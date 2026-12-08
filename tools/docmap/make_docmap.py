@@ -83,5 +83,7 @@ if os.path.exists(P(H)):
     L += ["", "Latest 10 notes: " + ", ".join(f"{v} (L{i})" for i, v, _ in ent[-10:][::-1])]
 L += ["", "## Agents and skills", "- Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.",
       "- Skills: `.claude/skills/<name>/SKILL.md`: " + ", ".join(sorted(os.listdir(P(".claude/skills")))) if os.path.isdir(P(".claude/skills")) else ""]
-open(P("docs/DOCMAP.md"), "w").write("\n".join(L) + "\n")
+_new = "\n".join(L) + "\n"
+if not os.path.exists(P("docs/DOCMAP.md")) or open(P("docs/DOCMAP.md")).read() != _new:   # write only when it changed
+    open(P("docs/DOCMAP.md"), "w").write(_new)
 print("docs/DOCMAP.md", os.path.getsize(P("docs/DOCMAP.md")), "bytes")

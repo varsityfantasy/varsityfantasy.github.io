@@ -21,7 +21,7 @@
 | Accounts, SQL | backend-guardian |
 | iOS/OTA | ios-engineer |
 | Slow/heavy | performance-engineer |
-| Code structure, refactor, moving/splitting code files, dead code, build tools (build_index, appsrc, codemap) | code-architect (+ performance-engineer for weight) |
+| Code structure, refactor, moving/splitting code files, dead code / clutter sweep (clutter-sweep skill), build tools (build_index, appsrc, codemap) | code-architect (+ performance-engineer for weight) |
 | Memory or docs messy/outdated, after a big job, Obsidian maps | memory-steward |
 | Not sure what is broken | qa-tester |
 | Looks off (small fix) | ui-designer |

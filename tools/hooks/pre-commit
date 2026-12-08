@@ -1,0 +1,18 @@
+#!/bin/sh
+# Varsity safety check before every commit. Turned on per clone by tools/build_index.py (git config core.hooksPath tools/hooks).
+# Stops a commit that would break the live site: merge conflict markers, a stale or unstaged index.html, an empty sw.js.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+PY=$(command -v python3) || exit 0
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged" ] && exit 0
+bad=$(echo "$staged" | grep -vE '\.(png|jpe?g|webp|gif|ico|woff2?|ttf|otf|mp3|mp4|pdf)$' | while read -r f; do [ -f "$f" ] && git show ":$f" 2>/dev/null | grep -qE '^(<<<<<<<|>>>>>>>) ' && echo "$f"; done)
+if [ -n "$bad" ]; then echo "Commit stopped: merge conflict markers (<<<<<<< / >>>>>>>) left in: $bad"; exit 1; fi
+if echo "$staged" | grep -qE '^(app\.html|index\.html|css/|js/)'; then
+  if ! "$PY" tools/build_index.py --check >/dev/null 2>&1; then
+    echo "Commit stopped: index.html does not match app.html + css/ + js/."
+    echo "Run: python3 tools/build_index.py   (it also merges edits made straight to index.html into the small files)"
+    echo "then: git add index.html app.html css js   and commit again."; exit 1; fi
+  if [ "$(git show :index.html | shasum)" != "$(shasum < index.html)" ]; then echo "Commit stopped: the built index.html is not staged. Run: git add index.html"; exit 1; fi
+fi
+if echo "$staged" | grep -qx 'sw.js' && [ ! -s sw.js ]; then echo "Commit stopped: sw.js is empty."; exit 1; fi
+exit 0

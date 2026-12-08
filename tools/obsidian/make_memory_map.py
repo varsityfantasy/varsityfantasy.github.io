@@ -15,10 +15,26 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _vaultio import open  # noqa: E402,A001  (notes are written only when changed)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VAULT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/Documents/Varsity Maps')
 MEM = os.path.join(ROOT, '.claude', 'agent-memory')
-MAIN = os.path.expanduser('~/.claude/projects/-Users-zedhornby-Downloads/memory')
+def _main_memory():
+    """This Mac's main Claude session memory for Varsity: a ~/.claude/projects/*/memory folder whose project is the repo
+    or the folder Varsity sessions run in (Downloads on the owner's Mac)."""
+    base = os.path.expanduser('~/.claude/projects')
+    if not os.path.isdir(base):
+        return ''
+    dirs = [d for d in os.listdir(base) if os.path.isfile(os.path.join(base, d, 'memory', 'MEMORY.md'))]
+    for want in ('varsity', 'Downloads'):
+        for d in dirs:
+            if want.lower() in d.lower():
+                return os.path.join(base, d, 'memory')
+    return ''
+
+
+MAIN = _main_memory()
 
 
 def link(target, name):
@@ -54,7 +70,8 @@ def title(agent):
 def main():
     os.makedirs(os.path.join(VAULT, 'Memory'), exist_ok=True)
     link(MEM, 'Agent memory')
-    link(MAIN, 'Claude main memory')
+    if MAIN:
+        link(MAIN, 'Claude main memory')
     agents = sorted(d for d in os.listdir(MEM) if os.path.isfile(os.path.join(MEM, d, 'MEMORY.md')))
     topics = sorted(f[:-3] for f in os.listdir(os.path.join(MEM, 'team')) if f.endswith('.md')) if os.path.isdir(os.path.join(MEM, 'team')) else []
     rows = []
@@ -71,7 +88,7 @@ def main():
            '## Each agent (%d lessons in all)' % sum(r[0] for r in rows), '',
            '| Agent | Memory | Lessons | Last saved |', '|---|---|---|---|']
     hub += ['| [[%s]] | [[Memory/Agent memory/%s/MEMORY\\|%s memory]] | %d | %s |' % (title(a), a, a, n, d) for n, a, d in rows]
-    if os.path.isdir(MAIN):
+    if MAIN and os.path.isdir(MAIN):
         hub += ['', '## Main Claude session', 'What the chat session remembers about you and how you like to work: [[Memory/Claude main memory/MEMORY|Main memory index]].']
     hub += ['', 'Rules every agent reads: [[CLAUDE]] · Code: [[App shell (app.html)]]']
     open(os.path.join(VAULT, 'Memory', 'Memory hub.md'), 'w', encoding='utf-8').write('\n'.join(hub) + '\n')

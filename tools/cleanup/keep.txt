@@ -1,0 +1,8 @@
+# Things that look unused but must stay. One name per line; text after # is the reason. tools/cleanup/sweep.py skips these.
+spreadFor   # make_basketball.py patches it into basketball.html
+vbKey       # used by vbCutPx (basketball)
+vbCutPx     # make_basketball.py patches it into basketball.html
+vbCut       # make_basketball.py patches it into basketball.html
+CNAME       # GitHub Pages custom domain (varsityfantasy.com)
+ads.txt     # ad network verification file, read by Google, not by the app
+README.md   # repo front page on GitHub

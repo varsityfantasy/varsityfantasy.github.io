@@ -15,6 +15,8 @@ import re
 import sys
 import zlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _vaultio import open  # noqa: E402,A001  (notes are written only when changed)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VAULT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/Documents/Varsity Maps')
 
@@ -146,16 +148,6 @@ def main():
         if not any(x.get('query') == 'path:Code' for x in cg):
             cg.append({'query': 'path:Code', 'color': {'a': 1, 'rgb': 0xFF9F1C}})
             json.dump(g, open(gp, 'w'), indent=1)
-    ip = os.path.join(VAULT, 'Docs', 'index.md')   # the old "big file" note: now the page shell
-    if os.path.exists(ip):
-        open(ip, 'w', encoding='utf-8').write('---\ntags: [doc]\n---\n# index.html\nThe football app users load: one file GENERATED (since v993) from app.html (%d KB shell) + css/ + js/. Edit those: see [[App shell (app.html)]] and the **5 Code map** canvas.\n\nGroup: Big files\n' % round(len(shell.encode('utf-8')) / 1024))
-    sp = os.path.join(VAULT, 'Start here.md')
-    if os.path.exists(sp):
-        s = open(sp, encoding='utf-8').read()
-        if '5 Code map' not in s:
-            s = s.replace('- **4 Docs map**', '- **5 Code map**: the app\'s code files (v993 split), by area, with what each holds\n- **4 Docs map**', 1)
-            s = s.replace('purple = teams.', 'purple = teams, orange = code.', 1)
-            open(sp, 'w', encoding='utf-8').write(s)
     print('vault:', VAULT, '|', len(files), 'file notes,', len(AREAS), 'areas, canvas written')
 
 

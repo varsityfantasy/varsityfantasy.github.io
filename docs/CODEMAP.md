@@ -51,8 +51,8 @@ classes: .wl* (7), .rk* (7), .chips* (6), .hdr* (4), .br* (3), .mast* (3), .wkt*
 ## css/16-nav.css (14 KB)
 classes: .fz* (141), .mast* (29), .hdr* (7), .tp* (6), .brand* (4), .logo* (3), .tabs* (2), .sport* (2), .lg* (2), .tab* (1), .wk* (1), .bell* (1), .av* (1), .crest* (1)
 
-## css/17-stats-tab.css (19 KB)
-classes: .t2* (210), .lg* (9), .pos* (6), .bd* (4), .hd* (4), .usm* (4), .tm* (3), .mn* (3), .pn* (3), .av* (2), .tx* (2), .x* (2), .v* (2), .st* (2)
+## css/17-stats-tab.css (20 KB)
+classes: .t2* (227), .lg* (9), .pos* (6), .bd* (4), .hd* (4), .usm* (4), .tm* (3), .mn* (3), .pn* (3), .av* (2), .tx* (2), .x* (2), .sb* (2), .v* (2)
 
 ## css/18-me-tab.css (35 KB)
 classes: .me5* (104), .lg5* (80), .lg* (58), .t2* (37), .btn* (21), .chip* (17), .card* (15), .tm* (14), .lk* (12), .me* (11), .inv5* (9), .pw* (9), .pr* (9), .refc* (9)
@@ -64,8 +64,8 @@ $, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH
 _every player in the country: San Diego plus each section loaded so far_
 secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad
 
-## js/03-auth-setup.js (30 KB)
-secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admFn, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName
+## js/03-auth-setup.js (31 KB)
+secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admFn, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName
 
 ## js/04-landing-tutorial-state.js (30 KB)
 _v497 (owner): after login the Players, Stats and Games pages open on the section of the team you picked_
@@ -151,8 +151,8 @@ sbStand, SB_SORTS, sbTeamsBody, sbTeams, sbSecStats, sbOverall, TM_TABS, tmTab, 
 _---------- league ----------_
 leagueRows, rowHTML, AV_SPOT, AV_T, avCard, avCardBlob, leadersHTML, listHTML, pwShut, hotHTML, SX_DEF, _sx, sxData, sxFields, sxFmt, sxSpark, sxWho, sxAllV, sxLeaders, sxPG, sxForm, sxBest, sxTeams, statsHTML, T2P, t2ic, t2Bar, t2AreaNm, t2Pill, t2Sheet, t2Starters, t2Day, t2Ini, t2Game, t2Lk, t2T, t2SD, t2SB, t2Days, t2Leg, t2Sel, t2V, t2Lab, t2PC
 
-## js/28-stats-tab-bowl-playoffs.js (30 KB)
-t2Where, t2Ov, t2Pw, _t2R, t2Up, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpener, vbMono, VBCUT, vbKey, vbCutPx, vbCutCls, vbCut, t2VsTeam, t2Bowl, t2Hoops, t2Minis, viewLeague, cmpSearch, cmpResHTML, compareHTML, standingsOf, LG_PO, poSize, PO_SPEC, poOn, lgPlIn, lgReady, _poC, poBuild, lgPairs, poGameOf, poHTML
+## js/28-stats-tab-bowl-playoffs.js (33 KB)
+t2Where, t2Ov, t2Pw, _t2R, t2Up, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpener, vbMono, VBCUT, vbKey, vbCutPx, vbCutCls, vbCut, t2VsTeam, t2Field, t2Bowl, t2Hoops, t2Minis, viewLeague, cmpSearch, cmpResHTML, compareHTML, standingsOf, LG_PO, poSize, PO_SPEC, poOn, lgPlIn, lgReady, _poC, poBuild, lgPairs, poGameOf, poHTML
 
 ## js/29-league-budget-matchups.js (30 KB)
 _---------- league formats ----------_
@@ -188,7 +188,7 @@ dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, 
 _v311: logged-out visitors only see the login screen (and the privacy policy)_
 guestGate, invText, smsInvite, copyText, DL
 
-## js/39-groups-profile-boot.js (32 KB)
+## js/39-groups-profile-boot.js (33 KB)
 makeCode, lgStep, lgKeep, newSize, createGroup, joinGroup, cfmFn, confirmBox, stakeOk, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, meFirst, lgTrim, subscribe, VBAPP, vbAppBack, vbAppStart, boot
 
 ## js/40-ads-start.js (10 KB)

@@ -133,7 +133,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1001 · Dec 7';</script>
+<script>const APP_BUILD='v1002 · Dec 7';</script>
 <script src="js/01-core-logos-sections.js"></script>
 <script src="js/02-section-map-schools.js"></script>
 <script src="js/03-auth-setup.js"></script>
@@ -179,7 +179,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
 <script src="js/91-school-pickers.js"></script>
 <script src="js/92-pull-refresh.js"></script>
 <script src="js/93-league-panels.js"></script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>/* v-stay: the offline copy (several MB after each update) starts downloading only once the saved login has been checked, so it no longer slows that check */if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{let n=0;const w=()=>{if(window.AUTH_READY||++n>40)setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),1500);else setTimeout(w,250)};w()});</script>
 <script>
 /* On phones the tab bar lives at the end of the page body, outside the header, so iPhone Safari always keeps it pinned to the bottom of the screen. */
 (()=>{

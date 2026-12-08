@@ -3893,6 +3893,20 @@ body.t2-lock{overflow:hidden}
 .t2-sheet .usm>h3{display:none}
 .t2-sheet .usm>p{margin:0 0 8px;font:400 14px/1.4 var(--f-body);text-transform:none;letter-spacing:0;text-align:left;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.t2-cbar{transition:none}}
+/* owner Dec 7: Bowl field art before your first game, and the Play hub's "Earn tokens" block (what each minigame pays) */
+.t2-fld{height:132px;position:relative;overflow:hidden;background:#276a2d}
+.t2-fld svg{display:block;width:100%;height:100%}
+.t2-fld .sb{position:absolute;left:50%;top:0;z-index:1;transform:translateX(-50%);padding:6px 12px 5px;border-radius:0 0 8px 8px;background:var(--bg);font:800 13px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.t2-ern{margin-top:18px;padding:14px 14px 4px;border-radius:16px;background:var(--surface)}
+.t2-ern-hd h2{margin:0;font:900 italic 26px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em;color:var(--ink)}
+.t2-ern-hd p{margin:6px 0 4px;font:400 13px/1.35 var(--f-body);color:var(--muted)}
+.t2-earn .t2-tx b{display:flex;align-items:baseline;gap:8px}
+.t2-earn .t2-tx b .t2-st{font-style:normal;font-size:12px;color:#6FA8FF}
+.t2-pay{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:52px}
+.t2-pay b{display:inline-flex;align-items:center;gap:4px;font:800 18px/1 var(--f-display);letter-spacing:.02em;color:var(--ink)}
+.t2-pay b .coin-i{margin:0}
+.t2-pay i{font:500 11px/1 var(--f-body);font-style:normal;color:var(--muted)}
+.t2-earn .t2-tx small{white-space:normal}
 </style>
 <style id="me5">/*@file css/18-me-tab.css*/
 
@@ -4368,7 +4382,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1001 · Dec 7';</script>
+<script>const APP_BUILD='v1002 · Dec 7';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -4932,9 +4946,11 @@ document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-au]');if(!b)return;e.preventDefault();
   const v=b.dataset.au;
   if(v==='browse'){if(ME.mode==='guest'){AUTH.mode='in';openAuth();return}try{localStorage.setItem('gf-browse','1')}catch(_){}closeGate();render();return}
-  AUTH.mode=v;AUTH.err='';AUTH.msg='';if(v==='admin'){AUTH.step=1;AUTH.pin=''}openAuth();
+  AUTH.mode=v;AUTH.err='';AUTH.msg='';if(v==='admin'){AUTH.step=1;AUTH.pin='';admWarm()}openAuth();
 });
 /* v508 (owner): admin login needs only the PIN. Logged out: the admin-pin-login function checks the PIN (same 5 wrong tries per 15 minutes), then a shared admin account is logged in. Already logged in: the old PIN check on your own account. */
+/* v-fast: wake the admin-pin-login function (cold start) while the PIN is typed; OPTIONS only, so no PIN try is counted */
+function admWarm(){if(window.__admW||!SB_URL)return;window.__admW=1;try{fetch(SB_URL+'/functions/v1/admin-pin-login',{method:'OPTIONS'}).catch(()=>{})}catch(_){}}
 async function admFn(body){const r=await fetch(SB_URL+'/functions/v1/admin-pin-login',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(body)});return await r.json()}
 const admMsg=r=>r==='locked'?'Too many wrong tries. Wait 15 minutes and try again.':r==='denied'?'That account is not an admin.':r==='wrong'?'Wrong PIN.':'Could not log in. Try again.';
 document.addEventListener('submit',async e=>{
@@ -5000,7 +5016,8 @@ const NM={busy:false,err:'',role:'',sport:''};
    (boot), and every profile without ob:2 goes through Player/Fan → name, school, position again (nothing pre-picked). */
 const REAUTH_AT=Date.parse('2026-11-09T22:20:00Z'),OB_V=2;
 const obDone=p=>(+((p||{}).ob)||0)>=OB_V;
-const mustSetup=()=>{if(ME.mode!=='live'||!ME.uid||!S.loaded.profiles)return false;if(/@admin\.varsity\.invalid$/.test(ME.email||''))return false;const p=myProfile();return !p||!p.role||!p.school||!obDone(p)};
+const mustSetup=()=>{if(ME.mode!=='live'||!ME.uid||!(S.loaded.profiles||S.meChk===ME.uid))return false;   /* v-fast: own profile row (meFirst) is enough; no wait for every profile */
+  if(/@admin\.varsity\.invalid$/.test(ME.email||''))return false;const p=myProfile();return !p||!p.role||!p.school||!obDone(p)};
 /* v359 (owner): players pick their main sport, and the positions follow it (both lists live here, so either app can make either kind) */
 const NM_SP={fb:{t:'Football',pos:[['QB','Quarterback'],['RB','Running back'],['WR','Wide receiver'],['TE','Tight end'],['DL','Defensive line'],['LB','Linebacker'],['DB','Defensive back'],['K','Kicker']],map:{QB:'QB',RB:'RB',WR:'WR',TE:'TE',DL:'DEF',LB:'DEF',DB:'DEF',K:'K'}},
   bb:{t:'Basketball',pos:[['PG','Point guard'],['SG','Shooting guard'],['SF','Small forward'],['PF','Power forward'],['C','Center']],map:{PG:'PG',SG:'SG',SF:'SF',PF:'PF',C:'C'}}};
@@ -5073,6 +5090,7 @@ document.addEventListener('submit',async e=>{
     /* v378: a near-miss name is saved as the box-score player's real name */
     let fixedName='';if(role==='player'&&sport===FG_SPORT){const mn=mpFind(profile);if(mn&&mn!==profile.name){profile.name=mn;fixedName=mn}}
     await setDoc('profiles/'+ME.uid,profile);
+    S.profiles[ME.uid]=Object.assign({},profile,{id:ME.uid});   /* v-fast: use the saved profile now; before, the form stayed up until the whole profiles list re-downloaded */
     NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=null;
     closeGate();say(fixedName?'Found you: '+fixedName+', '+profile.school:fresh?'Welcome to Varsity, '+name.split(' ')[0]:'Saved');
     if(role==='player'&&sport!==FG_SPORT)landGo();
@@ -5228,7 +5246,7 @@ function tutClose(){const o=TUT.el;if(!o)return;
     if(p){S.profiles[ME.uid]=Object.assign({},p,k);upsert('profiles/'+ME.uid,k).catch(()=>{})}}
   if(set==='promo'&&TUT.go){TUT.go=0;location.hash='#portal'}
   try{touch()}catch(_){}}
-async function signOut(){try{await pushOff()}catch(_){}try{await SB.auth.signOut()}catch(_){}try{localStorage.removeItem('gf-browse');sessionStorage.removeItem('varsity-viewas')}catch(_){}location.reload()}
+async function signOut(){try{await pushOff()}catch(_){}try{await SB.auth.signOut({scope:'local'})}catch(_){}/* v-stay: log out this device only; the default (global) ended the login on every other device, and on the shared admin accounts for both admins */try{localStorage.removeItem('gf-browse');sessionStorage.removeItem('varsity-viewas')}catch(_){}location.reload()}
 let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */
@@ -10547,7 +10565,7 @@ const MGI=(()=>{const w=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</sv
   fg:w('<path d="M12 20.5v-8M6 3.5V9a6 6 0 0 0 12 0V3.5"/>'),
   hoop:w('<circle cx="12" cy="4.6" r="2.6"/><ellipse cx="12" cy="11" rx="7" ry="2"/><path d="M5.4 12l2.6 7M18.6 12l-2.6 7M10 13l.8 6.4M14 13l-.8 6.4"/>')}})();
   const tabs=`<div class="mg-tiles mg-six" role="group" aria-label="Minigames">${[['predict','Predict',MGI.predict,'#2F6BFF'],['draw','5 Card Draw',MGI.draw,'#7A4DFF'],['sim','10-0',MGI.sim,'#FF4F6D'],['rc','Ring Chaser',MGI.rc,'#3DDC84'],['fg',FG_SPORT==='bb'?'Hoops':'Field Goal',FG_SPORT==='bb'?MGI.hoop:MGI.fg,'#FF9A1F'],...(FG_SPORT==='bb'?[['hb','1-on-1',MGI.rc,'#E65B28']]:[]),...(FG_SPORT!=='bb'?[['vb','Varsity Bowl',MGI.vb,'#1D9BF0']]:[])].map(([v,l,ic,c])=>`<button class="mg-tile" style="--tc:${c}" data-act="mtab" data-v="${v}" aria-pressed="${v===T}"><span class="mg-ti" aria-hidden="true">${ic}</span><b>${l}</b></button>`).join('')}</div>`;
-  if(UI.mtab==='home')return `<div class="head mg-head"><div><h2>Play</h2><p>The Varsity Bowl and every minigame. Win tokens for packs.</p></div>${tkn}</div><div class="t2 t2-play">${FG_SPORT==='bb'?t2Hoops():t2Bowl()}<div class="t2-sh"><h2>Minigames</h2><span>Win tokens for packs</span></div>${t2Minis(MGI)}</div>${tokBoard()}${activeCard()}`;
+  if(UI.mtab==='home')return `<div class="head mg-head"><div><h2>Play</h2><p>Minigames earn the tokens that open packs.</p></div>${tkn}</div><div class="t2 t2-play">${FG_SPORT==='bb'?t2Hoops():t2Bowl()}<section class="t2-ern" aria-labelledby="t2-ern-h"><div class="t2-ern-hd"><h2 id="t2-ern-h">Earn tokens</h2><p>Win a board for a ${esc(PACKS.player.n)}. 2nd and 3rd get a ${esc(PACKS.rookie.n)}, the top half +${LB_TOK} tokens. Your first game each day pays +${DLY_PAY}.</p></div>${t2Minis(MGI)}</section></div>${tokBoard()}${activeCard()}`;
   const back=`<div class="t2-back"><button type="button" data-act="mtab" data-v="home">${t2ic('back',2.4)}<span>All games</span></button></div>`;
   const sub=T==='predict'?`<div class="pr-big" role="group" aria-label="Predict">${[['props','Player Props (Over/Under)','Pick over or under on a stat line','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"/></svg>'],['picks','Pick ’em','Pick the winners of the games','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 4h12l-3 4.5 3 4.5H6"/></svg>']].map(([v,l,d,ic])=>`<button class="pr-bt" data-act="mtab" data-v="${v}" aria-pressed="${PT===v}"><span class="pr-ic" aria-hidden="true">${ic}</span><span class="pr-tx"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>`:'';
   const simBody=()=>viewSim().replace(/^<div class="head"><h2>Simulate<\/h2><p>[\s\S]*?<\/p><\/div>/,'');
@@ -11337,12 +11355,29 @@ function vbCut(im){if(im.dataset.k)return;im.dataset.k=1;const s=im.getAttribute
   const l=im.parentNode;l.className=l.className.replace(' ld','')+vbCutCls(R);if(R&&R.u)im.src=R.u}
 function t2VsTeam(n,cl,q){const u=n&&logoFor(n),c=n&&schCol(n)||cl,nm=String(n||'').replace(/\s+High( School)?$/i,''),R=u?(VBSOFT.has(n)?null:VBCUT[u]):undefined,k=R!==undefined;
   return `<div class="tm"><span class="lg${q?' q':u?(k?vbCutCls(R):' ld'):' nl'}"${c?` style="--m1:${esc(c[0])};--m2:${esc(c[1]||'#EEF3FB')}"`:''}>${u?`<img src="${k&&R&&R.u||u}" alt="" width="80" height="80" decoding="async"${k?' data-k="1"':' onload="vbCut(this)"'} onerror="this.parentNode.classList.add('nl');this.remove()">`:''}<i class="mn">${q?'?':esc(vbMono(n))}</i></span><b>${esc(q?'Your team':nm)}</b></div>`}
+/* owner Dec 7: before your first Bowl game the card shows the game itself (a field from above with a play drawn up), not an empty "?" matchup */
+function t2Field(tag){let st='',yl='';for(let x=30;x<340;x+=31)st+=`<rect x="${x}" y="0" width="31" height="132" fill="${(x-30)/31%2?'#276a2d':'#2f7a35'}"/>`;for(let x=61;x<340;x+=31)yl+=`<path d="M${x} 0v132M${x} 30v4M${x} 98v4" />`;
+  const d=(x,y,c,o)=>o?`<circle cx="${x}" cy="${y}" r="5.2" fill="none" stroke="${c}" stroke-width="2.2"/>`:`<circle cx="${x}" cy="${y}" r="5.6" fill="${c}" stroke="#050C1A" stroke-width="1.4"/>`;
+  return `<div class="t2-fld" role="img" aria-label="Varsity Bowl, a football field from above with a play drawn up"><span class="sb">${esc(tag)}</span><svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="400" height="132" fill="#276a2d"/>${st}<rect x="340" width="60" height="132" fill="#225e28"/><rect width="30" height="132" fill="#225e28"/>
+    <g stroke="rgba(255,255,255,.42)" stroke-width="1.6">${yl}<path d="M30 0v132M340 0v132"/></g>
+    <text x="370" y="66" transform="rotate(-90 370 66)" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,sans-serif" font-weight="900" font-style="italic" font-size="30" letter-spacing="2" fill="rgba(238,243,251,.82)">VARSITY</text>
+    <path d="M201 4v124" stroke="#2F6BFF" stroke-width="2.4"/>
+    <g fill="none" stroke="rgba(238,243,251,.78)" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"><path d="M197 14h66l26 26"/><path d="M197 118h52v-30"/><path d="M193 99q30 14 78 10"/><path d="M150 66q8 28 40 30"/></g>
+    <g fill="rgba(238,243,251,.78)"><path d="M292 43l-1-8-7 4z"/><path d="M249 84l4 6h-8z"/><path d="M276 109l-7-4 1 8z"/></g>
+    ${[51,58.5,66,73.5,81].map(y=>d(192,y,'var(--muted)')).join('')}${d(170,66,'var(--qb)')}${d(150,66,'var(--rb)')}${d(197,14,'var(--wr)')}${d(197,118,'var(--wr)')}${d(193,92,'var(--te)')}
+    ${[[210,55],[210,63],[210,71],[210,79],[232,40],[234,66],[232,94],[228,18],[228,114],[282,46],[282,88]].map(([x,y])=>d(x,y,'var(--df)',1)).join('')}
+    <ellipse cx="177" cy="66" rx="3.6" ry="2.4" fill="#94633A" stroke="#050C1A" stroke-width=".8"/></svg></div>`}
 function t2Bowl(){const can=!!ME.uid&&ME.mode!=='guest',r=vbRec(),s=vbSeason();let cf={};try{cf=JSON.parse(localStorage.getItem('vs-vb-cfg')||'{}')||{}}catch(_){}
   const me=(myProfile()||{}).school||'',tm=s?(s.team||cf.cardSchool||me):(cf.mode==='school'&&cf.school)||me;
   let op=s?s.opp:vbOpener(tm),oc=s&&s.oc,tag=s?(s.bye?'Bye week':s.po?'Playoffs':'Game '+s.g)+(s.opp?' · '+(s.home?'Home':'Away'):''):tm?'Opener':'Kickoff';
   if(!tm&&!op){try{const f=(GAMES.games||[]).filter(g=>g.k==='P'&&/^open/i.test(g.dv||'')&&g.hs!=null&&g.as!=null&&g.hs!==g.as).sort((a,b)=>a.d<b.d?1:-1)[0];op=f?(f.hs>f.as?f.h:f.a):'';if(op)tag='Open champs'}catch(_){}}
   const ca=tm&&schCol(tm),cb=op&&schCol(op)||oc,mx=(c,p,l)=>c?`color-mix(in srgb,color-mix(in srgb,${esc(c[0])} ${l||100}%,var(--ink)) ${p}%,transparent)`:`color-mix(in srgb,var(--tint) ${p+20}%,transparent)`;
   const rec=r.w||r.l||r.t?`Your record ${r.w||0}-${r.l||0}${r.t?'-'+r.t:''}`:'',lbl=(tm||'Your team')+(op?' vs '+op:'')+', '+tag;
+  if(!s&&!(r.w||r.l||r.t))return `<section class="t2-bowl">${t2Field(tm?tag:'Kickoff')}
+    <div class="bd"><small>${tm&&op?esc(tm.replace(/\s+High( School)?$/i,''))+' vs '+esc(op.replace(/\s+High( School)?$/i,''))+' to start':'Football from above. Play as any school.'}</small><h3>Varsity Bowl</h3>
+    <p>Call the plays, throw and run. Your cards set how good your players are.${can?'':' Log in to play with your own cards.'}</p>
+    <button type="button" class="t2-go" data-act="vbOpen">${tm?'Play':'Pick your team'}</button><button type="button" class="t2-lk" data-act="mtab" data-v="vb">How to play</button></div></section>`;
   return `<section class="t2-bowl"><div class="t2-vs" role="img" aria-label="${esc(lbl)}" style="--ca:${mx(ca,38)};--cb:${mx(cb,38)};--ga:${mx(ca,52,62)};--gb:${mx(cb,52,62)}"><span class="sb">${esc(tag)}</span>
     ${tm?t2VsTeam(tm):t2VsTeam('',null,1)}<span class="v">VS</span>${op?t2VsTeam(op,oc):t2VsTeam('',null,1).replace('Your team','Any school')}</div>
     <div class="bd"><small>${s?`Season, you’re ${s.w}-${s.l}`:rec||'Football from above. Play as any school.'}</small><h3>Varsity Bowl</h3>
@@ -11360,7 +11395,10 @@ function t2Minis(MGI){const bb=FG_SPORT==='bb',can=!!ME.uid&&ME.mode!=='guest'&&
     ['rc','Ring Chaser',MGI.rc,'Spin a school, pick a player. Best lineup wins.',''],
     ['draw','5 Card Draw',MGI.draw,bb?'Get dealt 5 random players each game day':'Get dealt 5 random players each week',''],
     ['sim','10-0',MGI.sim,'Draw a full team and swap players with respins','']];
-  return `<ol class="t2-gl2">${L.map(([v,n,i,d,st])=>`<li><button type="button" data-act="mtab" data-v="${v}"><span class="t2-gi">${i}</span><span class="t2-tx"><b>${n}</b><small>${d}</small></span>${st?`<span class="t2-st on">${esc(st)}</span>`:''}${t2ic('chev',2.2).replace('<svg ','<svg class="t2-cv" ')}</button></li>`).join('')}</ol>`}
+  /* owner Dec 7: minigames are how you earn tokens, so each row says what it pays (rules: LB_TOK boards in js/21, odds on picks) */
+  const PAY={fg:['+'+LB_TOK,'Daily'],rc:['+'+LB_TOK,'Daily'],sim:['+'+LB_TOK,'Daily'],draw:['+'+LB_TOK,bb?'Daily':'Weekly'],picks:['Odds','Per pick'],props:['Odds','Per pick']};
+  const cn=can?coinIc(ME.uid):'<i class="coin-i cn_def" aria-hidden="true">V</i>';
+  return `<ol class="t2-gl2 t2-earn">${L.map(([v,n,i,d,st])=>{const p=PAY[v];return `<li><button type="button" data-act="mtab" data-v="${v}" aria-label="${esc(n.replace('’',"'"))}. ${esc(d)}.${p?' Pays '+p[0]+' '+p[1].toLowerCase()+'.':''}${st?' '+esc(st)+'.':''}"><span class="t2-gi">${i}</span><span class="t2-tx"><b>${n}${st?`<em class="t2-st on">${esc(st)}</em>`:''}</b><small>${d}</small></span>${p?`<span class="t2-pay"><b>${p[0][0]==='+'?cn:''}${p[0]}</b><i>${p[1]}</i></span>`:''}${t2ic('chev',2.2).replace('<svg ','<svg class="t2-cv" ')}</button></li>`}).join('')}</ol>`}
 
 function viewLeague(){
   /* v490: another section's weekly file is fetched the first time it is picked; once it is in, everything below runs on its players */
@@ -14425,6 +14463,7 @@ function fixProfilePos(p){if(p&&p.role==='player'&&String(p.name||'').trim().toL
 async function meFirst(){const u=ME.uid;if(!u||ME.mode!=='live'||!DB)return;
   const [p,k]=await Promise.all([DB.doc('profiles/'+u).get().catch(()=>null),DB.doc('picks/'+u).get().catch(()=>null)]);
   if(ME.uid!==u)return;let ch=false;
+  if(p&&S.meChk!==u){S.meChk=u;ch=true}   /* v-fast: we know whether this account has a profile, so the profile step can open without the full list */
   if(!S.loaded.profiles&&p&&p.exists&&!S.profiles[u]){S.profiles[u]=Object.assign({},p.data(),{id:u});ch=true}
   if(!S.loaded.picks&&k&&k.exists&&!S.picks[u]){S.picks[u]=Object.assign({},k.data(),{id:u});ch=true}
   if(ch)touch()}
@@ -14499,8 +14538,10 @@ async function boot(){
     else{ME.uid=null;ME.mode='guest';ME.admin=false}
     try{const v=JSON.parse(sessionStorage.getItem('varsity-viewas')||'null');if(v&&v.uid&&ME.admin&&ME.mode==='live'&&v.uid!==ME.uid){VA={uid:v.uid,name:v.name||'this member',real:ME.uid};ME.uid=v.uid;ME.mode='readonly'}else sessionStorage.removeItem('varsity-viewas')}catch(_){}
     window.AUTH_READY=true;
-    if(session){try{sessionStorage.removeItem('vs-reauth')}catch(_){}const g=$('#gate');if(g&&!g.hidden&&g.querySelector('#au-form'))closeGate()}
-    SB.auth.onAuthStateChange((ev,s)=>{if((ev==='SIGNED_IN'&&s&&s.user.id!==(VA?VA.real:ME.uid))||(ev==='SIGNED_OUT'&&ME.uid))location.reload();if(ev==='PASSWORD_RECOVERY')setTimeout(newPassword,300)});
+    if(session){try{sessionStorage.removeItem('vs-reauth');sessionStorage.removeItem('vs-late')}catch(_){}const g=$('#gate');if(g&&!g.hidden&&g.querySelector('#au-form'))closeGate()}
+    SB.auth.onAuthStateChange((ev,s)=>{if((ev==='SIGNED_IN'&&s&&s.user.id!==(VA?VA.real:ME.uid))||(ev==='SIGNED_OUT'&&ME.uid))location.reload();if(ev==='PASSWORD_RECOVERY')setTimeout(newPassword,300);
+      /* v-stay: boot gave up on a slow login check (weak signal, update downloading) but the saved login then came through: use it instead of showing the login screen. Once per tab. */
+      if(s&&s.user&&ME.mode==='guest'&&(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN')){try{if(sessionStorage.getItem('vs-late'))return;sessionStorage.setItem('vs-late','1')}catch(_){return}location.reload()}});
   }else if(NEEDS_SERVER){
     DB=memDb();ME.uid=null;ME.mode='offline';ME.admin=false;setTimeout(libRetry,1500);
   }else{
@@ -15014,7 +15055,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
   });
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>/* v-stay: the offline copy (several MB after each update) starts downloading only once the saved login has been checked, so it no longer slows that check */if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{let n=0;const w=()=>{if(window.AUTH_READY||++n>40)setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),1500);else setTimeout(w,250)};w()});</script>
 <script>
 /* On phones the tab bar lives at the end of the page body, outside the header, so iPhone Safari always keeps it pinned to the bottom of the screen. */
 (()=>{

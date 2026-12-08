@@ -143,7 +143,7 @@ function tutClose(){const o=TUT.el;if(!o)return;
     if(p){S.profiles[ME.uid]=Object.assign({},p,k);upsert('profiles/'+ME.uid,k).catch(()=>{})}}
   if(set==='promo'&&TUT.go){TUT.go=0;location.hash='#portal'}
   try{touch()}catch(_){}}
-async function signOut(){try{await pushOff()}catch(_){}try{await SB.auth.signOut()}catch(_){}try{localStorage.removeItem('gf-browse');sessionStorage.removeItem('varsity-viewas')}catch(_){}location.reload()}
+async function signOut(){try{await pushOff()}catch(_){}try{await SB.auth.signOut({scope:'local'})}catch(_){}/* v-stay: log out this device only; the default (global) ended the login on every other device, and on the shared admin accounts for both admins */try{localStorage.removeItem('gf-browse');sessionStorage.removeItem('varsity-viewas')}catch(_){}location.reload()}
 let DB=null;
 let VA=null; /* admin view-as: {uid,name,real} */
 const ME={uid:null,admin:false,adminAcct:false,mode:'guest'}; /* mode: live | guest | readonly | demo */

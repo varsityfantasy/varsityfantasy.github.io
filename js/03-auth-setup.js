@@ -148,9 +148,11 @@ document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-au]');if(!b)return;e.preventDefault();
   const v=b.dataset.au;
   if(v==='browse'){if(ME.mode==='guest'){AUTH.mode='in';openAuth();return}try{localStorage.setItem('gf-browse','1')}catch(_){}closeGate();render();return}
-  AUTH.mode=v;AUTH.err='';AUTH.msg='';if(v==='admin'){AUTH.step=1;AUTH.pin=''}openAuth();
+  AUTH.mode=v;AUTH.err='';AUTH.msg='';if(v==='admin'){AUTH.step=1;AUTH.pin='';admWarm()}openAuth();
 });
 /* v508 (owner): admin login needs only the PIN. Logged out: the admin-pin-login function checks the PIN (same 5 wrong tries per 15 minutes), then a shared admin account is logged in. Already logged in: the old PIN check on your own account. */
+/* v-fast: wake the admin-pin-login function (cold start) while the PIN is typed; OPTIONS only, so no PIN try is counted */
+function admWarm(){if(window.__admW||!SB_URL)return;window.__admW=1;try{fetch(SB_URL+'/functions/v1/admin-pin-login',{method:'OPTIONS'}).catch(()=>{})}catch(_){}}
 async function admFn(body){const r=await fetch(SB_URL+'/functions/v1/admin-pin-login',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(body)});return await r.json()}
 const admMsg=r=>r==='locked'?'Too many wrong tries. Wait 15 minutes and try again.':r==='denied'?'That account is not an admin.':r==='wrong'?'Wrong PIN.':'Could not log in. Try again.';
 document.addEventListener('submit',async e=>{
@@ -216,7 +218,8 @@ const NM={busy:false,err:'',role:'',sport:''};
    (boot), and every profile without ob:2 goes through Player/Fan → name, school, position again (nothing pre-picked). */
 const REAUTH_AT=Date.parse('2026-11-09T22:20:00Z'),OB_V=2;
 const obDone=p=>(+((p||{}).ob)||0)>=OB_V;
-const mustSetup=()=>{if(ME.mode!=='live'||!ME.uid||!S.loaded.profiles)return false;if(/@admin\.varsity\.invalid$/.test(ME.email||''))return false;const p=myProfile();return !p||!p.role||!p.school||!obDone(p)};
+const mustSetup=()=>{if(ME.mode!=='live'||!ME.uid||!(S.loaded.profiles||S.meChk===ME.uid))return false;   /* v-fast: own profile row (meFirst) is enough; no wait for every profile */
+  if(/@admin\.varsity\.invalid$/.test(ME.email||''))return false;const p=myProfile();return !p||!p.role||!p.school||!obDone(p)};
 /* v359 (owner): players pick their main sport, and the positions follow it (both lists live here, so either app can make either kind) */
 const NM_SP={fb:{t:'Football',pos:[['QB','Quarterback'],['RB','Running back'],['WR','Wide receiver'],['TE','Tight end'],['DL','Defensive line'],['LB','Linebacker'],['DB','Defensive back'],['K','Kicker']],map:{QB:'QB',RB:'RB',WR:'WR',TE:'TE',DL:'DEF',LB:'DEF',DB:'DEF',K:'K'}},
   bb:{t:'Basketball',pos:[['PG','Point guard'],['SG','Shooting guard'],['SF','Small forward'],['PF','Power forward'],['C','Center']],map:{PG:'PG',SG:'SG',SF:'SF',PF:'PF',C:'C'}}};
@@ -289,6 +292,7 @@ document.addEventListener('submit',async e=>{
     /* v378: a near-miss name is saved as the box-score player's real name */
     let fixedName='';if(role==='player'&&sport===FG_SPORT){const mn=mpFind(profile);if(mn&&mn!==profile.name){profile.name=mn;fixedName=mn}}
     await setDoc('profiles/'+ME.uid,profile);
+    S.profiles[ME.uid]=Object.assign({},profile,{id:ME.uid});   /* v-fast: use the saved profile now; before, the form stayed up until the whole profiles list re-downloaded */
     NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=null;
     closeGate();say(fixedName?'Found you: '+fixedName+', '+profile.school:fresh?'Welcome to Varsity, '+name.split(' ')[0]:'Saved');
     if(role==='player'&&sport!==FG_SPORT)landGo();

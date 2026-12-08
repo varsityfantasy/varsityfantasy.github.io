@@ -52,12 +52,29 @@ function vbCut(im){if(im.dataset.k)return;im.dataset.k=1;const s=im.getAttribute
   const l=im.parentNode;l.className=l.className.replace(' ld','')+vbCutCls(R);if(R&&R.u)im.src=R.u}
 function t2VsTeam(n,cl,q){const u=n&&logoFor(n),c=n&&schCol(n)||cl,nm=String(n||'').replace(/\s+High( School)?$/i,''),R=u?(VBSOFT.has(n)?null:VBCUT[u]):undefined,k=R!==undefined;
   return `<div class="tm"><span class="lg${q?' q':u?(k?vbCutCls(R):' ld'):' nl'}"${c?` style="--m1:${esc(c[0])};--m2:${esc(c[1]||'#EEF3FB')}"`:''}>${u?`<img src="${k&&R&&R.u||u}" alt="" width="80" height="80" decoding="async"${k?' data-k="1"':' onload="vbCut(this)"'} onerror="this.parentNode.classList.add('nl');this.remove()">`:''}<i class="mn">${q?'?':esc(vbMono(n))}</i></span><b>${esc(q?'Your team':nm)}</b></div>`}
+/* owner Dec 7: before your first Bowl game the card shows the game itself (a field from above with a play drawn up), not an empty "?" matchup */
+function t2Field(tag){let st='',yl='';for(let x=30;x<340;x+=31)st+=`<rect x="${x}" y="0" width="31" height="132" fill="${(x-30)/31%2?'#276a2d':'#2f7a35'}"/>`;for(let x=61;x<340;x+=31)yl+=`<path d="M${x} 0v132M${x} 30v4M${x} 98v4" />`;
+  const d=(x,y,c,o)=>o?`<circle cx="${x}" cy="${y}" r="5.2" fill="none" stroke="${c}" stroke-width="2.2"/>`:`<circle cx="${x}" cy="${y}" r="5.6" fill="${c}" stroke="#050C1A" stroke-width="1.4"/>`;
+  return `<div class="t2-fld" role="img" aria-label="Varsity Bowl, a football field from above with a play drawn up"><span class="sb">${esc(tag)}</span><svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="400" height="132" fill="#276a2d"/>${st}<rect x="340" width="60" height="132" fill="#225e28"/><rect width="30" height="132" fill="#225e28"/>
+    <g stroke="rgba(255,255,255,.42)" stroke-width="1.6">${yl}<path d="M30 0v132M340 0v132"/></g>
+    <text x="370" y="66" transform="rotate(-90 370 66)" text-anchor="middle" dominant-baseline="central" font-family="Barlow Condensed,sans-serif" font-weight="900" font-style="italic" font-size="30" letter-spacing="2" fill="rgba(238,243,251,.82)">VARSITY</text>
+    <path d="M201 4v124" stroke="#2F6BFF" stroke-width="2.4"/>
+    <g fill="none" stroke="rgba(238,243,251,.78)" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"><path d="M197 14h66l26 26"/><path d="M197 118h52v-30"/><path d="M193 99q30 14 78 10"/><path d="M150 66q8 28 40 30"/></g>
+    <g fill="rgba(238,243,251,.78)"><path d="M292 43l-1-8-7 4z"/><path d="M249 84l4 6h-8z"/><path d="M276 109l-7-4 1 8z"/></g>
+    ${[51,58.5,66,73.5,81].map(y=>d(192,y,'var(--muted)')).join('')}${d(170,66,'var(--qb)')}${d(150,66,'var(--rb)')}${d(197,14,'var(--wr)')}${d(197,118,'var(--wr)')}${d(193,92,'var(--te)')}
+    ${[[210,55],[210,63],[210,71],[210,79],[232,40],[234,66],[232,94],[228,18],[228,114],[282,46],[282,88]].map(([x,y])=>d(x,y,'var(--df)',1)).join('')}
+    <ellipse cx="177" cy="66" rx="3.6" ry="2.4" fill="#94633A" stroke="#050C1A" stroke-width=".8"/></svg></div>`}
 function t2Bowl(){const can=!!ME.uid&&ME.mode!=='guest',r=vbRec(),s=vbSeason();let cf={};try{cf=JSON.parse(localStorage.getItem('vs-vb-cfg')||'{}')||{}}catch(_){}
   const me=(myProfile()||{}).school||'',tm=s?(s.team||cf.cardSchool||me):(cf.mode==='school'&&cf.school)||me;
   let op=s?s.opp:vbOpener(tm),oc=s&&s.oc,tag=s?(s.bye?'Bye week':s.po?'Playoffs':'Game '+s.g)+(s.opp?' · '+(s.home?'Home':'Away'):''):tm?'Opener':'Kickoff';
   if(!tm&&!op){try{const f=(GAMES.games||[]).filter(g=>g.k==='P'&&/^open/i.test(g.dv||'')&&g.hs!=null&&g.as!=null&&g.hs!==g.as).sort((a,b)=>a.d<b.d?1:-1)[0];op=f?(f.hs>f.as?f.h:f.a):'';if(op)tag='Open champs'}catch(_){}}
   const ca=tm&&schCol(tm),cb=op&&schCol(op)||oc,mx=(c,p,l)=>c?`color-mix(in srgb,color-mix(in srgb,${esc(c[0])} ${l||100}%,var(--ink)) ${p}%,transparent)`:`color-mix(in srgb,var(--tint) ${p+20}%,transparent)`;
   const rec=r.w||r.l||r.t?`Your record ${r.w||0}-${r.l||0}${r.t?'-'+r.t:''}`:'',lbl=(tm||'Your team')+(op?' vs '+op:'')+', '+tag;
+  if(!s&&!(r.w||r.l||r.t))return `<section class="t2-bowl">${t2Field(tm?tag:'Kickoff')}
+    <div class="bd"><small>${tm&&op?esc(tm.replace(/\s+High( School)?$/i,''))+' vs '+esc(op.replace(/\s+High( School)?$/i,''))+' to start':'Football from above. Play as any school.'}</small><h3>Varsity Bowl</h3>
+    <p>Call the plays, throw and run. Your cards set how good your players are.${can?'':' Log in to play with your own cards.'}</p>
+    <button type="button" class="t2-go" data-act="vbOpen">${tm?'Play':'Pick your team'}</button><button type="button" class="t2-lk" data-act="mtab" data-v="vb">How to play</button></div></section>`;
   return `<section class="t2-bowl"><div class="t2-vs" role="img" aria-label="${esc(lbl)}" style="--ca:${mx(ca,38)};--cb:${mx(cb,38)};--ga:${mx(ca,52,62)};--gb:${mx(cb,52,62)}"><span class="sb">${esc(tag)}</span>
     ${tm?t2VsTeam(tm):t2VsTeam('',null,1)}<span class="v">VS</span>${op?t2VsTeam(op,oc):t2VsTeam('',null,1).replace('Your team','Any school')}</div>
     <div class="bd"><small>${s?`Season, you’re ${s.w}-${s.l}`:rec||'Football from above. Play as any school.'}</small><h3>Varsity Bowl</h3>
@@ -75,7 +92,10 @@ function t2Minis(MGI){const bb=FG_SPORT==='bb',can=!!ME.uid&&ME.mode!=='guest'&&
     ['rc','Ring Chaser',MGI.rc,'Spin a school, pick a player. Best lineup wins.',''],
     ['draw','5 Card Draw',MGI.draw,bb?'Get dealt 5 random players each game day':'Get dealt 5 random players each week',''],
     ['sim','10-0',MGI.sim,'Draw a full team and swap players with respins','']];
-  return `<ol class="t2-gl2">${L.map(([v,n,i,d,st])=>`<li><button type="button" data-act="mtab" data-v="${v}"><span class="t2-gi">${i}</span><span class="t2-tx"><b>${n}</b><small>${d}</small></span>${st?`<span class="t2-st on">${esc(st)}</span>`:''}${t2ic('chev',2.2).replace('<svg ','<svg class="t2-cv" ')}</button></li>`).join('')}</ol>`}
+  /* owner Dec 7: minigames are how you earn tokens, so each row says what it pays (rules: LB_TOK boards in js/21, odds on picks) */
+  const PAY={fg:['+'+LB_TOK,'Daily'],rc:['+'+LB_TOK,'Daily'],sim:['+'+LB_TOK,'Daily'],draw:['+'+LB_TOK,bb?'Daily':'Weekly'],picks:['Odds','Per pick'],props:['Odds','Per pick']};
+  const cn=can?coinIc(ME.uid):'<i class="coin-i cn_def" aria-hidden="true">V</i>';
+  return `<ol class="t2-gl2 t2-earn">${L.map(([v,n,i,d,st])=>{const p=PAY[v];return `<li><button type="button" data-act="mtab" data-v="${v}" aria-label="${esc(n.replace('’',"'"))}. ${esc(d)}.${p?' Pays '+p[0]+' '+p[1].toLowerCase()+'.':''}${st?' '+esc(st)+'.':''}"><span class="t2-gi">${i}</span><span class="t2-tx"><b>${n}${st?`<em class="t2-st on">${esc(st)}</em>`:''}</b><small>${d}</small></span>${p?`<span class="t2-pay"><b>${p[0][0]==='+'?cn:''}${p[0]}</b><i>${p[1]}</i></span>`:''}${t2ic('chev',2.2).replace('<svg ','<svg class="t2-cv" ')}</button></li>`}).join('')}</ol>`}
 
 function viewLeague(){
   /* v490: another section's weekly file is fetched the first time it is picked; once it is in, everything below runs on its players */

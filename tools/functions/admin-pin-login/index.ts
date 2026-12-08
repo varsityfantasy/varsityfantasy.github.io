@@ -28,10 +28,12 @@ Deno.serve(async (req: Request) => {
   });
 
   const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-  const { count } = await sb.from("admin_attempts").select("id", { count: "exact", head: true }).gt("at", since);
+  // the lockout count and the PIN check run together (one round trip instead of two); a locked state still wins
+  const [{ count }, { data: ok, error: e1 }] = await Promise.all([
+    sb.from("admin_attempts").select("id", { count: "exact", head: true }).gt("at", since),
+    sb.rpc("admin_pin_ok", { p_pin: pin }),
+  ]);
   if ((count ?? 0) >= 5) return out({ r: "locked" });
-
-  const { data: ok, error: e1 } = await sb.rpc("admin_pin_ok", { p_pin: pin });
   if (e1) return out({ r: "error" }, 500);
   if (!ok) {
     await sb.from("admin_attempts").insert({ uid: NIL });
@@ -41,8 +43,12 @@ Deno.serve(async (req: Request) => {
 
   const email = name.toLowerCase().replace(/_/g, "-") + "@admin.varsity.invalid";
   const pw = crypto.randomUUID() + crypto.randomUUID();
-  await sb.auth.admin.createUser({ email, password: pw, email_confirm: true, user_metadata: { shared_admin: name } }); // already-exists error is fine
-  const { data, error } = await sb.auth.admin.generateLink({ type: "magiclink", email });
+  // the shared admin user almost always exists: make the link first, and create the user only if that fails
+  let { data, error } = await sb.auth.admin.generateLink({ type: "magiclink", email });
+  if (error || !data?.properties?.hashed_token) {
+    await sb.auth.admin.createUser({ email, password: pw, email_confirm: true, user_metadata: { shared_admin: name } }); // already-exists error is fine
+    ({ data, error } = await sb.auth.admin.generateLink({ type: "magiclink", email }));
+  }
   const th = data?.properties?.hashed_token;
   if (error || !th) return out({ r: "error" }, 500);
   await sb.from("admin_attempts").delete().eq("uid", NIL);

@@ -204,7 +204,7 @@ function drawerHTML(p){
       if(q){const hm=(q.h||q.home)===p.school;if(q.hs!=null&&q.as!=null){f=hm?q.hs:q.as;a=hm?q.as:q.hs}}}
     if(f!=null){x.r=f>a?'W':f<a?'L':'T';x.sc=f+'-'+a}});
   const oppOf={};faced.forEach(x=>{if(!(x.w in oppOf))oppOf[x.w]=x.o});
-  const tpBtn=x=>{const id=p.ext?secTeamId(p.sec,x.o):'',lk=p.ext?(id?`data-act="secteam" data-sec="${esc(p.sec)}" data-id="${esc(id)}"`:''):`data-act="team" data-t="${esc(x.o)}"`;
+  const tpBtn=x=>{const id=p.ext?secTeamId(p.sec,x.o):'',lk=p.ext?`data-act="secteam" data-sec="${esc(p.sec)}" data-id="${esc(id)}" data-n="${esc(x.o)}"`:`data-act="team" data-t="${esc(x.o)}"`;
     return `<${lk?'button type="button" '+lk:'div'} class="tp-c ${x.r||''}"><span class="tp-l">${sbLogo(x.o,26)}</span><span class="tp-t"><b>${esc(x.o)}</b><small>${x.r?`<i>${x.r}</i> ${x.sc} · `:''}${x.d?esc(dt(x.d)):GAME_L+' '+x.w}</small></span></${lk?'button':'div'}>`};
   const teams=faced.length?`<div class="tp"><div class="qh"><span class="lbl">Teams played</span><span class="muted">${faced.length} ${faced.length===1?'game':'games'} · tap a team</span></div><div class="tp-r">${faced.map(tpBtn).join('')}</div></div>`:'';
   /* v503 season totals: every stat he has, total and per game */

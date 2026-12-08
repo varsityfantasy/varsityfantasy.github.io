@@ -109,7 +109,7 @@ function tmOverview(o){
   const nb=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`,bar=x=>`<span class="tm-bar"><i style="width:${(x*100).toFixed(1)}%"></i></span>`;
   const sb=`<section class="card tm-sb"><div class="tm-sbr"><div><span class="tm-big">${rc(w,l,t)}</span><small>Record</small></div><div class="tm-wp"><div><b>${n?Math.round(pct*100)+'%':'—'}</b><small>Win rate</small></div>${bar(pct)}</div></div>
     <div class="tm-nums">${nb(n?f1(pf/n):'—','Points per game')}${nb(n?f1(pa/n):'—','Allowed per game')}${nb(n?(pf-pa>0?'+':'')+(pf-pa):'—','Point margin')}${nb(st||'—','Streak')}</div></section>`;
-  const l5=done.slice(-5),td=TODAY(),nx=gl.find(g=>!g.res&&(!g.d||g.d>=td))||gl.find(g=>!g.res);
+  const l5=done.slice(-5),td=TODAY(),nx=gl.find(g=>!g.res&&(!g.d||g.d>=td));   /* a past game with no score is not 'next' */
   const fn=tmSh('Form')+`<div class="tm-fn"><div><h4>Last ${l5.length||5}</h4><div class="tm-form">${l5.length?l5.map(g=>`<b class="${g.res}" title="${esc((g.home?'vs ':'at ')+g.on)} ${g.f}-${g.a}">${g.res}</b>`).join(''):'<span class="muted">No games played yet</span>'}</div></div>
     <div><h4>Next up</h4>${nx?`<span class="tm-nx">${nx.logo}<span><b>${nx.home?'vs':'at'} ${nx.link}</b><small class="muted">${esc(nx.ds)}${nx.time?' · '+esc(nx.time):''}</small></span></span>`:`<span class="muted">${gl.length?'Season finished':'Nothing scheduled'}</span>`}</div></div>`;
   const pl=ps.filter(x=>x.a.n>0),top=pl.length?pl.slice(0,5):ps.slice().sort((x,y)=>((ovrOf(y.p.key)||0)-(ovrOf(x.p.key)||0))).slice(0,5);   /* no games in the stats yet: best overalls */
@@ -182,7 +182,12 @@ function openTeam(st){
 function drawTeam(fresh){
   const d=$('#drawer'),st=UI.tmS;if(!d||!st)return;let h='';UI.tmSheet=1;
   try{if(st.k==='sd'){const o=UI.team;UI.team=st.name;h=viewTeam();UI.team=o}
-    else{const D=sbData(st.sec);if(D){const o=UI.sb;UI.sb=st.sec;h=sbTeamPage(D,st.id);UI.sb=o}else h=`<aside class="dp tm-dp">${secLoad('Loading the team',st.sec)}</aside>`}}finally{UI.tmSheet=0}
+    else{if(!SECTIONS[st.sec])sbIdx();   /* v995: section list (needed for its players) may not be loaded yet when a team is opened from anywhere */
+      const D=sbData(st.sec),bk=`<div class="t2-back dp-back"><button type="button" data-act="close" id="dclose">${t2ic('back',2.4)}<span>Back</span></button></div>`;
+      if(D&&!st.id&&st.name)st.id=secTeamId(st.sec,st.name)||(Object.values(D.teams).find(x=>x.name.toLowerCase()===st.name.toLowerCase())||{}).id||'';
+      if(D&&st.id&&D.teams[st.id]){const o=UI.sb;UI.sb=st.sec;h=sbTeamPage(D,st.id);UI.sb=o}
+      else if(D||SBR.err[st.sec])h=`<aside class="dp tm-dp">${bk}<p class="empty">${esc(st.name||'This team')} has no schedule in the ${esc((SECTIONS[st.sec]||{}).name||'section')} data yet.</p></aside>`;
+      else h=`<aside class="dp tm-dp">${bk}${secLoad('Loading the team',st.sec,st.name)}</aside>`}}finally{UI.tmSheet=0}
   if(!fresh&&h===d.__html)return;const sp=d.querySelector('.dp'),y=sp&&!fresh?sp.scrollTop:0;
   delete d.dataset.id;d.dataset.tm='1';d.innerHTML=h;d.__html=h;d.hidden=false;const np=d.querySelector('.dp');if(np&&!fresh){np.style.animation='none';np.scrollTop=y}
   if(fresh){const c=$('#dclose');if(c)c.focus()}
@@ -202,7 +207,7 @@ const tmInjList=ps=>{const seen={};return ps.map(x=>({p:x.p,i:injOf(x.p)})).filt
 const tmInjCard=L=>`<section class="card"><div class="qh"><h3>Injuries</h3><span class="muted">${L.length?L.length+' out':'None listed'}</span></div>${L.length?L.map(({p,i})=>`<button class="tm-row" data-act="player" data-id="${esc(p.key)}"><span class="tm-n">+</span><span class="lt"><b>${esc(p.name)}</b><i>${pb(p.pos,p.sub,p.est)}${gtag(p)}<span class="muted">${esc(i.note||'Out')}</span></i></span><span class="tm-pts"><span class="vt inj">OUT</span></span></button>`).join(''):'<p class="empty">No injuries reported for this team.</p>'}</section>`;
 /* a section team by school name (when that section's games are loaded): lets a player sheet link to the team page */
 const secTeamId=(sec,name)=>{const D=sec&&SBR.data[sec];if(!D)return'';if(!D._byName){D._byName={};Object.values(D.teams).forEach(t=>{if(!(t.name in D._byName))D._byName[t.name]=t.id})}return D._byName[name]||''};
-const secTlk=(sec,name)=>{const id=secTeamId(sec,name);return id?`<button class="tlk" data-act="secteam" data-sec="${esc(sec)}" data-id="${esc(id)}">${esc(name)}</button>`:esc(name)};
+const secTlk=(sec,name)=>sec&&name?`<button class="tlk" data-act="secteam" data-sec="${esc(sec)}" data-id="${esc(secTeamId(sec,name))}" data-n="${esc(name)}">${esc(name)}</button>`:esc(name||'');   /* v995: always a link, even before the section has loaded (the team page loads it and finds the team by name) */
 function sbTeamPage(D,id){
   /* v492: the same page as a San Diego team (viewTeam): hero, games with W / L and the running record, roster best to worst */
   const t=D.teams[id],back=`<button class="btn sm ghost" data-act="sbteam" data-id="">← Back</button>`;

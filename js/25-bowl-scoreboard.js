@@ -113,7 +113,7 @@ UI.sb=HOME_SEC;UI.psec=HOME_SEC;try{UI.pst=localStorage.getItem('vs-st')||''}cat
 try{const c=localStorage.getItem('vs-sec');if(c&&SECTIONS[c]&&localStorage.getItem('varsity-auth')){UI.psec=c;UI.sb=c}}catch(_){}
 UI.sbt='sched';UI.sbw=null;UI.sbl='ALL';UI.sbtm=null;
 function sbFetch(key,url,done,id){if(SBR.busy[key]||SBR.err[key])return;SBR.busy[key]=1;
-  sxfetch(url,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(done).catch(()=>{SBR.err[key]=1}).finally(()=>{delete SBR.busy[key];if(!id||UI.sb===id)render()})}
+  sxfetch(url,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(done).catch(()=>{SBR.err[key]=1}).finally(()=>{delete SBR.busy[key];if(!id||UI.sb===id)render();else if(UI.tmS&&UI.tmS.sec===id)drawTeam(false)})}
 function sbIdx(){if(!SBR.idx)sbFetch('idx',SEC_URL+'index.json',j=>{SBR.idx=j&&j.sections?j:{sections:{}};secAdd(SBR.idx);fetch(SX_BASE+'index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(x=>{if(x&&x.sections){Object.assign(SBR.idx.sections,x.sections);secAdd(SBR.idx);render()}}).catch(()=>{})});return SBR.idx}
 function sbData(id){if(id&&id[0]==='*')return stMerge(id,'d');const d=SBR.data[id];if(!d)sbFetch(id,SEC_URL+id+'.json',j=>{SBR.data[id]=sbPrep(j)},id);return d}
 /* one pass over a section's games for this sport: per-team records, the schools that play this sport, the Monday of each game's week */

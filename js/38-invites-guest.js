@@ -143,9 +143,9 @@ document.addEventListener('click',async e=>{
   else if(a==='sbxPer'){UI.sbx.per=t.dataset.v==='1';render()}
   else if(a==='sbpos'){UI.sbpos=t.dataset.v;SBR.pn=10;render()}
   else if(a==='sbw'){UI.sbw=t.dataset.v;render()}
-  else if(a==='sbteam'&&t.dataset.id&&(UI.sbSecOf=(()=>{const id=t.dataset.id;if(SBR.data[UI.sb]&&SBR.data[UI.sb].teams[id])return UI.sb;return stSecs(curSt('ALL')).find(x=>SBR.data[x]&&SBR.data[x].teams[id])||''})())){UI.ttab='ov';openTeam({k:'sec',sec:UI.sbSecOf,id:t.dataset.id})}
+  else if(a==='sbteam'&&t.dataset.id&&(UI.sbSecOf=(()=>{const id=t.dataset.id;if(SBR.data[UI.sb]&&SBR.data[UI.sb].teams[id])return UI.sb;return stSecs(curSt('ALL')).find(x=>SBR.data[x]&&SBR.data[x].teams[id])||Object.keys(SBR.data).find(x=>x[0]!=='*'&&SBR.data[x]&&SBR.data[x].teams&&SBR.data[x].teams[id])||''})())){UI.ttab='ov';openTeam({k:'sec',sec:UI.sbSecOf,id:t.dataset.id})}
   else if(a==='sbteam'){UI.sbtm=t.dataset.id||null;if(UI.view==='league'&&UI.psec==='ALL'&&UI.sbtm){const h=stSecs(curSt('ALL')).find(x=>SBR.data[x]&&SBR.data[x].teams[UI.sbtm]);if(h)UI.sb=h}UI.ttab='ov';render();scrollTo(0,0)}
-  else if(a==='secteam'&&SBR.data[t.dataset.sec]){UI.ttab='ov';openTeam({k:'sec',sec:t.dataset.sec,id:t.dataset.id})}
+  else if(a==='secteam'&&t.dataset.sec){UI.ttab='ov';openTeam({k:'sec',sec:t.dataset.sec,id:t.dataset.id||'',name:t.dataset.n||''})}
   else if(a==='secteam'){/* v503: a section team opened from a player sheet */if(typeof SHEET!=='undefined'&&SHEET){SHEET=false}try{closePlayer();closeNotes()}catch(_){}UI.sb=t.dataset.sec;UI.sbtm=t.dataset.id;UI.ttab='ov';UI.sbw=null;UI.sbl='ALL';if(location.hash==='#games')render();else location.hash='#games';scrollTo(0,0)}
   else if(a==='gtab'){UI.gtab=t.dataset.v;render()}
   else if(a==='cmpPick'){const sd=+t.dataset.s,pl=vpl().filter(x=>x.mp&&x.key!==t.dataset.id);

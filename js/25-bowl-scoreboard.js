@@ -73,7 +73,7 @@ function vbOpen2(){
   on=e=>{const d=e.data;if(!d||!d.vb||e.source!==fr.contentWindow)return;
     if(d.vb==='ready')send();
     else if(d.vb==='close')done();
-    else if(d.vb==='result'){try{const r=vbRec();if(d.tie)r.t=(r.t||0)+1;else if(d.win)r.w=(r.w||0)+1;else r.l=(r.l||0)+1;localStorage.setItem('vs-vb',JSON.stringify(r))}catch(_){}}};
+    else if(d.vb==='result'){try{useBump('vb')}catch(_){}try{const r=vbRec();if(d.tie)r.t=(r.t||0)+1;else if(d.win)r.w=(r.w||0)+1;else r.l=(r.l||0)+1;localStorage.setItem('vs-vb',JSON.stringify(r))}catch(_){}}};
   addEventListener('message',on);fr.addEventListener('load',send);setTimeout(send,600);
   el.querySelector('.fgx-x').addEventListener('click',done)}
 function viewMini(){

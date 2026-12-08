@@ -4368,7 +4368,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1000 · Dec 7';</script>
+<script>const APP_BUILD='v1001 · Dec 7';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -10526,7 +10526,7 @@ function vbOpen2(){
   on=e=>{const d=e.data;if(!d||!d.vb||e.source!==fr.contentWindow)return;
     if(d.vb==='ready')send();
     else if(d.vb==='close')done();
-    else if(d.vb==='result'){try{const r=vbRec();if(d.tie)r.t=(r.t||0)+1;else if(d.win)r.w=(r.w||0)+1;else r.l=(r.l||0)+1;localStorage.setItem('vs-vb',JSON.stringify(r))}catch(_){}}};
+    else if(d.vb==='result'){try{useBump('vb')}catch(_){}try{const r=vbRec();if(d.tie)r.t=(r.t||0)+1;else if(d.win)r.w=(r.w||0)+1;else r.l=(r.l||0)+1;localStorage.setItem('vs-vb',JSON.stringify(r))}catch(_){}}};
   addEventListener('message',on);fr.addEventListener('load',send);setTimeout(send,600);
   el.querySelector('.fgx-x').addEventListener('click',done)}
 function viewMini(){
@@ -12952,8 +12952,16 @@ const useOn=()=>ME.uid&&ME.mode==='live'&&!VA&&!ME.admin;   /* v541: was !ME.adm
 async function useLoad(){if(USE.doc||USE.loading||!useOn())return;USE.loading=true;
   try{const s=await DB.doc('data/users/'+ME.uid+'/usage').get();const d=(s.exists&&s.data())||{};
     USE.doc={...d,first:d.first||NOW(),last:NOW(),dev:matchMedia('(max-width:759px)').matches?'phone':'desktop',days:d.days||{},ses:d.ses||{},ads:d.ads||{},tv:d.tv||{},tc:d.tc||{}};
-    const k=useDay();USE.doc.ses[k]=(+USE.doc.ses[k]||0)+1;USE.dirty=true;useSave()}catch(_){}USE.loading=false}
+    const k=useDay();USE.doc.ses[k]=(+USE.doc.ses[k]||0)+1;USE.dirty=true;useLoadTime();useSave()}catch(_){}USE.loading=false}
 function useSave(){if(!USE.doc||!USE.dirty||!useOn())return;USE.dirty=false;USE.doc.last=NOW();DB.doc('data/users/'+ME.uid+'/usage').set(USE.doc).catch(()=>{USE.dirty=true})}
+/* v1000 (owner dashboard): also counted in the usage doc: inv {day: invites shared}, vb {day: Varsity Bowl games finished},
+   lt [last 20 app opens: {t, ms = page loaded or first data in (the later), pg, dt, dev}] */
+function useBump(f){if(!USE.doc)return;const k=useDay(),o=USE.doc[f]||(USE.doc[f]={});o[k]=(+o[k]||0)+1;USE.dirty=true}
+const useDev=()=>{const u=navigator.userAgent,app=(/iPhone|iPad/.test(u)&&!/Safari\//.test(u))||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  return (/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Macintosh/.test(u)?'Mac':/Windows/.test(u)?'Windows':'Other')+(app?' app':'')};
+function useLoadTime(){if(!USE.doc||USE.ltDone)return;const n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],pg=n?Math.round(n.loadEventEnd||n.domContentLoadedEventEnd||0):0,dt=Math.round(window.__dataAt||0);
+  if(!pg&&!dt)return;USE.ltDone=1;USE.doc.lt=(USE.doc.lt||[]).concat([{t:NOW(),ms:Math.max(pg,dt),pg,dt,dev:useDev()}]).slice(-20);USE.dirty=true}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act]');if(t&&/^(smsInv|pklInv|refShare|refCopy)$/.test(t.dataset.act))useBump('inv')},true);
 function useAd(){if(!USE.doc)return;const k=useDay();USE.doc.ads[k]=(+USE.doc.ads[k]||0)+1;USE.dirty=true;useSave()}
 ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,()=>{USE.lastAct=Date.now()},{passive:true,capture:true}));
 /* which part of the app is on screen: the tab, plus the sub-tab for Stats, Leagues and Minigames */
@@ -13144,6 +13152,12 @@ function admHTML(){
       ${kpi(ADM_NAV.find(x=>x[0]==='games')[2],'#25C26E','Top minigame',esc(mg[0]?mg[0].n:'—'),mg[0]?`<span class="adm-dl">${fmtDur(mg[0].t)}</span>`:'',D.time)}
       ${kpi('M12 7v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z','#25C26E','Time in minigames',Math.round(mgT/tot*100)+'%',`<span class="adm-dl">${fmtDur(mgT)}</span>`,D.time)}
       ${kpi('M5 12h14M12 5l7 7-7 7','#E5404F','Tabs per visit',f1(visits/Math.max(1,K.ses)),`<span class="adm-dl">${visits.toLocaleString()} tab opens</span>`,D.ses)}</div>
+    ${(()=>{const L=X.ltA,sc=m=>(m/1000).toFixed(1)+' s';
+      return `<div class="adm-card" style="margin-bottom:16px"><div class="adm-ch"><h3>Load time</h3>${sel}</div>
+      ${L.n?`<div class="adm-glance"><div><small>Typical open</small><b>${sc(L.med)}</b></div><div><small>Slowest 10% take</small><b>${sc(L.p90)}+</b></div><div><small>Opens measured</small><b>${L.n.toLocaleString()}</b></div><div><small>People</small><b>${L.people}</b></div></div>
+      <div class="adm-tw" style="margin-top:12px"><table class="adm-t"><thead><tr><th>Device</th><th class="n">Opens</th><th class="n">Typical</th><th class="n">Slowest 10%</th></tr></thead><tbody>${L.dev.map(x=>`<tr><td><b>${esc(x.d)}</b></td><td class="n">${x.n}</td><td class="n">${sc(x.med)}</td><td class="n">${sc(x.p90)}</td></tr>`).join('')}</tbody></table></div>
+      <h4 style="margin:14px 0 6px">Slowest opens</h4><div class="adm-tw"><table class="adm-t"><tbody>${L.slow.map(x=>`<tr><td>${esc(nm(x.uid))}</td><td>${esc(x.dev)}</td><td class="n adm-mut">${admAgo(x.t)}</td><td class="n"><b>${sc(x.ms)}</b></td></tr>`).join('')}</tbody></table></div>`:'<p class="adm-mut">No opens measured yet.</p>'}
+      <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Time from tapping the app until the page and the first data are in, on real people's devices. Counted from v1000 on.</p></div>`})()}
     <div class="adm-grid"><div class="adm-card adm-span2"><div class="adm-ch"><h3>Time by tab</h3>${sel}</div>${tabBars(T)}</div>
       <div class="adm-card"><div class="adm-ch"><h3>Share of time</h3></div>${admDonut(Object.entries(grp).sort((a,b)=>b[1]-a[1]).map(([g,v])=>[g,Math.round(v/60),cols[g]]))}<p class="adm-mut" style="margin:10px 0 0;font-size:12px">Center number is total minutes.</p></div>
       <div class="adm-card adm-span3"><div class="adm-ch"><h3>Every tab</h3>${sel}</div><div class="adm-tw"><table class="adm-t"><thead><tr><th>Tab</th><th class="n">Time</th><th class="n">Share</th><th class="n">Opens</th><th class="n adm-hs">Avg per open</th><th class="n adm-hs">People</th></tr></thead><tbody>
@@ -13170,6 +13184,12 @@ function admHTML(){
     body=title('Games and schools','Every minigame: who plays, how much, and the best scores. Plus leagues and schools.')+`<div class="adm-card" style="margin-bottom:16px"><div class="adm-ch"><h3>Minigames</h3>${sel}</div><div class="adm-tw"><table class="adm-t"><thead><tr><th>Game</th><th class="n">People</th><th class="n">Plays</th><th class="n">Time spent</th><th class="n adm-hs">Per player</th><th class="n adm-hs">Best score</th></tr></thead><tbody>
       ${D.gstat.map(g=>{const t=tt(g.k);return `<tr><td><b>${esc(g.l)}</b></td><td class="n">${g.people}</td><td class="n">${g.plays}</td><td class="n"><b>${fmtDur(t)}</b></td><td class="n adm-hs">${fmtDur(g.people?t/g.people:0)}</td><td class="n adm-hs">${g.best===null?'—':f1(g.best)}</td></tr>`}).join('')}</tbody></table></div>
       <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Plays: Pick ’em and props count picks, 5 Card Draw counts weekly hands, the others count finished runs. Time spent is for the date range.</p></div>
+${(()=>{const V=X.vbA,days=D.days.slice(-14),dv=days.map(d=>V.day[d]||0);if(typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb')return '';
+        return `<div class="adm-card" style="margin-bottom:16px"><div class="adm-ch"><h3>Varsity Bowl</h3>${sel}</div>
+        <div class="adm-glance"><div><small>People who play</small><b>${V.all.toLocaleString()}</b></div><div><small>Played in this range</small><b>${V.rng.toLocaleString()}</b></div><div><small>Games played</small><b>${V.games.toLocaleString()}</b></div><div><small>Games all time</small><b>${V.gamesAll.toLocaleString()}</b></div></div>
+        <h4 style="margin:14px 0 6px">Games per day</h4>${admBars(days,dv,{c:'#D9A441',label:'Bowl games per day'})}
+        ${V.tops.length?`<h4 style="margin:14px 0 6px">Top players</h4><div class="adm-tw"><table class="adm-t"><thead><tr><th>Player</th><th class="n">Games</th><th class="n">Time playing</th></tr></thead><tbody>${V.tops.slice(0,10).map(x=>`<tr><td>${esc(nm(x.uid))}</td><td class="n"><b>${x.g}</b></td><td class="n">${fmtDur(x.t)}</td></tr>`).join('')}</tbody></table></div>`:''}
+        <p class="adm-mut" style="font-size:12px;margin:10px 0 0">People who play counts everyone who has ever spent time in the Bowl. Games are finished games, counted from v1000 on.</p></div>`})()}
 ${(()=>{const H=X.hbA,days=D.days.slice(-14),dv=days.map(d=>H.day[d]||0),tdy=dKey(new Date()),bb=typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb';
         return `<div class="adm-card" style="margin-bottom:16px"><div class="adm-ch"><h3>1v1 matches (Hoops Battle)</h3><span class="adm-chip">${bb?'not counting your account':'basketball app'}</span></div>
         ${bb?`<div class="adm-glance"><div><small>Matches played</small><b>${H.n.toLocaleString()}</b></div><div><small>Players</small><b>${H.players.size}</b></div><div><small>Free matches</small><b>${H.free}</b></div><div><small>With a wager</small><b>${H.wag}</b></div><div><small>Today</small><b>${H.day[tdy]||0}</b></div><div><small>Last 14 days</small><b>${dv.reduce((a,b)=>a+b,0)}</b></div></div>
@@ -13229,7 +13249,27 @@ function dashData2(D){
   const hasLineup=u=>{const l=(S.lineups[u]||{}).g;return !!(l&&Object.keys(l).length)};
   const played=u=>{const p=S.picks[u]||{};return !!(Object.keys(betsOf(u)).length||Object.keys(propsOf(u)).length||Object.keys(fcDoc(u)).length||p.sim||p.rc||p.fg)};
   const demo=ME.mode==='demo',P=D.pool,f=(fn,frac)=>demo?Math.round(P.length*frac):P.filter(r=>{try{return fn(r)}catch(_){return false}}).length;
-  const funnel=[['Created an account',P.length],['Made a profile',f(r=>!!(S.profiles[r.uid]||r.demo),.92)],['Played a minigame',f(r=>played(r.uid),.71)],['Joined a league',f(r=>inLeague(r.uid),.48)],['Set a lineup',f(r=>hasLineup(r.uid),.37)],['Watched a sponsor video',f(r=>(+adOf(r.uid).t||0)>0||(r.u&&Object.keys(r.u.ads||{}).length),.58)]];
+  /* v1000: + Opened a pack, + Came back a week later (active 7+ days after joining). The sponsor video line is not a step: it stays last */
+  const backWk=r=>{const j=joinDay(r);return !!j&&actDays(r).some(d=>(new Date(d)-j)/dayMs>=7)};
+  const funnel=[['Created an account',P.length],['Made a profile',f(r=>!!(S.profiles[r.uid]||r.demo),.92)],['Opened a pack',f(r=>(+invOf(r.uid).n||0)>0,.8)],['Played a minigame',f(r=>played(r.uid),.71)],['Joined a league',f(r=>inLeague(r.uid),.48)],['Set a lineup',f(r=>hasLineup(r.uid),.37)],['Came back a week later',f(backWk,.3)],['Watched a sponsor video',f(r=>(+adOf(r.uid).t||0)>0||(r.u&&Object.keys(r.u.ads||{}).length),.58)]];
+  /* v1000: invites shared (texted / copied / shared links), counted from this version on */
+  const inRng=o=>D.days.reduce((a,d)=>a+(+(o||{})[d]||0),0);
+  const invA={n:0,people:0,day:{}};P.forEach(r=>{const o=r.u&&r.u.inv;if(!o)return;const n=inRng(o);if(n){invA.n+=n;invA.people++}for(const d of D.days)if(o[d])invA.day[d]=(invA.day[d]||0)+(+o[d])});
+  if(demo){invA.n=23;invA.people=9;D.days.slice(-14).forEach((d,i)=>{invA.day[d]=Math.round(rng(70+i)()*4)})}
+  /* v1000: app load time, from each person's last 20 opens (ms until the page has loaded and the first data is in) */
+  const ltL=[];P.forEach(r=>{for(const x of (r.u&&r.u.lt)||[])if(x&&x.ms>0&&x.ms<6e4&&dKey(new Date(x.t))>=D.days[0])ltL.push({...x,uid:r.uid})});
+  if(demo){const g=rng(81);['iPhone app','iPhone','Android','Mac','iPhone app','iPhone'].forEach((dev,i)=>{for(let k=0;k<6;k++)ltL.push({t:Date.now()-k*36e5,ms:Math.round(900+g()*2600+(dev==='Android'?1500:0)),dev,uid:'d'+i})})}
+  const q=(a,p)=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]};
+  const ltBy={};ltL.forEach(x=>{(ltBy[x.dev]=ltBy[x.dev]||[]).push(x.ms)});
+  const ltA={n:ltL.length,people:new Set(ltL.map(x=>x.uid)).size,med:q(ltL.map(x=>x.ms),.5),p90:q(ltL.map(x=>x.ms),.9),
+    dev:Object.entries(ltBy).map(([d,a])=>({d,n:a.length,med:q(a,.5),p90:q(a,.9)})).sort((a,b)=>b.med-a.med),slow:ltL.slice().sort((a,b)=>b.ms-a.ms).slice(0,8)};
+  /* v1000: Varsity Bowl: people who played (time on the Bowl tab, all history) and games finished (counted from this version on) */
+  const vbT=(r,days)=>{let t=0;const tv=(r.u&&r.u.tv)||{};for(const d of days||Object.keys(tv))t+=+((tv[d]||{})['mg:vb'])||0;return t};
+  const vbA={all:0,rng:0,games:0,gamesAll:0,day:{},tops:[]};
+  P.forEach(r=>{const ta=vbT(r),tr=vbT(r,D.days),o=(r.u&&r.u.vb)||{},ga=Object.values(o).reduce((a,v)=>a+(+v||0),0),gr=inRng(o);
+    if(ta||ga)vbA.all++;if(tr||gr)vbA.rng++;vbA.games+=gr;vbA.gamesAll+=ga;for(const d of D.days)if(o[d])vbA.day[d]=(vbA.day[d]||0)+(+o[d]);if(ga||ta)vbA.tops.push({uid:r.uid,g:ga,t:ta})});
+  vbA.tops.sort((a,b)=>b.g-a.g||b.t-a.t);
+  if(demo){vbA.all=31;vbA.rng=18;vbA.games=64;vbA.gamesAll=140;D.days.slice(-14).forEach((d,i)=>{vbA.day[d]=Math.round(rng(90+i)()*9)})}
   /* busy hours: seconds by weekday and hour */
   const hr={};P.forEach(r=>{const h=r.u&&r.u.hr;if(h)for(const [k,v] of Object.entries(h))hr[k]=(hr[k]||0)+(+v||0)});
   if(demo&&!Object.keys(hr).length){const g=rng(12);for(let d=0;d<7;d++)for(let h=0;h<24;h++){const base=(h>=15&&h<=22?1:h>=7&&h<=9?.45:h<6?.03:.25)*(d===5?1.7:d===6||d===0?1.2:1);hr[d+'-'+h]=Math.round(base*(400+g()*500))}}
@@ -13267,7 +13307,7 @@ function dashData2(D){
   const lg=L.map(g=>{const m=Object.keys(g.members||{}).filter(u=>g.members[u]).length,pk=g.kind==='pk',fmt=pk?'Pick ’em':lgMode(g)==='budget'?'Budget':'Snake draft',
       di=pk?{status:'off'}:draftInfo(g),done=di.status==='done'||(di.status==='off'&&m>=2);
     const st=di.status==='done'?'Drafted':di.status==='live'?`Started, ${di.i||0} of ${di.total} picks`:di.status==='off'?'No draft':'Not started';
-    return {id:g.id,name:g.name||'League',m,fmt,st,lu:g.lineups||0,made:g.createdAt||g.at||null,health:done?'Completed':'Needs players'}});
+    return {id:g.id,name:g.name||'League',m,fmt,st,lu:g.lineups||0,made:g.createdAt||g.at||null,own:g.ownerId,code:g.code,health:done?'Completed':'Needs players'}});
   /* errors in range */
   const errs=[];Object.entries((DASH.ex&&DASH.ex.err)||{}).forEach(([uid,list])=>list.forEach(e=>{if(e&&e.t&&dKey(new Date(e.t))>=D.days[0])errs.push({...e,uid})}));errs.sort((a,b)=>b.t<a.t?-1:1);
   const byMsg={};errs.forEach(e=>{const k=e.m.slice(0,120);(byMsg[k]=byMsg[k]||{m:k,n:0,u:new Set(),last:e.t,v:e.v}).n++;byMsg[k].u.add(e.uid)});
@@ -13283,7 +13323,7 @@ function dashData2(D){
   const gaps=[];Object.keys(teamWk).forEach(sc=>{const key=AL[nz(sc)]||nz(sc),list=playedBy[key]||[];const miss=list.filter(g=>!teamWk[sc].has(g.w)).map(g=>g.w).sort((a,b)=>a-b);if(miss.length)gaps.push({sc,miss,of:list.length})});
   gaps.sort((a,b)=>b.miss.length-a.miss.length);
   const pend=Object.values(S.games||{}).reduce((a,g)=>a+Object.values((g&&g.weeks)||{}).filter(x=>x&&x.ver==='self').length,0);
-  return {ret:{d1:ret(1),d7:ret(7),d30:ret(30)},weeks,wkNew,wkRet,cohorts,funnel,hr,as,tok,pkA,gfA,hbA,lg,errs,byMsg:Object.values(byMsg).sort((a,b)=>b.n-a.n),health:{noScore,noStats,gaps,pend,updated:MP?MP.updated:'',through:MP?MP.through:'',players:mp.length}};
+  return {ret:{d1:ret(1),d7:ret(7),d30:ret(30)},weeks,wkNew,wkRet,cohorts,funnel,invA,ltA,vbA,hr,as,tok,pkA,gfA,hbA,lg,errs,byMsg:Object.values(byMsg).sort((a,b)=>b.n-a.n),health:{noScore,noStats,gaps,pend,updated:MP?MP.updated:'',through:MP?MP.through:'',players:mp.length}};
 }
 function admStack(labels,series){const W=640,H=220,P={l:36,r:8,t:12,b:26},w=W-P.l-P.r,h=H-P.t-P.b,n=labels.length,tot=labels.map((_,i)=>series.reduce((a,s)=>a+s.v[i],0)),mx=Math.max(2,...tot),Y=x=>h*x/mx,bw=w/n;
   return `<svg viewBox="0 0 ${W} ${H}" class="adm-chart">${[0,.5,1].map(f=>`<line x1="${P.l}" x2="${W-P.r}" y1="${P.t+h-h*f}" y2="${P.t+h-h*f}" stroke="#16241D"/><text x="${P.l-8}" y="${P.t+h-h*f+4}" text-anchor="end" class="adm-ax">${Math.round(mx*f)}</text>`).join('')}
@@ -13409,10 +13449,11 @@ function admPages(P,D,K,X,kpi,title,sel,hbars,dl){
       ${kpi('M3 12h18','#25C26E','Back after 30 days',pc(X.ret.d30&&X.ret.d30.p),X.ret.d30?`<span class="adm-dl">${X.ret.d30.b} of ${X.ret.d30.n} people</span>`:'<span class="adm-dl">needs 30 days of data</span>',X.wkRet)}
       ${kpi('M16 11a4 4 0 1 0-8 0','#E5404F','Returning this week',X.wkRet[7],dl(X.wkRet[7],X.wkRet[6]),X.wkRet)}</div>
     <div class="adm-grid"><div class="adm-card adm-span2"><div class="adm-ch"><h3>New vs returning people</h3><span class="adm-chip">per week</span></div><div class="adm-leg"><span><i style="background:#5B9BD5"></i>Returning</span><span><i style="background:#25C26E"></i>New</span></div>${admStack(X.weeks.map(w=>(+w.slice(5,7))+'/'+(+w.slice(8))),[{n:'returning',v:X.wkRet,c:'#5B9BD5'},{n:'new',v:X.wkNew,c:'#25C26E'}])}</div>
-      <div class="adm-card"><div class="adm-ch"><h3>Sign-up funnel</h3><span class="adm-chip">all time</span></div><div class="adm-fun">${X.funnel.map(([l,v],i)=>`<div><div class="adm-fun-h"><span>${esc(l)}</span><b>${v}</b></div><span class="adm-hbt"><i style="width:${v/f0*100}%;background:${['#5B9BD5','#A78BFA','#25C26E','#25C26E','#D9A441','#E5404F'][i]}"></i></span><small>${Math.round(v/f0*100)}% of sign-ups${i&&i<5?` · ${Math.round(v/Math.max(1,X.funnel[i-1][1])*100)}% of the step before`:''}</small></div>`).join('')}</div></div>
+      <div class="adm-card"><div class="adm-ch"><h3>Sign-up funnel</h3><span class="adm-chip">all time</span></div><div class="adm-fun">${X.funnel.map(([l,v],i)=>`<div><div class="adm-fun-h"><span>${esc(l)}</span><b>${v}</b></div><span class="adm-hbt"><i style="width:${v/f0*100}%;background:${['#5B9BD5','#A78BFA','#D9A441','#25C26E','#5B9BD5','#25C26E','#A78BFA','#E5404F'][i]}"></i></span><small>${Math.round(v/f0*100)}% of sign-ups${i&&i<X.funnel.length-1?` · ${Math.round(v/Math.max(1,X.funnel[i-1][1])*100)}% of the step before`:''}</small></div>`).join('')}</div></div>
       ${(()=>{const R=refAdm(),ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
         return `<div class="adm-card adm-span2"><div class="adm-ch"><h3>Invite link</h3><span class="adm-chip">${REF_PAY2.toLocaleString()} tokens + pack each</span></div>
         <div class="adm-glance"><div><small>Joined by invite</small><b>${R.joined}</b></div><div><small>Share of all accounts</small><b>${Math.round(R.pct*100)}%</b></div><div><small>This week</small><b>${R.w7}</b></div><div><small>People who invited</small><b>${R.inviters}</b></div><div><small>Tokens paid out</small><b>${R.tokens.toLocaleString()}</b></div></div>
+        <div class="adm-glance" style="margin-top:10px"><div><small>Invites shared</small><b>${X.invA.n}</b></div><div><small>People who shared</small><b>${X.invA.people}</b></div><div><small>Shared today</small><b>${X.invA.day[dKey(new Date())]||0}</b></div><div><small>Counted from</small><b>v1000</b></div></div>
         ${R.tops.length?`<div class="adm-tw"><table class="adm-t"><thead><tr><th>Top inviters</th><th>School</th><th class="n">Friends</th><th class="n">Tokens</th><th class="n">Last invite</th></tr></thead><tbody>${R.tops.slice(0,10).map(x=>`<tr><td>${esc(nm(x.u))}</td><td>${esc((S.profiles[x.u]||{}).school||'')}</td><td class="n">${x.n}${x.n>refKids(x.u).length?' <span class="adm-mut">('+(x.n-refKids(x.u).length)+' old over limit)</span>':''}</td><td class="n">${refKids(x.u).reduce((a,y)=>a+refAmt(y),0).toLocaleString()}</td><td class="n adm-mut">${ago(x.last)}</td></tr>`).join('')}</tbody></table></div>
         <div class="adm-tw" style="margin-top:12px"><table class="adm-t"><thead><tr><th>Newest sign-ups by invite</th><th>Invited by</th><th class="n">When</th></tr></thead><tbody>${R.recent.map(x=>`<tr><td>${esc(nm(x.u))}</td><td>${esc(nm(x.by))}</td><td class="n adm-mut">${ago(x.at)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="adm-mut" style="margin:12px 0 0">Nobody has joined through an invite link yet. The link is in each person\'s Get tokens window and on the Fantasy tab.</p>'}
         <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Invites from v975 on: both people get ${REF_PAY2.toLocaleString()} tokens (shown in both apps) and one ${PACKS[REF_PK].n} each, only in the sport the invite was shared from (v980; older v2 invites: the sport the new person signed up in, unless already opened in the other), once the new person finishes their profile, with no friend limit. Older invites keep ${REF_PAY} tokens each for the first ${REF_MAX} friends. Only brand-new accounts count.</p></div>`})()}
@@ -13448,6 +13489,10 @@ function admPages(P,D,K,X,kpi,title,sel,hbars,dl){
       ${kpi('M5 12l5 5L20 7','#25C26E','Completed',cnt('Completed'),'<span class="adm-dl">drafted and playing</span>',L.map(x=>x.lu))}
       ${kpi('M12 8v4M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z','#E5404F','Needs players',cnt('Needs players'),'<span class="adm-dl">not drafted yet</span>',L.map(x=>x.m))}
       ${kpi('M16 11a4 4 0 1 0-8 0','#5B9BD5','Only the owner',L.filter(x=>x.m<2).length,'<span class="adm-dl">nobody has joined</span>',L.map(x=>x.m))}</div>
+    ${(()=>{const ms=x=>x&&x.toMillis?x.toMillis():+new Date(x)||0,N=L.filter(x=>x.health==='Needs players'&&x.own&&ms(x.made)&&Date.now()-ms(x.made)>=3*864e5).sort((a,b)=>ms(a.made)-ms(b.made));if(!N.length)return '';
+      return `<div class="adm-card" style="margin-bottom:16px"><div class="adm-ch"><h3>Needs a nudge</h3><span class="adm-chip">${N.length} waiting 3+ days</span></div><div class="adm-tw"><table class="adm-t"><thead><tr><th>League</th><th>Commissioner</th><th class="n">Members</th><th class="n">Made</th><th></th></tr></thead><tbody>
+      ${N.map(x=>{const an=((S.picks[x.own]||{}).an||{})['nudge-'+x.id];return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(nm(x.own))}</td><td class="n">${x.m}</td><td class="n">${Math.floor((Date.now()-ms(x.made))/864e5)} d ago</td><td class="n">${an?`<span class="adm-mut">Nudged ${admAgo(an.at)}</span>`:`<button class="adm-btn" data-nudge="${esc(x.id)}" data-own="${esc(x.own)}" data-nm="${esc(x.name)}" data-code="${esc(x.code||'')}">Nudge</button>`}</td></tr>`}).join('')}</tbody></table></div>
+      <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Nudge sends the commissioner a "Message from Varsity" pop-up: their league still needs players, with its invite code.</p></div>`})()}
     <div class="adm-card"><div class="adm-ch"><h3>All leagues</h3></div><div class="adm-tw"><table class="adm-t"><thead><tr><th>League</th><th>Status</th><th class="n">Members</th><th class="adm-hs">Format</th><th class="adm-hs">Draft</th><th class="n adm-hs">Lineups set</th><th class="adm-hs">Made</th></tr></thead><tbody>
       ${L.sort((a,b)=>b.m-a.m).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td><span class="adm-pill ${col[x.health]}">${x.health}</span></td><td class="n">${x.m}</td><td class="adm-hs">${x.fmt}</td><td class="adm-hs">${x.st}</td><td class="n adm-hs">${x.lu} of ${x.m}</td><td class="adm-hs adm-mut">${x.made?admAgo(x.made):'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="adm-mut">No leagues yet.</td></tr>'}</tbody></table></div></div>`}
   if(P==='health'){const H=X.health,warn=H.noScore.length+H.gaps.length;
@@ -13505,6 +13550,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   if(k==='post'){const text=($('#ann-text').value||'').trim();if(!text){say('Write a message first');return}const d=+$('#ann-days').value,ann={id:'a'+Date.now().toString(36),text,kind:$('#ann-kind').value,at:NOW(),until:d?Date.now()+d*864e5:null,by:ME.uid};
     if(await act(()=>upsert('config/settings',{ann}),'Announcement posted')){S.settings=Object.assign({},S.settings,{ann});render()}}
   if(k==='remove'){if(!confirm('Remove the announcement for everyone?'))return;if(await act(()=>upsert('config/settings',{ann:{id:'',text:''}}),'Announcement removed')){S.settings=Object.assign({},S.settings,{ann:{id:'',text:''}});render()}}});
+/* v1000 (owner): nudge a commissioner whose league has needed players for 3+ days (Admin > Leagues) */
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-nudge]');if(!b||!ME.admin)return;
+  const g={id:b.dataset.nudge,own:b.dataset.own,name:b.dataset.nm,code:b.dataset.code};if(!g.own)return;b.disabled=true;
+  await ctlSave(g.own,null,'Nudge sent',{},{id:'nudge-'+g.id,v:{m:'',t:`Your league "${g.name}" still needs players. Send your invite code ${g.code||''} to friends, then start the draft.`,at:NOW()}})});
 /*@file js/37-admin-render-router.js*/
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-annx]');if(!b)return;try{localStorage.setItem('vs-ann-x',b.dataset.annx)}catch(_){}render()});
 
@@ -14392,7 +14441,7 @@ function subscribe(){
   const cols={profiles:'profiles',games:'games',verified:'verified',queue:'queue',groups:'groups',fgroups:'fgroups',lineups:'lineups',picks:'picks',mocks:'mocks'};
   Object.entries(cols).forEach(([k,path])=>DB.collection(path).onSnapshot(snap=>{
     const o={};snap.docs.forEach(d=>{o[d.id]=Object.assign({},d.data(),{id:d.id})});
-    if(k==='profiles')Object.values(o).forEach(fixProfilePos);
+    if(k==='profiles'){Object.values(o).forEach(fixProfilePos);if(!window.__dataAt)window.__dataAt=performance.now()}   /* first data in: app load time (useLoadTime) */
     if(k==='groups'||k==='fgroups')Object.values(o).forEach(g=>lgTrim(g,k));
     S[k]=o;S.loaded[k]=true;touch();
   },err=>{S.err[k]=err&&err.code;S.loaded[k]=true;touch()}));

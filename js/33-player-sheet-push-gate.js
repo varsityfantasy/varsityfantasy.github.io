@@ -276,8 +276,16 @@ const useOn=()=>ME.uid&&ME.mode==='live'&&!VA&&!ME.admin;   /* v541: was !ME.adm
 async function useLoad(){if(USE.doc||USE.loading||!useOn())return;USE.loading=true;
   try{const s=await DB.doc('data/users/'+ME.uid+'/usage').get();const d=(s.exists&&s.data())||{};
     USE.doc={...d,first:d.first||NOW(),last:NOW(),dev:matchMedia('(max-width:759px)').matches?'phone':'desktop',days:d.days||{},ses:d.ses||{},ads:d.ads||{},tv:d.tv||{},tc:d.tc||{}};
-    const k=useDay();USE.doc.ses[k]=(+USE.doc.ses[k]||0)+1;USE.dirty=true;useSave()}catch(_){}USE.loading=false}
+    const k=useDay();USE.doc.ses[k]=(+USE.doc.ses[k]||0)+1;USE.dirty=true;useLoadTime();useSave()}catch(_){}USE.loading=false}
 function useSave(){if(!USE.doc||!USE.dirty||!useOn())return;USE.dirty=false;USE.doc.last=NOW();DB.doc('data/users/'+ME.uid+'/usage').set(USE.doc).catch(()=>{USE.dirty=true})}
+/* v1000 (owner dashboard): also counted in the usage doc: inv {day: invites shared}, vb {day: Varsity Bowl games finished},
+   lt [last 20 app opens: {t, ms = page loaded or first data in (the later), pg, dt, dev}] */
+function useBump(f){if(!USE.doc)return;const k=useDay(),o=USE.doc[f]||(USE.doc[f]={});o[k]=(+o[k]||0)+1;USE.dirty=true}
+const useDev=()=>{const u=navigator.userAgent,app=(/iPhone|iPad/.test(u)&&!/Safari\//.test(u))||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  return (/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Macintosh/.test(u)?'Mac':/Windows/.test(u)?'Windows':'Other')+(app?' app':'')};
+function useLoadTime(){if(!USE.doc||USE.ltDone)return;const n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],pg=n?Math.round(n.loadEventEnd||n.domContentLoadedEventEnd||0):0,dt=Math.round(window.__dataAt||0);
+  if(!pg&&!dt)return;USE.ltDone=1;USE.doc.lt=(USE.doc.lt||[]).concat([{t:NOW(),ms:Math.max(pg,dt),pg,dt,dev:useDev()}]).slice(-20);USE.dirty=true}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act]');if(t&&/^(smsInv|pklInv|refShare|refCopy)$/.test(t.dataset.act))useBump('inv')},true);
 function useAd(){if(!USE.doc)return;const k=useDay();USE.doc.ads[k]=(+USE.doc.ads[k]||0)+1;USE.dirty=true;useSave()}
 ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,()=>{USE.lastAct=Date.now()},{passive:true,capture:true}));
 /* which part of the app is on screen: the tab, plus the sub-tab for Stats, Leagues and Minigames */

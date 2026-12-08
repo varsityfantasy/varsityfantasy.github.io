@@ -46,7 +46,27 @@ function dashData2(D){
   const hasLineup=u=>{const l=(S.lineups[u]||{}).g;return !!(l&&Object.keys(l).length)};
   const played=u=>{const p=S.picks[u]||{};return !!(Object.keys(betsOf(u)).length||Object.keys(propsOf(u)).length||Object.keys(fcDoc(u)).length||p.sim||p.rc||p.fg)};
   const demo=ME.mode==='demo',P=D.pool,f=(fn,frac)=>demo?Math.round(P.length*frac):P.filter(r=>{try{return fn(r)}catch(_){return false}}).length;
-  const funnel=[['Created an account',P.length],['Made a profile',f(r=>!!(S.profiles[r.uid]||r.demo),.92)],['Played a minigame',f(r=>played(r.uid),.71)],['Joined a league',f(r=>inLeague(r.uid),.48)],['Set a lineup',f(r=>hasLineup(r.uid),.37)],['Watched a sponsor video',f(r=>(+adOf(r.uid).t||0)>0||(r.u&&Object.keys(r.u.ads||{}).length),.58)]];
+  /* v1000: + Opened a pack, + Came back a week later (active 7+ days after joining). The sponsor video line is not a step: it stays last */
+  const backWk=r=>{const j=joinDay(r);return !!j&&actDays(r).some(d=>(new Date(d)-j)/dayMs>=7)};
+  const funnel=[['Created an account',P.length],['Made a profile',f(r=>!!(S.profiles[r.uid]||r.demo),.92)],['Opened a pack',f(r=>(+invOf(r.uid).n||0)>0,.8)],['Played a minigame',f(r=>played(r.uid),.71)],['Joined a league',f(r=>inLeague(r.uid),.48)],['Set a lineup',f(r=>hasLineup(r.uid),.37)],['Came back a week later',f(backWk,.3)],['Watched a sponsor video',f(r=>(+adOf(r.uid).t||0)>0||(r.u&&Object.keys(r.u.ads||{}).length),.58)]];
+  /* v1000: invites shared (texted / copied / shared links), counted from this version on */
+  const inRng=o=>D.days.reduce((a,d)=>a+(+(o||{})[d]||0),0);
+  const invA={n:0,people:0,day:{}};P.forEach(r=>{const o=r.u&&r.u.inv;if(!o)return;const n=inRng(o);if(n){invA.n+=n;invA.people++}for(const d of D.days)if(o[d])invA.day[d]=(invA.day[d]||0)+(+o[d])});
+  if(demo){invA.n=23;invA.people=9;D.days.slice(-14).forEach((d,i)=>{invA.day[d]=Math.round(rng(70+i)()*4)})}
+  /* v1000: app load time, from each person's last 20 opens (ms until the page has loaded and the first data is in) */
+  const ltL=[];P.forEach(r=>{for(const x of (r.u&&r.u.lt)||[])if(x&&x.ms>0&&x.ms<6e4&&dKey(new Date(x.t))>=D.days[0])ltL.push({...x,uid:r.uid})});
+  if(demo){const g=rng(81);['iPhone app','iPhone','Android','Mac','iPhone app','iPhone'].forEach((dev,i)=>{for(let k=0;k<6;k++)ltL.push({t:Date.now()-k*36e5,ms:Math.round(900+g()*2600+(dev==='Android'?1500:0)),dev,uid:'d'+i})})}
+  const q=(a,p)=>{if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]};
+  const ltBy={};ltL.forEach(x=>{(ltBy[x.dev]=ltBy[x.dev]||[]).push(x.ms)});
+  const ltA={n:ltL.length,people:new Set(ltL.map(x=>x.uid)).size,med:q(ltL.map(x=>x.ms),.5),p90:q(ltL.map(x=>x.ms),.9),
+    dev:Object.entries(ltBy).map(([d,a])=>({d,n:a.length,med:q(a,.5),p90:q(a,.9)})).sort((a,b)=>b.med-a.med),slow:ltL.slice().sort((a,b)=>b.ms-a.ms).slice(0,8)};
+  /* v1000: Varsity Bowl: people who played (time on the Bowl tab, all history) and games finished (counted from this version on) */
+  const vbT=(r,days)=>{let t=0;const tv=(r.u&&r.u.tv)||{};for(const d of days||Object.keys(tv))t+=+((tv[d]||{})['mg:vb'])||0;return t};
+  const vbA={all:0,rng:0,games:0,gamesAll:0,day:{},tops:[]};
+  P.forEach(r=>{const ta=vbT(r),tr=vbT(r,D.days),o=(r.u&&r.u.vb)||{},ga=Object.values(o).reduce((a,v)=>a+(+v||0),0),gr=inRng(o);
+    if(ta||ga)vbA.all++;if(tr||gr)vbA.rng++;vbA.games+=gr;vbA.gamesAll+=ga;for(const d of D.days)if(o[d])vbA.day[d]=(vbA.day[d]||0)+(+o[d]);if(ga||ta)vbA.tops.push({uid:r.uid,g:ga,t:ta})});
+  vbA.tops.sort((a,b)=>b.g-a.g||b.t-a.t);
+  if(demo){vbA.all=31;vbA.rng=18;vbA.games=64;vbA.gamesAll=140;D.days.slice(-14).forEach((d,i)=>{vbA.day[d]=Math.round(rng(90+i)()*9)})}
   /* busy hours: seconds by weekday and hour */
   const hr={};P.forEach(r=>{const h=r.u&&r.u.hr;if(h)for(const [k,v] of Object.entries(h))hr[k]=(hr[k]||0)+(+v||0)});
   if(demo&&!Object.keys(hr).length){const g=rng(12);for(let d=0;d<7;d++)for(let h=0;h<24;h++){const base=(h>=15&&h<=22?1:h>=7&&h<=9?.45:h<6?.03:.25)*(d===5?1.7:d===6||d===0?1.2:1);hr[d+'-'+h]=Math.round(base*(400+g()*500))}}
@@ -84,7 +104,7 @@ function dashData2(D){
   const lg=L.map(g=>{const m=Object.keys(g.members||{}).filter(u=>g.members[u]).length,pk=g.kind==='pk',fmt=pk?'Pick ’em':lgMode(g)==='budget'?'Budget':'Snake draft',
       di=pk?{status:'off'}:draftInfo(g),done=di.status==='done'||(di.status==='off'&&m>=2);
     const st=di.status==='done'?'Drafted':di.status==='live'?`Started, ${di.i||0} of ${di.total} picks`:di.status==='off'?'No draft':'Not started';
-    return {id:g.id,name:g.name||'League',m,fmt,st,lu:g.lineups||0,made:g.createdAt||g.at||null,health:done?'Completed':'Needs players'}});
+    return {id:g.id,name:g.name||'League',m,fmt,st,lu:g.lineups||0,made:g.createdAt||g.at||null,own:g.ownerId,code:g.code,health:done?'Completed':'Needs players'}});
   /* errors in range */
   const errs=[];Object.entries((DASH.ex&&DASH.ex.err)||{}).forEach(([uid,list])=>list.forEach(e=>{if(e&&e.t&&dKey(new Date(e.t))>=D.days[0])errs.push({...e,uid})}));errs.sort((a,b)=>b.t<a.t?-1:1);
   const byMsg={};errs.forEach(e=>{const k=e.m.slice(0,120);(byMsg[k]=byMsg[k]||{m:k,n:0,u:new Set(),last:e.t,v:e.v}).n++;byMsg[k].u.add(e.uid)});
@@ -100,7 +120,7 @@ function dashData2(D){
   const gaps=[];Object.keys(teamWk).forEach(sc=>{const key=AL[nz(sc)]||nz(sc),list=playedBy[key]||[];const miss=list.filter(g=>!teamWk[sc].has(g.w)).map(g=>g.w).sort((a,b)=>a-b);if(miss.length)gaps.push({sc,miss,of:list.length})});
   gaps.sort((a,b)=>b.miss.length-a.miss.length);
   const pend=Object.values(S.games||{}).reduce((a,g)=>a+Object.values((g&&g.weeks)||{}).filter(x=>x&&x.ver==='self').length,0);
-  return {ret:{d1:ret(1),d7:ret(7),d30:ret(30)},weeks,wkNew,wkRet,cohorts,funnel,hr,as,tok,pkA,gfA,hbA,lg,errs,byMsg:Object.values(byMsg).sort((a,b)=>b.n-a.n),health:{noScore,noStats,gaps,pend,updated:MP?MP.updated:'',through:MP?MP.through:'',players:mp.length}};
+  return {ret:{d1:ret(1),d7:ret(7),d30:ret(30)},weeks,wkNew,wkRet,cohorts,funnel,invA,ltA,vbA,hr,as,tok,pkA,gfA,hbA,lg,errs,byMsg:Object.values(byMsg).sort((a,b)=>b.n-a.n),health:{noScore,noStats,gaps,pend,updated:MP?MP.updated:'',through:MP?MP.through:'',players:mp.length}};
 }
 function admStack(labels,series){const W=640,H=220,P={l:36,r:8,t:12,b:26},w=W-P.l-P.r,h=H-P.t-P.b,n=labels.length,tot=labels.map((_,i)=>series.reduce((a,s)=>a+s.v[i],0)),mx=Math.max(2,...tot),Y=x=>h*x/mx,bw=w/n;
   return `<svg viewBox="0 0 ${W} ${H}" class="adm-chart">${[0,.5,1].map(f=>`<line x1="${P.l}" x2="${W-P.r}" y1="${P.t+h-h*f}" y2="${P.t+h-h*f}" stroke="#16241D"/><text x="${P.l-8}" y="${P.t+h-h*f+4}" text-anchor="end" class="adm-ax">${Math.round(mx*f)}</text>`).join('')}

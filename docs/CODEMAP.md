@@ -168,16 +168,17 @@ dxModel, dxOwner, dxMine, dxRP, dxLeft, dxFull, dxShort, dxOpen, dxFits, _dxR, d
 ## js/32-me-account-desk.js (32 KB)
 meP, viewMeAll, viewAccount, viewMe, viewMe0, entryFields, pendHTML, csvPreviewHTML, viewDesk, lineupAction, projCard, noGameWk, endWk, twinOf, drawerHTML
 
-## js/33-player-sheet-push-gate.js (31 KB)
-openPlayer, SHEET, sheetPush, sheetClose, closePlayer, refreshDrawer, NT_KINDS, PUSH_OFF, ntPhoneOK, VAPID_PUB, b64u, pushSrv, pushSync, pushOff, ntPhoneAsk, PUSH_CATS, pushCats, quietOf, inQuiet, hr12, firstWin, pushAskMaybe, ntPush, ntPrefs, ntSave, ntSettingsHTML, openNotes, closeNotes, writeSeen, seenInit, stWatchNew, maybeInitSeen, cardPreview, RKP, rkPvFill, cardBlob, ROLES, OTHER, G, shareHTML, gateHTML, manageHTML, gateSchool, updateGate, openGate, closeGate, onGateInput, gateGo, gateWithdraw, USE, useDay, useOn, useLoad, useSave, useAd, useTab, DASH, admAll, dashLoad
+## js/33-player-sheet-push-gate.js (32 KB)
+openPlayer, SHEET, sheetPush, sheetClose, closePlayer, refreshDrawer, NT_KINDS, PUSH_OFF, ntPhoneOK, VAPID_PUB, b64u, pushSrv, pushSync, pushOff, ntPhoneAsk, PUSH_CATS, pushCats, quietOf, inQuiet, hr12, firstWin, pushAskMaybe, ntPush, ntPrefs, ntSave, ntSettingsHTML, openNotes, closeNotes, writeSeen, seenInit, stWatchNew, maybeInitSeen, cardPreview, RKP, rkPvFill, cardBlob, ROLES, OTHER, G, shareHTML, gateHTML, manageHTML, gateSchool, updateGate, openGate, closeGate, onGateInput, gateGo, gateWithdraw, USE, useDay, useOn, useLoad, useSave, useBump, useDev, useLoadTime, useAd, useTab, DASH, admAll, dashLoad
 
-## js/34-admin-dashboard.js (38 KB)
+## js/34-admin-dashboard.js (41 KB)
 dKey, ON_MS, fmtExact, fmtDur, dashData, refAdm, ADM_NAV, ADM_GROUPS, ADM_DESC, ADM_MAIN, admIco, admAgo, admSpark, admBars, admDonut, admHTML
 
-## js/35-admin-tabs-controls.js (31 KB)
+## js/35-admin-tabs-controls.js (33 KB)
 TAB_NAMES, TAB_MORE, admWhere, tabName, useAdStart, ERRQ, logErr, dashLoadExtra, remList, remDone, dashData2, admStack, admHeat, admAlerts, CTL, ctlNote, ctlName, ctlCardRes, ctlResHTML, viewControls, ctlHTML
 
-## js/36-admin-pages-weekly.js (30 KB)
+## js/36-admin-pages-weekly.js (32 KB)
+_v1000 (owner): nudge a commissioner whose league has needed players for 3+ days (Admin > Leagues)_
 AGL_FROM, ctlSave, admPages, dashWeekly
 
 ## js/37-admin-render-router.js (29 KB)

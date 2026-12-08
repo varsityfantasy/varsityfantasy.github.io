@@ -133,7 +133,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v996 · Dec 7';</script>
+<script>const APP_BUILD='v997 · Dec 7';</script>
 <script src="js/01-core-logos-sections.js"></script>
 <script src="js/02-section-map-schools.js"></script>
 <script src="js/03-auth-setup.js"></script>
@@ -213,7 +213,7 @@ runInvite();
     if(!myProfile())return;
     clearInterval(t);try{sessionStorage.removeItem('vs-pending')}catch(_){}
     location.hash='groups';
-    if(p.k==='create'){window.__pendMode=p.m;window.__pendRoster=p.r;await createGroup('groups',p.n,'gi');window.__pendMode=null;window.__pendRoster=null}
+    if(p.k==='create'){window.__pendMode=p.m;window.__pendRoster=p.r;window.__pendSize=p.s;await createGroup('groups',p.n,'gi');window.__pendMode=null;window.__pendRoster=null;window.__pendSize=null}
     else if(p.k==='join')await joinGroup('groups',p.c,'gi');
   },400);
   setTimeout(()=>clearInterval(t),300000);

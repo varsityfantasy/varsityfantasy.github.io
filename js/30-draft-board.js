@@ -10,6 +10,7 @@ function viewGroups0(){
         <button class="btn fz-go" type="button" data-act="lgStep" data-v="2">Next</button></div>
       <div class="lg5-st" data-s="2"><h2>How do you want to play?</h2><p>Pick a format. Everything else starts on the usual settings.</p>
         <div class="lg-modes" role="radiogroup" aria-label="League format">${md('draft','Snake draft','Take turns picking real players. Each player is on one team.')}${md('pk','Weekly Pick ’em','Pick the winner of every game. Best percent correct wins. No draft.')}${md('budget','Budget','Build a team under '+money(CAP_FULL)+'. Friends can pick the same players.')}</div>
+        <label class="lg5-size"><span><b>Teams</b><small>The league is full once this many have joined.</small></span><select id="new-size" aria-label="Number of teams">${Array.from({length:LG_MAX-1},(_,i)=>i+2).map(n=>`<option value="${n}"${n===(+cl.size||LG_SIZE)?' selected':''}>${n}</option>`).join('')}</select></label>
         <details class="ro-wrap lg5-ro" id="ro-new-d"${cl.roOpen?' open':''}><summary><span><b>Roster spots</b><small id="ro-new-sum">${esc(rosterText(cl.ro||ROSTER_DEFAULT))}</small></span><em>Edit</em></summary><p>Bench players do not score. Swap them into a starting spot any time after the draft.</p>${rosterPickerHTML('ro-new',cl.ro||ROSTER_DEFAULT)}</details>
         ${areaSel('new-sec',cl.sec||secOfProfile(myProfile()))}
         <button class="btn fz-go" type="submit">Create league</button></div></form>`;
@@ -114,7 +115,7 @@ function viewGroups0(){
   const head=`<div class="lg5-hd"><div class="fz-bar fz-top"><div class="fz-sww"><button class="lg5-nm" data-act="lgMenu" aria-haspopup="menu" aria-expanded="${!!UI.lgMenu}" aria-label="${esc(g.name)}. Switch league"><span>${esc(g.name)}</span>${FZI.caret}</button>${menu}</div><button class="fz-chip" data-act="ltab" data-v="mock">${FZI.mock}Mock draft</button></div><p>${meta}</p></div>`;
   const preMu=`<section class="fz-mu"><div class="fz-meta"><span>Week ${cw}</span><span>${ids.length<2?'Waiting for teams':'After the draft'}</span></div><p class="fz-msg">${ids.length<2?`You need at least one opponent. Send your friends the invite code <b class="lg-code">${esc(g.code)}</b>.`:'Matchups start once the draft is done. Each week you face one team, and the higher lineup total wins.'}</p>${ids.length<2?`<div class="fz-ib"><button class="fz-chip" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy code</button></div>`:''}</section>`;
   const invCard=`<section class="lg5-inv"><div class="lg5-code"><span><small>Invite code</small><code id="code">${esc(g.code)}</code></span><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy</button></div>
-      <p>Friends tap Join with code in Fantasy and type it in. ${ids.length} ${ids.length===1?'team':'teams'} so far, up to ${LG_MAX}.</p>${ids.length<LG_MAX?`<button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button>`:''}</section>`;
+      <p>Friends tap Join with code in Fantasy and type it in. ${ids.length} ${ids.length===1?'team':'teams'} so far, up to ${lgCap(g)}.</p>${ids.length<lgCap(g)?`<button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button>`:''}</section>`;
   const setRow=UI.lgSet?lgSettingsHTML(g):`<button class="fz-more" data-act="lgSet" aria-expanded="false"><span><b>League settings</b><small>Format, roster, draft, playoffs and scoring rules</small></span>${FZI.chev}</button>`;
   const rc=refCard(),foot=`<div class="lg-foot"><span class="muted">${own?'You started '+esc(g.name)+'. Deleting it removes it for every team.':'You can rejoin later with the invite code.'}</span><button class="btn sm danger" data-act="${own?'delGroup':'leaveGroup'}" data-coll="groups" data-id="${esc(g.id)}">${own?'Delete league':'Leave league'}</button></div>`;
   const pane=tab==='lineup'?luSec+tradesHTML(g)
@@ -158,8 +159,9 @@ function boardHTML(g,di){
   return `<div class="scroll"><table class="dboard"><thead><tr><th></th>${di.order.map(u=>`<th>${esc(u===ME.uid?'You':nm(u))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 /* draft slots: before the draft, each member can claim a pick number (1..teams). Earliest claim wins a tie; open
-   spots are filled at random when the owner starts the draft. Leagues hold up to LG_MAX teams. */
-const LG_MAX=32;
+   spots are filled at random when the owner starts the draft. Leagues hold up to LG_MAX teams.
+   v997 (owner): the creator picks the league size (2 to LG_MAX, default LG_SIZE), saved as g.size; leagues made before hold LG_MAX. */
+const LG_MAX=32,LG_SIZE=12,lgCap=g=>Math.min(LG_MAX,Math.max(2,Math.floor(+(g&&g.size))||LG_MAX));
 function slotClaims(g,ids){const N=ids.length,sl=(g.draft&&g.draft.slots)||{},by={};
   Object.entries(sl).filter(([u,x])=>x&&g.members[u]&&x.n>=1&&x.n<=N).sort((a,b)=>(a[1].at||0)-(b[1].at||0))
     .forEach(([u,x])=>{if(!by[x.n]&&!Object.values(by).includes(u))by[x.n]=u});return by}
@@ -169,7 +171,7 @@ function slotGridHTML(g,ids){const N=ids.length,by=slotClaims(g,ids),mine=Object
       return u?`<button class="dslot ${u===ME.uid?'me':'taken'}" data-act="drSlot" data-n="${n}" ${u===ME.uid?'':'disabled'} aria-label="Pick ${n}: ${esc(u===ME.uid?'you':nm(u))}"><i>${n}</i>${av(nm(u),u,24)}<span>${esc(u===ME.uid?'You':nm(u))}</span></button>`
         :`<button class="dslot open" data-act="drSlot" data-n="${n}" aria-label="Take pick ${n}"><i>${n}</i><span>Open</span></button>`}).join('')}</div>
     ${(()=>{const left=ids.filter(u=>!Object.values(by).includes(u));return left.length?`<p class="dslot-left"><span>Still choosing:</span> ${left.map(u=>esc(u===ME.uid?'You':nm(u))).join(', ')}</p>`:''})()}
-    <p class="muted">${R_TXT(g)} Open spots are filled at random when the draft starts. ${ids.length} of ${LG_MAX} teams.</p>`}
+    <p class="muted">${R_TXT(g)} Open spots are filled at random when the draft starts. ${ids.length} of ${lgCap(g)} teams.</p>`}
 const R_TXT=g=>`${draftRounds(g)} rounds in snake order: the last pick of a round picks first in the next.`;
 function draftRoomHTML(g){
   const di=draftInfo(g);if(di.status==='off')return '';

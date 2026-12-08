@@ -49,13 +49,13 @@ classes: .pko* (73), .pks* (68), .tc* (9), .ctl* (8), .ban* (6), .tcx* (5), .ax*
 classes: .wl* (7), .rk* (7), .chips* (6), .hdr* (4), .br* (3), .mast* (3), .wkt* (3), .chip* (2), .qh* (2), .tk* (2), .bt* (2), .rw* (2), .rkt* (2), .h* (1)
 
 ## css/16-nav.css (14 KB)
-classes: .fz* (134), .mast* (29), .hdr* (7), .tp* (6), .brand* (4), .logo* (3), .tabs* (2), .sport* (2), .lg* (2), .tab* (1), .wk* (1), .bell* (1), .av* (1), .crest* (1)
+classes: .fz* (141), .mast* (29), .hdr* (7), .tp* (6), .brand* (4), .logo* (3), .tabs* (2), .sport* (2), .lg* (2), .tab* (1), .wk* (1), .bell* (1), .av* (1), .crest* (1)
 
 ## css/17-stats-tab.css (19 KB)
 classes: .t2* (210), .lg* (9), .pos* (6), .bd* (4), .hd* (4), .usm* (4), .tm* (3), .mn* (3), .pn* (3), .av* (2), .tx* (2), .x* (2), .v* (2), .st* (2)
 
-## css/18-me-tab.css (34 KB)
-classes: .me5* (104), .lg5* (75), .lg* (58), .t2* (37), .btn* (21), .chip* (17), .card* (15), .tm* (14), .lk* (12), .me* (11), .inv5* (9), .pw* (9), .pr* (9), .refc* (9)
+## css/18-me-tab.css (35 KB)
+classes: .me5* (104), .lg5* (80), .lg* (58), .t2* (37), .btn* (21), .chip* (17), .card* (15), .tm* (14), .lk* (12), .me* (11), .inv5* (9), .pw* (9), .pr* (9), .refc* (9)
 
 ## js/01-core-logos-sections.js (29 KB)
 $, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
@@ -158,7 +158,7 @@ t2Where, t2Ov, t2Pw, _t2R, t2Up, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpen
 _---------- league formats ----------_
 CAP, capOf, lgMode, _prc, _prcX, priceOf, money, spent, BD_MIN, budgetFor, budgetCard, autoBuild, draftInfo, ownerOf, lineupHTML, tradesOn, trArr, planSide, dropsNeeded, trLocked, tradeProblem, trNames, tradesHTML, CHAT_MAX, chatLogHTML, refreshChat, sendChat, recapData, recapText, weeklyHTML, chatHTML, matchupsHTML, FZI, viewGroups, fzPosCls, fzLogo, fzWkGames, wkProj, fzWkPts, fzGameLine, fzBestFA, fzLineupHTML
 
-## js/30-draft-board.js (29 KB)
+## js/30-draft-board.js (30 KB)
 viewGroups0, DCLOCK, ordinal, pickStart, clockLeft, openSlots, draftedSet, autoChoice, picksUntil, gradeOf, boardHTML, LG_MAX, slotClaims, slotGridHTML, R_TXT, draftRoomHTML, soundToggle, DX_POSF, DX_FLEX, dxPosOk, dxPosL, dxChip, dxLogo, dxLast, dxClk, DXI, dxIc
 
 ## js/31-draft-room.js (30 KB)
@@ -188,7 +188,7 @@ _v311: logged-out visitors only see the login screen (and the privacy policy)_
 guestGate, invText, smsInvite, copyText, DL
 
 ## js/39-groups-profile-boot.js (31 KB)
-makeCode, lgStep, lgKeep, createGroup, joinGroup, cfmFn, confirmBox, stakeOk, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, meFirst, subscribe, VBAPP, vbAppBack, vbAppStart, boot
+makeCode, lgStep, lgKeep, newSize, createGroup, joinGroup, cfmFn, confirmBox, stakeOk, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, meFirst, subscribe, VBAPP, vbAppBack, vbAppStart, boot
 
 ## js/40-ads-start.js (10 KB)
 newPassword, adGrant, ADMOB, _amInit, adNative, adPlay, sportCut

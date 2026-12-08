@@ -324,13 +324,15 @@ function fzBestFA(g,uid,s){
 function fzLineupHTML(g,uid){
   const cw=CURW(),ro=lineupOf(g.id,uid),mine=uid===ME.uid&&ME.mode!=='readonly',mode=lgMode(g),di=draftInfo(g);
   const canAdd=mine&&(mode==='budget'||di.status==='done');   /* during the draft, picks happen in the draft room */
-  const ST=slotsOf(g).filter(s=>!s.bench);
-  const rows=ST.map(s=>{
-    const p=pByKey(ro[s.k]),lab=s.k==='FLEX'?'FLX':s.label;
-    if(!p){const fa=canAdd?fzBestFA(g,uid,s):null,what=s.k==='FLEX'?'Flex':s.label;
+  /* v997 (owner): the bench shows under the starters as part of the team; it never counts toward the matchup score */
+  const SL=slotsOf(g),ST=SL.filter(s=>!s.bench),BN=SL.filter(s=>s.bench);
+  let bnHint=0;   /* the free-agent hint shows on the first empty bench spot only */
+  const row=s=>{
+    const p=pByKey(ro[s.k]),lab=s.bench?'BN':s.k==='FLEX'?'FLX':s.label;
+    if(!p){const fa=canAdd&&!(s.bench&&bnHint++)?fzBestFA(g,uid,s):null,what=s.bench?'Bench spot':s.k==='FLEX'?'Flex':s.label;
       return `<li class="fz-e${canAdd?' on':''}"><span class="fz-ps">${esc(lab)}</span><span class="fz-slot" aria-hidden="true"></span><div class="fz-nm"><b>${esc(what)} is empty</b><small>${canAdd?(fa?`Best free agent: ${esc(fa.name)}, ${f1(wkProj(fa,cw))}`:'Pick anyone who fits this spot'):mode==='draft'&&di.status!=='done'?'Fills during the draft':'Empty'}</small></div>${canAdd?`<button class="fz-add" data-act="lgPick" data-slot="${s.k}" aria-label="Add a player at ${esc(what)}">Add</button>`:''}</li>`}
     const gm=p.games[cw-1],v=f1(fzWkPts(p,cw));
     return `<li><button class="fz-row" data-act="player" data-id="${esc(p.key)}"><span class="fz-ps ${fzPosCls(p)}">${esc(lab)}</span>${fzLogo(p.school)}<span class="fz-nm"><b>${esc(p.name)}</b><small>${fzGameLine(p,cw)}</small></span><span class="fz-pj${gm?' in':''}">${v}<small>${gm?'pts':'proj'}</small></span></button></li>`;
-  }).join('');
-  return `<ol class="fz-lu">${rows}</ol>`;
+  };
+  return `<ol class="fz-lu">${ST.map(row).join('')}</ol>`+(BN.length?`<div class="fz-bn-h"><b>Bench</b><small>Doesn’t count toward your score</small></div><ol class="fz-lu fz-bn">${BN.map(row).join('')}</ol>`:'');
 }

@@ -49,15 +49,17 @@ function lgStep(n){const f=document.getElementById('create-form'),i=document.get
   window.scrollTo(0,0);if(n===1)i.focus()}
 function lgKeep(e){const f=e.target&&e.target.closest&&e.target.closest('#create-form');if(!f)return;const c=UI.cl||(UI.cl={step:1});areaSync('new-sec');
   const i=document.getElementById('new-name'),m=f.querySelector('input[name=lg-mode]:checked'),sc=document.getElementById('new-sec');
-  c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
+  c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sz=document.getElementById('new-size');if(sz)c.size=+sz.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
 document.addEventListener('input',lgKeep);document.addEventListener('change',lgKeep);
 document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('#mk-sec-f')){areaSync('mk-sec');const v=document.getElementById('mk-sec');if(v)UI.mk.set.sec=v.value}});
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='ro-new-d'&&UI.cl)UI.cl.roOpen=e.target.open},true);
+/* the team count chosen on step 2 of New league (or carried through sign-up) */
+const newSize=()=>{const e=document.getElementById('new-size');return Math.min(LG_MAX,Math.max(2,+(window.__pendSize||(e&&e.value)||LG_SIZE)))};
 async function createGroup(coll,name,stateKey){
   if(needJoin('start a league'))return;
   const code=makeCode(name,'GRP'),now=NOW();
   let ref=null;
-  const ok=await act(async()=>{ref=await DB.collection(coll).add(Object.assign({name,code,ownerId:ME.uid,createdAt:now,sec:newSec('new-sec'),members:{[ME.uid]:now}},coll==='groups'?(()=>{const md=(window.__pendMode||(document.querySelector('input[name=lg-mode]:checked')||{}).value)==='budget'?'budget':'draft';return {mode:md,roster:cleanRoster(window.__pendRoster||readRoster('ro-new'))}})():{}))},'League created. Share code '+code);
+  const ok=await act(async()=>{ref=await DB.collection(coll).add(Object.assign({name,code,ownerId:ME.uid,createdAt:now,sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()},coll==='groups'?(()=>{const md=(window.__pendMode||(document.querySelector('input[name=lg-mode]:checked')||{}).value)==='budget'?'budget':'draft';return {mode:md,roster:cleanRoster(window.__pendRoster||readRoster('ro-new'))}})():{}))},'League created. Share code '+code);
   if(ok&&ref){UI[stateKey]=ref.id;UI.member=null}
 }
 async function joinGroup(coll,code,stateKey,quiet){
@@ -65,7 +67,7 @@ async function joinGroup(coll,code,stateKey,quiet){
   if(!code){say('Enter an invite code');return}
   /* join through the server so non-members never need write access to a league (falls back if the function is not installed) */
   if(typeof SB!=='undefined'&&SB&&ME.mode==='live'){let r=null;try{r=await SB.rpc('join_league',{p_coll:DB.collection(coll).path,p_code:code})}catch(_){}
-    if(r&&r.error&&/full/i.test(r.error.message||'')){say('That league is full ('+LG_MAX+' teams max)');return}
+    if(r&&r.error&&/full/i.test(r.error.message||'')){say('That league is full');return}
     if(r&&!r.error){if(!r.data){if(quiet)return 'nf';say('No league found for that code');return}UI[stateKey]=r.data;UI.member=null;say('Joined the league');render();return}}
   let snap;
   try{snap=await DB.collection(coll).where('code','==',code).get()}catch(_){say('Could not look that code up. Try again.');return}
@@ -73,7 +75,7 @@ async function joinGroup(coll,code,stateKey,quiet){
   if(!d){if(quiet)return 'nf';say('No league found for that code');return}
   const g=d.data();
   if(g.members&&g.members[ME.uid]){say('You are already in that league');UI[stateKey]=d.id;render();return}
-  if(coll==='groups'&&Object.keys(g.members||{}).length>=LG_MAX){say('That league is full ('+LG_MAX+' teams max)');return}
+  if((g.size||coll==='groups')&&Object.keys(g.members||{}).length>=lgCap(g)){say('That league is full ('+lgCap(g)+' teams)');return}
   const ok=await act(()=>upsert(coll+'/'+d.id,{members:{[ME.uid]:NOW()}}),'Joined '+g.name);
   if(ok){UI[stateKey]=d.id;UI.member=null}
 }
@@ -81,9 +83,9 @@ document.addEventListener('submit',async e=>{
   e.preventDefault();
   const id=e.target.id;
   if(id==='create-form'){if(e.target.dataset.step!=='2'){lgStep(2);return}const n=$('#new-name').value.trim();if(!n){lgStep(1);say('Give your league a name first');return}
-    if(!myProfile()){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'create',n,m:(document.querySelector('input[name=lg-mode]:checked')||{}).value||'draft',r:readRoster('ro-new')}))}catch(_){}}
+    if(!myProfile()){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'create',n,m:(document.querySelector('input[name=lg-mode]:checked')||{}).value||'draft',r:readRoster('ro-new'),s:newSize()}))}catch(_){}}
     UI.lgp=null;if((document.querySelector('input[name=lg-mode]:checked')||{}).value==='pk'){if(needJoin('start a league'))return;const now=NOW();let ref=null;
-      const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,createdAt:now,kind:'pk',sec:newSec('new-sec'),members:{[ME.uid]:now}})},'League created. Send your friends the code.');
+      const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,createdAt:now,kind:'pk',sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()})},'League created. Send your friends the code.');
       if(ok&&ref){UI.pkli=ref.id;UI.lgk='pk';UI.cl=null;UI.lgNew={k:'pk',id:ref.id};render();window.scrollTo(0,0)}return}
     const gi0=UI.gi;await createGroup('groups',n,'gi');if(UI.gi&&UI.gi!==gi0){UI.cl=null;UI.lgNew={k:'g',id:UI.gi};UI.lgTab='matchup'}UI.lgk='';render();window.scrollTo(0,0)}
   else if(id==='join-form'){const c=$('#join-code').value.trim().toUpperCase();if(!myProfile()&&c){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'join',c}))}catch(_){}}

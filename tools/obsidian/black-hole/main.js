@@ -111,9 +111,9 @@ class BlackHoleMap {
   }
   shoot(s, src, dim) {
     const r = Math.random;
-    if (src) { this.shots.push({ s, src, dim, t0: this.t, dur: 3.4, fx: src.x, fy: src.y, fz: src.z }); return; }
+    if (src) { this.shots.push({ s, src, dim, t0: this.t, dur: 6.5, fx: src.x, fy: src.y, fz: src.z }); return; }
     const dx = s.x + (r() - 0.5) * 400, dz = s.z + (r() - 0.5) * 400, L = Math.hypot(dx, dz) || 1, d = 600 + r() * 400;
-    this.shots.push({ s, dim, t0: this.t, dur: 3, fx: s.x + dx / L * d, fy: s.y - 250 - r() * 250, fz: s.z + dz / L * d });
+    this.shots.push({ s, dim, t0: this.t, dur: 5.5, fx: s.x + dx / L * d, fy: s.y - 250 - r() * 250, fz: s.z + dz / L * d });
   }
 
   // ---------- scenery
@@ -318,16 +318,32 @@ class BlackHoleMap {
       if (p >= 1) { sh.s.boost = sh.dim ? 0.4 : 1; if (!sh.dim) this.flashes.push({ s: sh.s, t0: this.t, live: true }); continue; }
       if (p === 0 || (sh.src && !sh.lit)) { sh.lit = true; if (sh.src) sh.src.boost = 0.6; }
       out.push(sh);
-      const s = sh.s, ez = q => sh.src ? q * q * (3 - 2 * q) : q * q;
+      const s = sh.s, ez = q => sh.src ? q * q * (3 - 2 * q) : q * q * (2.2 - 1.2 * q);   // glide in, ease out
       // between two stars the path arcs up and over (a quadratic curve); from space it is a straight dive
       const lift = sh.src ? Math.hypot(s.x - sh.fx, s.z - sh.fz) * 0.35 + 60 : 0;
       const at = q => { const e = ez(q), m = 4 * e * (1 - e); return [sh.fx + (s.x - sh.fx) * e, sh.fy + (s.y - sh.fy) * e - lift * m, sh.fz + (s.z - sh.fz) * e]; };
-      const pts = []; for (let i = 0; i <= 12; i++) { const P = this.proj(...at(Math.max(0, p - 0.25 + 0.25 * i / 12))); if (P) pts.push(P); }
-      if (pts.length < 2) continue; const H = pts[pts.length - 1];
-      x.lineCap = 'round';
-      for (let i = 1; i < pts.length; i++) { const a = i / pts.length; x.strokeStyle = `rgba(255,255,255,${(sh.dim ? 0.4 : 0.95) * a * a})`; x.lineWidth = (0.6 + 1.8 * a) * (sh.dim ? 0.55 : 1) * Math.max(0.7, H[2] * 1.6); x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke(); }
-      const gl = x.createRadialGradient(H[0], H[1], 0, H[0], H[1], 9); gl.addColorStop(0, 'rgba(255,255,255,1)'); gl.addColorStop(1, 'rgba(220,230,255,0)');
-      x.fillStyle = gl; x.beginPath(); x.arc(H[0], H[1], 9, 0, TAU); x.fill();
+      // tail: 28 points over the last 35% of the path, tapering from a bright head to nothing
+      const N = 28, pts = []; for (let i = 0; i <= N; i++) { const P = this.proj(...at(Math.max(0, p - 0.35 + 0.35 * i / N))); if (P) pts.push(P); }
+      if (pts.length < 2) continue; const H = pts[pts.length - 1], k = sh.dim ? 0.45 : 1, sc = Math.max(0.7, H[2] * 1.6);
+      const fade = Math.min(1, p * 6, (1 - p) * 8);   // soft start and end
+      x.lineCap = 'round'; x.globalCompositeOperation = 'lighter';
+      for (let i = 1; i < pts.length; i++) {
+        const a = i / pts.length;
+        x.strokeStyle = `rgba(150,180,255,${0.18 * k * a * fade})`; x.lineWidth = (2 + 7 * a) * k * sc;   // cool outer glow
+        x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke();
+        x.strokeStyle = `rgba(255,255,255,${0.95 * k * a * a * fade})`; x.lineWidth = (0.4 + 1.9 * a) * k * sc;   // white core
+        x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke();
+      }
+      // a few sparks shed behind the head, drifting and fading
+      for (let i = 0; i < 5; i++) { const q = pts[Math.max(0, pts.length - 4 - i * 4)]; if (!q) continue; const w = Math.sin(this.t * 9 + i * 2.1 + sh.t0) * 3;
+        x.fillStyle = `rgba(255,255,255,${0.5 * k * fade * (1 - i / 5)})`; x.beginPath(); x.arc(q[0] + w, q[1] - w * 0.6, 0.9 * sc, 0, TAU); x.fill(); }
+      const R = 14 * k * sc, gl = x.createRadialGradient(H[0], H[1], 0, H[0], H[1], R);
+      gl.addColorStop(0, `rgba(255,255,255,${fade})`); gl.addColorStop(0.25, `rgba(225,235,255,${0.55 * fade})`); gl.addColorStop(1, 'rgba(160,190,255,0)');
+      x.fillStyle = gl; x.beginPath(); x.arc(H[0], H[1], R, 0, TAU); x.fill();
+      const fl = (5 + 2 * Math.sin(this.t * 6 + sh.t0)) * k * sc;   // small 4-point twinkle on the head
+      x.strokeStyle = `rgba(255,255,255,${0.6 * fade})`; x.lineWidth = 0.8;
+      x.beginPath(); x.moveTo(H[0] - fl, H[1]); x.lineTo(H[0] + fl, H[1]); x.moveTo(H[0], H[1] - fl); x.lineTo(H[0], H[1] + fl); x.stroke();
+      x.globalCompositeOperation = 'source-over';
     }
     this.shots = out;
     const keep = [];

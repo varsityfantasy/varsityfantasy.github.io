@@ -71,13 +71,14 @@ function propsHTML(){
 /* ---- Mock drafts: practice against AI teams, or join other people's mock draft ---- */
 S.mocks=S.mocks||{};
 const AI_NAMES=['Blitz Bot','Coach Algo','Auto Al','Pixel Pete','Neural Nate','Sir Sacks-a-Lot','Captain Cache','Deep Dive Dan','Turbo Tom','Quantum Quinn','Byte Bryant'];
-UI.mk={set:{size:8,rounds:rosterCount(ROSTER_DEFAULT),level:'normal',clock:45},id:null,loc:null,tab:'best',pos:'ALL',busy:''};
+UI.mk={set:{size:8,rounds:slotsFromRoster(ROSTER_DEFAULT).length,level:'normal',clock:45},id:null,loc:null,tab:'best',pos:'ALL',busy:''};
 const mkMe=()=>ME.uid||'me';
 /* v973: a mock is either the starting spots only or the full roster with the bench (m.v=ROSTER_V, rounds = that count).
    Mocks made before v973 (no v: rounds 10 = starters, 13 = with bench) keep their old round count so a finished one never reopens. */
 const MK_ST=rosterCount(ROSTER_DEFAULT),MK_ALL=slotsFromRoster(ROSTER_DEFAULT).length;
 const mkBench=m=>m.v===ROSTER_V?m.rounds>MK_ST:m.rounds>=13;
-const mkSlots=m=>slotsFromRoster(ROSTER_DEFAULT).filter(s=>mkBench(m)||!s.bench);
+/* v997 (owner): bench on by default; the bench count is a choice (0 = starters only). rounds = starters + bench spots */
+const mkSlots=m=>{let b=m.v===ROSTER_V?m.rounds-MK_ST:mkBench(m)?99:0;return slotsFromRoster(ROSTER_DEFAULT).filter(s=>!s.bench||b-->0)};
 const mkRounds=m=>m.v===ROSTER_V?mkSlots(m).length:rosterSize0(Object.assign({},ROSTER_OLD,mkBench(m)?{}:{BN:0}));
 const mkGet=()=>UI.mk.id==='local'?UI.mk.loc:(UI.mk.id&&S.mocks[UI.mk.id]?Object.assign({id:UI.mk.id},S.mocks[UI.mk.id]):null);
 const mkName=(t,m)=>t.startsWith('ai')?AI_NAMES[(+t.slice(2)-1)%AI_NAMES.length]+' (AI)':t===mkMe()?'You':nm(t);
@@ -146,7 +147,7 @@ function mkTick(){
 setInterval(()=>{if(!document.hidden)mkTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{mkTick()}catch(_){}});   /* paused while the tab is hidden, catches up at once on return */
 function mkSetChips(){
   const s=UI.mk.set,row=(f,lab,opts)=>`<div class="mk-row"><small class="muted">${lab}</small><div class="chips">${opts.map(([v,l])=>`<button class="chip" data-act="mkSet" data-f="${f}" data-v="${v}" aria-pressed="${s[f]===v}">${l}</button>`).join('')}</div></div>`;
-  return row('size','Teams',[4,6,8,10,12].map(v=>[v,v]))+row('rounds','Rounds',[[MK_ST,MK_ST+' · starters'],[MK_ALL,MK_ALL+' · with bench']])+row('level','AI skill',[['easy','Easy'],['normal','Normal'],['hard','Hard']])+row('clock','Pick clock',[[30,'30 sec'],[45,'45 sec'],[90,'90 sec'],[0,'None']]);
+  return row('size','Teams',[4,6,8,10,12].map(v=>[v,v]))+row('rounds','Bench spots',Array.from({length:MK_ALL-MK_ST+1},(_,i)=>[MK_ST+i,i===0?'0 · starters only':String(i)]))+row('level','AI skill',[['easy','Easy'],['normal','Normal'],['hard','Hard']])+row('clock','Pick clock',[[30,'30 sec'],[45,'45 sec'],[90,'90 sec'],[0,'None']]);
 }
 function mkHome(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',now=NOW(),day=864e5;

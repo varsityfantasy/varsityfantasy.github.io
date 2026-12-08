@@ -3675,6 +3675,8 @@ body:not([data-view="league"]) .mast-tick,body:not([data-view="league"]) .mast-y
 .fz-lu{list-style:none;margin:0;padding:0}
 .fz-lu li{border-bottom:1px solid rgba(26,45,82,.6)}
 .fz-lu li:last-child{border-bottom:0}
+.fz-bn-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 2px;padding-top:10px;border-top:1px dashed var(--line)}.fz-bn-h b{font:800 .8rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}.fz-bn-h small{font-size:.72rem;color:var(--muted)}
+.fz-bn .fz-pj{color:var(--muted)}.fz-bn .fz-row{min-height:46px}
 .fz-row,.fz-e{display:grid;grid-template-columns:40px 28px minmax(0,1fr) auto;align-items:center;width:100%;min-height:54px;padding:6px 0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
 .fz-e{cursor:default}.fz-e.on{padding:6px 12px;margin:0 -12px;width:auto;border-radius:12px;background:rgba(255,194,61,.07)}.fz-e:not(.on) .fz-nm b{color:var(--muted)}
 .fz-ps{display:inline-block;width:30px;text-align:center;font:800 12px/1 var(--f-display);letter-spacing:.03em;padding:3px 0 2px;border-radius:4px;color:#0d1626;background:#7F8DA6}
@@ -4195,6 +4197,8 @@ p.empty{border:0}
 .lg5-flow .lg-mode b{font:600 16px/1.2 var(--f-body);text-transform:none;letter-spacing:0}
 .lg5-flow .lg-mode small{font:400 13px/1.35 var(--f-body)}
 .lg5-flow .lg-mode:has(input:checked){background:var(--tint);box-shadow:inset 0 0 0 2px #2F6BFF}
+.lg5-size{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:14px 16px;border-radius:14px;background:var(--surface)}.lg5-size>span{display:flex;flex-direction:column;min-width:0}.lg5-size b{font:800 1rem/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.04em}.lg5-size small{font-size:.76rem;color:var(--muted)}
+.lg5-size select{width:auto;min-width:76px;font:900 1.2rem/1 var(--f-display);text-align:center;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#050C1A;color:var(--accent)}
 .lg5-flow .ro-wrap.lg5-ro{display:block;margin:0 0 16px;padding:0;border:0;border-radius:14px;background:var(--surface)}
 .lg5-ro summary{display:flex;align-items:center;gap:12px;padding:14px 16px;list-style:none;cursor:pointer}
 .lg5-ro summary::-webkit-details-marker{display:none}
@@ -4363,7 +4367,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v996 · Dec 7';</script>
+<script>const APP_BUILD='v997 · Dec 7';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -9092,13 +9096,14 @@ function propsHTML(){
 /* ---- Mock drafts: practice against AI teams, or join other people's mock draft ---- */
 S.mocks=S.mocks||{};
 const AI_NAMES=['Blitz Bot','Coach Algo','Auto Al','Pixel Pete','Neural Nate','Sir Sacks-a-Lot','Captain Cache','Deep Dive Dan','Turbo Tom','Quantum Quinn','Byte Bryant'];
-UI.mk={set:{size:8,rounds:rosterCount(ROSTER_DEFAULT),level:'normal',clock:45},id:null,loc:null,tab:'best',pos:'ALL',busy:''};
+UI.mk={set:{size:8,rounds:slotsFromRoster(ROSTER_DEFAULT).length,level:'normal',clock:45},id:null,loc:null,tab:'best',pos:'ALL',busy:''};
 const mkMe=()=>ME.uid||'me';
 /* v973: a mock is either the starting spots only or the full roster with the bench (m.v=ROSTER_V, rounds = that count).
    Mocks made before v973 (no v: rounds 10 = starters, 13 = with bench) keep their old round count so a finished one never reopens. */
 const MK_ST=rosterCount(ROSTER_DEFAULT),MK_ALL=slotsFromRoster(ROSTER_DEFAULT).length;
 const mkBench=m=>m.v===ROSTER_V?m.rounds>MK_ST:m.rounds>=13;
-const mkSlots=m=>slotsFromRoster(ROSTER_DEFAULT).filter(s=>mkBench(m)||!s.bench);
+/* v997 (owner): bench on by default; the bench count is a choice (0 = starters only). rounds = starters + bench spots */
+const mkSlots=m=>{let b=m.v===ROSTER_V?m.rounds-MK_ST:mkBench(m)?99:0;return slotsFromRoster(ROSTER_DEFAULT).filter(s=>!s.bench||b-->0)};
 const mkRounds=m=>m.v===ROSTER_V?mkSlots(m).length:rosterSize0(Object.assign({},ROSTER_OLD,mkBench(m)?{}:{BN:0}));
 const mkGet=()=>UI.mk.id==='local'?UI.mk.loc:(UI.mk.id&&S.mocks[UI.mk.id]?Object.assign({id:UI.mk.id},S.mocks[UI.mk.id]):null);
 const mkName=(t,m)=>t.startsWith('ai')?AI_NAMES[(+t.slice(2)-1)%AI_NAMES.length]+' (AI)':t===mkMe()?'You':nm(t);
@@ -9167,7 +9172,7 @@ function mkTick(){
 setInterval(()=>{if(!document.hidden)mkTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{mkTick()}catch(_){}});   /* paused while the tab is hidden, catches up at once on return */
 function mkSetChips(){
   const s=UI.mk.set,row=(f,lab,opts)=>`<div class="mk-row"><small class="muted">${lab}</small><div class="chips">${opts.map(([v,l])=>`<button class="chip" data-act="mkSet" data-f="${f}" data-v="${v}" aria-pressed="${s[f]===v}">${l}</button>`).join('')}</div></div>`;
-  return row('size','Teams',[4,6,8,10,12].map(v=>[v,v]))+row('rounds','Rounds',[[MK_ST,MK_ST+' · starters'],[MK_ALL,MK_ALL+' · with bench']])+row('level','AI skill',[['easy','Easy'],['normal','Normal'],['hard','Hard']])+row('clock','Pick clock',[[30,'30 sec'],[45,'45 sec'],[90,'90 sec'],[0,'None']]);
+  return row('size','Teams',[4,6,8,10,12].map(v=>[v,v]))+row('rounds','Bench spots',Array.from({length:MK_ALL-MK_ST+1},(_,i)=>[MK_ST+i,i===0?'0 · starters only':String(i)]))+row('level','AI skill',[['easy','Easy'],['normal','Normal'],['hard','Hard']])+row('clock','Pick clock',[[30,'30 sec'],[45,'45 sec'],[90,'90 sec'],[0,'None']]);
 }
 function mkHome(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',now=NOW(),day=864e5;
@@ -11842,15 +11847,17 @@ function fzBestFA(g,uid,s){
 function fzLineupHTML(g,uid){
   const cw=CURW(),ro=lineupOf(g.id,uid),mine=uid===ME.uid&&ME.mode!=='readonly',mode=lgMode(g),di=draftInfo(g);
   const canAdd=mine&&(mode==='budget'||di.status==='done');   /* during the draft, picks happen in the draft room */
-  const ST=slotsOf(g).filter(s=>!s.bench);
-  const rows=ST.map(s=>{
-    const p=pByKey(ro[s.k]),lab=s.k==='FLEX'?'FLX':s.label;
-    if(!p){const fa=canAdd?fzBestFA(g,uid,s):null,what=s.k==='FLEX'?'Flex':s.label;
+  /* v997 (owner): the bench shows under the starters as part of the team; it never counts toward the matchup score */
+  const SL=slotsOf(g),ST=SL.filter(s=>!s.bench),BN=SL.filter(s=>s.bench);
+  let bnHint=0;   /* the free-agent hint shows on the first empty bench spot only */
+  const row=s=>{
+    const p=pByKey(ro[s.k]),lab=s.bench?'BN':s.k==='FLEX'?'FLX':s.label;
+    if(!p){const fa=canAdd&&!(s.bench&&bnHint++)?fzBestFA(g,uid,s):null,what=s.bench?'Bench spot':s.k==='FLEX'?'Flex':s.label;
       return `<li class="fz-e${canAdd?' on':''}"><span class="fz-ps">${esc(lab)}</span><span class="fz-slot" aria-hidden="true"></span><div class="fz-nm"><b>${esc(what)} is empty</b><small>${canAdd?(fa?`Best free agent: ${esc(fa.name)}, ${f1(wkProj(fa,cw))}`:'Pick anyone who fits this spot'):mode==='draft'&&di.status!=='done'?'Fills during the draft':'Empty'}</small></div>${canAdd?`<button class="fz-add" data-act="lgPick" data-slot="${s.k}" aria-label="Add a player at ${esc(what)}">Add</button>`:''}</li>`}
     const gm=p.games[cw-1],v=f1(fzWkPts(p,cw));
     return `<li><button class="fz-row" data-act="player" data-id="${esc(p.key)}"><span class="fz-ps ${fzPosCls(p)}">${esc(lab)}</span>${fzLogo(p.school)}<span class="fz-nm"><b>${esc(p.name)}</b><small>${fzGameLine(p,cw)}</small></span><span class="fz-pj${gm?' in':''}">${v}<small>${gm?'pts':'proj'}</small></span></button></li>`;
-  }).join('');
-  return `<ol class="fz-lu">${rows}</ol>`;
+  };
+  return `<ol class="fz-lu">${ST.map(row).join('')}</ol>`+(BN.length?`<div class="fz-bn-h"><b>Bench</b><small>Doesn’t count toward your score</small></div><ol class="fz-lu fz-bn">${BN.map(row).join('')}</ol>`:'');
 }
 /*@file js/30-draft-board.js*/
 function viewGroups0(){
@@ -11865,6 +11872,7 @@ function viewGroups0(){
         <button class="btn fz-go" type="button" data-act="lgStep" data-v="2">Next</button></div>
       <div class="lg5-st" data-s="2"><h2>How do you want to play?</h2><p>Pick a format. Everything else starts on the usual settings.</p>
         <div class="lg-modes" role="radiogroup" aria-label="League format">${md('draft','Snake draft','Take turns picking real players. Each player is on one team.')}${md('pk','Weekly Pick ’em','Pick the winner of every game. Best percent correct wins. No draft.')}${md('budget','Budget','Build a team under '+money(CAP_FULL)+'. Friends can pick the same players.')}</div>
+        <label class="lg5-size"><span><b>Teams</b><small>The league is full once this many have joined.</small></span><select id="new-size" aria-label="Number of teams">${Array.from({length:LG_MAX-1},(_,i)=>i+2).map(n=>`<option value="${n}"${n===(+cl.size||LG_SIZE)?' selected':''}>${n}</option>`).join('')}</select></label>
         <details class="ro-wrap lg5-ro" id="ro-new-d"${cl.roOpen?' open':''}><summary><span><b>Roster spots</b><small id="ro-new-sum">${esc(rosterText(cl.ro||ROSTER_DEFAULT))}</small></span><em>Edit</em></summary><p>Bench players do not score. Swap them into a starting spot any time after the draft.</p>${rosterPickerHTML('ro-new',cl.ro||ROSTER_DEFAULT)}</details>
         ${areaSel('new-sec',cl.sec||secOfProfile(myProfile()))}
         <button class="btn fz-go" type="submit">Create league</button></div></form>`;
@@ -11969,7 +11977,7 @@ function viewGroups0(){
   const head=`<div class="lg5-hd"><div class="fz-bar fz-top"><div class="fz-sww"><button class="lg5-nm" data-act="lgMenu" aria-haspopup="menu" aria-expanded="${!!UI.lgMenu}" aria-label="${esc(g.name)}. Switch league"><span>${esc(g.name)}</span>${FZI.caret}</button>${menu}</div><button class="fz-chip" data-act="ltab" data-v="mock">${FZI.mock}Mock draft</button></div><p>${meta}</p></div>`;
   const preMu=`<section class="fz-mu"><div class="fz-meta"><span>Week ${cw}</span><span>${ids.length<2?'Waiting for teams':'After the draft'}</span></div><p class="fz-msg">${ids.length<2?`You need at least one opponent. Send your friends the invite code <b class="lg-code">${esc(g.code)}</b>.`:'Matchups start once the draft is done. Each week you face one team, and the higher lineup total wins.'}</p>${ids.length<2?`<div class="fz-ib"><button class="fz-chip" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy code</button></div>`:''}</section>`;
   const invCard=`<section class="lg5-inv"><div class="lg5-code"><span><small>Invite code</small><code id="code">${esc(g.code)}</code></span><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy</button></div>
-      <p>Friends tap Join with code in Fantasy and type it in. ${ids.length} ${ids.length===1?'team':'teams'} so far, up to ${LG_MAX}.</p>${ids.length<LG_MAX?`<button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button>`:''}</section>`;
+      <p>Friends tap Join with code in Fantasy and type it in. ${ids.length} ${ids.length===1?'team':'teams'} so far, up to ${lgCap(g)}.</p>${ids.length<lgCap(g)?`<button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button>`:''}</section>`;
   const setRow=UI.lgSet?lgSettingsHTML(g):`<button class="fz-more" data-act="lgSet" aria-expanded="false"><span><b>League settings</b><small>Format, roster, draft, playoffs and scoring rules</small></span>${FZI.chev}</button>`;
   const rc=refCard(),foot=`<div class="lg-foot"><span class="muted">${own?'You started '+esc(g.name)+'. Deleting it removes it for every team.':'You can rejoin later with the invite code.'}</span><button class="btn sm danger" data-act="${own?'delGroup':'leaveGroup'}" data-coll="groups" data-id="${esc(g.id)}">${own?'Delete league':'Leave league'}</button></div>`;
   const pane=tab==='lineup'?luSec+tradesHTML(g)
@@ -12013,8 +12021,9 @@ function boardHTML(g,di){
   return `<div class="scroll"><table class="dboard"><thead><tr><th></th>${di.order.map(u=>`<th>${esc(u===ME.uid?'You':nm(u))}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 /* draft slots: before the draft, each member can claim a pick number (1..teams). Earliest claim wins a tie; open
-   spots are filled at random when the owner starts the draft. Leagues hold up to LG_MAX teams. */
-const LG_MAX=32;
+   spots are filled at random when the owner starts the draft. Leagues hold up to LG_MAX teams.
+   v997 (owner): the creator picks the league size (2 to LG_MAX, default LG_SIZE), saved as g.size; leagues made before hold LG_MAX. */
+const LG_MAX=32,LG_SIZE=12,lgCap=g=>Math.min(LG_MAX,Math.max(2,Math.floor(+(g&&g.size))||LG_MAX));
 function slotClaims(g,ids){const N=ids.length,sl=(g.draft&&g.draft.slots)||{},by={};
   Object.entries(sl).filter(([u,x])=>x&&g.members[u]&&x.n>=1&&x.n<=N).sort((a,b)=>(a[1].at||0)-(b[1].at||0))
     .forEach(([u,x])=>{if(!by[x.n]&&!Object.values(by).includes(u))by[x.n]=u});return by}
@@ -12024,7 +12033,7 @@ function slotGridHTML(g,ids){const N=ids.length,by=slotClaims(g,ids),mine=Object
       return u?`<button class="dslot ${u===ME.uid?'me':'taken'}" data-act="drSlot" data-n="${n}" ${u===ME.uid?'':'disabled'} aria-label="Pick ${n}: ${esc(u===ME.uid?'you':nm(u))}"><i>${n}</i>${av(nm(u),u,24)}<span>${esc(u===ME.uid?'You':nm(u))}</span></button>`
         :`<button class="dslot open" data-act="drSlot" data-n="${n}" aria-label="Take pick ${n}"><i>${n}</i><span>Open</span></button>`}).join('')}</div>
     ${(()=>{const left=ids.filter(u=>!Object.values(by).includes(u));return left.length?`<p class="dslot-left"><span>Still choosing:</span> ${left.map(u=>esc(u===ME.uid?'You':nm(u))).join(', ')}</p>`:''})()}
-    <p class="muted">${R_TXT(g)} Open spots are filled at random when the draft starts. ${ids.length} of ${LG_MAX} teams.</p>`}
+    <p class="muted">${R_TXT(g)} Open spots are filled at random when the draft starts. ${ids.length} of ${lgCap(g)} teams.</p>`}
 const R_TXT=g=>`${draftRounds(g)} rounds in snake order: the last pick of a round picks first in the next.`;
 function draftRoomHTML(g){
   const di=draftInfo(g);if(di.status==='off')return '';
@@ -14169,15 +14178,17 @@ function lgStep(n){const f=document.getElementById('create-form'),i=document.get
   window.scrollTo(0,0);if(n===1)i.focus()}
 function lgKeep(e){const f=e.target&&e.target.closest&&e.target.closest('#create-form');if(!f)return;const c=UI.cl||(UI.cl={step:1});areaSync('new-sec');
   const i=document.getElementById('new-name'),m=f.querySelector('input[name=lg-mode]:checked'),sc=document.getElementById('new-sec');
-  c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
+  c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sz=document.getElementById('new-size');if(sz)c.size=+sz.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
 document.addEventListener('input',lgKeep);document.addEventListener('change',lgKeep);
 document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('#mk-sec-f')){areaSync('mk-sec');const v=document.getElementById('mk-sec');if(v)UI.mk.set.sec=v.value}});
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='ro-new-d'&&UI.cl)UI.cl.roOpen=e.target.open},true);
+/* the team count chosen on step 2 of New league (or carried through sign-up) */
+const newSize=()=>{const e=document.getElementById('new-size');return Math.min(LG_MAX,Math.max(2,+(window.__pendSize||(e&&e.value)||LG_SIZE)))};
 async function createGroup(coll,name,stateKey){
   if(needJoin('start a league'))return;
   const code=makeCode(name,'GRP'),now=NOW();
   let ref=null;
-  const ok=await act(async()=>{ref=await DB.collection(coll).add(Object.assign({name,code,ownerId:ME.uid,createdAt:now,sec:newSec('new-sec'),members:{[ME.uid]:now}},coll==='groups'?(()=>{const md=(window.__pendMode||(document.querySelector('input[name=lg-mode]:checked')||{}).value)==='budget'?'budget':'draft';return {mode:md,roster:cleanRoster(window.__pendRoster||readRoster('ro-new'))}})():{}))},'League created. Share code '+code);
+  const ok=await act(async()=>{ref=await DB.collection(coll).add(Object.assign({name,code,ownerId:ME.uid,createdAt:now,sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()},coll==='groups'?(()=>{const md=(window.__pendMode||(document.querySelector('input[name=lg-mode]:checked')||{}).value)==='budget'?'budget':'draft';return {mode:md,roster:cleanRoster(window.__pendRoster||readRoster('ro-new'))}})():{}))},'League created. Share code '+code);
   if(ok&&ref){UI[stateKey]=ref.id;UI.member=null}
 }
 async function joinGroup(coll,code,stateKey,quiet){
@@ -14185,7 +14196,7 @@ async function joinGroup(coll,code,stateKey,quiet){
   if(!code){say('Enter an invite code');return}
   /* join through the server so non-members never need write access to a league (falls back if the function is not installed) */
   if(typeof SB!=='undefined'&&SB&&ME.mode==='live'){let r=null;try{r=await SB.rpc('join_league',{p_coll:DB.collection(coll).path,p_code:code})}catch(_){}
-    if(r&&r.error&&/full/i.test(r.error.message||'')){say('That league is full ('+LG_MAX+' teams max)');return}
+    if(r&&r.error&&/full/i.test(r.error.message||'')){say('That league is full');return}
     if(r&&!r.error){if(!r.data){if(quiet)return 'nf';say('No league found for that code');return}UI[stateKey]=r.data;UI.member=null;say('Joined the league');render();return}}
   let snap;
   try{snap=await DB.collection(coll).where('code','==',code).get()}catch(_){say('Could not look that code up. Try again.');return}
@@ -14193,7 +14204,7 @@ async function joinGroup(coll,code,stateKey,quiet){
   if(!d){if(quiet)return 'nf';say('No league found for that code');return}
   const g=d.data();
   if(g.members&&g.members[ME.uid]){say('You are already in that league');UI[stateKey]=d.id;render();return}
-  if(coll==='groups'&&Object.keys(g.members||{}).length>=LG_MAX){say('That league is full ('+LG_MAX+' teams max)');return}
+  if((g.size||coll==='groups')&&Object.keys(g.members||{}).length>=lgCap(g)){say('That league is full ('+lgCap(g)+' teams)');return}
   const ok=await act(()=>upsert(coll+'/'+d.id,{members:{[ME.uid]:NOW()}}),'Joined '+g.name);
   if(ok){UI[stateKey]=d.id;UI.member=null}
 }
@@ -14201,9 +14212,9 @@ document.addEventListener('submit',async e=>{
   e.preventDefault();
   const id=e.target.id;
   if(id==='create-form'){if(e.target.dataset.step!=='2'){lgStep(2);return}const n=$('#new-name').value.trim();if(!n){lgStep(1);say('Give your league a name first');return}
-    if(!myProfile()){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'create',n,m:(document.querySelector('input[name=lg-mode]:checked')||{}).value||'draft',r:readRoster('ro-new')}))}catch(_){}}
+    if(!myProfile()){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'create',n,m:(document.querySelector('input[name=lg-mode]:checked')||{}).value||'draft',r:readRoster('ro-new'),s:newSize()}))}catch(_){}}
     UI.lgp=null;if((document.querySelector('input[name=lg-mode]:checked')||{}).value==='pk'){if(needJoin('start a league'))return;const now=NOW();let ref=null;
-      const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,createdAt:now,kind:'pk',sec:newSec('new-sec'),members:{[ME.uid]:now}})},'League created. Send your friends the code.');
+      const ok=await act(async()=>{ref=await DB.collection('fgroups').add({name:n,code:makeCode(n,'PKL'),ownerId:ME.uid,createdAt:now,kind:'pk',sec:newSec('new-sec'),members:{[ME.uid]:now},size:newSize()})},'League created. Send your friends the code.');
       if(ok&&ref){UI.pkli=ref.id;UI.lgk='pk';UI.cl=null;UI.lgNew={k:'pk',id:ref.id};render();window.scrollTo(0,0)}return}
     const gi0=UI.gi;await createGroup('groups',n,'gi');if(UI.gi&&UI.gi!==gi0){UI.cl=null;UI.lgNew={k:'g',id:UI.gi};UI.lgTab='matchup'}UI.lgk='';render();window.scrollTo(0,0)}
   else if(id==='join-form'){const c=$('#join-code').value.trim().toUpperCase();if(!myProfile()&&c){try{sessionStorage.setItem('vs-pending',JSON.stringify({k:'join',c}))}catch(_){}}
@@ -14969,7 +14980,7 @@ runInvite();
     if(!myProfile())return;
     clearInterval(t);try{sessionStorage.removeItem('vs-pending')}catch(_){}
     location.hash='groups';
-    if(p.k==='create'){window.__pendMode=p.m;window.__pendRoster=p.r;await createGroup('groups',p.n,'gi');window.__pendMode=null;window.__pendRoster=null}
+    if(p.k==='create'){window.__pendMode=p.m;window.__pendRoster=p.r;window.__pendSize=p.s;await createGroup('groups',p.n,'gi');window.__pendMode=null;window.__pendRoster=null;window.__pendSize=null}
     else if(p.k==='join')await joinGroup('groups',p.c,'gi');
   },400);
   setTimeout(()=>clearInterval(t),300000);

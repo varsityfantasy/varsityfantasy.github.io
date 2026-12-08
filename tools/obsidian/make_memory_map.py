@@ -55,7 +55,8 @@ def main():
     os.makedirs(os.path.join(VAULT, 'Memory'), exist_ok=True)
     link(MEM, 'Agent memory')
     link(MAIN, 'Claude main memory')
-    agents = sorted(d for d in os.listdir(MEM) if os.path.isdir(os.path.join(MEM, d)))
+    agents = sorted(d for d in os.listdir(MEM) if os.path.isfile(os.path.join(MEM, d, 'MEMORY.md')))
+    topics = sorted(f[:-3] for f in os.listdir(os.path.join(MEM, 'team')) if f.endswith('.md')) if os.path.isdir(os.path.join(MEM, 'team')) else []
     rows = []
     for a in agents:
         f = os.path.join(MEM, a, 'MEMORY.md')
@@ -66,7 +67,7 @@ def main():
            'and adds 1-2 line lessons when it learns something durable (an owner correction, a trap, a fix that worked).',
            'These are the real files from the repo: **edit or delete a lesson here and the agent sees the change**. '
            'They are saved in the repo with the next change an agent ships.', '',
-           '## Team lessons (all agents)', '- [[Memory/Agent memory/TEAM|Team lessons]] (%d)' % lessons(os.path.join(MEM, 'TEAM.md')), '',
+           '## Team lessons (all agents)', 'Index: [[Memory/Agent memory/TEAM|TEAM]] (every agent reads it, then only the topics its job needs).', ''] + ['- [[Memory/Agent memory/team/%s|%s]] (%d)' % (t, t.capitalize(), lessons(os.path.join(MEM, 'team', t + '.md'))) for t in topics] + ['',
            '## Each agent (%d lessons in all)' % sum(r[0] for r in rows), '',
            '| Agent | Memory | Lessons | Last saved |', '|---|---|---|---|']
     hub += ['| [[%s]] | [[Memory/Agent memory/%s/MEMORY\\|%s memory]] | %d | %s |' % (title(a), a, a, n, d) for n, a, d in rows]

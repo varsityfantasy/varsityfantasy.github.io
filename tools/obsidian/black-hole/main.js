@@ -559,6 +559,10 @@ class BlackHoleView extends obs.ItemView {
       return null;
     };
     const touches = abs => typeof abs === 'string' && (abs.startsWith(this.repo + '/') || abs === this.repo || (vault && abs.startsWith(vault)));
+    // repo files a shell command names (grep, sed, python, git add ...): each counts as one use per command
+    const RX = /(?:^|[\s'"=(:])((?:css|js|docs|tools|data|\.claude)\/[\w.\/-]+\.\w+|(?:app|index|basketball)\.html|(?:games|stats|ovr|logos|sw)\.js|CLAUDE\.md)(?=$|[\s'"):;,|>])/g;
+    const cmdFiles = cmd => { const out = new Set(); let m; RX.lastIndex = 0; while ((m = RX.exec(cmd))) out.add(m[1].replace(/^\.\//, '')); return [...out]; };
+    const keyFor = rel => this.noteForRel(rel) || 'file:' + rel.split('/').pop();
     const tally = (key, a) => { const m = this.map; if (!m) return; m.uses[key] = (m.uses[key] || 0) + 1; if (a.note !== 'hole') m.uses[a.note] = (m.uses[a.note] || 0) + 1; };
     const handle = (file, e, quiet) => {   // quiet: an old log line read once to count past uses (no stars)
       if (e.type !== 'assistant' || !e.message || !Array.isArray(e.message.content)) return;
@@ -572,10 +576,11 @@ class BlackHoleView extends obs.ItemView {
         const note = noteFor(f);
         if (quiet) {
           if (/^(Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob)$/.test(c.name) && (note || (f && /^(Edit|Write|MultiEdit|NotebookEdit)$/.test(c.name)))) tally(note || 'file:' + path.basename(f), a);
-          else if (c.name === 'Bash' && /git push/.test(cmd)) tally('file:GitHub', a);
+          else if (c.name === 'Bash') { for (const r of cmdFiles(cmd)) tally(keyFor(r), a); if (/git push/.test(cmd)) tally('file:GitHub', a); }
           continue;
         }
         seen.set(a.key, { ...a, at: Date.now() });
+        if (c.name === 'Bash' && this.map) { for (const r of cmdFiles(cmd)) { const k = keyFor(r); this.map.uses[k] = (this.map.uses[k] || 0) + 1; } if (this.plugin) this.plugin.saveSoon(); }
         if (/^(Edit|Write|MultiEdit|NotebookEdit)$/.test(c.name)) { if (note) fire(note, a.note, a.name + ' edited'); else if (f) this.map && this.map.intoHole(path.basename(f), a.name + ' edited', a.note); }
         else if (/^(Read|Grep|Glob)$/.test(c.name) && note && this.map) this.map.activity(note, a.note, a.name + (c.name === 'Read' ? ' read' : ' searched'), true);
         else if (c.name === 'Bash' && /git (push|commit)/.test(cmd) && this.map) this.map.intoHole(/git push/.test(cmd) ? 'GitHub' : 'a commit', a.name + (/git push/.test(cmd) ? ' pushed to' : ' made'), a.note);
@@ -591,11 +596,11 @@ class BlackHoleView extends obs.ItemView {
     };
     // once per Mac: count every past use in the old logs (up to where live reading starts), so totals include all history
     const pl = this.plugin;
-    if (pl && !pl.store.backfilled) {
+    if (pl && !pl.store.counted) {
       const files = [...off.entries()]; let i = 0;
       const step = () => {
         if (!this.map) return;
-        if (i >= files.length) { pl.store.backfilled = Date.now(); pl.saveSoon(); this.map.setData(vaultData(this.app)); this.map.updateHud(); return; }
+        if (i >= files.length) { pl.store.counted = Date.now(); pl.saveSoon(); this.map.setData(vaultData(this.app)); this.map.updateHud(); return; }
         const [file, end] = files[i++];
         try { const fd = fs.openSync(file, 'r'), buf = Buffer.alloc(end); fs.readSync(fd, buf, 0, end, 0); fs.closeSync(fd);
           for (const l of buf.toString('utf8').split('\n')) { if (!l.includes('tool_use')) continue; try { handle(file, JSON.parse(l), true); } catch (e) {} } } catch (e) {}

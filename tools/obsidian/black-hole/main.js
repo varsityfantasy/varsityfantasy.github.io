@@ -11,18 +11,18 @@ const TAU = Math.PI * 2;
 function hashStr(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * r()); }
-const HOLE_TILT = 0.18;   // the black hole is always drawn at this tilt (the classic shape); the stars still orbit in full 3D
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const ago = ms => { const m = Math.round(ms / 6e4); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 
 // cluster tints (soft, mostly white stars like a real galaxy)
+// owner (Dec 8): dim, near-white stars like a real night sky; each cluster keeps only a faint hint of its colour
 const TINT = { Agents: [150, 190, 255], Memory: [120, 235, 220], Code: [255, 190, 120], Docs: [255, 150, 150], Skills: [170, 240, 160], Teams: [210, 170, 255] };
-const tintOf = g => TINT[g] || [220, 220, 230];
+const tintOf = g => (TINT[g] || [220, 220, 230]).map(v => Math.round(v * 0.18 + 214 * 0.82));
 
 function sprite(rgb, size) {
   const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
   const g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.12, `rgba(${rgb},0.9)`); g.addColorStop(0.35, `rgba(${rgb},0.22)`); g.addColorStop(1, `rgba(${rgb},0)`);
+  g.addColorStop(0, 'rgba(250,250,255,0.95)'); g.addColorStop(0.09, `rgba(${rgb},0.75)`); g.addColorStop(0.22, `rgba(${rgb},0.1)`); g.addColorStop(1, `rgba(${rgb},0)`);
   x.fillStyle = g; x.fillRect(0, 0, size, size); return c;
 }
 
@@ -246,7 +246,7 @@ class BlackHoleMap {
     for (const [p, d] of dp) {
       if ((p[3] > oz) !== back) continue;
       const near = clamp(1.6 / p[2], 0, 1);   // fade dust that comes very close to the camera
-      x.fillStyle = d.warm ? `rgba(255,215,170,${d.al * 0.6 * near})` : `rgba(220,225,235,${d.al * 0.75 * near})`;
+      x.fillStyle = d.warm ? `rgba(235,225,210,${d.al * 0.42 * near})` : `rgba(215,218,228,${d.al * 0.5 * near})`;
       const s = Math.min(1.8, d.s * Math.max(0.6, p[2] * 1.2)); x.fillRect(p[0] - s / 2, p[1] - s / 2, s, s);
     }
   }
@@ -268,8 +268,8 @@ class BlackHoleMap {
       if ((p[3] > oz) !== back) continue;
       const tw = 0.82 + 0.18 * Math.sin(this.t * 2.2 + s.tw);
       s.boost = Math.max(0, (s.boost || 0) - 0.006);
-      const r = (s.size * 6.5 + s.boost * 22) * Math.max(0.45, p[2] * 1.5) * tw * (s === this.hover ? 1.6 : 1);
-      x.globalAlpha = clamp(0.8 + s.boost, 0, 1); x.drawImage(s.group.spr, p[0] - r / 2, p[1] - r / 2, r, r); x.globalAlpha = 1;
+      const r = (s.size * 4.4 + s.boost * 22) * Math.max(0.45, p[2] * 1.5) * tw * (s === this.hover ? 1.6 : 1);
+      x.globalAlpha = clamp(0.55 + s.boost, 0, 1); x.drawImage(s.group.spr, p[0] - r / 2, p[1] - r / 2, r, r); x.globalAlpha = 1;
     }
   }
   drawHole(x, o) {
@@ -278,16 +278,16 @@ class BlackHoleMap {
     if (this.gl === undefined) this.gl = GLHole.make();
     if (this.gl) {
       const S = Math.min(R * 13, Math.max(this.W, this.H) * 1.6);
-      const cv = this.gl.render(R, S, HOLE_TILT, this.t, this.dpr);   // owner: one consistent shape from every angle
+      const pc = this.cam.pitch, cv = this.gl.render(R, S, Math.abs(pc), this.t, this.dpr, this.cam.yaw);   // owner (Dec 8): the hole changes with the view angle; from below it is the same shape mirrored
       x.globalCompositeOperation = 'lighter';
       let g = x.createRadialGradient(ox, oy, R, ox, oy, R * 10); g.addColorStop(0, 'rgba(255,185,115,0.12)'); g.addColorStop(0.35, 'rgba(255,150,80,0.03)'); g.addColorStop(1, 'rgba(255,150,80,0)');
       x.fillStyle = g; x.beginPath(); x.arc(ox, oy, R * 10, 0, TAU); x.fill();
-      x.save(); x.translate(ox, oy);
+      x.save(); x.translate(ox, oy); if (pc < 0) x.scale(1, -1);
       x.globalCompositeOperation = 'source-over'; x.drawImage(cv, -S / 2, -S / 2, S, S);
       x.globalCompositeOperation = 'lighter'; x.filter = `blur(${Math.max(3, R * 0.22)}px)`; x.globalAlpha = 0.5; x.drawImage(cv, -S / 2, -S / 2, S, S); x.restore();
       return;
     }
-    const f = clamp(Math.sin(HOLE_TILT) * 0.55, 0.07, 0.6);
+    const f = clamp(Math.sin(Math.abs(this.cam.pitch)) * 0.55, 0.07, 0.6);
     x.globalCompositeOperation = 'lighter';
     let g = x.createRadialGradient(ox, oy, R * 0.8, ox, oy, R * 9); g.addColorStop(0, 'rgba(255,190,120,0.22)'); g.addColorStop(0.3, 'rgba(255,160,90,0.07)'); g.addColorStop(1, 'rgba(255,150,80,0)');
     x.fillStyle = g; x.beginPath(); x.arc(ox, oy, R * 9, 0, TAU); x.fill();
@@ -393,7 +393,7 @@ class BlackHoleMap {
 // Ray-traced black hole (GPU): light rays bend around a Schwarzschild hole; the accretion disk is lensed over and under the shadow.
 const VS = 'attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;
-uniform float uR,uS,uTime,uPitch;varying vec2 vUv;
+uniform float uR,uS,uTime,uPitch,uYaw;varying vec2 vUv;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*noise(p);p*=2.07;a*=.5;}return s;}
@@ -412,14 +412,14 @@ void main(){
     vec3 np=pos+vel*dt;vel+=-1.5*h2*pos/pow(r,5.)*dt;
     if(pos.y*np.y<0.){
       vec3 c=mix(pos,np,pos.y/(pos.y-np.y));float rr=length(c.xz);
-      if(rr>2.6&&rr<16.){
-        float ang=atan(c.z,c.x);float w=uTime*2.2*pow(rr,-1.5);
+      if(rr>2.6&&rr<12.){
+        float ang=atan(c.z,c.x)+uYaw;float w=uTime*2.2*pow(rr,-1.5);
         float n=.55*fbm(vec2(rr*2.2,(ang-w)*5.))+.45*fbm(vec2(rr*9.,(ang-w)*16.));
         n=pow(n,1.8)*2.1;
         float temp=pow(3./rr,1.5);
         vec3 tg=normalize(vec3(-c.z,0.,c.x));float beta=sqrt(.5/rr)*.9;
         float dop=pow(1./(1.-beta*dot(tg,normalize(vel))),3.);
-        float edge=smoothstep(2.6,3.2,rr)*(1.-smoothstep(6.5,14.,rr));
+        float edge=smoothstep(2.6,3.2,rr)*(1.-smoothstep(4.8,10.5,rr));
         float I=temp*n*edge*dop*2.2;
         vec3 em=mix(vec3(1.,.5,.2),vec3(1.,.92,.78),clamp(temp*1.1,0.,1.))*I;
         float a=clamp(I*2.4,0.,1.);   // near-opaque disk: no muddy see-through band over the shadow
@@ -444,12 +444,12 @@ const GLHole = {
       gl.useProgram(pr); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      const u = n => gl.getUniformLocation(pr, n); const U = { R: u('uR'), S: u('uS'), T: u('uTime'), P: u('uPitch') };
+      const u = n => gl.getUniformLocation(pr, n); const U = { R: u('uR'), S: u('uS'), T: u('uTime'), P: u('uPitch'), Y: u('uYaw') };
       return {
-        render(R, S, pitch, t, dpr) {
+        render(R, S, pitch, t, dpr, yaw) {
           const q = Math.min(dpr, 1100 / S), px = Math.max(64, Math.round(S * q));
           if (c.width !== px) { c.width = c.height = px; gl.viewport(0, 0, px, px); }
-          gl.uniform1f(U.R, R); gl.uniform1f(U.S, S); gl.uniform1f(U.T, t); gl.uniform1f(U.P, clamp(pitch, 0.04, 1.3));
+          gl.uniform1f(U.R, R); gl.uniform1f(U.S, S); gl.uniform1f(U.T, t); gl.uniform1f(U.P, clamp(pitch, 0.03, 1.45)); gl.uniform1f(U.Y, yaw || 0);
           gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return c;
         }
       };

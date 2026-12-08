@@ -292,9 +292,13 @@ function rcoHTML(){
 /* v463 (owner): Hoops Battle (tools/battle/hoops-battle.html) in basketball's Minigames. Find an opponent opens it full screen in an iframe (?find=1 joins the public lobby and pairs two searchers); Play the AI opens its menu */
 function hbHTML(){const can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline',bal=can?bank(ME.uid):0,my=hbRec(ME.uid||'');
   /* v555 (owner): no wager chips here any more. You are matched first, then one of you offers a wager and the other accepts, raises or declines (inside the game, hoops-battle v50). */
-  return `<section class="card rc-card"><div class="qh"><h3>Hoops Battle</h3>${can&&(my.w||my.l)?`<span class="muted">${my.w||0}-${my.l||0}${my.wn?` · ${my.wn>0?'+':''}${my.wn} tokens`:''}</span>`:''}</div><p class="muted" style="text-align:center">One-on-one. Hold JUMP to shoot, time it at the top for a perfect release. Dunk on a jumper to knock him down.</p>
-  ${can?`<div class="rco-wg pick"><p><b>Wagers happen after you are matched.</b></p><small class="muted">One of you offers tokens (or a free game). The other can accept, raise it, or decline. Winner takes the tokens. You have ${Math.round(bal)}.</small></div>`:'<p class="hint" style="text-align:center">Log in to wager tokens.</p>'}
-  <div class="rco-modes" style="margin-top:10px"><button class="btn" data-act="hbOpen" data-m="find">Find an opponent</button><button class="btn ghost" data-act="hbOpen" data-m="ai">Play the AI</button></div></section>`}
+  /* v1011 (owner): a court, your record and two buttons instead of paragraphs of rules */
+  const rec=can&&(my.g||my.w||my.l)?`<div class="hb-rec"><b>${my.gw||my.w||0}<i>-</i>${Math.max(0,(my.g||0)-(my.gw||0))||my.l||0}</b><small>Online record${my.wn?` · ${my.wn>0?'+':''}${my.wn} tokens`:''}</small></div>`:'';
+  return `<section class="hb-hero">
+  <div class="hb-hd"><h3>Hoops Battle</h3>${rec}</div>
+  <p class="hb-tx">1-on-1 against a real player. ${can?`Wager tokens once you are matched, or play for free. You have ${Math.round(bal).toLocaleString()}.`:'Log in to wager tokens.'}</p>
+<svg class="hb-ct" viewBox="30 60 300 141" aria-hidden="true"><path d="M0 199h360M120 199V92h120v107M180 92m-44 0a44 44 0 0 0 88 0M38 199c0-118 284-118 284 0"/><path d="M164 152h32M180 152v-10"/><circle cx="180" cy="134" r="9"/></svg>
+  <div class="hb-bt"><button class="btn" data-act="hbOpen" data-m="find">Find an opponent</button><button class="btn ghost" data-act="hbOpen" data-m="ai">Play the computer</button></div></section>`}
 const HB={live:null};
 async function hbRecord(mid,w,win){
   if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline')return;

@@ -55,6 +55,41 @@ h1 span{color:#FFC23D}
 #pz.on{display:block}
 #snd{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:11;height:42px;padding:0 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:rgba(10,18,36,.55);color:#fff;font:800 .74rem/1 system-ui;display:none;cursor:pointer}
 #snd.on{display:block}
+
+/* v56 (owner Dec 8): menu restyled to match the app: jersey type, blue = selected, gold only on Tip off, player cards with ratings, how-to folded away */
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-style:normal;font-display:swap;src:url(../../fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:900;font-style:italic;font-display:swap;src:url(../../fonts/barlow-condensed-latin-900-italic.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-weight:400;font-display:swap;src:url(../../fonts/jost-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Jost';font-weight:600;font-display:swap;src:url(../../fonts/jost-latin-600-normal.woff2) format('woff2')}
+.mn{position:relative;overflow:hidden;background:#0B1730;border-color:#1A2D52;font-family:Jost,system-ui,sans-serif}
+.mn::before{content:"";position:absolute;right:-90px;top:-90px;width:240px;height:240px;border-radius:50%;border:2px solid rgba(230,91,40,.28);box-shadow:0 0 0 46px rgba(230,91,40,.05);pointer-events:none}
+.mn>div{position:relative}
+.mn h1{font:900 italic 2.5rem/.9 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.005em;margin:0 0 6px}
+.mn .sub{font-size:.88rem;color:#93A3BF;margin:0 0 6px}
+.mn .lbl{font:800 .8rem/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.1em;color:#93A3BF;margin:14px 0 7px}
+.mn .seg button{font:800 1.05rem/1 'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.03em;min-height:42px;background:#0F1E3B;border:1.5px solid #1A2D52;color:#EEF3FB}
+.mn .seg small{font:400 .7rem/1.2 Jost,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:#93A3BF}
+.mn .seg button[aria-pressed=true]{background:#142748;border-color:#3D7BFF;color:#fff;box-shadow:inset 0 0 0 1px #3D7BFF}
+.mn .seg button[aria-pressed=true] small{color:#c9d6ee}
+.mn .pc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mn .pc button{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;padding:10px 8px 9px;text-align:left}
+.mn .pc b{font:900 italic 1.15rem/1 'Barlow Condensed','Arial Narrow',sans-serif}
+.mn .pc button[aria-pressed=true] b{color:#FFC23D}
+.mn .rt{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 6px;font:800 .62rem/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.06em;color:#93A3BF}
+.mn .rt i{display:block;height:4px;border-radius:2px;background:#1A2D52;overflow:hidden}
+.mn .rt i::after{content:"";display:block;height:100%;width:calc(var(--v)*1%);background:#E65B28;border-radius:2px}
+.mn .rt i.hi::after{background:#FF8A4C}
+@media (max-width:420px){.mn .pc{grid-template-columns:1fr 1fr}}
+.seg[hidden],.lbl[hidden]{display:none}
+.mn .how{padding:0;background:none;border-radius:0;margin-top:14px;border-top:1px solid #1A2D52}
+.mn .how summary{list-style:none;cursor:pointer;padding:12px 0 2px;font:800 .95rem/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6FA8FF}
+.mn .how summary::-webkit-details-marker{display:none}
+.mn .how summary::after{content:" +";}.mn .how[open] summary::after{content:" \2212"}
+.mn #how{padding-top:8px;color:#c9d6ee;font-size:.84rem;line-height:1.5}
+.mn #how b{color:#EEF3FB}
+.mn .go{font:900 italic 1.6rem/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.04em;min-height:56px;background:#FFC23D;color:#1E1400}
+.mn .go:active{transform:scale(.985)}
+.mn .ver{position:absolute;right:0;top:4px;font-size:.62rem;color:#93A3BF;opacity:.6}
 </style>
 </head>
 <body>
@@ -64,8 +99,9 @@ h1 span{color:#FFC23D}
 <div id="ctl"></div>
 
 <div id="menu" class="ov"><div class="box mn"><div>
-  <h1>Varsity <span>Hoops Battle</span></h1>
-  <p class="sub">One on one. Two hoops. Four buttons. <small style="opacity:.55">v55</small></p>
+  <span class="ver">v56</span>
+  <h1>Hoops Battle</h1>
+  <p class="sub">1-on-1, full court. Hold JUMP, let go at the top.</p>
   <span class="lbl" id="l-mode">Play against</span>
   <div class="seg" id="s-mode">
     <button type="button" data-v="ai" aria-pressed="true">Computer</button>
@@ -79,11 +115,11 @@ h1 span{color:#FFC23D}
     <button type="button" data-v="hard" aria-pressed="false">Hard</button>
   </div></div>
   <span class="lbl">Your player</span>
-  <div class="seg" id="s-ch">
-    <button type="button" data-v="flash" aria-pressed="true">Flash<small>fast</small></button>
-    <button type="button" data-v="sniper" aria-pressed="false">Sniper<small>shooter</small></button>
-    <button type="button" data-v="lock" aria-pressed="false">Lockdown<small>blocker</small></button>
-    <button type="button" data-v="fin" aria-pressed="false">Finisher<small>paint</small></button>
+  <div class="seg pc" id="s-ch">
+    <button type="button" data-v="flash" aria-pressed="true" aria-label="Flash: Fast"><b>Flash</b><span class="rt" aria-hidden="true"><span>SPD</span><i style="--v:95" class=hi></i><span>SHOT</span><i style="--v:60"></i><span>D</span><i style="--v:55"></i><span>INSIDE</span><i style="--v:60"></i></span></button>
+    <button type="button" data-v="sniper" aria-pressed="false" aria-label="Sniper: Best shot"><b>Sniper</b><span class="rt" aria-hidden="true"><span>SPD</span><i style="--v:70"></i><span>SHOT</span><i style="--v:96" class=hi></i><span>D</span><i style="--v:55"></i><span>INSIDE</span><i style="--v:62"></i></span></button>
+    <button type="button" data-v="lock" aria-pressed="false" aria-label="Lockdown: Blocks"><b>Lockdown</b><span class="rt" aria-hidden="true"><span>SPD</span><i style="--v:72"></i><span>SHOT</span><i style="--v:60"></i><span>D</span><i style="--v:96" class=hi></i><span>INSIDE</span><i style="--v:62"></i></span></button>
+    <button type="button" data-v="fin" aria-pressed="false" aria-label="Finisher: Inside"><b>Finisher</b><span class="rt" aria-hidden="true"><span>SPD</span><i style="--v:75"></i><span>SHOT</span><i style="--v:66"></i><span>D</span><i style="--v:62"></i><span>INSIDE</span><i style="--v:95" class=hi></i></span></button>
   </div>
   <div id="w-to"><span class="lbl">First to</span>
   <div class="seg" id="s-to">
@@ -92,7 +128,7 @@ h1 span{color:#FFC23D}
     <button type="button" data-v="31" aria-pressed="false">31</button>
   </div></div>
   </div><div>
-  <div class="how" id="how"></div>
+  <details class="how"><summary>How to play</summary><div id="how"></div></details>
   <button class="go" id="play" type="button">Tip off</button>
   </div>
 </div></div>
@@ -664,7 +700,7 @@ function onEnd(){const a=g.score[0],b=g.score[1],two=OPT.mode==='2p',s=g.stat;
 function seg(id,key,cast){const el=document.getElementById(id);const paint=()=>{el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(cast(b.dataset.v)===OPT[key])));document.getElementById('w-diff').style.display=OPT.mode==='ai'?'':'none';document.getElementById('w-to').style.display=OPT.mode==='on'?'none':'';document.getElementById('play').textContent=OPT.mode==='on'?'Invite a friend':'Tip off';how()};
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;OPT[key]=cast(b.dataset.v);paint()});paint()}
 function how(){const touch=matchMedia('(pointer:coarse)').matches,two=OPT.mode==='2p';
-  document.getElementById('how').innerHTML=`<b>With the ball:</b> hold JUMP to go up and let go to shoot. Let go at the very top of your jump for a perfect shot. A quick tap of JUMP is a pump fake, but after a fake you cannot dribble again: fake again or shoot. Jump next to the rim to dunk. Behind the line is worth 3.<br><b>Without the ball:</b> JUMP to block. Stay right in front of the dribbler long enough and you steal it.<br><b>Energy:</b> running and jumping use it up; stand still to get it back. When it is low you are slower, jump lower and shoot worse.<br><b>Controls:</b> ${touch?(two?'Player 1 uses the buttons on the left, Player 2 the buttons on the right.':'◀ ▶ on the left, JUMP on the right.'):(two?'Player 1: A, D and W. Player 2: ←, → and ↑.':'A / D or ← / → to move, W, ↑ or Space to jump. P pauses.')}`}
+  document.getElementById('how').innerHTML=`<b>Shoot:</b> hold JUMP, let go at the top of your jump for a perfect shot. Next to the rim it is a dunk. Behind the line is 3.<br><b>Pump fake:</b> tap JUMP. After a fake you can't dribble: fake again or shoot.<br><b>Defend:</b> JUMP to block. Stay in front of the dribbler to steal.<br><b>Energy:</b> running and jumping drain it, standing still refills it. Low energy means slower, lower and worse shots.<br><b>Controls:</b> ${touch?(two?'Player 1 uses the buttons on the left, Player 2 the buttons on the right.':'◀ ▶ on the left, JUMP on the right.'):(two?'Player 1: A, D and W. Player 2: ←, → and ↑.':'A / D or ← / → to move, W, ↑ or Space to jump. P pauses.')}`}
 /* v54 (owner): "Play the AI" from the app (embed, not find) is always against the computer: no Friend / Friend online choice */
 {const q=new URLSearchParams(location.search);if(q.get('embed')&&!q.get('find')){OPT.mode='ai';document.getElementById('l-mode').hidden=true;document.getElementById('s-mode').hidden=true}}
 seg('s-mode','mode',v=>v);seg('s-ch','char',v=>v);seg('s-diff','diff',v=>v);seg('s-to','to',v=>+v);

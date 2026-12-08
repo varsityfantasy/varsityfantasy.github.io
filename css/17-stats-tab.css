@@ -209,3 +209,15 @@ body.t2-lock{overflow:hidden}
 .t2-tl .ft small,.t2-pk .ft small{font:500 12px/1 var(--f-body);color:var(--muted)}
 .t2-pp .ou:active,.t2-pk:active,.t2-tl button:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.t2-pp .ou:active,.t2-pk:active,.t2-tl button:active,.t2-go:active{transform:none}}
+
+/* v1011: Hoops Battle screen in basketball's Play tab */
+.hb-hero{position:relative;overflow:hidden;border-radius:16px;padding:18px 16px 16px;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line)}
+.hb-ct{display:block;width:100%;max-width:420px;height:auto;margin:14px auto 0;fill:none;stroke:#E65B28;stroke-width:2;opacity:.45;pointer-events:none}
+.hb-hd,.hb-tx,.hb-bt{position:relative}
+.hb-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.hb-hero .hb-hd h3{margin:0;font:900 italic 34px/.9 var(--f-display);font-size:34px!important;text-transform:uppercase}
+.hb-rec{text-align:right}.hb-rec b{display:block;font:900 30px/.9 var(--f-display);color:var(--accent)}.hb-rec b i{font-style:normal;color:var(--muted);margin:0 2px}
+.hb-rec small{font-size:11px;color:var(--muted)}
+.hb-tx{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.45;max-width:30em}
+.hb-bt{display:grid;gap:8px;margin-top:14px}
+.hb-bt .btn{width:100%;min-height:48px}

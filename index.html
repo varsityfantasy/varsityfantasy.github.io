@@ -3969,6 +3969,18 @@ body.t2-lock{overflow:hidden}
 .t2-tl .ft small,.t2-pk .ft small{font:500 12px/1 var(--f-body);color:var(--muted)}
 .t2-pp .ou:active,.t2-pk:active,.t2-tl button:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.t2-pp .ou:active,.t2-pk:active,.t2-tl button:active,.t2-go:active{transform:none}}
+
+/* v1011: Hoops Battle screen in basketball's Play tab */
+.hb-hero{position:relative;overflow:hidden;border-radius:16px;padding:18px 16px 16px;background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line)}
+.hb-ct{display:block;width:100%;max-width:420px;height:auto;margin:14px auto 0;fill:none;stroke:#E65B28;stroke-width:2;opacity:.45;pointer-events:none}
+.hb-hd,.hb-tx,.hb-bt{position:relative}
+.hb-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.hb-hero .hb-hd h3{margin:0;font:900 italic 34px/.9 var(--f-display);font-size:34px!important;text-transform:uppercase}
+.hb-rec{text-align:right}.hb-rec b{display:block;font:900 30px/.9 var(--f-display);color:var(--accent)}.hb-rec b i{font-style:normal;color:var(--muted);margin:0 2px}
+.hb-rec small{font-size:11px;color:var(--muted)}
+.hb-tx{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.45;max-width:30em}
+.hb-bt{display:grid;gap:8px;margin-top:14px}
+.hb-bt .btn{width:100%;min-height:48px}
 </style>
 <style id="me5">/*@file css/18-me-tab.css*/
 
@@ -4561,7 +4573,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1010 · Dec 8';</script>
+<script>const APP_BUILD='v1011 · Dec 8';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -10672,9 +10684,13 @@ function rcoHTML(){
 /* v463 (owner): Hoops Battle (tools/battle/hoops-battle.html) in basketball's Minigames. Find an opponent opens it full screen in an iframe (?find=1 joins the public lobby and pairs two searchers); Play the AI opens its menu */
 function hbHTML(){const can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline',bal=can?bank(ME.uid):0,my=hbRec(ME.uid||'');
   /* v555 (owner): no wager chips here any more. You are matched first, then one of you offers a wager and the other accepts, raises or declines (inside the game, hoops-battle v50). */
-  return `<section class="card rc-card"><div class="qh"><h3>Hoops Battle</h3>${can&&(my.w||my.l)?`<span class="muted">${my.w||0}-${my.l||0}${my.wn?` · ${my.wn>0?'+':''}${my.wn} tokens`:''}</span>`:''}</div><p class="muted" style="text-align:center">One-on-one. Hold JUMP to shoot, time it at the top for a perfect release. Dunk on a jumper to knock him down.</p>
-  ${can?`<div class="rco-wg pick"><p><b>Wagers happen after you are matched.</b></p><small class="muted">One of you offers tokens (or a free game). The other can accept, raise it, or decline. Winner takes the tokens. You have ${Math.round(bal)}.</small></div>`:'<p class="hint" style="text-align:center">Log in to wager tokens.</p>'}
-  <div class="rco-modes" style="margin-top:10px"><button class="btn" data-act="hbOpen" data-m="find">Find an opponent</button><button class="btn ghost" data-act="hbOpen" data-m="ai">Play the AI</button></div></section>`}
+  /* v1011 (owner): a court, your record and two buttons instead of paragraphs of rules */
+  const rec=can&&(my.g||my.w||my.l)?`<div class="hb-rec"><b>${my.gw||my.w||0}<i>-</i>${Math.max(0,(my.g||0)-(my.gw||0))||my.l||0}</b><small>Online record${my.wn?` · ${my.wn>0?'+':''}${my.wn} tokens`:''}</small></div>`:'';
+  return `<section class="hb-hero">
+  <div class="hb-hd"><h3>Hoops Battle</h3>${rec}</div>
+  <p class="hb-tx">1-on-1 against a real player. ${can?`Wager tokens once you are matched, or play for free. You have ${Math.round(bal).toLocaleString()}.`:'Log in to wager tokens.'}</p>
+<svg class="hb-ct" viewBox="30 60 300 141" aria-hidden="true"><path d="M0 199h360M120 199V92h120v107M180 92m-44 0a44 44 0 0 0 88 0M38 199c0-118 284-118 284 0"/><path d="M164 152h32M180 152v-10"/><circle cx="180" cy="134" r="9"/></svg>
+  <div class="hb-bt"><button class="btn" data-act="hbOpen" data-m="find">Find an opponent</button><button class="btn ghost" data-act="hbOpen" data-m="ai">Play the computer</button></div></section>`}
 const HB={live:null};
 async function hbRecord(mid,w,win){
   if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline')return;

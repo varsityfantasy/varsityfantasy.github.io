@@ -382,27 +382,22 @@ class BlackHoleMap {
       // between two stars the path arcs up and over (a quadratic curve); from space it is a straight dive
       const lift = sh.src ? Math.hypot(s.x - sh.fx, s.z - sh.fz) * 0.35 + 60 : 0;
       const at = q => { const e = ez(q), m = 4 * e * (1 - e); return [sh.fx + (s.x - sh.fx) * e, sh.fy + (s.y - sh.fy) * e - lift * m, sh.fz + (s.z - sh.fz) * e]; };
-      // tail: 28 points over the last 35% of the path, tapering from a bright head to nothing
-      const N = 28, pts = []; for (let i = 0; i <= N; i++) { const P = this.proj(...at(Math.max(0, p - 0.35 + 0.35 * i / N))); if (P) pts.push(P); }
+      // tail: 28 points over the last 28% of the path, tapering from a bright head to nothing
+      const N = 28, pts = []; for (let i = 0; i <= N; i++) { const P = this.proj(...at(Math.max(0, p - 0.28 + 0.28 * i / N))); if (P) pts.push(P); }
       if (pts.length < 2) continue; const H = pts[pts.length - 1], k = sh.dim ? 0.45 : 1, sc = Math.max(0.7, H[2] * 1.6);
       const fade = Math.min(1, p * 6, (1 - p) * 8);   // soft start and end
       x.lineCap = 'round'; x.globalCompositeOperation = 'lighter';
+      // owner (Dec 8): a real meteor: a thin, warm-white streak that tapers to nothing; no glossy glow, sparks or twinkle
       for (let i = 1; i < pts.length; i++) {
         const a = i / pts.length;
-        x.strokeStyle = `rgba(150,180,255,${0.18 * k * a * fade})`; x.lineWidth = (2 + 7 * a) * k * sc;   // cool outer glow
+        x.strokeStyle = `rgba(255,236,210,${0.07 * k * a * fade})`; x.lineWidth = (0.8 + 2.4 * a) * k * sc;   // faint air glow, barely wider than the core
         x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke();
-        x.strokeStyle = `rgba(255,255,255,${0.95 * k * a * a * fade})`; x.lineWidth = (0.4 + 1.9 * a) * k * sc;   // white core
+        x.strokeStyle = `rgba(255,250,240,${0.9 * k * Math.pow(a, 1.7) * fade})`; x.lineWidth = (0.25 + 1.3 * a) * k * sc;   // the streak
         x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1]); x.lineTo(pts[i][0], pts[i][1]); x.stroke();
       }
-      // a few sparks shed behind the head, drifting and fading
-      for (let i = 0; i < 5; i++) { const q = pts[Math.max(0, pts.length - 4 - i * 4)]; if (!q) continue; const w = Math.sin(this.t * 9 + i * 2.1 + sh.t0) * 3;
-        x.fillStyle = `rgba(255,255,255,${0.5 * k * fade * (1 - i / 5)})`; x.beginPath(); x.arc(q[0] + w, q[1] - w * 0.6, 0.9 * sc, 0, TAU); x.fill(); }
-      const R = 14 * k * sc, gl = x.createRadialGradient(H[0], H[1], 0, H[0], H[1], R);
-      gl.addColorStop(0, `rgba(255,255,255,${fade})`); gl.addColorStop(0.25, `rgba(225,235,255,${0.55 * fade})`); gl.addColorStop(1, 'rgba(160,190,255,0)');
+      const R = 3.2 * k * sc, gl = x.createRadialGradient(H[0], H[1], 0, H[0], H[1], R);   // small hot head
+      gl.addColorStop(0, `rgba(255,255,250,${fade})`); gl.addColorStop(0.5, `rgba(255,240,220,${0.35 * fade})`); gl.addColorStop(1, 'rgba(255,230,200,0)');
       x.fillStyle = gl; x.beginPath(); x.arc(H[0], H[1], R, 0, TAU); x.fill();
-      const fl = (5 + 2 * Math.sin(this.t * 6 + sh.t0)) * k * sc;   // small 4-point twinkle on the head
-      x.strokeStyle = `rgba(255,255,255,${0.6 * fade})`; x.lineWidth = 0.8;
-      x.beginPath(); x.moveTo(H[0] - fl, H[1]); x.lineTo(H[0] + fl, H[1]); x.moveTo(H[0], H[1] - fl); x.lineTo(H[0], H[1] + fl); x.stroke();
       x.globalCompositeOperation = 'source-over';
     }
     this.shots = out;

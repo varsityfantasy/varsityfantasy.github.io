@@ -59,7 +59,6 @@ function duoSets(){if(_du.rev===_rev)return _du;const m={},all=[],by={};
 const duoKeys=id=>id.slice(3).split('~');
 function rollDuoTeam(t){const a=duoSets().m[t]||[];return a.length?a[fcRnd(a.length)]:''}
 const dgCan=()=>ME.uid&&ME.mode!=='guest'&&!(invOf(ME.uid).fr||{}).duog;
-function dgShopCard(){return dgCan()?`<section class="card lk-free wp-shop"><div><b>Free Duo card · gift</b><small class="muted">Pick any school and get one of its Duo cards. A Duo card pairs two players from one school. Use it to parlay those two players.</small></div><button class="btn" data-act="pkOpen" data-v="duogift" data-h="duog">Pick a school</button></section>`:''}
 function rollDuo(){const a=duoSets().all;return a.length?a[fcRnd(a.length)]:''}
 function duoInfo(id){const [a,b]=duoKeys(id).map(pByKey),A=a||{name:'Player',school:''},B=b||{name:'Player',school:''};
   return {team:0,duo:1,name:lastN(A.name)+' & '+lastN(B.name),full:A.name+' & '+B.name,school:A.school||B.school,sub:A.name+' & '+B.name+' · '+(A.school||B.school),a:A,b:B}}

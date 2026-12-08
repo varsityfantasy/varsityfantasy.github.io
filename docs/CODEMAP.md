@@ -9,8 +9,8 @@ classes: .cup* (65), .lg* (23), .bk* (15), .pko* (13), .mg* (10), .pw* (10), .sp
 ## css/02-base.css (33 KB)
 classes: .fc* (58), .sim* (37), .sb* (34), .cmp* (34), .ch* (22), .bt* (21), .fcv* (11), .tr* (11), .pt* (9), .tabs* (7), .who* (7), .pod* (7), .row* (7), .st* (7)
 
-## css/03-layout-tutorial-ranks.css (33 KB)
-classes: .pod* (39), .tut* (23), .tabs* (16), .rkt* (15), .metric* (15), .btn* (11), .rk* (11), .dd* (11), .pos* (10), .gm* (10), .setm* (10), .ovr* (9), .ad* (8), .pill* (8)
+## css/03-layout-tutorial-ranks.css (38 KB)
+classes: .pod* (39), .tut* (32), .tv* (25), .tabs* (16), .rkt* (15), .metric* (15), .btn* (14), .wpu* (12), .rk* (11), .dd* (11), .pos* (10), .gm* (10), .setm* (10), .ovr* (9)
 
 ## css/04-masthead-leagues-setup.css (33 KB)
 classes: .lg* (119), .gm* (24), .pk* (22), .po* (22), .au* (22), .nm* (22), .tools* (15), .dslot* (14), .an* (12), .gcard* (11), .in* (11), .pj* (10), .dx* (10), .pod* (9)
@@ -33,11 +33,11 @@ classes: .adm* (240), .wpk* (81), .gp* (21), .gf* (19), .sh* (16), .btn* (10), .
 ## css/10-admin-recruit-stats.css (33 KB)
 classes: .adm* (85), .sx* (73), .rc* (57), .rco* (37), .rk* (35), .lg* (23), .coin* (14), .ai* (13), .fg* (12), .st* (12), .pos* (11), .logo* (11), .fgx* (9), .lu* (8)
 
-## css/11-locker-shop-avatars.css (33 KB)
-classes: .lk* (147), .pko* (43), .pp* (21), .cpx* (21), .champ* (13), .ia* (12), .rank* (9), .rk* (8), .av* (6), .tok* (5), .pt* (5), .shp* (5), .chip* (4), .btn* (4)
+## css/11-locker-shop-avatars.css (34 KB)
+classes: .lk* (164), .pko* (43), .pp* (21), .cpx* (21), .champ* (13), .ia* (12), .rank* (9), .rk* (8), .av* (6), .tok* (5), .pt* (5), .shp* (5), .chip* (4), .btn* (4)
 
 ## css/12-walkout-duos-parlays.css (31 KB)
-classes: .wko* (91), .tc* (39), .duo* (34), .lk* (28), .mg* (24), .pkp* (23), .wks* (23), .sl* (22), .mast* (16), .pr* (11), .hdr* (9), .parl* (8), .bt* (6), .tabs* (6)
+classes: .wko* (91), .tc* (39), .duo* (34), .lk* (31), .mg* (24), .pkp* (23), .wks* (23), .sl* (22), .mast* (16), .pr* (11), .hdr* (9), .parl* (8), .bt* (6), .tabs* (6)
 
 ## css/13-card-reveal.css (33 KB)
 classes: .pc2* (152), .pc* (126), .wko* (35), .pb* (35), .pko* (33), .wks* (23), .adv* (21), .tcard* (18), .sp* (17), .tr* (15), .tp* (15), .cv* (5), .pv* (1)
@@ -49,10 +49,10 @@ classes: .pko* (73), .pks* (68), .tc* (9), .ctl* (8), .ban* (6), .tcx* (5), .ax*
 classes: .wl* (7), .rk* (7), .chips* (6), .br* (3), .wkt* (3), .chip* (2), .qh* (2), .tk* (2), .bt* (2), .rw* (2), .rkt* (2), .h* (1), .mast* (1), .sport* (1)
 
 ## css/16-nav.css (16 KB)
-classes: .fz* (141), .mast* (31), .hdr* (20), .tp* (6), .logo* (4), .brand* (4), .tabs* (2), .sport* (2), .lg* (2), .tab* (1), .wk* (1), .bell* (1), .av* (1), .crest* (1)
+classes: .fz* (147), .mast* (31), .hdr* (20), .tp* (6), .logo* (4), .brand* (4), .tabs* (2), .sport* (2), .lg* (2), .btn* (2), .tab* (1), .wk* (1), .bell* (1), .av* (1)
 
-## css/17-stats-tab.css (24 KB)
-classes: .t2* (254), .lg* (11), .ou* (9), .hd* (7), .pos* (6), .tx* (5), .mn* (5), .who* (5), .bd* (4), .usm* (4), .ln* (4), .ft* (4), .tm* (3), .pn* (3)
+## css/17-stats-tab.css (22 KB)
+classes: .t2* (254), .lg* (11), .ou* (10), .ft* (9), .hd* (7), .pos* (6), .mn* (5), .who* (5), .ar* (5), .usm* (4), .tm* (3), .ov* (3), .pn* (3), .ln* (3)
 
 ## css/18-me-tab.css (44 KB)
 classes: .me5* (108), .mg* (103), .lg5* (80), .lg* (58), .t2* (37), .btn* (30), .bt* (29), .rc* (27), .card* (22), .chip* (20), .sim* (15), .tm* (14), .fg* (13), .inv6* (12)
@@ -60,14 +60,14 @@ classes: .me5* (108), .mg* (103), .lg5* (80), .lg* (58), .t2* (37), .btn* (30), 
 ## js/01-core-logos-sections.js (29 KB)
 $, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
 
-## js/02-section-map-schools.js (29 KB)
+## js/02-section-map-schools.js (30 KB)
 _every player in the country: San Diego plus each section loaded so far_
-secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad
+secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avIds, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad
 
-## js/03-auth-setup.js (31 KB)
-secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admFn, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName
+## js/03-auth-setup.js (32 KB)
+secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admTO, admFn, admReady, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName
 
-## js/04-landing-tutorial-state.js (30 KB)
+## js/04-landing-tutorial-state.js (29 KB)
 _v497 (owner): after login the Players, Stats and Games pages open on the section of the team you picked_
 secLand, landGo, REDO, PROFILE_FIX, profileFix, redoCheck, setupCheck, landCheck, champPop, champShow, TUT_V, TUT, tutSvg, tutSteps, tpTutSteps, tpTutMaybe, tpPromoMaybe, tutNeed, tutMaybe, tutOpen, tutGo, tutDraw, tutKey, tutClose, signOut, DB, VA, ME, S, UI, _rev, CURW, CALW, myProfile, canDesk, nm, wq, wr, PLAY_K, playHook, vaBlock, upsert, setDoc, delDoc, effGames, _nsR, mgOk, _pl, nmNorm, nmKey, nmLev, _mpS, mpFind, mpMatch, _ciS, claimIdx, claimOf, players, _goneP, cardAlias, pByKey, scoped, agg
 
@@ -76,7 +76,7 @@ metric, lastAgg, bestG, gamesP, pgAgg, aggR, trend, SLOTS_DRAFT, slotOk, ROSTER_
 
 ## js/06-ranks-games-referrals.js (30 KB)
 _v294: more reasons to come back. Each has its own time so "Mark all as read" clears it until it is new again._
-ptAt, ptHour, extraNotes, meKeys, teamKeys, statSig, statSnap, rkNone, rkBy, rkLine, myRanks, _nrk, natRanks, say, act, bigV, subV, scopeSel, rankSw, INJ, injOf, injTag, vtag, trTag, GAMES, OPP, fmtDate, nextWeek, _pj, oppInfo, proj, projLine, projTag, tlk, gameCard, brCur, bracketHTML, viewSchedDays, viewSched, gid, gDone, fRes, TOK0, REF_PAY, refCode, refLink, refOn, refQ, refTail, refFind, refOk, refV2, _rf, refBuild, refKids, refAmt, refBonus, REF_SPN, refHasSp, refSp, _rfo, refOther, refOtherOk, refPacks, refPayTxt, refPend, refClaim, refShare, refCard, refBanner, ADS, adDay, adOf, adLeft, adBonus, _rt, ratings
+ptAt, ptHour, extraNotes, meKeys, teamKeys, statSig, statSnap, rkNone, rkBy, rkLine, myRanks, _nrk, NRK_LS, natRanks, say, act, bigV, subV, scopeSel, rankSw, INJ, injOf, injTag, vtag, trTag, GAMES, OPP, fmtDate, nextWeek, _pj, oppInfo, proj, projLine, projTag, tlk, gameCard, brCur, bracketHTML, viewSchedDays, viewSched, gid, gDone, fRes, TOK0, REF_PAY, refCode, refLink, refOn, refQ, refTail, refFind, refOk, refV2, _rf, refBuild, refKids, refAmt, refBonus, REF_SPN, refHasSp, refSp, _rfo, refOther, refOtherOk, refPacks, refPayTxt, refPend, refClaim, refShare, refCard, refBanner, ADS, adDay, adOf, adLeft, adBonus, _rt, ratings
 
 ## js/07-ratings-standings-brackets.js (30 KB)
 _home team's win chance. v537 (owner): Open Division game is 50-50, Granite Hills slightly favored (55%) at Torrey Pines_
@@ -85,14 +85,14 @@ _rg, ridgeRatings, ODDS_PIN, oddsFor, betsOf, gameMap, betResult, bank, tk, RW_P
 ## js/08-fantasy-cup-items.js (31 KB)
 fcLock, fcRedraw, fcViewSheet, fcAutoLock, fcClosedHTML, fcHTML, myPKL, pklOf, pklWeekOf, pklRec, _poSeed, pklHTML, RAR, RAR_ORD, ITEMS, PALS, BN_PATS, FR_STY, TITLES, BADGE_IC
 
-## js/09-cosmetics-catalog.js (30 KB)
+## js/09-cosmetics-catalog.js (31 KB)
 METALS, SOLID_NC, THEMES, COINS, ICONS, WALKUPS, LINEUPS, SIM_SKINS, SHARE, CREST_SHAPES, BH_K, ITEM, COS_K, PACKS, _lkN, lkArt
 
 ## js/10-cosmetics-cards.js (29 KB)
 invOf, invHas, cosOwnCount, _cosT, SET_IDS, cosEarned, ncLift, ncLiftAll, cosStyle, cbCls, bdgHTML, titleOf, itemSp, cosApplyRoot, coinIc, crestHTML, crestOr, lineupCls, simSkin, jerseyStyle, shCss, shareDraw, walkupOf, walkupFx, isCos, invLeft, invBonus, giftPacks, freePacks, rollRarity, CARD_PCT, BOOST_N, cardRoll, PCT_NOTE, _pnSess, _cp, cardPools, OVR_BANDS, ovrR, pcBand, bandGrp, bandPick, cardPut, _cof, cardsOf, specCap, cardVers, duoRar, pcSync, cardR, cardPct, SPC_R, SPEC, ARC_OLD, SPC_PACK, specRaw, specProp, specTeam, arcBonus, spcLine, _sp25, specPool, specRoll
 
-## js/11-duos-parlays-achievements.js (31 KB)
-rollSpec, BND_N, bndOf, bnd2Of, bndBoost, bndBonus, _bs, bndSet, bndHave, bndSchools, bndDone, bndClaim, _bndBusy, bndGo, bndHTML, _du, duoSets, duoKeys, rollDuoTeam, dgCan, dgShopCard, rollDuo, duoInfo, lastN, duoArt, turnCard, duoFlip, duoBuzz, parlOf, parlLegs, parlResult, parlEff, parlWin, DUO_BOOST, duoPct, parlHTML, parlGo, rollTeamCard, INFO, ii, infoSheet, PT, ptSheet, ptLabel, rollCard, ACH, ACH_CHANCE, _ac, achData, achParse, rollAch, achBest, achInfo, achArt, achOwned, cardInfo, pcBack
+## js/11-duos-parlays-achievements.js (30 KB)
+rollSpec, BND_N, bndOf, bnd2Of, bndBoost, bndBonus, _bs, bndSet, bndHave, bndSchools, bndDone, bndClaim, _bndBusy, bndGo, bndHTML, _du, duoSets, duoKeys, rollDuoTeam, dgCan, rollDuo, duoInfo, lastN, duoArt, turnCard, duoFlip, duoBuzz, parlOf, parlLegs, parlResult, parlEff, parlWin, DUO_BOOST, duoPct, parlHTML, parlGo, rollTeamCard, INFO, ii, infoSheet, PT, ptSheet, ptLabel, rollCard, ACH, ACH_CHANCE, _ac, achData, achParse, rollAch, achBest, achInfo, achArt, achOwned, cardInfo, pcBack
 
 ## js/12-card-art.js (30 KB)
 _owner Nov 29: special cards use the Editorial layout plus their own theme (art in edSpec)._
@@ -101,17 +101,17 @@ ED_FR, ED_FOIL, ED_GLOW, edHex, edMix, edLum, edA, eu, edDiv, ED_SANS, edImg, ed
 ## js/13-card-ovr-trade-portal.js (32 KB)
 cardArt, PC_KEYS, pcStats, _cut, cutLogo, SDHI, trimCv, sdHi, cutImg, ovrOf, _ninv, _pctl, OVR_KEYS, secOvr, secOvrOf, ovrTag, ovrParts, SCH_COL, schCol, _pod, poDiv, poShort, pcSerial, openCard, closeCard, SELL, TP, TRX, tpPre, TP_FEE, tpMin, tpEnd, tpLeft, tpLoad, TP_BONUS, tpBonusCheck, tpCall, tpCardRow, viewPortal
 
-## js/14-portal-packs-locker.js (32 KB)
-tpListSheet, tpBidSheet, trMini, trUsers, trUsersHTML, trPick, trHTML, cardTag, rollGear, rollItem, pkTrack, packOpen, posOf, pkpOf, lkPacksWaiting, lkBetKeys, lkSeenKey, lkSeen, lkUnseen, lkMarkSeen, lkCount, lkNote, lkOpenNext, pkpRoll, pkStat, _pkBusy, pkpBuy, pkpTake, pkpShopCard, pkpBanner, WKS, pkWalkout, pkpShow
+## js/14-portal-packs-locker.js (36 KB)
+tpListSheet, tpBidSheet, trMini, trUsers, trUsersHTML, trPick, trHTML, cardTag, rollGear, rollItem, pkTrack, packOpen, posOf, pkpOf, lkPacksWaiting, lkBetKeys, lkSeenKey, lkSeen, lkUnseen, lkMarkSeen, lkCount, lkNote, ownN, ownHow, ownDec, ownPacks, _pkGetBusy, pkGet, lkPackSrc, lkOpenType, lkShelf, pkpRoll, pkStat, _pkBusy, pkpBuy, pkpTake, pkpShopCard, WKS, pkWalkout, pkpShow
 
 ## js/15-pack-reveal-bobbleheads.js (31 KB)
 _the opening (v256): the sealed pack shakes and rips open, the cards deal out face down. Tap one to flip it, or Flip all._
 SFX, packShow1, packShow, packShow0, bhPat, BH_ART, bhArt, BH_V, bhCfg, bhMount, itemArt
 
-## js/16-shop-gifts-pickem.js (31 KB)
-frameOf, ballOf, eqOf, nmC, SHOP_PRICE, SHOP_SLOTS, shopToday, ptLeft, shopHTML, KIND_N, shopBuy, GIFT_AMTS, _gIn, gBuild, giftsIn, giftsOut, gDelta, giftBonus, giftFriends, GF, GIFT_K, giftSheet, WP_ODDS, wpDone, wpCan, _wpAsked, wpTeams, WP_POS, wpTop, wpRoll, wpMaybe, wpCan0, spCan, _spAsked, spSheet, spShopCard, spGo, wpShopCard, wpOpen, wpEase, wpShow, _gPop, spRevoke, ML, CARD_FIX, cardFix
+## js/16-shop-gifts-pickem.js (34 KB)
+frameOf, ballOf, eqOf, nmC, SHOP_PRICE, SHOP_SLOTS, shopToday, ptLeft, shopHTML, KIND_N, shopBuy, GIFT_AMTS, _gIn, gBuild, giftsIn, giftsOut, gDelta, giftBonus, giftFriends, GF, GIFT_K, giftSheet, WP_ODDS, wpDone, wpCan, _wpAsked, wpTeams, WP_POS, wpTop, wpRoll, wpMaybe, wpCan0, WP_SEC, wpOld, wpLsK, wpSec, wpLeft, spCan, wpTick, wpSave, wpUnlock, _spAsked, spSheet, spGo, wpOpen, wpEase, wpShow, _gPop, spRevoke, ML, CARD_FIX, cardFix
 
-## js/17-gifts-trophies-shop.js (44 KB)
+## js/17-gifts-trophies-shop.js (41 KB)
 _v605 (owner): a gift's message opens first, big; the gift itself shows after the tap_
 banCheck, giftPopup, _anPop, anPopup, _ancPop, annPopup, giftSend, TRO_TOK, TRO_SH, TRO_MT, TRO_BS, trophySVG, trophyCard, TR, troSheet, troSave, _lkMoreT, viewShop, viewLocker
 
@@ -141,17 +141,17 @@ fgReady, fgDraw, RC_SLOTS, rcRec, SH_PAY, shPay, hbRec, rcAvg, _rcP, rcPool, rcO
 _---- Ring Chaser online: you against a real person, same draft as against the AI._
 RCO_COLL, RCO_ABC, rcoCode, rcoOpp, rcoWho, rcoView, rcoOut, rcoFirst, RCO_WG, rcoWgOn, rcoWgAsk, rcoFresh, rcoCan, rcoClaim, rcoStop, rcoListen, rcoForget, rcoResume, rcoGot, rcoSpin, rcoMove, rcoTick, fmtWait, rcoNew, rcoJoin, rcoLeave, rcoClaimWin, rcoSave, rcoRecord, rcoWgOffer, rcoWgAnswer, rcoRematch, rcoRematchCancel, rcoRematchAnswer, rcoFollow, rcoWgBar, rcoRmBar, rcoShare, rcoHTML, hbHTML, HB, hbRecord, hbOpen, VB_BUMP, vbRec, vbRoster
 
-## js/25-bowl-scoreboard.js (30 KB)
-vbTeams, vbHTML, VBS, vbSkip, vbKeys, vbDeep, vbMgPb, vbMerge, vbLoc, vbSync, vbOp, vbOpen, vbOpen2, viewMini, MGI, SEC_URL, SX_BASE, sxu, sxfetch, SBR, sbFetch, sbIdx, sbData, sbPrep, sbMon, sbDay, sbRec, sbPct, sbChips, secFullNm, stMerge, sbPlayers, SB_POS, sbPlList, sbPlRow, sbPlPodium, sbLeads, sbPlayerSheet, openSbPlayer, sbPlBody, sbPlayersHTML, sbTeamLink, sbLogo, sbTD, sbCard, sbWkN, sbWeeks, sbSchedBody, sbSched, sbStandBody
+## js/25-bowl-scoreboard.js (31 KB)
+vbTeams, vbHTML, VBS, vbSkip, vbKeys, vbDeep, vbMgPb, vbMerge, vbLoc, vbSync, vbOp, vbOpen, vbOpen2, viewMini, MGI, SEC_URL, SX_BASE, sxu, sxfetch, SBR, sbFetch, sbIdx, sbData, sbPrep, SB8, sb8Mark, sbMon, sbDay, sbRec, sbPct, sbChips, secFullNm, stMerge, sbPlayers, SB_POS, sbPlList, sbPlRow, sbPlPodium, sbLeads, sbPlayerSheet, openSbPlayer, sbPlBody, sbPlayersHTML, sbTeamLink, sbLogo, sbTD, sbCard, sbWkN, sbWeeks, sbSchedBody, sbSched, sbStandBody
 
 ## js/26-scoreboard-section-hub.js (43 KB)
 sbStand, SB_SORTS, sbTeamsBody, sbTeams, sbSecStats, sbOverall, TM_TABS, tmTab, tmTabs, tmPRow, tmSh, _sos, tmSos, tmTile, tmSosCard, tmOverview, _tmr, tmRanks, tmSheet, tmGbg, tmLeaders, tmMakeup, openTeam, drawTeam, tmStatsCard, tmInjList, tmInjCard, secTeamId, secTlk, sbTeamPage, sbRealPlayers, sbBrackets, sbPlayoffs, viewSection, viewGames, viewTeam, viewHub
 
-## js/27-leaders-stats-tab.js (29 KB)
+## js/27-leaders-stats-tab.js (30 KB)
 _---------- league ----------_
 leagueRows, rowHTML, AV_SPOT, AV_T, avCard, avCardBlob, leadersHTML, listHTML, pwShut, hotHTML, SX_DEF, _sx, sxData, sxFields, sxFmt, sxSpark, sxWho, sxAllV, sxLeaders, sxPG, sxForm, sxBest, sxTeams, statsHTML, T2P, t2ic, t2Bar, t2AreaNm, t2Pill, t2Sheet, t2Starters, t2Day, t2Ini, t2Game, t2Lk, t2T, t2SD, t2SB, t2Days, t2Leg, t2Sel, t2V, t2Lab, t2PC
 
-## js/28-stats-tab-bowl-playoffs.js (34 KB)
+## js/28-stats-tab-bowl-playoffs.js (35 KB)
 t2Where, t2Ov, t2Pw, _t2R, t2Up, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpener, vbMono, VBCUT, vbKey, vbCutPx, vbCutCls, vbCut, t2VsTeam, T2POS, t2Ovr, t2Bowl, t2Hoops, t2Feat, t2Star, t2NextDay, t2Props, t2Minis, viewLeague, cmpSearch, cmpResHTML, compareHTML, standingsOf, LG_PO, poSize, PO_SPEC, poOn, lgPlIn, lgReady, _poC, poBuild, lgPairs, poGameOf, poHTML
 
 ## js/29-league-budget-matchups.js (30 KB)
@@ -182,14 +182,14 @@ _v1000 (owner): nudge a commissioner whose league has needed players for 3+ days
 AGL_FROM, ctlSave, admPages, dashWeekly
 
 ## js/37-admin-render-router.js (30 KB)
-dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, viewAdmin, VIEWS, fitTtl, TAB_ALIAS, TAB_TTL, viewOK, bannerHTML, _tickRev, tickLine, updateTicker, updateVA, chrome, HOLD, LAST_HTML, render, typing, rq, browsing, needJoin, touch, FINGER, pdown, ADM_LEAVE, route
+dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, viewAdmin, VIEWS, FIT_C, fitTtl, TAB_ALIAS, TAB_TTL, viewOK, bannerHTML, _tickRev, tickLine, updateTicker, updateVA, chrome, HOLD, LAST_HTML, render, typing, rq, browsing, needJoin, touch, FINGER, pdown, ADM_LEAVE, route
 
 ## js/38-invites-guest.js (38 KB)
 _v311: logged-out visitors only see the login screen (and the privacy policy)_
 guestGate, invText, smsInvite, copyText, DL
 
-## js/39-groups-profile-boot.js (35 KB)
-makeCode, lgStep, lgKeep, newSize, createGroup, joinGroup, cfmFn, confirmBox, stakeOk, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, meFirst, meSave, meQuick, meQuickUndo, lgTrim, subscribe, VBAPP, vbAppBack, vbAppStart, boot
+## js/39-groups-profile-boot.js (37 KB)
+makeCode, lgStep, lgKeep, newSize, createGroup, joinGroup, cfmFn, confirmBox, stakeOk, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, meFirst, meSave, meQuick, meQuickUndo, EARLY_MS, earlyEnd, lgTrim, SUB_LAST, subscribe, VBAPP, vbAppBack, vbAppStart, boot
 
 ## js/40-ads-start.js (10 KB)
 newPassword, adGrant, ADMOB, _amInit, adNative, adPlay, sportCut

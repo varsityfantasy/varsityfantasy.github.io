@@ -93,8 +93,10 @@ const POTWT=p=>{const r=potwRank(p);return r===1?'<em class="top10 potw">POTW</e
    every section's players are in (avReady), so nobody is tagged and un-tagged while files load. */
 const AV_POS=['QB','RB','WR','TE','K','DL','LB','DB'];
 let _avC=null;
-const avReady=()=>Object.keys(SECTIONS).every(id=>id===HOME_SEC||SECP[id]||SBR.err['wk:'+id]);
-const avLoad=()=>Object.keys(SECTIONS).forEach(id=>{if(id!==HOME_SEC)secPl(id)});
+/* Dec 8 (owner: national rank slow): allPl() and avNat() only use the current state's sections, so only wait for (and load) those, not every state's files */
+const avIds=()=>{const st=curSt('ALL');return Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&secSt(id)===st)};
+const avReady=()=>avIds().every(id=>SECP[id]||SBR.err['wk:'+id]);
+const avLoad=()=>avIds().forEach(secPl);
 function avBest(list){const cand={};list.forEach(p=>{if(!p.mp||p.sample||!p.key)return;const P=AV_POS.filter(f=>posMatch(p,f));if(!P.length)return;const a=agg(p,'season');if(!(a.n>0&&a.v>0))return;P.forEach(f=>(cand[f]=cand[f]||[]).push({pos:f,p,v:a.v}))});
   AV_POS.forEach(f=>cand[f]&&cand[f].sort((a,b)=>b.v-a.v));
   /* v512 (owner): 1st team = best at each position (as before, tags use only this); 2nd and 3rd team = next best, nobody on two teams */
@@ -197,7 +199,8 @@ function secBuildTot(j,sec){
 function secPl(id){if(!id||id===HOME_SEC||!SECTIONS[id])return null;if(SECP[id])return SECP[id];
   const k='wk:'+id;if(SBR.busy[k]||SBR.err[k])return null;SBR.busy[k]=1;
   const get=u=>sxfetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)),base='api/v1/sections/'+id+'/'+FG_SPORT+'/';
-  get(base+'weekly.json').then(j=>{const b=secBuild(j,id);if(!b)throw 0;return get('ovr/'+(FG_SPORT==='fb'?'':'bb-')+id+'.json').then(o=>{b.ov=o.ovr;b.end=o.end;return b},()=>b)}).catch(()=>get(base+'players.json').then(j=>{const b=secBuildTot(j,id);if(!b)throw 0;return b}))
+  const ov=get('ovr/'+(FG_SPORT==='fb'?'':'bb-')+id+'.json').catch(()=>null);   /* overalls load alongside the weekly file, not after it */
+  get(base+'weekly.json').then(j=>{const b=secBuild(j,id);if(!b)throw 0;return ov.then(o=>{if(o){b.ov=o.ovr;b.end=o.end}return b})}).catch(()=>get(base+'players.json').then(j=>{const b=secBuildTot(j,id);if(!b)throw 0;return b}))
     .then(b=>{SECP[id]=b}).catch(()=>{SBR.err[k]=1}).finally(()=>{delete SBR.busy[k];secRender()});return null}
 /* several sections can finish within a moment of each other (the national rank loads all of them): one redraw for the lot */
 let _srT=0;const secRender=()=>{if(_srT)return;_srT=setTimeout(()=>{_srT=0;render()},60)};

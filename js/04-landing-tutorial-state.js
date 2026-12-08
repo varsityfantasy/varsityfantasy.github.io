@@ -61,33 +61,23 @@ function champShow(school,dv,line){
 const TUT_V=1;
 const TUT={i:0,el:null,prev:null,replay:false,set:'main'};
 const tutSvg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+/* v1004 (owner: "short and easy"): 4 steps, one big picture each and one line of text. The art uses real data and the real header buttons. */
 function tutSteps(){
   if(TUT.set==='tp'||TUT.set==='promo')return tpTutSteps(TUT.set);
-  const bb=FG_SPORT==='bb',fan=((myProfile()||{}).role==='fan'),sim=bb?'82-0':'10-0',hoop=bb?'Hoops':'Field Goal';
-  const L=[
-    {c:'#2F6BFF',w:'',ic:'<img src="logo.png" alt="" width="56" height="56">',t:'Welcome to Varsity',
-     b:`<p>Fantasy for high school sports. Real players, real games: their stats turn into points, and you score by calling it right.</p><p>It’s free to play. Tokens are just for fun and have no cash value. Here’s a quick tour.</p>`},
-    {c:'#2F6BFF',w:'',ic:tutSvg('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'),t:'How points work',
-     b:`<p>Every player earns fantasy points from real stats (yards, TDs, tackles). Cards add a boost.</p>`},
-    {c:'#3DB36B',w:'Fantasy tab',ic:tutSvg('<path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/>'),t:'Play with friends',
-     b:`<p>Start a league or join a friend’s. Your matchup and lineup open first, and the draft room and mock drafts are here too. Pick ’em leagues run week by week with a standings table.</p>`},
-    {c:'#FFB21A',w:'Players tab',ic:tutSvg('<rect x="5" y="3.5" width="14" height="17" rx="2"/><circle cx="12" cy="10" r="2.6"/><path d="M8.3 17c.6-2.1 2-3.2 3.7-3.2s3.1 1.1 3.7 3.2"/>'),t:'Every player, ranked',
-     b:`<p>The leaderboard ranks players by fantasy points. Search by name, filter by position or school, and see who’s <b>on the rise</b> and who’s <b>cooling off</b>. Tap a player to open their card.</p>`},
-    {c:'#FF4F6D',w:'Play, the gold button',ic:tutSvg('<path d="M7.5 8h9a4.5 4.5 0 0 1 4.3 5.8l-1 3.3a2.3 2.3 0 0 1-3.9.9L14 16h-4l-1.9 2a2.3 2.3 0 0 1-3.9-.9l-1-3.3A4.5 4.5 0 0 1 7.5 8z"/><path d="M8 10.8v3M6.5 12.3h3"/>'),t:'Predict and play',
-     b:`<p><b>Predict:</b> pick Over or Under on a player’s stat line, combine picks into a parlay, or pick game winners with Pick ’em. Picks use tokens and are final once saved.</p><p><b>5 Card Draw:</b> get 5 random players each week and redraw a few.</p><p><b>${sim}:</b> build a team and simulate a season.</p><p><b>Ring Chaser:</b> spin a school, pick a player.</p><p><b>${hoop}:</b> tap to fly through the goals. The daily course is the same for everyone.</p>`},
-    {c:'#08A6A6',w:'Scores tab',ic:tutSvg('<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M12 5v13M6.5 10h3v4h-3zM14.5 10h3v4h-3zM8 21h8"/>'),t:'Schedules and standings',
-     b:`<p>Every game, score, the standings and the playoff bracket are in <b>Scores</b>. Tap a team to see its schedule and roster.</p>`},
-    {c:'#7A4DFF',w:'Me tab',ic:tutSvg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),t:'Your home base',
-     b:fan?`<p>Your profile and the school you root for live here. You can change them any time from <b>Settings</b> (the gear at the top).</p>`
-          :`<p>If you’re in the box score, your own stat line and fantasy points show up here. Change your name, school or position any time from <b>Settings</b> (the gear at the top).</p>`},
-    {c:'#FF8A1F',w:'Shop & Locker',ic:tutSvg('<path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),t:`Tokens, packs and cards`,
-     b:`<p>You start with <b>${typeof TOK0==='number'?TOK0:200} tokens</b>. Earn more by playing, then spend them on card packs in the <b>Shop</b>.</p><p>Everything you pull goes in your <b>Locker</b>. Both are in the <b>Me</b> tab. Epic and better cards get a full walkout reveal.</p>`}
-  ];
-  let wp=false;try{wp=!!spCan()}catch(_){}
-  L.push({c:'#FFB21A',w:'',ic:tutSvg('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>'),t:'You’re ready',
-    b:wp?`<p>Your free <b>Welcome pack</b> is next. Pick a team and walk out a random player from it, plus 10 more cards.</p>`:`<p>That’s the tour. You can replay it any time from <b>Settings › How Varsity works</b>.</p>`,
-    cta:wp?'Open my Welcome pack':'Let’s play'});
-  return L;
+  const bb=FG_SPORT==='bb',ic=q=>{const e=document.querySelector(q);return e?e.outerHTML:''};
+  let st=null;try{st=players().map(p=>({p,a:agg(p,'season')})).filter(x=>x.a.n>0&&!x.p.sample).sort((x,y)=>y.a.v-x.a.v)[0]||null}catch(_){}
+  const sb=st?`<div class="tv-sb"><b>${esc(st.p.name)}</b><small>${esc(st.p.school)} · ${esc(st.p.pos)}</small><span>${esc(tickLine(st.p,st.a,true))}</span><em>${f1(st.a.v/(st.a.n||1))}<i>pts a game</i></em></div>`:`<div class="tv-sb"><em>24.6<i>pts</i></em></div>`;
+  const tk=ME.uid?Math.round(bank(ME.uid)).toLocaleString():(typeof TOK0==='number'?TOK0:200).toLocaleString(),coin=coinIc(ME.uid||'',true);
+  let wl=0,wp=false;try{wp=!!spCan();wl=wp?0:(wpCan0()&&!invOf(ME.uid).sp2?wpLeft():0)}catch(_){}
+  return [
+    {art:sb,t:'Real games. Real points.',b:`Your players’ stats from ${bb?'their real games':'Friday night'} become your fantasy points.`},
+    {art:`<div class="tv-play"><span class="tv-disc">${ic('.tabs .tab-play svg')}</span><i class="tv-c c1">${coin}</i><i class="tv-c c2">${coin}</i><i class="tv-c c3">${coin}</i><small>Play</small></div>`,
+     t:'Play to earn tokens',b:`Minigames in the <b>Play</b> tab pay out tokens. Tokens have no cash value.`},
+    {art:`<div class="tv-hdr"><span class="tv-tok">${coin}<b>${tk}</b></span><span class="tv-hb">${ic('header .hdr-shop svg')}<small>Shop</small></span><span class="tv-hb">${ic('header .hdr-lkb svg')}<small>Locker</small></span></div>`,
+     t:'Shop and Locker',b:`Spend tokens on packs in the <b>Shop</b>. Every card you pull lands in your <b>Locker</b>.`},
+    {art:`<div class="tv-inv">${coin}<em>+${(typeof REF_PAY2==='number'?REF_PAY2:1000).toLocaleString()}</em><small>per friend</small></div>`,
+     t:'Bring your friends',b:`Invite a friend from the <b>Me</b> tab. When they join, you get 1,000 tokens.`+(wl?`<br><b>Your Welcome pack unlocks after 5 minutes in the app.</b>`:wp?`<br><b>Your Welcome pack is waiting in the Locker.</b>`:''),
+     cta:'Let’s play'}];
 }
 /* v550 (owner): Transfer Portal tutorial (first time you open the Portal, profiles.tpt) and a one-time big announcement of the
    listing bonus on the next app open (profiles.tpp). Both reuse the tour overlay (TUT.set 'tp' / 'promo'). */
@@ -121,6 +111,10 @@ function tutOpen(replay,set){
 }
 function tutGo(d){const n=tutSteps().length,j=TUT.i+d;if(j>=n){TUT.go=1;tutClose();return}if(j<0)return;TUT.i=j;tutDraw()}
 function tutDraw(){const o=TUT.el;if(!o)return;document.body.style.overflow='hidden';const L=tutSteps(),n=L.length,x=L[TUT.i],last=TUT.i===n-1;
+  if(x.art){o.innerHTML=`<div class="gcard tut-card tut-v2"><div class="tut-pic" aria-hidden="true">${x.art}</div><h2 id="tut-t">${x.t}</h2><p class="tut-l" aria-live="polite">${x.b}</p>
+    <div class="tut-dots" role="img" aria-label="Step ${TUT.i+1} of ${n}">${L.map((_,i)=>`<i class="${i===TUT.i?'on':i<TUT.i?'done':''}"></i>`).join('')}</div>
+    <div class="gbtns tut-btns">${last?'':'<button type="button" class="btn ghost" data-tut="skip">Skip</button>'}<button type="button" class="btn" data-tut="next">${last?(x.cta||'Done'):'Next'}</button></div></div>`;
+    const nb=o.querySelector('[data-tut=next]');if(nb)nb.focus({preventScroll:true});return}
   o.innerHTML=`<div class="gcard tut-card${TUT.set==='promo'?' tut-big':''}">${TUT.set==='promo'?'<button type="button" class="tut-skip" data-tut="skip">Not now</button>':last?'':'<button type="button" class="tut-skip" data-tut="skip">Skip</button>'}
     <div class="tut-art" aria-hidden="true" style="--tc:${x.c}">${x.ic}</div>
     ${x.w?`<span class="tut-where">${x.w}</span>`:''}

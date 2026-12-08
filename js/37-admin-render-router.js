@@ -114,7 +114,10 @@ document.addEventListener('click',async e=>{
 
 /* ---------- render ---------- */
 const VIEWS=['team','league','groups','games','minigames','simulate','me','account','scoring','admin','desk','controls','privacy','locker','shop','portal'];
-function fitTtl(){const e=document.getElementById('mastTtl');if(!e||!e.offsetWidth)return;e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize),n=0;while(e.scrollWidth>e.clientWidth+1&&f>18&&n++<12){f-=1;e.style.fontSize=f+'px'}}
+const FIT_C={};   /* perf: fitted size per title, width and tab, so redraws skip the forced layout (measured again after fonts load) */
+function fitTtl(){const e=document.getElementById('mastTtl');if(!e)return;const ok=!!(document.fonts&&document.fonts.status==='loaded'),k=e.textContent+'|'+innerWidth+'|'+document.body.dataset.view;
+  if(ok&&k in FIT_C){if(e.style.fontSize!==FIT_C[k])e.style.fontSize=FIT_C[k];return}
+  if(!e.offsetWidth)return;e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize),n=0;while(e.scrollWidth>e.clientWidth+1&&f>18&&n++<12){f-=1;e.style.fontSize=f+'px'}if(ok)FIT_C[k]=e.style.fontSize}
 addEventListener('resize',()=>{try{fitTtl()}catch(_){}},{passive:true});
 const TAB_ALIAS={fantasy:'groups',leagues:'groups',players:'league',stats:'league',play:'minigames',scores:'games'};
 /* header title on phones: the tab you are on (5B) */
@@ -167,7 +170,7 @@ function chrome(v){
   /* tokens + Shop in the header on every tab (v258) */
   try{const on=!!(ME.uid&&ME.mode!=='guest'),h=on?coinIc(ME.uid)+'<b>'+Math.round(bank(ME.uid)).toLocaleString()+'</b>':'';
     document.querySelectorAll('.hdr-tk').forEach(e=>{e.hidden=!on});document.querySelectorAll('.hdr-tokn').forEach(e=>{if(e.innerHTML!==h)e.innerHTML=h});
-    const fp=on?freePacks(ME.uid):0;document.querySelectorAll('.hdr-shop').forEach(a=>{a.classList.toggle('on',v==='shop');const d=a.querySelector('.hdr-dot');if(d)d.hidden=!fp;a.setAttribute('aria-label','Shop'+(fp?', free pack waiting':''))});
+    document.querySelectorAll('.hdr-shop').forEach(a=>a.classList.toggle('on',v==='shop'));   /* owner Dec 8: packs open in the Locker, so only the Locker button gets the gold dot */
     const lc=lkCount();document.querySelectorAll('.hdr-lkb').forEach(a=>{a.classList.toggle('on',v==='locker');const d=a.querySelector('.hdr-dot');if(d)d.hidden=!lc;a.setAttribute('aria-label','My Locker'+(lc?', '+lc+' waiting':''))});document.querySelectorAll('.tabs .tab-dot').forEach(d=>{d.hidden=!lc});{const me=document.querySelector('.tabs a[data-tab="me"]');if(me)me.setAttribute('aria-label','Me'+(lc?', '+lc+' new in your Locker':''))}}catch(_){}
   const bn=$('#banner');if(bn)bn.innerHTML=bannerHTML();
   infoIcons();

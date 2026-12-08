@@ -50,13 +50,18 @@ function myRanks(me){
 }
 /* v674 (owner): rank among every player in every section we have, not just the home section. null until all sections are loaded. */
 let _nrk=null;
+/* Dec 8 (owner: slow): the last result is kept in localStorage and shown at once while the sections load, then replaced by the fresh count */
+const NRK_LS=()=>'vs-nrk-'+FG_SPORT;
 function natRanks(me,val,calc){
-  if(!avReady())return null;
-  const k=_apl_k()+'|'+me.key+'|'+UI.scope+'|'+UI.rank+'|'+val;
+  const ck=curSt('ALL')+'|'+me.key+'|'+UI.scope+'|'+UI.rank+'|'+val;
+  if(!avReady()){try{const c=JSON.parse(localStorage.getItem(NRK_LS())||'{}')[ck];if(c&&Date.now()-c.t<7*864e5)return c.v}catch(_){}return null}
+  const k=_apl_k()+'|'+ck;
   if(_nrk&&_nrk.k===k)return _nrk.v;
   const pool=allPl().map(p=>({p,a:aggR(p)})).filter(x=>x.a.n>0&&(UI.rank!=='ovr'||ovrOf(x.p.key)>0));
   const v={all:calc(pool),pos:calc(pool.filter(x=>posK(x.p)===posK(me)))};
-  _nrk={k,v};return v}
+  _nrk={k,v};
+  try{const o=JSON.parse(localStorage.getItem(NRK_LS())||'{}');delete o[ck];const e=Object.entries(o).slice(-11);e.push([ck,{v,t:Date.now()}]);localStorage.setItem(NRK_LS(),JSON.stringify(Object.fromEntries(e)))}catch(_){}
+  return v}
 
 
 /* ---------- ui helpers ---------- */

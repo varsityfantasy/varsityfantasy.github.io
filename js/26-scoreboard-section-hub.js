@@ -61,8 +61,8 @@ function sbOverall(id){
   if(!D)return SBR.err[id]?`<p class="empty">Overall numbers for the ${esc(secFullNm(id))} are coming soon.</p>`:secLoad('Tallying the numbers',id);
   const fin=D.games.filter(g=>g.hs!=null&&g.as!=null);
   if(!fin.length)return `<section class="card sx-empty"><b>Overall numbers start after the first games.</b><span>Top teams, best offense and defense and the biggest games fill in here as scores come in.</span></section>`;
-  const gp=t=>t.w+t.l+t.t,min=Object.values(D.teams).filter(t=>gp(t)>=3).length>=8?3:1;
-  const T=Object.values(D.teams).filter(t=>gp(t)>=min);
+  const gp=t=>t.w+t.l+t.t,min=Object.values(D.teams).filter(t=>!t.eight&&gp(t)>=3).length>=8?3:1;
+  const T=Object.values(D.teams).filter(t=>!t.eight&&gp(t)>=min),e8=g=>(D.teams[g.home_id||'n:'+g.home]||{}).eight||(D.teams[g.away_id||'n:'+g.away]||{}).eight;   /* 8-man teams stay out of the team lists and big games */
   const tile=(v,l)=>`<div class="sx-tile"><div class="sx-tb"><b>${v}</b><small>${l}</small></div></div>`;
   const pts=fin.reduce((a,g)=>a+g.hs+g.as,0),hw=fin.filter(g=>g.hs>g.as).length;
   const tiles=`<div class="sx-tiles">${tile(D.nSchools.toLocaleString(),'teams')}${tile(fin.length.toLocaleString()+' of '+D.games.length.toLocaleString(),'games final')}${tile(f1(pts/fin.length),'points per game')}${tile(Math.round(hw/fin.length*100)+'%','home team wins')}</div>`;
@@ -72,7 +72,7 @@ function sbOverall(id){
   const off=[...T].sort((a,b)=>pg(b,'pf')-pg(a,'pf')).slice(0,5),def=[...T].sort((a,b)=>pg(a,'pa')-pg(b,'pa')).slice(0,5);
   const card=(title,sub,body)=>`<section class="card sx-card"><div class="qh"><h3>${title}</h3><span class="muted">${sub}</span></div><ol class="sx-list">${body}</ol></section>`;
   const gl=(g,val,sub)=>{const A=sbTD(D,g.away_id,g.away),H=sbTD(D,g.home_id,g.home);return `<li><div class="sx-li"><span class="sx-who"><b>${esc(g.away)} ${g.as}, ${esc(g.home)} ${g.hs}</b><small>${esc(sbDay(g.date))}${A&&A.league?' · '+esc(A.league):H&&H.league?' · '+esc(H.league):''}</small></span><span class="sx-val"><b>${val}</b><small>${sub}</small></span></div></li>`};
-  const hi=[...fin].sort((a,b)=>(b.hs+b.as)-(a.hs+a.as)).slice(0,5),bw=[...fin].filter(g=>!g.forfeit).sort((a,b)=>Math.abs(b.hs-b.as)-Math.abs(a.hs-a.as)).slice(0,5);
+  const hi=fin.filter(g=>!e8(g)).sort((a,b)=>(b.hs+b.as)-(a.hs+a.as)).slice(0,5),bw=fin.filter(g=>!g.forfeit&&!e8(g)).sort((a,b)=>Math.abs(b.hs-b.as)-Math.abs(a.hs-a.as)).slice(0,5);
   const P=sbPlayers(id),tp=P&&P.players.length?card('Top players','fantasy pts',P.players.slice(0,5).map((r,i)=>`<li><div class="sx-li ${i===0?'sx-top':''}"><span class="sx-rk">${i+1}</span>${av(r[0],r[1],34)}<span class="sx-who"><b>${esc(r[0])}</b><small>${r[2]?pb(r[2]):''}<span>${esc(r[1])}</span></small></span><span class="sx-val"><b>${f1(r[4])}</b></span></div></li>`).join('')):'';
   return tiles+card('Top teams','best record, '+T.length+' teams with '+min+'+ games',top.map((t,i)=>li(i,t,`${sbRec(t)} · ${f1(pg(t,'pf'))} PF · ${f1(pg(t,'pa'))} PA per game`,sbRec(t),null)).join(''))
     +`<div class="sx-two">${card('Best offense','points per game',off.map((t,i)=>li(i,t,sbRec(t),f1(pg(t,'pf')),pg(t,'pf')/pg(off[0],'pf')*100)).join(''))}${card('Best defense','points allowed per game',def.map((t,i)=>li(i,t,sbRec(t),f1(pg(t,'pa')),(pg(def[def.length-1],'pa')+1)/(pg(t,'pa')+1)*100)).join(''))}</div>`

@@ -245,7 +245,7 @@ async function meFirst(){const u=ME.uid;if(!u||ME.mode!=='live'||!DB)return;
   const cu=S.meCache===u;   /* v-quick: the copy saved on this device (meQuick) is replaced by the fresh one */
   if(!S.loaded.profiles&&p&&(!S.profiles[u]||cu)){if(p.exists)S.profiles[u]=Object.assign({},p.data(),{id:u});else delete S.profiles[u];ch=true}
   if(!S.loaded.picks&&k&&(!S.picks[u]||cu)){if(k.exists)S.picks[u]=Object.assign({},k.data(),{id:u});else delete S.picks[u];ch=true}
-  if(p&&k){S.meCache=null;meSave();if(ME.early){ME.early=0;ch=true}}
+  if(p&&k){S.meCache=null;meSave();if(ME.early){earlyEnd();ch=true}}
   if(ch)touch()}
 /* v-quick (owner: "each time i refresh the app it takes a long time to render my account"): your own profile and picks are saved on this device,
    and on the next open the app shows your account from that copy at once, before the login check and the network answer. Until the fresh copy
@@ -256,10 +256,16 @@ function meQuick(){try{if(sessionStorage.getItem('varsity-viewas'))return;
   const v=JSON.parse(localStorage.getItem('varsity-auth')||'null'),us=v&&(v.user||(v.currentSession&&v.currentSession.user)),c=JSON.parse(localStorage.getItem('vs-me')||'null');
   if(!us||!us.id||!c||c.u!==us.id||!c.p||!(v.refresh_token||(v.currentSession&&v.currentSession.refresh_token)))return;
   if(us.last_sign_in_at&&Date.parse(us.last_sign_in_at)<REAUTH_AT)return;
-  ME.uid=us.id;ME.email=us.email;ME.created=Date.parse(us.created_at)||0;ME.mode='live';ME.early=1;
+  ME.uid=us.id;ME.email=us.email;ME.created=Date.parse(us.created_at)||0;ME.mode='live';ME.early=1;ME.quick=1;ME.earlyAt=Date.now();
   S.profiles[us.id]=c.p;if(c.k)S.picks[us.id]=c.k;S.meChk=us.id;S.meCache=us.id;touch()}catch(_){}}
-function meQuickUndo(){if(!ME.early)return;const u=ME.uid;ME.early=0;if(S.meCache===u){delete S.profiles[u];delete S.picks[u];S.meCache=null}if(S.meChk===u)S.meChk=null;ME.uid=null;ME.mode='guest';try{if(!localStorage.getItem('varsity-auth'))localStorage.removeItem('vs-me')}catch(_){}}
-document.addEventListener('click',e=>{if(ME.early&&e.target.closest&&e.target.closest('[data-act]')){e.preventDefault();e.stopImmediatePropagation()}},true);
+function meQuickUndo(){if(!ME.quick)return;const u=ME.uid;ME.early=0;ME.quick=0;earlyTap=null;if(S.meCache===u){delete S.profiles[u];delete S.picks[u];S.meCache=null}if(S.meChk===u)S.meChk=null;ME.uid=null;ME.mode='guest';try{if(!localStorage.getItem('varsity-auth'))localStorage.removeItem('vs-me')}catch(_){}}
+/* v1004 (owner: admin PIN + Continue "isnt really working"): a tap that changes data waits for the fresh copy at most EARLY_MS, then runs anyway
+   (once, on the same button). Before, it was dropped, and if the fresh copy never came every data-act button stayed dead. */
+const EARLY_MS=2500;let earlyTap=null;
+function earlyEnd(){if(!ME.early)return;ME.early=0;const b=earlyTap;earlyTap=null;if(b&&b.isConnected)setTimeout(()=>b.click(),0)}
+setInterval(()=>{if(ME.early&&Date.now()-(ME.earlyAt||0)>EARLY_MS){earlyEnd();touch()}},500);
+document.addEventListener('click',e=>{if(!ME.early||!e.target.closest)return;const b=e.target.closest('[data-act]');if(!b)return;
+  if(Date.now()-(ME.earlyAt||0)>EARLY_MS){earlyEnd();return}e.preventDefault();e.stopImmediatePropagation();earlyTap=b},true);
 /* v998 (owner): a league's team cap is kept by the app itself. Members are counted in join order (the commissioner
    first); anyone past the cap, e.g. two people taking the last spot at the same moment, is not in the league.
    Fantasy leagues without a size hold LG_MAX; Pick 'em leagues without one have no cap. Removed members (null) drop out. */
@@ -268,14 +274,20 @@ function lgTrim(g,k){
   if(g.size||k==='groups'){const cap=lgCap(g),ids=Object.keys(m).sort((a,b)=>(a===g.ownerId?-1:b===g.ownerId?1:0)||(+m[a]||0)-(+m[b]||0));
     if(ids.length>cap)ids.slice(cap).forEach(u=>delete m[u])}
   g.members=m}
+const SUB_LAST={};
 function subscribe(){
   if(window.__subOn)return;window.__subOn=1;
   const cols={profiles:'profiles',games:'games',verified:'verified',queue:'queue',groups:'groups',fgroups:'fgroups',lineups:'lineups',picks:'picks',mocks:'mocks'};
   Object.entries(cols).forEach(([k,path])=>DB.collection(path).onSnapshot(snap=>{
     const o={};snap.docs.forEach(d=>{o[d.id]=Object.assign({},d.data(),{id:d.id})});
+    /* perf (owner Dec 8: "the app is moving really slow"): the 20 s backstop and every Realtime ping re-download whole collections; when nothing in one
+       changed (and no local edit replaced an entry since), keep the old copy and skip touch(), so pages, caches (_rev) and the saved account are not rebuilt for nothing */
+    {const sig=JSON.stringify(o),L=SUB_LAST[k],cur=S[k];
+     if(L&&L.sig===sig&&cur===L.o&&S.loaded[k]&&Object.keys(cur).every(id=>cur[id]===L.e[id])&&Object.keys(L.e).length===Object.keys(cur).length)return;
+     SUB_LAST[k]={sig,o,e:Object.assign({},o)}}
     if(k==='profiles'){Object.values(o).forEach(fixProfilePos);if(!window.__dataAt)window.__dataAt=performance.now()}   /* first data in: app load time (useLoadTime) */
     if(k==='groups'||k==='fgroups')Object.values(o).forEach(g=>lgTrim(g,k));
-    S[k]=o;S.loaded[k]=true;if((k==='profiles'||k==='picks')&&ME.uid&&o[ME.uid]){S.meCache=null;meSave()}if(ME.early&&S.loaded.profiles&&S.loaded.picks)ME.early=0;touch();
+    S[k]=o;S.loaded[k]=true;if((k==='profiles'||k==='picks')&&ME.uid&&o[ME.uid]){S.meCache=null;meSave()}if(ME.early&&S.loaded.profiles&&S.loaded.picks)earlyEnd();touch();
   },err=>{S.err[k]=err&&err.code;S.loaded[k]=true;touch()}));
   DB.doc('config/settings').onSnapshot(s=>{S.settings=s.exists?s.data():{};S.loaded.settings=true;touch()},()=>{S.loaded.settings=true;touch()});
   if(ME.uid)DB.doc('data/users/'+ME.uid+'/seen').onSnapshot(s=>{S.seen=s.exists?s.data():null;S.loaded.seen=true;touch()},()=>{S.loaded.seen=true;touch()});
@@ -324,7 +336,7 @@ async function boot(){
           if(error&&error.status&&error.status>=400&&error.status<500)break}catch(_){}}}
     /* v371: a session from a login before REAUTH_AT is logged out once on this device, so everyone signs in again with email + password */
     if(session&&session.user&&session.user.last_sign_in_at&&Date.parse(session.user.last_sign_in_at)<REAUTH_AT){try{await SB.auth.signOut({scope:'local'})}catch(_){}session=null;try{sessionStorage.setItem('vs-reauth','1')}catch(_){}}
-    if(ME.early&&!(session&&session.user&&session.user.id===ME.uid))meQuickUndo();
+    if(ME.quick&&!(session&&session.user&&session.user.id===ME.uid))meQuickUndo();ME.quick=0;   /* v1004: ME.quick, not ME.early: the early hold can time out before the login check ends */
     let earlyOn=false;try{earlyOn=!!session&&!sessionStorage.getItem('varsity-viewas')}catch(_){}
     if(session){ME.uid=session.user.id;ME.email=session.user.email;ME.created=Date.parse(session.user.created_at)||0;ME.mode='live';if(earlyOn){meFirst();subscribe()}/* v574: data starts loading now, not after the admin checks */ /* v544 (owner: refresh was slow for admins): the two admin checks run together, and the admin lists start loading right away instead of after the whole app has loaded */
       try{const [a,b]=await TO(Promise.all([SB.rpc('is_admin_account'),SB.rpc('is_admin')]),6000);ME.adminAcct=!!a.data;ME.admin=!!(a.data&&b.data)}catch(_){}
@@ -334,7 +346,8 @@ async function boot(){
     try{const v=JSON.parse(sessionStorage.getItem('varsity-viewas')||'null');if(v&&v.uid&&ME.admin&&ME.mode==='live'&&v.uid!==ME.uid){VA={uid:v.uid,name:v.name||'this member',real:ME.uid};ME.uid=v.uid;ME.mode='readonly'}else sessionStorage.removeItem('varsity-viewas')}catch(_){}
     window.AUTH_READY=true;
     if(session){try{sessionStorage.removeItem('vs-reauth');sessionStorage.removeItem('vs-late')}catch(_){}const g=$('#gate');if(g&&!g.hidden&&g.querySelector('#au-form'))closeGate()}
-    SB.auth.onAuthStateChange((ev,s)=>{if((ev==='SIGNED_IN'&&s&&s.user.id!==(VA?VA.real:ME.uid))||(ev==='SIGNED_OUT'&&ME.uid))location.reload();if(ev==='PASSWORD_RECOVERY')setTimeout(newPassword,300);
+    SB.auth.onAuthStateChange((ev,s)=>{if(window.__admIn&&ev==='SIGNED_IN')return;   /* v1004: admin PIN log-in reloads by itself after admin_unlock */
+      if((ev==='SIGNED_IN'&&s&&s.user.id!==(VA?VA.real:ME.uid))||(ev==='SIGNED_OUT'&&ME.uid))location.reload();if(ev==='PASSWORD_RECOVERY')setTimeout(newPassword,300);
       /* v-stay: boot gave up on a slow login check (weak signal, update downloading) but the saved login then came through: use it instead of showing the login screen. Once per tab. */
       if(s&&s.user&&ME.mode==='guest'&&(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN')){try{if(sessionStorage.getItem('vs-late'))return;sessionStorage.setItem('vs-late','1')}catch(_){return}location.reload()}});
   }else if(NEEDS_SERVER){

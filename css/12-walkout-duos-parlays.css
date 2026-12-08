@@ -148,11 +148,11 @@
 @keyframes duoGlow{0%,100%{box-shadow:0 0 1.2em color-mix(in srgb,var(--rc) 60%,transparent),0 .5em 1em rgba(0,0,0,.5)}50%{box-shadow:0 0 2.6em var(--rc),0 0 .8em #fff,0 .5em 1em rgba(0,0,0,.5)}}
 @media (prefers-reduced-motion:reduce){.tc-duo .duo-tilt,.tc-duo .duo-av::before,.tc-duo .duo-foil,.tc-duo .duo-sp,.tc-duo.r-m .duo-f,.tc-duo.pop,.tc-duo.pop::after{animation:none}.tc-duo .duo-in{animation:none}}
 .lk-duo .lk-art,.pko-pack.lk-duo .pko-pk{background:linear-gradient(135deg,#B48CFF 0%,#5B2BD9 48%,#FFC23D 52%,#C2281E 100%);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5)}
-/* v893 (owner): shop packs: foil wrapper with a full illustration per pack (see lkArt), crimped ends, ridged seals, sheen sweep */
-.lk-packs .lk-pack .lk-art{position:relative;overflow:hidden;display:block;width:140px;height:208px;margin:6px auto 4px;padding:0;border-radius:0;clip-path:polygon(0.00% 0%,5.56% 2.8%,11.11% 0%,16.67% 2.8%,22.22% 0%,27.78% 2.8%,33.33% 0%,38.89% 2.8%,44.44% 0%,50.00% 2.8%,55.56% 0%,61.11% 2.8%,66.67% 0%,72.22% 2.8%,77.78% 0%,83.33% 2.8%,88.89% 0%,94.44% 2.8%,100.00% 0%,100.00% 100%,94.44% 97.2%,88.89% 100%,83.33% 97.2%,77.78% 100%,72.22% 97.2%,66.67% 100%,61.11% 97.2%,55.56% 100%,50.00% 97.2%,44.44% 100%,38.89% 97.2%,33.33% 100%,27.78% 97.2%,22.22% 100%,16.67% 97.2%,11.11% 100%,5.56% 97.2%,0.00% 100%);background:none;transition:transform .25s;filter:none}
+/* v893 (owner): shop packs (and the Locker pack shelf, .lk-pk-art): foil wrapper with a full illustration per pack (see lkArt), crimped ends, ridged seals, sheen sweep */
+.lk-packs .lk-pack .lk-art,.lk-pk-art{position:relative;overflow:hidden;display:block;width:140px;height:208px;margin:6px auto 4px;padding:0;border-radius:0;clip-path:polygon(0.00% 0%,5.56% 2.8%,11.11% 0%,16.67% 2.8%,22.22% 0%,27.78% 2.8%,33.33% 0%,38.89% 2.8%,44.44% 0%,50.00% 2.8%,55.56% 0%,61.11% 2.8%,66.67% 0%,72.22% 2.8%,77.78% 0%,83.33% 2.8%,88.89% 0%,94.44% 2.8%,100.00% 0%,100.00% 100%,94.44% 97.2%,88.89% 100%,83.33% 97.2%,77.78% 100%,72.22% 97.2%,66.67% 100%,61.11% 97.2%,55.56% 100%,50.00% 97.2%,44.44% 100%,38.89% 97.2%,33.33% 100%,27.78% 97.2%,22.22% 100%,16.67% 97.2%,11.11% 100%,5.56% 97.2%,0.00% 100%);background:none;transition:transform .25s;filter:none}
 .lk-packs .lk-pack .lk-art svg{display:block;width:100%;height:100%}
 .lk-packs .lk-pack:hover .lk-art{transform:translateY(-4px) rotate(-2deg) scale(1.04)}
-.lk-packs .lk-pack .lk-art::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
+.lk-packs .lk-pack .lk-art::before,.lk-pk-art::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 2px,rgba(0,0,0,.32) 2px 4px,transparent 4px 7px) 0 0/100% 24px no-repeat,
   repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 2px,rgba(0,0,0,.32) 2px 4px,transparent 4px 7px) 0 100%/100% 24px no-repeat,
   linear-gradient(90deg,rgba(0,0,0,.34),transparent 12%,transparent 88%,rgba(0,0,0,.38)),
@@ -160,7 +160,7 @@
   animation:lkSheen 4.5s ease-in-out infinite}
 .lk-packs .lk-pack .lk-art::after{display:none}
 @keyframes lkSheen{0%,20%{background-position:0 0,0 100%,0 0,0% 0}70%,100%{background-position:0 0,0 100%,0 0,100% 0}}
-@media (prefers-reduced-motion:reduce){.lk-packs .lk-pack .lk-art::before{animation:none}.lk-packs .lk-pack:hover .lk-art{transform:none}}
+@media (prefers-reduced-motion:reduce){.lk-packs .lk-pack .lk-art::before,.lk-pk-art::before{animation:none}.lk-packs .lk-pack:hover .lk-art{transform:none}}
 .parl-c{border:1px solid color-mix(in srgb,var(--rc) 55%,transparent)}.parl-h{display:flex;gap:10px;align-items:center;margin-bottom:8px}.parl-h small{display:block}
 .parl-leg{display:flex;flex-direction:column;gap:6px}.parl-who{display:flex;gap:8px;align-items:center}.parl-plus{text-align:center;font:900 1.1rem/1 var(--f-display,inherit);color:var(--rc);margin:4px 0}
 /* v555 (owner): the parlay amount box reads as a field you type in, not another chip */

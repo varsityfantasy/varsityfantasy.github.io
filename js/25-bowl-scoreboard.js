@@ -123,8 +123,18 @@ function sbPrep(j){
   const T={};const team=(id,name)=>{const k=id||'n:'+name;if(!T[k]){const s=sch[id]||{};T[k]=Object.assign({id:k,name:s.name||name,city:s.city||'',league:s.league||'',division:s.division||''},{w:0,l:0,t:0,pf:0,pa:0})}return T[k]};
   games.forEach(g=>{const h=team(g.home_id,g.home),a=team(g.away_id,g.away);if(g.hs==null||g.as==null)return;
     [[h,g.hs,g.as],[a,g.as,g.hs]].forEach(([x,f,o])=>{x.pf+=f;x.pa+=o;if(f>o)x.w++;else if(f<o)x.l++;else x.t++})});
+  if(FG_SPORT==='fb')sb8Mark(j.brackets,games,T);
   return {section:j.section,synced:j.synced,partial:!!j.partial,brackets:j.brackets||{},games,teams:T,nSchools:Object.keys(T).length,played:games.filter(g=>g.hs!=null).length};
 }
+/* 8-man football: owner wants 8-man teams out of the Stats pages (their scores swamp Best offense). A team is 8-man if it played in an
+   8-man/8-person/8-player playoff bracket, or if over half its games (3+) are against 8-man teams. SB8 = their names, for the Stats tab.
+   Seeded with San Diego's four, since the home Stats tab can render before san-diego.json loads. */
+const SB8=new Set(['Francis Parker','St. Joseph Academy','Julian','Borrego Springs']),sb8=s=>FG_SPORT==='fb'&&SB8.has(s);
+function sb8Mark(br,games,T){const b8=new Set(Object.keys(br||{}).filter(k=>/\b8[- ]?(man|person|player)\b/i.test((br[k]||{}).name||''))),k=(id,n)=>id||'n:'+n,E=new Set();
+  games.forEach(g=>{if(b8.has(g.bracket)){E.add(k(g.home_id,g.home));E.add(k(g.away_id,g.away))}});
+  const opp={};games.forEach(g=>{const h=k(g.home_id,g.home),a=k(g.away_id,g.away);(opp[h]=opp[h]||[]).push(a);(opp[a]=opp[a]||[]).push(h)});
+  for(let i=0;i<3;i++)for(const t in opp){const o=opp[t];if(!E.has(t)&&o.length>=3&&o.filter(x=>E.has(x)).length/o.length>.5)E.add(t)}
+  E.forEach(t=>{if(T[t]){T[t].eight=1;SB8.add(T[t].name)}})}
 function sbMon(d){const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7);return x.toISOString().slice(0,10)}
 const sbDay=d=>d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'';
 const sbRec=x=>x.w+'-'+x.l+(x.t?'-'+x.t:'');

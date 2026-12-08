@@ -137,7 +137,7 @@ function libRetry(){if(SB||!NEEDS_SERVER||window.__lr||ME.mode!=='offline')retur
 /* v357: route() can ask for the login screen before boot() has made the client. Wait for boot instead of calling
    libRetry (which reloaded logged-out visitors' page up to 3 times, and forever where sessionStorage is blocked) */
 /* v403 (owner): no login screen until boot() has checked the saved login (AUTH_READY). Before, it opened while that check was still running and stayed up after it found the session, so people logged in 2-4 times */
-function openAuth(){if(!SB||!window.AUTH_READY){if(ME.mode==='offline')libRetry();else if(!window.__oaT)window.__oaT=setTimeout(()=>{window.__oaT=0;if(ME.mode==='guest'||ME.mode==='offline')openAuth()},150);return}const g=$('#gate');g.innerHTML=authHTML();g.hidden=false;document.body.style.overflow='hidden';const f=g.querySelector('#au-email');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
+function openAuth(){if(!SB||!window.AUTH_READY){if(ME.mode==='offline')libRetry();else if(!window.__oaT)window.__oaT=setTimeout(()=>{window.__oaT=0;if(ME.mode==='guest'||ME.mode==='offline'||AUTH.mode==='admin')openAuth()},150);return}   /* v1004: Admin log in tapped while the saved account is still being checked used to do nothing */const g=$('#gate');g.innerHTML=authHTML();g.hidden=false;document.body.style.overflow='hidden';const f=g.querySelector('#au-email');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
 /* v412 (owner): the school and position pick lists (.dd) are drawn on <body>, outside #gate, so this guard swallowed every tap on them and nobody could pick a school; .dd is now allowed. */
 /* v393 (owner): nobody uses the app (tabs, packs, buttons) before login AND the profile step are done: any click outside the login / profile screen reopens it */
 document.addEventListener('click',e=>{try{const t=e.target;if(!t||!t.closest||t.closest('#gate')||t.closest('.dd')||t.closest('[data-priv]')||t.closest('[data-admexit]'))return;
@@ -153,31 +153,39 @@ document.addEventListener('click',e=>{
 /* v508 (owner): admin login needs only the PIN. Logged out: the admin-pin-login function checks the PIN (same 5 wrong tries per 15 minutes), then a shared admin account is logged in. Already logged in: the old PIN check on your own account. */
 /* v-fast: wake the admin-pin-login function (cold start) while the PIN is typed; OPTIONS only, so no PIN try is counted */
 function admWarm(){if(window.__admW||!SB_URL)return;window.__admW=1;try{fetch(SB_URL+'/functions/v1/admin-pin-login',{method:'OPTIONS'}).catch(()=>{})}catch(_){}}
-async function admFn(body){const r=await fetch(SB_URL+'/functions/v1/admin-pin-login',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(body)});return await r.json()}
+/* v1004: every admin log-in call has a time limit (a cold or stuck server ended in a button that never answered) */
+const admTO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms||20000))]);
+async function admFn(body){const r=await admTO(fetch(SB_URL+'/functions/v1/admin-pin-login',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify(body)}));return await r.json()}
+const admReady=async()=>{for(let i=0;i<80&&!window.AUTH_READY;i++)await new Promise(r=>setTimeout(r,250))};
 const admMsg=r=>r==='locked'?'Too many wrong tries. Wait 15 minutes and try again.':r==='denied'?'That account is not an admin.':r==='wrong'?'Wrong PIN.':'Could not log in. Try again.';
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='au-admin')return;e.preventDefault();e.stopImmediatePropagation();
-  const pin=$('#aa-pin').value;
+  if(AUTH.busy)return;const pin=$('#aa-pin').value;
   AUTH.busy=true;AUTH.err='';AUTH.msg='';
-  const wasIn=ME.mode==='live'&&ME.uid;
+  /* v1004: the button shows "One moment…" at once (it used to look dead until the server answered, so people tapped again) */
+  {const bt=e.target.querySelector('button[type=submit]');if(bt){bt.disabled=true;bt.textContent='One moment…'}}
   try{
-    if(wasIn){const {data,error}=await SB.rpc('admin_verify_pin',{p_pin:pin});if(error)throw error;
+    await admReady();   /* v1004: the saved account shown at open (v-quick) is not a checked login yet: wait for the check before picking the path */
+    const wasIn=ME.mode==='live'&&ME.uid;
+    if(wasIn){const {data,error}=await admTO(SB.rpc('admin_verify_pin',{p_pin:pin}));if(error)throw error;
       if(data==='ok'){AUTH.pin=pin;AUTH.step=2;AUTH.wasIn=true}else AUTH.err=admMsg(data)}
     else{const j=await admFn({pin});if(j&&j.r==='ok'){AUTH.pin=pin;AUTH.step=2;AUTH.wasIn=false}else AUTH.err=admMsg(j&&j.r)}
   }catch(err){AUTH.err='Could not log in. Try again.'}
   AUTH.busy=false;openAuth();
 },true);
 document.addEventListener('click',async e=>{
-  const b=e.target.closest&&e.target.closest('[data-adpick]');if(!b)return;
-  AUTH.busy=true;AUTH.err='';
+  const b=e.target.closest&&e.target.closest('[data-adpick]');if(!b||AUTH.busy)return;
+  AUTH.busy=true;AUTH.err='';b.textContent='One moment…';document.querySelectorAll('[data-adpick]').forEach(x=>x.disabled=true);await admReady();
   try{
     if(!(ME.mode==='live'&&ME.uid)){const j=await admFn({pin:AUTH.pin,username:b.dataset.adpick});
       if(!j||j.r!=='ok'||!j.token_hash){AUTH.err=admMsg(j&&j.r);AUTH.step=1;AUTH.busy=false;openAuth();return}
-      const {error:ve}=await SB.auth.verifyOtp({token_hash:j.token_hash,type:'magiclink'});if(ve)throw ve}
-    const {data,error}=await SB.rpc('admin_unlock',{p_username:b.dataset.adpick,p_pin:AUTH.pin});if(error)throw error;
+      window.__admIn=1;   /* v1004: the new login's SIGNED_IN reload (boot) waits: it used to reload the page before admin_unlock below was sent */
+      const {error:ve}=await admTO(SB.auth.verifyOtp({token_hash:j.token_hash,type:'magiclink'}));if(ve)throw ve}
+    const {data,error}=await admTO(SB.rpc('admin_unlock',{p_username:b.dataset.adpick,p_pin:AUTH.pin}));if(error)throw error;
     if(data==='ok'){AUTH.pin='';location.hash='#admin';location.reload();return}
     AUTH.err='That did not work. Start again.';AUTH.step=1}
   catch(_){AUTH.err='Could not log in. Try again.';AUTH.step=1}
+  if(window.__admIn){window.__admIn=0;if(ME.mode==='guest'){location.reload();return}}   /* signed in but not unlocked: show the new login as before */
   AUTH.busy=false;openAuth();
 });
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='au-age')AUTH.age=e.target.checked});
@@ -286,6 +294,7 @@ document.addEventListener('submit',async e=>{
     const fresh=!myProfile();
     const prev=myProfile()||{};
     const profile=Object.assign({},prev,{name,school,role,v:2,ob:OB_V,joinedAt:prev.joinedAt||NOW(),joined:prev.joined||FG_SPORT});
+    if(fresh)profile.wp5=1;   /* v1004: brand-new account: its Welcome pack unlocks after 5 minutes in the app (wpTick, js/16) */
     /* v497: the section of the team you picked; San Diego stores nothing */
     {const sc=NM.sec!=null?NM.sec:(prev.school===school?prev.sec||HOME_SEC:HOME_SEC);if(sc&&sc!==HOME_SEC&&SECTIONS[sc])profile.sec=sc;else delete profile.sec}
     if(role==='player'){profile.sport=sport;profile.posLabel=pos;profile.pos=NM_SP[sport].map[pos]||null;if(!profile.pos)delete profile.pos}else{delete profile.pos;delete profile.posLabel;delete profile.sport}

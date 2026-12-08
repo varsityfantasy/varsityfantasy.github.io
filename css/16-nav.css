@@ -152,6 +152,10 @@ body:not([data-view="league"]) .mast-tick,body:not([data-view="league"]) .mast-y
 .fz-none{background:var(--surface);border-radius:16px;padding:18px 16px 16px;box-shadow:inset 0 0 0 1px rgba(26,45,82,.7)}
 .fz-none h2{margin:0 0 6px;font:900 italic 30px/1 var(--f-display);text-transform:uppercase;}
 .fz-none p{margin:0 0 16px;font:400 15px/1.45 var(--f-body);color:var(--muted)}
+.fz-2b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fz-2b .fz-go{padding:0 8px;font-size:16px;white-space:nowrap}
+.fz-2b .btn.ghost{border:1px solid rgba(255,194,61,.55);color:var(--ink)}
+.fz-none .fz-inv{margin:10px 0 0;font-size:13px}
 .fz-opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .fz-opts .fz-ot b{display:block;font:500 15px/1.25 var(--f-body)}
 @media (hover:hover){.fz-row:hover,.fz-lr:hover,.fz-more:hover,.fz-opts button:hover{filter:brightness(1.12)}.fz-mi:hover{background:var(--tint)}}

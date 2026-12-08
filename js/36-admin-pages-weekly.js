@@ -31,7 +31,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(a==='cardadd'){if(!CTL.card)return;const cards=Object.assign({},v.cards),id=CTL.card,cur=typeof cards[id]==='string'?{[cards[id]]:1}:Object.assign({},cards[id]);cur[CTL.cr]=1;cards[id]=cur;
     await ctlSave(u,{cards},'Card given',null,ctlNote('You were given a '+RAR[CTL.cr].n+' '+cardInfo(id).name+' card'),{k:'card'});return}
   if(a==='pack'){const k=CTL.pk,id='ad'+Date.now().toString(36);if(!PACKS[k])return;const fr=Object.assign({},v.fr,{gp:Object.assign({},(v.fr||{}).gp,{[id]:{t:k,m:'From the Varsity team'}})});
-    await ctlSave(u,{fr},PACKS[k].n+' gifted',null,ctlNote('You were gifted a '+PACKS[k].n+'. Open it in the Shop.'),{k:'pack'});return}
+    await ctlSave(u,{fr},PACKS[k].n+' gifted',null,ctlNote('You were gifted a '+PACKS[k].n+'. Open it in your Locker.'),{k:'pack'});return}
   if(a==='packrm'){const g=t.dataset.g,fr=Object.assign({},v.fr,{gpo:Object.assign({},(v.fr||{}).gpo,{[g]:1})});await ctlSave(u,{fr},'Pack taken back',null,ctlNote('We took back an unopened gift pack'));return}
   if(a==='wpreset'){await ctlSave(u,{sp2:0},'They can open the Welcome pack again');return}
   if(a==='item'){const id=CTL.it||(($('#ctl-it')||{}).value),d=+t.dataset.d;if(!id||!ITEM[id])return;const it=Object.assign({},v.it);it[id]=Math.max(0,(+it[id]||0)+d);await ctlSave(u,{it},d>0?'Item given':'Item taken',null,ctlNote((d>0?'You were given ':'We took ')+ITEM[id].n),d>0?{k:'item'}:null)}});

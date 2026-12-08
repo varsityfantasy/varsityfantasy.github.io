@@ -114,8 +114,8 @@ const SX_DEF={QB:'passYd',RB:'rushYd',WR:'recYd',TE:'recYd',DEF:'tkl',DL:'sack',
 let _sx=null;
 function sxData(){
   const sc=vsec();
-  if(_sx&&_sx.rev===_rev&&_sx.sc===sc)return _sx;
-  const rows=vpl().filter(p=>p.games&&p.games.some(Boolean)).map(p=>{
+  if(_sx&&_sx.rev===_rev&&_sx.sc===sc&&_sx.n8===SB8.size)return _sx;
+  const rows=vpl().filter(p=>!sb8(p.school)&&p.games&&p.games.some(Boolean)).map(p=>{
     const gs=p.games.map((g,i)=>g&&g.stat?{w:i+1,s:g.stat,v:pts(g.stat)}:null).filter(Boolean);
     const tot=sum(gs.map(x=>x.s)),fp=Math.round(gs.reduce((a,x)=>a+x.v,0)*10)/10;
     return{p,gs,tot,fp,n:p.totN||gs.length}}).filter(x=>x.n);
@@ -126,7 +126,7 @@ function sxData(){
   const sch={};rows.forEach(x=>{const s=x.p.school;if(!s)return;const o=sch[s]=sch[s]||{s,v:0,n:0,top:null};o.v+=x.fp;o.n=Math.max(o.n,x.n);if(!o.top||x.fp>o.top.fp)o.top=x});
   const teams=Object.values(sch).filter(t=>t.n>=3).map(t=>({...t,pg:t.v/t.n})).sort((a,b)=>b.pg-a.pg);
   const byPos={};rows.forEach(x=>{const k=x.p.pos||'?';byPos[k]=(byPos[k]||0)+x.fp});
-  _sx={rev:_rev,sc,tot:tt,rows,W,lines,form,teams,byPos};return _sx;
+  _sx={rev:_rev,sc,n8:SB8.size,tot:tt,rows,W,lines,form,teams,byPos};return _sx;
 }
 const sxFields=pos=>(FIELDS[pos]||FIELDS.DEF||[]).filter(k=>(PTS[k]||0)>=0);
 const sxFmt=(v,dec)=>dec?f1(v):Math.round(v).toLocaleString();
@@ -165,7 +165,7 @@ function sxPG(D){
   </section>`;
 }
 function sxForm(D){
-  const up=UI.sx.tr!=='down',all=[...D.form].sort((a,b)=>up?b.d-a.d:a.d-b.d).filter(x=>up?x.d>0:x.d<0),L=all.slice(0,5);   /* owner: just 5 people */
+  const up=UI.sx.tr!=='down',all=[...D.form].sort((a,b)=>up?b.d-a.d:a.d-b.d).filter(x=>up?x.d>0:x.d<0&&x.gs[x.gs.length-1].v>0),L=all.slice(0,5);   /* owner: just 5 people; Cooling skips anyone whose last game was 0 (likely hurt) */
   return `<section class="card sx-card"><div class="qh"><h3>${up?'On the rise':'Cooling off'}</h3><div class="pr-seg sx-tr" role="group" aria-label="Trend"><button data-act="sxTr" data-v="up" aria-pressed="${up}">Rising</button><button data-act="sxTr" data-v="down" aria-pressed="${!up}">Cooling</button></div></div>
     <p class="muted sx-note">Last 3 games against the rest of the season, in fantasy points per game.</p>
     ${L.length?`<ol class="sx-list">${L.map(x=>`<li><button class="sx-li" data-act="player" data-id="${esc(x.p.key)}">${sxWho(x.p)}${sxSpark(x.gs)}<span class="sx-tv ${up?'up':'dn'}"><b>${up?'▲':'▼'} ${f1(Math.abs(x.d))}</b><small>${f1(x.pr)} → ${f1(x.l3)}</small></span></button></li>`).join('')}</ol>`:`<p class="empty">${D.tot?'Week-by-week games for this section are loading in.':'Not enough games yet to spot a trend.'}</p>`}

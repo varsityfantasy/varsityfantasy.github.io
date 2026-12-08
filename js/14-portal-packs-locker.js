@@ -50,7 +50,6 @@ async function packOpen(type,how,day,team){
   if(mustSetup()){setupCheck();return}
   if(P.team&&!team){ptSheet(type,how,day);return}
   if(ME.mode==='readonly'||ME.mode==='offline'){say('Can’t open packs right now.');return}
-  if(how==='tok'&&bank(ME.uid)<P.tok){say(`You need ${P.tok} tokens for the ${P.n}.`);return}
   if(how==='duog'&&!dgCan()){say('You already opened your Duo gift.');return}
   if(how==='free'&&freePacks(ME.uid)<1){say('No free packs right now.');return}
   if(how==='ad'&&((invOf(ME.uid).fr||{}).ad===TODAY())){say('You already got today’s free pack. Come back tomorrow.');return}
@@ -61,6 +60,7 @@ async function packOpen(type,how,day,team){
   if(how==='cup'&&!cupPrizes(ME.uid).some(x=>String(x.w)===String(day))){say('That prize was already opened.');return}
   if(how==='ref'&&!refPacks(ME.uid).some(x=>x.id===day&&x.type===type)){say('That pack was already opened.');return}
   if(how==='fclb'&&!fcPrizes(ME.uid).some(x=>String(x.w)===String(day)&&x.type===type)){say('That prize was already opened.');return}
+  if(how==='own'&&!(ownN(ME.uid,day)>0&&String(day).split('|')[0]===type)){say('That pack was already opened.');return}
   const v=invOf(ME.uid),it=Object.assign({},v.it),got=[];let dup=0;
   const cards=Object.assign({},v.cards);let gotCard=false;
   /* owner Nov 29: chance of a special card is per PACK (at most one), not per card: Rookie 1%, Pro 2.5%, Pick Your Team 5%, Player + Team 10%, Champion 25%. That slot is Epic+ (Immortal 1%). */
@@ -76,11 +76,11 @@ async function packOpen(type,how,day,team){
     if(!P.cos&&!P.gear&&(P.cards||fcRnd(100)<CARD_CHANCE)){let cid=rollCard(r);if(P.cards)for(let k=0;!cid&&k<5;k++)cid=rollCard(r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
     const id=P.gear?rollGear(r):rollItem(r,!!P.cos);
     const was=Math.max(+it[id]||0,invHas(ME.uid,id)),isDup=isCos(id)&&was>0;if(isDup)dup+=RAR[r].dup;else it[id]=(+it[id]||0)+1;got.push({id,r,dup:isDup})}
-  const patch=Object.assign({it,n:(+v.n||0)+1},pkTrack(v,type,how));if(gotCard)patch.cards=cards;
-  if(how==='tok')patch.sp=(+v.sp||0)+P.tok;
+  const patch=Object.assign({it,n:(+v.n||0)+1},pkTrack(v,type,how==='own'?ownHow(day):how));if(gotCard)patch.cards=cards;
   if(dup)patch.dup=(+v.dup||0)+dup;
   if(how==='free'){const fr=Object.assign({},v.fr);if(!fr.st)fr.st=NOW();else fr.d7=(+fr.d7||0)+1;patch.fr=fr}
   if(how==='ad'){patch.fr=Object.assign({},v.fr,{ad:TODAY()})}
+  if(how==='own')patch.own=ownDec(v,day);
   if(how==='duog'){patch.fr=Object.assign({},v.fr,{duog:NOW()})}
   if(how==='dglb'){patch.fr=Object.assign({},v.fr,{dg:Object.assign({},(v.fr||{}).dg,{[day]:1})})}
   if(how==='lb'){patch.fr=Object.assign({},v.fr,{lb:Object.assign({},(v.fr||{}).lb,{[day]:1})})}
@@ -104,7 +104,7 @@ const pkpOf=u=>{const p=invOf(u).pkp;return p&&!p.d&&Array.isArray(p.o)&&p.o.len
 /* v416 (owner): the header Locker button has a red badge = packs waiting to be opened + bets that have a result you have not looked at.
    "Looked at" = you opened Pick ’em (its picks) or Player props (props + parlays) after they were settled. Kept per device in localStorage vs-betseen-<uid>. */
 function lkPacksWaiting(u){let n=0;if(!u)return 0;
-  for(const f of [()=>freePacks(u),()=>giftPacks(u).length,()=>fgPrizes(u).length,()=>dgPrizes(u).length,()=>fcPrizes(u).length,()=>bkPrizes(u).length,()=>cupPrizes(u).length,()=>refPacks(u).length,()=>pkpOf(u)?1:0])try{n+=+f()||0}catch(_){}
+  for(const f of [()=>freePacks(u),()=>giftPacks(u).length,()=>fgPrizes(u).length,()=>dgPrizes(u).length,()=>fcPrizes(u).length,()=>bkPrizes(u).length,()=>cupPrizes(u).length,()=>refPacks(u).length,()=>pkpOf(u)?1:0,()=>u===ME.uid&&dgCan()?1:0,()=>ownPacks(u).reduce((t,x)=>t+x.n,0)])try{n+=+f()||0}catch(_){}
   return n}
 function lkBetKeys(u){const gm=gameMap(),o={pk:[],pp:[]};
   try{Object.entries(betsOf(u)).forEach(([id,b])=>{if(betResult(b,gm[id])!=='open')o.pk.push('p|'+id)})}catch(_){}
@@ -118,22 +118,57 @@ function lkMarkSeen(which){if(!ME.uid)return;const s=lkSeen();let ch=false;lkBet
   if(ch){try{localStorage.setItem(lkSeenKey(),JSON.stringify([...s]))}catch(_){}}}
 function lkCount(){if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly')return 0;const b=lkUnseen(ME.uid);return (spCan()?1:0)+lkPacksWaiting(ME.uid)+b.pk.length+b.pp.length}
 /* what is new, at the top of the Locker */
-function lkNote(){const u=ME.uid,pk=lkPacksWaiting(u),b=lkUnseen(u),nb=b.pk.length+b.pp.length;
+function lkNote(){const u=ME.uid,b=lkUnseen(u),nb=b.pk.length+b.pp.length;
   const row=(t,sub,btn)=>`<section class="card lk-free lk-nt"><div><b>${t}</b><small class="muted">${sub}</small></div>${btn}</section>`;
-  return (spCan()?row('Your Welcome pack is waiting','Pick a team and open it when you are ready.','<button class="btn" data-act="spOpen">Open Welcome pack</button>'):'')+(pk?row(`${pk} ${pk===1?'pack is':'packs are'} waiting to be opened`,'Open them in the Shop.','<button class="btn" data-act="lkOpenPk">Open packs</button>'):'')
+  const wl=wpCan0()&&!invOf(u).sp2?wpLeft():0,wm=Math.ceil(wl/60);
+  return (wl?row('Your Welcome pack',`Unlocks after ${wm} more ${wm===1?'minute':'minutes'} in the app.`,''):'')
     +(nb?row(`${nb} ${nb===1?'bet has':'bets have'} a result`,'Settled since you last looked.','<button class="btn" data-act="lkBets">See results</button>'):'')}
-/* v910 (owner): the Locker's 'Open packs' button opens the next waiting pack itself (same order as the Shop lists them) instead of sending you to the Shop */
-function lkOpenNext(){const u=ME.uid;if(!u)return;
-  try{if(pkpOf(u)){pkpShow();return}
-    const g=giftPacks(u)[0];if(g){const P=PACKS[g.type];if(P.pick)pkpBuy(g.id,g.type);else if(P.team)ptSheet(g.type,'gift',g.id);else packOpen(g.type,'gift',g.id);return}
-    let x=dgPrizes(u)[0];if(x){packOpen(x.type,'dglb',x.g+'|'+x.day);return}
-    x=fgPrizes(u)[0];if(x){packOpen(x.type,'lb',x.day);return}
-    x=fcPrizes(u)[0];if(x){packOpen(x.type,'fclb',String(x.w));return}
-    x=bkPrizes(u)[0];if(x){packOpen(x.type,'bk','bk');return}
-    x=cupPrizes(u)[0];if(x){packOpen(x.type,'cup',String(x.w));return}
-    x=refPacks(u)[0];if(x){packOpen(x.type,'ref',x.id);return}
-    if(freePacks(u)>0){packOpen('rookie','free');return}}catch(e){console.error(e)}
-  location.hash='#shop'}
+/* owner Dec 8: packs are got in the Shop and opened in the Locker. A bought pack (tokens) or the daily ad pack waits in inv.own = {'<type>|<how>': count};
+   tokens are spent when you buy it, and opening it counts in the dashboard under the same how (tok / ad) as before. */
+const ownN=(u,k)=>+((invOf(u).own||{})[k])||0;
+const ownHow=k=>String(k).split('|')[1]||'tok';
+const ownDec=(v,k)=>Object.assign({},v.own,{[k]:Math.max(0,(+(v.own||{})[k]||0)-1)});   /* count goes to 0 (saves merge, a deleted key would come back) */
+function ownPacks(u){const o=invOf(u).own||{};return Object.keys(o).map(k=>({key:k,type:k.split('|')[0],n:+o[k]||0})).filter(x=>x.n>0&&PACKS[x.type])}
+let _pkGetBusy=false;
+async function pkGet(type,how){const P=PACKS[type];if(!P||_pkGetBusy)return;
+  if(!ME.uid||ME.mode==='guest'){try{openAuth()}catch(_){}return}
+  if(mustSetup()){setupCheck();return}
+  if(ME.mode==='readonly'||ME.mode==='offline'){say('Can’t get packs right now.');return}
+  if(how==='tok'&&bank(ME.uid)<P.tok){say(`You need ${P.tok.toLocaleString()} tokens for the ${P.n}.`);return}
+  if(how==='ad'&&((invOf(ME.uid).fr||{}).ad===TODAY())){say('You already got today’s free pack. Come back tomorrow.');return}
+  _pkGetBusy=true;
+  try{const v=invOf(ME.uid),k=type+'|'+how,patch={own:Object.assign({},v.own,{[k]:(+(v.own||{})[k]||0)+1})};
+    if(how==='tok')patch.sp=(+v.sp||0)+P.tok;
+    if(how==='ad')patch.fr=Object.assign({},v.fr,{ad:TODAY()});
+    const prevPk=S.picks[ME.uid];S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
+    try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=prevPk;say('That did not save. Try again.');try{render()}catch(_){}return}
+    try{render()}catch(_){}
+    say(`${P.n}: it’s in your Locker.`);const t=$('#toast');if(t){const a=document.createElement('a');a.href='#locker';a.className='tst-lk';a.textContent='Open Locker';t.append(' ',a)}
+  }finally{_pkGetBusy=false}}
+/* every pack waiting to be opened, in open order: [{type, lab (where it came from), go()}] */
+function lkPackSrc(u){const L=[],ord=['','1st','2nd','3rd'],add=(type,lab,go)=>{if(PACKS[type]||type==='welcome')L.push({type,lab,go})};if(!u)return L;
+  try{if(spCan())add('welcome','Free · you pick the team',spSheet)}catch(_){}
+  try{if(wpCan())add('welcome','Free',wpOpen)}catch(_){}
+  try{if(dgCan())add('duogift','Gift · you pick the school',()=>ptSheet('duogift','duog'))}catch(_){}
+  try{if(pkpOf(u))add('godpick','Ready · pick your player',pkpShow)}catch(_){}
+  try{giftPacks(u).forEach(g=>add(g.type,'Gift',()=>PACKS[g.type].pick?pkpBuy(g.id,g.type):packOpen(g.type,'gift',g.id)))}catch(_){}
+  try{dgPrizes(u).forEach(x=>add(x.type,ord[x.place]+' place prize',()=>packOpen(x.type,'dglb',x.g+'|'+x.day)))}catch(_){}
+  try{fgPrizes(u).forEach(x=>add(x.type,ord[x.place]+' place prize',()=>packOpen(x.type,'lb',x.day)))}catch(_){}
+  try{fcPrizes(u).forEach(x=>add(x.type,ord[x.place]+' place · 5 Card Draw',()=>packOpen(x.type,'fclb',String(x.w))))}catch(_){}
+  try{bkPrizes(u).forEach(x=>add(x.type,ord[x.place]+' place · Bracket',()=>packOpen(x.type,'bk','bk')))}catch(_){}
+  try{cupPrizes(u).forEach(x=>add(x.type,'Top scorer · School Cup',()=>packOpen(x.type,'cup',String(x.w))))}catch(_){}
+  try{refPacks(u).forEach(x=>add(x.type,'Invite reward',()=>packOpen(x.type,'ref',x.id)))}catch(_){}
+  try{const n=freePacks(u);for(let i=0;i<n;i++)add('rookie','Free',()=>packOpen('rookie','free'))}catch(_){}
+  try{ownPacks(u).forEach(x=>{for(let i=0;i<x.n;i++)add(x.type,ownHow(x.key)==='ad'?'Free · from a video':'Bought',()=>PACKS[x.type].pick?pkpBuy(0,x.type,x.key):packOpen(x.type,'own',x.key))})}catch(_){}
+  return L}
+function lkOpenType(type){if(Date.now()-(lkOpenType.at||0)<1500)return;lkOpenType.at=Date.now();/* a double tap on a tile with 2+ packs opened two stacked reveals */try{const x=lkPackSrc(ME.uid).find(p=>p.type===type);if(x)x.go();else render()}catch(e){console.error(e)}}
+/* the Locker's pack shelf: each pack you can open, shown as its pack art with its name and a count */
+function lkShelf(){const u=ME.uid,L=lkPackSrc(u),g=[];L.forEach(x=>{const o=g.find(y=>y.type===x.type);if(o)o.n++;else g.push({type:x.type,lab:x.lab,n:1})});
+  let pend='';try{pend=fcPending(u).map(x=>`<p class="lk-shelf-w muted">5 Card Draw prizes for ${fcLabel(x.w)} land here once ${x.open?x.open+' more '+(x.open===1?'game finishes':'games finish'):x.wait+' more '+(x.wait===1?'stat line arrives':'stat lines arrive')}.</p>`).join('')}catch(_){}
+  if(!g.length)return `<section class="lk-shelf-s"><p class="lk-shelf-e">No packs to open. <a href="#shop">Get packs in the Shop</a></p>${pend}</section>`;
+  const tile=x=>{const P=x.type==='welcome'?{n:'Welcome pack',c:11,cards:1}:PACKS[x.type],c=P.pick?'1/'+P.c:P.c,lab=P.pick?'pick one':(P.cards||P.spc||P.duo||P.team?'card':'item')+(c===1?'':'s');
+    return `<button type="button" class="lk-pk lk-${x.type}" data-act="lkPk" data-v="${x.type}" aria-label="Open ${esc(P.n)}${x.n>1?', '+x.n+' waiting':''}"><span class="lk-pk-art">${lkArt(x.type==='duogift'?'duo':x.type,c,lab)}${x.n>1?`<em class="lk-pk-n">×${x.n}</em>`:''}</span><b>${esc(P.n)}</b><small>${x.n>1?x.n+' to open':esc(x.lab)}</small></button>`};
+  return `<section class="lk-shelf-s"><div class="qh"><h3>Packs to open</h3><span class="muted">Tap a pack</span></div><div class="lk-shelf">${g.map(tile).join('')}</div>${pend}</section>`}
 function pkpRoll(u,all){
   if(all){const D0=achData(),own0=cardsOf(u),ids0=D0.pool.t10.filter(id=>pByKey(achParse(id).key)),fr=ids0.filter(id=>!(own0[id]||{}).x),pool=fr.concat(ids0.filter(id=>(own0[id]||{}).x)),o=[];
     while(o.length<5&&pool.length)o.push(pool.shift()+'|x');if(o.length<5)return null;for(let i=o.length-1;i>0;i--){const j=fcRnd(i+1);[o[i],o[j]]=[o[j],o[i]]}return {o,g:0}}
@@ -150,7 +185,7 @@ function pkStat(key,rank){const p=pByKey(key),a=p?agg(p,'season'):null;
     if(k)return {n:Math.round(a.s[k]),l:LABEL[k]||k,sub:`${a.v} fantasy points this season`}}
   return {n:0,big:'#'+rank,l:'Top 10 right now',sub:'Ranked by fantasy points'}}
 let _pkBusy=false;
-async function pkpBuy(gid,key){
+async function pkpBuy(gid,key,own){
   key=key||'pick';const P=PACKS[key];
   if(_pkBusy)return;
   if(!ME.uid||ME.mode==='guest'){try{openAuth()}catch(_){}return}
@@ -158,10 +193,11 @@ async function pkpBuy(gid,key){
   if(ME.mode==='readonly'||ME.mode==='offline'){say('Can’t open packs right now.');return}
   if(pkpOf(ME.uid)){pkpShow();return}
   if(gid&&!giftPacks(ME.uid).some(x=>x.id===gid&&x.type===key)){say('That pack was already opened.');return}
-  if(!gid&&bank(ME.uid)<P.tok){say(`You need ${P.tok} tokens for the ${P.n}.`);return}
+  if(own&&!(ownN(ME.uid,own)>0)){say('That pack was already opened.');return}
+  if(!gid&&!own)return;
   _pkBusy=true;
   try{const R=pkpRoll(ME.uid,P.all);if(!R){say('The Top 10 is not set yet. Try again soon.');return}
-    const v=invOf(ME.uid),patch=Object.assign({n:(+v.n||0)+1,pkp:{o:R.o,g:R.g,t:NOW(),d:0}},pkTrack(v,key,gid?'gift':'tok'));if(gid)patch.fr=Object.assign({},v.fr,{gpo:Object.assign({},(v.fr||{}).gpo,{[gid]:1})});else patch.sp=(+v.sp||0)+P.tok;
+    const v=invOf(ME.uid),patch=Object.assign({n:(+v.n||0)+1,pkp:{o:R.o,g:R.g,t:NOW(),d:0}},pkTrack(v,key,gid?'gift':own?ownHow(own):'tok'));if(gid)patch.fr=Object.assign({},v.fr,{gpo:Object.assign({},(v.fr||{}).gpo,{[gid]:1})});else patch.own=ownDec(v,own);
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
     try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v});say('That did not save. Try again.');return}
     pkWalkout(R,pkpShow)}finally{_pkBusy=false}}
@@ -174,12 +210,11 @@ async function pkpTake(i){
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
     try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v});say('That did not save. Try again.');return null}
     return {dup,tok:RAR[r].dup}}finally{_pkBusy=false}}
-function pkpShopCard(k,P,bal){const pend=!!pkpOf(ME.uid);
+function pkpShopCard(k,P,bal){
   return `<article class="card lk-pack lk-${k}"><div class="lk-art">${lkArt(k,'1/'+P.c,'pick one')}</div><h3>${esc(P.n)}</h3>
     <p class="muted">${P.all?`${P.c} players, you keep 1 · all ${P.c} are Top 10 Immortal cards (+${ACH.t10.pct}% on his props)`:`${P.c} players, you keep 1 · one is a Top 10 Immortal card (+${ACH.t10.pct}% on his props), the other 4 are ${RAR.r.n} or better player cards`}</p>
     ${P.all?'':`<details class="lk-odds"><summary>Odds</summary><ul><li><span style="color:${RAR.x.c}">${RAR.x.n} Top 10 card (always 1 of the 5)</span><b>100%</b></li>${Object.entries(P.odds).map(([r,p])=>`<li><span style="color:${RAR[r].c}">${RAR[r].n} (each of the other 4)</span><b>${p}%</b></li>`).join('')}</ul><small class="muted">The Top 10 card is one you don’t own yet when there is one. Your pick is final; the other four go back. A duplicate turns into tokens.</small></details>`}
-    <button class="btn" data-act="pkOpen" data-v="${k}" data-h="tok" ${!pend&&bal<P.tok?'disabled':''}>${pend?'Pick your player':P.tok.toLocaleString()+' tokens'}</button></article>`}
-function pkpBanner(){return pkpOf(ME.uid)?`<section class="card lk-free lk-prize"><div><b>Pick 1 of 5 · your pack is open</b><small class="muted">Choose the player you want to keep.</small></div><button class="btn" data-act="pkOpen" data-v="pick" data-h="tok">Pick now</button></section>`:''}
+    <button class="btn" data-act="pkBuy" data-v="${k}" ${bal<P.tok?'disabled':''}>${P.tok.toLocaleString()} tokens</button></article>`}
 /* the walkout: dark tunnel, then position, team, best stat and the player. Tap to move on, Skip to jump to the player. */
 /* v425 (owner): every special card style has its own walkout scene (colour, background, moving layer, intro words, title, sound). */
 const WKS={prizm:{c:'#7CF3FF',k0:'Refracting',t:'PRISM PULL!',snd:'shimmer'},ticket:{c:'#FFD24A',k0:'Admit one',t:'GAME TIME!',snd:'ticket'},streak:{c:'#FF8A1F',k0:'He is heating up',t:'ON FIRE!',snd:'fire'},

@@ -269,7 +269,7 @@ document.addEventListener('click',async e=>{
     let n=0;const go=()=>{const e=document.querySelector('.bt-res');if(e&&location.hash==='#minigames'){e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.remove('bt-flash');void e.offsetWidth;e.classList.add('bt-flash')}else if(++n<15)setTimeout(go,80)};setTimeout(go,120)}
   else if(a==='goShop'){const c=$('#cfm');if(c&&!c.hidden&&typeof closeConfirm==='function')closeConfirm();location.hash='#shop'}
   else if(a==='lkTab'){UI.lk=t.dataset.v;render()}
-  else if(a==='pkAd'){if(((invOf(ME.uid).fr||{}).ad)===TODAY()){say('Come back tomorrow for another free pack.');return}adPlay(()=>packOpen('rookie','ad'),1)}
+  else if(a==='pkAd'){if(((invOf(ME.uid).fr||{}).ad)===TODAY()){say('Come back tomorrow for another free pack.');return}adPlay(()=>pkGet('rookie','ad'),1)}
   else if(a==='bndGo')bndGo(t.dataset.v);
   else if(a==='bndOpen'){UI.bndO=UI.bndO===t.dataset.v?'':t.dataset.v;render()}
   else if(a==='bndMore'){UI.bndN=(UI.bndN||12)+12;render()}
@@ -280,12 +280,9 @@ document.addEventListener('click',async e=>{
   else if(a==='lkOwn'){UI.lkOwn=!UI.lkOwn;UI.lkN=30;render()}
   else if(a==='lkMoreA'){UI.lkA=(UI.lkA||12)+12;render()}
   else if(a==='lkMore'){UI.lkN=(UI.lkN||30)+30;render()}
-  else if(a==='lkOpenPk')lkOpenNext();
-  else if(a==='pkOpen'){const k=t.dataset.v,h=t.dataset.h,P=PACKS[k];if(!P)return;
-    if(P.pick&&h==='gift'){pkpBuy(t.dataset.d,k);return}
-    if(P.pick){if(pkpOf(ME.uid)){pkpShow();return}confirmBox('Open a '+P.n+'?',P.all?`Spend ${P.tok.toLocaleString()} tokens for ${P.c} players, all Top 10 Immortal cards (+${ACH.t10.pct}% on his props). You keep 1, your pick is final.`:`Spend ${P.tok.toLocaleString()} tokens for ${P.c} players: one is a Top 10 Immortal card (+${ACH.t10.pct}% on his props) and the other 4 are ${RAR.r.n} or better. You keep 1, your pick is final.`,'Open it',()=>pkpBuy(0,k));return}
-    if(P.team){ptSheet(k,h,t.dataset.d);return}
-    if(h==='tok')confirmBox('Open a '+P.n+'?',`Spend ${P.tok} tokens for ${P.c} random ${P.cards?'player and team cards':'items'}${P.g?` (the last one is ${RAR[P.g].n} or better)`:''}. Odds are listed on the pack.`,'Open it',()=>packOpen(k,'tok'));else packOpen(k,h,t.dataset.d)}
+  else if(a==='lkPk')lkOpenType(t.dataset.v);
+  else if(a==='pkBuy'){const k=t.dataset.v,P=PACKS[k];if(!P)return;
+    confirmBox('Buy a '+P.n+'?',`Spend ${P.tok.toLocaleString()} tokens. ${P.pick?(P.all?`${P.c} players, all Top 10 Immortal cards (+${ACH.t10.pct}% on his props). You keep 1, your pick is final.`:`${P.c} players: one is a Top 10 Immortal card and the other 4 are ${RAR.r.n} or better. You keep 1.`):`${P.c} random ${P.cards?'player and team cards':'items'}${P.g?` (the last one is ${RAR[P.g].n} or better)`:''}.`} It goes to your Locker; open it there.`,'Buy it',()=>pkGet(k,'tok'))}
   else if(a==='lkEq'){const k=t.dataset.k,v=t.dataset.v;if(v&&!invHas(ME.uid,v))return;if(t.closest('.pko')){t.closest('.pko').querySelectorAll(`.pko-eq[data-k="${k}"]`).forEach(x=>{x.textContent='Equip';x.disabled=false});t.textContent='Equipped ✓';t.disabled=true}const inv=invOf(ME.uid),eq=Object.assign({},inv.eq,{[k]:v}),prevPk=S.picks[ME.uid];
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},inv,{eq})});if(!t.closest('.pko'))render();upsert('picks/'+ME.uid,{inv:{eq}}).catch(()=>{S.picks[ME.uid]=prevPk;say('That did not save.');try{render()}catch(_){}})}
   else if(a==='bxSet'){const kind=t.dataset.kind,id=t.dataset.id,f=t.dataset.f,coll=kind==='pp'?'props':'bets',cur=kind==='pp'?propsOf(ME.uid):betsOf(ME.uid),b=cur[id];if(!b)return;

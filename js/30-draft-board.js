@@ -41,11 +41,10 @@ function viewGroups0(){
   if(pkMode)return `<div class="head"><h2>My leagues</h2><p>Pick every winner. Best accuracy wins.</p></div>`+topRow+pklHTML(true);
   if(!g)return `<div class="head"><h2>My leagues</h2><p>Build a lineup and face a friend every week.</p></div>
     <section class="fz-none"><h2>No league yet</h2><p>Draft real San Diego players with your friends, set a lineup and play one of them every week.</p>
-      <button class="btn fz-go" data-act="lgPanel" data-v="new">Start a league</button></section>
+      ${refQ()?`<div class="fz-2b"><button class="btn ghost fz-go" data-act="lgPanel" data-v="new">Start a league</button><button class="btn fz-go" data-act="refShare">Invite friends</button></div><p class="fz-inv">Leagues need friends. Each friend who signs up with your link gets you both ${refPayTxt()}.</p>`:`<button class="btn fz-go" data-act="lgPanel" data-v="new">Start a league</button>`}</section>
     <ul class="fz-opts">
       <li><button data-act="lgPanel" data-v="join"><span class="fz-oi">${FZI.key}</span><span class="fz-ot"><b>Join with code</b><small>Type the invite code a friend sent you</small></span>${FZI.chev}</button></li>
       <li><button data-act="ltab" data-v="mock"><span class="fz-oi">${FZI.mock}</span><span class="fz-ot"><b>Try a mock draft</b><small>Practice against AI teams. It never counts.</small></span>${FZI.chev}</button></li>
-      ${refQ()?`<li><button data-act="refShare"><span class="fz-oi">${FZI.team}</span><span class="fz-ot"><b>Invite friends to Varsity</b><small>You each get ${refPayTxt()} when they sign up</small></span>${FZI.chev}</button></li>`:''}
     </ul>`;
   /* v978: a league's players load first (a whole state or all US is many files, fetched at once) */
   if(gLeft){const n=areaSecs(gA).length,rk=_arP[gA]&&!_arP[gA].list;return topRow+secLoad(rk?'Ranking every player':areaMulti(gA)?`Loading ${n-gLeft} of ${n} sections`:'Rounding up players',gA,gA==='us'?'the whole country':areaMulti(gA)?areaStNm(gA.slice(3)):'')}

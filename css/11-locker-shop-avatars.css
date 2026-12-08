@@ -246,3 +246,19 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 .av.avf.gfr-g{box-shadow:inset 0 0 0 2.5px var(--fr2),inset 0 0 0 5px var(--fr1),0 0 10px var(--fr1)!important}
 .av.avf.f_neon{box-shadow:inset 0 0 0 3.5px #26F0FF,0 0 10px rgba(255,79,224,.6)!important}
 .av.avf.f_fire{box-shadow:inset 0 0 0 3.5px #FF7A1A,0 0 10px rgba(255,90,30,.6)!important}
+/* owner Dec 8: Locker pack shelf. Every pack you can open, shown as its pack art + name; tap to open. Packs never glow. */
+.lk-shelf-s{margin:12px 0 6px}.lk-shelf-s .qh{margin:0 2px 8px}
+.lk-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 10px}
+@media (min-width:760px){.lk-shelf{grid-template-columns:repeat(auto-fill,minmax(120px,150px))}}
+.lk-pk{appearance:none;background:none;border:0;padding:0;margin:0;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:center;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent}
+.lk-shelf .lk-pk-art{width:100%;height:auto;aspect-ratio:140/208;margin:0;transition:transform .15s ease}   /* foil wrapper look comes from the Shop pack rule in css/12 */
+.lk-pk-art svg{display:block;width:100%;height:100%}
+@media (hover:hover){.lk-pk:hover .lk-pk-art{transform:translateY(-3px) rotate(-1deg)}}
+.lk-pk:active .lk-pk-art{transform:scale(.96)}
+.lk-pk:focus-visible{outline:2px solid #2F6BFF;outline-offset:3px;border-radius:6px}
+.lk-pk-n{position:absolute;z-index:3;top:9px;right:6px;min-width:26px;padding:4px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:800 .9rem/1 var(--f-display);font-style:normal;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.lk-pk b{margin-top:5px;font:800 .88rem/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.lk-pk small{font-size:.72rem;line-height:1.25;color:var(--muted)}
+.lk-shelf-e{margin:6px 2px;color:var(--muted);font-size:.9rem}.lk-shelf-e a{color:var(--accent);font-weight:600}
+.lk-shelf-w{margin:10px 2px 0;font-size:.78rem}
+#toast .tst-lk{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;margin-left:4px;pointer-events:auto}

@@ -98,7 +98,32 @@ function wpMaybe(){if(_wpAsked||!wpCan())return;const c=$('#cfm');if(!c||!c.hidd
    card:rarity): YOU choose the team, v787: the walkout is any one Rare to Immortal player on that team, all equally likely (none: the team's best), then plays the walkout
    (position, team, his best stat, the card), then 10 more cards (PACKS.welcome odds, player/team cards only). */
 function wpCan0(){return ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'&&!!myProfile()&&S.loaded&&S.loaded.picks}
-const spCan=()=>wpCan0()&&!invOf(ME.uid).sp2;
+/* v1004 (owner): a new account's Welcome pack unlocks after 5 minutes in the app. profiles.wpT = seconds counted like the usage time
+   (app on screen, touched in the last 2 min) but never on sign-in / sign-up / profile setup. Kept in localStorage too, so a refresh or
+   close resumes the count. Only accounts made from now on (profiles.wp5 = 1, set at sign-up) wait; every older account keeps the pack at once.
+   It is still opened once (inv.sp2). wpUnlock = the moment it unlocks (once per session that crosses 5 minutes). */
+const WP_SEC=300,WPT={t:0,n:0,dirty:0};
+const wpOld=p=>!p||!p.wp5;
+const wpLsK=()=>'vs-wpt-'+ME.uid;
+function wpSec(){const p=myProfile();let l=0;try{l=+localStorage.getItem(wpLsK())||0}catch(_){}return Math.min(WP_SEC,Math.max(WPT.t,+((p||{}).wpT)||0,l))}
+const wpLeft=()=>{const p=myProfile();return !p||wpOld(p)?0:WP_SEC-wpSec()};
+const spCan=()=>wpCan0()&&!invOf(ME.uid).sp2&&!wpLeft();
+function wpTick(){if(ME.mode!=='live'||!ME.uid||VA)return;const p=myProfile();if(!p||wpOld(p)||invOf(ME.uid).sp2)return;const t0=wpSec();if(t0>=WP_SEC)return;
+  if(mustSetup()||!$('#gate').hidden||document.visibilityState!=='visible'||Date.now()-USE.lastAct>=120000)return;
+  const t=WPT.t=Math.min(WP_SEC,t0+2);S.profiles[ME.uid]=Object.assign({},p,{wpT:t});WPT.dirty=1;try{localStorage.setItem(wpLsK(),t)}catch(_){}
+  if(t>=WP_SEC){wpSave();wpUnlock()}else if(++WPT.n%10===0)wpSave()}
+function wpSave(){if(!WPT.dirty||!ME.uid)return;WPT.dirty=0;upsert('profiles/'+ME.uid,{wpT:wpSec()}).catch(()=>{WPT.dirty=1})}
+setInterval(wpTick,2000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')wpSave()});addEventListener('pagehide',wpSave);
+/* the unlock moment: waits until no pack, sheet, tour or minigame is on screen, then a card rises from the bottom */
+function wpUnlock(){if(!spCan()||document.querySelector('.wpu'))return;try{render(true)}catch(_){}
+  const busy=()=>TUT.el||document.querySelector('.pko,.wko,.wpk')||!$('#cfm').hidden||(typeof FG!=='undefined'&&FG)||!$('#gate').hidden;
+  if(busy()){setTimeout(wpUnlock,3000);return}
+  const o=document.createElement('div');o.className='wpu';o.setAttribute('role','dialog');o.setAttribute('aria-labelledby','wpu-t');
+  o.innerHTML=`<div class="wpu-c"><div class="wpu-art" aria-hidden="true">${lkArt('team',11,'cards')}</div><div class="wpu-tx"><small>5 minutes played</small><b id="wpu-t">Welcome pack unlocked</b><span>Pick a team and walk out one of its players. It waits in your Locker.</span></div>
+    <div class="wpu-b"><button type="button" class="btn" data-w="open">Open it</button><button type="button" class="btn ghost" data-w="later">Later</button></div></div>`;
+  const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),300)};
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;close();if(b.dataset.w==='open')spSheet();else document.querySelectorAll('.hdr-lkb').forEach(a=>{a.classList.remove('wpu-ping');void a.offsetWidth;a.classList.add('wpu-ping')})});
+  document.body.appendChild(o);try{o.querySelector('[data-w=open]').focus({preventScroll:true})}catch(_){}}
 let _spAsked=false,_spBusy=false;
 function spSheet(){if(!spCan())return;PT.k='sp';PT.t='';const c=$('#cfm');if(!c)return;
   const ts=Object.keys(wpTeams()).sort((a,b)=>a.localeCompare(b));
@@ -107,7 +132,6 @@ function spSheet(){if(!spCan())return;PT.k='sp';PT.t='';const c=$('#cfm');if(!c)
     <input id="pt-q" class="pt-q" type="search" placeholder="Search schools" autocomplete="off" aria-label="Search schools">
     <div class="pt-list" role="listbox" aria-label="Teams">${ts.map(t=>`<button type="button" class="pt-t" data-act="ptPick" data-v="${esc(t)}" aria-pressed="false">${slogo(t,26)}<span>${esc(t)}</span></button>`).join('')}</div>
     <div class="gbtns"><button class="btn wp-go" data-act="spGo" disabled><span>${ptLabel()}</span></button></div></div>`;c.hidden=false}
-function spShopCard(){return spCan()?`<section class="card lk-free wp-shop"><div><b>Welcome pack · free</b><small class="muted">Choose a team: one random Rare to Immortal player from it plus 10 more cards.</small></div><button class="btn wp-go sm" data-act="spOpen"><span>Open</span></button></section>`:''}
 async function spGo(){if(_spBusy||!spCan()||!PT.t)return;_spBusy=true;const team=PT.t;
   try{const pool=players().filter(p=>!p.sample&&!/x$/.test(p.key)&&p.school===team);if(!pool.length){say('No players on that team yet. Pick another.');return}
     try{closeConfirm()}catch(_){}
@@ -119,7 +143,6 @@ async function spGo(){if(_spBusy||!spCan()||!PT.t)return;_spBusy=true;const team
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
     try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v});say('That did not save. Try again.');return}
     packShow(P,got,{p,r,dup:wdup,k:'Welcome pack',btn:'Open 10 more cards'})}finally{_spBusy=false}}
-function wpShopCard(){return wpCan()?`<section class="card lk-free wp-shop"><div><b>Welcome pack · free</b><small class="muted">One card of a team’s best player at one position, Epic or better (${Object.entries(WPO).map(([r,n])=>RAR[r].n+' '+n+'%').join(' · ')}).</small></div><button class="btn wp-go sm" data-act="wpOpen"><span>Open</span></button></section>`:''}
 async function wpOpen(){if(_wpBusy||!wpCan())return;_wpBusy=true;try{closeConfirm()}catch(_){}
   try{const R=wpRoll();if(!R){say('No players to pull yet. Try again soon.');return}
     const v=invOf(ME.uid),cards=Object.assign({},v.cards),cid=R.ach||'pc:'+R.key,cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),dup=!!cur[R.r];

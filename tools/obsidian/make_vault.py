@@ -177,7 +177,7 @@ def main():
                                '- **5 Code map** (left sidebar): the app\'s code files by area, with what each holds.',
                                '- **Graph view** (Cmd+G): the web of everything. Gold = executive, blue = agents, green = skills, red = docs, purple = teams, orange = code, teal = memory.',
                                '', '[[%s]]' % title(LEAD)])
-    for script in ('make_code_map.py', 'make_memory_map.py', 'install_black_hole.py'):
+    for script in ('make_code_map.py', 'make_memory_map.py', 'make_work_summary.py', 'install_black_hole.py'):
         r = subprocess.run([sys.executable, os.path.join(HERE, script), VAULT], cwd=ROOT, capture_output=True, text=True)
         if r.returncode != 0:
             sys.exit('%s failed:\n%s' % (script, r.stderr[-2000:]))

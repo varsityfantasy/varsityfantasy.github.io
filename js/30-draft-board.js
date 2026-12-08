@@ -40,12 +40,7 @@ function viewGroups0(){
   }
   if(pkMode)return `<div class="head"><h2>My leagues</h2><p>Pick every winner. Best accuracy wins.</p></div>`+topRow+pklHTML(true);
   if(!g)return `<div class="head"><h2>My leagues</h2><p>Build a lineup and face a friend every week.</p></div>
-    <section class="fz-none"><h2>No league yet</h2><p>Draft real San Diego players with your friends, set a lineup and play one of them every week.</p>
-      ${refQ()?`<div class="fz-2b"><button class="btn ghost fz-go" data-act="lgPanel" data-v="new">Start a league</button><button class="btn fz-go" data-act="refShare">Invite friends</button></div><p class="fz-inv">Leagues need friends. Each friend who signs up with your link gets you both ${refPayTxt()}.</p>`:`<button class="btn fz-go" data-act="lgPanel" data-v="new">Start a league</button>`}</section>
-    <ul class="fz-opts">
-      <li><button data-act="lgPanel" data-v="join"><span class="fz-oi">${FZI.key}</span><span class="fz-ot"><b>Join with code</b><small>Type the invite code a friend sent you</small></span>${FZI.chev}</button></li>
-      <li><button data-act="ltab" data-v="mock"><span class="fz-oi">${FZI.mock}</span><span class="fz-ot"><b>Try a mock draft</b><small>Practice against AI teams. It never counts.</small></span>${FZI.chev}</button></li>
-    </ul>`;
+    ${fzNone()}`;
   /* v978: a league's players load first (a whole state or all US is many files, fetched at once) */
   if(gLeft){const n=areaSecs(gA).length,rk=_arP[gA]&&!_arP[gA].list;return topRow+secLoad(rk?'Ranking every player':areaMulti(gA)?`Loading ${n-gLeft} of ${n} sections`:'Rounding up players',gA,gA==='us'?'the whole country':areaMulti(gA)?areaStNm(gA.slice(3)):'')}
   const ids=Object.keys(g.members),cw=CURW(),mem=UI.member&&g.members[UI.member]?UI.member:ME.uid;
@@ -218,3 +213,15 @@ const DXI={back:'<path d="M15 5l-7 7 7 7"/>',search:'<circle cx="11" cy="11" r="
   bd:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
   ro:'<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 3.5h6v3H9zM8.5 11h7M8.5 15h5"/>'};
 const dxIc=k=>`<svg class="dx-ic" viewBox="0 0 24 24" aria-hidden="true">${DXI[k]}</svg>`;
+
+/* v1012 (owner: "make this look nicer"): no-league Fantasy screen. One loud thing (Start a league on a field), the real top players you could
+   draft, the invite reward as a number, and Join / Mock as two small tiles. */
+function fzNone(){let top=[];
+  try{top=players().map(p=>({p,o:ovrOf(p.key)||0})).filter(x=>x.o).sort((a,b)=>b.o-a.o).slice(0,8)}catch(_){}
+  const pc=x=>{const ps=x.p.sub||x.p.pos||'';return `<li style="--pc:var(--${({QB:'qb',RB:'rb',WR:'wr',TE:'te'})[x.p.pos]||'df'})"><b class="fzp-o">${x.o}</b><span class="fzp-l">${slogo(x.p.school,22)}</span><span class="fzp-n">${esc(lastN(x.p.name))}</span><small>${esc(ps)}</small></li>`};
+  const ref=refQ();
+  return `<section class="fz-hero${FG_SPORT==='bb'?' bb':''}"><h2>Start your league</h2><p>Draft real players with your friends. Set a lineup and play one of them every week.</p>
+    ${top.length?`<div class="fzp"><span class="fzp-h">Top of the draft board</span><ul class="fzp-r" aria-label="Top players by overall">${top.map(pc).join('')}</ul></div>`:''}
+    <button class="btn fz-go" data-act="lgPanel" data-v="new">Start a league</button></section>
+  ${ref?`<button type="button" class="fz-ref" data-act="refShare"><span class="fzr-n"><b>+${REF_PAY2.toLocaleString()}</b><small>tokens each</small></span><span class="fzr-t"><b>Invite friends</b><small>Leagues need friends. You both get the tokens and a ${esc(PACKS[REF_PK].n)}.</small></span>${FZI.chev}</button>`:''}
+  <div class="fz-2t"><button type="button" data-act="lgPanel" data-v="join"><span class="fz-oi">${FZI.key}</span><b>Join with code</b><small>A friend sent you one</small></button><button type="button" data-act="ltab" data-v="mock"><span class="fz-oi">${FZI.mock}</span><b>Mock draft</b><small>Practice vs AI, never counts</small></button></div>`}

@@ -3605,7 +3605,7 @@ body:not([data-view="league"]) .mast-tick,body:not([data-view="league"]) .mast-y
   .mast .brand{gap:8px;min-width:0;flex:1 1 auto}
   .mast .brand>div{min-width:0}
   .mast .brand h1,.mast .brand p{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
-  .mast-ttl{display:block;font:900 italic 1.75rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:clip}
+  .mast-ttl{display:block;padding-right:.14em;font:900 italic 1.75rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:clip}
   .mast .mast-r{flex:none;margin-left:auto!important;gap:6px!important}
   .mast .mast-r .wk{display:none!important}
   .mast-tick{margin:0 0 8px!important}
@@ -3740,6 +3740,32 @@ body:not([data-view="league"]) .mast-tick,body:not([data-view="league"]) .mast-y
 @media (min-width:900px){}
 @media (max-width:759px){#main>.fz-top{margin-top:-12px}}
 @media (prefers-reduced-motion:reduce){.fz-sw svg{transition:none}.fz-chip:active,.fz-sw:active,.fz-add:active{transform:none}}
+
+/* v1012: no-league Fantasy screen */
+.fz-hero{position:relative;overflow:hidden;border-radius:18px;padding:20px 16px 16px;background:repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.035) 47px 48px),linear-gradient(180deg,#0E2A1F,var(--surface) 78%);box-shadow:inset 0 0 0 1px rgba(61,220,151,.16)}
+.fz-hero h2{margin:0 0 6px;font:900 italic 34px/.95 var(--f-display);text-transform:uppercase}
+.fz-hero>p{margin:0;font:400 15px/1.45 var(--f-body);color:#B9C6DB;max-width:30em}
+.fzp{margin:16px -16px 0;padding:0 16px}
+.fzp-h{display:block;font:800 14px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.fzp-r{list-style:none;margin:0 -16px;padding:2px 16px 4px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fzp-r::-webkit-scrollbar{display:none}
+.fzp-r li{flex:none;width:86px;padding:9px 8px 8px;border-radius:12px;background:rgba(5,12,26,.55);border-top:3px solid var(--pc);display:grid;grid-template-columns:auto 1fr;grid-template-areas:"o l" "n n" "s s";align-items:center;gap:4px 6px}
+.fzp-o{grid-area:o;font:900 24px/1 var(--f-display);color:var(--ink)}
+.fzp-l{grid-area:l;justify-self:end;display:flex}
+.fzp-n{grid-area:n;font:800 15px/1 var(--f-display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fzp-r small{grid-area:s;font:500 11px/1 var(--f-body);color:var(--pc)}
+.fz-hero .fz-go{width:100%;margin-top:16px;min-height:50px;font-size:19px}
+.fz-ref{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:14px 16px;border:0;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,194,61,.28);color:var(--ink);text-align:left;cursor:pointer}
+.fzr-n{flex:none;text-align:center;min-width:72px}.fzr-n b{display:block;font:900 italic 28px/1 var(--f-display);color:var(--accent)}.fzr-n small{font:500 11px/1 var(--f-body);color:var(--muted)}
+.fzr-t{flex:1;min-width:0}.fzr-t b{display:block;font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}.fzr-t small{display:block;margin-top:4px;font:400 13px/1.35 var(--f-body);color:var(--muted)}
+.fz-ref>svg{width:16px;height:16px;fill:none;stroke:#5C6F92;stroke-width:2;flex:none}
+.fz-2t{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.fz-2t button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.fz-2t .fz-oi{margin-bottom:8px}.fz-2t .fz-oi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fz-2t b{font:800 17px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}.fz-2t small{font:400 12px/1.3 var(--f-body);color:var(--muted)}
+.fz-ref:active,.fz-2t button:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){.fz-ref:active,.fz-2t button:active{transform:none}}
+.fz-hero.bb{background:repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.03) 47px 48px),linear-gradient(180deg,#2A1A10,var(--surface) 78%);box-shadow:inset 0 0 0 1px rgba(230,91,40,.2)}
 </style>
 <style id="s2tabs">
 /* Redesign step 2 (Dec 2026): Players, Play and Scores landing screens (mockup nav-5B).
@@ -4578,7 +4604,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1011 · Dec 8';</script>
+<script>const APP_BUILD='v1012 · Dec 8';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -12149,12 +12175,7 @@ function viewGroups0(){
   }
   if(pkMode)return `<div class="head"><h2>My leagues</h2><p>Pick every winner. Best accuracy wins.</p></div>`+topRow+pklHTML(true);
   if(!g)return `<div class="head"><h2>My leagues</h2><p>Build a lineup and face a friend every week.</p></div>
-    <section class="fz-none"><h2>No league yet</h2><p>Draft real San Diego players with your friends, set a lineup and play one of them every week.</p>
-      ${refQ()?`<div class="fz-2b"><button class="btn ghost fz-go" data-act="lgPanel" data-v="new">Start a league</button><button class="btn fz-go" data-act="refShare">Invite friends</button></div><p class="fz-inv">Leagues need friends. Each friend who signs up with your link gets you both ${refPayTxt()}.</p>`:`<button class="btn fz-go" data-act="lgPanel" data-v="new">Start a league</button>`}</section>
-    <ul class="fz-opts">
-      <li><button data-act="lgPanel" data-v="join"><span class="fz-oi">${FZI.key}</span><span class="fz-ot"><b>Join with code</b><small>Type the invite code a friend sent you</small></span>${FZI.chev}</button></li>
-      <li><button data-act="ltab" data-v="mock"><span class="fz-oi">${FZI.mock}</span><span class="fz-ot"><b>Try a mock draft</b><small>Practice against AI teams. It never counts.</small></span>${FZI.chev}</button></li>
-    </ul>`;
+    ${fzNone()}`;
   /* v978: a league's players load first (a whole state or all US is many files, fetched at once) */
   if(gLeft){const n=areaSecs(gA).length,rk=_arP[gA]&&!_arP[gA].list;return topRow+secLoad(rk?'Ranking every player':areaMulti(gA)?`Loading ${n-gLeft} of ${n} sections`:'Rounding up players',gA,gA==='us'?'the whole country':areaMulti(gA)?areaStNm(gA.slice(3)):'')}
   const ids=Object.keys(g.members),cw=CURW(),mem=UI.member&&g.members[UI.member]?UI.member:ME.uid;
@@ -12327,6 +12348,18 @@ const DXI={back:'<path d="M15 5l-7 7 7 7"/>',search:'<circle cx="11" cy="11" r="
   bd:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
   ro:'<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 3.5h6v3H9zM8.5 11h7M8.5 15h5"/>'};
 const dxIc=k=>`<svg class="dx-ic" viewBox="0 0 24 24" aria-hidden="true">${DXI[k]}</svg>`;
+
+/* v1012 (owner: "make this look nicer"): no-league Fantasy screen. One loud thing (Start a league on a field), the real top players you could
+   draft, the invite reward as a number, and Join / Mock as two small tiles. */
+function fzNone(){let top=[];
+  try{top=players().map(p=>({p,o:ovrOf(p.key)||0})).filter(x=>x.o).sort((a,b)=>b.o-a.o).slice(0,8)}catch(_){}
+  const pc=x=>{const ps=x.p.sub||x.p.pos||'';return `<li style="--pc:var(--${({QB:'qb',RB:'rb',WR:'wr',TE:'te'})[x.p.pos]||'df'})"><b class="fzp-o">${x.o}</b><span class="fzp-l">${slogo(x.p.school,22)}</span><span class="fzp-n">${esc(lastN(x.p.name))}</span><small>${esc(ps)}</small></li>`};
+  const ref=refQ();
+  return `<section class="fz-hero${FG_SPORT==='bb'?' bb':''}"><h2>Start your league</h2><p>Draft real players with your friends. Set a lineup and play one of them every week.</p>
+    ${top.length?`<div class="fzp"><span class="fzp-h">Top of the draft board</span><ul class="fzp-r" aria-label="Top players by overall">${top.map(pc).join('')}</ul></div>`:''}
+    <button class="btn fz-go" data-act="lgPanel" data-v="new">Start a league</button></section>
+  ${ref?`<button type="button" class="fz-ref" data-act="refShare"><span class="fzr-n"><b>+${REF_PAY2.toLocaleString()}</b><small>tokens each</small></span><span class="fzr-t"><b>Invite friends</b><small>Leagues need friends. You both get the tokens and a ${esc(PACKS[REF_PK].n)}.</small></span>${FZI.chev}</button>`:''}
+  <div class="fz-2t"><button type="button" data-act="lgPanel" data-v="join"><span class="fz-oi">${FZI.key}</span><b>Join with code</b><small>A friend sent you one</small></button><button type="button" data-act="ltab" data-v="mock"><span class="fz-oi">${FZI.mock}</span><b>Mock draft</b><small>Practice vs AI, never counts</small></button></div>`}
 
 /* what the room shows, the same shape for a league draft and a mock draft (null when no room is open) */
 function dxModel(){

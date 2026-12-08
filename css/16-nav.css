@@ -27,7 +27,7 @@ body:not([data-view="league"]) .mast-tick,body:not([data-view="league"]) .mast-y
   .mast .brand{gap:8px;min-width:0;flex:1 1 auto}
   .mast .brand>div{min-width:0}
   .mast .brand h1,.mast .brand p{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0;padding:0}
-  .mast-ttl{display:block;font:900 italic 1.75rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:clip}
+  .mast-ttl{display:block;padding-right:.14em;font:900 italic 1.75rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:clip}
   .mast .mast-r{flex:none;margin-left:auto!important;gap:6px!important}
   .mast .mast-r .wk{display:none!important}
   .mast-tick{margin:0 0 8px!important}
@@ -162,3 +162,29 @@ body:not([data-view="league"]) .mast-tick,body:not([data-view="league"]) .mast-y
 @media (min-width:900px){}
 @media (max-width:759px){#main>.fz-top{margin-top:-12px}}
 @media (prefers-reduced-motion:reduce){.fz-sw svg{transition:none}.fz-chip:active,.fz-sw:active,.fz-add:active{transform:none}}
+
+/* v1012: no-league Fantasy screen */
+.fz-hero{position:relative;overflow:hidden;border-radius:18px;padding:20px 16px 16px;background:repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.035) 47px 48px),linear-gradient(180deg,#0E2A1F,var(--surface) 78%);box-shadow:inset 0 0 0 1px rgba(61,220,151,.16)}
+.fz-hero h2{margin:0 0 6px;font:900 italic 34px/.95 var(--f-display);text-transform:uppercase}
+.fz-hero>p{margin:0;font:400 15px/1.45 var(--f-body);color:#B9C6DB;max-width:30em}
+.fzp{margin:16px -16px 0;padding:0 16px}
+.fzp-h{display:block;font:800 14px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.fzp-r{list-style:none;margin:0 -16px;padding:2px 16px 4px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fzp-r::-webkit-scrollbar{display:none}
+.fzp-r li{flex:none;width:86px;padding:9px 8px 8px;border-radius:12px;background:rgba(5,12,26,.55);border-top:3px solid var(--pc);display:grid;grid-template-columns:auto 1fr;grid-template-areas:"o l" "n n" "s s";align-items:center;gap:4px 6px}
+.fzp-o{grid-area:o;font:900 24px/1 var(--f-display);color:var(--ink)}
+.fzp-l{grid-area:l;justify-self:end;display:flex}
+.fzp-n{grid-area:n;font:800 15px/1 var(--f-display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fzp-r small{grid-area:s;font:500 11px/1 var(--f-body);color:var(--pc)}
+.fz-hero .fz-go{width:100%;margin-top:16px;min-height:50px;font-size:19px}
+.fz-ref{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:14px 16px;border:0;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,194,61,.28);color:var(--ink);text-align:left;cursor:pointer}
+.fzr-n{flex:none;text-align:center;min-width:72px}.fzr-n b{display:block;font:900 italic 28px/1 var(--f-display);color:var(--accent)}.fzr-n small{font:500 11px/1 var(--f-body);color:var(--muted)}
+.fzr-t{flex:1;min-width:0}.fzr-t b{display:block;font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}.fzr-t small{display:block;margin-top:4px;font:400 13px/1.35 var(--f-body);color:var(--muted)}
+.fz-ref>svg{width:16px;height:16px;fill:none;stroke:#5C6F92;stroke-width:2;flex:none}
+.fz-2t{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.fz-2t button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.fz-2t .fz-oi{margin-bottom:8px}.fz-2t .fz-oi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fz-2t b{font:800 17px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}.fz-2t small{font:400 12px/1.3 var(--f-body);color:var(--muted)}
+.fz-ref:active,.fz-2t button:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){.fz-ref:active,.fz-2t button:active{transform:none}}
+.fz-hero.bb{background:repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.03) 47px 48px),linear-gradient(180deg,#2A1A10,var(--surface) 78%);box-shadow:inset 0 0 0 1px rgba(230,91,40,.2)}

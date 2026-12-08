@@ -3579,6 +3579,8 @@ function drawPause(){rect(0,0,W,H,'rgba(0,0,0,.7)');txt('PAUSED',W/2,70,'#fff',3
 
 /* ---------- main loop ---------- */
 let last=performance.now();
+/* owner Dec 8: the play clock only runs while you are on the game: it stops when the page is hidden or another window/app has focus (the app forwards keys from its own page, so its focus counts too) */
+const vbAway=()=>{if(document.hidden)return true;if(document.hasFocus())return false;try{return !(parent!==window&&parent.document.hasFocus()&&!parent.document.hidden)}catch(_){return true}};
 /* owner Dec 2: INSTANT REPLAY after every play. Every frame of the play is recorded (all 22 players, the ball, the camera); once the whistle has been
    shown the replay loops until you tap (that tap goes straight to the next play). Nothing is stepped during a replay, so no clock moves. */
 let RP={on:false};
@@ -3610,7 +3612,7 @@ function update(dt){
    if(P&&P.all&&G.pl&&(G.phase==='play'||G.phase==='result')){const cr=G.pl.carrier;for(const p of P.all){if(p===cr||!isFinite(p.x)||!isFinite(p.y))continue;if(p.y<3)p.y=3;else if(p.y>FH-3)p.y=FH-3;if(p.x<3)p.x=3;else if(p.x>FL-3)p.x=FL-3}}/* owner Dec 3: nobody but the ball carrier leaves the field */
    if(G.pl&&(G.phase==='presnap'||G.phase==='play'))dbShiftTick(dt);
    /* owner Nov 29: play clock. 25 seconds to snap it, then DELAY OF GAME costs 5 yards and the clock resets (paused while the chalkboard is open) */
-   if(G.phase==='presnap'&&G.pcl>0&&!G.prac&&!G.vs&&!G.over&&!PBH&&!PD){G.pcl-=dt;if(G.pcl<=0){G.los-=Math.min(5*YD,(G.los-EZ)/2);G.pcl=25;/* owner Dec 3: never more than half the distance to your own goal */sfx.whistle();setupPlay(G.curPlay);fx.push({t:'DELAY OF GAME -5',x:G.los+10,y:20,l:1.4,c:'#ffd23f'})}}
+   if(G.phase==='presnap'&&G.pcl>0&&!G.prac&&!G.vs&&!G.over&&!PBH&&!PD&&!vbAway()){G.pcl-=dt;if(G.pcl<=0){G.los-=Math.min(5*YD,(G.los-EZ)/2);G.pcl=25;/* owner Dec 3: never more than half the distance to your own goal */sfx.whistle();setupPlay(G.curPlay);fx.push({t:'DELAY OF GAME -5',x:G.los+10,y:20,l:1.4,c:'#ffd23f'})}}
    if(G.phase==='play'&&G.pl)stepPlay(dt);
    else if(G.phase==='presnap'&&P){P.all.forEach(p=>{p.vx=0;p.vy=0})}
    else if(G.phase==='result'){G.rt+=dt;if(G.pl)stepAnim(dt);if(G.pl&&G.pl.res)stepDef2(dt);if(G.pl)runInStep(dt)}

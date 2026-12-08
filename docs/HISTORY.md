@@ -218,3 +218,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1007: New basketball overall formula (all positions together; 70% fantasy pts per game played, 20% all-around, 10% season total; 99 max 1 per 375) with a one-time catch-up; card shows ALL-AROUND for basketball. Basketball game logs and projections show stl, blk and TO.
 - v1008: Basketball players with no games yet this season: last year's overall pulled 45% to average, at most 88 (a 95 becomes ~83). 99s look rare: black-and-gold OVR chips and a gold '99 Club' Overall tile on the profile.
 - v1009: Props and Pick 'em open straight to the bets (token leaderboard removed there; active picks and record moved below the games); Play hub minigame tiles show their daily/weekly prize (1st: Pro pack).
+- v1010: Varsity Bowl play clock stops while you are away (page hidden or another window/app focused), so leaving no longer racks up delay of game penalties.

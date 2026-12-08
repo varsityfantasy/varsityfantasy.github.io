@@ -53,7 +53,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-82 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+83 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v924 (L85), v923 (L84), v911 (L58)
 - **Bowl run game:** v1004 (L215), v997 (L208), v979 (L167), v960 (L137), v925 (L86), v924 (L85), v913 (L67)
@@ -61,8 +61,8 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Bowl defense AI:** v992 (L203), v924 (L85), v923 (L84)
 - **Bowl playbook/roster:** v992 (L203), v991 (L202), v979 (L167), v973 (L155), v969 (L144), v966 (L142), v960 (L137), v925 (L86)
 - **Bowl camera/HUD:** v996 (L207), v991 (L202), v966 (L142), v927 (L88), v923 (L84)
-- **Cards & packs:** v1004 (L215), v1003 (L214), v1001 (L212), v996 (L207), v992 (L203), v991 (L202), v986 (L196), v983 (L183)
-- **Locker/Shop/Me:** v1004 (L215), v1003 (L214), v991 (L202), v968 (L143), v966 (L142), v942 (L103), v932 (L89), v915 (L73)
+- **Cards & packs:** v1005 (L216), v1004 (L215), v1003 (L214), v1001 (L212), v996 (L207), v992 (L203), v991 (L202), v986 (L196)
+- **Locker/Shop/Me:** v1005 (L216), v1004 (L215), v1003 (L214), v991 (L202), v968 (L143), v966 (L142), v942 (L103), v932 (L89)
 - **Leagues & lineups:** v1004 (L215), v1003 (L214), v1001 (L212), v999 (L210), v998 (L209), v997 (L208), v996 (L207), v985 (L191)
 - **Stats & ranks:** v1004 (L215), v1003 (L214), v996 (L207), v995 (L206), v992 (L203), v991 (L202), v990 (L201), v979 (L167)
 - **Overalls (OVR):** v1003 (L214), v993 (L204), v991 (L202), v990 (L201), v979 (L167), v974 (L158), v960 (L137), v942 (L103)
@@ -77,7 +77,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Performance:** v1002 (L213), v1001 (L212), v997 (L208), v912 (L65)
 - **Service worker/PWA:** v1004 (L215), v1003 (L214), v979 (L167), v965 (L141), v947 (L112)
 
-Latest 10 notes: v1004 (L215), v1003 (L214), v1002 (L213), v1001 (L212), v1000 (L211), v999 (L210), v998 (L209), v997 (L208), v996 (L207), v995 (L206)
+Latest 10 notes: v1005 (L216), v1004 (L215), v1003 (L214), v1002 (L213), v1001 (L212), v1000 (L211), v999 (L210), v998 (L209), v997 (L208), v996 (L207)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

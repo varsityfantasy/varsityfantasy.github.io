@@ -1,4 +1,5 @@
-"""Basketball overalls, every section in every state (owner, Nov 28 2026, v789). usage: python3 tools/ovr/update_ovr_bb.py [dump dir]
+"""Basketball overalls, every section in every state (owner, Nov 28 2026, v789). usage: python3 tools/ovr/update_ovr_bb.py [dump dir] [--reset]
+--reset (owner Dec 8, run once): players with games this season get exactly this season's score, no old-rating pull and no weekly cap; the next normal run caps at 3.5 a week from there.
 Same engine as update_ovr.py: statewide team ratings, each game's stats weighted by the opponent (scaled within the section), players ranked
 in their section, 60% fantasy points per game / 30% position stats per game / 10% season total, teammates have stats but he has none = 0.
 This season counts against a starting rating (old overall pulled 15% to average, new player 62) that is worth 4 games. First run: at most 5
@@ -9,7 +10,9 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import clean as CL
 from scipy.stats import norm
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.chdir(ROOT)
-D = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
+RESET = '--reset' in sys.argv   # owner Dec 8: one-time catch-up: every player with games this season goes straight to this season's score (no old-rating pull, no 3.5 cap); later weekly runs cap from there
+ARGS = [a for a in sys.argv[1:] if a != '--reset']
+D = ARGS[0] if ARGS else tempfile.mkdtemp()
 if not os.path.exists(D + '/san-diego.json'): subprocess.run([sys.executable, 'tools/ovr/dump_all.py', D, 'bb'], check=True)
 STEP, FIRST, PULL, PRIOR_G, NEW, PO = 3.5, 5, .15, 4, 62, '2027-02-13'
 W1 = dt.date(2026, 11, 9); SEASON = 2026
@@ -126,6 +129,7 @@ for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
         elif q and q[3] == SEASON: flag = 1 if latest <= old['week'] and q[4] else 0; base = q[1] if latest > old['week'] else q[0]
         elif q: base = start
         if base is not None: lim = FIRST if flag else STEP; v = float(np.clip(v, base - lim, base + lim))
+        if RESET and t is not None: v, start, base, flag = float(t), float(t), float(t), 0
         st[k] = [None if base is None else round(float(base), 2), round(float(v), 2), k in out, SEASON, flag, round(float(start), 2)]
     final = {k: int(max(45, min(99, round(q[1])))) for k, q in st.items()}
     # owner Dec 6: a 99 only if earned (this run's score rounds to 99 and 6+ games), at most MAX99 in the section,

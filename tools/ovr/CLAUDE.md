@@ -6,3 +6,4 @@
 - `ovr.js` holds `window.OVR_ALL` (each value `[OVR, 4 percentiles]` since v439). Football (v788): `update_ovr.py` (never copy make_ovr.py football output over it). Basketball (v789): `update_ovr_bb.py`.
 - `.github/workflows/overalls.yml` rebuilds automatically after every data workflow plus weekly; `tools/ovr/health.py` writes `ovr/health.json` and blocks publishing on hard problems.
 - Playoff divisions are read from `PO_DEFS` in the app code through `tools/appsrc.py` (`read_app()`), since v993 the source is app.html + css/ + js/.
+- Basketball catch-up (owner Dec 8): `update_ovr_bb.py --reset` ran once, so every player with games this season sits at this season's score (no old-rating pull, no cap). Normal weekly runs (no flag) cap at 3.5 a week from there. Don't use --reset again without asking.

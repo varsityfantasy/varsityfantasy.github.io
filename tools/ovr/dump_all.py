@@ -13,7 +13,8 @@ JS = """L=>L.filter(p=>p.key!=='me'&&!p.sample).map(p=>({key:p.key,name:p.name,s
   g:(p.games||[]).map((x,i)=>x&&x.stat&&!x.tot?{gl:(x.gl||[]).map(y=>({d:y.d,o:y.o||'',f:pts(y.stat),st:y.stat})),w:i+1,f:pts(x.stat),n:x.n||1,st:x.stat,o:x.o||'',d:x.d||''}:null).filter(Boolean)}))"""
 with sync_playwright() as p:
     kw = dict(args=['--no-sandbox'])
-    if os.path.exists('/usr/bin/google-chrome'): kw['executable_path'] = '/usr/bin/google-chrome'
+    for cp in ('/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'):   # GitHub runner, or the owner's Mac
+        if os.path.exists(cp): kw['executable_path'] = cp; break
     # owner Nov 29: local files only. On GitHub runners the app could reach the internet and reloaded itself (live data refresh, sign-in library retry),
     # so every read failed with "Execution context was destroyed". Outside requests are blocked, the service worker too.
     b = p.chromium.launch(**kw); ctx = b.new_context(service_workers='block'); ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('http://127.0.0.1', 'data:', 'blob:')) else r.abort()); g = ctx.new_page(); g.on('framenavigated', lambda f: f == g.main_frame and print('NAV', f.url, flush=True)); g.on('console', lambda m: m.type in ('error','warning') and print('CONSOLE', m.type, m.text[:200], flush=True)); g.on('crash', lambda *_: print('PAGE CRASH', flush=True)); g.goto('http://127.0.0.1:%d/%s' % (srv.server_port, PAGE)); g.wait_for_load_state('load'); g.wait_for_timeout(4000)

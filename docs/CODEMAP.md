@@ -24,7 +24,7 @@ classes: .tm* (152), .cmp* (61), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sb
 ## css/07-picks-locker-cards.css (37 KB)
 classes: .lk* (70), .pkl* (66), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .pko* (7), .avt* (6)
 
-## css/08-rewards-pickem-admin.css (33 KB)
+## css/08-rewards-pickem-admin.css (34 KB)
 classes: .bt* (34), .me* (31), .pw* (30), .fc* (28), .ia* (23), .tok* (17), .nc* (16), .rw* (14), .bn* (13), .pp* (12), .pko* (11), .av* (10), .bu* (9), .cb* (9)
 
 ## css/09-admin.css (33 KB)
@@ -126,7 +126,7 @@ simChamp, simSeasonHTML, simPickHTML, viewSim, ATS_PAY, atsOf, spreadFor, atsRes
 ## js/20-props-mock-draft.js (30 KB)
 advisorHTML, propsHTML, AI_NAMES, mkMe, MK_ST, mkBench, mkSlots, mkRounds, mkGet, mkName, mkInfo, mkTaken, mkRoster, mkArea, mkLeft, _mkP, mkPool, _rng, mkChoice, mkWrite, mkTick, mkSetChips, mkHome, mkBoard, mkTeamHTML, mkRoomHTML, mockHTML, meBack, viewPrivacy
 
-## js/21-daily-games-cup.js (29 KB)
+## js/21-daily-games-cup.js (30 KB)
 _the description under each page title lives behind a small "i" button_
 infoIcons, lgSettingsHTML, playerCardBlob, FG_SPORT, fgRim, fgUp, fgRec, FG_TRIES, STR_FREE, dayDiff, strOf, strFreeLeft, fgStreak, strPend, playMark, fgGold, fgDay, FG_LB_START, fgDayOf, fmtDay, fgRank, fgPrizes, LB_TOK, lbHalf, DG_TRIES, dgNm, dgRec, dgDay, dgLeft, dgOf, dgRank, dgOk, dgPut, dgBegin, dgScore, dgAdTry, dgPrizes, dgMode, dgSeg, dgCard, FC_TOP, fcWkScore, fcRank, _bx, fcBox, fcDnp, fcWaiting, fcFriday, fcPastFriday, fcWeekDone, fcWaitNote, FC_LB_DAYS, fcDayLate, fcDayDone, fcPrizeRank, fcLbWeeks, fcPending, fcPrizes, DLY_PAY, DT_PAY, DT_TASKS, dtPay, dtOf, dtDone, dtBonus, dtMark, dtHTML, dlyOf, dlyBonus, dlyPend, dlyClaim, lbtOf, lbtBonus, lbTokDue, lbtPend, lbTokClaim, CUP_START, cupDoc, cupSchool, _cgA, cupGames, cupWeeks, cupFirst, cupWkOfDay, cupWeekDone, _cb, cupBest, cupFc, cupPk, cupFg, cupRcW, cupPts, _cm, cupBoard
 
@@ -187,8 +187,8 @@ dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, 
 _v311: logged-out visitors only see the login screen (and the privacy policy)_
 guestGate, invText, smsInvite, copyText, DL
 
-## js/39-groups-profile-boot.js (31 KB)
-makeCode, lgStep, lgKeep, newSize, createGroup, joinGroup, cfmFn, confirmBox, stakeOk, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, meFirst, subscribe, VBAPP, vbAppBack, vbAppStart, boot
+## js/39-groups-profile-boot.js (32 KB)
+makeCode, lgStep, lgKeep, newSize, createGroup, joinGroup, cfmFn, confirmBox, stakeOk, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, meFirst, lgTrim, subscribe, VBAPP, vbAppBack, vbAppStart, boot
 
 ## js/40-ads-start.js (10 KB)
 newPassword, adGrant, ADMOB, _amInit, adNative, adPlay, sportCut

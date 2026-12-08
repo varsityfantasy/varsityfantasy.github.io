@@ -54,7 +54,7 @@ Use Claude in Chrome. `javascript_tool` output is cut off at about 1 KB and bloc
 
 
 ## Things only the owner can do (still open as of Nov 9)
-- Supabase SQL editor: run `tools/sql/push.sql`, `owner_brief.sql`, `league_size.sql`, `ring_chaser_online.sql`, `mocks_policies.sql`.
+- Supabase SQL editor: run `tools/sql/push.sql`, `owner_brief.sql`, `league_cap_32.sql`, `ring_chaser_online.sql`, `mocks_policies.sql`.
 - GitHub secrets for the push sender: SUPABASE_URL, SUPABASE_SERVICE_KEY, VAPID_PRIVATE_KEY, then run the workflow once as a dry run.
 - Fill the `[contact email]` placeholder on the privacy page; allow host urdkamhsdjhzhrjwzyoq.supabase.co in claude.ai network settings (owner brief).
 

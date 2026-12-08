@@ -50,7 +50,9 @@ function lgStep(n){const f=document.getElementById('create-form'),i=document.get
 function lgKeep(e){const f=e.target&&e.target.closest&&e.target.closest('#create-form');if(!f)return;const c=UI.cl||(UI.cl={step:1});areaSync('new-sec');
   const i=document.getElementById('new-name'),m=f.querySelector('input[name=lg-mode]:checked'),sc=document.getElementById('new-sec');
   c.name=i?i.value:'';c.mode=m?m.value:'draft';c.ro=readRoster('ro-new');c.sec=sc&&sc.value;const sz=document.getElementById('new-size');if(sz)c.size=+sz.value;const sm=document.getElementById('ro-new-sum');if(sm)sm.textContent=rosterText(c.ro)}
-document.addEventListener('input',lgKeep);document.addEventListener('change',lgKeep);
+document.addEventListener('input',lgKeep);
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='lg-cap')return;const g=S.groups[t.dataset.gid];if(!g||g.ownerId!==ME.uid)return;
+  const v=Math.max(Object.keys(g.members).length,Math.min(LG_MAX,+t.value||LG_SIZE));act(()=>upsert('groups/'+g.id,{size:v}),'League now holds '+v+' teams')});document.addEventListener('change',lgKeep);
 document.addEventListener('change',e=>{if(e.target&&e.target.closest&&e.target.closest('#mk-sec-f')){areaSync('mk-sec');const v=document.getElementById('mk-sec');if(v)UI.mk.set.sec=v.value}});
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='ro-new-d'&&UI.cl)UI.cl.roOpen=e.target.open},true);
 /* the team count chosen on step 2 of New league (or carried through sign-up) */
@@ -66,6 +68,8 @@ async function joinGroup(coll,code,stateKey,quiet){
   if(needJoin('join a league'))return;
   if(!code){say('Enter an invite code');return}
   /* join through the server so non-members never need write access to a league (falls back if the function is not installed) */
+  const pre=Object.values(S[coll]||{}).find(x=>x&&x.code===code);   /* full already: say so and do not join */
+  if(pre&&!(pre.members||{})[ME.uid]&&(pre.size||coll==='groups')&&Object.keys(pre.members||{}).length>=lgCap(pre)){say('That league is full ('+lgCap(pre)+' teams). Ask the commissioner to add spots.');return}
   if(typeof SB!=='undefined'&&SB&&ME.mode==='live'){let r=null;try{r=await SB.rpc('join_league',{p_coll:DB.collection(coll).path,p_code:code})}catch(_){}
     if(r&&r.error&&/full/i.test(r.error.message||'')){say('That league is full');return}
     if(r&&!r.error){if(!r.data){if(quiet)return 'nf';say('No league found for that code');return}UI[stateKey]=r.data;UI.member=null;say('Joined the league');render();return}}
@@ -75,7 +79,7 @@ async function joinGroup(coll,code,stateKey,quiet){
   if(!d){if(quiet)return 'nf';say('No league found for that code');return}
   const g=d.data();
   if(g.members&&g.members[ME.uid]){say('You are already in that league');UI[stateKey]=d.id;render();return}
-  if((g.size||coll==='groups')&&Object.keys(g.members||{}).length>=lgCap(g)){say('That league is full ('+lgCap(g)+' teams)');return}
+  if((g.size||coll==='groups')&&Object.keys(g.members||{}).length>=lgCap(g)){say('That league is full ('+lgCap(g)+' teams). Ask the commissioner to add spots.');return}
   const ok=await act(()=>upsert(coll+'/'+d.id,{members:{[ME.uid]:NOW()}}),'Joined '+g.name);
   if(ok){UI[stateKey]=d.id;UI.member=null}
 }
@@ -240,12 +244,21 @@ async function meFirst(){const u=ME.uid;if(!u||ME.mode!=='live'||!DB)return;
   if(!S.loaded.profiles&&p&&p.exists&&!S.profiles[u]){S.profiles[u]=Object.assign({},p.data(),{id:u});ch=true}
   if(!S.loaded.picks&&k&&k.exists&&!S.picks[u]){S.picks[u]=Object.assign({},k.data(),{id:u});ch=true}
   if(ch)touch()}
+/* v998 (owner): a league's team cap is kept by the app itself. Members are counted in join order (the commissioner
+   first); anyone past the cap, e.g. two people taking the last spot at the same moment, is not in the league.
+   Fantasy leagues without a size hold LG_MAX; Pick 'em leagues without one have no cap. Removed members (null) drop out. */
+function lgTrim(g,k){
+  if(!g||!g.members)return;const m={};for(const u in g.members)if(g.members[u])m[u]=g.members[u];
+  if(g.size||k==='groups'){const cap=lgCap(g),ids=Object.keys(m).sort((a,b)=>(a===g.ownerId?-1:b===g.ownerId?1:0)||(+m[a]||0)-(+m[b]||0));
+    if(ids.length>cap)ids.slice(cap).forEach(u=>delete m[u])}
+  g.members=m}
 function subscribe(){
   if(window.__subOn)return;window.__subOn=1;
   const cols={profiles:'profiles',games:'games',verified:'verified',queue:'queue',groups:'groups',fgroups:'fgroups',lineups:'lineups',picks:'picks',mocks:'mocks'};
   Object.entries(cols).forEach(([k,path])=>DB.collection(path).onSnapshot(snap=>{
     const o={};snap.docs.forEach(d=>{o[d.id]=Object.assign({},d.data(),{id:d.id})});
     if(k==='profiles')Object.values(o).forEach(fixProfilePos);
+    if(k==='groups'||k==='fgroups')Object.values(o).forEach(g=>lgTrim(g,k));
     S[k]=o;S.loaded[k]=true;touch();
   },err=>{S.err[k]=err&&err.code;S.loaded[k]=true;touch()}));
   DB.doc('config/settings').onSnapshot(s=>{S.settings=s.exists?s.data():{};S.loaded.settings=true;touch()},()=>{S.loaded.settings=true;touch()});

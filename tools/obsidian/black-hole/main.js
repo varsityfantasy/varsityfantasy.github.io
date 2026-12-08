@@ -27,7 +27,7 @@ function sprite(rgb, size) {
 
 class BlackHoleMap {
   constructor(host, opts) {
-    this.host = host; this.opts = opts || {};
+    this.host = host; this.opts = opts || {}; this.uses = this.opts.uses || {};   // path (or file: name) -> times used, kept by the plugin
     this.canvas = document.createElement('canvas'); this.canvas.className = 'vbh-canvas'; host.appendChild(this.canvas);
     this.ctx = this.canvas.getContext('2d');
     const bar = this.bar = document.createElement('div'); bar.className = 'vbh-bar'; host.appendChild(bar);
@@ -63,7 +63,7 @@ class BlackHoleMap {
         const r = rng(hashStr(nt.path));
         const s = { path: nt.path, name: nt.name, group: grp, mtime: nt.mtime, deg: nt.deg,
           x: c.x + gauss(r) * sig, y: c.y + gauss(r) * sig * 0.45, z: c.z + gauss(r) * sig,
-          size: 1.1 + Math.min(2.8, Math.sqrt(nt.deg) * 0.55), tw: r() * TAU, boost: old.has(nt.path) ? old.get(nt.path).boost : 0 };
+          size: 1.1 + Math.min(2.8, Math.sqrt(nt.deg) * 0.55) + Math.min(1.6, Math.log2(1 + (this.uses[nt.path] || 0)) * 0.3), tw: r() * TAU, boost: old.has(nt.path) ? old.get(nt.path).boost : 0 };
         this.stars.push(s); byPath.set(nt.path, s);
       });
     });
@@ -84,6 +84,7 @@ class BlackHoleMap {
     const n = this.seen || 0, last = this.lastAct, w = this.working || [];
     this.hud.innerHTML = `<span class="vbh-live">● Live</span>` + (this.watching ? ` <span>· vault + ~/varsity${this.agentsOn ? ' + agents' : ''}${this.gitOn ? ' + GitHub' : ''}</span>` : ` <span>· vault</span>`) +
       `<br><b>${n}</b> event${n === 1 ? "" : "s"} since you opened the map` + (last ? `<br><span>last: ${esc(last.name)} · ${ago(Date.now() - last.at)}</span>` : '<br><span>no activity yet</span>') +
+      (Object.keys(this.uses).length ? `<div class="vbh-top"><b>Most used</b>` + this.topUsed(5).map(([nm, c]) => `<div>${esc(nm)}<span>${c}</span></div>`).join('') + `</div>` : '') +
       (w.length ? `<div class="vbh-work"><b>Working now</b>` + w.map(a => `<div>● ${esc(a.name)}<span>${a.task ? ' · ' + esc(a.task) : ''}</span></div>`).join('') + `</div>` : '');
   }
   setWorking(list) { this.working = list; this.active = new Set(list.map(a => this.byPath && this.byPath.get(a.note)).filter(Boolean)); this.updateHud(); }
@@ -92,15 +93,22 @@ class BlackHoleMap {
   activity(path, srcPath, verb, dim) {
     const s = this.byPath && this.byPath.get(path); if (!s) return false;
     const src = srcPath === 'hole' ? HOLE : srcPath ? this.byPath.get(srcPath) : this.sourceFor(s);
-    s.mtime = Date.now(); this.count(s.name, verb);
+    s.mtime = Date.now(); this.count(s.name, verb); this.use(s); if (src && src !== HOLE && src !== s) this.use(src);
     this.shoot(s, src && src !== s ? src : null, dim); return true;
   }
   // a change to a repo file with no note of its own (games.js, tools/*.py, index.html...): a star falls into the black hole
   intoHole(name, verb, srcPath) {
     this.count(name, verb || 'changed');
     const src = srcPath && srcPath !== 'hole' && this.byPath ? this.byPath.get(srcPath) : null;
+    this.use({ path: 'file:' + name, name }); if (src) this.use(src);
     this.shoot({ x: 0, y: 0, z: 0, name, group: null, boost: 0 }, src);
   }
+  use(s) {   // one more use of a note, agent or repo file; saved by the plugin, grows the star a little
+    const n = this.uses[s.path] = (this.uses[s.path] || 0) + 1;
+    if (s.group) s.size = 1.1 + Math.min(2.8, Math.sqrt(s.deg || 0) * 0.55) + Math.min(1.6, Math.log2(1 + n) * 0.3);
+    if (this.opts.save) this.opts.save();
+  }
+  topUsed(k) { return Object.entries(this.uses).sort((a, b) => b[1] - a[1]).slice(0, k).map(([p, n]) => [(this.byPath && this.byPath.get(p) || {}).name || p.replace(/^file:/, '').replace(/\.md$/, '').split('/').pop(), n]); }
   count(name, verb) { this.seen = (this.seen || 0) + 1; this.lastAct = { name: (verb ? verb + ' ' : '') + name, at: Date.now() }; this.updateHud(); }
   sourceFor(s) {   // nearest linked agent (1-2 links away), else any linked note
     const nb = new Map(); for (const [a, b] of this.links) { (nb.get(a) || nb.set(a, []).get(a)).push(b); (nb.get(b) || nb.set(b, []).get(b)).push(a); }
@@ -170,7 +178,7 @@ class BlackHoleMap {
     cv.addEventListener('pointermove', e => {
       const rect = cv.getBoundingClientRect(); this.mx = e.clientX - rect.left; this.my = e.clientY - rect.top;
       if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down.moved += Math.abs(dx) + Math.abs(dy); down.x = e.clientX; down.y = e.clientY;
-      this.goal.yaw += dx * 0.005; this.goal.pitch = clamp(this.goal.pitch + dy * 0.004, 0.06, 1.25); this.cam.yaw = this.goal.yaw; this.cam.pitch = this.goal.pitch; this.lastInput = this.t;
+      this.goal.yaw += dx * 0.005; this.goal.pitch = clamp(this.goal.pitch + dy * 0.004, -1.45, 1.45);   // all the way round: over the top and underneath this.cam.yaw = this.goal.yaw; this.cam.pitch = this.goal.pitch; this.lastInput = this.t;
     });
     cv.addEventListener('pointerup', e => { const click = down && down.moved < 5; down = null; if (click) this.click(); });
     cv.addEventListener('pointerleave', () => { this.mx = this.my = null; });
@@ -269,12 +277,13 @@ class BlackHoleMap {
     if (this.gl === undefined) this.gl = GLHole.make();
     if (this.gl) {
       const S = Math.min(R * 13, Math.max(this.W, this.H) * 1.6);
-      const cv = this.gl.render(R, S, this.cam.pitch, this.t, this.dpr);
+      const cv = this.gl.render(R, S, Math.abs(this.cam.pitch), this.t, this.dpr), under = this.cam.pitch < 0;   // the disk looks the same from below, mirrored
       x.globalCompositeOperation = 'lighter';
       let g = x.createRadialGradient(ox, oy, R, ox, oy, R * 10); g.addColorStop(0, 'rgba(255,185,115,0.12)'); g.addColorStop(0.35, 'rgba(255,150,80,0.03)'); g.addColorStop(1, 'rgba(255,150,80,0)');
       x.fillStyle = g; x.beginPath(); x.arc(ox, oy, R * 10, 0, TAU); x.fill();
-      x.globalCompositeOperation = 'source-over'; x.drawImage(cv, ox - S / 2, oy - S / 2, S, S);
-      x.globalCompositeOperation = 'lighter'; x.filter = `blur(${Math.max(3, R * 0.22)}px)`; x.globalAlpha = 0.5; x.drawImage(cv, ox - S / 2, oy - S / 2, S, S); x.filter = 'none'; x.globalAlpha = 1;
+      x.save(); x.translate(ox, oy); if (under) x.scale(1, -1);
+      x.globalCompositeOperation = 'source-over'; x.drawImage(cv, -S / 2, -S / 2, S, S);
+      x.globalCompositeOperation = 'lighter'; x.filter = `blur(${Math.max(3, R * 0.22)}px)`; x.globalAlpha = 0.5; x.drawImage(cv, -S / 2, -S / 2, S, S); x.restore();
       return;
     }
     const f = clamp(Math.abs(Math.sin(this.cam.pitch)) * 0.55, 0.07, 0.6);
@@ -376,7 +385,7 @@ class BlackHoleMap {
     let best = null, bd = 144;
     if (this.mx != null) for (const [p, s] of sp) { const d = (p[0] - this.mx) ** 2 + (p[1] - this.my) ** 2; if (d < bd) { bd = d; best = s; } }
     this.hover = best; this.canvas.style.cursor = best ? 'pointer' : 'grab';
-    if (best) { this.tip.style.display = 'block'; this.tip.style.left = best.p[0] + 14 + 'px'; this.tip.style.top = best.p[1] - 10 + 'px'; this.tip.innerHTML = `<b>${esc(best.name)}</b><br><span>${esc(best.group.name)} · ${best.deg} link${best.deg === 1 ? '' : 's'} · changed ${ago(Date.now() - best.mtime)}</span>`; }
+    if (best) { this.tip.style.display = 'block'; this.tip.style.left = best.p[0] + 14 + 'px'; this.tip.style.top = best.p[1] - 10 + 'px'; this.tip.innerHTML = `<b>${esc(best.name)}</b><br><span>${esc(best.group.name)} · ${best.deg} link${best.deg === 1 ? '' : 's'} · changed ${ago(Date.now() - best.mtime)}<br>used ${this.uses[best.path] || 0} time${this.uses[best.path] === 1 ? '' : 's'}</span>`; }
     else this.tip.style.display = 'none';
   }
 }
@@ -467,12 +476,14 @@ function vaultData(app) {
 }
 
 class BlackHoleView extends obs.ItemView {
+  constructor(leaf, plugin) { super(leaf); this.plugin = plugin; }
   getViewType() { return VIEW; }
   getDisplayText() { return 'Black hole map'; }
   getIcon() { return 'orbit'; }
   async onOpen() {
     const el = this.contentEl; el.empty(); el.addClass('vbh-view');
-    this.map = new BlackHoleMap(el, { open: p => { const f = this.app.vault.getAbstractFileByPath(p); if (f) this.app.workspace.getLeaf('tab').openFile(f); } });
+    const pl = this.plugin;
+    this.map = new BlackHoleMap(el, { uses: pl && pl.store.uses, save: pl && pl.saveSoon, open: p => { const f = this.app.vault.getAbstractFileByPath(p); if (f) this.app.workspace.getLeaf('tab').openFile(f); } });
     const refresh = obs.debounce(() => this.map && this.map.setData(vaultData(this.app)), 1200, true);
     this.map.setData(vaultData(this.app));
     const fired = new Map();
@@ -548,7 +559,8 @@ class BlackHoleView extends obs.ItemView {
       return null;
     };
     const touches = abs => typeof abs === 'string' && (abs.startsWith(this.repo + '/') || abs === this.repo || (vault && abs.startsWith(vault)));
-    const handle = (file, e) => {
+    const tally = (key, a) => { const m = this.map; if (!m) return; m.uses[key] = (m.uses[key] || 0) + 1; if (a.note !== 'hole') m.uses[a.note] = (m.uses[a.note] || 0) + 1; };
+    const handle = (file, e, quiet) => {   // quiet: an old log line read once to count past uses (no stars)
       if (e.type !== 'assistant' || !e.message || !Array.isArray(e.message.content)) return;
       const a = who(file);
       for (const c of e.message.content) {
@@ -557,8 +569,13 @@ class BlackHoleView extends obs.ItemView {
         const cmd = typeof i.command === 'string' ? i.command : '';
         const varsity = touches(f) || cmd.includes('varsity') || (e.cwd || '').includes('varsity');
         if (!varsity) continue;
-        seen.set(a.key, { ...a, at: Date.now() });
         const note = noteFor(f);
+        if (quiet) {
+          if (/^(Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob)$/.test(c.name) && (note || (f && /^(Edit|Write|MultiEdit|NotebookEdit)$/.test(c.name)))) tally(note || 'file:' + path.basename(f), a);
+          else if (c.name === 'Bash' && /git push/.test(cmd)) tally('file:GitHub', a);
+          continue;
+        }
+        seen.set(a.key, { ...a, at: Date.now() });
         if (/^(Edit|Write|MultiEdit|NotebookEdit)$/.test(c.name)) { if (note) fire(note, a.note, a.name + ' edited'); else if (f) this.map && this.map.intoHole(path.basename(f), a.name + ' edited', a.note); }
         else if (/^(Read|Grep|Glob)$/.test(c.name) && note && this.map) this.map.activity(note, a.note, a.name + (c.name === 'Read' ? ' read' : ' searched'), true);
         else if (c.name === 'Bash' && /git (push|commit)/.test(cmd) && this.map) this.map.intoHole(/git push/.test(cmd) ? 'GitHub' : 'a commit', a.name + (/git push/.test(cmd) ? ' pushed to' : ' made'), a.note);
@@ -572,6 +589,20 @@ class BlackHoleView extends obs.ItemView {
       const lines = ((rest.get(file) || '') + buf.toString('utf8')).split('\n'); rest.set(file, lines.pop());
       for (const l of lines) { if (!l.includes('tool_use')) continue; try { handle(file, JSON.parse(l)); } catch (e) {} }
     };
+    // once per Mac: count every past use in the old logs (up to where live reading starts), so totals include all history
+    const pl = this.plugin;
+    if (pl && !pl.store.backfilled) {
+      const files = [...off.entries()]; let i = 0;
+      const step = () => {
+        if (!this.map) return;
+        if (i >= files.length) { pl.store.backfilled = Date.now(); pl.saveSoon(); this.map.setData(vaultData(this.app)); this.map.updateHud(); return; }
+        const [file, end] = files[i++];
+        try { const fd = fs.openSync(file, 'r'), buf = Buffer.alloc(end); fs.readSync(fd, buf, 0, end, 0); fs.closeSync(fd);
+          for (const l of buf.toString('utf8').split('\n')) { if (!l.includes('tool_use')) continue; try { handle(file, JSON.parse(l), true); } catch (e) {} } } catch (e) {}
+        setTimeout(step, 0);   // one log at a time so Obsidian stays responsive
+      };
+      setTimeout(step, 500);
+    }
     try {
       this.agentWatcher = fs.watch(dir, { recursive: true }, (ev, rel) => { if (rel && rel.endsWith('.jsonl')) read(path.join(dir, rel)); });
     } catch (e) { return; }
@@ -613,7 +644,9 @@ class BlackHoleView extends obs.ItemView {
 
 class VarsityBlackHole extends obs.Plugin {
   async onload() {
-    this.registerView(VIEW, leaf => new BlackHoleView(leaf));
+    this.store = Object.assign({ uses: {} }, await this.loadData());
+    this.saveSoon = obs.debounce(() => this.saveData(this.store), 4000, false);
+    this.registerView(VIEW, leaf => new BlackHoleView(leaf, this));
     this.addRibbonIcon('orbit', 'Black hole map', () => this.open());
     this.addCommand({ id: 'open-black-hole-map', name: 'Open black hole map', callback: () => this.open() });
   }

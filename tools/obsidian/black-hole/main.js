@@ -22,7 +22,7 @@ const tintOf = g => (TINT[g] || [220, 220, 230]).map(v => Math.round(v * 0.25 + 
 function sprite(rgb, size) {
   const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
   const g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.1, `rgba(${rgb},0.95)`); g.addColorStop(0.24, `rgba(${rgb},0.18)`); g.addColorStop(1, `rgba(${rgb},0)`);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.12, `rgba(${rgb},1)`); g.addColorStop(0.28, `rgba(${rgb},0.24)`); g.addColorStop(1, `rgba(${rgb},0)`);
   x.fillStyle = g; x.fillRect(0, 0, size, size); return c;
 }
 
@@ -188,6 +188,7 @@ class BlackHoleMap {
   click() {
     if (this.mx == null) return;
     for (const g of this.groups) if (g.hit && this.mx > g.hit[0] && this.mx < g.hit[2] && this.my > g.hit[1] && this.my < g.hit[3]) return this.focusGroup(g);
+    this.sel = this.hover;   // the clicked star keeps its lines lit until you click empty space
     if (this.hover) { if (this.opts.open) this.opts.open(this.hover.path); }
   }
 
@@ -251,15 +252,17 @@ class BlackHoleMap {
     }
   }
   drawLines(x) {
-    x.lineWidth = 0.5; x.strokeStyle = 'rgba(255,255,255,0.045)'; x.beginPath();
+    x.lineWidth = 0.5; x.strokeStyle = 'rgba(255,255,255,0.016)'; x.beginPath();   // owner: lines faint while just viewing
     for (const [a, b] of this.web) if (a.p && b.p) { x.moveTo(a.p[0], a.p[1]); x.lineTo(b.p[0], b.p[1]); }
     x.stroke();
-    x.strokeStyle = 'rgba(210,220,255,0.03)'; x.beginPath();
+    x.strokeStyle = 'rgba(210,220,255,0.012)'; x.beginPath();
     for (const [a, b] of this.links) if (a.p && b.p) { x.moveTo(a.p[0], a.p[1]); x.lineTo(b.p[0], b.p[1]); }
     x.stroke();
-    if (this.hover) { // highlight the hovered note's links
-      x.strokeStyle = 'rgba(255,210,140,0.55)'; x.lineWidth = 1; x.beginPath();
-      for (const [a, b] of this.links) if ((a === this.hover || b === this.hover) && a.p && b.p) { x.moveTo(a.p[0], a.p[1]); x.lineTo(b.p[0], b.p[1]); }
+    for (const s of new Set([this.hover, this.sel])) if (s) { // hovered or clicked star: its lines light up
+      x.strokeStyle = 'rgba(255,220,160,0.6)'; x.lineWidth = 1; x.beginPath();
+      for (const [a, b] of this.links) if ((a === s || b === s) && a.p && b.p) { x.moveTo(a.p[0], a.p[1]); x.lineTo(b.p[0], b.p[1]); }
+      x.stroke(); x.strokeStyle = 'rgba(255,255,255,0.28)'; x.lineWidth = 0.6; x.beginPath();
+      for (const [a, b] of this.web) if ((a === s || b === s) && a.p && b.p) { x.moveTo(a.p[0], a.p[1]); x.lineTo(b.p[0], b.p[1]); }
       x.stroke();
     }
   }
@@ -268,7 +271,7 @@ class BlackHoleMap {
       if ((p[3] > oz) !== back) continue;
       const tw = 0.82 + 0.18 * Math.sin(this.t * 2.2 + s.tw);
       s.boost = Math.max(0, (s.boost || 0) - 0.006);
-      const r = (s.size * 4 + s.boost * 22) * Math.max(0.45, p[2] * 1.5) * tw * (s === this.hover ? 1.6 : 1);
+      const r = (s.size * 4.6 + s.boost * 22) * Math.max(0.45, p[2] * 1.5) * tw * (s === this.hover || s === this.sel ? 1.6 : 1);
       x.globalAlpha = clamp(0.95 + s.boost, 0, 1); x.drawImage(s.group.spr, p[0] - r / 2, p[1] - r / 2, r, r); x.globalAlpha = 1;
     }
   }

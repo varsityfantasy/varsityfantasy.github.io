@@ -52,7 +52,7 @@ classes: .wl* (7), .rk* (7), .chips* (6), .br* (3), .wkt* (3), .chip* (2), .qh* 
 classes: .fz* (147), .mast* (31), .hdr* (20), .tp* (6), .logo* (4), .brand* (4), .tabs* (2), .sport* (2), .lg* (2), .btn* (2), .tab* (1), .wk* (1), .bell* (1), .av* (1)
 
 ## css/17-stats-tab.css (22 KB)
-classes: .t2* (254), .lg* (11), .ou* (10), .ft* (9), .hd* (7), .pos* (6), .mn* (5), .who* (5), .ar* (5), .usm* (4), .tm* (3), .ov* (3), .pn* (3), .ln* (3)
+classes: .t2* (257), .lg* (11), .ou* (10), .ft* (9), .hd* (7), .pos* (6), .mn* (5), .who* (5), .ar* (5), .usm* (4), .tm* (3), .ov* (3), .pn* (3), .ln* (3)
 
 ## css/18-me-tab.css (46 KB)
 classes: .me5* (108), .mg* (103), .lg5* (80), .lg* (58), .t2* (38), .btn* (29), .bt* (29), .rc* (27), .card* (22), .chip* (20), .lk* (15), .sim* (15), .tm* (14), .fg* (13)

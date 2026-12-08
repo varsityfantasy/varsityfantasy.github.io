@@ -43,7 +43,7 @@ function propsHTML(){
     return `<div class="bt-r ${x.res}"><b>${esc(p?p.name:'Player')} ${x.b.s==='o'?'Over':'Under'} ${fmtN(x.b.line)} ${esc(M.l.toLowerCase())}</b><small class="muted">${a===null?'no stats':fmtN(a)}</small><b class="d">${x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5||phist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+(hist.length+phist.length)+')'}</button>`:''}</section>`:'';
   const board=Object.keys(S.picks).filter(u=>Object.keys(propsOf(u)).length).map(u=>{const r=Object.values(propsOf(u)).map(b=>propResult(b,gm));return {u,w:r.filter(x=>x==='won').length,l:r.filter(x=>x==='lost').length}}).filter(x=>x.w+x.l).sort((a,b)=>(b.w/(b.w+b.l))-(a.w/(a.w+a.l))||b.w-a.w);
   if(ME.uid&&ME.mode!=='guest'&&!board.some(x=>x.u===ME.uid))board.push({u:ME.uid,w:0,l:0});
-  const boardCard=tokBoard();   /* one leaderboard: total tokens (owner, v239) */
+  /* v1009 (owner): no leaderboard or active picks above the bets: the lines come first, your picks and record follow */
   let body='',ppPick='';
   if(none)body=pausedHTML('No player lines yet. They appear once the next games are set and players have three games of stats.');
   else if(!all.length)body='<p class="empty">No lines match that division. Try clearing the filter.</p>';
@@ -65,7 +65,7 @@ function propsHTML(){
     const cards=byP.map(grp=>{const k=grp[0].k,sel=grp.find(y=>y.id===UI.ppSel[k])||grp.find(y=>UI.sl.legs[y.id])||grp.find(y=>mine[y.id])||grp[0];return card(sel,grp)});
     body=`<div class="qh pp-gh"><h3>${esc(cur.g.a)} at ${esc(cur.g.h)}</h3><span class="muted">${esc(fmtDate(cur.g.d))}${cur.g.time?' · '+esc(cur.g.time):''} · ${byP.length} players · ${L.length} lines</span></div>${parlHTML(cur,L)}<div class="gm-grid">${cards.join('')}</div>`;
   }
-  return boardCard+activeCard()+recordCard(Object.values(mine).map(b=>propResult(b,gm)))+advisorHTML()+(none?'':bfBar(null,{dvOnly:1}))+ppPick+body+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
+  return (none?'':bfBar(null,{dvOnly:1}))+ppPick+body+activeCard()+recordCard(Object.values(mine).map(b=>propResult(b,gm)))+advisorHTML()+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
 }
 
 /* ---- Mock drafts: practice against AI teams, or join other people's mock draft ---- */

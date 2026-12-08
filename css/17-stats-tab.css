@@ -198,7 +198,8 @@ body.t2-lock{overflow:hidden}
 .t2-ern .pay{display:inline-flex;align-items:center;gap:4px;padding:4px 9px 3px;border-radius:999px;background:var(--bg);font:800 16px/1 var(--f-display);color:var(--ink);white-space:nowrap}
 .t2-ern .pay .coin-i{margin:0}
 .t2-tl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.t2-ern .t2-tl button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;height:118px;padding:12px}
+.t2-ern .t2-tl button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;height:132px;padding:12px}
+.t2-tl .przt{position:relative;display:flex;flex-direction:column;gap:2px;margin-top:7px}.t2-tl .przt small{font:700 10px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--tc)}.t2-tl .przt em{font:800 13px/1.1 var(--f-body);font-style:normal;color:var(--gold,#FFC13D)}
 .t2-tl .ar,.t2-pk .ar{position:absolute;right:-12px;bottom:-14px;pointer-events:none}
 .t2-tl .ar svg,.t2-pk .ar svg{display:block;width:88px;height:88px;fill:none;stroke:var(--tc);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
 .t2-pk .ar{right:6px;bottom:-16px}

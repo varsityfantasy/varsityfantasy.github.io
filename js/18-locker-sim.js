@@ -87,13 +87,13 @@ function picksHTML(){
   /* history and the board */
   const hist=Object.entries(mine).map(([id,b])=>({id,b,g:gm[id],res:betResult(b,gm[id])})).filter(x=>x.g&&x.res!=='open').sort((a,b)=>a.g.d<b.g.d?1:-1);
   const histCard=resCard(hist,x=>esc(x.b.s==='h'?x.g.h:x.g.a));
-  const boardCard=tokBoard();
+  /* v1009 (owner): games first; active picks and record below them, no leaderboard here */
   /* lock in everything at once */
   const staged=can?list.filter(g=>{const u=UI.pk[gid(g)],b=mine[gid(g)];return u&&u.s&&!started(g)&&!gDone(g)&&(!b||b.s!==u.s||(u.stake&&u.stake!==b.stake))}):[];
   const stakeOf=g=>{const u=UI.pk[gid(g)],b=mine[gid(g)];return Math.floor(u.stake||(b&&b.stake)||5)};
   const need=staged.reduce((t,g)=>t+stakeOf(g)-(mine[gid(g)]?+mine[gid(g)].stake:0),0),over=need-avail;
   const allBar=staged.length?`<section class="card bt-all"><div><b>${staged.length} ${staged.length===1?'pick':'picks'} ready</b><div class="muted">${over>0?`That is ${tk(need)}, and you have ${tk(avail)}. Lower some wagers to lock them in together.`:`Wagering ${tk(need)} in total. Hit the button to save your picks.`}</div></div><div class="bt-go"><button class="btn" data-act="pkAll" ${over>0?'disabled':''}>${staged.length===1?'Lock in pick':'Lock in all '+staged.length}</button><button class="btn ghost" data-act="pkClear">Clear</button></div></section>`:'';
-  return boardCard+activeCard()+recordCard(Object.entries(mine).map(([id,b])=>betResult(b,gm[id])))+(none?'':bfBar())+allBar+(none?pausedHTML('No upcoming games to pick yet. New matchups show up here as they are set.'):list.length?pkWeeksHTML(list,card,nextW):`<p class="empty">${UI.bf.dv||UI.bf.w||UI.bf.sc?'No games match those filters. Try clearing them.':'No upcoming games to pick yet. New matchups show up here as they are set.'}</p>`)+histCard;
+  return (none?'':bfBar())+allBar+(none?pausedHTML('No upcoming games to pick yet. New matchups show up here as they are set.'):list.length?pkWeeksHTML(list,card,nextW):`<p class="empty">${UI.bf.dv||UI.bf.w||UI.bf.sc?'No games match those filters. Try clearing them.':'No upcoming games to pick yet. New matchups show up here as they are set.'}</p>`)+activeCard()+recordCard(Object.entries(mine).map(([id,b])=>betResult(b,gm[id])))+histCard;
 }
 /* most anticipated: the best teams, closest to each other. Upcoming games first, then the biggest finals. */
 function anticipated(){

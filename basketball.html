@@ -3941,7 +3941,8 @@ body.t2-lock{overflow:hidden}
 .t2-ern .pay{display:inline-flex;align-items:center;gap:4px;padding:4px 9px 3px;border-radius:999px;background:var(--bg);font:800 16px/1 var(--f-display);color:var(--ink);white-space:nowrap}
 .t2-ern .pay .coin-i{margin:0}
 .t2-tl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.t2-ern .t2-tl button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;height:118px;padding:12px}
+.t2-ern .t2-tl button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;height:132px;padding:12px}
+.t2-tl .przt{position:relative;display:flex;flex-direction:column;gap:2px;margin-top:7px}.t2-tl .przt small{font:700 10px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--tc)}.t2-tl .przt em{font:800 13px/1.1 var(--f-body);font-style:normal;color:var(--gold,#FFC13D)}
 .t2-tl .ar,.t2-pk .ar{position:absolute;right:-12px;bottom:-14px;pointer-events:none}
 .t2-tl .ar svg,.t2-pk .ar svg{display:block;width:88px;height:88px;fill:none;stroke:var(--tc);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
 .t2-pk .ar{right:6px;bottom:-16px}
@@ -4565,7 +4566,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1008 · Dec 8';</script>
+<script>const APP_BUILD='v1009 · Dec 8';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -8808,13 +8809,13 @@ function picksHTML(){
   /* history and the board */
   const hist=Object.entries(mine).map(([id,b])=>({id,b,g:gm[id],res:betResult(b,gm[id])})).filter(x=>x.g&&x.res!=='open').sort((a,b)=>a.g.d<b.g.d?1:-1);
   const histCard=resCard(hist,x=>esc(x.b.s==='h'?x.g.h:x.g.a));
-  const boardCard=tokBoard();
+  /* v1009 (owner): games first; active picks and record below them, no leaderboard here */
   /* lock in everything at once */
   const staged=can?list.filter(g=>{const u=UI.pk[gid(g)],b=mine[gid(g)];return u&&u.s&&!started(g)&&!gDone(g)&&(!b||b.s!==u.s||(u.stake&&u.stake!==b.stake))}):[];
   const stakeOf=g=>{const u=UI.pk[gid(g)],b=mine[gid(g)];return Math.floor(u.stake||(b&&b.stake)||5)};
   const need=staged.reduce((t,g)=>t+stakeOf(g)-(mine[gid(g)]?+mine[gid(g)].stake:0),0),over=need-avail;
   const allBar=staged.length?`<section class="card bt-all"><div><b>${staged.length} ${staged.length===1?'pick':'picks'} ready</b><div class="muted">${over>0?`That is ${tk(need)}, and you have ${tk(avail)}. Lower some wagers to lock them in together.`:`Wagering ${tk(need)} in total. Hit the button to save your picks.`}</div></div><div class="bt-go"><button class="btn" data-act="pkAll" ${over>0?'disabled':''}>${staged.length===1?'Lock in pick':'Lock in all '+staged.length}</button><button class="btn ghost" data-act="pkClear">Clear</button></div></section>`:'';
-  return boardCard+activeCard()+recordCard(Object.entries(mine).map(([id,b])=>betResult(b,gm[id])))+(none?'':bfBar())+allBar+(none?pausedHTML('No upcoming games to pick yet. New matchups show up here as they are set.'):list.length?pkWeeksHTML(list,card,nextW):`<p class="empty">${UI.bf.dv||UI.bf.w||UI.bf.sc?'No games match those filters. Try clearing them.':'No upcoming games to pick yet. New matchups show up here as they are set.'}</p>`)+histCard;
+  return (none?'':bfBar())+allBar+(none?pausedHTML('No upcoming games to pick yet. New matchups show up here as they are set.'):list.length?pkWeeksHTML(list,card,nextW):`<p class="empty">${UI.bf.dv||UI.bf.w||UI.bf.sc?'No games match those filters. Try clearing them.':'No upcoming games to pick yet. New matchups show up here as they are set.'}</p>`)+activeCard()+recordCard(Object.entries(mine).map(([id,b])=>betResult(b,gm[id])))+histCard;
 }
 /* most anticipated: the best teams, closest to each other. Upcoming games first, then the biggest finals. */
 function anticipated(){
@@ -9263,7 +9264,7 @@ function propsHTML(){
     return `<div class="bt-r ${x.res}"><b>${esc(p?p.name:'Player')} ${x.b.s==='o'?'Over':'Under'} ${fmtN(x.b.line)} ${esc(M.l.toLowerCase())}</b><small class="muted">${a===null?'no stats':fmtN(a)}</small><b class="d">${x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5||phist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+(hist.length+phist.length)+')'}</button>`:''}</section>`:'';
   const board=Object.keys(S.picks).filter(u=>Object.keys(propsOf(u)).length).map(u=>{const r=Object.values(propsOf(u)).map(b=>propResult(b,gm));return {u,w:r.filter(x=>x==='won').length,l:r.filter(x=>x==='lost').length}}).filter(x=>x.w+x.l).sort((a,b)=>(b.w/(b.w+b.l))-(a.w/(a.w+a.l))||b.w-a.w);
   if(ME.uid&&ME.mode!=='guest'&&!board.some(x=>x.u===ME.uid))board.push({u:ME.uid,w:0,l:0});
-  const boardCard=tokBoard();   /* one leaderboard: total tokens (owner, v239) */
+  /* v1009 (owner): no leaderboard or active picks above the bets: the lines come first, your picks and record follow */
   let body='',ppPick='';
   if(none)body=pausedHTML('No player lines yet. They appear once the next games are set and players have three games of stats.');
   else if(!all.length)body='<p class="empty">No lines match that division. Try clearing the filter.</p>';
@@ -9285,7 +9286,7 @@ function propsHTML(){
     const cards=byP.map(grp=>{const k=grp[0].k,sel=grp.find(y=>y.id===UI.ppSel[k])||grp.find(y=>UI.sl.legs[y.id])||grp.find(y=>mine[y.id])||grp[0];return card(sel,grp)});
     body=`<div class="qh pp-gh"><h3>${esc(cur.g.a)} at ${esc(cur.g.h)}</h3><span class="muted">${esc(fmtDate(cur.g.d))}${cur.g.time?' · '+esc(cur.g.time):''} · ${byP.length} players · ${L.length} lines</span></div>${parlHTML(cur,L)}<div class="gm-grid">${cards.join('')}</div>`;
   }
-  return boardCard+activeCard()+recordCard(Object.values(mine).map(b=>propResult(b,gm)))+advisorHTML()+(none?'':bfBar(null,{dvOnly:1}))+ppPick+body+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
+  return (none?'':bfBar(null,{dvOnly:1}))+ppPick+body+activeCard()+recordCard(Object.values(mine).map(b=>propResult(b,gm)))+advisorHTML()+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
 }
 
 /* ---- Mock drafts: practice against AI teams, or join other people's mock draft ---- */
@@ -11588,10 +11589,10 @@ function t2Minis(MGI){const bb=FG_SPORT==='bb',can=!!ME.uid&&ME.mode!=='guest'&&
   try{if(can){const d=fgDay(ME.uid);fg=d&&d.best?'Best '+d.best:fgTriesLeft()?fgTriesLeft()+(fgTriesLeft()===1?' try left':' tries left'):'Played'}}catch(_){}
   try{const t=TODAY(),e=new Date(Date.parse(t+'T12:00:00Z')+7*864e5).toISOString().slice(0,10),op0=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t&&g.d<=e&&!started(g)).sort((a,b)=>a.d<b.d?-1:1),f=op0[0],op=f?op0.filter(g=>bb?g.d===f.d:g.w===f.w):[];if(op.length){const B=can?betsOf(ME.uid):{},m=op.filter(g=>B[gid(g)]).length;pk=can?m+' of '+op.length+' picked':op.length+(op.length===1?' game open':' games open')}}catch(_){}
   const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,cn=can?coinIc(ME.uid):'<i class="coin-i cn_def" aria-hidden="true">V</i>',pay=`<span class="pay">${cn}+${LB_TOK}</span>`;
-  const T=[['fg',bb?'Hoops':'Field Goal',bb?MGI.hoop:MGI.fg,'#FF9A1F',fg||'Daily'],['rc','Ring Chaser',MGI.rc,'#3DDC84','Daily'],['draw','5 Card Draw',MGI.draw,'#7A4DFF',bb?'Daily':'Weekly'],['sim',bb?'82-0':'82-0',MGI.sim,'#FF4F6D','Daily']];
+  const T=[['fg',bb?'Hoops':'Field Goal',bb?MGI.hoop:MGI.fg,'#FF9A1F','Daily',fg],['rc','Ring Chaser',MGI.rc,'#3DDC84','Daily'],['draw','5 Card Draw',MGI.draw,'#7A4DFF',bb?'Daily':'Weekly'],['sim',bb?'82-0':'82-0',MGI.sim,'#FF4F6D','Daily']],PZ=esc(PACKS.player.n);   /* v1009 (owner): each tile shows its daily/weekly prize */
   return `${t2Props(can,ic('<path d="M7 10l5-5 5 5M7 14l5 5 5-5"/>'))}
   <button type="button" class="t2-pk" data-act="mtab" data-v="picks" style="--tc:#1D9BF0"><span class="ar">${ic('<path d="M6 21V4M6 4h12l-3 4.5 3 4.5H6"/>')}</span><b>Pick ’em</b><span class="ft"><span class="pay">${cn}Odds</span><small>${esc(pk||(bb?'Next game day':'This week’s games'))}</small></span></button>
-  <div class="t2-tl">${T.map(([v,n,i,c,st])=>`<button type="button" data-act="mtab" data-v="${v}" style="--tc:${c}" aria-label="${esc(n)}. Top half wins ${LB_TOK} tokens. ${esc(st)}."><span class="ar">${i}</span><b>${n}</b><span class="ft">${pay}<small>${esc(st)}</small></span></button>`).join('')}</div>`}
+  <div class="t2-tl">${T.map(([v,n,i,c,per,st])=>`<button type="button" data-act="mtab" data-v="${v}" style="--tc:${c}" aria-label="${esc(n)}. ${per} prize: 1st wins a ${PZ}, top half wins ${LB_TOK} tokens.${st?' '+esc(st)+'.':''}"><span class="ar">${i}</span><b>${n}</b><span class="przt"><small>${per} prize</small><em>${PZ}</em></span><span class="ft">${pay}<small>${esc(st||per)}</small></span></button>`).join('')}</div>`}
 function viewLeague(){
   /* v490: another section's weekly file is fetched the first time it is picked; once it is in, everything below runs on its players */
   const xs=UI.psec!=='ALL'&&UI.psec!==HOME_SEC&&SECTIONS[UI.psec]?UI.psec:'',xr=xs?!!secPl(xs):false,xst=xs?secState(xs):'';

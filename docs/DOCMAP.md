@@ -18,9 +18,9 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 ## Big code/data files (never open whole)
 | File | Size | What | How to look |
 |---|---|---|---|
-| `index.html` | 1,823 KB | Football app page shell (v993): HTML + tags; the code is in css/ and js/ | see docs/CODEMAP.md |
+| `index.html` | 1,825 KB | Football app page shell (v993): HTML + tags; the code is in css/ and js/ | see docs/CODEMAP.md |
 | `docs/CODEMAP.md` | 21 KB | GENERATED: every css/ js/ file of the app with its functions and classes | grep -n NAME docs/CODEMAP.md |
-| `basketball.html` | 2,241 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
+| `basketball.html` | 2,243 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
 | `tools/gridiron/varsity-bowl.html` | 426 KB | Varsity Bowl mini game | grep -n 'function NAME' then read 20-40 lines |
 | `stats.js` | 1,093 KB | Football MaxPreps stats | only when the owner asks about player stats |
 | `ovr.js` | 133 KB | Player overalls (generated) | never read; rebuild with tools/ovr/update_ovr.py |
@@ -53,7 +53,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-71 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+73 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v924 (L85), v923 (L84), v911 (L58)
 - **Bowl run game:** v979 (L167), v960 (L137), v925 (L86), v924 (L85), v913 (L67)
@@ -64,20 +64,20 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Cards & packs:** v992 (L203), v991 (L202), v986 (L196), v983 (L183), v980 (L169), v979 (L167), v978 (L166), v976 (L164)
 - **Locker/Shop/Me:** v991 (L202), v968 (L143), v966 (L142), v942 (L103), v932 (L89), v915 (L73)
 - **Leagues & lineups:** v985 (L191), v982 (L175), v981 (L172), v973 (L155), v972 (L152), v969 (L144), v968 (L143), v966 (L142)
-- **Stats & ranks:** v992 (L203), v991 (L202), v990 (L201), v979 (L167), v974 (L158), v968 (L143), v966 (L142), v960 (L137)
+- **Stats & ranks:** v995 (L206), v992 (L203), v991 (L202), v990 (L201), v979 (L167), v974 (L158), v968 (L143), v966 (L142)
 - **Overalls (OVR):** v993 (L204), v991 (L202), v990 (L201), v979 (L167), v974 (L158), v960 (L137), v942 (L103), v933 (L90)
 - **Tokens/wagers/rewards:** v975 (L161), v968 (L143), v966 (L142), v915 (L73)
 - **Onboarding/sign-up:** v915 (L73)
 - **Basketball:** v979 (L167), v973 (L155), v961 (L138), v960 (L137), v927 (L88), v921 (L80), v918 (L78)
 - **Scores & box scores:** v971 (L149), v966 (L142), v927 (L88), v918 (L78)
 - **Schedules:** v992 (L203), v991 (L202), v990 (L201), v927 (L88), v918 (L78)
-- **Logos & schools:** v986 (L196), v979 (L167), v978 (L166), v960 (L137), v953 (L128), v950 (L116), v942 (L103), v927 (L88)
+- **Logos & schools:** v995 (L206), v986 (L196), v979 (L167), v978 (L166), v960 (L137), v953 (L128), v950 (L116), v942 (L103)
 - **Accounts/Supabase:** v968 (L143), v966 (L142), v959 (L132), v953 (L128), v950 (L116), v915 (L73)
 - **iOS/OTA:** v963 (L139)
 - **Performance:** v912 (L65)
 - **Service worker/PWA:** v979 (L167), v965 (L141), v947 (L112)
 
-Latest 10 notes: v993 (L204), v992 (L203), v991 (L202), v990 (L201), v989 (L199), v988 (L197), v986 (L196), v985 (L191), v984 (L186), v983 (L183)
+Latest 10 notes: v995 (L206), v994 (L205), v993 (L204), v992 (L203), v991 (L202), v990 (L201), v989 (L199), v988 (L197), v986 (L196), v985 (L191)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

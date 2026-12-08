@@ -20,7 +20,7 @@ VAULT = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/Documents/Va
 
 # area: (keywords in the file name, agents, team, colour)
 AREAS = [
-    ('Core & page shell', ['core', 'head', 'base', 'display-fix', 'nav', 'dropdowns', 'school-pickers', 'pull-refresh', 'opening-animation', 'ads-start'], ['ui-designer', 'performance-engineer'], 'Release & platform', '#2F6BFF'),
+    ('Core & page shell', ['core', 'head', 'base', 'display-fix', 'nav', 'dropdowns', 'school-pickers', 'pull-refresh', 'opening-animation', 'ads-start'], ['code-architect', 'ui-designer', 'performance-engineer'], 'Release & platform', '#2F6BFF'),
     ('Sections & schools', ['section', 'schools'], ['sections-engineer', 'roster-data-steward'], 'Data', '#5AD1A5'),
     ('Accounts & onboarding', ['auth', 'landing', 'tutorial', 'invites', 'guest', 'groups-profile', 'referrals'], ['backend-guardian', 'onboarding-designer', 'growth-marketer'], 'Accounts & backend', '#B48CFF'),
     ('Leagues & draft', ['roster', 'league', 'draft', 'budget', 'matchups', 'playoffs', 'standings', 'brackets', 'ratings'], ['leagues-engineer'], 'Football app', '#FFC23D'),

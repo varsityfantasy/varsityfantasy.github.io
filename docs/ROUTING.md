@@ -1,4 +1,4 @@
-# Who to send (router). executive-agent uses this table for any job bigger than a one-line fix. Send only the 1-3 that fit; do not run them all.
+# Who to send (router). executive-agent uses this table for any job bigger than a one-line fix. Send every agent whose area the job really touches (usually 1-4, up to 6 for big jobs), in parallel when their files do not overlap; plus a checker (qa-tester etc.) for visible changes. Not every agent: only areas the job touches.
 | Problem | Send |
 |---|---|
 | Kick/FG/XP/kickoff looks wrong | kicking-engineer, then bowl-qa-tester |
@@ -21,6 +21,8 @@
 | Accounts, SQL | backend-guardian |
 | iOS/OTA | ios-engineer |
 | Slow/heavy | performance-engineer |
+| Code structure, refactor, moving/splitting code files, dead code, build tools (build_index, appsrc, codemap) | code-architect (+ performance-engineer for weight) |
+| Memory or docs messy/outdated, after a big job, Obsidian maps | memory-steward |
 | Not sure what is broken | qa-tester |
 | Looks off (small fix) | ui-designer |
 | Redesign, new screen, looks generic or AI-made, share image, marketing page | brand-designer |

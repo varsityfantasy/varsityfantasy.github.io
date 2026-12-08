@@ -5,7 +5,7 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 ## How to work (owner: credits are tight)
 - Do only what the task needs. No extra checks or features, no re-reading old chats.
 - Never print big files (games.js, stats.js, ovr.js, cardfonts.css, basketball.html, HISTORY.md, NOTES.md). Use `grep -n`, `sed -n 'a,bp'`, and cap output (`| head -20`, `| cut -c1-200`).
-- Efficiency (owner, Dec 7): do small one-file fixes directly, not with an agent; bundle related small fixes into ONE agent run; scale testing to risk (visual/copy = one sport at 400px; full testing for data, scoring, tokens and anything that can lose user data).
+- Efficiency (owner, Dec 7, updated): one-file fixes directly, no agent. Jobs that touch several areas: split them, one agent per area in parallel (agents start warm from their memory, TEAM.md and docs/CODEMAP.md); add a checker agent for visible changes. Scale testing to risk (visual/copy = one sport at 400px; full testing for data, scoring, tokens and anything that can lose user data).
 - Do not touch `stats.js` unless the owner asks about player stats. Scores run as a scheduled task at 10:30pm Pacific; don't run score checks by hand unless asked.
 
 ## Where the code is (v993: edit the small files; index.html is generated)
@@ -40,6 +40,6 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 ## Where details are
 - `docs/DOCMAP.md` (generated; read before any other doc) indexes every doc, NOTES/HANDOVER sections and HISTORY topics. `docs/CODEMAP.md` indexes the code.
 - `docs/HISTORY.md`: one line per version from v900 (append there). Older notes: `docs/history/YYYY-MM.md`.
-- `docs/ROUTING.md` + `.claude/agents/` (36 agents, each with memory in `.claude/agent-memory/<agent>/MEMORY.md`, loaded automatically). **Memory system:** read `.claude/agent-memory/TEAM.md` (team-wide lessons, short) before any job bigger than a one-line fix; save a durable lesson (owner correction, trap, fix that worked; 1-2 lines) in your own MEMORY.md, or TEAM.md if it matters to several agents. The owner reads and edits these in Obsidian (`tools/obsidian/make_memory_map.py`). Always `git add .claude/agent-memory` with your change (the owner's edits too); keep both sides on conflict. Bigger than a one-line fix: send `executive-agent` first.
+- `docs/ROUTING.md` + `.claude/agents/` (38 agents, each with memory in `.claude/agent-memory/<agent>/MEMORY.md`, loaded automatically). **Memory system:** read `.claude/agent-memory/TEAM.md` (team-wide lessons, short) before any job bigger than a one-line fix; save a durable lesson (owner correction, trap, fix that worked; 1-2 lines) in your own MEMORY.md, or TEAM.md if it matters to several agents. Working in another agent's area: read its MEMORY.md too. The owner reads and edits these in Obsidian (`tools/obsidian/make_memory_map.py`). Always `git add .claude/agent-memory` with your change (the owner's edits too); keep both sides on conflict. Bigger than a one-line fix: send `executive-agent` first.
 - `.claude/skills/` (ship-release, big-file-navigation, bowl-*, ...). Visual work: `.claude/skills/varsity-design/SKILL.md` first.
 - Data and score tools: `tools/CLAUDE.md`. Agent live feed for the owner's "Varsity agent system" page: `docs/AGENT_FEED.md`.

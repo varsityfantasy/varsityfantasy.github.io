@@ -351,7 +351,11 @@ p.empty{border:0}
 .t2-fc .t2-fx b .chring{font-size:17px;margin-left:6px;vertical-align:1px}
 .t2-ov{flex:none;display:inline-flex;align-items:baseline;gap:2px;padding:2px 5px 1px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--line);background:var(--surface2);color:var(--ink);font:800 12px/1 var(--f-display);font-style:normal;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .t2-ov i{font:700 8px/1 var(--f-body);font-style:normal;letter-spacing:.06em;color:var(--muted)}
-.t2-ov.club{color:#bfe9ff;box-shadow:inset 0 0 0 1px color-mix(in srgb,#bfe9ff 55%,transparent)}.t2-ov.club i{color:#bfe9ff;opacity:.75}
+/* owner Dec 8: 99s look rare: black chip, gold border and numbers, soft gold glow (static, no shimmer) */
+.t2-ov.club,.ovr-t.club{color:#FFD970;background:linear-gradient(160deg,#16110a,#2a1f08);box-shadow:inset 0 0 0 1.5px #E8B53A,0 0 10px rgba(255,196,60,.45);border-color:transparent}.t2-ov.club i,.ovr-t.club i{color:#FFE9A8;opacity:1}
+.big .ovr99{position:relative;background:linear-gradient(160deg,#17110a,#2c2008)!important;box-shadow:inset 0 0 0 1.5px #E8B53A,0 0 22px rgba(255,196,60,.28)}
+.big .ovr99 .lbl{color:#E8C56A}.big .ovr99 b{color:#FFD970;text-shadow:0 0 14px rgba(255,200,70,.55)}
+.big .ovr99 em{position:absolute;right:12px;top:12px;font:800 11px/1 var(--f-display);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#1a1204;background:linear-gradient(180deg,#FFE08A,#D9A23A);padding:5px 8px;border-radius:6px}
 .t2-potw{flex:none;padding:2px 4px 1px;border-radius:4px;background:#C9D3E0;color:#0B1220;font:800 10px/1 var(--f-display);font-style:normal;letter-spacing:.06em}
 .t2-potw.g{background:var(--accent);color:var(--accent-ink)}
 .t2-up{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:2px;color:var(--pos)}.t2-up svg{display:block;width:100%;height:100%;fill:currentColor}

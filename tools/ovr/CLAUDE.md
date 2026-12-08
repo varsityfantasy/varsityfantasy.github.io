@@ -8,3 +8,4 @@
 - Playoff divisions are read from `PO_DEFS` in the app code through `tools/appsrc.py` (`read_app()`), since v993 the source is app.html + css/ + js/.
 - Basketball catch-up (owner Dec 8): `update_ovr_bb.py --reset` ran once, so every player with games this season sits at this season's score (no old-rating pull, no cap). Normal weekly runs (no flag) cap at 3.5 a week from there. Don't use --reset again without asking.
 - Basketball formula (owner Dec 8): all positions compared together; 70% fantasy pts per game played (opponent-adjusted, 3 games of section average blended in), 20% all-around (categories in the top quarter), 10% season total; 99s max 1 per 375 players per section. One-time --reset run done the same day.
+- Dec 8: in the --reset catch-up, players with no games this season get last year's overall pulled 45% toward the section average, at most 88.

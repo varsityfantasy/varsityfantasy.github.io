@@ -235,7 +235,7 @@ function drawerHTML(p){
   const twNote=tw?`<p class="tw-note"><b>Two-way player</b><button class="btn sm ghost" data-act="player" data-id="${esc(tw.key)}">Open ${tw.pos==='DEF'?'DEF':tw.pos} card</button></p>`:'';
   return `<aside class="dp" role="dialog" aria-modal="true" aria-label="${esc(p.name)}"><div class="t2-back dp-back"><button type="button" data-act="close" id="dclose">${t2ic('back',2.4)}<span>Back</span></button></div>
     <div class="dh"><div class="dhl">${av(p.name,p.school,56)}<div><h2>${T10W(p,esc(p.name))}</h2><div class="sub">${pb(p.pos,p.sub,p.est)}${gtag(p)}<span>${slogo(p.school)}${p.ext?secTlk(p.sec,p.school):tlk(p.school)}, ${tw?played:ng} game${(tw?played:ng)===1?'':'s'}</span></div></div></div><div class="dh-btns"><button class="btn sm" data-act="pshare" data-id="${esc(p.key)}">Share</button></div></div>
-    <div class="big"><div><span class="lbl">Season pts</span><b>${f1(total)}</b></div><div><span class="lbl">Per game</span><b>${f1(avg)}</b></div>${p.totN?'':`<div><span class="lbl">${BEST_L}</span><b>${f1(best)}</b></div>`}${ovrOf(p.key)?`<div><span class="lbl">Overall</span><b>${ovrOf(p.key)}</b></div>`:''}</div>
+    <div class="big"><div><span class="lbl">Season pts</span><b>${f1(total)}</b></div><div><span class="lbl">Per game</span><b>${f1(avg)}</b></div>${p.totN?'':`<div><span class="lbl">${BEST_L}</span><b>${f1(best)}</b></div>`}${ovrOf(p.key)?(ovrOf(p.key)>=99?`<div class="ovr99"><span class="lbl">Overall</span><b>99</b><em>99 Club</em></div>`:`<div><span class="lbl">Overall</span><b>${ovrOf(p.key)}</b></div>`):''}</div>
     ${twNote}
     ${totals}
     ${teams}

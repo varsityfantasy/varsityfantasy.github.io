@@ -116,7 +116,7 @@ for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
     for k in sorted(keys):
         q = prevP.get(k)   # [base, value, locked, season, first-run flag, season start]
         t, n = (target[k][0], target[k][1]) if k in target else (None, 0)
-        if q and q[3] == SEASON and (q[2] or t is None): st[k] = q; continue
+        if q and q[3] == SEASON and (q[2] or (t is None and not RESET)): st[k] = q; continue
         if q and q[3] == SEASON: start = q[5]
         elif q: start = q[1] - PULL * (q[1] - avg)
         elif not old and live.get(k) and sec == 'san-diego': start = live[k] - PULL * (live[k] - avg)
@@ -129,6 +129,7 @@ for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
         elif q: base = start
         if base is not None: lim = FIRST if flag else STEP; v = float(np.clip(v, base - lim, base + lim))
         if RESET and t is not None: v, start, base, flag = float(t), float(t), float(t), 0
+        elif RESET and q: v = min(88., q[1] - .45 * (q[1] - avg)); start, base, flag = v, v, 0   # owner Dec 8: no games yet this season: last year's level, pulled 45% to average, at most 88
         st[k] = [None if base is None else round(float(base), 2), round(float(v), 2), k in out, SEASON, flag, round(float(start), 2)]
     final = {k: int(max(45, min(99, round(q[1])))) for k, q in st.items()}
     # owner Dec 6: a 99 only if earned (this run's score rounds to 99 and 6+ games), at most MAX99 in the section,

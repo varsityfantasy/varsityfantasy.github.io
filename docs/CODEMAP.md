@@ -54,7 +54,7 @@ classes: .fz* (147), .mast* (31), .hdr* (20), .tp* (6), .logo* (4), .brand* (4),
 ## css/17-stats-tab.css (22 KB)
 classes: .t2* (254), .lg* (11), .ou* (10), .ft* (9), .hd* (7), .pos* (6), .mn* (5), .who* (5), .ar* (5), .usm* (4), .tm* (3), .ov* (3), .pn* (3), .ln* (3)
 
-## css/18-me-tab.css (45 KB)
+## css/18-me-tab.css (46 KB)
 classes: .me5* (108), .mg* (103), .lg5* (80), .lg* (58), .t2* (38), .btn* (29), .bt* (29), .rc* (27), .card* (22), .chip* (20), .lk* (15), .sim* (15), .tm* (14), .fg* (13)
 
 ## js/01-core-logos-sections.js (29 KB)

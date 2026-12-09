@@ -239,3 +239,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1029: Phone alerts live: new alert switches (league, chat, wagers, school, picks, cards, daily), free pack and streak reminders, server-made sending key; scores scanner + sender on Supabase
 - v1030: Blue check is now free: a claimed player (profile matches a box-score player) with a profile photo; phone verification removed
 - v1031: One-tap profile photo: popup for players with no photo (once per device) and a Get your blue check card on the Me tab; saves at once
+- v1032: Blue check badge is now the hexagon design (owner pick)

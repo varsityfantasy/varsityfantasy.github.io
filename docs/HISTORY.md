@@ -236,3 +236,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1026: Basketball: existing leagues get the UTIL spot too
 - v1027: League lineups: a starter whose school has no game this week shows BYE instead of a projection, and adds 0 to projected totals
 - v1028: Profile photos, claimed-player status, blue check for phone-verified players (run tools/sql/phone_verified.sql + enable an SMS provider; phone step stays hidden until config phoneOn)
+- v1029: Phone alerts live: new alert switches (league, chat, wagers, school, picks, cards, daily), free pack and streak reminders, server-made sending key; scores scanner + sender on Supabase

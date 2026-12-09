@@ -41,13 +41,13 @@ const NT_KINDS=[
    v720 (Nov 26) turned them off because the old GitHub sender failed every 5 minutes (its secrets were never added) and emailed the owner.
    Dec 2026: back, for league events only (draft clock, trades, waiver results, matchup final, empty lineup spot), sent by the Supabase edge function
    tools/functions/push-send (setup: tools/push/README.md). PUSH_OFF=true switches everything off again and unsubscribes phones once. */
-const PUSH_OFF=true;   /* owner Dec 8: league alerts are built; flip to false once Supabase push setup (Push setup.md) is done */
+const PUSH_OFF=false;   /* Dec 9 2026: push is live (push-send + push-scan on Supabase, keys in push_cfg) */
 const ntPhoneOK=()=>!PUSH_OFF&&'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('vs-push')!=='off';
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isHome=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(_){return false}};
 const iosNeedsHome=()=>isIOS()&&!isHome()&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const IOS_HOME='On iPhone, alerts only work from the Home Screen: tap Share, then Add to Home Screen, then open Varsity from that icon and turn them on here.';
-const VAPID_PUB='BF4iv6DaX_MbN-6lVO_3PfyuZCt-phrU7E5SpyZZQna89rWg_mlFCD2G_pUxOpndLixM8iQYzGBT5lYesrGKnXU';
+let VAPID_PUB='';   /* Dec 9 2026: the server makes its key pair; the app asks for the public half (push_vapid) */
 const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const pushSrv=()=>{try{return NOW()-(+localStorage.getItem('vs-pushsrv')||0)<36*36e5}catch(_){return false}};
 async function pushSync(force){if(PUSH_OFF){try{if(!localStorage.getItem('vs-pushgone')){localStorage.setItem('vs-pushgone','1');localStorage.setItem('vs-push','off');pushOff()}}catch(_){}return}
@@ -57,7 +57,7 @@ async function pushSync(force){if(PUSH_OFF){try{if(!localStorage.getItem('vs-pus
     if(!force&&NOW()-(+localStorage.getItem('vs-pushsync')||0)<6*36e5)return;
     const reg=await navigator.serviceWorker.ready;
     let sub=await reg.pushManager.getSubscription();
-    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+    if(!sub){if(!VAPID_PUB){const r=await SB.rpc('push_vapid');VAPID_PUB=(r&&r.data)||''}if(!VAPID_PUB)return;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)})}
     const j=sub.toJSON();
     const {data,error}=await SB.rpc('push_save',{p_endpoint:j.endpoint,p_sport:FG_SPORT,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_school:(myProfile()||{}).school||'',
       p_tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'America/Los_Angeles',p_cats:pushCats(),p_quiet:quietOf()});
@@ -76,10 +76,15 @@ async function ntPhoneAsk(){if(PUSH_OFF)return;if(!('Notification' in window)){s
   if(localStorage.getItem('vs-push')==='off'&&Notification.permission==='granted'){localStorage.removeItem('vs-push')}
   else{const r=await Notification.requestPermission();if(r!=='granted'){say('Notifications stay off.');return}}
   localStorage.removeItem('vs-pushed');ntPush(true);pushSync(true);say('Phone notifications are on');if(UI.notifView==='settings')openNotes()}
-/* phone alerts: league events only, one switch per kind (saved with the subscription, so the sender respects them), plus quiet hours.
+/* phone alerts: one switch per kind (saved with the subscription, so the sender respects them), plus quiet hours.
    Quiet hours hold alerts back; a draft alert that is still held after 10 minutes is dropped. 'results' also picks which in-app notes show while open. */
 const PUSH_CATS=[['clock','Draft','When your draft starts and when you’re on the clock.'],['trade','Trades','A trade offer for you, and when yours is accepted.'],['waiver','Waivers','Whether your waiver claim won, after the 3am run.'],
-  ['results','Matchup results','Won or lost, when your week is final.'],['lineup','Empty lineup spot','3 hours before kickoff, if a starter spot is empty.']];
+  ['results','Matchup results','Won or lost, when your week is final, and how your wager went.'],['lineup','Empty lineup spot','3 hours before kickoff, if a starter spot is empty.'],
+  ['league','League news','Someone joined your league before the draft.'],['chat','Chat mentions','Someone wrote @ and your name in league chat.'],
+  ['wager','Wagers','A wager offer for you, and when yours is accepted or declined.'],
+  ['school','Your school','Game day, final scores, big games, Player of the Week and rank changes.'],
+  ['picks','Pick results','Your pick ’em and props picks once the games are final.'],
+  ['cards','Cards and gifts','Outbid, card sold, card trade offers and gifts.'],['daily','Daily reminders','Your free pack, and your streak before it ends.']];
 function pushCats(){let o={};try{o=JSON.parse(localStorage.getItem('vs-pushcat')||'{}')}catch(_){}const p={};PUSH_CATS.forEach(([k])=>p[k]=o[k]!==false);return p}
 function quietOf(){let q={};try{q=JSON.parse(localStorage.getItem('vs-quiet')||'{}')}catch(_){}return{on:q.on!==false,from:q.from==null?21:+q.from,to:q.to==null?8:+q.to}}
 function inQuiet(){const q=quietOf();if(!q.on||q.from===q.to)return false;const h=new Date().getHours();return q.from>q.to?(h>=q.from||h<q.to):(h>=q.from&&h<q.to)}
@@ -103,6 +108,7 @@ async function pushLeagueSync(){
     if(!rows.length)continue;
     try{const {error}=await SB.rpc('push_waivers',{p_sport:FG_SPORT,p_gid:g.id,p_rows:rows.slice(0,60)});if(!error)rows.forEach(r=>wvs[g.id+'|'+r.id]=NOW())}catch(_){}}
   try{for(const k of Object.keys(wvs))if(NOW()-wvs[k]>3*864e5)delete wvs[k];localStorage.setItem('vs-pushwv',JSON.stringify(wvs))}catch(_){}
+  try{await pushMineSync()}catch(_){}
   const w=cw-1;if(w<1)return;let done={};try{done=JSON.parse(localStorage.getItem('vs-pushres')||'{}')}catch(_){}
   for(const g of gs){const k=g.id+'|'+w;if(done[k]||w<startWeek(g))continue;const rows=[];
     for(const [a,b] of lgPairs(g,w)){if(!a||!b)continue;
@@ -357,3 +363,17 @@ async function dashLoad(){
   }catch(e){DASH.err='Could not load usage. Your admin unlock may have timed out. Lock admin and unlock again.';DASH.use=DASH.use||{}}
   DASH.loading=false;if(UI.view==='admin'&&!ADMR.busy)render();
 }
+
+/* Dec 9 2026 (owner): reminders only this phone knows about, scheduled on the server (push_mine) so they arrive with the app closed.
+   Free pack: 4pm Pacific on a day you haven't taken it yet. Streak (2+ days): 6pm on the day it would end, unless you already played. */
+async function pushMineSync(){
+  const t=TODAY(),tm=addDay(t,1),fr=invOf(ME.uid).fr||{},st=strOf(ME.uid),rows=[];
+  const at=(d,hm)=>ptAtMs(d,hm),end=d=>ptAtMs(addDay(d,1),'00:00');
+  const pd=fr.ad===t||NOW()>at(t,'16:00')?tm:t;
+  rows.push({k:'pack',c:'daily',ti:'Free pack ready',bo:'Your free pack is waiting. Open it in the Shop.',at:at(pd,'16:00'),ex:end(pd)});
+  const n=+st.n||0;
+  if(n>=2&&(st.last===t||st.last===addDay(t,-1))){const sd=st.last===t?tm:t;
+    if(NOW()<at(sd,'18:00')||sd===tm)rows.push({k:'streak',c:'daily',ti:'Keep your streak',bo:`Play today to keep your ${n+(st.last===t?1:0)}-day streak.`,at:at(sd,'18:00'),ex:end(sd)})}
+  else rows.push({k:'streak',c:'daily'});
+  const sig=JSON.stringify(rows.map(r=>[r.k,r.at]));if(localStorage.getItem('vs-pushme')===sig)return;
+  const {error}=await SB.rpc('push_mine',{p_sport:FG_SPORT,p_rows:rows});if(!error)localStorage.setItem('vs-pushme',sig)}

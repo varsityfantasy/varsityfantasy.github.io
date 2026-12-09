@@ -182,8 +182,8 @@ dxModel, dxOwner, dxMine, dxRP, dxLeft, dxFull, dxShort, dxOpen, dxFits, _dxR, d
 ## js/32-me-account-desk.js (37 KB)
 meP, viewMeAll, viewAccount, viewMe, viewMe0, entryFields, pendHTML, csvPreviewHTML, viewDesk, lineupAction, projCard, noGameWk, endWk, twinOf, drawerHTML
 
-## js/33-player-sheet-push-gate.js (36 KB)
-openPlayer, SHEET, sheetPush, sheetClose, closePlayer, refreshDrawer, NT_KINDS, PUSH_OFF, ntPhoneOK, isIOS, isHome, iosNeedsHome, IOS_HOME, VAPID_PUB, b64u, pushSrv, pushSync, pushOff, ntPhoneAsk, PUSH_CATS, pushCats, quietOf, inQuiet, hr12, ptAtMs, pushLeagueSync, pushAskMaybe, ntPush, ntPrefs, ntSave, ntSettingsHTML, openNotes, closeNotes, writeSeen, seenInit, stWatchNew, maybeInitSeen, cardPreview, RKP, rkPvFill, cardBlob, ROLES, OTHER, G, shareHTML, gateHTML, manageHTML, gateSchool, updateGate, openGate, closeGate, onGateInput, gateGo, gateWithdraw, USE, useDay, useOn, useLoad, useSave, useBump, useDev, useLoadTime, useAd, useTab, DASH, admAll, dashLoad
+## js/33-player-sheet-push-gate.js (38 KB)
+openPlayer, SHEET, sheetPush, sheetClose, closePlayer, refreshDrawer, NT_KINDS, PUSH_OFF, ntPhoneOK, isIOS, isHome, iosNeedsHome, IOS_HOME, VAPID_PUB, b64u, pushSrv, pushSync, pushOff, ntPhoneAsk, PUSH_CATS, pushCats, quietOf, inQuiet, hr12, ptAtMs, pushLeagueSync, pushAskMaybe, ntPush, ntPrefs, ntSave, ntSettingsHTML, openNotes, closeNotes, writeSeen, seenInit, stWatchNew, maybeInitSeen, cardPreview, RKP, rkPvFill, cardBlob, ROLES, OTHER, G, shareHTML, gateHTML, manageHTML, gateSchool, updateGate, openGate, closeGate, onGateInput, gateGo, gateWithdraw, USE, useDay, useOn, useLoad, useSave, useBump, useDev, useLoadTime, useAd, useTab, DASH, admAll, dashLoad, pushMineSync
 
 ## js/34-admin-dashboard.js (41 KB)
 dKey, ON_MS, fmtExact, fmtDur, dashData, refAdm, ADM_NAV, ADM_GROUPS, ADM_DESC, ADM_MAIN, admIco, admAgo, admSpark, admBars, admDonut, admHTML

@@ -2,7 +2,8 @@
 // Woken by the league trigger (push_wake) the moment something happens, and by pg_cron every minute (see tools/sql/push_league.sql).
 // Sends the due rows of push_queue with Web Push, remembers them in push_sent, removes dead phones.
 // POST {"dry":true} (with the secret header) lists what would be sent and changes nothing: use it once before going live.
-// Function secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, PUSH_SECRET (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are provided by Supabase).
+// Keys live in the private table push_cfg (row 1: secret, vapid_pub, vapid_priv; no policies, only the service role reads it), so no
+// dashboard secrets are needed. SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { pick } from "./plan.mjs";
@@ -12,12 +13,18 @@ const out = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return out({ r: "error" }, 405);
-  if (!env("PUSH_SECRET") || req.headers.get("x-push-secret") !== env("PUSH_SECRET")) return out({ r: "forbidden" }, 403);
-  if (!env("VAPID_PUBLIC_KEY") || !env("VAPID_PRIVATE_KEY")) return out({ r: "missing VAPID keys" }, 500);
+  const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+  const cfg = (await sb.from("push_cfg").select("secret,vapid_pub,vapid_priv").eq("id", 1).maybeSingle()).data;
+  if (!cfg?.secret || req.headers.get("x-push-secret") !== cfg.secret) return out({ r: "forbidden" }, 403);
+  if (!cfg.vapid_pub || !cfg.vapid_priv) {   // first run: make the key pair and keep it in push_cfg (the app reads the public half via push_vapid)
+    const k = webpush.generateVAPIDKeys(); cfg.vapid_pub = k.publicKey; cfg.vapid_priv = k.privateKey;
+    await sb.from("push_cfg").update({ vapid_pub: k.publicKey, vapid_priv: k.privateKey }).eq("id", 1).is("vapid_pub", null);
+    const again = (await sb.from("push_cfg").select("vapid_pub,vapid_priv").eq("id", 1).maybeSingle()).data;
+    if (again?.vapid_pub) { cfg.vapid_pub = again.vapid_pub; cfg.vapid_priv = again.vapid_priv; }
+  }
   let dry = false;
   try { dry = !!(await req.json()).dry; } catch (_) { /* empty body */ }
-  webpush.setVapidDetails("https://varsityfantasy.github.io/", env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
-  const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+  webpush.setVapidDetails("https://varsityfantasy.github.io/", cfg.vapid_pub, cfg.vapid_priv);
   const now = Date.now(), iso = new Date(now).toISOString();
 
   const rows = (await sb.from("push_queue").select("*").lte("send_after", iso).order("send_after").limit(500)).data ?? [];

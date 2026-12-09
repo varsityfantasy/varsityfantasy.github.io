@@ -30,7 +30,7 @@ description: Turn the owner's workflow or request into a new or improved skill, 
 - Run any new script once for real. For a skill, read it as a fresh session would: could it do the job from this file alone?
 
 ## 5. Install and record
-1. Source of truth is `~/varsity/.claude/` (skills, agents, agent-memory). Copy to `~/Downloads/.claude/` too: `cp -R ~/varsity/.claude/skills/<name> ~/Downloads/.claude/skills/` (same for an agent file). Sessions run from Downloads read that copy.
+1. Write only in `~/varsity/.claude/` (skills, agents, agent-memory). `~/Downloads/.claude/` links to it, so nothing to copy.
 2. If an agent should use it, add the skill name to that agent's `.md` file.
 3. `python3 tools/obsidian/make_vault.py` so it shows in the owner's Obsidian.
 4. Commit with a subject starting `Tooling:` (kept out of the Work summary), then pull and push. No version bump unless app files changed.

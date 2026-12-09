@@ -32,3 +32,5 @@ You are the executive agent for Varsity (fantasy app for high school sports, var
 **Report to the solar system:** when you dispatch, write the `kind:"task"` event with the agents you send (see CLAUDE.md "Solar system live feed"). Skip silently if the tool is unavailable.
 
 **Credit discipline:** agents start warm (memory + TEAM.md + CODEMAP + one small file), so splitting a multi-area job across them is usually cheaper and better than one agent doing everything. Still: no agent "just in case", no agent for a one-file fix (the main session does it). After a big job, send memory-steward if memory files have grown messy.
+
+- After a big job, use the skillify skill: turn any repeated or manual workflow into a script, skill or agent.

@@ -39,6 +39,12 @@ const __introRun=()=>{
     const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,out3=t=>1-Math.pow(1-t,3),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
     const sparks=[];for(let i=0;i<34;i++){const an=rnd()*6.283;sparks.push({an,v:.5+rnd()*1.1,l:.35+rnd()*.5,c:i%3?'255,236,170':'170,210,255'})}
     const lg=document.createElement('canvas');lg.width=lg.height=Math.round(S*dpr);const lx=lg.getContext('2d');
+    /* owner Dec 8: a gold rim (--accent #FFC23D) round the chrome diamond, built once: the logo's shape filled gold, stamped in a small circle behind it */
+    const LW=lg.width,rp=Math.max(2,Math.round(LW*.011)),rim=document.createElement('canvas');rim.width=rim.height=LW+rp*2;
+    {const sl=document.createElement('canvas');sl.width=sl.height=LW;const q=sl.getContext('2d');q.drawImage(img,0,0,LW,LW);q.globalCompositeOperation='source-in';
+     const gg=q.createLinearGradient(0,0,LW,LW);gg.addColorStop(0,'#FFE7A3');gg.addColorStop(.45,'#FFC23D');gg.addColorStop(1,'#B97A0C');q.fillStyle=gg;q.fillRect(0,0,LW,LW);
+     const rq=rim.getContext('2d');for(let i=0;i<16;i++){const a=i*Math.PI/8;rq.drawImage(sl,rp+Math.cos(a)*rp,rp+Math.sin(a)*rp)}}
+    const RS=S*rim.width/LW;
     let snapped=false;const t0=performance.now();
     const frame=now=>{
       const t=(now-t0)/1000;cx.clearRect(0,0,W,H);
@@ -69,8 +75,8 @@ const __introRun=()=>{
         const u=t-T_SNAP,pop=1+.07*Math.max(0,1-u/.28)*Math.cos(u*22);
         lx.setTransform(1,0,0,1,0,0);lx.clearRect(0,0,lg.width,lg.height);lx.drawImage(img,0,0,lg.width,lg.height);
         const sw=clamp(u/.55,0,1);if(sw<1){const bx=(-.4+1.8*sw)*lg.width,g2=lx.createLinearGradient(bx-lg.width*.25,0,bx+lg.width*.25,lg.height*.4);g2.addColorStop(0,'rgba(255,255,255,0)');g2.addColorStop(.5,'rgba(255,255,255,.85)');g2.addColorStop(1,'rgba(255,255,255,0)');lx.globalCompositeOperation='source-atop';lx.fillStyle=g2;lx.fillRect(0,0,lg.width,lg.height);lx.globalCompositeOperation='source-over'}
-        cx.save();cx.translate(CX,CY);cx.scale(pop,pop);cx.drawImage(lg,-S/2,-S/2,S,S);cx.restore();
-        const ring=clamp(u/.6,0,1);if(ring<1){cx.strokeStyle=`rgba(190,225,255,${.7*(1-ring)})`;cx.lineWidth=3*(1-ring)+1;cx.beginPath();cx.arc(CX,CY,S*(.3+.95*out3(ring)),0,6.283);cx.stroke()}
+        cx.save();cx.translate(CX,CY);cx.scale(pop,pop);cx.globalAlpha=.9*clamp(u/.22,0,1);cx.drawImage(rim,-RS/2,-RS/2,RS,RS);cx.globalAlpha=1;cx.drawImage(lg,-S/2,-S/2,S,S);cx.restore();
+        const ring=clamp(u/.6,0,1);if(ring<1){cx.strokeStyle=`rgba(255,194,61,${.75*(1-ring)})`;cx.lineWidth=3*(1-ring)+1;cx.beginPath();cx.arc(CX,CY,S*(.3+.95*out3(ring)),0,6.283);cx.stroke()}
         cx.globalCompositeOperation='lighter';sparks.forEach(p=>{const l=clamp(u/p.l,0,1);if(l>=1)return;const d=S*.3+p.v*S*.9*out3(l);cx.strokeStyle=`rgba(${p.c},${1-l})`;cx.lineWidth=2;cx.beginPath();cx.moveTo(CX+Math.cos(p.an)*(d-10*(1-l)),CY+Math.sin(p.an)*(d-10*(1-l)));cx.lineTo(CX+Math.cos(p.an)*d,CY+Math.sin(p.an)*d);cx.stroke()});cx.globalCompositeOperation='source-over';
       }
       if(!snapped&&t>=T_SNAP){snapped=true;snap()}

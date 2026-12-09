@@ -37,7 +37,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.t2a&&document.qu
 /* league invite as a text message: opens Messages with the invite written; on a computer the message is copied instead */
 function invText(g){const bb=typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb',st=draftInfo(g).status;
   const when=st==='pending'?' Get in before the draft starts.':st==='live'?' The draft is live right now!':'';
-  return `Join my ${bb?'basketball':'football'} league "${g.name}" on Varsity ${bb?'🏀':'🏈'}${when}\n\nTap to join: ${SITE_URL}${refQ()}#join=${g.code}${refTail()}`}
+  const buy=+g.buy?` Buy-in: ${(+g.buy).toLocaleString()} tokens, winner takes the pot.`:'';
+  return `Join my ${bb?'basketball':'football'} league "${g.name}" on Varsity ${bb?'🏀':'🏈'}${when}${buy}\n\nTap to join: ${SITE_URL}${refQ()}#join=${g.code}${refTail()}`}
 function smsInvite(g){const m=invText(g),phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
   if(phone)location.href='sms:?&body='+encodeURIComponent(m);else copyText(m,'Invite message copied. Paste it into a text.')}
 async function copyText(text,okMsg,sel){

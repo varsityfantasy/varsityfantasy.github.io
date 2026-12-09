@@ -227,3 +227,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - (tools, Dec 8): Rebuild overalls fixed: health.py basketball 99 max now 1 per 375 like the engine (was 400, blocked every publish); workflow also commits claimidx.js and pulls with --autostash.
 - v1017: split big files (css/05b masthead, css/19 minigames+shop polish, js/29b league tokens); click-through test tools/preview/smoke.py run by tools/ship.sh; agent memory tidy
 - v1018: league creation: 'All US' option renamed 'Entire nation'
+- v1019: Design pass: Players of the week, Me lists and week table, dark tabs everywhere, Shop 2-column packs with Need N more, Get tokens sheet, more trophy options, Stats tiles removed, props paused cleanup, active picks only when open, 8-leg slips, mock drafts (no AI skill, standard clock, bench 5, up to 32 teams), league buy-in set only at creation, gold intro rim

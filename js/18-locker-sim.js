@@ -14,6 +14,7 @@ function activeCard(){
   const gm=gameMap(),dt=g=>g?g.d+(g.t||''):'9';
   const pk=Object.entries(betsOf(ME.uid)).map(([id,b])=>({b,g:gm[id]})).filter(x=>x.g&&!gDone(x.g)).sort((a,b)=>dt(a.g)<dt(b.g)?-1:1);
   const pp=Object.values(propsOf(ME.uid)).map(b=>({b,g:gm[b.g]})).filter(x=>propResult(x.b,gm)==='open').sort((a,b)=>dt(a.g)<dt(b.g)?-1:1);
+  if(!pk.length&&!pp.length)return '';
   const pay=b=>{const st=+b.stake||0;return st+(st*b.odds-st)*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100)};
   const right=b=>`<span class="bt-pay"><b>${tk(pay(b))}</b><small class="muted">${tk(b.stake)} at ${(+b.odds).toFixed(2)}x</small></span>`;
   const pkRow=x=>{const t=x.b.s==='h'?x.g.h:x.g.a,o=x.b.s==='h'?x.g.a:x.g.h;
@@ -45,6 +46,7 @@ function resCard(hist,label){
 function wkOrder(arr){return [...new Set(arr.filter(g=>!gDone(g)).map(g=>g.w))].sort((a,b)=>a-b)}
 function recordCard(results){
   const n=results.length,w=results.filter(x=>x==='won').length,l=results.filter(x=>x==='lost').length,dec=w+l,pct=dec?Math.round(w/dec*100):null,open=results.filter(x=>x==='open').length;
+  if(!dec)return '';
   return `<section class="card bt-rec"><div class="bt-rc"><b>${n}</b><small>Predicted</small></div><div class="bt-rc bt-rc-wl${w?' on':''}"><b>${w}-${l}</b><small>Right-wrong</small></div><div class="bt-rc"><b>${pct===null?'-':pct+'%'}</b><small>${open?`Correct · ${open} open`:'Correct'}</small></div></section>`;
 }
 /* only the next week of games is drawn at first (a basketball season is ~1,400 games, far too many for a phone),

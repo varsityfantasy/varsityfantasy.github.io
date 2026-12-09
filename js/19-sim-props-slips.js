@@ -200,14 +200,14 @@ function bfBar(extra,o){o=o||{};
   return `<section class="card bf-bar">${sel('dv','Division','All divisions',dvs.map(d=>[d,d]))}${BBPP?sel('d','Day','All days',[...new Set(gs.map(g=>g.d))].sort().map(d=>[d,fmtDate(d)])):sel('w','Week','All weeks',ws.map(w=>['' +w,WKL(w)]))}${sel('sc','School','All schools',scs.map(s=>[s,s]))}${any?'<button class="btn sm ghost" data-act="bfClear">Clear filters</button>':''}${extra||''}</section>`;
 }
 const abbr=n=>!n?'TBD':n.length<=11?n:n.split(/\s+/).map(w=>w[0]).join('').slice(0,4).toUpperCase();
-/* v405 (owner): player props are parlays only. Tap Over/Under on 2-6 different players (any games), then ONE wager on the whole parlay. Saved in picks/<uid>.parl under key 'p|<time>|<rand>' (same record as duo parlays, but each leg carries its own w and g); bank(), earned(), parlResult() and fcKeep() already handle it. Boost = sum of the legs' card percents (cap 500). Older single prop picks still settle. */
-const SL_MAX=6;
+/* v405 (owner): player props are parlays only. Tap Over/Under on 2-8 different players (any games), then ONE wager on the whole parlay. Saved in picks/<uid>.parl under key 'p|<time>|<rand>' (same record as duo parlays, but each leg carries its own w and g); bank(), earned(), parlResult() and fcKeep() already handle it. Boost = sum of the legs' card percents (cap 500). Older single prop picks still settle. */
+const SL_MAX=8;   /* owner Dec 8: up to 8 picks in one parlay (was 6) */
 function slipLegs(){
   const pm=propMap(),L=UI.sl.legs,out=[];
   Object.keys(L).forEach(id=>{const x=pm[id];if(!x||started(x.game)){delete L[id];return}out.push({x,s:L[id]})});
   return out;
 }
-const SL_BONUS=.05;   /* v407: each extra pick in a parlay adds 5% to the combined odds (2 picks +5%, 6 picks +25%) */
+const SL_BONUS=.05;   /* v407: each extra pick in a parlay adds 5% to the combined odds (2 picks +5%, 8 picks +35%) */
 function slipCalc(legs){
   const raw=legs.reduce((o,l)=>o*(l.s==='o'?l.x.over:l.x.under),1),pb=1+SL_BONUS*(legs.length-1),odds=Math.round(raw*pb*100)/100;
   /* v408 (owner): a Duo card you own boosts any parlay that has both of its players */

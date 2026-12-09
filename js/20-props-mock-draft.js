@@ -65,23 +65,27 @@ function propsHTML(){
     const cards=byP.map(grp=>{const k=grp[0].k,sel=grp.find(y=>y.id===UI.ppSel[k])||grp.find(y=>UI.sl.legs[y.id])||grp.find(y=>mine[y.id])||grp[0];return card(sel,grp)});
     body=`<div class="qh pp-gh"><h3>${esc(cur.g.a)} at ${esc(cur.g.h)}</h3><span class="muted">${esc(fmtDate(cur.g.d))}${cur.g.time?' · '+esc(cur.g.time):''} · ${byP.length} players · ${L.length} lines</span></div>${parlHTML(cur,L)}<div class="gm-grid">${cards.join('')}</div>`;
   }
-  return (none?'':bfBar(null,{dvOnly:1}))+ppPick+body+activeCard()+recordCard(Object.values(mine).map(b=>propResult(b,gm)))+advisorHTML()+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
+  /* owner Dec 8: the record only once a pick has settled; no card boosts while lines are paused */
+  const res=Object.values(mine).map(b=>propResult(b,gm)),rec=res.some(r=>r==='won'||r==='lost')?recordCard(res):'';
+  return (none?'':bfBar(null,{dvOnly:1}))+ppPick+body+activeCard()+rec+(none?'':advisorHTML())+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
 }
 
 /* ---- Mock drafts: practice against AI teams, or join other people's mock draft ---- */
 S.mocks=S.mocks||{};
 const AI_NAMES=['Blitz Bot','Coach Algo','Auto Al','Pixel Pete','Neural Nate','Sir Sacks-a-Lot','Captain Cache','Deep Dive Dan','Turbo Tom','Quantum Quinn','Byte Bryant'];
-UI.mk={set:{size:8,rounds:slotsFromRoster(ROSTER_DEFAULT).length,level:'normal',clock:45},id:null,loc:null,tab:'best',pos:'ALL',busy:''};
-const mkMe=()=>ME.uid||'me';
 /* v973: a mock is either the starting spots only or the full roster with the bench (m.v=ROSTER_V, rounds = that count).
    Mocks made before v973 (no v: rounds 10 = starters, 13 = with bench) keep their old round count so a finished one never reopens. */
 const MK_ST=rosterCount(ROSTER_DEFAULT),MK_ALL=slotsFromRoster(ROSTER_DEFAULT).length;
+/* owner Dec 8: mocks have one setup: the full roster with the 5-spot bench, the league draft's standard 90 sec clock, AI that always drafts well. Only the team count (up to 32) and the area are chosen. */
+const MK_CLOCK=90,MK_SIZES=[4,6,8,10,12,14,16,20,24,28,32];
+UI.mk={set:{size:8,rounds:MK_ALL,clock:MK_CLOCK},id:null,loc:null,tab:'best',pos:'ALL',busy:''};
+const mkMe=()=>ME.uid||'me';
 const mkBench=m=>m.v===ROSTER_V?m.rounds>MK_ST:m.rounds>=13;
 /* v997 (owner): bench on by default; the bench count is a choice (0 = starters only). rounds = starters + bench spots */
 const mkSlots=m=>{let b=m.v===ROSTER_V?m.rounds-MK_ST:mkBench(m)?99:0;return slotsFromRoster(ROSTER_DEFAULT).filter(s=>!s.bench||b-->0)};
 const mkRounds=m=>m.v===ROSTER_V?mkSlots(m).length:rosterSize0(Object.assign({},ROSTER_OLD,mkBench(m)?{}:{BN:0}));
 const mkGet=()=>UI.mk.id==='local'?UI.mk.loc:(UI.mk.id&&S.mocks[UI.mk.id]?Object.assign({id:UI.mk.id},S.mocks[UI.mk.id]):null);
-const mkName=(t,m)=>t.startsWith('ai')?AI_NAMES[(+t.slice(2)-1)%AI_NAMES.length]+' (AI)':t===mkMe()?'You':nm(t);
+const mkName=(t,m)=>t.startsWith('ai')?(i=>AI_NAMES[i%AI_NAMES.length]+(i>=AI_NAMES.length?' '+(1+Math.floor(i/AI_NAMES.length)):'')+' (AI)')(+t.slice(2)-1):t===mkMe()?'You':nm(t);
 function mkInfo(m){
   const order=m.order||[],picks=Object.keys(m.picks||{}).map(Number).sort((a,b)=>a-b).map(i=>m.picks[i]),n=order.length,total=n*mkRounds(m),i=picks.length;
   if(m.status!=='live')return{status:m.status||'lobby',order,picks,total,i};
@@ -110,17 +114,17 @@ function mkPool(m){
   _mkP[a]={rev:_rev,list,by:new Map(list.map(x=>[x.p.key,x]))};return list;
 }
 function _rng(str){let h=2166136261;for(let k=0;k<str.length;k++){h^=str.charCodeAt(k);h=Math.imul(h,16777619)}return()=>{h+=0x6D2B79F5;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-/* the AI (and autopick) choice: deterministic for a given draft state so every screen agrees on it */
-function mkChoice(m,t,i,level){
+/* the AI (and autopick) choice: deterministic for a given draft state so every screen agrees on it.
+   AI teams fill starting spots first, leave kickers to the last rounds, then take one of the best 3 left (60/28/12) so the order is not exactly the projections. */
+function mkChoice(m,t,i,best){
   const taken=mkTaken(m),ro=mkRoster(m,t),R=mkRounds(m),rnd=Math.floor(i/m.order.length)+1;
   let c=mkPool(m).filter(x=>!taken.has(x.p.key)&&ro.open.some(s=>slotOk(s,x.p)));
   const st=ro.open.filter(s=>!s.bench);if(st.length){const a=c.filter(x=>st.some(s=>slotOk(s,x.p)));if(a.length)c=a}
   if(rnd<R-2){const a=c.filter(x=>x.p.pos!=='K');if(a.length)c=a}
-  if(!c.length)return null;
+  if(!c.length){c=mkPool(m).filter(x=>!taken.has(x.p.key));if(!c.length)return null}   /* big drafts can run out of a position (32 kickers): take the best player left */
   const r=_rng(m.id+'|'+i)();
-  if(level==='best')return c[0].p.key;
-  if(level==='easy')return c[Math.floor(r*Math.min(12,c.length))].p.key;
-  const w=level==='hard'?[.8,.2]:[.6,.25,.15];let k=0,acc=0;for(;k<w.length-1;k++){acc+=w[k];if(r<acc)break}
+  if(best)return c[0].p.key;
+  const w=[.6,.28,.12];let k=0,acc=0;for(;k<w.length-1;k++){acc+=w[k];if(r<acc)break}
   return c[Math.min(k,c.length-1)].p.key;
 }
 async function mkWrite(m,i,pk){
@@ -140,14 +144,14 @@ function mkTick(){
   /* your own clock runs out (or Autopick is on): your queue first. Someone else's: their best player, a moment later so their own app goes first */
   if((bot&&el>=900)||(!bot&&cl&&el>=cl*1000+(m.local||mine?0:1500))||(mine&&UI.mk.auto&&el>=700)){
     let k=null;if(mine){const ro=mkRoster(m,mkMe()),qp=dxQueueFirst('mk:'+m.id,mkMe(),mkTaken(m),p=>ro.open.some(s=>slotOk(s,p)));if(qp)k=qp.key}
-    k=k||mkChoice(m,di.t,di.i,bot?m.level:'best');if(!k)return;
+    k=k||mkChoice(m,di.t,di.i,!bot);if(!k)return;
     UI.mk.busy=key;mkWrite(m,di.i,{t:di.t,key:k,at:NOW(),...(bot?{}:{auto:true})}).finally(()=>{UI.mk.busy=''});
   }
 }
 setInterval(()=>{if(!document.hidden)mkTick()},500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)try{mkTick()}catch(_){}});   /* paused while the tab is hidden, catches up at once on return */
 function mkSetChips(){
   const s=UI.mk.set,row=(f,lab,opts)=>`<div class="mk-row"><small class="muted">${lab}</small><div class="chips">${opts.map(([v,l])=>`<button class="chip" data-act="mkSet" data-f="${f}" data-v="${v}" aria-pressed="${s[f]===v}">${l}</button>`).join('')}</div></div>`;
-  return row('size','Teams',[4,6,8,10,12].map(v=>[v,v]))+row('rounds','Bench spots',Array.from({length:MK_ALL-MK_ST+1},(_,i)=>[MK_ST+i,i===0?'None':String(i)]))+row('level','AI skill',[['easy','Easy'],['normal','Normal'],['hard','Hard']])+row('clock','Pick clock',[[30,'30 sec'],[45,'45 sec'],[90,'90 sec'],[0,'None']]);
+  return row('size','Teams',MK_SIZES.map(v=>[v,v]));
 }
 function mkHome(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',now=NOW(),day=864e5;

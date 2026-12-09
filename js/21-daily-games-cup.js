@@ -20,6 +20,7 @@ function lgSettingsHTML(g){
     ${(()=>{const n=Object.keys(g.members).length,cap=lgCap(g);   /* v998: the commissioner can change the team cap, never below the teams already in */
       return g.ownerId===ME.uid?`<div class="ls-row"><span>Teams</span><label class="ls-cap">${n} of <select id="lg-cap" data-gid="${esc(g.id)}" aria-label="Team cap">${Array.from({length:LG_MAX-Math.max(2,n)+1},(_,i)=>i+Math.max(2,n)).map(v=>`<option value="${v}"${v===cap?' selected':''}>${v}</option>`).join('')}</select></label></div>`:row('Teams',n+' of '+cap)})()}
     ${LG_PO?row('Playoffs',poOn(g)?'Top '+poSize(Object.keys(g.members).length)+' · weeks '+(PO_F-(PO_SPEC[poSize(Object.keys(g.members).length)].length-1))+'-'+PO_F:startWeek(g)>PO_MINSTART?'None (league started after week '+PO_MINSTART+')':'Needs 2+ teams'):''}
+    ${+g.buy?row('Buy-in',(+g.buy).toLocaleString()+' tokens · set at creation'):''}
     ${row('Commissioner',esc(nm(g.ownerId))+(g.ownerId===ME.uid?' (you)':''))}
     <details class="ls-sc"><summary>Scoring rules</summary>${sc}</details></section>`;
 }

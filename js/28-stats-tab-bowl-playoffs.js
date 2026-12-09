@@ -88,7 +88,7 @@ function t2Props(can,ic){const F=t2Feat(),legs=(UI.sl&&UI.sl.legs)||{},nl=Object
     return `<div class="t2-pp t2-pp0" style="--tc:#2F6BFF">${hd(chip)}
     <div class="pl"><button type="button" class="who" data-act="player" data-id="${esc(p.key)}">${slogo(p.school,44)}<span><b>${esc(p.name)}</b><small><i class="ps" style="--pc:var(--${pc})">${esc(posOf(p))}</i>${esc(String(p.school).replace(/\s+High( School)?$/i,''))}</small></span></button>
       <div class="ln"><b>${fmtN(v)}</b><small>${esc(PP_MK[m].l)}<br>last game</small></div></div>
-    <div class="bts"><button type="button" class="ou o" data-act="mtab" data-v="props"><b>Over</b></button><button type="button" class="ou u" data-act="mtab" data-v="props"><b>Under</b></button></div></div>`}
+    </div>`}
   const x=F.x,M=PP_MK[x.m],pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[x.pos]||'df',sel=legs[x.id]||'',day=FG_SPORT==='bb'?dayLab(x.game.d):fmtDate(x.game.d);
   const bt=(sd,t,o)=>can?`<button type="button" class="ou ${sd}${sel===sd?' on':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}" aria-pressed="${sel===sd}"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`:`<button type="button" class="ou ${sd}" data-act="mtab" data-v="props"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`;
   return `<div class="t2-pp" style="--tc:#2F6BFF">${hd(`${F.n} ${F.n===1?'line':'lines'} open`)}
@@ -148,7 +148,7 @@ function cmpSearch(q){
   return vpl().filter(p=>p.mp&&(p.name.toLowerCase().includes(q)||p.school.toLowerCase().includes(q))).map(p=>({p,v:agg(p,'season').v}))
     .sort((a,b)=>b.v-a.v).slice(0,8);
 }
-const cmpResHTML=(s,list)=>list.map(x=>`<li><button type="button" data-act="cmpPick" data-s="${s}" data-id="${esc(x.p.key)}">${av(x.p.name,x.p.school,30)}<span class="lt">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}<i>${pb(x.p.pos,x.p.sub,x.p.est)}${gtag(x.p)}<span>${esc(x.p.school)}</span></i></span><span class="pv"><b>${f1(x.v)}</b><small>pts</small></span></button></li>`).join('')||'<li class="hint">No players found</li>';
+const cmpResHTML=(s,list)=>list.map(x=>`<li><button type="button" data-act="cmpPick" data-s="${s}" data-id="${esc(x.p.key)}">${av(x.p.name,x.p.school,30)}<span class="lt"><b>${esc(x.p.name)}</b><i>${pb(x.p.pos,x.p.sub,x.p.est)}<span>${esc(x.p.school)}</span></i></span><span class="pv"><b>${f1(x.v)}</b><small>pts</small></span></button></li>`).join('')||'<li class="hint">No players found</li>';
 function compareHTML(){
   const P=UI.cmp.map(k=>k?pByKey(k):null),both=P[0]&&P[1];
   let lead=-1,wins=[0,0];
@@ -158,8 +158,8 @@ function compareHTML(){
   const slot=s=>{const p=P[s];return p&&spinNow(s)
     ?`<div class="cmp-pl cmp-spin" style="--ac:${s?'#FF9F1C':'#2F6BFF'}">${reelHTML(p)}<small class="muted">Picking a player…</small></div>`
     :p
-    ?`<div class="cmp-pl ${both&&lead===s?'ahead':''} ${UI.cmpNew===s?'cmp-in':''}" style="--ac:${s?'#FF9F1C':'#2F6BFF'}">${both&&lead===s?'<span class="cmp-crown">Leads</span>':''}<span class="cmp-ring"></span><div class="cmp-av">${av(p.name,p.school,64)}</div>${T10W(p,`<b>${esc(p.name)}</b>`)}<div class="cmp-sub">${pb(p.pos,p.sub,p.est)}${gtag(p)}</div><small class="muted">${slogo(p.school)}${esc(p.school)}</small><button class="btn sm ghost" data-act="cmpClear" data-s="${s}">Change</button></div>`
-    :`<div class="cmp-pl empty ${UI.cmpNew===s?'cmp-out':''}"><label class="fld"><span>Player ${s+1}</span><input id="cmp-q${s}" type="search" placeholder="Name or school" autocomplete="off"></label><ul class="cmp-res" id="cmp-r${s}"></ul></div>`};
+    ?`<div class="cmp-sl on ${UI.cmpNew===s?'cmp-in':''}" style="--ac:${s?'#FF9F1C':'#2F6BFF'}">${av(p.name,p.school,32)}<span class="cmp-sn"><b>${esc(p.name)}</b><small><span>${esc(p.school)}</span></small></span><button type="button" class="cmp-chg" data-act="cmpClear" data-s="${s}" aria-label="Change ${esc(p.name)}">${t2ic('x',2.4)}</button></div>`
+    :`<label class="cmp-sl q ${UI.cmpNew===s?'cmp-out':''}" style="--ac:${s?'#FF9F1C':'#2F6BFF'}">${t2ic('search')}<input id="cmp-q${s}" type="search" placeholder="Player ${s+1}" aria-label="Player ${s+1}: search by name or school" autocomplete="off"></label>`};
   let body='',stage='';
   if(both){
     const all=vpl().filter(p=>p.mp).map(p=>({p,v:agg(p,'season').v})).filter(x=>agg(x.p,'season').n>0).sort((a,b)=>b.v-a.v);
@@ -192,8 +192,8 @@ function compareHTML(){
     body=`<div class="cmp-body ${wait?'wait':'show'}">${sum}<div class="cmp-rows">${rows}</div>${stats?`<h4 class="cmp-h">Season stats</h4><div class="cmp-rows">${stats}</div>`:''}${wk?`<h4 class="cmp-h">Points by week</h4><div class="cmp-rows">${wk}</div>`:''}</div>`;
   }
   return `<section class="card cmp-card" id="compare"><div class="qh"><h3>Compare players</h3>${P[0]||P[1]?'<button class="btn sm ghost" data-act="cmpReset">Clear</button>':''}</div>
-    <p class="muted">Two players, season side by side. The better number in each row is highlighted.</p>
-    ${both?stage:`<div class="cmp-top">${slot(0)}<span class="cmp-vs"><b>VS</b></span>${slot(1)}</div>`}${body}</section>`;
+    <p class="muted">${both?'The better number in each row is highlighted.':'Pick two players to see their seasons side by side.'}</p>
+    ${both?stage:`<div class="cmp-tape">${slot(0)}<span class="cmp-x" aria-hidden="true">VS</span>${slot(1)}</div>${P[0]?'':'<ul class="cmp-res" id="cmp-r0"></ul>'}${P[1]?'':'<ul class="cmp-res" id="cmp-r1"></ul>'}`}${body}</section>`;
 }
 
 /* ---------- lineup groups with weekly matchups ---------- */

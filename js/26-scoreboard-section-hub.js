@@ -33,9 +33,6 @@ function sbSecStats(id){
   if(!P.players.length)return `<p class="empty">Stats for the ${esc(secFullNm(id))} are coming soon.</p>`;
   const keys=P.columns.slice(5),rows=P.players.map(r=>({r,s:Object.fromEntries(keys.map((k,j)=>[k,r[5+j]||0])),fp:r[4],n:r[3]||1}));
   const POS=['QB','RB','WR','K','DEF'],pos=POS.includes(UI.sbx.pos)?UI.sbx.pos:'QB',per=UI.sbx.per;
-  const tile=(v,l)=>`<div class="sx-tile"><div class="sx-tb"><b>${v}</b><small>${l}</small></div></div>`;
-  const lines=rows.reduce((a,x)=>a+x.n,0),pts=rows.reduce((a,x)=>a+x.fp,0),best=rows[0];
-  const tiles=`<div class="sx-tiles">${tile(P.total.toLocaleString(),'players with stats')}${tile(lines.toLocaleString(),'box score lines')}${tile(f1(pts/(lines||1)),'avg pts per game')}${tile(f1(best.fp),'best season · '+esc(best.r[0]))}</div>`;
   const ft=POS.map(ps=>{const x=rows.find(y=>y.r[2]===ps);return x?{ps,x}:null}).filter(Boolean);
   const first=`<section class="card sx-card sx-av"><div class="qh"><h3>First Team All-Varsity</h3><span class="muted">best at each position, fantasy pts</span></div><div class="sx-avr">${ft.map(({ps,x})=>`<div class="sx-avc"><small>${ps}</small>${av(x.r[0],x.r[1],40)}<b>${esc(x.r[0])}</b><small class="muted">${esc(x.r[1])}</small><em>${f1(x.fp)}</em></div>`).join('')}</div></section>`;
   const fl=sxFields(pos).filter(k=>rows.some(x=>x.r[2]===pos&&x.s[k]>0));
@@ -50,7 +47,7 @@ function sbSecStats(id){
   const sch={};rows.forEach(x=>{const o=sch[x.r[1]]=sch[x.r[1]]||{s:x.r[1],v:0,n:0,top:x};o.v+=x.fp;o.n=Math.max(o.n,x.n)});
   const T=Object.values(sch).filter(t=>t.n>=3).map(t=>({...t,pg:t.v/t.n})).sort((a,b)=>b.pg-a.pg).slice(0,8),tm=T.length?T[0].pg:1;
   const teams=`<section class="card sx-card"><div class="qh"><h3>Top teams</h3><span class="muted">fantasy pts per game</span></div><ol class="sx-list">${T.map((t,i)=>`<li><div class="sx-li sx-team"><span class="sx-rk">${i+1}</span><span class="sx-tl">${sbLogo(t.s,30)}</span><span class="sx-who"><b>${esc(t.s)}</b><small>Top player: ${esc(t.top.r[0])}</small></span><span class="sx-val"><b>${f1(t.pg)}</b><i class="sx-bar"><i style="width:${(t.pg/tm*100).toFixed(1)}%"></i></i></span></div></li>`).join('')}</ol></section>`;
-  return tiles+first+lead+teams;
+  return first+lead+teams;
 }
 /* Overall tab: the whole section at a glance, from its schedule and scores */
 function sbOverall(id){

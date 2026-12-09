@@ -21,7 +21,7 @@ const AV_SPOT={QB:[50,60],RB:[29,79],WR:[13,47],TE:[87,47],K:[71,79],DL:[82,15],
 const AV_T=['First','Second','Third'];
 function avCard(sc,nat){
   const sn=SECTIONS[sc]||SECTIONS[HOME_SEC],yr=new Date().getFullYear(),bb=typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb';
-  const head=`<header class="avc-h"><span class="avc-l" aria-hidden="true"></span><div class="avc-ht"><small>${nat?'The National':'The '+esc(sn.full)}</small><h3>${AV_T[UI.avt|0]} Team</h3><b>${nat?'All-Varsity':'All-'+esc(sn.name)}</b></div><span class="avc-l r" aria-hidden="true"></span></header><p class="avc-yr">${yr} Season Honors</p>`;
+  const head=`<header class="avc-h"><span class="avc-l" aria-hidden="true"></span><div class="avc-ht"><small>${nat?'The National':'The '+esc(sn.full)}</small><h3>${AV_T[UI.avt|0]} Team</h3><b>${nat?'All-Varsity':'All-'+esc(sn.name)}</b></div><span class="avc-l r" aria-hidden="true"></span></header><p class="avc-yr">${yr} season honors</p>`;
   if(nat){avLoad();if(!avReady())return `<section class="avc nat">${head}<p class="avc-wait">Tallying every section<em class="sl-dots"><u>.</u><u>.</u><u>.</u></em></p></section>`}
   const AVB=nat?avNat():avSec(sc),L=(AVB.teams&&AVB.teams[UI.avt|0])||AVB.list;if(!AVB.list.length)return '';
   const tabs=`<div class="chips avc-tabs" role="group" aria-label="Team">${AV_T.map((n,i)=>`<button type="button" class="chip" data-act="avt" data-v="${i}" aria-pressed="${(UI.avt|0)===i}">${i+1}${['st','nd','rd'][i]} Team</button>`).join('')}</div>`;
@@ -39,11 +39,11 @@ async function avCardBlob(sc,nat,ti){
   let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0B1A33');gr.addColorStop(1,'#050B16');g.fillStyle=gr;g.fillRect(0,0,W,H);
   let rg=g.createRadialGradient(W/2,0,0,W/2,0,W);rg.addColorStop(0,nat?'rgba(233,196,106,.28)':'rgba(201,214,234,.2)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
   g.textAlign='center';g.fillStyle='#fff';g.font=F(900,50,1);g.fillText('VARSITY',W/2,90);
-  g.fillStyle=gold;g.font="italic 400 34px Georgia,serif";g.fillText(nat?'The National':'The '+sn.full,W/2,150);
-  g.font="400 36px Georgia,serif";g.fillStyle='#F5ECD7';g.fillText((AV_T[ti]+' Team').toUpperCase().split('').join(String.fromCharCode(8202)+String.fromCharCode(8202)),W/2,205);
+  g.fillStyle=gold;g.font=B(500,32);g.fillText(nat?'The National':'The '+sn.full,W/2,150);   /* owner Dec 8: app fonts only, no serif */
+  g.font=F(800,44,1);g.fillStyle='#F5ECD7';g.fillText((AV_T[ti]+' Team').toUpperCase(),W/2,205);
   let fs=124;const t1=nat?'ALL-VARSITY':'ALL-'+String(sn.name).toUpperCase();g.font=F(900,fs,1);while(g.measureText(t1).width>W-160&&fs>60){fs-=6;g.font=F(900,fs,1)}
   let tg=g.createLinearGradient(0,230,0,230+fs);tg.addColorStop(0,'#FFF6DA');tg.addColorStop(.55,gold);tg.addColorStop(1,gold2);g.fillStyle=tg;g.fillText(t1,W/2,230+fs*.9);
-  g.fillStyle='rgba(245,236,215,.6)';g.font=B(600,26);g.fillText(new Date().getFullYear()+' SEASON HONORS  ·  '+['BEST','2ND BEST','3RD BEST'][ti]+' AT EACH POSITION',W/2,230+fs+46);
+  g.fillStyle='rgba(245,236,215,.6)';g.font=B(500,28);g.fillText(new Date().getFullYear()+' season: '+['best','second best','third best'][ti]+' at each position',W/2,230+fs+46);
   const fx=40,fy=430,fw=W-80,fh=1270;
   /* spots (x %, y px inside the field): rows are 300px apart so no two players touch */
   const SP=bb?{PG:[50,110],SG:[20,480],SF:[80,480],PF:[28,880],C:[72,880]}:{LB:[50,110],DL:[80,400],DB:[20,400],WR:[15,720],TE:[85,720],QB:[50,760],RB:[28,1050],K:[72,1050]};
@@ -101,11 +101,12 @@ function hotHTML(sc,force){
   const wt=weekTop(sc===undefined?vsec():sc),pd=wt.list;if(!pd.length)return'';
   const AB={passYd:'pass yds',passTD:'pass TD',rushYd:'rush yds',rushTD:'rush TD',rec:'rec',recYd:'rec yds',recTD:'rec TD',tkl:'tkl',sack:'sacks',dInt:'INT',ff:'FF',fr:'FR',dTD:'def TD',retTD:'ret TD',fgm:'FG',xpm:'XP',tfl:'TFL',pbu:'PBU',pts:'pts',reb:'reb',ast:'ast',stl:'stl',blk:'blk',tpm:'3PM'};
   const sl=st=>Object.keys(AB).filter(k=>st&&st[k]>0).sort((x,y)=>Math.abs(st[y]*PTS[y])-Math.abs(st[x]*PTS[x])).slice(0,2).map(k=>`${st[k]>=1000?st[k].toLocaleString():st[k]} ${AB[k]}`).join(' · ');
-  const row=(x,k)=>{const g=x.p.games[wt.w-1],m=k===1?'gold':'silver';return `<button class="pw-r ${m}" data-act="player" data-id="${esc(x.p.key)}">
-    <span class="pw-k">${k}</span>${av(x.p.name,x.p.school,40)}
-    <span class="pw-who"><span class="pw-nm"><b>${esc(x.p.name)}</b></span><small>${esc(x.p.school)}${x.p.gr?' · '+gLbl(x.p.gr):''}</small>${sl(g&&g.stat)?`<small>${esc(sl(g&&g.stat))}</small>`:''}</span>
-    <span class="pw-pt">${f1(x.v)}<i>pts</i></span></button>`};
-  const shut=pwShut();return `<section class="card pw-card${shut?' pw-shut':''}"><button class="pw-h" data-act="pwT" aria-expanded="${!shut}"><h3>Players of the Week</h3><span class="pw-hr"><span class="pw-wk">Week ${wt.w}</span><svg class="pw-cv" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>${shut?'':`<div class="pw-body">${pd.map((x,i)=>row(x,i+1)).join('')}</div>`}</section>`;
+  /* owner Dec 8: a leaderboard, not boxes: rank, name, school logo + stat line on one line, points. Only #1's points go gold. */
+  const row=(x,k)=>{const g=x.p.games[wt.w-1],t=sl(g&&g.stat);return `<li><button type="button" class="pwk-r${k===1?' top':''}" data-act="player" data-id="${esc(x.p.key)}">
+    <span class="pwk-n">${k}</span>${av(x.p.name,x.p.school,32)}
+    <span class="pwk-w"><b>${esc(x.p.name)}</b><small>${slogo(x.p.school,14)}<span>${esc(x.p.school)}${t?' · '+esc(t):''}</span></small></span>
+    <span class="pwk-p"><b>${f1(x.v)}</b><i>pts</i></span></button></li>`};
+  const shut=pwShut();return `<section class="card pw-card${shut?' pw-shut':''}"><button class="pw-h" data-act="pwT" aria-expanded="${!shut}"><h3>Players of the Week</h3><span class="pw-hr"><span class="pw-wk">Week ${wt.w}</span><svg class="pw-cv" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>${shut?'':`<ol class="pw-body pwk">${pd.map((x,i)=>row(x,i+1)).join('')}</ol>`}</section>`;
 }
 /* ---------- Stats sub-tab: position leaders, who's heating up, best single games, top teams ----------
    Built only from box-score stat lines, so it works for football and (once games are played) basketball. */
@@ -136,7 +137,6 @@ function sxSpark(gs){
   return `<svg class="sx-sp" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts_}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".45"/><polyline points="${v.slice(-3).map((x,j)=>X(n-3+j).toFixed(1)+','+Y(x).toFixed(1)).join(' ')}" fill="none" stroke="#FFC23D" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(n-1).toFixed(1)}" cy="${Y(v[n-1]).toFixed(1)}" r="2.6" fill="#FFC23D"/></svg>`;
 }
 const sxWho=(p,extra,l3)=>`${av(p.name,p.school,34)}<span class="sx-who">${T10W(p,`<b>${esc(p.name)}</b>`)}<small>${pb(p.pos,p.sub,p.est)}<span>${esc(p.school)}</span>${extra||''}</small>${l3?`<em class="sx-l3">${esc(l3)}</em>`:''}</span>`;
-function sxAllV(D){return avCard(D.sc||HOME_SEC,UI.psec==='ALL')}
 function sxLeaders(D){
   const P=FILTERS.filter(x=>x!=='ALL'&&(!D.sc||x!=='TE'||SECP[D.sc].hasTE)),pos=P.includes(UI.sx.pos)?UI.sx.pos:P[0];
   const fl=sxFields(pos).filter(k=>D.rows.some(x=>posMatch(x.p,pos)&&x.tot[k]>0));
@@ -194,10 +194,8 @@ function statsHTML(){
     const ds=((typeof GAMES!=='undefined'&&GAMES&&GAMES.games)||[]).map(g=>g.d).filter(Boolean).sort(),d0=ds.find(d=>d>=TODAY());
     return `<section class="card sx-empty"><b>Stats start after the first games${d0?' on '+esc(fmtDate(d0,1)):''}.</b><span>Leaders, hot streaks and the best single games fill in here as box scores come in.</span></section>`;
   }
-  const best=D.lines.reduce((m,x)=>x.v>m.v?x:m,D.lines[0]),nl=D.tot?D.rows.reduce((a,x)=>a+x.n,0):D.lines.length,avg=D.lines.reduce((a,x)=>a+x.v,0)/nl;
-  const tile=(v,l,act)=>`<div class="sx-tile">${act?`<button class="sx-tb" data-act="player" data-id="${esc(act)}">`:'<div class="sx-tb">'}<b>${v}</b><small>${l}</small>${act?'</button>':'</div>'}</div>`;
-  return `<div class="sx-tiles">${tile(D.rows.length.toLocaleString(),'players with stats')}${tile(nl.toLocaleString(),'box score lines')}${tile(f1(avg),'avg pts per game')}${tile(f1(best.v),(D.tot?'best season · ':'best game · ')+esc(best.p.name),best.p.key)}</div>
-    ${sxAllV(D)}${sxLeaders(D)}${sxPG(D)}
+  /* owner Dec 8: no count tiles and no First Team here (it lives on Rankings); the screen opens on the position leaders */
+  return `${sxLeaders(D)}${sxPG(D)}
     <div class="sx-two">${sxForm(D)}${sxBest(D)}</div>
     ${sxTeams(D)}`;
 }

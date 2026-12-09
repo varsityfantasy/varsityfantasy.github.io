@@ -101,10 +101,6 @@
 .me5 .me-sec{margin-top:16px;border:0;border-radius:16px;background:var(--surface);box-shadow:none}
 .me5 .me-sec>h3{margin:0 0 6px!important;padding:16px 0 0;background:none;color:var(--ink);font:800 18px/1.1 var(--f-display);font-size:18px!important;letter-spacing:.02em!important;font-style:italic;text-transform:uppercase;}
 .me5 .me-sec>p.muted{font-size:13px;line-height:1.4}
-.me5 .me-sec .board{border:0;background:none;box-shadow:none}
-.me5 .rkt.wkt tr.best td:first-child{padding-left:10px}
-.me5 .rkt:not(.wkt) th{white-space:normal;line-height:1.15;vertical-align:bottom}
-.me5 .rkt:not(.wkt) td>small{display:block;margin-top:3px;font-size:12px}
 @media (prefers-reduced-motion:reduce){.me5-cta:active,.me5-save:active{transform:none}}
 /* v968 theme pass: the screens the 5B redesign did not rebuild get its look. Flat surfaces, quiet italic section titles
    (no colored underline), list rows like the Me tab, blue for selected, gold only for the main action, wins and scores. */
@@ -362,3 +358,55 @@ p.empty{border:0}
 .t2-rm .t2-rk.m1,.t2-rm .t2-rk.m2,.t2-rm .t2-rk.m3{font:800 17px/1 var(--f-display)}
 .t2-rm .t2-rk.k4{font-size:11px;letter-spacing:-.03em}
 .t2-rm .t2-rk.m1{color:var(--accent)}.t2-rm .t2-rk.m2{color:#C9D3E0}.t2-rm .t2-rk.m3{color:#D69A6A}
+
+/* owner Dec 8: Me tab rank lists as a leaderboard: thin lines, rank, Jost name (not condensed caps), one truncating stat line, points; your row tinted blue */
+.mrk{list-style:none;margin:8px 0 0;padding:0}
+.mrk-r{display:grid;grid-template-columns:22px 32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 6px}
+.mrk-r+.mrk-r{border-top:1px solid var(--line)}
+.mrk-r.me{border-radius:10px;border-top-color:transparent;background:rgba(47,107,255,.12);box-shadow:inset 3px 0 0 var(--bar)}
+.mrk-r.me+.mrk-r{border-top-color:transparent}
+.mrk-n{font:800 16px/1 var(--f-display);color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.mrk-r .av{width:32px!important;height:32px!important;font-size:12px}
+.mrk-w{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mrk-nm{display:flex;align-items:center;gap:6px;min-width:0}
+.mrk-nm b,.mrk-nm .nmt{min-width:0;font:600 15px/1.15 var(--f-body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrk-nm .vt,.mrk-nm .inj{flex:none;font-size:10px;padding:2px 6px}
+.mrk-nm .vt.tw{display:none}
+.mrk-you{flex:none;padding:2px 6px;border-radius:5px;background:var(--bar);color:#fff;font:800 10px/1.1 var(--f-display);font-style:normal;text-transform:uppercase;letter-spacing:.04em}
+.mrk-w small{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;line-height:1.2;color:var(--muted);white-space:nowrap}
+.mrk-w small span{overflow:hidden;text-overflow:ellipsis}
+.mrk-w .slogo{flex:none;width:14px;height:14px;margin:0;vertical-align:0}
+.mrk-p{text-align:right;font-variant-numeric:tabular-nums}
+.mrk-p b{display:block;font:800 20px/1 var(--f-display);color:var(--ink)}
+.mrk-p small{display:block;margin-top:3px;font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* week-by-week and per-game averages as a box score: quiet header, tight tabular rows, gold best game, totals in a ruled footer */
+.bxs{width:100%;margin-top:6px;border-collapse:collapse;font:500 14px/1.2 var(--f-body);font-variant-numeric:tabular-nums}
+.bxs th{padding:0 3px 6px!important;border-bottom:1px solid #2B4271;text-align:right;vertical-align:bottom;white-space:normal;line-height:1.05!important;color:var(--muted)!important;font:800 11px/1 var(--f-display)!important;letter-spacing:.06em!important;text-transform:uppercase}
+.bxs td{padding:7px 3px;text-align:right;white-space:nowrap;color:var(--ink)}
+.bxs tbody tr+tr td{border-top:1px solid rgba(26,45,82,.7)}
+.bxs th:first-child,.bxs td.rl{text-align:left;padding-left:6px!important}
+.bxs td.rl b{display:inline-block;min-width:16px;font:800 15px/1 var(--f-display)}
+.bxs td.rl .wl-l{display:inline;margin:0 0 0 6px;font:600 11px/1 var(--f-body);color:var(--muted)}
+.bxs td.rl .wl{font:800 11px/1 var(--f-display)}
+.bxs .bp{padding-right:6px!important}
+.bxs td.bp b{font:800 16px/1 var(--f-display);color:var(--ink)}
+.bxs tr.dim td{padding-top:4px;padding-bottom:4px;color:var(--muted);font-size:12px}
+.bxs tr.dim td.rl b{font-size:13px;color:var(--muted)}
+.bxs tr.best td{background:rgba(255,194,61,.15);color:#FFE3A1}
+.bxs tr.best td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.bxs tr.best td.bp b{color:var(--accent)}
+.bxs-best{margin-right:6px;font:800 10px/1 var(--f-display);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);vertical-align:2px}
+.bxs tfoot td{background:var(--surface2);color:var(--muted)}
+.bxs tfoot tr.bx-tot td{border-top:2px solid #2B4271;color:var(--ink);font-weight:700}
+.bxs tfoot td.rl{font:800 12px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+.bxs tfoot tr:last-child td:first-child{border-bottom-left-radius:8px}.bxs tfoot tr:last-child td:last-child{border-bottom-right-radius:8px}
+/* averages: you vs your school vs the section; your column is the bright one, the gaps sit on the same line */
+.bxa th{text-align:right;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.bxa td.rl{font-weight:600;color:var(--ink)}
+.bxa .you{color:var(--ink)!important;font-weight:800}
+.bxa td.you{font:800 16px/1 var(--f-display)}
+.bxa td{color:var(--muted)}
+.bxa td small{margin-left:5px;font-size:11px;font-weight:600}
+.bxa td small.up{color:var(--pos)}.bxa td small.dn{color:var(--neg)}
+.bxa tfoot tr.bx-tot td.you{color:var(--accent)!important;font-size:18px}

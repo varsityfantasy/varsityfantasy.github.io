@@ -259,3 +259,34 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 .adr-s p{margin:6px 0 16px;font:400 14px/1.4 var(--f-body);color:var(--muted)}
 .adr-go{width:100%;min-height:50px;font-size:19px}
 .adr-no{display:block;width:100%;margin-top:6px;padding:12px;border:0;background:none;color:var(--muted);font:600 14px var(--f-body);cursor:pointer}
+/* owner (Dec 8): Shop packs are a 2-column grid like the Locker's "Packs to open"; the description sits inside Odds; an unaffordable pack gets a quiet grey "Need N more" */
+.lk-packs.sh-packs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sh-packs .lk-pack{padding:10px 10px 12px;gap:4px;min-width:0}.sh-packs .lk-pack.lk-cards{display:flex;margin-top:0}   /* the Player + Team pack key "cards" collides with the Locker card grid .lk-cards */
+.sh-packs .lk-pack .lk-art{width:100%;height:auto;aspect-ratio:140/208;margin:0 0 4px}
+.sh-packs .lk-pack h3{margin:2px 0 0;font:800 .95rem/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.sh-packs .lk-ct{font-size:.72rem;color:var(--muted);line-height:1.25}
+.sh-packs .lk-odds{font-size:.74rem;margin:2px 0 4px}.sh-packs .lk-odds summary{text-align:center}
+.sh-packs .lk-odds>p{margin:6px 0;font-size:.74rem;line-height:1.35}
+.sh-packs .lk-pr{margin-top:auto;font:800 .82rem/1 var(--f-display);color:var(--muted);letter-spacing:.02em;text-transform:uppercase}
+.sh-packs .lk-pack .btn{margin-top:auto;min-height:38px;padding:8px 6px;font-size:.88rem}
+.sh-packs .lk-pr+.btn{margin-top:4px}
+.sh-packs .btn.lk-need:disabled{opacity:1;background:var(--surface2)!important;color:var(--muted)!important;border:1px solid var(--line)!important;box-shadow:none!important;background-image:none!important}
+@media (hover:hover){.sh-packs .lk-pack:hover .lk-art{transform:translateY(-3px) rotate(-1deg)}}
+/* owner (Dec 8): Get tokens sheet (markup in js/38 tokOpen). The balance is the one loud thing (white scoreboard number); earn methods are a quiet
+   divided list with their real amounts in green; gold is only on the invite Share button. Scoped with :has so the trophy/gift sheets keep their look. */
+.tok-sheet:has(>.tok-bal) .tok-bal{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:8px;margin:2px 0 6px;padding:0 0 16px;border-bottom:1px solid var(--line)}
+.tok-sheet:has(>.tok-bal) .tok-bal small:first-child{grid-column:1/-1;font-size:.82rem;color:var(--muted)}
+.tok-sheet:has(>.tok-bal) .tok-bal b{font:900 4.6rem/.9 var(--f-display);color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tok-sheet:has(>.tok-bal) .tok-bal small:last-child{font:800 1.05rem/1 var(--f-display);text-transform:uppercase;color:var(--muted);letter-spacing:.03em}
+.tok-sheet:has(>.tok-bal) .refc,.tok-sheet:has(>.tok-bal) .tok-opt,.tok-sheet:has(>.tok-bal) .rw{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:14px 0!important}
+.tok-sheet:has(>.tok-bal) .refc-h b,.tok-sheet:has(>.tok-bal) .rw-h b,.tok-sheet:has(>.tok-bal) .tok-opt b{font:800 1.02rem/1.15 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.tok-sheet:has(>.tok-bal) .refc-h em,.tok-sheet:has(>.tok-bal) .tok-opt.tok-ad em{background:none!important;padding:0!important;color:var(--pos)!important;font:900 1.1rem/1 var(--f-display)}
+.tok-sheet:has(>.tok-bal) .refc p{color:var(--muted);opacity:1}.tok-sheet:has(>.tok-bal) .refc p b{color:var(--ink)}
+.tok-sheet:has(>.tok-bal) .tok-ic{width:34px;height:34px;border-radius:50%;background:var(--surface2)!important;color:var(--muted)!important}
+.tok-sheet:has(>.tok-bal) .tok-opt.tok-ad .tok-ic{color:var(--pos)!important}
+.tok-sheet:has(>.tok-bal) .tok-opt.tok-ad:not(:disabled):active{background:var(--surface2)!important}
+.tok-sheet:has(>.tok-bal) .tok-opt small{color:var(--muted);opacity:1}
+.tok-sheet:has(>.tok-bal) .rw li b{color:var(--pos);font:800 .92rem/1 var(--f-display)}
+.tok-sheet:has(>.tok-bal) .rw li .tk-v b{color:var(--ink)}
+.tok-sheet:has(>.tok-bal) .rw li.ok b{color:var(--muted)}
+.tok-sheet:has(>.tok-bal)>p.muted{margin:12px 0 0;font-size:.78rem}

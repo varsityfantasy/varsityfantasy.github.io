@@ -25,14 +25,6 @@ html,body{overscroll-behavior-y:none}
 .pill.pending{color:var(--muted)} .pill.approved{color:var(--pos)} .pill.rejected{color:var(--neg)}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
 
-/* my stats */
-.rkt td,.rkt th{padding:12px 12px 12px 0}
-.rkt th{color:var(--muted);}
-.rkt .rc{display:flex;flex-direction:column}
-.rkt .rc b{font:800 2rem/1 var(--f-display)}
-.rkt .rc small{font-size:.82rem}
-.rkt td.rl{font-weight:700}
-.rkt.wkt td,.rkt.wkt th{padding:9px 4px 9px 0;text-align:right;white-space:nowrap}.rkt.wkt td.muted{text-align:right}.rkt.wkt td:first-child,.rkt.wkt th:first-child{text-align:left}.rkt.wkt tr.sumrow td{border-top:1px solid var(--line)}.rkt.wkt tr.dim td{color:var(--muted)}
 
 .pform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .row.me{background:var(--tint)}

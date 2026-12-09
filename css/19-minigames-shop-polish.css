@@ -66,9 +66,6 @@
 .mg-v2 .rco-wg.pick{max-width:none;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--surface2);text-align:left;align-items:flex-start}
 .mg-v2 .rco-wg.pick small{font:400 13px/1.4 var(--f-body)}
 .mg-v2 .rco-modes>.btn:not(:first-child){background:transparent;color:var(--ink);border:1px solid var(--line)}
-.mg-v2 .bt-rec{gap:0;padding:14px;text-align:left}
-.mg-v2 .bt-rc{gap:5px;padding:0 12px}.mg-v2 .bt-rc:first-child{padding-left:0}.mg-v2 .bt-rc+.bt-rc{border-left:1px solid var(--line)}
-.mg-v2 .bt-rc b{font:800 24px/1 var(--f-display);color:var(--ink)}
 .mg-v2 .bt-paused{text-align:left}
 .mg-v2 .bt-paused .empty{padding:0;border:0;background:none;text-align:left;font:400 14px/1.4 var(--f-body)}
 .mg-v2 .bt-paused .btn{display:block;width:100%;height:46px;font-size:18px;line-height:26px}
@@ -189,13 +186,17 @@
 @media (min-width:600px){.cmp-top:has(.cmp-pl.empty) .cmp-vs{padding:0 4px;justify-self:center}}
 
 /* Pick 'em / Player props, under the header: one heading style, a scoreboard record strip, quiet empty state */
-.mg-v2 .act-picks.act-0{padding-top:12px;padding-bottom:12px}
-.mg-v2 .act-picks.act-0>.qh{margin:0}
-.mg-v2 .bt-rec{padding:12px 6px;text-align:center}
-.mg-v2 .bt-rc,.mg-v2 .bt-rc:first-child{align-items:center;padding:0 6px}
-.mg-v2 .bt-rc b{font-size:26px}
-.mg-v2 .bt-rc-wl.on b{color:var(--accent)}
-.mg-v2 .bt-rc small{font:800 12px/1.1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+/* owner Dec 8: your record is one gold % (the loud number) with the count and right-wrong as quiet lines beside it. Markup (js/18 recordCard): Predicted, Right-wrong, Correct */
+.mg-v2 .bt-rec{grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:16px;row-gap:4px;align-items:center;padding:14px 16px;text-align:left}
+.mg-v2 .bt-rc{gap:0;padding:0;border:0}
+.mg-v2 .bt-rc:nth-child(3){grid-column:1;grid-row:1/3}
+.mg-v2 .bt-rc:nth-child(3) b{font:italic 900 52px/.85 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.mg-v2 .bt-rc:nth-child(3) small{margin-top:6px;font:500 13px/1.2 var(--f-body);color:var(--muted)}
+.mg-v2 .bt-rc:nth-child(-n+2){grid-column:2;flex-direction:row;align-items:baseline;justify-content:flex-end;gap:6px}
+.mg-v2 .bt-rc:nth-child(2){grid-row:1}.mg-v2 .bt-rc:nth-child(1){grid-row:2}
+.mg-v2 .bt-rc:nth-child(-n+2) b{font:800 22px/1 var(--f-display);color:var(--ink);font-variant-numeric:tabular-nums}
+.mg-v2 .bt-rc:nth-child(-n+2) small{font:400 13px/1 var(--f-body);color:var(--muted);text-transform:lowercase}
+/* Play home: no Over/Under buttons on the Player Props tile while lines are paused (the tile just links to Player Props) */
 .mg-v2 .adv-top b{font:italic 800 18px/1.1 var(--f-display)!important;letter-spacing:.02em;text-transform:uppercase}
 .mg-v2 .adv-top i{color:var(--muted);font-style:normal}
 .mg-v2 .bt-res .bt-r{margin:0;padding:10px 0;border:0;border-radius:0;border-top:1px solid var(--line);background:none}
@@ -204,3 +205,5 @@
 .mg-v2 .bt-res .bt-r .d{font:800 17px/1 var(--f-display);min-width:44px;text-align:right}
 .mg-v2 .bt-res .bt-r.won .d{color:var(--pos)}.mg-v2 .bt-res .bt-r.lost .d{color:var(--neg)}
 .mg-v2 .adv>.adv-top{padding:2px 0;border:0;border-radius:0;background:none;box-shadow:none}
+/* owner Dec 8: darker look is the main theme. Selected tabs, segments and filter chips use the dark tint pill (as on Players/Scores); blue stays for live/links/YOU. */
+.pr-seg button[aria-pressed=true],.pr-sw button[aria-pressed=true],.me5 .me-pp.on,.me5 .me-pp[aria-pressed=true],.me5-tools .chip[aria-pressed=true],.lk-seg button[aria-selected="true"],.pr-bt[aria-pressed=true],body[data-view=groups] .wks .chip[aria-pressed="true"],.fg-seg .chip[aria-pressed=true],.mk-row .chip[aria-pressed=true],.tm-tabs .chip[aria-pressed=true],.gm-divs .chip[aria-pressed=true],.gpl .chip[aria-pressed=true],.lk-ty .chip[aria-pressed=true],.card>.qh .chips .chip[aria-pressed=true],.lg5-seg button[aria-selected="true"],.chips .chip[aria-pressed=true]{background:var(--tint)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}

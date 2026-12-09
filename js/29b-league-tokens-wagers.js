@@ -14,6 +14,9 @@ function lgDead(){const k=_rev+':'+_lgV;if(_lgdK===k&&_lgdS)return _lgdS;const s
   if(s.size)for(const d of Object.values(S.picks||{}))for(const [gid,e] of Object.entries((d&&d.lgb)||{}))if(e&&+e.w)s.delete(gid);   /* a pot already won is never refunded */
   _lgdK=k;return _lgdS=s}
 const lgPot=gid=>{if(lgDead().has(gid))return 0;let t=0;for(const d of Object.values(S.picks||{})){const e=d&&d.lgb&&d.lgb[gid];if(e&&!e.r)t+=+e.a||0}return t};
+/* owner (Dec 2026): the buy-in is set only when the league is created, never edited after. A fee only counts if it is one of LG_BUYS
+   and the creator paid that same amount (so a value added or changed later on the league doc never charges anyone). */
+const lgBuy=g=>{const v=+(g&&g.buy)||0;if(!v||!LG_BUYS.includes(v))return 0;const c=g.cb||g.ownerId;if(c===ME.uid)return v;const e=lgOf(c,'lgb')[g.id];return e&&+e.a===v?v:0};
 const lgPaid=(u,gid)=>{const e=lgOf(u,'lgb')[gid];return !!(e&&+e.a&&!e.r)};
 /* buy-ins only while the season has 2+ weeks left, so there is a season to win */
 const lgBuyOk=()=>CURW()<WEEKS-1;
@@ -74,7 +77,7 @@ const lgBal=()=>Math.max(0,Math.floor(bank(ME.uid)));
 function lgSave(k,id,x){const me=S.picks[ME.uid]||{},old=(me[k]||{})[id];S.picks[ME.uid]=Object.assign({},me,{[k]:Object.assign({},me[k]||{},{[id]:x&&typeof x==='object'?Object.assign({},old&&typeof old==='object'?old:{},x):x})});_lgV++;
   return upsert('picks/'+ME.uid,{[k]:{[id]:x}})}
 /* pay a league's buy-in (once: an unrefunded stake is never charged again) */
-async function lgPay(g){const buy=+g.buy||0;if(!buy||!lgCan())return true;if(lgPaid(ME.uid,g.id))return true;
+async function lgPay(g){const buy=LG_BUYS.includes(+g.buy)?+g.buy||0:0;if(!buy||!lgCan())return true;if(lgPaid(ME.uid,g.id))return true;
   if(lgBal()<buy)return false;
   try{await lgSave('lgb',g.id,{a:buy,t:NOW(),o:g.ownerId||'',r:0})}catch(_){return false}return true}
 /* runs on every data change: commissioner rewards, buy-ins still owed, the champion's pot, finished wagers */
@@ -87,7 +90,7 @@ function lgClaim(){
     const nw=Object.keys(g.members).filter(u=>u!==me&&!(lgr[g.id]||{})[u]);if(nw.length){sig.push('r'+g.id+nw.join());jobs.push(['lgr',g.id,Object.fromEntries(nw.map(u=>[u,NOW()])),`+${LG_REW*nw.length} tokens · ${nw.length===1?nm(nw[0])+' joined':nw.length+' friends joined'} ${g.name}`])}}
   for(const g of Object.values(S.groups||{})){if(!g||!g.id||!g.members||!g.members[me]||!(+g.buy))continue;
     const e=lgOf(me,'lgb')[g.id];
-    if(!lgPaid(me,g.id)&&!(e&&+e.w)&&lgBal()>=+g.buy){sig.push('b'+g.id);jobs.push(['lgb',g.id,{a:+g.buy,t:NOW(),o:g.ownerId||'',r:0},`Buy-in paid · ${(+g.buy).toLocaleString()} tokens · ${g.name}`])}
+    const fee=lgBuy(g);if(fee&&!lgPaid(me,g.id)&&!(e&&+e.w)&&lgBal()>=fee){sig.push('b'+g.id);jobs.push(['lgb',g.id,{a:fee,t:NOW(),o:g.ownerId||'',r:0},`Buy-in paid · ${fee.toLocaleString()} tokens · ${g.name}`])}
     let ch=null;try{ch=lgChamp(g)}catch(_){}
     if(ch===me&&!(e&&+e.w)){const pot=lgPot(g.id);if(pot>0){sig.push('w'+g.id);jobs.push(['lgb',g.id,{w:pot,wt:NOW()},`You won ${g.name} · +${pot.toLocaleString()} tokens`])}}}
   for(const k of Object.keys(lgOf(me,'lgw'))){let x=null;try{x=wgState(me,k)}catch(_){}

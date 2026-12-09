@@ -2,12 +2,13 @@
 # One-command release. Usage (from ~/varsity):
 #   tools/ship.sh "what changed" js/foo.js css/bar.css ...
 # Does: pull, bump version, rebuild basketball, syntax check, sanity checks,
-# HISTORY line, commit (explicit paths only), pull, push. Stops on the first failure.
+# click-through test, HISTORY line, commit (explicit paths only), pull, push. Stops on the first failure.
 set -e
 cd "$(dirname "$0")/.."
 [[ -z "$1" ]] && { echo 'usage: tools/ship.sh "what changed" <changed files...>'; exit 1; }
 MSG="$1"; shift
 git pull --rebase --autostash
+[[ -n "$NO_SMOKE" ]] || tools/preview/smoke.py   # click-through of both sports; NO_SMOKE=1 to skip
 python3 tools/ovr/bump.py
 python3 tools/make_basketball.py
 python3 tools/preview/check_syntax.py

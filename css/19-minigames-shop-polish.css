@@ -1,0 +1,206 @@
+/* v1003 minigame screens in the current Play look (viewMini wraps every game screen in .mg-v2): flat surfaces, left-set jersey titles,
+   one flat gold action, stats on lines instead of boxed tiles, t2-style mode tabs. Only the look: no markup the games read is changed. */
+.mg-v2{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mg-v2 .card{padding:14px;gap:10px;border:0;border-radius:16px;background:var(--surface);box-shadow:none}
+.mg-v2 .card h3{margin:0;font:900 italic 20px/1.05 var(--f-display);font-size:20px!important;font-weight:900!important;letter-spacing:.01em!important;text-transform:uppercase;color:var(--ink);text-align:left}
+.mg-v2 .fg-card>h3,.mg-v2 .rc-card>h3,.mg-v2 .rc-card>.qh h3,.mg-v2 .fc-hero>.qh h3,.mg-v2 .fg-card>.qh h3{font-size:26px!important;line-height:1}
+.mg-v2 .fg-card,.mg-v2 .rc-card{text-align:left}
+.mg-v2 .qh>.muted,.mg-v2 .muted{font-family:var(--f-body)}
+.mg-v2 .card>p.muted,.mg-v2 .card>.muted{margin:0;font:400 14px/1.4 var(--f-body);color:var(--muted);text-align:left!important}
+/* mode tabs (Daily challenge / Unlimited, 5 Card Draw weeks): the t2 tab look */
+.mg-v2 .fg-seg{justify-content:flex-start;gap:2px!important;margin:0 0 0 -2px;padding:0;border-radius:0;background:none;flex-wrap:nowrap}
+.mg-v2 .card .chips .chip{flex:none;min-width:0;min-height:0;height:32px;padding:0 10px!important;font-size:15px!important;letter-spacing:.05em!important;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--muted);font:800 15px/32px var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+.mg-v2 .card .chips .chip[aria-pressed="true"],.mg-v2 .card>.qh .chips .chip[aria-pressed="true"]{background:var(--tint);color:var(--ink);box-shadow:none}
+.mg-v2 .fg-note{margin:0;font:400 14px/1.4 var(--f-body);color:var(--muted)}
+.mg-v2 .fg-prize{margin:0;padding:0;border-radius:0;background:none;font:400 13px/1.45 var(--f-body);color:var(--muted)}
+.mg-v2 .fg-prize b{color:var(--ink);font-weight:600}
+/* your best / tries / streak: one strip divided by thin lines */
+.mg-v2 .fc-bar{gap:0;margin:2px 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mg-v2 .fc-bar>div{min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:0 12px;border:0!important;border-radius:0;background:none!important;text-align:left}
+.mg-v2 .fc-bar>div:first-child{padding-left:0}
+.mg-v2 .fc-bar>div+div{border-left:1px solid var(--line)!important}
+.mg-v2 .fc-bar small{display:block;font:500 12px/1.2 var(--f-body);color:var(--muted);text-transform:none;letter-spacing:0}
+.mg-v2 .fc-bar b{display:block;margin-top:5px;font:800 24px/1 var(--f-display);color:var(--ink)}
+.mg-v2 .fg-gold{justify-content:flex-start;margin:0;padding:10px 12px;border-radius:12px;background:var(--surface2)!important;font:400 13px/1.3 var(--f-body)}
+.mg-v2 .fg-gold.on{background:color-mix(in srgb,var(--accent) 12%,var(--surface2))!important}
+/* buttons: flat, squared like .t2-go; the first action in a deal row fills the width */
+.mg-v2 .btn{min-height:42px;padding:10px 16px;border-radius:12px!important;background:var(--accent);box-shadow:none;color:var(--accent-ink);font:800 16px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+.mg-v2 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.mg-v2 .btn.sm{min-height:32px;padding:6px 12px;font-size:14px}
+.mg-v2 .btn:disabled{opacity:.5}
+.mg-v2 .fc-deal{padding:2px 0 0;text-align:left;display:flex;flex-direction:column;gap:8px}
+.mg-v2 .fc-deal>.btn,.mg-v2 .rco-modes>.btn:first-child{display:block;width:100%;height:46px;font-size:18px}
+.mg-v2 .rco-modes,.mg-v2 .rco-join{max-width:none;margin-left:0;margin-right:0}
+.mg-v2 .rco-in{border-radius:12px;background:var(--surface2);border-color:var(--line)}
+.mg-v2 .hint{margin:0;font:400 13px/1.4 var(--f-body);color:var(--muted);text-align:left}
+/* leaderboards: rows on hairlines, gold rank for you */
+.mg-v2 .bt-board .bt-h{padding:9px 0!important;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);font:500 15px/1.2 var(--f-body)}
+.mg-v2 .bt-board .qh+.bt-h,.mg-v2 .bt-board .tk-sub+.bt-h{border-top:0}
+.mg-v2 .bt-board .bt-h>b:last-child,.mg-v2 .bt-board .bt-h>.tk-v b{font:800 18px/1 var(--f-display);letter-spacing:.02em}
+.mg-v2 .bt-board .rk{display:inline-block;min-width:20px;color:var(--muted);font:800 16px/1 var(--f-display)!important}
+.mg-v2 .bt-board .bt-h.me .rk{color:var(--accent)}
+.mg-v2 .tk-board .bt-h.me{border-left:0;padding-left:0!important;background:none}
+/* Ring Chaser draft */
+.mg-v2 .rc-vs{gap:8px;margin:0}
+.mg-v2 .rc-vs>div{padding:10px 8px;border:0;border-radius:12px;background:var(--surface2)}
+.mg-v2 .rc-vs>div.win{box-shadow:inset 0 0 0 2px #2F6BFF}
+.mg-v2 .rc-vs>div.win b{color:var(--accent)}
+.mg-v2 .rc-vs b{font:900 30px/1.05 var(--f-display)}
+.mg-v2 .rc-vs small{font:500 12px/1.2 var(--f-body)}
+.mg-v2 .rc-vs>span{font:800 15px/1 var(--f-display);text-transform:uppercase}
+.mg-v2 .rc-school{margin:0;border:0;border-radius:12px;background:var(--tint)}
+.mg-v2 .rc-school b{font:900 italic 22px/1.05 var(--f-display)}
+.mg-v2 .rc-need{margin:0;font:400 14px/1.4 var(--f-body)}
+.mg-v2 .rc-list{gap:0;padding:0}
+.mg-v2 .rc-p{min-height:56px;padding:8px 2px;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:0;background:none}
+.mg-v2 .rc-p:last-child{border-bottom:0}
+.mg-v2 .rc-p .rc-rk{font:800 16px/1 var(--f-display)}
+.mg-v2 .rc-p .rc-who b{font:600 15px/1.2 var(--f-body)}
+.mg-v2 .rc-pts b{font:800 20px/1 var(--f-display);color:var(--ink)}
+.mg-v2 .rc-ai{margin:0;border:0;background:color-mix(in srgb,#E65B28 12%,var(--surface2))}
+.mg-v2 .rc-slot{border:0;border-radius:10px;background:color-mix(in srgb,var(--surface2) 55%,transparent)}
+.mg-v2 .rc-slot.on{background:var(--surface2)}
+.mg-v2 .rc-sl{border-radius:6px;background:var(--tint);color:var(--muted)}
+.mg-v2 .rc-card>.btns{justify-content:flex-start!important;margin-top:0!important}
+.mg-v2 .rc-card>p.muted{text-align:left!important}
+.mg-v2 .rco-wg.pick{max-width:none;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--surface2);text-align:left;align-items:flex-start}
+.mg-v2 .rco-wg.pick small{font:400 13px/1.4 var(--f-body)}
+.mg-v2 .rco-modes>.btn:not(:first-child){background:transparent;color:var(--ink);border:1px solid var(--line)}
+.mg-v2 .bt-rec{gap:0;padding:14px;text-align:left}
+.mg-v2 .bt-rc{gap:5px;padding:0 12px}.mg-v2 .bt-rc:first-child{padding-left:0}.mg-v2 .bt-rc+.bt-rc{border-left:1px solid var(--line)}
+.mg-v2 .bt-rc b{font:800 24px/1 var(--f-display);color:var(--ink)}
+.mg-v2 .bt-paused{text-align:left}
+.mg-v2 .bt-paused .empty{padding:0;border:0;background:none;text-align:left;font:400 14px/1.4 var(--f-body)}
+.mg-v2 .bt-paused .btn{display:block;width:100%;height:46px;font-size:18px;line-height:26px}
+.mg-v2 .fc-bar{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))!important}
+/* 10-0 draft: flat gold Simulate, no glow loop; the defense button stays red but flat */
+.mg-v2 .sim-go{min-height:56px;border-radius:12px;background:var(--accent)!important;color:var(--accent-ink)!important;box-shadow:none;animation:none;font-size:20px!important}
+.mg-v2 .sim-go:disabled{opacity:.45}
+.mg-v2 .sim-next{min-height:50px;border-radius:12px;box-shadow:none}
+.mg-v2 .sim-next.def{background:#E11D48!important;border-color:#E11D48!important}
+.mg-v2 .sim-ch{border-radius:12px}
+.mg-v2 .sim-gobar{background:var(--surface)}
+.mg-v2 .sim-sch{gap:0;padding:0}
+.mg-v2 .sim-sc{border:0;border-radius:0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:none;padding:10px 2px}
+.mg-v2 .sim-sc[aria-pressed="true"]{background:var(--tint);border-radius:10px;box-shadow:inset 0 0 0 2px #2F6BFF}
+.mg-v2 .bt-amt{border-radius:12px;font-family:var(--f-body)}
+.mg-v2 .btns>.btn.ghost,.mg-v2 .btn.ghost.sm{border-radius:12px}
+/* 10-0 season: week results on hairlines, W/L in the score colour */
+.mg-v2 .sim-season .bt-r{margin:0;padding:10px 0;border:0;border-radius:0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:none;font:500 15px/1.2 var(--f-body)}
+.mg-v2 .sim-season .bt-r b:first-child{font-weight:500}
+.mg-v2 .sim-season .bt-r small{font:800 16px/1 var(--f-display);letter-spacing:.02em}
+.mg-v2 .sim-season .bt-r.won small{color:var(--pos)}.mg-v2 .sim-season .bt-r.lost small{color:var(--neg)}
+.mg-v2 .sim-season>.btns .btn{width:100%;height:46px;font-size:18px}
+/* 5 Card Draw hand: Lock in hand is the one gold action; respins go quiet */
+.mg-v2 .btn[data-act="fcRedraw"]{background:var(--tint);color:var(--ink);border:0}
+.mg-v2 .btn[data-act="fcLock"]{display:block;width:100%;height:46px;font-size:18px}
+/* v1005 (owner): masthead names the page, so Shop/Locker drop their title; the (i) sits at the right of the "< Me" row */
+.hd-row{display:flex;flex-wrap:wrap;align-items:center;min-height:32px;margin:0 0 6px}.hd-row .t2-back{margin:0}
+.hd-row .head.hd-min{display:contents}.hd-row .hd-min h2{margin:0 0 0 auto;font-size:0!important}.hd-row .hd-min h2 .ib{margin:0;vertical-align:0}
+.hd-row .ib-pop{flex:1 0 100%}
+/* Shop: one card holding gift, invite and ad rows */
+.sh-free{display:flex;flex-direction:column;padding:4px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important}
+.sf-row{display:flex;align-items:center;gap:12px;padding:12px 0}.sf-row+.sf-row{border-top:1px solid var(--line,#22344B)}
+.sf-row>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.sf-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,194,61,.12);color:#FFC23D}
+.sf-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sf-wk{margin:0;padding:10px 0 12px;border-top:1px solid var(--line,#22344B);font-size:12.5px;line-height:1.35;color:var(--muted)}.sf-wk b{color:var(--ink);font-weight:600;white-space:nowrap}
+/* Locker: slim collection progress line */
+.lk-prog{margin:12px 0;padding:0 2px}.lk-pl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.lk-pl b{font:600 14px/1.2 var(--f-body);color:var(--ink)}.lk-pl em{font-style:normal;color:var(--muted);font-weight:500;margin-left:4px}.lk-pl small{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.lk-bar{height:6px;border-radius:6px;background:var(--surface2,rgba(255,255,255,.08));overflow:hidden}.lk-bar i{display:block;height:100%;min-width:0;border-radius:6px;background:#FFC23D}
+/* v1013 (owner): Share your rank card sits right under the card, above More ranks, as a solid button (it no longer fades to an outline when the invite card shows) */
+.me5 .me5-save.me5-save2,.me5:has(.inv6) .me5-save.me5-save2{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;margin:12px 0 4px;background:#2F6BFF;color:#fff;box-shadow:0 6px 18px rgba(47,107,255,.35);font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.me5-save2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.me5-save2+.me5-ig{margin:0 0 6px}
+
+/* v1014: Props / Pick 'em top */
+.pr-hd{position:relative;overflow:hidden;margin:10px 0 12px;padding:14px 14px 16px;border-radius:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 22%,var(--surface)),var(--surface) 85%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pc) 30%,transparent)}
+.pr-hd.pr-props{--pc:#2F6BFF}.pr-hd.pr-picks{--pc:#1D9BF0}
+.pr-sw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(5,12,26,.55)}
+.pr-sw button{display:flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:999px;background:none;color:var(--muted);font:800 15px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.pr-sw svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pr-sw button[aria-pressed=true]{background:#2F6BFF;color:#fff}
+.pr-hd h2{margin:14px 0 4px;font:900 italic 38px/.9 var(--f-display)!important;text-transform:uppercase}
+.pr-hd p{margin:0;font:400 14px/1.4 var(--f-body);color:#B9C6DB;max-width:28em}
+.mg-v2 .bf-bar{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:0 0 12px;padding:0;background:none;box-shadow:none;border:0;scrollbar-width:none}
+.mg-v2 .bf-bar::-webkit-scrollbar{display:none}
+.mg-v2 .bf-bar .fld{flex:none}
+.mg-v2 .bf-bar .fld>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mg-v2 .bf-bar select{width:auto;min-height:36px;padding:0 30px 0 14px;border-radius:999px;border:1px solid var(--line);background-color:var(--surface);font:600 13px/1 var(--f-body);color:var(--ink)}
+.mg-v2 .bf-bar .btn{flex:none;grid-column:auto;min-height:36px;border-radius:999px}
+.mg-v2 .bf-bar{justify-content:flex-start}.mg-v2 .bf-bar .fld{margin:0!important;width:auto!important}
+
+/* ===== owner Dec 8 tidy-up ("these pages don't look nice"): mock draft settings, Me rank lists, Players of the Week,
+   Compare players, and the area under the Pick 'em / Player props header. Layout and type only. ===== */
+/* Mock draft settings: one row per setting, label left, control right; every label in the same jersey caps */
+.mk-set .mk-row{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:10px;margin:0 0 8px}
+.mk-set .mk-row>small,.mk-set .lg-area legend{font:800 13px/1 var(--f-display)!important;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;color:var(--muted)!important}
+.mk-set .mk-row .chips{padding:2px;border-radius:10px}
+.mk-set .mk-row .chip{min-height:34px;border-radius:8px;font:800 14px/1 var(--f-display)!important;letter-spacing:.04em;text-transform:uppercase}
+.mk-set .lg-area{margin:0 0 4px}
+.mk-set .lg-area legend{float:left;width:84px;margin:0;padding-top:13px;line-height:1}
+.mk-set .lg-ar-seg{margin:0 0 8px 94px;padding:2px;border-radius:10px}
+.mk-set .lg-ar-seg span{height:34px;line-height:34px;border-radius:8px;font-size:13px;letter-spacing:.03em}
+.mk-set .lg-ar-f{clear:both;margin:0 0 6px;padding-left:12px;border-radius:10px}
+.mk-set .lg-ar-f>span{width:76px;font:800 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.mk-set .lg-ar-f select{height:40px;font-size:15px}
+.mk-set .lg-ar-n{clear:both;font-size:12px}
+.mk-set .bt-go{display:flex;gap:8px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.mk-set .bt-go .btn{flex:1 1 0;min-width:0;margin:0}
+.mk-set>p.muted{margin:10px 0 0;font-size:12px;line-height:1.4}
+
+/* Me tab rank lists (school and section): compact rows, one stat line that truncates */
+.me-sec .row.me-rk{grid-template-columns:22px 32px minmax(0,1fr) auto;gap:1px 10px;padding:8px 10px;border-radius:10px}
+.me-sec .row.me-rk .rk{font-size:15px!important;font-weight:800}
+.me-sec .row.me-rk .av{width:32px!important;height:32px!important;font-size:12px}
+.me-sec .row.me-rk .who{flex-direction:row;align-items:center;gap:6px;min-width:0}
+.me-sec .row.me-rk .who b,.me-sec .row.me-rk .who .nmt{min-width:0;font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-sec .row.me-rk .who .vt{flex:none;font-size:10px;padding:2px 6px}
+.me-sec .row.me-rk .ln{grid-area:ln;display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;line-height:1.2;color:var(--muted);white-space:nowrap}
+.me-sec .row.me-rk .ln>span,.me-sec .row.me-rk .ln{overflow:hidden;text-overflow:ellipsis}
+.me-sec .row.me-rk .ln .slogo{flex:none;width:14px;height:14px;margin:0;vertical-align:0}
+.me-sec .row.me-rk .pt{text-align:right}
+.me-sec .row.me-rk .pt b{font:800 19px/1 var(--f-display)}
+.me-sec .row.me-rk .pt small{display:block;margin-top:2px;font-size:11px;color:var(--muted)}
+.me-sec .row.me-rk.me .who b::after{font-size:10px;padding:2px 6px;margin-left:6px}
+
+/* Players of the Week: three identical rows; #1 is marked by its gold rank and gold points only */
+.pw-card .pw-r,.pw-card .pw-r.gold,.pw-card .pw-r.silver{gap:10px;margin:0;padding:10px 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:none!important;box-shadow:none!important;animation:none!important}
+.pw-card .pw-body .pw-r:first-child{border-top:0}
+.pw-card .pw-k,.pw-card .gold .pw-k,.pw-card .silver .pw-k{width:18px;height:auto;background:none!important;box-shadow:none!important;animation:none!important;color:var(--muted);font:800 17px/1 var(--f-display)}
+.pw-card .gold .pw-k{color:var(--accent)}
+.pw-card .pw-nm b,.pw-card .gold .pw-nm b{font-size:15px}
+.pw-card .pw-who small{font-size:12px;opacity:1;color:var(--muted);margin-top:2px}
+.pw-card .pw-pt,.pw-card .gold .pw-pt{font:800 22px/1 var(--f-display);color:var(--ink);background:none;-webkit-background-clip:border-box;background-clip:border-box;filter:none}
+.pw-card .gold .pw-pt{color:var(--accent)}
+.pw-card .pw-pt i{font:600 10px/1 var(--f-body);letter-spacing:.08em;color:var(--muted);opacity:1;margin-top:3px}
+
+/* Compare players, before both are picked: two plain search fields with a small VS between, no boxes */
+.cmp-card>p.muted{margin:2px 0 0;font-size:13px}
+.cmp-top:has(.cmp-pl.empty){margin:10px 0 2px;gap:4px!important}
+.cmp-pl.empty{padding:0!important;border:0!important;background:none!important;border-radius:0}
+.cmp-pl.empty .fld{flex-direction:row;align-items:center;gap:10px;margin:0;text-align:left}
+.cmp-pl.empty .fld>span{flex:none;width:58px;font:800 13px/1 var(--f-display)!important;letter-spacing:.06em!important;text-transform:uppercase;color:var(--muted)}
+.cmp-pl.empty .fld input{flex:1;min-width:0;height:42px}
+.cmp-top:has(.cmp-pl.empty) .cmp-vs{width:auto;height:auto;margin:0;justify-self:start;padding-left:68px}
+.cmp-top:has(.cmp-pl.empty) .cmp-vs::before{display:none}
+.cmp-top:has(.cmp-pl.empty) .cmp-vs b{font:800 12px/1 var(--f-display);letter-spacing:.1em;color:var(--muted);text-shadow:none}
+@media (min-width:600px){.cmp-top:has(.cmp-pl.empty) .cmp-vs{padding:0 4px;justify-self:center}}
+
+/* Pick 'em / Player props, under the header: one heading style, a scoreboard record strip, quiet empty state */
+.mg-v2 .act-picks.act-0{padding-top:12px;padding-bottom:12px}
+.mg-v2 .act-picks.act-0>.qh{margin:0}
+.mg-v2 .bt-rec{padding:12px 6px;text-align:center}
+.mg-v2 .bt-rc,.mg-v2 .bt-rc:first-child{align-items:center;padding:0 6px}
+.mg-v2 .bt-rc b{font-size:26px}
+.mg-v2 .bt-rc-wl.on b{color:var(--accent)}
+.mg-v2 .bt-rc small{font:800 12px/1.1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mg-v2 .adv-top b{font:italic 800 18px/1.1 var(--f-display)!important;letter-spacing:.02em;text-transform:uppercase}
+.mg-v2 .adv-top i{color:var(--muted);font-style:normal}
+.mg-v2 .bt-res .bt-r{margin:0;padding:10px 0;border:0;border-radius:0;border-top:1px solid var(--line);background:none}
+.mg-v2 .bt-res .qh+.bt-r{border-top:0}
+.mg-v2 .bt-res .bt-r b:first-child{font-weight:600}
+.mg-v2 .bt-res .bt-r .d{font:800 17px/1 var(--f-display);min-width:44px;text-align:right}
+.mg-v2 .bt-res .bt-r.won .d{color:var(--pos)}.mg-v2 .bt-res .bt-r.lost .d{color:var(--neg)}
+.mg-v2 .adv>.adv-top{padding:2px 0;border:0;border-radius:0;background:none;box-shadow:none}

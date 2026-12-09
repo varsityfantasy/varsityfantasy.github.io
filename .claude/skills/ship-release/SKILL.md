@@ -3,7 +3,10 @@ name: ship-release
 description: Ship any Varsity change safely: version bump, basketball rebuild, checks, HISTORY note, commit, push. Use after EVERY change to app.html, css/, js/, make_basketball.py or the Bowl.
 ---
 
-# Ship a change (do these in order, stop on any failure)
+# Ship a change
+**Fast path:** `cd ~/varsity && tools/ship.sh "what changed" <changed files...>` runs steps 1-8 below (pull, bump, basketball rebuild, syntax + conflict checks, click-through test of both sports via tools/preview/smoke.py, HISTORY line, commit, pull, push) and stops on any failure. Add `ovr/*.json ovr.js tools/data/ovr_state.json` to the file list only after an overalls rebuild. Do steps by hand only if the script fails or the Bowl changed (then also `node --check` its script first).
+
+## Manual steps (do these in order, stop on any failure)
 1. `git pull --rebase --autostash` first (another contributor pushes).
 2. Bump the version with `python3 tools/ovr/bump.py`. It edits `sw.js` CACHE and the `APP_BUILD` string in app.html, then rebuilds index.html. NEVER bump with sed: `APP_BUILD` is a STRING (`const APP_BUILD='v925 · Dec 4'`); a sed that strips the quotes broke the build once (v924). Version conflict with the other contributor: take max+1.
 3. `python3 tools/make_basketball.py` (basketball.html is GENERATED, never hand-edit).

@@ -18,9 +18,8 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 - `games.js`, `logos.js`, `stats.js` (MaxPreps stats, ~1 MB), `ovr.js` (overalls), `sw.js` (service worker), `cardfonts.css` (250 KB data URLs: never open). The Bowl is `tools/gridiron/varsity-bowl.html`.
 
 ## Shipping (use the ship-release skill)
-- Commits run a safety check (`tools/hooks/pre-commit`: conflict markers, stale index.html, empty sw.js); the first build turns it on (`git config core.hooksPath tools/hooks`). Fix what it reports; never `--no-verify`.
-- `git pull --rebase --autostash` first: another contributor pushes several times a day. On a conflict keep both people's work; version = max+1.
-- Bump with `python3 tools/ovr/bump.py` (never sed), rebuild basketball (also rebuilds index.html), `python3 tools/preview/check_syntax.py` (also fails if index.html is stale), `wc -c sw.js` not 0, no `<<<<<<<` left, one line in `docs/HISTORY.md`, `git add` explicit paths (app.html index.html basketball.html sw.js + changed `css/` `js/` files), commit, push.
+- Ship with `tools/ship.sh "what changed" <changed css/ js/ files>`: it pulls (`--rebase --autostash`; a collaborator pushes daily, keep both people's work on a conflict), bumps with `tools/ovr/bump.py`, rebuilds basketball + index.html, runs check_syntax and sanity checks, adds the `docs/HISTORY.md` line, commits explicit paths and pushes. Add `.claude/agent-memory` paths when memory changed.
+- The pre-commit hook (`tools/hooks/pre-commit`: conflict markers, stale index.html, empty sw.js) is turned on by the first build. Fix what it reports; never `--no-verify`.
 - iOS app live updates: the app downloads everything in `ota-files.txt` when sw.js CACHE goes up (index.html already holds all css/ js/ code).
 - Test in a browser before shipping (Playwright on a preview from `python3 tools/preview/make_previews.py <dir>`, or serve the repo with `python3 -m http.server` and open index.html; app.html also runs, loading the small files).
 

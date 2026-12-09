@@ -22,7 +22,20 @@ function lgSettingsHTML(g){
     ${LG_PO?row('Playoffs',poOn(g)?'Top '+poSize(Object.keys(g.members).length)+' · weeks '+(PO_F-(PO_SPEC[poSize(Object.keys(g.members).length)].length-1))+'-'+PO_F:startWeek(g)>PO_MINSTART?'None (league started after week '+PO_MINSTART+')':'Needs 2+ teams'):''}
     ${+g.buy?row('Buy-in',(+g.buy).toLocaleString()+' tokens · set at creation'):''}
     ${row('Commissioner',esc(nm(g.ownerId))+(g.ownerId===ME.uid?' (you)':''))}
+    ${g.ownerId===ME.uid?cmToolsHTML(g,di):''}
     <details class="ls-sc"><summary>Scoring rules</summary>${sc}</details></section>`;
+}
+/* v999 commissioner tools (the league's ownerId only; the handlers are in js/93) */
+function cmToolsHTML(g,di){
+  const n=Object.keys(g.members).length,live=di.status==='live',pz=dPaused(g),done=di.status==='done'||lgMode(g)==='budget',
+    trs=Object.values(g.trades||{}).some(t=>t&&t.status==='accepted'&&!t.rv&&!t.rvId);
+  const b=(a,t,s,dis)=>`<button class="cm-b" data-act="${a}"${dis?' disabled':''}><span><b>${t}</b><small>${s}</small></span>${FZI.chev}</button>`;
+  const L=[live?b(pz?'cmResume':'cmPause',pz?'Resume the draft':'Pause the draft',pz?'The team on the clock gets a fresh clock':'Stops the clock and every pick until you resume'):'',
+    n>1?b('cmRemove','Remove a team',live?'Wait until the draft is over':'For a team that stopped playing',live):'',
+    done&&n>1?b('cmLuPick','Set a lineup','For a team whose owner is away this week'):'',
+    trs?b('cmRev','Reverse a trade','Send the players back where they came from'):'',
+    n>1?b('cmHand','Hand off commissioner','Make another team the commissioner'):''].join('');
+  return L?`<div class="cm-tools"><h4>Commissioner tools</h4><p>Only you see these. Each change goes in the league’s transaction log.</p>${L}</div>`:'';
 }
 /* a 1080x1920 story card for any player: name, school, season fantasy points, rank and stat line */
 async function playerCardBlob(p){

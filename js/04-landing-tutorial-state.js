@@ -71,7 +71,7 @@ function tutSteps(){
   let wl=0,wp=false;try{wp=!!spCan();wl=wp?0:(wpCan0()&&!invOf(ME.uid).sp2?wpLeft():0)}catch(_){}
   return [
     {art:sb,t:'Real games. Real points.',b:`Your players’ stats from ${bb?'their real games':'Friday night'} become your fantasy points.`},
-    {art:`<div class="tv-play"><span class="tv-disc">${ic('.tabs .tab-play svg')}</span><i class="tv-c c1">${coin}</i><i class="tv-c c2">${coin}</i><i class="tv-c c3">${coin}</i><small>Play</small></div>`,
+    {art:`<div class="tv-play"><span class="tv-disc">${ic('.tabs [data-tab=play] svg')}</span><i class="tv-c c1">${coin}</i><i class="tv-c c2">${coin}</i><i class="tv-c c3">${coin}</i><small>Play</small></div>`,
      t:'Play to earn tokens',b:`Minigames in the <b>Play</b> tab pay out tokens. Tokens have no cash value.`},
     {art:`<div class="tv-hdr"><span class="tv-tok">${coin}<b>${tk}</b></span><span class="tv-hb">${ic('header .hdr-shop svg')}<small>Shop</small></span><span class="tv-hb">${ic('header .hdr-lkb svg')}<small>Locker</small></span></div>`,
      t:'Shop and Locker',b:`Spend tokens on packs in the <b>Shop</b>. Every card you pull lands in your <b>Locker</b>.`},

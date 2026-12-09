@@ -268,22 +268,30 @@ async function meFirst(){const u=ME.uid;if(!u||ME.mode!=='live'||!DB)return;
 /* v-quick (owner: "each time i refresh the app it takes a long time to render my account"): your own profile and picks are saved on this device,
    and on the next open the app shows your account from that copy at once, before the login check and the network answer. Until the fresh copy
    arrives (ME.early) nothing is written: touch() only redraws and buttons that change data wait. A login that is gone goes back to the guest screen. */
+/* owner Dec 8 (the slow part was after the intro, while leagues loaded): your own leagues are saved too (g), and shown from the saved copy at once */
 function meSave(){const u=ME.uid;if(!u||ME.mode!=='live'||VA||!S.profiles[u])return;
-  try{const j=JSON.stringify({u,p:S.profiles[u],k:S.picks[u]||null});if(j.length<1500000)localStorage.setItem('vs-me',j)}catch(_){}}
+  try{let g=null;if(S.loaded.groups&&!S.gCache){g={};for(const id in S.groups){const x=S.groups[id];if(x&&x.members&&x.members[u])g[id]=x}}
+    else{const o=JSON.parse(localStorage.getItem('vs-me')||'null');g=o&&o.u===u&&o.g||null}
+    const j=JSON.stringify({u,p:S.profiles[u],k:S.picks[u]||null,g});if(j.length<1500000)localStorage.setItem('vs-me',j)}catch(_){}}
 function meQuick(){try{if(sessionStorage.getItem('varsity-viewas'))return;
   const v=JSON.parse(localStorage.getItem('varsity-auth')||'null'),us=v&&(v.user||(v.currentSession&&v.currentSession.user)),c=JSON.parse(localStorage.getItem('vs-me')||'null');
   if(!us||!us.id||!c||c.u!==us.id||!c.p||!(v.refresh_token||(v.currentSession&&v.currentSession.refresh_token)))return;
   if(us.last_sign_in_at&&Date.parse(us.last_sign_in_at)<REAUTH_AT)return;
   ME.uid=us.id;ME.email=us.email;ME.created=Date.parse(us.created_at)||0;ME.mode='live';ME.early=1;ME.quick=1;ME.earlyAt=Date.now();
-  S.profiles[us.id]=c.p;if(c.k)S.picks[us.id]=c.k;S.meChk=us.id;S.meCache=us.id;touch()}catch(_){}}
-function meQuickUndo(){if(!ME.quick)return;const u=ME.uid;ME.early=0;ME.quick=0;earlyTap=null;if(S.meCache===u){delete S.profiles[u];delete S.picks[u];S.meCache=null}if(S.meChk===u)S.meChk=null;ME.uid=null;ME.mode='guest';try{if(!localStorage.getItem('varsity-auth'))localStorage.removeItem('vs-me')}catch(_){}}
+  S.profiles[us.id]=c.p;if(c.k)S.picks[us.id]=c.k;S.meChk=us.id;S.meCache=us.id;
+  if(c.g&&!S.loaded.groups&&Object.keys(c.g).length){S.groups=Object.assign({},c.g);S.gCache=1}touch()}catch(_){}}
+function meQuickUndo(){if(!ME.quick)return;const u=ME.uid;ME.early=0;ME.quick=0;earlyTap=null;if(S.meCache===u){delete S.profiles[u];delete S.picks[u];S.meCache=null}if(S.meChk===u)S.meChk=null;if(S.gCache){S.groups={};S.gCache=0;gTap=null}ME.uid=null;ME.mode='guest';try{if(!localStorage.getItem('varsity-auth'))localStorage.removeItem('vs-me')}catch(_){}}
 /* v1004 (owner: admin PIN + Continue "isnt really working"): a tap that changes data waits for the fresh copy at most EARLY_MS, then runs anyway
    (once, on the same button). Before, it was dropped, and if the fresh copy never came every data-act button stayed dead. */
-const EARLY_MS=2500;let earlyTap=null;
+const EARLY_MS=2500;let earlyTap=null,gTap=null;
 function earlyEnd(){if(!ME.early)return;ME.early=0;const b=earlyTap;earlyTap=null;if(b&&b.isConnected)setTimeout(()=>b.click(),0)}
 setInterval(()=>{if(ME.early&&Date.now()-(ME.earlyAt||0)>EARLY_MS){earlyEnd();touch()}},500);
 document.addEventListener('click',e=>{if(!ME.early||!e.target.closest)return;const b=e.target.closest('[data-act]');if(!b)return;
   if(Date.now()-(ME.earlyAt||0)>EARLY_MS){earlyEnd();return}e.preventDefault();e.stopImmediatePropagation();earlyTap=b},true);
+/* leagues shown from the saved copy: a tap on a league page waits for the fresh leagues (then runs once), so nothing is ever decided on an old copy (draft picks, trades) */
+document.addEventListener('click',e=>{if(!S.gCache||ME.early||!e.target.closest)return;const b=e.target.closest('#main [data-act]');if(!b||!/^(groups|league)$/.test(UI.view))return;
+  e.preventDefault();e.stopImmediatePropagation();gTap=b},true);
+function gCacheEnd(){if(!S.gCache)return;S.gCache=0;const b=gTap;gTap=null;if(b&&b.isConnected)setTimeout(()=>b.click(),0)}
 /* v998 (owner): a league's team cap is kept by the app itself. Members are counted in join order (the commissioner
    first); anyone past the cap, e.g. two people taking the last spot at the same moment, is not in the league.
    Fantasy leagues without a size hold LG_MAX; Pick 'em leagues without one have no cap. Removed members (null) drop out. */
@@ -305,8 +313,8 @@ function subscribe(){
      SUB_LAST[k]={sig,o,e:Object.assign({},o)}}
     if(k==='profiles'){Object.values(o).forEach(fixProfilePos);if(!window.__dataAt)window.__dataAt=performance.now()}   /* first data in: app load time (useLoadTime) */
     if(k==='groups'||k==='fgroups')Object.values(o).forEach(g=>lgTrim(g,k));
-    S[k]=o;S.loaded[k]=true;if((k==='profiles'||k==='picks')&&ME.uid&&o[ME.uid]){S.meCache=null;meSave()}if(ME.early&&S.loaded.profiles&&S.loaded.picks)earlyEnd();touch();
-  },err=>{S.err[k]=err&&err.code;S.loaded[k]=true;touch()}));
+    S[k]=o;S.loaded[k]=true;if(k==='groups'){gCacheEnd();if(ME.uid)meSave()}if((k==='profiles'||k==='picks')&&ME.uid&&o[ME.uid]){S.meCache=null;meSave()}if(ME.early&&S.loaded.profiles&&S.loaded.picks)earlyEnd();touch();
+  },err=>{S.err[k]=err&&err.code;S.loaded[k]=true;if(k==='groups'&&S.gCache){S.groups={};gCacheEnd()}touch()}));
   DB.doc('config/settings').onSnapshot(s=>{S.settings=s.exists?s.data():{};S.loaded.settings=true;touch()},()=>{S.loaded.settings=true;touch()});
   if(ME.uid)DB.doc('data/users/'+ME.uid+'/seen').onSnapshot(s=>{S.seen=s.exists?s.data():null;S.loaded.seen=true;touch()},()=>{S.loaded.seen=true;touch()});
 }

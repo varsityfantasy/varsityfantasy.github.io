@@ -1,26 +1,14 @@
-# Varsity phone notifications (Web Push)
+# Varsity phone notifications (Web Push, league events only)
 
-How it works: a phone that turns on notifications subscribes to Web Push and saves the subscription (`push_save`, tools/sql/push.sql).
-Every 5 minutes GitHub Actions runs `send.mjs`, which works out which alerts are due (`plan.mjs`) and sends them. Closed apps get them too.
+Dec 2026. Replaces the Nov GitHub Actions sender (removed v720: it failed every 5 minutes because its secrets were never added, and each failure emailed the owner). No GitHub secrets or workflow any more: everything runs in Supabase.
 
-Alerts: game start (an hour before tip-off, your profile school), 5 Card Draw hand not dealt (basketball: 90 min before the first tip; football: 4 PM on game days),
-final score of your school's game, league chat messages, Sunday 5 PM recap. Each phone's alert choices and quiet hours (default 9 PM-8 AM) are saved with the subscription.
+- **App** (`js/33-player-sheet-push-gate.js`): opt-in only. Asks at a meaningful moment (just joined/made a league, or the league draft is waiting/live), never on first open, once per device, and only opens Notification settings; the phone's own prompt comes from the Turn on button. One switch per kind: Draft (`clock`), Trades (`trade`), Waivers (`waiver`), Matchup results (`results`), Empty lineup spot (`lineup`), plus quiet hours (default 9 PM-8 AM). iPhone: only from the Home Screen (iOS 16.4+), the app says so instead of showing Turn on. The App Store wrapper (Capacitor) cannot get web push. `PUSH_OFF=true` turns it all off again and unsubscribes phones once.
+- **Queue** (`tools/sql/push_league.sql`, after `tools/sql/push.sql`): `push_queue` rows, one per alert. A trigger on league docs writes draft started / on the clock / trade offer / trade accepted; the app reports matchup finals (`push_results`) and 3am waiver results (`push_waivers`), any member's app, first report wins, and its own empty starter spots (`push_lineup`, reminder 3 h before the week's first kickoff). Rows are only made for people with a subscription.
+- **Sender** (`tools/functions/push-send/`, edge function): sends due rows, skips switched-off kinds, holds during quiet hours, drops expired rows (on the clock: 10 min), max 3 per phone per run, removes dead phones. Woken by the trigger (pg_net) and by pg_cron every minute. `POST {"dry":true}` = dry run.
+- Not built: "draft starting soon" (drafts have no scheduled time; the commissioner starts them, so we send "Your draft started").
 
-## One-time setup (owner)
-1. Supabase SQL editor: run `tools/sql/push.sql`.
-2. GitHub repo > Settings > Secrets and variables > Actions > New repository secret, three of them:
-   - `SUPABASE_URL` = https://urdkamhsdjhzhrjwzyoq.supabase.co
-   - `SUPABASE_SERVICE_KEY` = the **service_role** key (Supabase > Project Settings > API). Never put it in the app or the repo.
-   - `VAPID_PRIVATE_KEY` = the private key that matches `VAPID_PUB` in index.html (also used in `.github/workflows/push.yml` as the public key).
-3. GitHub > Actions > "Send phone notifications" > Run workflow with Dry run ticked once: the log lists who would get what.
-4. Turn on phone notifications in the app (bell > settings). The app only stops showing its own system notifications once the sender has run in the last 45 minutes.
-
-Changing the VAPID keys: `npx web-push generate-vapid-keys`, replace `VAPID_PUB` in index.html and the public key in push.yml, update the secret; phones re-subscribe on their next app open only if they unsubscribe first, so avoid rotating.
+## Owner setup
+See `~/Documents/Varsity Maps/Claude/Push setup.md` (step by step).
 
 ## Tests (no network)
-`cd tools/push && npm ci && node test.mjs && node test.send.mjs`
-
-## Notes
-- Game times are Pacific. A game with no listed time counts as 7:00 PM.
-- Pick 'em league locks and "your matchup finished" alerts are not sent yet (they need the app's league logic); the in-app bell still shows them while the app is open.
-- iOS only delivers Web Push to Varsity added to the Home Screen. Every push must show a notification, so the service worker never skips one.
+`node tools/push/test.mjs` (planner: who gets what, quiet hours, expiry, per-kind switches, 3-per-run cap).

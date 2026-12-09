@@ -168,7 +168,7 @@ function chrome(v){
   const wk=$('#wk');if(wk)wk.textContent=WKL(CALW());
   const wk2=$('#wk2');if(wk2)wk2.textContent=WKL(CALW());
   /* tokens + Shop in the header on every tab (v258) */
-  try{const on=!!(ME.uid&&ME.mode!=='guest'),h=on?coinIc(ME.uid)+'<b>'+Math.round(bank(ME.uid)).toLocaleString()+'</b>':'';
+  try{const on=!!(ME.uid&&ME.mode!=='guest'),h=on?coinIc(ME.uid)+'<b>'+(S.picks&&S.picks[ME.uid]?Math.round(bank(ME.uid)).toLocaleString():'<i class="tk-wait" aria-label="Loading tokens">···</i>')+'</b>':'';   /* owner Dec 8: no placeholder balance before the account loads */
     document.querySelectorAll('.hdr-tk').forEach(e=>{e.hidden=!on});document.querySelectorAll('.hdr-tokn').forEach(e=>{if(e.innerHTML!==h)e.innerHTML=h});
     document.querySelectorAll('.hdr-shop').forEach(a=>a.classList.toggle('on',v==='shop'));   /* owner Dec 8: packs open in the Locker, so only the Locker button gets the gold dot */
     const lc=lkCount();document.querySelectorAll('.hdr-lkb').forEach(a=>{a.classList.toggle('on',v==='locker');const d=a.querySelector('.hdr-dot');if(d)d.hidden=!lc;a.setAttribute('aria-label','My Locker'+(lc?', '+lc+' waiting':''))});document.querySelectorAll('.tabs .tab-dot').forEach(d=>{d.hidden=!lc});{const me=document.querySelector('.tabs a[data-tab="me"]');if(me)me.setAttribute('aria-label','Me'+(lc?', '+lc+' new in your Locker':''))}}catch(_){}
@@ -177,7 +177,7 @@ function chrome(v){
 }
 /* While the opening animation plays, the app waits to draw itself: building the whole player list at the same moment makes the animation stutter.
    The intro calls releaseHold() as it ends, and a timer releases it anyway if the intro never does. */
-let HOLD=(()=>{try{return sessionStorage.getItem('vs-intro')!=='1'&&localStorage.getItem('vs-intro-seen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!document.getElementById('intro')&&!!document.createElement('i').animate}catch(_){return false}})();
+let HOLD=(()=>{try{return !matchMedia('(prefers-reduced-motion: reduce)').matches&&!!document.getElementById('intro')&&!!document.createElement('i').animate}catch(_){return false}})();
 window.releaseHold=()=>{if(!HOLD)return;HOLD=false;try{render()}catch(_){}};
 setTimeout(()=>window.releaseHold(),9000);
 /* background refreshes (live data, the 20 s backstop) call render(true): when the page would come out exactly the same, the

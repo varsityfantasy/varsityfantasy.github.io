@@ -47,7 +47,7 @@
       if(cur.status==='done'&&prev.status==='live'){setTimeout(()=>{confetti();ann('',`<div class="an-k">Draft complete</div><div class="an-t">That’s a wrap</div><div class="an-sub">Check your draft grade in the recap.</div>`,3000)},600)}
     }
     seen[key]=cur;
-    if(di.status!=='live')return;
+    if(di.status!=='live'||dPaused(fresh))return;
     /* the clock */
     const left=clockLeft(fresh,di);   /* the draft room shows the clock (dxMount); this keeps the last-10-seconds tick */
     if(di.uid===ME.uid&&left!==null&&left<=10&&left>0)sndTick();

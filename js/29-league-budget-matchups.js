@@ -105,7 +105,7 @@ function lineupHTML(g,uid){
     const tag=`<span class="lg-slot">${s.label}</span>`;
     const what=s.bench?'a bench player':s.k==='FLEX'?'a RB, WR or TE':s.k==='DEF'?'a defender':s.k==='K'?'a kicker':s.k==='DL'?'a defensive lineman':s.k==='LB'?'a linebacker':s.k==='DB'?'a defensive back':'a '+s.label;
     if(!p)return `<li class="lg-card empty">${tag}${canAdd?`<button class="lg-add" data-act="lgPick" data-slot="${s.k}"><span>+</span> ${myTurn?'Draft':'Add'} ${what}${mode==='budget'?`<em class="bd-up">up to ${money(Math.max(0,budgetFor(g,uid,s.k)))}</em>`:''}</button>`:`<span class="muted">${mine&&mode==='draft'&&di.status!=='done'?(di.status==='live'?'Fill this spot on your draft turn':'Fills during the draft'):'Empty'}</span>`}</li>`;
-    const lk=canEdit&&statsIn(p),lockTag='<span class="lg-lock" title="Stats are in for this week, so this player is locked until next week">Locked this week</span>';
+    const lk=canEdit&&statsIn(p),lockTag='<span class="lg-lock" title="His game has started, so he is locked until next week">'+LOCK_IC+'Locked</span>';
     const acts=canEdit?(lk&&!s.bench?`<span class="lg-acts">${lockTag}</span>`:`<span class="lg-acts">${BNS.length?(lk?lockTag:`<button class="btn sm" data-act="lgSub" data-slot="${s.k}">${s.bench?'Sub in':'Sub out'}</button>`):''}<button class="btn sm ghost" data-act="lgPick" data-slot="${s.k}">Swap</button><button class="lg-x" data-act="lgClear" data-slot="${s.k}" aria-label="Remove ${esc(p.name)}">✕</button></span>`):'';
     if(mode==='budget'){const pr=priceOf(p),a2=agg(p,'season'),per=a2.n?a2.v/a2.n/pr:0;
       return `<li class="lg-card bd-c">${tag}
@@ -126,8 +126,8 @@ function lineupHTML(g,uid){
   const offS=s=>s.elig.some(e=>['QB','RB','WR','TE'].includes(e)),defS=s=>s.elig.includes('DEF');
   const grp=(t,list)=>list.length?`<div class="bd-gh"><h4>${t}</h4><small>${list.filter(s=>pByKey(ro[s.k])).length} of ${list.length}</small></div><ol class="lg-cards bud${lineupCls(uid)}">${list.map(card).join('')}</ol>`:'';
   const startHTML=mode==='budget'?grp('Offense',ST.filter(offS))+grp('Defense',ST.filter(defS))+grp('Kicker',ST.filter(s=>!offS(s)&&!defS(s))):`<ol class="lg-cards${lineupCls(uid)}">${cards}</ol>`;
-  return bar+`<div class="lg-lhead"><span class="muted">${filled} of ${ST.length} starting spots filled</span><span class="lg-total"><small>Week ${w} total</small><b>${f1(total)}</b></span></div><p class="muted lg-wknote">${past?'The lineup you started in week '+w+'. Finished weeks never change.':'Your lineup total is just this week’s game. It starts at 0 and fills in as stats come in, then resets for next week’s matchup. A player whose stats are in is locked until next week.'}</p>${startHTML}`
-    +(BNS.length?`<div class="lg-bench-h"><h4>Bench</h4><small class="muted">${bfilled} of ${BNS.length} filled. Bench players do not score${canEdit?'. Tap Sub in to move one into a matching starting spot.':'.'}</small></div><ol class="lg-cards lg-bench${lineupCls(uid)}">${bench}</ol>`:'');
+  return bar+`<div class="lg-lhead"><span class="muted">${filled} of ${ST.length} starting spots filled</span><span class="lg-total"><small>Week ${w} total</small><b>${f1(total)}</b></span></div><p class="muted lg-wknote">${past?'The lineup you started in week '+w+'. Finished weeks never change.':'Your lineup total is just this week’s game. It starts at 0 and fills in as stats come in, then resets for next week’s matchup. A player locks when his game kicks off and stays locked until next week.'}</p>${startHTML}`
+    +(BNS.length?`<div class="lg-bench-h"><h4>Bench</h4><small class="muted">${bfilled} of ${BNS.length} filled. Bench players do not score${canEdit?'. Tap Sub in to move one into a matching starting spot.':'.'}</small></div><ol class="lg-cards lg-bench${lineupCls(uid)}">${bench}</ol>`:'')+(canEdit?wvHTML(g):'');
 }
 /* ---------- trades: swap any number of players for any number, after the draft ----------
    A team that gets more players than it sends has to drop players to make room. Dropped players go back to free agency. */
@@ -199,7 +199,8 @@ function chatLogHTML(g){
     const chips=CHAT_RX.filter(e=>c[e]).map(e=>`<button class="ch-rc ${c[e].includes(ME.uid)?'on':''}" data-act="chatRx" data-id="${esc(m.id)}" data-e="${e}" title="${esc(c[e].map(u=>u===ME.uid?'You':nm(u)).join(', '))}" ${can?'':'disabled'}>${e} ${c[e].length}</button>`).join('');
     const pick=UI.chatRx===m.id?`<span class="ch-pk">${CHAT_RX.map(e=>`<button data-act="chatRx" data-id="${esc(m.id)}" data-e="${e}" aria-label="React ${e}">${e}</button>`).join('')}</span>`:'';
     return (chips||can)?`<div class="ch-rx">${chips}${can?`<button class="ch-ra" data-act="chatRxPick" data-id="${esc(m.id)}" aria-label="Add a reaction">${UI.chatRx===m.id?'×':'+'}</button>`:''}${pick}</div>`:''};
-  const row=m=>m.k==='recap'?`<li class="ch-m ch-sys"><div class="ch-h"><b>📰 ${esc(m.u===ME.uid?'You':nm(m.u))} shared the weekly recap</b><small class="muted">${esc(when(m.at))}</small></div><p>${esc(m.t)}</p>${rx(m)}</li>`
+  const row=m=>m.k==='tx'?`<li class="ch-m ch-sys ch-tx"><div class="ch-h"><b>League move</b><small class="muted">${esc(when(m.at))}</small></div><p>${esc(m.t)}</p></li>`   /* lgLog (js/30) */
+    :m.k==='recap'?`<li class="ch-m ch-sys"><div class="ch-h"><b>📰 ${esc(m.u===ME.uid?'You':nm(m.u))} shared the weekly recap</b><small class="muted">${esc(when(m.at))}</small></div><p>${esc(m.t)}</p>${rx(m)}</li>`
     :`<li class="ch-m ${m.u===ME.uid?'me':''} ${eqOf(m.u,'bubble')?'bu '+eqOf(m.u,'bubble'):''}" style="${eqOf(m.u,'bubble')?cosStyle(eqOf(m.u,'bubble')):''}"><div class="ch-h"><b>${nmC(m.u,esc(m.u===ME.uid?'You':nm(m.u)))}</b>${titleOf(m.u)?`<span class="ti r-${ITEM[eqOf(m.u,'title')].r}">${esc(titleOf(m.u))}</span>`:''}<small class="muted">${esc(when(m.at))}</small>${m.u===ME.uid&&ME.mode!=='readonly'?`<button class="ch-x" data-act="chatDel" data-id="${esc(m.id)}" aria-label="Delete message">Delete</button>`:''}</div><p>${esc(m.t)}</p>${rx(m)}</li>`;
   return msgs.map(row).join('')||'<li class="hint">No messages yet. Say hi to your league.</li>';
 }
@@ -330,10 +331,69 @@ function fzLineupHTML(g,uid){
   const row=s=>{
     const p=pByKey(ro[s.k]),lab=s.bench?'BN':s.k==='FLEX'?'FLX':s.label;
     if(!p){const fa=canAdd&&!(s.bench&&bnHint++)?fzBestFA(g,uid,s):null,what=s.bench?'Bench spot':s.k==='FLEX'?'Flex':s.label;
-      return `<li class="fz-e${canAdd?' on':''}"><span class="fz-ps">${esc(lab)}</span><span class="fz-slot" aria-hidden="true"></span><div class="fz-nm"><b>${esc(what)} is empty</b><small>${canAdd?(fa?`Best free agent: ${esc(fa.name)}, ${f1(wkProj(fa,cw))}`:'Pick anyone who fits this spot'):mode==='draft'&&di.status!=='done'?'Fills during the draft':'Empty'}</small></div>${canAdd?`<button class="fz-add" data-act="lgPick" data-slot="${s.k}" aria-label="Add a player at ${esc(what)}">Add</button>`:''}</li>`}
+      return `<li class="fz-e${canAdd?' on':''}"><span class="fz-ps">${esc(lab)}</span><span class="fz-slot" aria-hidden="true"></span><div class="fz-nm"><b>${esc(what)} is empty</b><small>${canAdd?(fa?`Best free agent: ${esc(fa.name)}, ${f1(wkProj(fa,cw))}${wvUntil(g,fa)?' · on waivers':''}`:'Pick anyone who fits this spot'):mode==='draft'&&di.status!=='done'?'Fills during the draft':'Empty'}</small></div>${canAdd?`<button class="fz-add" data-act="lgPick" data-slot="${s.k}" aria-label="Add a player at ${esc(what)}">Add</button>`:''}</li>`}
     const gm=p.games[cw-1],v=f1(fzWkPts(p,cw));
-    return `<li><button class="fz-row" data-act="player" data-id="${esc(p.key)}"><span class="fz-ps ${fzPosCls(p)}">${esc(lab)}</span>${fzLogo(p.school)}<span class="fz-nm"><b>${esc(p.name)}</b><small>${fzGameLine(p,cw)}</small></span><span class="fz-pj${gm?' in':''}">${v}<small>${gm?'pts':'proj'}</small></span></button></li>`;
+    return `<li><button class="fz-row" data-act="player" data-id="${esc(p.key)}"><span class="fz-ps ${fzPosCls(p)}">${esc(lab)}</span>${fzLogo(p.school)}<span class="fz-nm"><b>${esc(p.name)}${statsIn(p)?'<i class="fz-lk" title="Locked: his game has started">'+LOCK_IC+'</i>':''}</b><small>${fzGameLine(p,cw)}</small></span><span class="fz-pj${gm?' in':''}">${v}<small>${gm?'pts':'proj'}</small></span></button></li>`;
   };
-  return `<ol class="fz-lu">${ST.map(row).join('')}</ol>`+(BN.length?`<div class="fz-bn-h"><b>Bench</b><small>Doesn’t count toward your score</small></div><ol class="fz-lu fz-bn">${BN.map(row).join('')}</ol>`:'');
+  return `<ol class="fz-lu">${ST.map(row).join('')}</ol>`+(BN.length?`<div class="fz-bn-h"><b>Bench</b><small>Doesn’t count toward your score</small></div><ol class="fz-lu fz-bn">${BN.map(row).join('')}</ol>`:'')+(mine?wvHTML(g):'');
 }
 
+/* ---------- waivers (v1000): the panel under your lineup, the claim sheet, cancel. The rules and processing are in js/05 (wvRuns) ---------- */
+const wvPn=k=>{const p=pByKey(k);return p?esc(p.name):'a player'};
+const _wvSaved=new Set();
+function wvHTML(g){
+  if(!wvOn(g)||!g.members[ME.uid])return '';
+  const R=wvRuns(g),now=NOW(),owned=draftedSet(g),SL=slotsOf(g),can=ME.mode!=='readonly';
+  /* claims you won that your lineup has not saved yet: save once now, so the result is written down (and logged) */
+  const wx=wvDoc(ME.uid,'wx',g.id),fresh=R.won.filter(c=>c.uid===ME.uid&&wx[c.id]==null).map(c=>c.id).join();
+  if(fresh&&can&&ME.mode!=='offline'&&!(typeof VA!=='undefined'&&VA)&&!_wvSaved.has(g.id+fresh)){_wvSaved.add(g.id+fresh);setTimeout(()=>saveLineup(g,{},null),0)}
+  const myP=R.pend.filter(c=>c.uid===ME.uid).sort((a,b)=>a.p-b.p||a.at-b.at),pc=new Set(myP.map(c=>c.k));
+  /* who is on waivers: players whose school kicked off in the last day or so, and players dropped lately */
+  const hot=new Set(),drp=new Set(),K=koIdx();
+  for(const sc in K){const a=K[sc];for(let i=a.length-1;i>=0;i--)if(a[i].ms<=now){if(wvNext(a[i].ms+DAYMS)>now)hot.add(sc);break}}
+  Object.keys(g.members).forEach(u=>Object.keys(wvDoc(u,'wd',g.id)).forEach(k=>drp.add(k)));R.won.forEach(c=>{if(c.d)drp.add(c.d)});
+  const list=lgPool(g).filter(p=>(hot.has(p.school)||drp.has(p.key))&&!owned.has(p.key)&&SL.some(s=>slotOk(s,p)))
+    .map(p=>({p,t:wvUntil(g,p,owned),v:proj(p).pts||0})).filter(x=>x.t).sort((a,b)=>b.v-a.v||(a.p.key<b.p.key?-1:1)).slice(0,5);
+  const res=[...R.won.filter(c=>c.uid===ME.uid).map(c=>({c,w:1})),...R.lost.filter(c=>c.uid===ME.uid).map(c=>({c,w:0}))].filter(x=>now-x.c.P<2*DAYMS).sort((a,b)=>b.c.P-a.c.P).slice(0,3);
+  return `<section class="wv" aria-label="Waivers"><div class="wv-h"><h3>Waivers</h3><small>Claims run daily at 3am</small></div>
+    <div class="wv-pr"><small>Priority</small><ol>${R.prio.map((u,i)=>`<li${u===ME.uid?' class="me"':''}><b>${i+1}</b>${esc(u===ME.uid?'You':nm(u))}</li>`).join('')}</ol></div>
+    ${myP.length?`<h4 class="wv-s">Your claims</h4><ul class="wv-l">${myP.map(c=>`<li><span class="wv-n"><b>${wvPn(c.k)}</b><small>${c.d?'Drop '+wvPn(c.d)+' · ':''}runs ${wvWhen(c.p)}</small></span>${can?`<button class="btn sm ghost" data-wv="cancel" data-cid="${esc(c.id)}">Cancel</button>`:''}</li>`).join('')}</ul>`:''}
+    ${res.length?`<ul class="wv-l wv-res">${res.map(x=>`<li><span class="wv-n"><b>${x.w?'Won':'Missed'} ${wvPn(x.c.k)}</b><small>${x.w?(x.c.d?'Dropped '+wvPn(x.c.d):'Added to your team'):x.c.to?'Went to '+esc(nm(x.c.to))+' (higher priority)':'The drop was no longer possible'}</small></span></li>`).join('')}</ul>`:''}
+    <h4 class="wv-s">On waivers</h4>
+    ${list.length?`<ul class="wv-l">${list.map(x=>`<li>${fzLogo(x.p.school)}<button class="wv-n" data-act="player" data-id="${esc(x.p.key)}"><b>${esc(x.p.name)}</b><small>${esc(x.p.pos)} · <span class="wv-tag">Waivers · clears ${wvWhen(x.t)}</span></small></button>${can?(pc.has(x.p.key)?'<span class="wv-on">Claimed</span>':`<button class="fz-add" data-wv="claim" data-id="${esc(x.p.key)}" aria-label="Claim ${esc(x.p.name)}">Claim</button>`):''}</li>`).join('')}</ul>`
+      :'<p class="muted wv-none">Nobody right now. A player is on waivers for a day after he is dropped or his game kicks off. Everyone else is an instant add.</p>'}
+  </section>`;
+}
+/* the claim sheet: pick who to drop (or none, when a spot is open) */
+function wvClaimOpen(g,k,d){
+  const p=pByKey(k);if(!p||!g)return;const until=wvUntil(g,p);
+  if(!until){say(p.name+' is not on waivers any more');render(true);return}
+  const SL=slotsOf(g),ro=lineupOf(g.id,ME.uid),open=SL.some(s=>!ro[s.k]&&(s.bench||slotOk(s,p)));
+  const mine=SL.map(s=>({s,q:pByKey(ro[s.k])})).filter(x=>x.q),lk=x=>!x.s.bench&&statsIn(x.q),R=wvRuns(g);
+  let sel=d&&mine.some(x=>x.q.key===d&&!lk(x))?d:open?'':null;
+  const row=(v,t,sub,off)=>`<li><label class="wv-o${off?' off':''}"><input type="radio" name="wvd" value="${esc(v)}" ${sel===v?'checked':''} ${off?'disabled':''}><span><b>${t}</b><small>${sub}</small></span></label></li>`;
+  document.querySelectorAll('.wv-bg').forEach(x=>x.remove());
+  const el=document.createElement('div');el.className='pk-bg wv-bg';
+  el.innerHTML=`<div class="pk" role="dialog" aria-modal="true" aria-label="Claim ${esc(p.name)}"><div class="pk-h"><h3>Claim ${esc(p.name)}</h3><button class="lg-x" data-wvx="close" aria-label="Close">✕</button></div>
+    <p class="pk-sum"><span class="wv-tag">Waivers · clears ${wvWhen(until)}</span> Claims run then in waiver priority order (you are #${R.prio.indexOf(ME.uid)+1}); the team that gets him moves to the back.</p>
+    <ul class="wv-dl">${open?row('','No drop','He takes an open spot',false):''}${mine.map(x=>row(x.q.key,'Drop '+esc(x.q.name),esc(x.s.bench?'Bench':x.s.label)+(lk(x)?' · locked, his game has started':''),lk(x))).join('')}</ul>
+    <div class="wv-ft"><button class="btn" data-wvx="ok">Place claim</button></div></div>`;
+  el.addEventListener('click',async e=>{
+    if(e.target===el||e.target.closest('[data-wvx=close]')){el.remove();return}
+    if(!e.target.closest('[data-wvx=ok]'))return;
+    const r=el.querySelector('input[name=wvd]:checked');if(!r){say('Pick a player to drop');return}
+    const dk=r.value,ds=!!(dk&&mine.some(x=>x.q.key===dk&&!x.s.bench)),t=NOW(),cl={};
+    Object.entries(wvDoc(ME.uid,'wc',g.id)).forEach(([id,c])=>{if(c&&c.k===k&&+c.p>t)cl[id]=null});   /* a new claim for the same player replaces the old one */
+    cl[t.toString(36)+Math.random().toString(36).slice(2,6)]={k,d:dk,ds,at:t,p:until,w:CURW()};
+    el.remove();
+    if(await act(()=>upsert('lineups/'+ME.uid,{wc:{[g.id]:cl}}),'Claim placed. It runs '+wvWhen(until)))render(true);
+  });
+  document.body.appendChild(el);
+}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-wv]');if(!b)return;
+  const g=curGroup();if(!g)return;e.stopPropagation();
+  if(b.dataset.wv==='claim'){if(typeof needJoin==='function'&&needJoin('claim a player'))return;wvClaimOpen(g,b.dataset.id,'');return}
+  if(b.dataset.wv==='cancel'){const id=b.dataset.cid,c=wvDoc(ME.uid,'wc',g.id)[id];if(!c)return;
+    if(NOW()>=+c.p){say('That claim already ran');render(true);return}
+    if(await act(()=>upsert('lineups/'+ME.uid,{wc:{[g.id]:{[id]:null}}}),'Claim canceled'))render(true)}
+});

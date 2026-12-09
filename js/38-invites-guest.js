@@ -110,7 +110,6 @@ document.addEventListener('click',async e=>{
   else if(a==='lgStep')lgStep(+t.dataset.v);
   else if(a==='lgBack'){const f=document.getElementById('create-form');if(f&&f.dataset.step==='2')lgStep(1);else{UI.lgp=null;UI.joinCode='';UI.cl=null;render();window.scrollTo(0,0)}}
   else if(a==='lgNewDone'){UI.lgNew=null;render();window.scrollTo(0,0)}
-  else if(a==='lgDraftOpen'){UI.lgDraft=t.dataset.v||null;UI.lgMenu=false;render();window.scrollTo(0,0)}
   else if(a==='lgFull'){UI.luFull=!UI.luFull;render(true)}
   else if(a==='group'){UI.lgMenu=false;UI.gi=id;UI.member=null;UI.lgk='';render()}
   else if(a==='member'){UI.member=t.dataset.m;UI.lgTab='lineup';render();window.scrollTo(0,0)}

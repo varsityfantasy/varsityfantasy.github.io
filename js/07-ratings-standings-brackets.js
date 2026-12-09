@@ -51,7 +51,7 @@ const rwList=()=>[
   ['league','Create or join a league',()=>myGroups().length>0],
   ['lineup','Set a lineup',()=>Object.keys(((S.lineups[ME.uid]||{}).g)||{}).length>0||myGroups().some(g=>g.draft&&g.draft.picks&&Object.values(g.draft.picks).some(x=>x&&x.uid===ME.uid))],
   ['invite','Invite a friend who joins your league',()=>myGroups().some(g=>g.ownerId===ME.uid&&Object.keys(g.members).length>1)],
-  ['chat','Send a league chat message',()=>myGroups().some(g=>Object.values(g.chat||{}).some(m=>m&&m.u===ME.uid))],
+  ['chat','Send a league chat message',()=>myGroups().some(g=>Object.values(g.chat||{}).some(m=>m&&m.u===ME.uid&&m.k!=='tx'))],
   ['pick','Make a Pick ’em pick',()=>Object.keys(betsOf(ME.uid)).length>0],
   ['pkl','Join a Pick ’em league',()=>myPKL().length>0],
   ['prop','Make a player over/under pick',()=>Object.keys(propsOf(ME.uid)).length>0],

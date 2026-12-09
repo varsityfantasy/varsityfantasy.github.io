@@ -7,11 +7,11 @@ function dxModel(){
     const g=S.groups[g0.id]?Object.assign({id:g0.id},S.groups[g0.id]):g0,di=draftInfo(g);if(di.status!=='live')return null;
     const SL=slotsOf(g),taken=draftedSet(g);di.picks.forEach(x=>x&&taken.add(x.key));
     return{kind:'lg',key:'lg:'+g.id,g,name:g.name,me:ME.uid,order:di.order,n:di.order.length,R:draftRounds(g),total:di.total,i:di.i,on:di.uid,
-      picks:di.picks.map(x=>({t:x.uid,key:x.key,auto:!!x.auto})),taken,clock:(g.draft&&g.draft.clock)||0,start:pickStart(g,di),
+      picks:di.picks.map(x=>({t:x.uid,key:x.key,auto:!!x.auto})),taken,clock:dPaused(g)?0:(g.draft&&g.draft.clock)||0,start:pickStart(g,di),paused:dPaused(g),
       auto:!!(g.draft&&g.draft.auto&&g.draft.auto[ME.uid]),ai:()=>false,tname:t=>t===ME.uid?'You':nm(t),
       pool:()=>lgPool(g).filter(p=>SL.some(s=>slotOk(s,p))),
       roster:t=>{const ro=lineupOf(g.id,t);return SL.map(s=>({s,key:pByKey(ro[s.k])?ro[s.k]:null}))},
-      canPick:ME.mode!=='readonly'&&ME.mode!=='guest'};
+      canPick:ME.mode!=='readonly'&&ME.mode!=='guest'&&!dPaused(g)};
   }
   if((v==='groups'&&UI.ltab==='mock')||(v==='minigames'&&UI.mtab==='mock')){
     const m=typeof mkGet==='function'&&mkGet();if(!m||mkLeft(m))return null;const di=mkInfo(m),me=mkMe();
@@ -173,7 +173,8 @@ function dxHTML(M){
     <button class="dx-ap" data-act="dxAuto" role="switch" aria-checked="${M.auto}">Autopick<span class="dx-tg${M.auto?' on':''}"></span></button></header>`;
   const clk=M.clock?`<span class="clk${myTurn&&left<=10?' low':''}" id="dx-clk">${dxClk(left)}</span>`:'';
   const bar=M.clock?`<div class="dx-tb"><i id="dx-bar" style="width:${pct.toFixed(1)}%"></i></div>`:'';
-  const panel=myTurn?`<section class="dx-otc" aria-live="polite"><div class="r"><div class="who"><strong>You’re up</strong><small>${esc(dxNeeds(M))}${M.clock?'':' · no pick clock'}</small></div>${clk}</div>${bar}</section>`
+  const panel=M.paused?`<section class="dx-wb dx-pz"><div class="who"><small>Draft paused</small><b>${esc(M.g.ownerId===ME.uid?'You paused the draft':nm(M.g.ownerId)+' paused the draft')}</b></div><span class="nc">${myTurn?'You’re up next':'On deck: '+esc(dxShort(M,M.on))}</span></section>`
+    :myTurn?`<section class="dx-otc" aria-live="polite"><div class="r"><div class="who"><strong>You’re up</strong><small>${esc(dxNeeds(M))}${M.clock?'':' · no pick clock'}</small></div>${clk}</div>${bar}</section>`
     :`<section class="dx-wb"><div class="who"><small>On the clock${M.ai(M.on)?' · AI team':''}</small><b>${esc(dxFull(M,M.on))}</b></div>${clk||'<span class="nc">No clock</span>'}${bar}</section>`;
   const tab=U.tab||'pl';
   const body=tab==='q'?dxQueueTab(M,R,Q,mine):tab==='bd'?dxBoard(M):tab==='ro'?dxRosters(M,R,mine):dxPlayers(M,R,Q,mine);
@@ -235,6 +236,7 @@ setInterval(()=>{const M=_dxM;if(!M||!M.clock)return;const e=document.getElement
 
 async function dxDraftKey(M,key,btn){
   if(M.on!==M.me){say('It is not your pick yet.');return}
+  if(M.paused){say('The draft is paused. Picks open again when the commissioner resumes it.');return}
   if(!M.canPick){say('Log in to draft.');return}
   const p=pByKey(key);if(!p||M.taken.has(key)){say('That player is gone. Pick another.');return}
   if(!dxFits(M,p)){say('No open spot for a '+dxPosL(p)+'.');return}

@@ -190,8 +190,9 @@ const lineupRaw=(gid,uid)=>{
 };
 /* lineupOf0: before the v981 bench fill (trades are planned on it); lineupOf: what everyone sees and what scores */
 const lineupOf0=(gid,uid,w)=>{const g=S.groups[gid];
-  if((w==null||w>=CURW())&&CURW()>=trW0()&&trTeam(g,uid)){const h=lineupHist(gid,uid),m=h&&lhTop(h);if(m!=null)return applyTrades(g,uid,h[m],w,m)}   /* v984 */
-  return applyTrades(g,uid,lineupRaw(gid,uid),w)};
+  const wk=w==null?CURW():w;   /* v1000: won waiver claims on top (wvApply) */
+  if((w==null||w>=CURW())&&CURW()>=trW0()&&trTeam(g,uid)){const h=lineupHist(gid,uid),m=h&&lhTop(h);if(m!=null)return wvApply(g,uid,applyTrades(g,uid,h[m],w,m),wk,null)}   /* v984 */
+  return wvApply(g,uid,applyTrades(g,uid,lineupRaw(gid,uid),w),wk,null)};
 const lineupOf=(gid,uid,w)=>{const cw=CURW(),live=w==null||w>=cw;return afFill(S.groups[gid],uid,lineupOf0(gid,uid,w),live?cw:w,live?Infinity:w)};
 /* ---- weekly lineups ----
    Each week is its own matchup: only that week's game for whoever was starting counts, and it starts at 0 until stats come in.
@@ -202,27 +203,152 @@ function lineupAt(gid,uid,w){
   const cur=lineupOf(gid,uid);if(w>=CURW())return cur;
   const h=lineupHist(gid,uid);if(!h)return lineupOf(gid,uid,w);
   let best=-1;for(const k of Object.keys(h)){const n=+k;if(n<=w&&n>best)best=n}
-  return best<0?lineupOf(gid,uid,w):afFill(S.groups[gid],uid,applyTrades(S.groups[gid],uid,h[best],w,String(best)),w,w);
+  return best<0?lineupOf(gid,uid,w):afFill(S.groups[gid],uid,wvApply(S.groups[gid],uid,applyTrades(S.groups[gid],uid,h[best],w,String(best)),w,best),w,w);
 }
-/* a player whose stat line for the current week is in is locked (cannot be swapped, subbed or dropped) until the next week */
-const statsIn=p=>!!(p&&p.games&&p.games[CURW()-1]);
-const LOCK_MSG=p=>p.name+' already has stats this week, so they are locked until next week';
+/* ---- kickoff times (Pacific) ----
+   Every game's kickoff from games.js: its time (basketball 't' "HH:MM", or 'time' "7:00 PM") on its date, else 7pm football / 6pm basketball. */
+let _ptF=null;
+function ptWall(ms){if(!_ptF)_ptF=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const o={};_ptF.formatToParts(ms).forEach(x=>o[x.type]=x.value);return{d:o.year+'-'+o.month+'-'+o.day,ms:Date.UTC(+o.year,+o.month-1,+o.day,+o.hour%24,+o.minute)}}
+function ptMs(d,hm){const [y,m,dd]=d.split('-').map(Number),[h,mi]=hm.split(':').map(Number),want=Date.UTC(y,m-1,dd,h,mi);let t=want;
+  for(let i=0;i<2;i++)t+=want-ptWall(t).ms;return t}   /* Pacific wall time -> epoch ms (DST safe) */
+const ptDay=(d,n)=>{const [y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd+n)).toISOString().slice(0,10)};
+function koHM(x){const t=String(x.t||x.time||'').trim().toLowerCase(),m=t.match(/^(\d{1,2}):(\d{2})\s*(am|pm|a|p)?/);
+  if(!m)return FG_SPORT==='bb'?'18:00':'19:00';let h=+m[1];if(m[3]){if(m[3][0]==='p'&&h<12)h+=12;if(m[3][0]==='a'&&h===12)h=0}
+  return String(h).padStart(2,'0')+':'+m[2]}
+let _ko=null;
+function koIdx(){const gs=(GAMES&&GAMES.games)||[];if(_ko&&_ko.n===gs.length)return _ko.m;
+  const m={};for(const x of gs){if(!x.d)continue;const ms=ptMs(x.d,koHM(x));for(const t of [x.h,x.a])if(t)(m[t]=m[t]||[]).push({w:x.w,ms})}
+  Object.values(m).forEach(a=>a.sort((a,b)=>a.ms-b.ms));_ko={n:gs.length,m};return m}
+/* a school's first kickoff in week w (null: no game listed) */
+const koWeek=(sc,w)=>{const a=koIdx()[sc];if(!a)return null;const x=a.find(x=>x.w===w);return x?x.ms:null};
+/* has the player's first game of week w (default this week) kicked off by time t (default now)? */
+const koPast=(p,w,t)=>{if(!p)return false;const k=koWeek(p.school,w==null?CURW():w);return k!=null&&k<=(t==null?NOW():t)};
+/* v1000 (owner): a player locks at his game's scheduled kickoff (or once his stats are in, if that comes first) and stays locked until
+   next week: he cannot move in or out of a starting spot. The name is kept because every lock check in the app calls statsIn. */
+const statsIn=p=>!!(p&&p.games&&(p.games[CURW()-1]||koPast(p)));
+const LOCK_MSG=p=>p.name+(p.games&&p.games[CURW()-1]?' already has stats':'’s game has started')+' this week, so they are locked until next week';
+const LOCK_IC='<svg class="lk-ic" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
+
+/* ---- waivers (v1000, owner) ----
+   Snake leagues after the draft. A player a team drops, and every player once his game kicks off, is on waivers until the first
+   3am Pacific at least 24 hours later. Meanwhile teams place claims (optional drop); free agents not on waivers stay an instant add.
+   Claims live in each team's own lineups doc: wc[league][id] = {k: player, d: drop or '', at, p: the run (3am) it goes in, w: week, ds: the drop was a starter},
+   null = cancelled; drops in wd[league][player] = time. Processing is read-time and pure (like trades): every client replays every
+   run whose time has passed, in order, from the same docs, so all get the same result and nobody has to be online at 3am.
+   In a run, the team highest in priority with a claim left wins its earliest claim and moves to the back; repeat until none is left.
+   Initial priority: worst standings before waivers began first (win %, then points; a new league: reverse draft order).
+   A won claim is laid over the team's lineup (wvApply); the team's next save records it as held (wx[league][id] = week), so it applies
+   once. tools/sql/league_waivers.sql is the server half (server-stamped times, claims after the run refused). */
+const WV_DAY='2026-12-08',WV_HR='03:00',DAYMS=864e5;
+const wvNext=ms=>{const d=ptWall(ms).d;let c=ptMs(d,WV_HR);if(c<ms)c=ptMs(ptDay(d,1),WV_HR);return c};
+const wvWhen=ms=>new Date(ms).toLocaleDateString('en-US',{weekday:'short',timeZone:'America/Los_Angeles'})+' 3am';
+const wvOn=g=>!!(g&&g.members&&lgMode(g)==='draft'&&draftInfo(g).status==='done');
+const wvDoc=(uid,k,gid)=>(((S.lineups[uid]||{})[k]||{})[gid])||{};
+let _wvW0=null;
+function wvW0(){const gs=(GAMES&&GAMES.games)||[];if(_wvW0&&_wvW0.n===gs.length)return _wvW0.w;let w0=Infinity;for(const x of gs)if(x.w&&x.d&&x.d>=WV_DAY&&x.w<w0)w0=x.w;
+  _wvW0={n:gs.length,w:w0<Infinity?w0:WEEKS+1};return _wvW0.w}
+const _wvP=new Map();
+function wvPrio0(g){const ids=Object.keys(g.members).sort(),key=ids.join()+'|'+_rev+'|'+CURW();const c=_wvP.get(g.id);if(c&&c.key===key)return c.v.slice();
+  const ord=(draftInfo(g).order||[]).filter(u=>g.members[u]),rk=u=>ord.indexOf(u);
+  const rec={};ids.forEach(u=>rec[u]={w:0,g:0,pf:0});
+  const end=Math.min(wvW0(),CURW());
+  for(let w=startWeek(g);w<end;w++)for(const [a,b] of pairings(ids,w)){if(!a||!b)continue;const sa=lineupWeek(g.id,a,w),sb=lineupWeek(g.id,b,w);
+    rec[a].pf+=sa;rec[b].pf+=sb;rec[a].g++;rec[b].g++;rec[a].w+=sa>sb?1:sa===sb?.5:0;rec[b].w+=sb>sa?1:sa===sb?.5:0}
+  const pct=u=>rec[u].g?rec[u].w/rec[u].g:0;
+  const v=ids.sort((a,b)=>pct(a)-pct(b)||rec[a].pf-rec[b].pf||rk(b)-rk(a)||(a<b?-1:1));
+  _wvP.set(g.id,{key,v});return v.slice()}
+const _wvR=new Map();let _wvBusy=false;
+/* replay every run that has happened: {won:[claim+P], lost:[claim+P+to], prio: order now, pend: claims not run yet} */
+function wvRuns(g){
+  const ids=Object.keys(g.members).sort(),now=NOW();let sig=CURW()+'|';
+  const all=[];for(const u of ids){const o=wvDoc(u,'wc',g.id);sig+=u+JSON.stringify(o);
+    for(const [id,c] of Object.entries(o))if(c&&c.k&&c.p&&c.at&&+c.at<+c.p)all.push({id,uid:u,k:c.k,d:c.d||'',ds:!!c.ds,at:+c.at,p:+c.p,w:+c.w||0})}
+  const cc=_wvR.get(g.id);if(cc&&cc.sig===sig&&now>=cc.from&&now<cc.to)return cc.v;
+  if(_wvBusy)return{won:[],lost:[],prio:ids,pend:[]};
+  _wvBusy=true;let v;
+  try{
+    const prio=wvPrio0(g),won=[],lost=[];
+    for(const P of [...new Set(all.filter(c=>c.p<=now).map(c=>c.p))].sort((a,b)=>a-b)){
+      const left=all.filter(c=>c.p===P).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1)),taken=new Set(),gone={};
+      for(;;){let hit=null;
+        for(const u of prio){const c=left.find(c=>c.uid===u&&!taken.has(c.k)&&!(c.d&&gone[u]&&gone[u].has(c.d))&&!(c.ds&&koPast(pByKey(c.d),c.w,P)));   /* a starter dropped in a claim must not have kicked off by the run */if(c){hit=c;break}}
+        if(!hit)break;
+        won.push(Object.assign({P},hit));taken.add(hit.k);if(hit.d)(gone[hit.uid]=gone[hit.uid]||new Set()).add(hit.d);
+        left.splice(left.indexOf(hit),1);prio.splice(prio.indexOf(hit.uid),1);prio.push(hit.uid)}
+      left.forEach(c=>lost.push(Object.assign({P,to:(won.find(x=>x.P===P&&x.k===c.k)||{}).uid||null},c)))}
+    v={won,lost,prio,pend:all.filter(c=>c.p>now)};
+  }finally{_wvBusy=false}
+  const from=all.filter(c=>c.p<=now).reduce((m,c)=>Math.max(m,c.p),0),to=v.pend.reduce((m,c)=>Math.min(m,c.p),Infinity);
+  _wvR.set(g.id,{sig,from,to,v});return v;
+}
+/* lay team uid's won claims over its lineup o for week w (n = the history snapshot week it comes from, null = the live lineup).
+   The claimed player takes the dropped player's spot if he fits, else an open bench spot, else an open starting spot he fits, but
+   never a starting spot once his game that week kicked off before the run; a claim whose drop is a starter whose game had kicked
+   off by then changes nothing. Same for every viewer. */
+function wvApply(g,uid,o,w,n){
+  if(_wvBusy||!g||!g.members||!g.members[uid]||!wvOn(g))return o;
+  const won=wvRuns(g).won.filter(c=>c.uid===uid&&c.w<=w);if(!won.length)return o;
+  const wx=wvDoc(uid,'wx',g.id),SL=slotsOf(g);let r=null;
+  for(const c of won){const h=wx[c.id];if(h!=null&&(n==null||+h<=+n))continue;
+    const cur=r||o;if(Object.values(cur).includes(c.k))continue;
+    const pa=pByKey(c.k);if(!pa)continue;
+    const nx=Object.assign({},cur),ds=c.d?SL.find(s=>nx[s.k]===c.d):null;
+    if(ds&&!ds.bench&&koPast(pByKey(c.d),w,c.P))continue;
+    if(ds)nx[ds.k]=null;
+    const kk=koPast(pa,w,c.P),okS=s=>!nx[s.k]&&slotOk(s,pa)&&(s.bench||!kk);
+    const to=(ds&&okS(ds)&&ds)||SL.find(s=>s.bench&&!nx[s.k])||SL.find(s=>!s.bench&&okS(s));
+    if(!to)continue;nx[to.k]=c.k;r=nx}
+  return r||o;
+}
+/* until when player p is on waivers in league g (0 = not: on a team, or a free agent) */
+function wvUntil(g,p,owned){
+  if(!p||!wvOn(g))return 0;const now=NOW();
+  if((owned||draftedSet(g)).has(p.key))return 0;
+  let t=0;
+  for(const u of Object.keys(g.members)){const x=+wvDoc(u,'wd',g.id)[p.key]||0;if(x<=now&&x>t)t=x}
+  for(const c of wvRuns(g).won)if(c.d===p.key&&c.P<=now&&c.P>t)t=c.P;   /* dropped by a won claim */
+  const a=koIdx()[p.school];if(a)for(let i=a.length-1;i>=0;i--)if(a[i].ms<=now){if(a[i].ms>t)t=a[i].ms;break}
+  if(!t)return 0;const cl=wvNext(t+DAYMS);return cl>now?cl:0;
+}
 /* every lineup change also records the resulting lineup for the current week, so past weeks never change */
-async function saveLineup(g,patch,msg){
-  const cur=lineupOf(g.id,ME.uid),cur0=lineupOf0(g.id,ME.uid),next=Object.assign({},cur,patch),SL=slotsOf(g),snap={},lh={};
+/* uid: the commissioner setting an absent team's lineup (written through lgCmLineup, js/93).
+   After the draft, any player added or dropped goes in the league's transaction log (lgLog, js/30) as txk ('waiver') or add/drop */
+async function saveLineup(g,patch,msg,uid,txk){
+  uid=uid||ME.uid;
+  const cur=lineupOf(g.id,uid),cur0=lineupOf0(g.id,uid),next=Object.assign({},cur,patch),SL=slotsOf(g),snap={},lh={};
+  /* v1000: a starting spot cannot change once either player's game has kicked off (callers check too; this is the backstop) */
+  if(draftInfo(g).status!=='live')for(const s of SL){if(s.bench||!k_in(patch,s.k))continue;const a=cur[s.k]||null,b=patch[s.k]||null;if(a===b)continue;
+    const lp=[pByKey(a),pByKey(b)].find(p=>p&&statsIn(p));if(lp){say(LOCK_MSG(lp));return false}}
+  /* v1000: a player on waivers is claimed, not added: the claim sheet opens with the player he would replace as the drop */
+  const wv=wvOn(g);
+  if(wv){const had=new Set(Object.values(cur).filter(Boolean)),nw=new Set(Object.values(next).filter(Boolean));
+    for(const k of nw){if(had.has(k))continue;const until=wvUntil(g,pByKey(k));if(!until)continue;
+      if(uid!==ME.uid||typeof wvClaimOpen!=='function'){say((pByKey(k)||{}).name+' is on waivers until '+wvWhen(until));return false}
+      const s=SL.find(s=>next[s.k]===k),d=s&&cur[s.k]&&!nw.has(cur[s.k])?cur[s.k]:'';wvClaimOpen(g,k,d);return false}}
   SL.forEach(s=>{snap[s.k]=next[s.k]||null});
+  /* v1000: won claims this team has not saved yet: this save holds them (wx), so they are never laid on again */
+  const wx=wvDoc(uid,'wx',g.id),wxN={};if(wv)wvRuns(g).won.forEach(c=>{if(c.uid===uid&&wx[c.id]==null)wxN[c.id]=CURW()});
+  const wvd=Object.keys(wxN).length>0;
   /* v973: the first save after a spot was removed writes the whole moved lineup and clears the old spot, so a dropped player cannot come back */
   /* v981: the same when the bench fill moved someone, so the filled lineup is kept once the fill stops for this team (afSaved) */
-  const raw=lineupRaw(g.id,ME.uid),filled=SL.some(s=>(cur[s.k]||null)!==(cur0[s.k]||null));
+  const raw=lineupRaw(g.id,uid),filled=SL.some(s=>(cur[s.k]||null)!==(cur0[s.k]||null));
   /* v984: a team with an accepted trade saves its whole lineup (trades included) and which trades that lineup already holds (lx) */
-  const trd=trTeam(g,ME.uid),tx={};if(trd)Object.entries(g.trades).forEach(([id,t])=>{if(t&&t.status==='accepted'&&(t.from===ME.uid||t.to===ME.uid))tx[id]=1});
-  if(trd||filled||(ROSTER_GONE.some(k=>raw[k]!=null)&&!SL.some(s=>ROSTER_GONE.includes(s.k)))){patch=Object.assign({},snap,patch);ROSTER_GONE.forEach(k=>{if(raw[k]!=null)patch[k]=null})}
+  const trd=trTeam(g,uid),tx={};if(trd)Object.entries(g.trades).forEach(([id,t])=>{if(t&&t.status==='accepted'&&(t.from===uid||t.to===uid))tx[id]=1});
+  if(trd||filled||wvd||(ROSTER_GONE.some(k=>raw[k]!=null)&&!SL.some(s=>ROSTER_GONE.includes(s.k)))){patch=Object.assign({},snap,patch);ROSTER_GONE.forEach(k=>{if(raw[k]!=null)patch[k]=null})}
   /* before the fill: earlier weeks re-fill from it the same way. v984: and before trades (the saved lineup itself, old spots kept for luMig),
      so earlier weeks still get each trade only from its own week, exactly as they scored before this first save */
-  if(!lineupHist(g.id,ME.uid)){const b={};SL.forEach(s=>{b[s.k]=raw[s.k]||null});ROSTER_GONE.forEach(k=>{if(raw[k]!=null)b[k]=raw[k]});lh['0']=b}
+  if(!lineupHist(g.id,uid)){const b={};SL.forEach(s=>{b[s.k]=raw[s.k]||null});ROSTER_GONE.forEach(k=>{if(raw[k]!=null)b[k]=raw[k]});lh['0']=b}
   lh[String(CURW())]=snap;
   const doc={g:{[g.id]:patch},lh:{[g.id]:lh}};if(trd)doc.lx={[g.id]:{[String(CURW())]:tx}};   /* not for the baseline '0': earlier weeks keep reading it as before */
-  return act(()=>upsert('lineups/'+ME.uid,doc),msg);
+  if(wvd)doc.wx={[g.id]:wxN};
+  const was=new Set(Object.values(cur).filter(Boolean)),now=new Set(SL.map(s=>snap[s.k]).filter(Boolean)),add=[...now].filter(k=>!was.has(k)),drop=[...was].filter(k=>!now.has(k));
+  if(wv&&drop.length){const t=NOW();doc.wd={[g.id]:Object.fromEntries(drop.map(k=>[k,t]))}}   /* v1000: a dropped player goes on waivers */
+  const ok=await act(()=>uid===ME.uid?upsert('lineups/'+uid,doc):lgCmLineup(g,uid,doc),msg);
+  if(ok&&wv&&typeof lgLog==='function'){
+    if(add.length||drop.length)lgLog(g,{k:txk||(add.length?'add':'drop'),u:uid,add,drop});
+    wvRuns(g).won.forEach(c=>{if(wxN[c.id]!=null)lgLog(g,{k:'waiver',u:uid,add:[c.k],drop:c.d?[c.d]:[]})})}   /* claims this team won, logged on its first save after the run */
+  return ok;
 }
 /* season total = the weekly scores added up from the week the league started; a number scores just that week */
 const k_in=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);

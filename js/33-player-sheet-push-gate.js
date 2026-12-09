@@ -37,20 +37,23 @@ const NT_KINDS=[
   ['sound','Draft sounds','The chime when a pick is in and when you are on the clock.']
 ];
 /* v294 phone notifications: shows each new note as a system notification (lock screen / notification centre) while Varsity is open
-   or running in the background. Fully closed apps need a push server (not set up yet). On iPhone it needs Varsity on the Home Screen. */
-/* v720 (owner, Nov 26): phone notifications removed. PUSH_OFF hides every phone-alert control, stops local alerts and the prompt,
-   and unsubscribes devices that had turned them on. The sender workflow (.github/workflows/push.yml) is off too. */
-const PUSH_OFF=true;
+   or running in the background. On iPhone it needs Varsity on the Home Screen (iOS 16.4+); the App Store wrapper cannot get web push.
+   v720 (Nov 26) turned them off because the old GitHub sender failed every 5 minutes (its secrets were never added) and emailed the owner.
+   Dec 2026: back, for league events only (draft clock, trades, waiver results, matchup final, empty lineup spot), sent by the Supabase edge function
+   tools/functions/push-send (setup: tools/push/README.md). PUSH_OFF=true switches everything off again and unsubscribes phones once. */
+const PUSH_OFF=true;   /* owner Dec 8: league alerts are built; flip to false once Supabase push setup (Push setup.md) is done */
 const ntPhoneOK=()=>!PUSH_OFF&&'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('vs-push')!=='off';
-/* v320: closed-app push. This phone subscribes to Web Push (VAPID_PUB is the public key; the private key lives in the GitHub secret VAPID_PRIVATE_KEY),
-   saves the subscription with your alert choices through the push_save function (tools/sql/push.sql), and tools/push/send.mjs sends what is due every 5 minutes.
-   push_save returns when the sender last ran: only if that is recent does this app stop showing its own system notifications (pushSrv), so nothing doubles. */
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isHome=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(_){return false}};
+const iosNeedsHome=()=>isIOS()&&!isHome()&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const IOS_HOME='On iPhone, alerts only work from the Home Screen: tap Share, then Add to Home Screen, then open Varsity from that icon and turn them on here.';
 const VAPID_PUB='BF4iv6DaX_MbN-6lVO_3PfyuZCt-phrU7E5SpyZZQna89rWg_mlFCD2G_pUxOpndLixM8iQYzGBT5lYesrGKnXU';
 const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const pushSrv=()=>{try{return NOW()-(+localStorage.getItem('vs-pushsrv')||0)<36*36e5}catch(_){return false}};
 async function pushSync(force){if(PUSH_OFF){try{if(!localStorage.getItem('vs-pushgone')){localStorage.setItem('vs-pushgone','1');localStorage.setItem('vs-push','off');pushOff()}}catch(_){}return}
   try{
     if(!SB||!ME.uid||ME.mode!=='live'||!ntPhoneOK()||!('serviceWorker' in navigator)||!('PushManager' in window)||location.protocol!=='https:')return;
+    try{pushLeagueSync()}catch(_){}
     if(!force&&NOW()-(+localStorage.getItem('vs-pushsync')||0)<6*36e5)return;
     const reg=await navigator.serviceWorker.ready;
     let sub=await reg.pushManager.getSubscription();
@@ -68,26 +71,59 @@ async function pushOff(){
     if(sub){const ep=sub.endpoint;if(SB&&ME.uid)try{await SB.rpc('push_remove',{p_endpoint:ep})}catch(_){}try{await sub.unsubscribe()}catch(_){}}}}catch(_){}
   try{localStorage.removeItem('vs-pushsrv');localStorage.removeItem('vs-pushsync')}catch(_){}
 }
-async function ntPhoneAsk(){if(PUSH_OFF)return;if(!('Notification' in window)){say('This browser can’t show notifications. On iPhone, add Varsity to your Home Screen first.');return}
+async function ntPhoneAsk(){if(PUSH_OFF)return;if(!('Notification' in window)){say(iosNeedsHome()?IOS_HOME:'This browser can’t show notifications.');return}
   if(Notification.permission==='denied'){say('Notifications are blocked. Allow them for Varsity in your phone or browser settings.');return}
   if(localStorage.getItem('vs-push')==='off'&&Notification.permission==='granted'){localStorage.removeItem('vs-push')}
   else{const r=await Notification.requestPermission();if(r!=='granted'){say('Notifications stay off.');return}}
   localStorage.removeItem('vs-pushed');ntPush(true);pushSync(true);say('Phone notifications are on');if(UI.notifView==='settings')openNotes()}
-/* v311: phone alerts come in five categories (game start, picks lock, results, chat, Sunday recap) and respect quiet hours (this device).
-   Quiet hours hold alerts back: nothing is marked as sent, so they show once quiet hours end. We ask for permission only after your first win. */
-const PUSH_CATS=[['gstart','Game start','On days your school plays.'],['lock','Picks lock','Games you haven’t picked and an undealt hand.'],['results','Results','How your matchups finished.'],['chat','Chat','New messages in your leagues.'],['recap','Sunday recap','Sunday evening, your week in review.']];
+/* phone alerts: league events only, one switch per kind (saved with the subscription, so the sender respects them), plus quiet hours.
+   Quiet hours hold alerts back; a draft alert that is still held after 10 minutes is dropped. 'results' also picks which in-app notes show while open. */
+const PUSH_CATS=[['clock','Draft','When your draft starts and when you’re on the clock.'],['trade','Trades','A trade offer for you, and when yours is accepted.'],['waiver','Waivers','Whether your waiver claim won, after the 3am run.'],
+  ['results','Matchup results','Won or lost, when your week is final.'],['lineup','Empty lineup spot','3 hours before kickoff, if a starter spot is empty.']];
 function pushCats(){let o={};try{o=JSON.parse(localStorage.getItem('vs-pushcat')||'{}')}catch(_){}const p={};PUSH_CATS.forEach(([k])=>p[k]=o[k]!==false);return p}
 function quietOf(){let q={};try{q=JSON.parse(localStorage.getItem('vs-quiet')||'{}')}catch(_){}return{on:q.on!==false,from:q.from==null?21:+q.from,to:q.to==null?8:+q.to}}
 function inQuiet(){const q=quietOf();if(!q.on||q.from===q.to)return false;const h=new Date().getHours();return q.from>q.to?(h>=q.from||h<q.to):(h>=q.from&&h<q.to)}
 const hr12=h=>(h%12||12)+(h<12?' AM':' PM');
-function firstWin(u){try{if((+((rcRec(u).on||{}).w)||0)>0||(+rcRec(u).w||0)>0)return true;const gm=gameMap();
-  return Object.entries(betsOf(u)).some(([id,b])=>{const g=gm[id];return g&&gDone(g)&&g.hs!==g.as&&(g.hs>g.as?'h':'a')===b.s})}catch(_){return false}}
-function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline'||!('Notification' in window)||Notification.permission!=='default')return;
-  try{if(localStorage.getItem('vs-pushasked'))return}catch(_){return}
-  if(!S.loaded.picks||!firstWin(ME.uid)||!$('#cfm').hidden||!$('#gate').hidden)return;
+/* the instant of a Pacific wall-clock time (game dates and times are Pacific) */
+function ptAtMs(d,hm){const g=Date.parse(d+'T'+hm+':00Z');let ms=g+8*36e5;
+  for(let i=0;i<2;i++){const o={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).forEach(x=>o[x.type]=x.value);
+    ms+=g-Date.parse(`${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}:00Z`)}return ms}
+/* tells the sender what only the app can work out (every 10 min while phone alerts are on): the week's empty starter spots in your leagues,
+   the last 3am waiver run's results, and last week's final matchups in your leagues (any member's app reports them once for everyone; the server keeps the first) */
+async function pushLeagueSync(){
+  if(!SB||!ME.uid||ME.mode!=='live'||!ntPhoneOK()||!localStorage.getItem('vs-pushsync'))return;
+  if(NOW()-(+localStorage.getItem('vs-pushlg')||0)<10*6e4)return;localStorage.setItem('vs-pushlg',String(NOW()));
+  const cw=CURW(),gs=myGroups(),wk=((GAMES&&GAMES.games)||[]).filter(g=>g.w===cw&&!gDone(g)&&g.d).map(g=>ptAtMs(g.d,g.t||'19:00')).filter(t=>t>NOW());
+  const kick=wk.length?Math.min(...wk):0;
+  if(kick){const rows=gs.filter(g=>lgMode(g)!=='draft'||draftInfo(g).status==='done').map(g=>{const lu=lineupOf(g.id,ME.uid);return{g:g.id,w:cw,at:kick,e:slotsFor(g.id).filter(s=>!lu[s.k]).length}});
+    if(rows.length)try{await SB.rpc('push_lineup',{p_sport:FG_SPORT,p_rows:rows})}catch(_){}}
+  let wvs={};try{wvs=JSON.parse(localStorage.getItem('vs-pushwv')||'{}')}catch(_){}
+  for(const g of gs){if(typeof wvOn!=='function'||!wvOn(g))continue;const R=wvRuns(g),rows=[];
+    for(const [c,won] of [...R.won.map(c=>[c,true]),...R.lost.map(c=>[c,false])]){if(NOW()-c.P>36*36e5||wvs[g.id+'|'+c.id])continue;const p=pByKey(c.k);if(p)rows.push({u:c.uid,id:c.id,won,n:p.name})}
+    if(!rows.length)continue;
+    try{const {error}=await SB.rpc('push_waivers',{p_sport:FG_SPORT,p_gid:g.id,p_rows:rows.slice(0,60)});if(!error)rows.forEach(r=>wvs[g.id+'|'+r.id]=NOW())}catch(_){}}
+  try{for(const k of Object.keys(wvs))if(NOW()-wvs[k]>3*864e5)delete wvs[k];localStorage.setItem('vs-pushwv',JSON.stringify(wvs))}catch(_){}
+  const w=cw-1;if(w<1)return;let done={};try{done=JSON.parse(localStorage.getItem('vs-pushres')||'{}')}catch(_){}
+  for(const g of gs){const k=g.id+'|'+w;if(done[k]||w<startWeek(g))continue;const rows=[];
+    for(const [a,b] of lgPairs(g,w)){if(!a||!b)continue;
+      if(w>=PO_W0){const x=poGameOf(poBuild(g),a,w);if(!x||!x.done)continue}
+      const pa=lineupWeek(g.id,a,w),pb=lineupWeek(g.id,b,w);if(!pa&&!pb)continue;rows.push({u:a,o:b,a:pa,b:pb},{u:b,o:a,a:pb,b:pa})}
+    if(!rows.length)continue;
+    try{const {error}=await SB.rpc('push_results',{p_sport:FG_SPORT,p_gid:g.id,p_week:w,p_rows:rows});if(!error)done[k]=1}catch(_){}}
+  try{localStorage.setItem('vs-pushres',JSON.stringify(done))}catch(_){}
+}
+/* we ask only at a moment that makes the alerts obvious: right after you join (or make) a league, or while your league's draft is waiting
+   or live. Never on first open, once per device. It only opens the settings: the phone's own prompt comes from the Turn on button there. */
+function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode!=='live'||!S.loaded.groups||!$('#cfm').hidden||!$('#gate').hidden)return;
+  if(!iosNeedsHome()&&(!('Notification' in window)||Notification.permission!=='default'))return;
+  try{if(localStorage.getItem('vs-pushasked')||localStorage.getItem('vs-push')==='off')return}catch(_){return}
+  const gs=myGroups(),justJoined=gs.some(g=>NOW()-(+g.members[ME.uid]||0)<30*6e4),cg=UI.view==='groups'&&typeof curGroup==='function'&&curGroup(),
+    draftOpen=!!(cg&&cg.members&&cg.members[ME.uid]&&lgMode(cg)==='draft'&&['pending','live'].includes(draftInfo(cg).status));
+  if(!justJoined&&!draftOpen)return;
   try{localStorage.setItem('vs-pushasked',String(NOW()))}catch(_){}
-  confirmBox('Nice win!','Want a heads-up on your phone for game start, picks lock, results, chat and the Sunday recap? You choose which ones and set quiet hours.','Choose alerts',()=>{UI.notifView='settings';openNotes()})}
-function ntPush(seedOnly){if(!ntPhoneOK()||!ME.uid)return;if(seedOnly!==true&&(inQuiet()||pushSrv()))return;const p=ntPrefs(),pc=pushCats(),notes=computeNotes().filter(x=>x.c&&p[x.c]!==false&&pc[x.c]===true),key=n=>n.c+'|'+n.text;
+  confirmBox(draftOpen?'Don’t miss your pick':'Get league alerts?',(draftOpen?'Get a phone alert when the draft starts and when you’re on the clock. ':'Get a phone alert when you’re on the clock, get a trade offer, win a waiver claim, win or lose, or have an empty lineup spot. ')+
+    (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'You choose which ones.'),'Choose alerts',()=>{UI.notifView='settings';openNotes()})}
+function ntPush(seedOnly){try{if(seedOnly!==true)pushAskMaybe()}catch(_){}if(!ntPhoneOK()||!ME.uid)return;if(seedOnly!==true&&(inQuiet()||pushSrv()))return;const p=ntPrefs(),pc=pushCats(),notes=computeNotes().filter(x=>x.c&&p[x.c]!==false&&pc[x.c]===true),key=n=>n.c+'|'+n.text;
   let had=null;try{had=JSON.parse(localStorage.getItem('vs-pushed')||'null')}catch(_){}
   if(!had||seedOnly===true){try{localStorage.setItem('vs-pushed',JSON.stringify(notes.map(key).slice(-300)))}catch(_){}return}
   const fresh=notes.filter(n=>!had.includes(key(n)));if(!fresh.length)return;
@@ -101,7 +137,7 @@ function ntPrefs(){let o={};try{o=JSON.parse(localStorage.getItem('vs-notif')||'
 function ntSave(p){const o={};NT_KINDS.forEach(([k])=>{if(k!=='sound')o[k]=!!p[k]});try{localStorage.setItem('vs-notif',JSON.stringify(o));localStorage.setItem('vs-snd',p.sound?'on':'off')}catch(_){}}
 function ntSettingsHTML(){const p=ntPrefs();
   return `<div class="dh"><h2>Notification settings</h2><button class="btn ghost sm" data-act="ntBack">Back</button></div>
-    ${PUSH_OFF?'':`<div class="nt-phone"><div><b>Phone notifications</b><small class="muted">${ntPhoneOK()?(pushSrv()?'On. Alerts reach your lock screen even when Varsity is closed.':'On. New alerts show on your lock screen while Varsity is open or in the background.'):'Get these on your lock screen. On iPhone, add Varsity to your Home Screen first.'}</small></div>${ntPhoneOK()?`<button class="btn ghost sm" data-act="ntPhoneOff">Turn off</button>`:`<button class="btn sm" data-act="ntPhone">Turn on</button>`}</div>`}
+    ${PUSH_OFF?'':`<div class="nt-phone"><div><b>League alerts on your phone</b><small class="muted">${ntPhoneOK()?(pushSrv()?'On. Alerts reach your lock screen even when Varsity is closed.':'On. New alerts show on your lock screen while Varsity is open or in the background.'):iosNeedsHome()?esc(IOS_HOME):'Draft clock, trades, waivers, results and empty lineup spots. Off until you turn them on.'}</small></div>${ntPhoneOK()?`<button class="btn ghost sm" data-act="ntPhoneOff">Turn off</button>`:iosNeedsHome()?'':`<button class="btn sm" data-act="ntPhone">Turn on</button>`}</div>`}
     ${ntPhoneOK()?`<div class="nt-pc"><h3>Phone alerts</h3><ul class="nt-set">${PUSH_CATS.map(([k,label,hint])=>`<li><span><b>${esc(label)}</b><small class="muted">${esc(hint)}</small></span><button class="nt-sw" role="switch" aria-checked="${pushCats()[k]}" data-act="ptToggle" data-v="${k}"><i></i><span class="sr">${esc(label)}</span></button></li>`).join('')}
       <li><span><b>Quiet hours</b><small class="muted">No phone alerts from ${hr12(quietOf().from)} to ${hr12(quietOf().to)}.</small></span><button class="nt-sw" role="switch" aria-checked="${quietOf().on}" data-act="ptQuiet"><i></i><span class="sr">Quiet hours</span></button></li></ul>
       ${quietOf().on?`<div class="nt-q"><label class="fld"><span>From</span><select data-act="ptQ" data-w="from">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===quietOf().from?'selected':''}>${hr12(h)}</option>`).join('')}</select></label><label class="fld"><span>To</span><select data-act="ptQ" data-w="to">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===quietOf().to?'selected':''}>${hr12(h)}</option>`).join('')}</select></label></div>`:''}</div>`:''}
@@ -115,7 +151,7 @@ function openNotes(){
   d.innerHTML=`<aside class="dp narrow" role="dialog" aria-modal="true" aria-label="Notifications">
     <div class="dh"><h2>Notifications</h2><div class="btns" style="margin:0"><button class="btn ghost sm" data-act="ntSettings">Settings</button><button class="btn ghost sm" data-act="closeNotes" id="nclose">Close</button></div></div>
     ${n.length?`<ul class="nt">${n.map(x=>`<li><span class="ic ${x.k}">${x.k==='up'||x.k==='ok'?'▲':x.k==='dn'||x.k==='rejected'?'▼':'+'}</span><span>${esc(x.text)}</span></li>`).join('')}</ul><button class="btn" data-act="markRead">Mark all as read</button>`:'<p class="empty">Nothing new since you last looked.</p>'}
-    ${ntPhoneOK()||PUSH_OFF?'':`<button class="btn ghost sm nt-on" data-act="ntPhone">Get these on your phone</button>`}
+    ${ntPhoneOK()||PUSH_OFF?'':iosNeedsHome()?`<p class="muted nt-on">${esc(IOS_HOME)}</p>`:`<button class="btn ghost sm nt-on" data-act="ntPhone">Get league alerts on your phone</button>`}
   </aside>`;
   d.hidden=false;const c=$('#nclose');if(c)c.focus();
   sheetPush();

@@ -1,4 +1,10 @@
 
+/* v999: the commissioner writing an absent team's lineup. lineups/<uid> is only writable by its owner, so the server checks that the caller
+   is the league's commissioner (commish_lineup in tools/sql/league_commish_tools.sql). Demo previews have no server and write directly. */
+async function lgCmLineup(g,uid,doc){
+  if(typeof SB!=='undefined'&&SB&&ME.mode==='live'){const {error}=await SB.rpc('commish_lineup',{p_gcoll:DB.collection('groups').path,p_gid:g.id,p_uid:uid,p_doc:doc});if(error)throw error;return}
+  return upsert('lineups/'+uid,doc);
+}
 /* leagues: new/join panel, player picker for lineup spots, clearing a spot */
 (()=>{
   let pk=null;
@@ -26,15 +32,17 @@
       <div class="pk-tools"><input type="search" placeholder="Search players or schools" aria-label="Search players"></div>
       <div class="bd-sort chips" role="group" aria-label="Sort by"><span class="muted">Sort</span>${SORTS.map(([k,l])=>`<button class="chip" data-sort="${k}" aria-pressed="${k===sort}">${l}</button>`).join('')}${mode==='budget'?`<button class="chip" data-aff="1" aria-pressed="false">Can afford</button>`:''}</div><ul></ul></div>`;
     const ul=pk.querySelector('ul'),q=pk.querySelector('input');
+    const owned=mode==='draft'&&di.status==='done'?draftedSet(g):null;   /* v1000: free agents on waivers are claimed, not added */
     const draw=()=>{const v=q.value.trim().toLowerCase();
       let rows=all.filter(x=>(!v||x.p.name.toLowerCase().includes(v)||x.p.school.toLowerCase().includes(v))&&(!aff||x.c<=left));
       rows=rows.sort((x,y)=>sort==='proj'?y.pj-x.pj:sort==='val'?y.val-x.val:sort==='price'?x.c-y.c||y.a.v-x.a.v:y.a.v-x.a.v).slice(0,80);
       ul.innerHTML=rows.length?rows.map(x=>{
         const o=mode==='draft'?ownerOf(g,x.p.key,ME.uid):null,dup=inMine.has(x.p.key),broke=mode==='budget'&&x.c>left,lkd=di.status!=='live'&&!s.bench&&statsIn(x.p);
-        const why=o?' · on '+esc(nm(o))+'’s team':dup?' · already in your lineup':broke?' · over by '+money(x.c-left):lkd?' · stats already in this week':'';
+        const wv=owned&&!o?wvUntil(g,x.p,owned):0;
+        const why=o?' · on '+esc(nm(o))+'’s team':dup?' · already in your lineup':broke?' · over by '+money(x.c-left):lkd?' · stats already in this week':wv?` · <em class="pk-wv">Waivers · clears ${esc(wvWhen(wv))}</em>`:'';
         const big=sort==='proj'?f1(x.pj):sort==='val'?x.val.toFixed(2):sort==='price'?money(x.c):f1(x.a.v);
         const cap=sort==='proj'?'proj':sort==='val'?'pts per $M':sort==='price'?'price':'season';
-        return `<li><button data-key="${esc(x.p.key)}" ${o||dup||broke||lkd?'disabled':''}>${av(x.p.name,x.p.school,38)}<span class="lt">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}<i>${pb(x.p.pos,x.p.sub,x.p.est)}<span>${slogo(x.p.school)}${esc(x.p.school)}</span>${why}</i></span><span class="pv"><b>${big}</b><small>${cap}</small></span><span class="pm">${mode==='budget'?'<span class="bd-pill">'+money(x.c)+'</span>':''}<span>${f1(x.a.v)} pts</span><span>${x.a.n?f1(x.gm)+'/gm':'no games'}</span><span>proj ${f1(x.pj)}</span>${mode==='budget'&&x.a.n?'<span>'+x.val.toFixed(2)+' per $M</span>':''}</span></button></li>`}).join(''):'<li class="muted" style="padding:14px">No players match.</li>'};
+        return `<li><button data-key="${esc(x.p.key)}" ${o||dup||broke||lkd?'disabled':''}>${av(x.p.name,x.p.school,38)}<span class="lt">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}<i>${pb(x.p.pos,x.p.sub,x.p.est)}<span>${slogo(x.p.school)}${esc(x.p.school)}</span>${why}</i></span><span class="pv"><b>${big}</b><small>${cap}</small></span><span class="pm">${wv?'<span class="pk-cl">Claim</span>':''}${mode==='budget'?'<span class="bd-pill">'+money(x.c)+'</span>':''}<span>${f1(x.a.v)} pts</span><span>${x.a.n?f1(x.gm)+'/gm':'no games'}</span><span>proj ${f1(x.pj)}</span>${mode==='budget'&&x.a.n?'<span>'+x.val.toFixed(2)+' per $M</span>':''}</span></button></li>`}).join(''):'<li class="muted" style="padding:14px">No players match.</li>'};
     draw();q.addEventListener('input',draw);
     pk.addEventListener('click',e=>{const sb=e.target.closest('[data-sort]'),ab=e.target.closest('[data-aff]');
       if(sb){sort=sb.dataset.sort;pk.querySelectorAll('[data-sort]').forEach(x=>x.setAttribute('aria-pressed',String(x===sb)));draw();e.stopPropagation()}
@@ -46,9 +54,9 @@
   };
   /* swap two of your own players between a starting spot and a bench spot */
   let sk=null;const closeSk=()=>{if(sk){sk.remove();sk=null}};
-  const openSub=slot=>{
+  const openSub=(slot,uid)=>{uid=uid||ME.uid;const cm=uid!==ME.uid;
     const g=curGroup();if(!g)return;const SL=slotsOf(g),from=SL.find(x=>x.k===slot);if(!from)return;
-    const ro=lineupOf(g.id,ME.uid),fp=pByKey(ro[from.k]);if(!fp)return;
+    const ro=lineupOf(g.id,uid),fp=pByKey(ro[from.k]);if(!fp)return;
     if(statsIn(fp)){say(LOCK_MSG(fp));return}
     const opts=SL.filter(x=>!!x.bench!==!!from.bench).map(x=>({s:x,p:pByKey(ro[x.k])}))
       .filter(o=>slotOk(o.s,fp)&&(!o.p||(slotOk(from,o.p)&&!statsIn(o.p))));   /* both players have to fit their new spot, and neither can have stats in this week */
@@ -62,8 +70,9 @@
       if(e.target===sk||e.target.closest('[data-pk=close]')){closeSk();return}
       const b=e.target.closest('button[data-sub]');if(!b)return;
       const o=opts.find(x=>x.s.k===b.dataset.sub);if(!o)return;closeSk();
-      await saveLineup(g,{[from.k]:o.p?o.p.key:null,[o.s.k]:fp.key},
-        from.bench?fp.name+' moved into '+o.s.label:fp.name+' moved to the bench');
+      const ok=await saveLineup(g,{[from.k]:o.p?o.p.key:null,[o.s.k]:fp.key},
+        from.bench?fp.name+' moved into '+o.s.label:fp.name+' moved to the bench',uid);
+      if(ok&&cm){lgLog(g,{k:'commish',a:'lineup',u:uid,n:nm(uid)});setTimeout(()=>cmLineup(uid),400)}
     });
     document.body.appendChild(sk);
   };
@@ -142,7 +151,8 @@
     const why=tradeProblem(g,t,dropsTo);if(why){say(why);return}
     const give=trArr(t.give),want=trArr(t.want);
     const fc=planSide(g,t.from,give,want,trArr(t.fdrop)),tc=planSide(g,t.to,want,give,dropsTo);
-    await act(()=>upsert('groups/'+g.id,{trades:{[id]:{status:'accepted',w:CURW(),at:NOW(),fc,tc,td:dropsTo}}}),'Trade done. It counts from week '+CURW());
+    if(await act(()=>upsert('groups/'+g.id,{trades:{[id]:{status:'accepted',w:CURW(),at:NOW(),fc,tc,td:dropsTo}}}),'Trade done. It counts from week '+CURW()))
+      lgLog(g,{k:'trade',t:Object.assign({},t,{td:dropsTo})});
   };
   const tradeAct=async(id,kind)=>{
     const g=curGroup();if(!g)return;const t=(g.trades||{})[id];if(!t||t.status!=='pending'){say('That trade is no longer open');return}
@@ -156,9 +166,64 @@
     if(kind==='decline'&&t.to===ME.uid)await act(()=>upsert('groups/'+g.id,{trades:{[id]:{status:'declined'}}}),'Trade declined');
     if(kind==='cancel'&&t.from===ME.uid)await act(()=>upsert('groups/'+g.id,{trades:{[id]:{status:'cancelled'}}}),'Trade offer cancelled');
   };
+  /* ---------- v999 commissioner tools (league settings; the league's ownerId only) ---------- */
+  const cmG=()=>{const g=curGroup();if(!g||g.ownerId!==ME.uid){say('Only the commissioner can do that');return null}return g};
+  const cmTx=(e)=>({['x'+NOW()+Math.random().toString(36).slice(2,5)]:Object.assign({k:'commish',by:ME.uid,at:NOW()},e)});
+  const tmRow=(g,u,sub)=>`${crestOr(u,34)}<span class="lt"><b>${esc(nm(u))}</b><i><span>${sub}</span></i></span>`;
+  /* a sheet with one button per choice; onPick gets the choice's value */
+  const cmSheet=(title,sum,items,onPick)=>{closeSk();sk=document.createElement('div');sk.className='pk-bg';
+    sk.innerHTML=`<div class="pk" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="pk-h"><h3>${esc(title)}</h3><button class="lg-x" data-pk="close" aria-label="Close">✕</button></div><p class="pk-sum">${sum}</p><ul class="cm-l">${items.map(([v,h,dis])=>`<li><button data-cm="${esc(v)}"${dis?' disabled':''}>${h}</button></li>`).join('')||'<li class="pd-note">Nothing to choose here.</li>'}</ul></div>`;
+    sk.addEventListener('click',e=>{if(e.target===sk||e.target.closest('[data-pk=close]')){closeSk();return}const b=e.target.closest('button[data-cm]');if(b&&!b.disabled){closeSk();onPick(b.dataset.cm)}});
+    document.body.appendChild(sk)};
+  const others=g=>Object.keys(g.members).filter(u=>u!==ME.uid).sort((a,b)=>nm(a).localeCompare(nm(b)));
+  /* remove a team: off the league doc (same as leaving), its pending trades cancelled, its draft slot freed; its players become free agents */
+  const cmRemove=()=>{const g=cmG();if(!g)return;
+    if(draftInfo(g).status==='live'){say('Wait until the draft is over to remove a team');return}
+    const post=draftInfo(g).status==='done'||lgMode(g)==='budget';
+    cmSheet('Remove a team','Pick the team to remove. You confirm on the next step.',others(g).map(u=>[u,tmRow(g,u,'Joined '+new Date(g.members[u]||NOW()).toLocaleDateString('en-US',{month:'short',day:'numeric'}))]),u=>{
+      confirmBox('Remove '+nm(u)+'?',post?`Their players go back to free agency and records are recounted without them, the same as when a team leaves. ${+g.buy?'Their buy-in stays in the pot. ':''}They can rejoin with the invite code.`:'They come off the league before the draft and can rejoin with the invite code.','Remove team',async()=>{
+        const f=S.groups[g.id]?Object.assign({id:g.id},S.groups[g.id]):g;if(!f.members[u])return;
+        const d=stripId(f);d.members=Object.assign({},f.members);delete d.members[u];
+        if(d.draft){d.draft=Object.assign({},d.draft);['slots','auto'].forEach(k=>{if(d.draft[k]){d.draft[k]=Object.assign({},d.draft[k]);delete d.draft[k][u]}})}
+        if(d.trades){d.trades=Object.assign({},d.trades);for(const [id,t] of Object.entries(d.trades))if(t&&t.status==='pending'&&(t.from===u||t.to===u))d.trades[id]=Object.assign({},t,{status:'cancelled'})}
+        d.tx=Object.assign({},d.tx,cmTx({a:'remove',u,n:nm(u)}));
+        await act(()=>setDoc('groups/'+g.id,d),nm(u)+' was removed from '+g.name)})})};
+  /* set an absent team's lineup: their own players only (swap bench and starters), same locks as your own lineup */
+  const cmLineup=u=>{const g=cmG();if(!g||!g.members[u])return;
+    const SL=slotsOf(g),ro=lineupOf(g.id,u);
+    const items=SL.map(s=>{const p=pByKey(ro[s.k]),lk=p&&statsIn(p);return [s.k,`<span class="lg-slot">${esc(s.label)}</span><span class="lt">${p?`<b>${esc(p.name)}</b><i>${pb(p.pos,p.sub,p.est)}<span>${esc(p.school)}</span>${lk?' · locked, stats in':''}</i>`:`<b class="muted">Empty</b>`}</span>`,!p&&s.bench||lk]});
+    cmSheet('Set '+nm(u)+'’s lineup','Tap a player to move them between the bench and a starting spot. You can only use players already on their team.',items,k=>{
+      const s=SL.find(x=>x.k===k),p=pByKey(lineupOf(g.id,u)[k]);
+      if(p){openSub(k,u);return}
+      /* an empty starting spot: fill it from their bench */
+      const bn=SL.filter(x=>x.bench).map(x=>({s:x,p:pByKey(lineupOf(g.id,u)[x.k])})).filter(o=>o.p&&slotOk(s,o.p)&&!statsIn(o.p));
+      if(!bn.length){say('No bench player fits '+s.label);return}
+      cmSheet('Fill '+s.label,'Pick a bench player to start.',bn.map(o=>[o.s.k,`<span class="lg-slot">${esc(o.s.label)}</span><span class="lt"><b>${esc(o.p.name)}</b><i>${pb(o.p.pos,o.p.sub,o.p.est)}<span>${esc(o.p.school)}</span></i></span>`]),async bk=>{
+        const o=bn.find(x=>x.s.k===bk);if(!o)return;
+        if(await saveLineup(g,{[k]:o.p.key,[bk]:null},o.p.name+' moved into '+s.label,u)){lgLog(g,{k:'commish',a:'lineup',u,n:nm(u)});setTimeout(()=>cmLineup(u),400)}})})};
+  window.cmLineup=cmLineup;
+  /* reverse an accepted trade: a new accepted trade that sends every player back (from this week on); drops in the first trade are not undone */
+  const cmRev=()=>{const g=cmG();if(!g)return;
+    const T=Object.entries(g.trades||{}).filter(([,t])=>t&&t.status==='accepted'&&!t.rv&&!t.rvId).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,12);
+    cmSheet('Reverse a trade','Pick the trade to undo. Every player goes back to the team that had them.',T.map(([id,t])=>[id,`<span class="lt"><b>${esc(nm(t.from))} and ${esc(nm(t.to))}</b><i><span>${txP(t.give,1)} for ${txP(t.want,1)}</span></i></span>`]),id=>{
+      const f=S.groups[g.id]?Object.assign({id:g.id},S.groups[g.id]):g,t=(f.trades||{})[id];if(!t)return;
+      const rv={from:t.from,to:t.to,give:trArr(t.want),want:trArr(t.give),fdrop:[]};
+      const why=tradeProblem(f,rv,[]);if(why){say(why+(/no longer/.test(why)?'. A player has moved since, or a roster is full.':''));return}
+      confirmBox('Reverse this trade?',`${esc(nm(t.from))} gets back ${esc(txP(t.give,1))}. ${esc(nm(t.to))} gets back ${esc(txP(t.want,1))}. It counts from week ${CURW()}; past weeks keep their scores.${trArr(t.fdrop).length||trArr(t.td).length?' Players dropped for the trade stay free agents.':''}`,'Reverse trade',async()=>{
+        const fc=planSide(f,rv.from,rv.give,rv.want,[]),tc=planSide(f,rv.to,rv.want,rv.give,[]),nid='t'+NOW(),nt=Object.assign(rv,{id:nid,status:'accepted',w:CURW(),at:NOW(),fc,tc,td:[],rv:id,by:ME.uid});
+        if(await act(()=>upsert('groups/'+g.id,{trades:{[nid]:nt,[id]:{rvId:nid,rvBy:ME.uid,rvAt:NOW()}}}),'Trade reversed. It counts from week '+CURW()))lgLog(f,{k:'trade',t:nt})})})};
+  const cmHand=()=>{const g=cmG();if(!g)return;
+    cmSheet('Hand off commissioner','The new commissioner gets these tools and starts the draft. You stay in the league as a regular team.',others(g).map(u=>[u,tmRow(g,u,'Make commissioner')]),u=>
+      confirmBox('Make '+nm(u)+' the commissioner?','You lose the commissioner tools. Only '+esc(nm(u))+' can hand them back.','Hand off',async()=>{
+        await act(()=>upsert('groups/'+g.id,{ownerId:u,tx:cmTx({a:'handoff',u,n:nm(u)})}),nm(u)+' is now the commissioner')}))};
+  const cmPause=async on=>{const g=cmG();if(!g)return;if(draftInfo(g).status!=='live'){say('The draft is not running');return}
+    await act(()=>upsert('groups/'+g.id,{draft:on?{paused:NOW()}:{paused:null,resumedAt:NOW()},tx:cmTx({a:on?'pause':'resume'})}),on?'Draft paused':'Draft resumed. The team on the clock has a fresh clock.')};
+  /* the draft countdown on the league page ticks without a redraw */
+  setInterval(()=>document.querySelectorAll('[data-pdat]').forEach(e=>{const l=+e.dataset.pdat-NOW();if(l<=0)render();else e.textContent=pdCount(l)}),20000);
   const draftPick=window.draftPick=async(g,slot,key,isAuto)=>{
     const fresh=S.groups[g.id]?Object.assign({id:g.id},S.groups[g.id]):g,di=draftInfo(fresh);
     if(di.status!=='live'||di.uid!==ME.uid){say('That pick is no longer yours');return}
+    if(dPaused(fresh)){say('The draft is paused. Picks open again when the commissioner resumes it.');return}
     if(ownerOf(fresh,key,null)){say('Someone already drafted that player');return}
     const ok=await act(()=>upsert('groups/'+g.id,{draft:{picks:{[di.i]:Object.assign({uid:ME.uid,key,slot,at:NOW()},isAuto?{auto:true}:{})}}}));
     if(ok){window.__draftLocal&&window.__draftLocal()}
@@ -210,6 +275,16 @@
     else if(a==='fcBoard'){UI.fcb=t.dataset.v;render()}
     else if(a==='fcView')fcViewSheet(t.dataset.u,+t.dataset.w)
     else if(a==='fcPl'){closeConfirm();openPlayer(t.dataset.id)}
+    else if(a==='cmRemove')cmRemove()
+    else if(a==='cmLuPick'){const g=cmG();if(g)cmSheet('Set a lineup','Pick the team whose owner is away.',others(g).map(u=>[u,tmRow(g,u,lineupProj(g.id,u)+' projected')]),cmLineup)}
+    else if(a==='cmLu')cmLineup(t.dataset.u)
+    else if(a==='cmRev')cmRev()
+    else if(a==='cmHand')cmHand()
+    else if(a==='cmPause'||a==='cmResume')cmPause(a==='cmPause')
+    else if(a==='txAll'){UI.txAll=UI.txAll===t.dataset.v?null:t.dataset.v;render()}
+    else if(a==='pdSched'){const g=cmG();if(!g)return;const el=document.getElementById('pd-at'),v=t.dataset.v==='clear'?null:el&&el.value?new Date(el.value).getTime():NaN;
+      if(v!==null&&!(v>NOW())){say('Pick a date and time in the future');return}
+      await act(()=>upsert('groups/'+g.id,{draft:{sched:v}}),v?'Draft set for '+pdWhen(v):'Draft time cleared')}
     else if(a==='trNew')openTrade()
     else if(a==='trAccept')tradeAct(t.dataset.id,'accept')
     else if(a==='trDecline')tradeAct(t.dataset.id,'decline')

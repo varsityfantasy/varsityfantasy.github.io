@@ -80,15 +80,12 @@ function viewGroups0(){
   const own=g.ownerId===ME.uid;
   /* 5B league home: draft entry card while the draft is on (the draft room opens from it), then the scoreboard,
      a compact lineup (Manage lineup opens the full editor: bench, swaps, past weeks), your other leagues and the standings */
-  const drH=draftRoomHTML(g),drI=draftInfo(g),drDone=drI.status==='done';
-  if(!drDone&&drH&&UI.lgDraft===g.id)return `${topRow}<div class="fz-bar"><button class="fz-chip fz-bk" data-act="lgDraftOpen" data-v="">${FZI.back}League home</button><span class="fz-now">Draft room</span></div>${drH}`;
-  const myT=drI.status==='live'&&drI.uid===ME.uid,pu=drI.status==='live'?picksUntil(drI,ME.uid):null,nIn=ids.length;
-  const drCard=drDone||!drH?'':`<section class="fz-dr${myT?' turn':''}"><div class="fz-meta"><span>${drI.status==='live'?`Draft live · Round ${drI.round} of ${draftRounds(g)}`:'Snake draft'}</span><span>${drI.status==='live'?`Pick ${drI.i+1} of ${drI.total}`:`${nIn} ${nIn===1?'team':'teams'} in`}</span></div>
-      <h3>${myT?'You’re on the clock':drI.status==='live'?esc(nm(drI.uid))+' is picking':'Draft not started'}</h3>
-      <p>${myT?'Make your pick before the clock runs out.':drI.status==='live'?(pu===1?'You pick after this one.':pu?`Your pick is ${pu} picks away.`:'Follow every pick in the draft room.'):own?'Start the draft when everyone is in. Send the invite code to fill the league.':esc(nm(g.ownerId))+' starts the draft when everyone is in.'}</p>
-      <button class="btn fz-go" data-act="lgDraftOpen" data-v="${esc(g.id)}">${myT?'Pick now':drI.status==='live'?'Open draft room':'Open draft lobby'}</button></section>`;
+  /* v999 (owner): before and during the draft the league page is a ticket to draft night (countdown, invite code) with
+     Teams / Draft / League tabs; after it, Matchup / Lineup / Standings / League */
+  const drH=draftRoomHTML(g),drI=draftInfo(g),drDone=drI.status==='done',pre=!drDone&&!!drH;
+  const drCard=pre?pdTicket(g,drI,own):'';
   const SL0=slotsOf(g),ST0=SL0.filter(s=>!s.bench),ro0=lineupOf(g.id,ME.uid),nSet=ST0.filter(s=>pByKey(ro0[s.k])).length,hasB=SL0.some(s=>s.bench);
-  const luSec=mem!==ME.uid||UI.luFull?`<section class="card fz-full"><div class="qh"><h3>${mem===ME.uid?'Your lineup':esc(nm(mem))+'’s lineup'}</h3>${mem!==ME.uid?`<button class="btn sm ghost" data-act="member" data-m="${esc(ME.uid)}">Back to mine</button>`:`<button class="btn sm ghost" data-act="lgFull">Done</button>`}</div>
+  const luSec=mem!==ME.uid||UI.luFull?`<section class="card fz-full"><div class="qh"><h3>${mem===ME.uid?'Your lineup':esc(nm(mem))+'’s lineup'}</h3>${mem!==ME.uid?`${own&&!pre?`<button class="btn sm ghost" data-act="cmLu" data-u="${esc(mem)}">Edit lineup</button>`:''}<button class="btn sm ghost" data-act="member" data-m="${esc(ME.uid)}">Back to mine</button>`:`<button class="btn sm ghost" data-act="lgFull">Done</button>`}</div>
         <div class="tools bare">${scopeSel('scope2')}</div>${lineupHTML(g,mem)}</section>`
     :`<div class="fz-sh"><h2>Week ${cw}</h2><span>${nSet} of ${ST0.length} set</span></div>${fzLineupHTML(g,ME.uid)}
       <button class="fz-more" data-act="lgFull"><span><b>Manage lineup</b><small>${[lgMode(g)==='budget'?'Budget':'',hasB?'Bench':'','swaps','past weeks'].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase())}</small></span>${FZI.chev}</button>`;
@@ -104,20 +101,21 @@ function viewGroups0(){
   /* v971 league page: a compact header (name opens the league switcher, format, teams, your place), the draft card while the
      draft is on, then segmented tabs. Matchup: scoreboard, The Weekly, all matchups. Lineup: compact lineup or the full editor,
      trades. Standings: table, playoffs, draft recap. League: invite, chat, settings, trophy, invite rewards, other leagues, leave/delete. */
-  const tab=['matchup','lineup','standings','league'].includes(UI.lgTab)?UI.lgTab:'matchup';
+  const TABS=pre?[['teams','Teams'],['draft','Draft'],['league','League']]:[['matchup','Matchup'],['lineup','Lineup'],['standings','Standings'],['league','League']];
+  const tab=TABS.some(([k])=>k===UI.lgTab)?UI.lgTab:TABS[0][0];
   const played=drDone||!drH,recS=me?`${me.rec.w}-${me.rec.l}${me.rec.t?'-'+me.rec.t:''}`:'0-0';
-  const meta=[lgMode(g)==='budget'?'Budget · '+money(capOf(g))+' cap':'Snake draft',gA!==HOME_SEC?areaNm(gA):'',ids.length+' '+(ids.length===1?'team':'teams'),played&&myI>=0&&ids.length>1?`You’re ${ordinal(myI+1)}, ${recS}`:'','Week '+cw].filter(Boolean).join(' · ');
+  const meta=[lgMode(g)==='budget'?'Budget · '+money(capOf(g))+' cap':'Snake draft',gA!==HOME_SEC?areaNm(gA):'',pre?'':ids.length+' '+(ids.length===1?'team':'teams'),played&&myI>=0&&ids.length>1?`You’re ${ordinal(myI+1)}, ${recS}`:'',pre?'':'Week '+cw].filter(Boolean).join(' · ');
   const head=`<div class="lg5-hd"><div class="fz-bar fz-top"><div class="fz-sww"><button class="lg5-nm" data-act="lgMenu" aria-haspopup="menu" aria-expanded="${!!UI.lgMenu}" aria-label="${esc(g.name)}. Switch league"><span>${esc(g.name)}</span>${FZI.caret}</button>${menu}</div><button class="fz-chip" data-act="ltab" data-v="mock">${FZI.mock}Mock draft</button></div><p>${meta}</p></div>`;
-  const preMu=`<section class="fz-mu"><div class="fz-meta"><span>Week ${cw}</span><span>${ids.length<2?'Waiting for teams':'After the draft'}</span></div><p class="fz-msg">${ids.length<2?`You need at least one opponent. Send your friends the invite code <b class="lg-code">${esc(g.code)}</b>.`:'Matchups start once the draft is done. Each week you face one team, and the higher lineup total wins.'}</p>${ids.length<2?`<div class="fz-ib"><button class="fz-chip" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy code</button></div>`:''}</section>`;
   const invCard=`<section class="lg5-inv"><div class="lg5-code"><span><small>Invite code</small><code id="code">${esc(g.code)}</code></span><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy</button></div>
       <p>Friends tap Join with code in Fantasy and type it in. ${ids.length} ${ids.length===1?'team':'teams'} so far, up to ${lgCap(g)}.</p>${g.cb===ME.uid?`<p class="lgt-rew">+${LG_REW} tokens for each friend who joins</p>`:''}${ids.length<lgCap(g)?`<button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button>`:''}</section>`;
   const setRow=UI.lgSet?lgSettingsHTML(g):`<button class="fz-more" data-act="lgSet" aria-expanded="false"><span><b>League settings</b><small>Format, roster, draft, playoffs and scoring rules</small></span>${FZI.chev}</button>`;
   const rc=refCard(),foot=`<div class="lg-foot"><span class="muted">${own?'You started '+esc(g.name)+'. Deleting it removes it for every team.':'You can rejoin later with the invite code.'}</span><button class="btn sm danger" data-act="${own?'delGroup':'leaveGroup'}" data-coll="groups" data-id="${esc(g.id)}">${own?'Delete league':'Leave league'}</button></div>`;
-  const pane=tab==='lineup'?luSec+tradesHTML(g)
+  const tx=txLogHTML(g,pre);
+  const pane=pre?(tab==='draft'?pdDraftHTML(g,drI,own):tab==='league'?lgPotHTML(g)+chatHTML(g)+tx+setRow+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot:pdTeamsHTML(g,drI))
+    :tab==='lineup'?luSec+tradesHTML(g)
     :tab==='standings'?standings+poHTML(g)+(drDone?drH:'')
-    :tab==='league'?invCard+lgPotHTML(g)+chatHTML(g)+setRow+trophyCard(g,st)+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot
-    :lgPotHTML(g)+(played?matchup+wgCardHTML(g):preMu)+weeklyHTML(g)+matchupsHTML(g);
-  const TABS=[['matchup','Matchup'],['lineup','Lineup'],['standings','Standings'],['league','League']];
+    :tab==='league'?invCard+lgPotHTML(g)+chatHTML(g)+tx+setRow+trophyCard(g,st)+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot
+    :lgPotHTML(g)+matchup+wgCardHTML(g)+weeklyHTML(g)+matchupsHTML(g);
   return `${head}${drCard}<div class="lg5-seg" role="tablist" aria-label="League">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-act="lgTab" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="lg5-pane" data-tab="${tab}">${pane}</div>`;
 }
@@ -126,8 +124,10 @@ function viewGroups0(){
    Pick clock, best available, a big board, team needs, autopick, and a broadcast-style "the pick is in" moment. */
 const DCLOCK=[[60,'1 min'],[90,'90 sec'],[120,'2 min'],[0,'No clock']];
 const ordinal=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:(n%10<4?n%10:0)]);
-function pickStart(g,di){const last=di.picks[di.picks.length-1];return last?last.at:(g.draft&&g.draft.startedAt)||NOW()}
-function clockLeft(g,di){const c=(g.draft&&g.draft.clock)||0;if(!c||di.status!=='live')return null;return Math.max(0,c-Math.floor((NOW()-pickStart(g,di))/1000))}
+/* the commissioner can pause a live draft (draft.paused = when). No clock, no picks, no autopick while paused; resuming gives the team on the clock a fresh clock (draft.resumedAt) */
+const dPaused=g=>!!(g&&g.draft&&g.draft.paused);
+function pickStart(g,di){const last=di.picks[di.picks.length-1],b=last?last.at:(g.draft&&g.draft.startedAt)||NOW();return Math.max(b,(g.draft&&g.draft.resumedAt)||0)}
+function clockLeft(g,di){const c=(g.draft&&g.draft.clock)||0;if(!c||di.status!=='live'||dPaused(g))return null;return Math.max(0,c-Math.floor((NOW()-pickStart(g,di))/1000))}
 function openSlots(g,uid){const ro=lineupOf(g.id,uid);return slotsOf(g).filter(s=>!pByKey(ro[s.k]))}
 function draftedSet(g){const s=new Set();Object.keys(g.members).forEach(m=>Object.values(lineupOf(g.id,m)).forEach(k=>k&&s.add(k)));return s}
 /* the best player who fits one of this team's open spots (its ranking, autoVal, is also the v981 bench fill's) */
@@ -179,22 +179,109 @@ function draftRoomHTML(g){
       <div class="lg-order">${Object.entries(gr).sort((a,b)=>a[1].rank-b[1].rank).map(([u,x])=>`<span class="lg-ch">${esc(u===ME.uid?'You':nm(u))} <b>${x.g}</b></span>`).join('')}</div>
       <details><summary>See the full draft board</summary>${boardHTML(g,di)}</details></section>`;
   }
-  if(di.status==='pending'){
-    const c=(g.draft&&g.draft.clock)!=null?g.draft.clock:90;
-    return `<section class="card lg-draft"><div class="qh"><h3>Draft room</h3><span class="pill pending">Not started</span></div>
-      <p class="muted"><b>Roster:</b> ${esc(rosterText(g.roster||ROSTER_DEFAULT))}</p>
-      ${own?`<details class="ro-edit"><summary>Change roster spots</summary>${rosterPickerHTML('ro-edit',g.roster||ROSTER_DEFAULT)}<button class="btn ghost" data-act="lgRoster">Save roster</button></details>`:''}
-      ${slotGridHTML(g,ids)}
-      ${own?(ids.length<2?`<p class="hint">Invite at least one friend before you start the draft.</p>`:`<div class="dr-set"><label class="fld"><span>Pick clock</span><select id="dclock">${DCLOCK.map(([v,l])=>`<option value="${v}" ${v===c?'selected':''}>${l}</option>`).join('')}</select></label>
-          <button class="btn" data-act="lgDraftStart">Start the draft</button></div><p class="muted">If someone’s clock runs out, Varsity picks the best player for their open spot. People who join later pick from free agents.</p>`)
-        :`<p class="hint">Waiting for ${esc(nm(g.ownerId))} to start the draft. Keep this page open: you’ll hear a sound when you’re up.</p>`}
-      ${soundToggle()}</section>`;
-  }
-  /* live: the draft happens in the full-screen room (dxMount). This card brings you back to it after you leave it. */
-  const me=di.uid===ME.uid,until=picksUntil(di,ME.uid),inL=!!g.members[ME.uid];
-  return `<section class="card lg-draft dx-entry ${me?'turn':''}"><div class="qh"><h3>Draft room</h3><span class="pill live">Round ${di.round} of ${R} · Pick ${di.i+1} of ${di.total}</span></div>
-    <p class="dx-en">${me?'<b>You’re on the clock.</b>':`On the clock: <b>${esc(nm(di.uid))}</b>.`} ${me||!inL?'':until===null?'You’re done drafting.':until===1?'You’re up next.':`You pick in ${until} picks.`}</p>
-    <div class="dx-eb">${inL?`<button class="btn" data-act="dxOpen" data-k="lg" data-id="${esc(g.id)}">${me?'Make your pick':'Open the draft room'}</button>`:''}${soundToggle()}</div></section>`;
+  return pdDraftHTML(g,di,own);
+}
+/* ---------- before the draft (v999) ---------- */
+const pdWhen=t=>{try{return new Date(t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(_){return ''}};
+const pdCount=ms=>{const m=Math.max(0,Math.ceil(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?`${d}d ${h}h`:h?`${h}h ${String(mm).padStart(2,'0')}m`:`${mm}m`};
+/* the one loud thing: a ticket to draft night. Countdown (or the live draft) on top, the invite code on the stub while spots are open */
+function pdTicket(g,di,own){
+  const n=Object.keys(g.members).length,cap=lgCap(g),open=Math.max(0,cap-n),live=di.status==='live',pz=dPaused(g),myT=live&&!pz&&di.uid===ME.uid,at=+(g.draft&&g.draft.sched)||0,left=at-NOW();
+  let big,sub,btn;
+  if(live){const pu=picksUntil(di,ME.uid);
+    big=pz?'Paused':myT?'You’re up':'Live';
+    sub=pz?`${own?'You':esc(nm(g.ownerId))} paused the draft at pick ${di.i+1} of ${di.total}.`:myT?`Pick ${di.i+1} of ${di.total}. Make your pick before the clock runs out.`:`${esc(nm(di.uid))} is picking.${pu===1?' You’re next.':pu?` You pick in ${pu}.`:''}`;
+    btn=g.members[ME.uid]?`<button class="btn fz-go" data-act="dxOpen" data-k="lg" data-id="${esc(g.id)}">${myT?'Pick now':'Open draft room'}</button>`:''}
+  else{
+    big=at?(left>0?`<span data-pdat="${at}">${pdCount(left)}</span>`:'Draft time'):'No date yet';
+    sub=at?pdWhen(at)+(left>0?'':own?'. Start it from the Draft tab.':`. Waiting for ${esc(nm(g.ownerId))} to start.`):own?'Pick a draft time so everyone shows up.':`${esc(nm(g.ownerId))} hasn’t set a draft time.`;
+    btn=`<button class="btn fz-go${open?' ghost':''}" data-act="lgTab" data-v="draft">${own&&!at?'Set draft time':'Draft lobby'}</button>`}
+  const seats=live?'':`<div class="pd-seats" role="img" aria-label="${n} of ${cap} teams in">${Array.from({length:cap},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join('')}</div>`;
+  const stub=live||!open?'':`<div class="pd-stub"><div class="pd-cd"><span><small>Invite code</small><code id="code">${esc(g.code)}</code></span><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy</button></div>
+      <p>${open} ${open===1?'spot':'spots'} open. Friends tap Join with code in Fantasy.${g.cb===ME.uid?` You get +${LG_REW} tokens for each one.`:''}</p>
+      <button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button></div>`;
+  return `<section class="pd-tk${myT?' turn':''}${live?' live':''}${stub?' has-stub':''}"><div class="pd-top"><div class="fz-meta"><span>${live?`Draft · Round ${di.round} of ${draftRounds(g)}`:'Draft night'}</span><span>${n} of ${cap} teams</span></div>
+    <b class="pd-big${at||live?'':' sm'}">${big}</b><p>${sub}</p>${seats}${btn}</div>${stub}</section>`;
+}
+/* Teams tab: who is in, open spots, and the draft slot each team holds */
+function pdTeamsHTML(g,di){
+  const ids=Object.keys(g.members).sort((a,b)=>(g.members[a]||0)-(g.members[b]||0)),cap=lgCap(g),live=di.status==='live',by=live?{}:slotClaims(g,ids);
+  const pickOf=u=>{if(live){const i=di.order.indexOf(u);return i+1}const k=Object.keys(by).find(k=>by[k]===u);return k?+k:0};
+  const day=t=>{try{return t?new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}catch(_){return ''}};
+  const row=u=>{const pk=pickOf(u);return `<li class="pd-tm${u===ME.uid?' me':''}">${crestOr(u,34)}<span class="pd-tn"><b>${nmC(u,esc(nm(u)))}</b><small>${[u===ME.uid?'You':'',u===g.ownerId?'Commissioner':'',g.members[u]?'Joined '+day(g.members[u]):''].filter(Boolean).join(' · ')}</small></span>${pk?`<span class="pd-pk"><small>Pick</small>${pk}</span>`:''}</li>`};
+  const open=live?0:Math.max(0,cap-ids.length),show=Math.min(open,3);
+  const opens=Array.from({length:show},()=>`<li class="pd-tm pd-open"><span class="pd-oc"></span><span class="pd-tn"><b>Open spot</b><small>Waiting for a friend</small></span></li>`).join('')+(open>show?`<li class="pd-more">${open-show} more open ${open-show===1?'spot':'spots'}</li>`:'');
+  const sorted=live?ids.slice().sort((a,b)=>pickOf(a)-pickOf(b)):ids;
+  return `<div class="fz-sh"><h2>${live?'Draft order':'Teams'}</h2><span>${ids.length} of ${cap}</span></div><ul class="pd-tms">${sorted.map(row).join('')}${opens}</ul>
+    <p class="pd-note">${live?'Snake order: the last pick of a round picks first in the next.':Object.keys(by).length?'Pick numbers are draft slots teams have claimed. Open slots are filled at random when the draft starts.':'Claim your draft slot in the Draft tab. Open slots are filled at random when the draft starts.'}</p>`;
+}
+/* Draft tab: time, how it works, draft slots, start (commissioner), mock draft. While live: back to the room, pause, the board */
+function pdDraftHTML(g,di,own){
+  const ids=Object.keys(g.members),R=draftRounds(g),at=+(g.draft&&g.draft.sched)||0;
+  const row=(k,v)=>`<div class="pd-row"><span>${k}</span><b>${v}</b></div>`;
+  const mock=`<button class="fz-more" data-act="ltab" data-v="mock"><span><b>Practice in a mock draft</b><small>Draft against AI teams. Nothing counts.</small></span>${FZI.chev}</button>`;
+  if(di.status==='live'){const me=di.uid===ME.uid,pz=dPaused(g),inL=!!g.members[ME.uid];
+    return `<section class="pd-dr"><div class="pd-dh"><h3>Pick ${di.i+1} of ${di.total}</h3><span>${pz?'Paused':'Round '+di.round+' of '+R}</span></div>
+      <p class="pd-wv">${pz?'The draft is paused. No clock runs and nobody can pick until it resumes.':me?'You’re on the clock.':'On the clock: '+esc(nm(di.uid))+'.'}</p>
+      <div class="pd-acts">${inL?`<button class="btn" data-act="dxOpen" data-k="lg" data-id="${esc(g.id)}">${me&&!pz?'Make your pick':'Open the draft room'}</button>`:''}${own?`<button class="btn ghost" data-act="${pz?'cmResume':'cmPause'}">${pz?'Resume draft':'Pause draft'}</button>`:''}</div>${soundToggle()}</section>
+      <details class="pd-dr pd-bd"><summary>Draft board</summary>${boardHTML(g,di)}</details>${mock}`}
+  const c=(g.draft&&g.draft.clock)!=null?g.draft.clock:90,cl=(DCLOCK.find(x=>x[0]===c)||DCLOCK[1])[1];
+  const iso=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  const full=ids.length>=lgCap(g);
+  return `<section class="pd-dr"><div class="pd-dh"><h3>Draft time</h3>${at?`<span>${pdWhen(at)}</span>`:''}</div>
+      ${own?`<div class="pd-when"><input type="datetime-local" id="pd-at" value="${at?iso(at):''}" aria-label="Draft date and time"><button class="btn sm" data-act="pdSched">Save</button>${at?'<button class="btn sm ghost" data-act="pdSched" data-v="clear">Clear</button>':''}</div>
+        <p class="pd-wv">Everyone sees the countdown. You still start the draft yourself.</p>`:`<p class="pd-wv">${at?'Be here on time: when you’re up, you have '+cl+' to pick.':'Not set yet. '+esc(nm(g.ownerId))+' picks the time.'}</p>`}</section>
+    <section class="pd-dr"><div class="pd-dh"><h3>How it works</h3></div>${row('Type','Snake draft')}${row('Rounds',R)}${row('Roster',esc(rosterText(g.roster||ROSTER_DEFAULT)))}${row('Pick clock',cl)}
+      <p class="pd-wv">If a clock runs out, Varsity picks the best player for that team’s open spot. Teams that join after the draft pick from free agents.</p>
+      ${own?`<details class="ro-edit"><summary>Change roster spots</summary>${rosterPickerHTML('ro-edit',g.roster||ROSTER_DEFAULT)}<button class="btn ghost" data-act="lgRoster">Save roster</button></details>`:''}</section>
+    <section class="pd-dr">${slotGridHTML(g,ids)}</section>
+    ${own?(ids.length<2?'<p class="pd-note">Invite at least one friend before you start the draft.</p>':`<section class="pd-dr pd-go"><label class="fld"><span>Pick clock</span><select id="dclock">${DCLOCK.map(([v,l])=>`<option value="${v}" ${v===c?'selected':''}>${l}</option>`).join('')}</select></label>
+        <button class="btn fz-go${full?'':' ghost'}" data-act="lgDraftStart">Start the draft</button>${full?'':`<p class="pd-wv">${lgCap(g)-ids.length} spots are still open. Teams that join later pick from free agents.</p>`}</section>`)
+      :`<p class="pd-note">${esc(nm(g.ownerId))} starts the draft. Keep this page open: you’ll hear a sound when you’re up.</p>`}
+    ${mock}<div class="pd-snd">${soundToggle()}</div>`;
+}
+/* ---------- transaction log (v999) ----------
+   lgLog(g, e): records one move in groups/<id>.tx and, for adds, drops, waiver claims and trades, posts a one-line note in league chat.
+   e = {k:'add'|'drop'|'waiver'|'trade'|'commish', u: the team (default you), add:[player keys], drop:[player keys],
+        a: commissioner action ('remove'|'lineup'|'pause'|'resume'|'handoff'|'reverse'), n: the team's name, t: the trade (k 'trade': chat only,
+        trades themselves are read from g.trades)}. Never throws; the move itself is already saved when it is called. */
+async function lgLog(g,e){
+  try{if(!g||!g.id||ME.mode==='guest'||ME.mode==='readonly')return;
+    const at=NOW(),id='x'+at+Math.random().toString(36).slice(2,5),x=Object.assign({u:ME.uid},e,{by:ME.uid,at});
+    ['add','drop'].forEach(k=>{x[k]=trArr(x[k]).filter(Boolean);if(!x[k].length)delete x[k]});
+    const t=x.k==='commish'?'':txLine(g,x.k==='trade'?{k:x.t&&x.t.rv?'reverse':'trade',by:x.by,t:x.t}:x,1),doc={};
+    if(x.k!=='trade'){delete x.t;doc.tx={[id]:x}}
+    if(t)doc.chat={['m'+at+id.slice(-3)]:{u:ME.uid,t:t.slice(0,CHAT_MAX),at,k:'tx'}};
+    if(Object.keys(doc).length)await upsert('groups/'+g.id,doc);
+  }catch(_){}
+}
+const txP=(ks,txt)=>trArr(ks).map(k=>{const p=pByKey(k),ps=p&&(p.pos==='DEF'?(p.sub||'DEF'):p.pos);return p?(txt?`${p.name} (${ps})`:`<b>${esc(p.name)}</b> <small>${esc(ps)}</small>`):'a player'}).join(', ');
+/* one line for an entry; txt = plain text for chat */
+function txLine(g,e,txt){
+  const W=u=>{const n=u===ME.uid&&!txt?'You':(nm(u)==='Former member'&&e.n?e.n:nm(u));return txt?n:esc(n)},P=ks=>txP(ks,txt);
+  const by=e.by&&e.by!==e.u&&e.k!=='commish'?' (by the commissioner)':'';
+  if(e.k==='trade'||e.k==='reverse'){const t=e.t||{};
+    const gb=u=>`${W(u)} ${u===ME.uid&&!txt?'get':'gets'} back`;
+    return e.k==='reverse'?`${W(e.by)} reversed a trade: ${gb(t.from)} ${P(t.want)}, ${gb(t.to)} ${P(t.give)}.`
+      :`${W(t.from)} traded ${P(t.give)} to ${W(t.to)} for ${P(t.want)}.${trArr(t.fdrop).length?` ${W(t.from)} dropped ${P(t.fdrop)}.`:''}${trArr(t.td).length?` ${W(t.to)} dropped ${P(t.td)}.`:''}`}
+  if(e.k==='commish'){const tg=W(e.u),A={remove:`removed ${tg} from the league`,lineup:`set ${tg}’s lineup`,pause:'paused the draft',resume:'resumed the draft',handoff:`made ${tg} the commissioner`};return `${W(e.by)} ${A[e.a]||'changed a league setting'}.`}
+  const add=trArr(e.add),drop=trArr(e.drop);
+  if(e.k==='waiver')return `${W(e.u)} claimed ${P(add)} off waivers${drop.length?`, dropped ${P(drop)}`:''}${by}.`;
+  if(add.length)return `${W(e.u)} added ${P(add)}${drop.length?`, dropped ${P(drop)}`:''}${by}.`;
+  return `${W(e.u)} dropped ${P(drop)}${by}.`;
+}
+function txRows(g){
+  const out=[];
+  for(const [id,e] of Object.entries(g.tx||{}))if(e&&e.at)out.push(e);
+  for(const t of Object.values(g.trades||{}))if(t&&t.status==='accepted'&&t.at)out.push({k:t.rv?'reverse':'trade',at:t.at,by:t.rv?t.by:t.to,t});
+  return out.sort((a,b)=>b.at-a.at);
+}
+const TX_L={add:'Add',drop:'Drop',waiver:'Waiver',trade:'Trade',reverse:'Undo',commish:'Commish'};
+function txLogHTML(g,pre){
+  const R=txRows(g);if(pre&&!R.length)return '';
+  const N=UI.txAll===g.id?R.length:8,day=t=>{try{return new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'})}catch(_){return ''}};
+  return `<section class="tx-card"><div class="fz-sh"><h2>Transactions</h2><span>${R.length||''}</span></div>${R.length?`<ol class="tx-l">${R.slice(0,N).map(e=>`<li class="tx-${e.k}"><span class="tx-k">${TX_L[e.k]||'Move'}</span><p>${txLine(g,e)}${e.k==='trade'&&e.t.rvId?' <em class="tx-rv">Reversed</em>':''}</p><time>${day(e.at)}</time></li>`).join('')}</ol>
+    ${R.length>N?`<button class="tx-more" data-act="txAll" data-v="${esc(g.id)}">Show all ${R.length}</button>`:''}`:'<p class="pd-note">No moves yet. Adds, drops, trades and commissioner changes show up here.</p>'}</section>`;
 }
 function soundToggle(){const on=sndOn();return `<button class="dr-snd" data-act="dSound" aria-pressed="${on}" title="Draft sounds">${on?'🔊 Sound on':'🔇 Sound off'}</button>`}
 /* ---------- draft room, full screen (step 2): one room for league drafts and mock drafts ----------

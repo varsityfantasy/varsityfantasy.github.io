@@ -62,37 +62,64 @@ function viewMe0(){
       <h3 class="me5-h3">More ranks</h3><div class="metric-grid">${mc('Overall at '+esc(me.school),info.school.all)}${mc('Overall in the section',info.section.all)}${info.nat?mc('Among '+PW+'s nationally',info.nat.pos)+mc('Overall nationally',info.nat.all):'<div class="metric"><small>Nationally</small><b>…</b><small>loading every section</small></div>'}</div>`;
     /* owner Dec 8: compact rank rows: one stat line (first 3 stats, truncates), small avatar, no repeated position chip */
     const ln3=(pos,s,n)=>String(line(pos,s)||'').split(' · ').slice(0,n||3).join(' · ');
-    /* owner Dec 8: leaderboard rows (css/18 .mrk): rank, name, one truncating stat line, points; your row tinted, not boxed */
-    const mrow=(x,rk,ln,sub)=>`<li class="mrk-r${x.p.key===me.key?' me':''}"><span class="mrk-n">${rk}</span>${av(x.p.name,x.p.school,32)}<span class="mrk-w"><span class="mrk-nm">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}${x.p.key===me.key?'<em class="mrk-you">You</em>':''}${vtag(x.p,x.a)}</span><small>${ln}</small></span><span class="mrk-p"><b>${bigV(x.a)}</b>${sub?`<small>${subV(x.a)}</small>`:''}</span></li>`;
-    const brow=(x,i)=>mrow(x,i+1,`<span>${ln3(x.p.pos,x.a.s)}</span>`,1);
     const schPos=info.pool.filter(x=>x.p.school===me.school&&posK(x.p)===posK(me)),secPos=info.pool.filter(x=>posK(x.p)===posK(me));
     const sl=[...schPos].sort((p,q)=>info.mv(q)-info.mv(p)),si=sl.findIndex(x=>x.p.key===me.key);
     const unit=UI.rank==='ovr'?'overall':UI.rank==='prev'?'points in their last game':'points';
-    const sgap=si<0?rkNone()+'.':sl.length<2?`You are the only ${PW} at ${esc(me.school)} with games.`:si===0?`You lead the ${PW}s at ${esc(me.school)} by ${f1(info.val-info.mv(sl[1]))} ${unit}.`:`${f1(info.mv(sl[si-1])-info.val)} ${unit} behind ${esc(sl[si-1].p.name)}, the next ${me.pos} up.`;
-    schoolBoard=`<section class="card me-sec"><h3>${PW}s at ${esc(me.school)}</h3><p class="muted">${sgap}</p><ol class="mrk">${sl.map(brow).join('')}</ol></section>`;
+    /* owner Dec 8 (round 3): the lower sections are a depth chart, a season scoreboard, a broadcast stat graphic and a rank ladder, not plain lists.
+       --pc is the position color (css/18 .mepc-*); gold only on your best game and on a lead. */
+    const PK=posK(me),SL=PK==='DEF'?'D':PK,mvT=x=>UI.rank==='ovr'?String(Math.round(info.mv(x))):bigV(x.a);
+    const pcC=`mepc-${esc(PK)}`;
+    const topV=sl.length?Math.max(info.mv(sl[0]),0.1):1;
+    const dGap=si<0?`<p class="mdc-lead"><span>${rkNone()}.</span></p>`:sl.length<2?`<p class="mdc-lead"><span>You are the only ${PW} at ${esc(me.school)} with games.</span></p>`
+      :si===0?`<p class="mdc-lead win"><b>+${f1(info.val-info.mv(sl[1]))}</b><span>${unit} ahead of your ${SL}2, ${esc(sl[1].p.name)}</span></p>`
+      :`<p class="mdc-lead"><b>${f1(info.mv(sl[si-1])-info.val)}</b><span>${unit} to pass ${esc(sl[si-1].p.name)} for ${SL}${si}</span></p>`;
+    const drow=(x,i)=>`<li class="mdc-r${x.p.key===me.key?' me':''}"><span class="mdc-s">${SL}${i+1}</span>${av(x.p.name,x.p.school,28)}<span class="mdc-w"><span class="mrk-nm">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}${x.p.key===me.key?'<em class="mrk-you">You</em>':''}${vtag(x.p,x.a)}</span><small>${ln3(x.p.pos,x.a.s)}</small><i class="mdc-bar" style="width:${Math.max(2,Math.round(Math.max(info.mv(x),0)/topV*100))}%"></i></span><b class="mdc-p">${mvT(x)}</b></li>`;
+    schoolBoard=`<section class="card me-sec ${pcC}"><h3>${esc(me.school)} ${PW} depth chart</h3>${dGap}<ol class="mdc">${sl.map(drow).join('')}</ol></section>`;
     const SHORT={rec:'Rec',recYd:'Rec yds',recTD:'Rec TD',rushYd:'Rush yds',rushTD:'Rush TD',passYd:'Pass yds',passTD:'Pass TD',int:'INT',fumLost:'Fum',retTD:'Ret TD',tkl:'Tkl',sack:'Sack',dInt:'INT',ff:'FF',fr:'FR',dTD:'D TD',tfl:'TFL',pbu:'PBU'};
     const cols=FIELDS[me.pos].filter((k,i)=>i<3||me.games.some(g=>g&&g.stat&&g.stat[k]));
     const gl=me.games.map((g,i)=>({w:i+1,g})).filter(x=>UI.scope==='season'||x.w===UI.scope);
     const bestV=Math.max(...gl.filter(x=>x.g).map(x=>pts(x.g.stat)),-1),bestW=(gl.find(x=>x.g&&pts(x.g.stat)===bestV)||{}).w;
     const tot=cols.map(k=>me.games.reduce((s,g,i)=>s+((UI.scope==='season'||i+1===UI.scope)&&g&&g.stat?g.stat[k]||0:0),0));
-    weekCard=`<section class="card me-sec"><h3>Your week-by-week breakdown</h3><p class="muted">Every game, with the stats and fantasy points it earned. Your best game is highlighted in gold.</p>
-      <div class="scroll"><table class="bxs"><thead><tr><th>Wk</th>${cols.map(k=>`<th>${SHORT[k]||LABEL[k]}</th>`).join('')}<th class="bp">Pts</th></tr></thead><tbody>
-      ${gl.map(({w,g})=>{const bst=w===bestW&&gl.filter(x=>x.g).length>1;return g?`<tr${bst?' class="best"':''}><td class="rl"><b>${w}</b>${wkTag(me.school,w)}</td>${cols.map(k=>`<td>${g.stat[k]||0}</td>`).join('')}<td class="bp">${bst?'<i class="bxs-best">Best</i>':''}<b>${f1(pts(g.stat))}</b></td></tr>`:`<tr class="dim"><td class="rl"><b>${w}</b></td><td colspan="${cols.length+1}">No game</td></tr>`}).join('')}
+    const boxT=`<div class="scroll"><table class="bxs"><thead><tr><th>${GAME_L}</th>${cols.map(k=>`<th>${SHORT[k]||LABEL[k]}</th>`).join('')}<th class="bp">Pts</th></tr></thead><tbody>
+      ${gl.map(({w,g})=>{const bst=w===bestW&&gl.filter(x=>x.g).length>1;return g?`<tr${bst?' class="best"':''}><td class="rl"><b>${w}</b>${wkTag(me.school,w)}</td>${cols.map(k=>`<td>${g.stat[k]||0}</td>`).join('')}<td class="bp"><b>${f1(pts(g.stat))}</b></td></tr>`:`<tr class="dim"><td class="rl"><b>${w}</b></td><td colspan="${cols.length+1}">No game</td></tr>`}).join('')}
       </tbody><tfoot><tr class="bx-tot"><td class="rl">Total</td>${tot.map(v=>`<td>${v}</td>`).join('')}<td class="bp"><b>${f1(info.a.v)}</b></td></tr>
-      <tr class="bx-avg"><td class="rl">Per game</td>${tot.map(v=>`<td>${f1(v/info.a.n)}</td>`).join('')}<td class="bp">${f1(info.a.v/info.a.n)}</td></tr></tfoot></table></div></section>`;
+      <tr class="bx-avg"><td class="rl">Per game</td>${tot.map(v=>`<td>${f1(v/info.a.n)}</td>`).join('')}<td class="bp">${f1(info.a.v/info.a.n)}</td></tr></tfoot></table></div>`;
+    /* the game a stat line came from: score and opponent (football by week, basketball by the box score's date) */
+    const meGm=(g,w)=>{try{const nn=[me.school,SCH_CAN[me.school]],G=(GAMES&&GAMES.games)||[],l=g&&g.gl&&g.gl[0],on=y=>nn.includes(y.h)||nn.includes(y.a);
+      const x=l?G.find(y=>y.d===l.d&&on(y)):GAME_L==='Wk'?G.find(y=>y.w===w&&on(y)):null;if(!x)return l&&l.o?{o:l.o,r:''}:null;
+      const home=nn.includes(x.h);let r='',f=null,a=null;if(x.hs!=null&&x.as!=null){f=home?x.hs:x.as;a=home?x.as:x.hs;const fr=x.fw?((x.fw==='h')===home?1:-1):0;r=fr?(fr>0?'W':'L'):f>a?'W':f<a?'L':'T'}
+      return {r,o:home?x.a:x.h,home,f,a}}catch(_){return null}};
+    const lastW=Math.max(0,...gl.filter(x=>x.g).map(x=>x.w)),glC=gl.filter(x=>x.w<=lastW),played=gl.filter(x=>x.g),pMax=Math.max(...played.map(x=>pts(x.g.stat)),1),H=112,hpx=v=>Math.max(3,Math.round(Math.max(v,0)/pMax*H));
+    const pAvg=info.a.n?info.a.v/info.a.n:0;
+    const wkD=(w,g,m)=>`<span class="wkc-d"><span class="wkc-dh"><b>${GAME_H} ${w}</b>${m&&m.r?`<em class="wl ${m.r}">${m.r}${m.f!=null?' '+m.f+'–'+m.a:''}</em>`:''}${m?`<span>${m.home===false?'@':'vs'} ${esc(m.o)}</span>`:''}</span><small>${esc(line(me.pos,g.stat)||'No stats')}</small><b class="wkc-dp">${f1(pts(g.stat))}<small>pts</small></b></span>`;
+    const wcol=({w,g})=>{if(!g)return `<span class="wkc-c off" aria-hidden="true"><span class="wkc-v"></span><span class="wkc-b"></span><b class="wkc-w">${w}</b><i class="wkc-r">–</i></span>`;
+      const p=pts(g.stat),m=meGm(g,w),bst=w===bestW&&played.length>1;
+      return `<label class="wkc-c${bst?' best':''}"><input type="radio" name="mewk" ${w===bestW?'checked':''} aria-label="${GAME_H} ${w}, ${f1(p)} points"><span class="wkc-v">${f1(p)}</span><span class="wkc-b" style="height:${hpx(p)}px"></span><b class="wkc-w">${w}</b><i class="wkc-r ${m&&m.r||''}">${m&&m.r||'·'}</i>${wkD(w,g,m)}</label>`};
+    const wkTitle=GAME_L==='Wk'?'Your season, week by week':'Your season, game by game';
+    weekCard=played.length>1?`<section class="card me-sec ${pcC}"><h3>${wkTitle}</h3><p class="muted">Tap a ${GAME_H.toLowerCase()} for its stat line. Gold is your best game.</p>
+      <div class="wkc" role="radiogroup" aria-label="${wkTitle}" style="--avg:${hpx(pAvg)}px"><span class="wkc-avg"><small>Avg ${f1(pAvg)}</small></span>${glC.map(wcol).join('')}</div>
+      <details class="wkc-box"><summary>Full box score</summary>${boxT}</details></section>`
+      :played.length?`<section class="card me-sec ${pcC}"><h3>${wkTitle}</h3><div class="wkc wkc-one">${(x=>`<label class="wkc-c best"><input type="radio" name="mewk" checked>${wkD(x.w,x.g,meGm(x.g,x.w))}</label>`)(played[0])}</div><details class="wkc-box"><summary>Full box score</summary>${boxT}</details></section>`:'';
     const keys=FIELDS[me.pos].filter(k=>k!=='fumLost'&&k!=='retTD');
     const avgOf=(list,k)=>list.length?list.reduce((s,x)=>s+(x.a.s[k]||0)/x.a.n,0)/list.length:null;
     const ptsAvg=l=>l.length?l.reduce((s,x)=>s+x.a.v/x.a.n,0)/l.length:null;
-    const cmp=(mine,other)=>other==null||f1(Math.abs(mine-other))==='0.0'?'':`<small class="${mine>=other?'up':'dn'}">${mine>=other?'▲':'▼'}${f1(Math.abs(mine-other))}</small>`;
-    const arow=(label,mine,sch,sec,c)=>`<tr${c?` class="${c}"`:''}><td class="rl">${label}</td><td class="you">${f1(mine)}</td><td>${sch==null?'—':f1(sch)}${cmp(mine,sch)}</td><td>${sec==null?'—':f1(sec)}${cmp(mine,sec)}</td></tr>`;
-    avgCard=`<section class="card me-sec"><h3>Your averages per game</h3><p class="muted">Average over your ${info.a.n} ${info.a.n===1?'game':'games'}${UI.scope==='season'?'':' (week '+UI.scope+')'}, compared with the average ${me.pos}.</p>
-      <div class="scroll"><table class="bxs bxa"><thead><tr><th>Per game</th><th class="you">You</th><th>${esc(me.school)}</th><th>Section</th></tr></thead><tbody>
-      ${keys.map(k=>arow(LABEL[k],info.a.s[k]/info.a.n,avgOf(schPos,k),avgOf(secPos,k))).join('')}
-      </tbody><tfoot>${arow('Fantasy pts',info.a.v/info.a.n,ptsAvg(schPos),ptsAvg(secPos),'bx-tot')}</tfoot></table></div></section>`;
+    const sNm=esc(me.school);
+    const abar=(label,mine,sch,sec,hero)=>{const mx=Math.max(mine,sch||0,sec||0)*1.08||1,pc=v=>Math.min(100,Math.max(0,v/mx*100)).toFixed(1);
+      return `<li class="avb${hero?' hero':''}"><span class="avb-l">${label}</span><b class="avb-y">${f1(mine)}</b><span class="avb-o">${sch==null?'–':f1(sch)}</span><span class="avb-o">${sec==null?'–':f1(sec)}</span>
+        <span class="avb-t"><i class="avb-f" style="width:${pc(mine)}%"></i>${sch!=null?`<i class="avb-m s" style="left:${pc(sch)}%"></i>`:''}${sec!=null?`<i class="avb-m x" style="left:${pc(sec)}%"></i>`:''}</span></li>`};
+    const myP=info.a.v/info.a.n,sP=ptsAvg(schPos),xP=ptsAvg(secPos);
+    const heroNote=sP==null?'':Math.abs(myP-sP)<0.05?`Right on the average ${me.pos} at ${sNm}.`:myP>sP?`<b class="up">+${f1(myP-sP)}</b> a game over the average ${me.pos} at ${sNm}.`:`<b class="dn">${f1(sP-myP)}</b> a game under the average ${me.pos} at ${sNm}.`;
+    avgCard=`<section class="card me-sec ${pcC}"><h3>You vs the average ${PW}</h3><p class="muted">Average over your ${info.a.n} ${info.a.n===1?'game':'games'}${UI.scope==='season'?'':' ('+GAME_H.toLowerCase()+' '+UI.scope+')'}. ${heroNote}</p>
+      <ol class="avs"><li class="avb avb-hd" aria-hidden="true"><span class="avb-l"></span><span class="avb-y"><i class="k y"></i>You</span><span class="avb-o"><i class="k s"></i>${sNm}</span><span class="avb-o"><i class="k x"></i>Section</span></li>
+      ${abar('Fantasy points',myP,sP,xP,1)}${keys.map(k=>[k,info.a.s[k]/info.a.n,avgOf(schPos,k),avgOf(secPos,k)]).filter(r=>Math.max(r[1],r[2]||0,r[3]||0)>=0.05).map(r=>abar(LABEL[r[0]],r[1],r[2],r[3])).join('')}</ol></section>`;
     const list=info.pool.filter(x=>x.p.pos===me.pos).sort((a,b)=>info.mv(b)-info.mv(a));
     const idx=list.findIndex(x=>x.p.key===me.key),start=Math.max(0,Math.min(idx-2,list.length-5));
-    const gap=idx<0?'':idx===0?`You lead the section among ${PW}s.`:`${f1(info.mv(list[idx-1])-info.val)} ${UI.rank==='ovr'?'overall':'points'} behind ${esc(list[idx-1].p.name)}, the next spot up.`;
-    near=`<section class="card me-sec"><h3>Around you in the ${esc((SECTIONS[me.ext&&me.sec||HOME_SEC]||{}).name||'San Diego')} section</h3><p class="muted">${PW}s only. ${gap}</p><ol class="mrk">${list.slice(start,start+5).map((x,i)=>mrow(x,start+i+1,`${slogo(x.p.school,14)}<span>${esc(x.p.school)} · ${ln3(me.pos,x.a.s,2)}</span>`)).join('')}</ol></section>`;
+    const nUnit=UI.rank==='ovr'?'overall':'points';
+    const lGap=idx<0?'':idx===0?(list[1]?`<p class="lad-gap win"><b>#1</b><span>${PW} in the section, ${f1(info.val-info.mv(list[1]))} ${nUnit} clear of ${esc(list[1].p.name)}</span></p>`:`<p class="lad-gap win"><b>#1</b><span>${PW} in the section</span></p>`)
+      :`<p class="lad-gap"><b>${f1(info.mv(list[idx-1])-info.val)}</b><span>${nUnit} to pass ${esc(list[idx-1].p.name)} for #${fmtK(idx)}</span></p>`;
+    const lrow=(x,rk)=>{const mine=x.p.key===me.key,d=info.mv(x)-info.val;
+      return `<li class="lad-r${mine?' me':''}"><span class="lad-n">${mine?'#':''}${fmtK(rk)}</span>${mine?av(x.p.name,x.p.school,32):slogo(x.p.school,22)}<span class="lad-w"><span class="mrk-nm">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}${mine?'<em class="mrk-you">You</em>':''}${vtag(x.p,x.a)}</span><small>${esc(x.p.school)}</small></span><span class="lad-p"><b>${mvT(x)}</b>${mine||idx<0?'':`<small class="${d>0?'ab':'bl'}">${d>0?'+':'−'}${f1(Math.abs(d))}</small>`}</span></li>`};
+    near=`<section class="card me-sec ${pcC}"><h3>Around you in the ${esc((SECTIONS[me.ext&&me.sec||HOME_SEC]||{}).name||'San Diego')} section</h3>${lGap}<ol class="lad">${list.slice(start,start+5).map((x,i)=>lrow(x,start+i+1)).join('')}</ol></section>`;
   }else ranks=`<p class="hint me-empty">${noGames?'No games counted yet. Your stats will show up after your next game is scored.':'No games in this period. Pick another period above to see your rank.'}</p>`;
   const stats=info?`<div class="me5-st"><div><b>${f1(info.a.v)}</b><small>${UI.scope==='season'?'Season pts':'Week pts'}</small></div><div><b>${info.a.n}</b><small>Games</small></div><div><b>${f1(info.a.v/info.a.n)}</b><small>Per game</small></div></div>`:'';
   const edit=`<button type="button" class="me5-edit" data-act="meEdit" aria-expanded="${!!UI.meEdit}">${UI.meEdit?'Done':'Edit'}</button>`;

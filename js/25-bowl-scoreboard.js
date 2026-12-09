@@ -171,7 +171,7 @@ function sbPlList(D){
 function sbPlRow(x){
   const r=x.r,pos=r[2]||'RB',per=r[3]?Math.round(r[4]/r[3]*10)/10:0;
   return `<button class="row" data-act="sbplayer" data-i="${x.gi}" role="listitem"><span class="rk">${x.rank}</span>${av(r[0],r[1],40)}
-    <span class="who"><span class="nm"><b>${esc(r[0])}</b>${(q=>q?T10(q):x.gi<10?'<em class="top10">TOP 10</em>':'')(secFind(sbSecNow(),r[0],r[1],r[2]))}</span><i>${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}</span></i></span>
+    <span class="who"><span class="nm"><b>${esc(r[0])}</b>${VCK(r[0],r[1])}${(q=>q?T10(q):x.gi<10?'<em class="top10">TOP 10</em>':'')(secFind(sbSecNow(),r[0],r[1],r[2]))}</span><i>${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}</span></i></span>
     <span class="ln">${esc(line(pos,x.s))}</span>
     <span class="pt"><b>${f1(r[4])}</b><small>${per} per game</small></span></button>`;
 }

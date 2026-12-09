@@ -4766,6 +4766,13 @@ p.empty{border:0}
 .bxs tfoot td.rl{font:800 12px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase}
 .bxs tfoot tr:last-child td:first-child{border-bottom-left-radius:8px}.bxs tfoot tr:last-child td:last-child{border-bottom-right-radius:8px}
 @media (prefers-reduced-motion:reduce){.wkc-b{transition:none}}
+/* v1028: verified players (account holders): blue check (name stays normal); profile photo */
+.vchk{display:inline-flex;flex:none;width:15px;height:15px;vertical-align:-2px}.vchk svg{width:100%;height:100%}
+.avl.avp{object-fit:cover;width:100%;height:100%;padding:0;border-radius:50%}
+.nm-ph{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.nm-pa{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:rgba(127,127,127,.18);display:grid;place-items:center}
+.nm-pa img{width:100%;height:100%;object-fit:cover}.nm-pa svg{width:30px;height:30px;fill:currentColor;opacity:.45}
+.nm-ph .btn+.btn{margin-left:6px}.nm-ph small{display:block;margin-top:4px}.nm-cl{display:block;font-size:12px;margin-top:2px;opacity:.75}.nm-cl.ok{color:#1D9BF0;opacity:1}
+.nm-pv{margin:8px 0}.nm-pv .btns{margin-top:8px}.nm-pv small{display:block;margin-top:6px}
 </style>
 <style>/* v1003 minigame screens in the current Play look (viewMini wraps every game screen in .mg-v2): flat surfaces, left-set jersey titles,
    one flat gold action, stats on lines instead of boxed tiles, t2-style mode tabs. Only the look: no markup the games read is changed. */
@@ -5232,7 +5239,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1027 · Dec 9';</script>
+<script>const APP_BUILD='v1028 · Dec 9';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -5275,7 +5282,7 @@ function champOf(sc){try{sc=SCH_CAN[sc]||sc;const G=(window.VARSITY_GAMES||{}).g
 const CH=n=>champOf(n)?' ch':'';
 const slogo=(s,size=18)=>{const u=logoFor(s);if(!u)return'';const im=`<img class="slogo" src="${u}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.remove()">`,dv=champOf(s);return dv?im.replace('class="slogo"','class="slogo chlogo" title="'+esc(dv)+' champions"'):im};
 const _pwRim=(name,seed)=>{try{const f=x=>x.p.name===name&&(x.p.school===seed||x.p.key===seed);let i=weekTop().list.findIndex(f);if(i<0){const sc=vsec()||(UI.view==='games'&&UI.sb!==HOME_SEC&&SECP[UI.sb]?UI.sb:'');if(sc)i=weekTop(sc).list.findIndex(f)}return i<0?'':i===0?' rim-g':' rim-s'}catch(_){return''}};
-const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const u=logoFor(seed),chd=u&&champOf(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${chd?' av-ch':''}${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${u?`<img class="avl" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
+const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const vp=typeof verOf==='function'&&seed&&seed!==name?verOf(name,seed):null,ph=vp&&photoOk(vp.photo),u=ph?vp.photo:logoFor(seed),chd=u&&champOf(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${chd?' av-ch':''}${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${u?`<img class="avl${ph?' avp':''}" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
 /* position filters: offense by position, defense by group (DB covers CB, S and plain DB) */
 const FILTERS=['ALL','PG','SG','SF','PF','C'];
 const FLABEL={ALL:'All'};
@@ -5536,7 +5543,7 @@ const avKind=p=>{if(!p||!p.key||p.sample)return '';if(avReady()&&avNat().set.has
 const AVT=p=>{const k=avKind(p);return k==='nat'?'<em class="avt">ALL-VARSITY</em>':k==='sec'?'<em class="avt s">ALL-SECTION</em>':''};
 /* v790 (owner): a championship ring beside a champion player's name (replaces the gold outline round his picture) */
 const CHRING=p=>{const dv=p&&!p.ext&&FG_SPORT==='fb'&&champOf(p.school);return dv?'<em class="chring" role="img" aria-label="Champion" title="'+esc(dv)+' champion"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="6.5" fill="none" stroke="#FFC23D" stroke-width="3"/><path d="M12 1.5l4.5 4.2L12 10.5 7.5 5.7z" fill="#FFF3C4" stroke="#FFC23D" stroke-width="1.2"/></svg></em>':''};
-const T10b=p=>CHRING(p)+(isT10(p)?'<em class="top10">TOP 10</em>':'')+POTWT(p);
+const T10b=p=>(p?VCK(p.name,p.school):'')+CHRING(p)+(isT10(p)?'<em class="top10">TOP 10</em>':'')+POTWT(p);
 const T10=p=>T10b(p)+AVT(p);
 const T10W=(p,h)=>{const a=T10(p);return a?`<span class="nmt">${h}${a}</span>`:h};
 /* v494: grad year next to the grade (a Sr in the 2026-27 season graduates in 2027) */
@@ -5878,7 +5885,7 @@ document.addEventListener('submit',async e=>{
 /* ---------- no sign-up: a name is all it takes ----------
    The first time someone starts or joins a league, they pick the name friends will see.
    Behind the scenes this makes an anonymous Supabase account that stays on this device. */
-const NM={busy:false,err:'',role:'',sport:''};
+const NM={busy:false,err:'',role:'',sport:'',photo:null};
 /* v370 (owner): signing in is required, and so is the profile step right after it: a logged-in account with no profile,
    no Player/Fan role or no school can't close it, and it reopens whenever the app draws (touch/route). */
 /* v371 (owner): everyone already in the app redoes the whole process once: devices logged in before REAUTH_AT are logged out
@@ -5917,6 +5924,9 @@ function nameHTML(){
     <h2 id="nm-t">${mustSetup()?'Are you a player or a fan?':'Your profile'}</h2>
     <p class="muted">${mustSetup()?'Last step. Pick one, then add your name and school.':'Change your name, school or position.'}</p>
     <form id="nm-form" class="au-form">
+      ${(()=>{const ph=NM.photo!=null?NM.photo:pr.photo,has=photoOk(ph),cl=R==='player'&&obDone(pr)&&pr.role==='player'&&(pr.sport||'fb')===FG_SPORT?(mpFind(pr)?'<span class="nm-cl ok">✓ Claimed: you are linked to your stats</span>':'<span class="nm-cl">Not linked to stats yet: check your name and school spelling</span>'):'';
+        return `<div class="nm-ph"><span class="nm-pa">${has?`<img src="${ph}" alt="Your photo">`:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 8c0-4 3.6-6 8-6s8 2 8 6z"/></svg>'}</span><div><button type="button" class="btn sm" data-nm-ph="pick">${has?'Change photo':'Add a photo'}</button>${has?'<button type="button" class="btn sm ghost" data-nm-ph="del">Remove</button>':''}<small class="muted">Shows on your player card and in player search.</small>${cl}</div><input type="file" id="nm-file" accept="image/*" hidden></div>`})()}
+      ${nmPhoneHTML(pr,R)}
       <div class="nm-roles" role="group" aria-label="Player or fan">${rb('player','Player','I play high school sports','<svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg>')}${rb('fan','Fan','I root for a school','<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>')}</div>
       ${R==='player'?`<div class="nm-sp"><span class="nm-spl">Main sport</span><div class="nm-sps" role="group" aria-label="Main sport">${Object.entries(NM_SP).map(([k,x])=>`<button type="button" class="nm-spb${SP===k?' on':''}" data-nm-sport="${k}" aria-pressed="${SP===k}">${x.t}</button>`).join('')}</div><small class="muted">The app opens on this sport.</small></div>`:''}
       ${R&&(R==='fan'||SP)?`<label class="fld"><span>Your full name</span><input id="nm-name" maxlength="40" autocomplete="name" value="${esc(NM.name!=null?NM.name:pr.name||'')}" placeholder="First and last name" required></label>
@@ -5933,7 +5943,7 @@ function nameHTML(){
 function nmKeep(){const v=id=>{const e=$('#'+id);return e?e.value:null};const n=v('nm-name'),sc=v('nm-school'),po=v('nm-pos');if(n!=null)NM.name=n;if(sc!=null){NM.school=sc;const o=$('#nm-school'),op=o&&o.selectedOptions&&o.selectedOptions[0];NM.sec=op&&op.dataset.sec||HOME_SEC}if(po!=null)NM.pos=po}
 function openName(){const g=$('#gate');g.innerHTML=nameHTML();g.hidden=false;document.body.style.overflow='hidden';const f=$('#nm-name');if(f&&!f.value&&matchMedia('(pointer:fine)').matches)f.focus()}
 document.addEventListener('click',e=>{if(!e.target.closest)return;
-  if(e.target.closest('[data-nm=close]')){if(mustSetup())return;NM.err='';NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=null;closeGate();return}
+  if(e.target.closest('[data-nm=close]')){if(mustSetup())return;NM.err='';NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=null;closeGate();return}
   const r=e.target.closest('[data-nm-role]');if(r){nmKeep();NM.role=r.dataset.nmRole;NM.err='';openName();return}
   const sp=e.target.closest('[data-nm-sport]');if(sp){nmKeep();if(NM.sport!==sp.dataset.nmSport)NM.pos=null;NM.sport=sp.dataset.nmSport;NM.err='';openName()}});
 document.addEventListener('submit',async e=>{
@@ -5953,6 +5963,7 @@ document.addEventListener('submit',async e=>{
     const fresh=!myProfile();
     const prev=myProfile()||{};
     const profile=Object.assign({},prev,{name,school,role,v:2,ob:OB_V,joinedAt:prev.joinedAt||NOW(),joined:prev.joined||FG_SPORT});
+    if(NM.photo!=null){if(photoOk(NM.photo))profile.photo=NM.photo;else delete profile.photo}
     if(fresh)profile.wp5=1;   /* v1004: brand-new account: its Welcome pack unlocks after 5 minutes in the app (wpTick, js/16) */
     /* v497: the section of the team you picked; San Diego stores nothing */
     {const sc=NM.sec!=null?NM.sec:(prev.school===school?prev.sec||HOME_SEC:HOME_SEC);if(sc&&sc!==HOME_SEC&&SECTIONS[sc])profile.sec=sc;else delete profile.sec}
@@ -5960,8 +5971,8 @@ document.addEventListener('submit',async e=>{
     /* v378: a near-miss name is saved as the box-score player's real name */
     let fixedName='';if(role==='player'&&sport===FG_SPORT){const mn=mpFind(profile);if(mn&&mn!==profile.name){profile.name=mn;fixedName=mn}}
     await setDoc('profiles/'+ME.uid,profile);
-    S.profiles[ME.uid]=Object.assign({},profile,{id:ME.uid});   /* v-fast: use the saved profile now; before, the form stayed up until the whole profiles list re-downloaded */
-    NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=null;
+    S.profiles[ME.uid]=Object.assign({},profile,{id:ME.uid});_vrRev=-1;   /* v-fast: use the saved profile now; before, the form stayed up until the whole profiles list re-downloaded */
+    NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=null;
     closeGate();say(fixedName?'Found you: '+fixedName+', '+profile.school:fresh?'Welcome to Varsity, '+name.split(' ')[0]:'Saved');
     if(role==='player'&&sport!==FG_SPORT)landGo();
   }catch(err){
@@ -5970,6 +5981,37 @@ document.addEventListener('submit',async e=>{
     openName();
   }
 },true);
+
+/* v1028 (owner): profile photo: cropped square, 112 px JPEG, saved with the profile */
+function nmPhoto(f){nmKeep();const bad=m=>{NM.err=m;openName()};if(!/^image\//.test(f.type))return bad('Pick an image file.');
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,112,112);URL.revokeObjectURL(u);NM.photo=c.toDataURL('image/jpeg',.78);NM.err='';openName()};
+  im.onerror=()=>{URL.revokeObjectURL(u);bad('That image could not be read. Try a JPG or PNG.')};im.src=u}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nm-ph]');if(!b)return;
+  if(b.dataset.nmPh==='del'){nmKeep();NM.photo='';openName();return}const f=$('#nm-file');if(f)f.click()});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='nm-file'&&t.files&&t.files[0])nmPhoto(t.files[0])});
+
+/* v1028 (owner): blue check needs a verified phone. Supabase texts a code (updateUser phone, then verifyOtp phone_change); the database then sets profile.pv. Hidden until config/settings.phoneOn. */
+const NMP={step:0,tel:'',e164:'',err:'',busy:false};
+function nmPhoneHTML(pr,R){
+  if(R!=='player'||!obDone(pr)||pr.role!=='player')return '';
+  if(pr.pv)return '<p class="nm-cl ok">✓ Phone verified: you have the blue check</p>';
+  if(!(S.settings&&S.settings.phoneOn))return '';
+  const err=NMP.err?`<p class="au-err" role="alert">${esc(NMP.err)}</p>`:'';
+  return NMP.step===1?`<div class="nm-pv"><label class="fld"><span>Enter the code we texted you</span><input id="nm-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></label>${err}<div class="btns"><button type="button" class="btn sm" data-nm-pv="verify" ${NMP.busy?'disabled':''}>${NMP.busy?'One moment…':'Verify'}</button><button type="button" class="btn sm ghost" data-nm-pv="again">Different number</button></div></div>`
+   :`<div class="nm-pv"><label class="fld"><span>Verify your phone to get the blue check</span><input id="nm-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(619) 555-0123" value="${esc(NMP.tel)}"></label>${err}<div class="btns"><button type="button" class="btn sm" data-nm-pv="send" ${NMP.busy?'disabled':''}>${NMP.busy?'One moment…':'Text me a code'}</button></div><small class="muted">We only use your number to verify you. It is not shown to anyone.</small></div>`}
+function nmTel(v){const d=String(v||'').replace(/\D/g,'');return d.length===10?'+1'+d:d.length===11&&d[0]==='1'?'+'+d:''}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-nm-pv]');if(!b||NMP.busy||!SB||!ME.uid)return;const k=b.dataset.nmPv;NMP.err='';nmKeep();
+  if(k==='again'){NMP.step=0;openName();return}
+  try{
+    if(k==='send'){NMP.tel=($('#nm-tel')||{}).value||'';const t=nmTel(NMP.tel);if(!t){NMP.err='Enter a 10-digit US phone number.';openName();return}
+      NMP.busy=true;openName();const {error}=await SB.auth.updateUser({phone:t});if(error)throw error;NMP.e164=t;NMP.step=1}
+    else if(k==='verify'){const c=(($('#nm-code')||{}).value||'').replace(/\D/g,'');if(c.length<4){NMP.err='Enter the code from the text.';openName();return}
+      NMP.busy=true;openName();const {error}=await SB.auth.verifyOtp({phone:NMP.e164,token:c,type:'phone_change'});if(error)throw error;
+      NMP.step=0;const s=await DB.doc('profiles/'+ME.uid).get();if(s.exists){S.profiles[ME.uid]=Object.assign({},s.data(),{id:ME.uid});_vrRev=-1}
+      say(S.profiles[ME.uid]&&S.profiles[ME.uid].pv?'Phone verified: blue check on':'Phone verified');render(true)}
+  }catch(err){const m=(err&&err.message)||'';NMP.err=/rate|too many|seconds/i.test(m)?'Too many tries. Wait a minute and try again.':/invalid|expired|token/i.test(m)?'That code is wrong or expired.':'Could not text that number. Try again.'}
+  NMP.busy=false;openName()});
 /* v359 (owner): a player's main sport is where the app opens. Once per visit (tab session): if you open the other sport's page,
    it switches to yours. Tapping the sport switch after that is never undone. */
 /* v497 (owner): after login the Players, Stats and Games pages open on the section of the team you picked */
@@ -6185,6 +6227,14 @@ function claimOf(pr){if(!pr||pr.role!=='player')return '';const sp=pr.sport||'fb
   if(ci&&ci[sp]){_ciS=_ciS||{};const m=_ciS[sp]||(_ciS[sp]=(()=>{const o={};for(const [sc,l] of Object.entries(ci[sp]))o[nmNorm(sc)]=l.map(x=>({name:x[0],pos:x[1]}));return o})());
     const pool=m[nmNorm(pr.school||'')];return pool&&pr.name&&mpMatch(pr,pool)?'yes':'no'}
   return sp===FG_SPORT?(mpFind(pr)?'yes':'no'):''}
+/* v1028 (owner): a player whose phone is verified (profile.pv, set only by the database: tools/sql/phone_verified.sql) shows a blue check beside the name in player lists; a claimed player's profile photo replaces the initials.
+   Matched by name + school (profiles save the box-score spelling, v378), same sport only. Photos are small JPEG data URLs on the profile: only that exact shape is ever drawn. */
+let _vrS=null,_vrRev=-1;
+function verOf(name,school){if(!name||!school)return null;
+  if(!_vrS||_vrRev!==_rev){_vrS={};_vrRev=_rev;for(const p of Object.values(S.profiles||{}))if(p&&p.pv===true&&p.role==='player'&&p.name&&p.school&&(p.sport||'fb')===FG_SPORT)_vrS[nmKey(p.name,p.school)]=p}
+  return _vrS[nmKey(name,school)]||null}
+const VCK=(name,school)=>verOf(name,school)?'<em class="vchk" role="img" aria-label="Verified player" title="Verified: this player has a Varsity account"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1D9BF0"/><path d="M7 12.4l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></em>':'';
+const photoOk=u=>typeof u==='string'&&u.length<40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u);
 function players(){
   if(_pl&&_pl.rev===_rev)return _pl.list;
   /* v376 (owner): a player profile that matches a box-score player (same name and school) IS that player: no second, empty entry.
@@ -11707,7 +11757,7 @@ function sbPlList(D){
 function sbPlRow(x){
   const r=x.r,pos=r[2]||'RB',per=r[3]?Math.round(r[4]/r[3]*10)/10:0;
   return `<button class="row" data-act="sbplayer" data-i="${x.gi}" role="listitem"><span class="rk">${x.rank}</span>${av(r[0],r[1],40)}
-    <span class="who"><span class="nm"><b>${esc(r[0])}</b>${(q=>q?T10(q):x.gi<10?'<em class="top10">TOP 10</em>':'')(secFind(sbSecNow(),r[0],r[1],r[2]))}</span><i>${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}</span></i></span>
+    <span class="who"><span class="nm"><b>${esc(r[0])}</b>${VCK(r[0],r[1])}${(q=>q?T10(q):x.gi<10?'<em class="top10">TOP 10</em>':'')(secFind(sbSecNow(),r[0],r[1],r[2]))}</span><i>${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}</span></i></span>
     <span class="ln">${esc(line(pos,x.s))}</span>
     <span class="pt"><b>${f1(r[4])}</b><small>${per} per game</small></span></button>`;
 }
@@ -12377,8 +12427,8 @@ const t2Pw=p=>{const r=potwRank(p);return r?`<em class="t2-potw${r===1?' g':''}"
 let _t2R=null;
 const t2Up=p=>{if(UI.scope!=='season'||UI.rank==='ovr'||secTot(vsec()))return '';const D=sxData();if(!_t2R||_t2R.d!==D)_t2R={d:D,s:new Set([...D.form].sort((a,b)=>b.d-a.d).filter(x=>x.d>0).slice(0,5).map(x=>x.p.key))};
   return _t2R.s.has(p.key)?'<i class="t2-up" role="img" aria-label="On the rise" title="On the rise: last 3 games above his earlier average"><svg viewBox="0 0 12 12"><path d="M6 2.2l4.2 6.3H1.8z"/></svg></i>':''};
-const t2Hero=x=>{const p=x.p;return `<button type="button" class="t2-fc" style="--pc:${t2PC(p)}" data-act="player" data-id="${esc(p.key)}">${av(p.name,p.school,52)}<span class="t2-fx"><small>#${x.rank}${UI.pos!=='ALL'?' '+esc(FLABEL[UI.pos]||UI.pos):''} ${esc(t2Where())}${t2Pw(p)}</small><b>${(()=>{const r=CHRING(p),n=String(p.name),i=n.lastIndexOf(' ');return r?esc(n.slice(0,i+1))+'<span class="t2-nw">'+esc(n.slice(i+1))+r+'</span>':esc(n)})()}</b><span>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</span></span><span class="t2-fb">${t2V(x)}<small>${t2Lab()}</small></span></button>`};
-const t2Row=x=>{const p=x.p,on=UI.cmp.includes(p.key);return `<li class="t2-r"><button type="button" class="t2-rm" data-act="player" data-id="${esc(p.key)}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span>${av(p.name,p.school,32)}<span class="t2-nm"><b><span>${esc(p.name)}</span>${CHRING(p)}${t2Pw(p)}</b><small>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</small></span><span class="t2-pt">${t2Up(p)}${t2V(x)}</span></button><button type="button" class="t2-cmp" data-act="t2cmp" data-id="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take '+esc(p.name)+' out of compare':'Compare '+esc(p.name)}"><i>${t2ic(on?'check':'plus',2.4)}</i></button></li>`};
+const t2Hero=x=>{const p=x.p;return `<button type="button" class="t2-fc" style="--pc:${t2PC(p)}" data-act="player" data-id="${esc(p.key)}">${av(p.name,p.school,52)}<span class="t2-fx"><small>#${x.rank}${UI.pos!=='ALL'?' '+esc(FLABEL[UI.pos]||UI.pos):''} ${esc(t2Where())}${t2Pw(p)}</small><b>${(()=>{const r=VCK(p.name,p.school)+CHRING(p),n=String(p.name),i=n.lastIndexOf(' ');return r?esc(n.slice(0,i+1))+'<span class="t2-nw">'+esc(n.slice(i+1))+r+'</span>':esc(n)})()}</b><span>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</span></span><span class="t2-fb">${t2V(x)}<small>${t2Lab()}</small></span></button>`};
+const t2Row=x=>{const p=x.p,on=UI.cmp.includes(p.key);return `<li class="t2-r"><button type="button" class="t2-rm" data-act="player" data-id="${esc(p.key)}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span>${av(p.name,p.school,32)}<span class="t2-nm"><b><span>${esc(p.name)}</span>${VCK(p.name,p.school)}${CHRING(p)}${t2Pw(p)}</b><small>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</small></span><span class="t2-pt">${t2Up(p)}${t2V(x)}</span></button><button type="button" class="t2-cmp" data-act="t2cmp" data-id="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take '+esc(p.name)+' out of compare':'Compare '+esc(p.name)}"><i>${t2ic(on?'check':'plus',2.4)}</i></button></li>`};
 const t2Sort=()=>{const o=[['total','Total pts'],...(GAME_L==='Game'?[['pg','Per game']]:[]),['prev',GAME_L==='Game'?'Last game':'Last week'],['ovr','Overall']].filter(x=>x[0]!=='prev'||!secTot(vsec()));
   return `<label class="t2-sort"><select data-act="t2rank" aria-label="Rank by">${o.map(([v,l])=>`<option value="${v}"${UI.rank===v?' selected':''}>${l}</option>`).join('')}</select>${t2ic('caret',2.4)}</label>`};
 function t2CBar(){const P=UI.cmp.map(k=>k?pByKey(k):null).filter(Boolean);if(!P.length)return '';

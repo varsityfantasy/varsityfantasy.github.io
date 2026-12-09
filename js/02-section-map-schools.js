@@ -111,7 +111,7 @@ const avKind=p=>{if(!p||!p.key||p.sample)return '';if(avReady()&&avNat().set.has
 const AVT=p=>{const k=avKind(p);return k==='nat'?'<em class="avt">ALL-VARSITY</em>':k==='sec'?'<em class="avt s">ALL-SECTION</em>':''};
 /* v790 (owner): a championship ring beside a champion player's name (replaces the gold outline round his picture) */
 const CHRING=p=>{const dv=p&&!p.ext&&FG_SPORT==='fb'&&champOf(p.school);return dv?'<em class="chring" role="img" aria-label="Champion" title="'+esc(dv)+' champion"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="6.5" fill="none" stroke="#FFC23D" stroke-width="3"/><path d="M12 1.5l4.5 4.2L12 10.5 7.5 5.7z" fill="#FFF3C4" stroke="#FFC23D" stroke-width="1.2"/></svg></em>':''};
-const T10b=p=>CHRING(p)+(isT10(p)?'<em class="top10">TOP 10</em>':'')+POTWT(p);
+const T10b=p=>(p?VCK(p.name,p.school):'')+CHRING(p)+(isT10(p)?'<em class="top10">TOP 10</em>':'')+POTWT(p);
 const T10=p=>T10b(p)+AVT(p);
 const T10W=(p,h)=>{const a=T10(p);return a?`<span class="nmt">${h}${a}</span>`:h};
 /* v494: grad year next to the grade (a Sr in the 2026-27 season graduates in 2027) */

@@ -242,7 +242,7 @@ document.addEventListener('submit',async e=>{
 /* ---------- no sign-up: a name is all it takes ----------
    The first time someone starts or joins a league, they pick the name friends will see.
    Behind the scenes this makes an anonymous Supabase account that stays on this device. */
-const NM={busy:false,err:'',role:'',sport:''};
+const NM={busy:false,err:'',role:'',sport:'',photo:null};
 /* v370 (owner): signing in is required, and so is the profile step right after it: a logged-in account with no profile,
    no Player/Fan role or no school can't close it, and it reopens whenever the app draws (touch/route). */
 /* v371 (owner): everyone already in the app redoes the whole process once: devices logged in before REAUTH_AT are logged out
@@ -281,6 +281,9 @@ function nameHTML(){
     <h2 id="nm-t">${mustSetup()?'Are you a player or a fan?':'Your profile'}</h2>
     <p class="muted">${mustSetup()?'Last step. Pick one, then add your name and school.':'Change your name, school or position.'}</p>
     <form id="nm-form" class="au-form">
+      ${(()=>{const ph=NM.photo!=null?NM.photo:pr.photo,has=photoOk(ph),cl=R==='player'&&obDone(pr)&&pr.role==='player'&&(pr.sport||'fb')===FG_SPORT?(mpFind(pr)?'<span class="nm-cl ok">✓ Claimed: you are linked to your stats</span>':'<span class="nm-cl">Not linked to stats yet: check your name and school spelling</span>'):'';
+        return `<div class="nm-ph"><span class="nm-pa">${has?`<img src="${ph}" alt="Your photo">`:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 8c0-4 3.6-6 8-6s8 2 8 6z"/></svg>'}</span><div><button type="button" class="btn sm" data-nm-ph="pick">${has?'Change photo':'Add a photo'}</button>${has?'<button type="button" class="btn sm ghost" data-nm-ph="del">Remove</button>':''}<small class="muted">Shows on your player card and in player search.</small>${cl}</div><input type="file" id="nm-file" accept="image/*" hidden></div>`})()}
+      ${nmPhoneHTML(pr,R)}
       <div class="nm-roles" role="group" aria-label="Player or fan">${rb('player','Player','I play high school sports','<svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg>')}${rb('fan','Fan','I root for a school','<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>')}</div>
       ${R==='player'?`<div class="nm-sp"><span class="nm-spl">Main sport</span><div class="nm-sps" role="group" aria-label="Main sport">${Object.entries(NM_SP).map(([k,x])=>`<button type="button" class="nm-spb${SP===k?' on':''}" data-nm-sport="${k}" aria-pressed="${SP===k}">${x.t}</button>`).join('')}</div><small class="muted">The app opens on this sport.</small></div>`:''}
       ${R&&(R==='fan'||SP)?`<label class="fld"><span>Your full name</span><input id="nm-name" maxlength="40" autocomplete="name" value="${esc(NM.name!=null?NM.name:pr.name||'')}" placeholder="First and last name" required></label>
@@ -297,7 +300,7 @@ function nameHTML(){
 function nmKeep(){const v=id=>{const e=$('#'+id);return e?e.value:null};const n=v('nm-name'),sc=v('nm-school'),po=v('nm-pos');if(n!=null)NM.name=n;if(sc!=null){NM.school=sc;const o=$('#nm-school'),op=o&&o.selectedOptions&&o.selectedOptions[0];NM.sec=op&&op.dataset.sec||HOME_SEC}if(po!=null)NM.pos=po}
 function openName(){const g=$('#gate');g.innerHTML=nameHTML();g.hidden=false;document.body.style.overflow='hidden';const f=$('#nm-name');if(f&&!f.value&&matchMedia('(pointer:fine)').matches)f.focus()}
 document.addEventListener('click',e=>{if(!e.target.closest)return;
-  if(e.target.closest('[data-nm=close]')){if(mustSetup())return;NM.err='';NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=null;closeGate();return}
+  if(e.target.closest('[data-nm=close]')){if(mustSetup())return;NM.err='';NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=null;closeGate();return}
   const r=e.target.closest('[data-nm-role]');if(r){nmKeep();NM.role=r.dataset.nmRole;NM.err='';openName();return}
   const sp=e.target.closest('[data-nm-sport]');if(sp){nmKeep();if(NM.sport!==sp.dataset.nmSport)NM.pos=null;NM.sport=sp.dataset.nmSport;NM.err='';openName()}});
 document.addEventListener('submit',async e=>{
@@ -317,6 +320,7 @@ document.addEventListener('submit',async e=>{
     const fresh=!myProfile();
     const prev=myProfile()||{};
     const profile=Object.assign({},prev,{name,school,role,v:2,ob:OB_V,joinedAt:prev.joinedAt||NOW(),joined:prev.joined||FG_SPORT});
+    if(NM.photo!=null){if(photoOk(NM.photo))profile.photo=NM.photo;else delete profile.photo}
     if(fresh)profile.wp5=1;   /* v1004: brand-new account: its Welcome pack unlocks after 5 minutes in the app (wpTick, js/16) */
     /* v497: the section of the team you picked; San Diego stores nothing */
     {const sc=NM.sec!=null?NM.sec:(prev.school===school?prev.sec||HOME_SEC:HOME_SEC);if(sc&&sc!==HOME_SEC&&SECTIONS[sc])profile.sec=sc;else delete profile.sec}
@@ -324,8 +328,8 @@ document.addEventListener('submit',async e=>{
     /* v378: a near-miss name is saved as the box-score player's real name */
     let fixedName='';if(role==='player'&&sport===FG_SPORT){const mn=mpFind(profile);if(mn&&mn!==profile.name){profile.name=mn;fixedName=mn}}
     await setDoc('profiles/'+ME.uid,profile);
-    S.profiles[ME.uid]=Object.assign({},profile,{id:ME.uid});   /* v-fast: use the saved profile now; before, the form stayed up until the whole profiles list re-downloaded */
-    NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=null;
+    S.profiles[ME.uid]=Object.assign({},profile,{id:ME.uid});_vrRev=-1;   /* v-fast: use the saved profile now; before, the form stayed up until the whole profiles list re-downloaded */
+    NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=null;
     closeGate();say(fixedName?'Found you: '+fixedName+', '+profile.school:fresh?'Welcome to Varsity, '+name.split(' ')[0]:'Saved');
     if(role==='player'&&sport!==FG_SPORT)landGo();
   }catch(err){
@@ -334,3 +338,34 @@ document.addEventListener('submit',async e=>{
     openName();
   }
 },true);
+
+/* v1028 (owner): profile photo: cropped square, 112 px JPEG, saved with the profile */
+function nmPhoto(f){nmKeep();const bad=m=>{NM.err=m;openName()};if(!/^image\//.test(f.type))return bad('Pick an image file.');
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,112,112);URL.revokeObjectURL(u);NM.photo=c.toDataURL('image/jpeg',.78);NM.err='';openName()};
+  im.onerror=()=>{URL.revokeObjectURL(u);bad('That image could not be read. Try a JPG or PNG.')};im.src=u}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nm-ph]');if(!b)return;
+  if(b.dataset.nmPh==='del'){nmKeep();NM.photo='';openName();return}const f=$('#nm-file');if(f)f.click()});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='nm-file'&&t.files&&t.files[0])nmPhoto(t.files[0])});
+
+/* v1028 (owner): blue check needs a verified phone. Supabase texts a code (updateUser phone, then verifyOtp phone_change); the database then sets profile.pv. Hidden until config/settings.phoneOn. */
+const NMP={step:0,tel:'',e164:'',err:'',busy:false};
+function nmPhoneHTML(pr,R){
+  if(R!=='player'||!obDone(pr)||pr.role!=='player')return '';
+  if(pr.pv)return '<p class="nm-cl ok">✓ Phone verified: you have the blue check</p>';
+  if(!(S.settings&&S.settings.phoneOn))return '';
+  const err=NMP.err?`<p class="au-err" role="alert">${esc(NMP.err)}</p>`:'';
+  return NMP.step===1?`<div class="nm-pv"><label class="fld"><span>Enter the code we texted you</span><input id="nm-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></label>${err}<div class="btns"><button type="button" class="btn sm" data-nm-pv="verify" ${NMP.busy?'disabled':''}>${NMP.busy?'One moment…':'Verify'}</button><button type="button" class="btn sm ghost" data-nm-pv="again">Different number</button></div></div>`
+   :`<div class="nm-pv"><label class="fld"><span>Verify your phone to get the blue check</span><input id="nm-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(619) 555-0123" value="${esc(NMP.tel)}"></label>${err}<div class="btns"><button type="button" class="btn sm" data-nm-pv="send" ${NMP.busy?'disabled':''}>${NMP.busy?'One moment…':'Text me a code'}</button></div><small class="muted">We only use your number to verify you. It is not shown to anyone.</small></div>`}
+function nmTel(v){const d=String(v||'').replace(/\D/g,'');return d.length===10?'+1'+d:d.length===11&&d[0]==='1'?'+'+d:''}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-nm-pv]');if(!b||NMP.busy||!SB||!ME.uid)return;const k=b.dataset.nmPv;NMP.err='';nmKeep();
+  if(k==='again'){NMP.step=0;openName();return}
+  try{
+    if(k==='send'){NMP.tel=($('#nm-tel')||{}).value||'';const t=nmTel(NMP.tel);if(!t){NMP.err='Enter a 10-digit US phone number.';openName();return}
+      NMP.busy=true;openName();const {error}=await SB.auth.updateUser({phone:t});if(error)throw error;NMP.e164=t;NMP.step=1}
+    else if(k==='verify'){const c=(($('#nm-code')||{}).value||'').replace(/\D/g,'');if(c.length<4){NMP.err='Enter the code from the text.';openName();return}
+      NMP.busy=true;openName();const {error}=await SB.auth.verifyOtp({phone:NMP.e164,token:c,type:'phone_change'});if(error)throw error;
+      NMP.step=0;const s=await DB.doc('profiles/'+ME.uid).get();if(s.exists){S.profiles[ME.uid]=Object.assign({},s.data(),{id:ME.uid});_vrRev=-1}
+      say(S.profiles[ME.uid]&&S.profiles[ME.uid].pv?'Phone verified: blue check on':'Phone verified');render(true)}
+  }catch(err){const m=(err&&err.message)||'';NMP.err=/rate|too many|seconds/i.test(m)?'Too many tries. Wait a minute and try again.':/invalid|expired|token/i.test(m)?'That code is wrong or expired.':'Could not text that number. Try again.'}
+  NMP.busy=false;openName()});

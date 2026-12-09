@@ -235,3 +235,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1025: Basketball leagues: playoffs weeks 12-14 (Jan 25 - Feb 14, top 2/4/6/8, league must start by week 9); new leagues get a UTIL spot (any position); a player's week counts only when all his games that week are final
 - v1026: Basketball: existing leagues get the UTIL spot too
 - v1027: League lineups: a starter whose school has no game this week shows BYE instead of a projection, and adds 0 to projected totals
+- v1028: Profile photos, claimed-player status, blue check for phone-verified players (run tools/sql/phone_verified.sql + enable an SMS provider; phone step stays hidden until config phoneOn)

@@ -339,11 +339,28 @@ document.addEventListener('submit',async e=>{
 },true);
 
 /* v1028 (owner): profile photo: cropped square, 112 px JPEG, saved with the profile */
-function nmPhoto(f){nmKeep();const bad=m=>{NM.err=m;openName()};if(!/^image\//.test(f.type))return bad('Pick an image file.');
-  const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,112,112);URL.revokeObjectURL(u);NM.photo=c.toDataURL('image/jpeg',.78);NM.err='';openName()};
-  im.onerror=()=>{URL.revokeObjectURL(u);bad('That image could not be read. Try a JPG or PNG.')};im.src=u}
+function photoShrink(f){return new Promise((ok,no)=>{if(!/^image\//.test(f.type))return no();const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,112,112);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};
+  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+function nmPhoto(f){nmKeep();photoShrink(f).then(d=>{NM.photo=d;NM.err='';openName()},()=>{NM.err='That image could not be read. Try a JPG or PNG.';openName()})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nm-ph]');if(!b)return;
   if(b.dataset.nmPh==='del'){nmKeep();NM.photo='';openName();return}const f=$('#nm-file');if(f)f.click()});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='nm-file'&&t.files&&t.files[0])nmPhoto(t.files[0])});
 
+
+/* v1031 (owner: "super easy"): one-tap photo. A popup (once per device) and a card on the Me tab open the photo picker at once and save the photo with no form. */
+const phNeed=()=>{const p=myProfile();return ME.mode==='live'&&!!ME.uid&&!VA&&!!p&&p.role==='player'&&(p.sport||'fb')===FG_SPORT&&obDone(p)&&!photoOk(p.photo)};
+const phCard=()=>phNeed()?`<button type="button" class="ph-card" data-ph="pick"><span class="vchk">${VCK_SVG}</span><span><b>Get your blue check</b><small>Tap to add your photo</small></span></button>`:'';
+function phMaybe(){if(window.__phk||!S.loaded.profiles||!phNeed()||mustSetup()||tutNeed()||TUT.el||document.querySelector('.pko,.wko,.wpk,#phk')||!$('#gate').hidden)return;
+  const c=$('#cfm');if(c&&!c.hidden)return;const k='vs-ph:'+ME.uid;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(_){return}window.__phk=1;
+  const o=document.createElement('div');o.id='phk';o.className='tut';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','phk-t');
+  o.innerHTML=`<div class="gcard phk"><span class="vchk">${VCK_SVG}</span><h2 id="phk-t">Get your blue check</h2><p class="muted">Add your photo. That’s it.</p><div class="btns"><button type="button" class="btn" data-ph="pick">Choose a photo</button><button type="button" class="btn ghost" data-ph="no">Not now</button></div></div>`;
+  document.body.style.overflow='hidden';document.body.appendChild(o)}
+function phClose(){const o=$('#phk');if(o)o.remove();if($('#gate').hidden)document.body.style.overflow=''}
+async function phSave(f){let d;try{d=await photoShrink(f)}catch(_){say('That image could not be read. Try a JPG or PNG.');return}
+  try{await upsert('profiles/'+ME.uid,{photo:d})}catch(_){say('Could not save the photo. Try again.');return}
+  S.profiles[ME.uid]=Object.assign({},myProfile(),{photo:d});_vrRev=-1;phClose();
+  say(mpFind(myProfile())?'Photo saved. Blue check on!':'Photo saved. Fix your name and school in Edit profile to get the blue check.');render(true)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ph]');if(!b)return;
+  if(b.dataset.ph==='no'){phClose();return}
+  let i=$('#ph-file');if(!i){i=document.createElement('input');i.type='file';i.id='ph-file';i.accept='image/*';i.hidden=true;i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';if(f)phSave(f)});document.body.appendChild(i)}i.click()});

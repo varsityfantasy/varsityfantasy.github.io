@@ -238,3 +238,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1028: Profile photos, claimed-player status, blue check for phone-verified players (run tools/sql/phone_verified.sql + enable an SMS provider; phone step stays hidden until config phoneOn)
 - v1029: Phone alerts live: new alert switches (league, chat, wagers, school, picks, cards, daily), free pack and streak reminders, server-made sending key; scores scanner + sender on Supabase
 - v1030: Blue check is now free: a claimed player (profile matches a box-score player) with a profile photo; phone verification removed
+- v1031: One-tap profile photo: popup for players with no photo (once per device) and a Get your blue check card on the Me tab; saves at once

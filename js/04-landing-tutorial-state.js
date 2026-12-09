@@ -219,7 +219,8 @@ let _vrS=null,_vrRev=-1;
 function verOf(name,school){if(!name||!school)return null;
   if(!_vrS||_vrRev!==_rev){_vrS={};_vrRev=_rev;for(const p of Object.values(S.profiles||{}))if(p&&p.role==='player'&&photoOk(p.photo)&&p.name&&p.school&&(p.sport||'fb')===FG_SPORT&&mpFind(p))_vrS[nmKey(p.name,p.school)]=p}
   return _vrS[nmKey(name,school)]||null}
-const VCK=(name,school)=>verOf(name,school)?'<em class="vchk" role="img" aria-label="Verified player" title="Verified: claimed player with a photo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1D9BF0"/><path d="M7 12.4l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></em>':'';
+const VCK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1D9BF0"/><path d="M7 12.4l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const VCK=(name,school)=>verOf(name,school)?'<em class="vchk" role="img" aria-label="Verified player" title="Verified: claimed player with a photo">'+VCK_SVG+'</em>':'';
 const photoOk=u=>typeof u==='string'&&u.length<40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u);
 function players(){
   if(_pl&&_pl.rev===_rev)return _pl.list;

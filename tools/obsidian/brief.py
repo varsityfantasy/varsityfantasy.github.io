@@ -14,4 +14,6 @@ out = ['# Obsidian brief (~/Documents/Varsity Maps/Claude/)']
 out += ['## Inbox: owner requests to handle (tick done ones with the version)'] + (todo or ['(empty)'])
 out += ['## Latest owner decisions (add new ones to Decisions.md)'] + dec
 if now: out += ['## Now.md (keep it current)', now]
-print('\n'.join(out)[:4000])
+ho = re.sub(r'^# .*?\n', '', read('Handoff.md'), count=1).strip()
+if ho: out += ['## Handoff.md from the last session (also see "Supabase fixes.md" if listed)', ho]
+print('\n'.join(out)[:7000])

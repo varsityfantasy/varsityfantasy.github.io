@@ -339,10 +339,27 @@ document.addEventListener('submit',async e=>{
 },true);
 
 /* v1028 (owner): profile photo: cropped square, 112 px JPEG, saved with the profile */
-function photoShrink(f){return new Promise((ok,no)=>{if(!/^image\//.test(f.type))return no();const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,112,112);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};
-  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
-function nmPhoto(f){nmKeep();photoShrink(f).then(d=>{NM.photo=d;NM.err='';openName()},()=>{NM.err='That image could not be read. Try a JPG or PNG.';openName()})}
+/* v1033 (owner): pick a photo, then drag it to move and use the slider (or the wheel) to zoom; the square inside the circle is what is saved (112 px JPEG). Rejects 'cancel' when closed. */
+function photoCrop(f){return new Promise((ok,no)=>{if(!/^image\//.test(f.type))return no('bad');
+  const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);no('bad')};
+  im.onload=()=>{const S=240,o=document.createElement('div');o.id='phc';o.className='tut';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Move and zoom your photo');
+    o.innerHTML=`<div class="gcard phk"><h2>Move and zoom</h2><p class="muted">Drag the photo. Slide to zoom.</p><div class="phc-box"><canvas width="${S*2}" height="${S*2}" aria-label="Your photo"></canvas></div><input type="range" class="phc-z" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><div class="btns"><button type="button" class="btn" data-phc="ok">Use photo</button><button type="button" class="btn ghost" data-phc="no">Cancel</button></div></div>`;
+    document.body.appendChild(o);document.body.style.overflow='hidden';
+    const cv=o.querySelector('canvas'),cx=cv.getContext('2d'),z=o.querySelector('.phc-z'),base=Math.max(S/im.width,S/im.height);let ox=0,oy=0,d=null;
+    const draw=()=>{const sc=base*z.value,mx=Math.max(0,(im.width*sc-S)/2),my=Math.max(0,(im.height*sc-S)/2);ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));
+      cx.clearRect(0,0,S*2,S*2);cx.drawImage(im,S-im.width*sc+ox*2,S-im.height*sc+oy*2,im.width*sc*2,im.height*sc*2)};
+    draw();
+    cv.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId)});
+    cv.addEventListener('pointermove',e=>{if(!d)return;ox=d.ox+e.clientX-d.x;oy=d.oy+e.clientY-d.y;draw()});
+    cv.addEventListener('pointerup',()=>{d=null});cv.addEventListener('pointercancel',()=>{d=null});
+    cv.addEventListener('wheel',e=>{e.preventDefault();z.value=Math.max(1,Math.min(4,+z.value-e.deltaY*.003));draw()},{passive:false});
+    z.addEventListener('input',draw);
+    const end=()=>{o.remove();URL.revokeObjectURL(u);if($('#gate').hidden&&!$('#phk'))document.body.style.overflow=''};
+    o.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-phc]');if(!b)return;
+      if(b.dataset.phc==='no'){end();no('cancel');return}
+      const c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(cv,0,0,112,112);const r=c.toDataURL('image/jpeg',.78);end();ok(r)})};
+  im.src=u})}
+function nmPhoto(f){nmKeep();photoCrop(f).then(d=>{NM.photo=d;NM.err=''},e=>{if(e!=='cancel')NM.err='That image could not be read. Try a JPG or PNG.'}).then(openName)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nm-ph]');if(!b)return;
   if(b.dataset.nmPh==='del'){nmKeep();NM.photo='';openName();return}const f=$('#nm-file');if(f)f.click()});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='nm-file'&&t.files&&t.files[0])nmPhoto(t.files[0])});
@@ -357,7 +374,7 @@ function phMaybe(){if(window.__phk||!S.loaded.profiles||!phNeed()||mustSetup()||
   o.innerHTML=`<div class="gcard phk"><span class="vchk">${VCK_SVG}</span><h2 id="phk-t">Get your blue check</h2><p class="muted">Add your photo. That’s it.</p><div class="btns"><button type="button" class="btn" data-ph="pick">Choose a photo</button><button type="button" class="btn ghost" data-ph="no">Not now</button></div></div>`;
   document.body.style.overflow='hidden';document.body.appendChild(o)}
 function phClose(){const o=$('#phk');if(o)o.remove();if($('#gate').hidden)document.body.style.overflow=''}
-async function phSave(f){let d;try{d=await photoShrink(f)}catch(_){say('That image could not be read. Try a JPG or PNG.');return}
+async function phSave(f){let d;try{d=await photoCrop(f)}catch(e){if(e!=='cancel')say('That image could not be read. Try a JPG or PNG.');return}
   try{await upsert('profiles/'+ME.uid,{photo:d})}catch(_){say('Could not save the photo. Try again.');return}
   S.profiles[ME.uid]=Object.assign({},myProfile(),{photo:d});_vrRev=-1;phClose();
   say(mpFind(myProfile())?'Photo saved. Blue check on!':'Photo saved. Fix your name and school in Edit profile to get the blue check.');render(true)}

@@ -103,7 +103,7 @@ class BlackHoleMap {
     this.count(name, verb || 'changed');
     const src = srcPath && srcPath !== 'hole' && this.byPath ? this.byPath.get(srcPath) : null;
     this.use({ path: 'file:' + name, name }); if (src) this.use(src);
-    this.shoot({ x: 0, y: 0, z: 0, name, group: null, boost: 0 }, src);
+    this.shoot({ x: 0, y: 0, z: 0, name, group: null, boost: 0, hole: true }, src);
   }
   use(s) {   // one more use of a note, agent or repo file; saved by the plugin, grows the star a little
     const n = this.uses[s.path] = (this.uses[s.path] || 0) + 1;
@@ -400,11 +400,12 @@ class BlackHoleMap {
     }
     this.shots = out;
     const keep = [];
+    x.font = '600 11px var(--font-interface, system-ui)'; x.textAlign = 'center';
     for (const fl of this.flashes) {
       const a = (this.t - fl.t0) / 5; if (a >= 1) continue; keep.push(fl); if (!fl.s.p && fl.s.group) continue;
       const p = fl.s.group ? fl.s.p : this.proj(fl.s.x, fl.s.y, fl.s.z); if (!p) continue; const ring = Math.min(1, (this.t - fl.t0) / 1.2);
       if (ring < 1) { x.strokeStyle = `rgba(255,255,255,${0.8 * (1 - ring)})`; x.lineWidth = 1.5; x.beginPath(); x.arc(p[0], p[1], 4 + ring * 30, 0, TAU); x.stroke(); }
-      // owner (Dec 9): no text when a star is hit, just the ring
+      if (!fl.s.hole) { x.fillStyle = `rgba(255,255,255,${0.95 * (1 - a * a)})`; x.fillText(fl.s.name, p[0], p[1] - 14); }   // owner (Dec 9): name where a star lands, none in the black hole
     }
     this.flashes = keep;
   }

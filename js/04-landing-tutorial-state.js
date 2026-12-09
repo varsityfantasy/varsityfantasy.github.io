@@ -221,6 +221,9 @@ function verOf(name,school){if(!name||!school)return null;
   return _vrS[nmKey(name,school)]||null}
 const VCK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.2 21.4,6.6 21.4,17.4 12,22.8 2.6,17.4 2.6,6.6" fill="#1D9BF0" stroke="#1D9BF0" stroke-width="1" stroke-linejoin="round"/><path d="M7.2 12.4l3.1 3.1 6.5-6.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const VCK=(name,school)=>verOf(name,school)?'<em class="vchk" role="img" aria-label="Verified player" title="Verified: claimed player with a photo">'+VCK_SVG+'</em>':'';
+/* a photo avatar gets a ring in the school's colour (the darker one is skipped on the dark app background) */
+function phRing(school){const c=typeof schCol==='function'&&schCol(school);if(!c||!/^#[0-9a-f]{6}$/i.test(c[0]))return '';const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*299+((n>>8&255)*587)+((n&255)*114))/255000};
+  const x=lum(c[0])>.16||!c[1]||!/^#[0-9a-f]{6}$/i.test(c[1])?c[0]:c[1];return '--rc:'+x+';'}
 const photoOk=u=>typeof u==='string'&&u.length<40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u);
 function players(){
   if(_pl&&_pl.rev===_rev)return _pl.list;

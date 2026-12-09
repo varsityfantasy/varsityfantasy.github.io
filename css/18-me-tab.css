@@ -490,7 +490,7 @@ p.empty{border:0}
 @media (prefers-reduced-motion:reduce){.wkc-b{transition:none}}
 /* v1028: verified players (account holders): blue check (name stays normal); profile photo */
 .vchk{display:inline-flex;flex:none;width:15px;height:15px;vertical-align:-2px}.vchk svg{width:100%;height:100%}
-.av>.avp{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}.av>.avp~.avl{z-index:1}
+.av>.avp{position:absolute;inset:0;margin:auto;width:88%;height:88%;border-radius:50%;object-fit:cover}.av:not(.avf):has(>.avp){background:var(--rc,#2a3a55)}.av>.avp~.avl{z-index:1}
 .nm-ph{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.nm-pa{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:rgba(127,127,127,.18);display:grid;place-items:center}
 .nm-pa img{width:100%;height:100%;object-fit:cover}.nm-pa svg{width:30px;height:30px;fill:currentColor;opacity:.45}
 .nm-ph .btn+.btn{margin-left:6px}.nm-ph small{display:block;margin-top:4px}.nm-cl{display:block;font-size:12px;margin-top:2px;opacity:.75}.nm-cl.ok{color:#1D9BF0;opacity:1}

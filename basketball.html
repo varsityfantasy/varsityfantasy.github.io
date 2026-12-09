@@ -4768,7 +4768,7 @@ p.empty{border:0}
 @media (prefers-reduced-motion:reduce){.wkc-b{transition:none}}
 /* v1028: verified players (account holders): blue check (name stays normal); profile photo */
 .vchk{display:inline-flex;flex:none;width:15px;height:15px;vertical-align:-2px}.vchk svg{width:100%;height:100%}
-.avl.avp{object-fit:cover;width:100%;height:100%;padding:0;border-radius:50%}
+.av>.avp{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}.av>.avp~.avl{z-index:1}
 .nm-ph{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.nm-pa{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:rgba(127,127,127,.18);display:grid;place-items:center}
 .nm-pa img{width:100%;height:100%;object-fit:cover}.nm-pa svg{width:30px;height:30px;fill:currentColor;opacity:.45}
 .nm-ph .btn+.btn{margin-left:6px}.nm-ph small{display:block;margin-top:4px}.nm-cl{display:block;font-size:12px;margin-top:2px;opacity:.75}.nm-cl.ok{color:#1D9BF0;opacity:1}
@@ -5243,7 +5243,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1033 · Dec 9';</script>
+<script>const APP_BUILD='v1034 · Dec 9';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -5286,7 +5286,7 @@ function champOf(sc){try{sc=SCH_CAN[sc]||sc;const G=(window.VARSITY_GAMES||{}).g
 const CH=n=>champOf(n)?' ch':'';
 const slogo=(s,size=18)=>{const u=logoFor(s);if(!u)return'';const im=`<img class="slogo" src="${u}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.remove()">`,dv=champOf(s);return dv?im.replace('class="slogo"','class="slogo chlogo" title="'+esc(dv)+' champions"'):im};
 const _pwRim=(name,seed)=>{try{const f=x=>x.p.name===name&&(x.p.school===seed||x.p.key===seed);let i=weekTop().list.findIndex(f);if(i<0){const sc=vsec()||(UI.view==='games'&&UI.sb!==HOME_SEC&&SECP[UI.sb]?UI.sb:'');if(sc)i=weekTop(sc).list.findIndex(f)}return i<0?'':i===0?' rim-g':' rim-s'}catch(_){return''}};
-const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const vp=typeof verOf==='function'&&seed&&seed!==name?verOf(name,seed):null,ph=vp&&photoOk(vp.photo),u=ph?vp.photo:logoFor(seed),chd=u&&champOf(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${chd?' av-ch':''}${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${u?`<img class="avl${ph?' avp':''}" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
+const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const vp=typeof verOf==='function'&&seed&&seed!==name?verOf(name,seed):null,ph=vp&&photoOk(vp.photo),u=logoFor(seed),chd=u&&champOf(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${chd?' av-ch':''}${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${ph?`<img class="avp" src="${vp.photo}" alt="" decoding="async">`:''}${u?`<img class="avl" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
 /* position filters: offense by position, defense by group (DB covers CB, S and plain DB) */
 const FILTERS=['ALL','PG','SG','SF','PF','C'];
 const FLABEL={ALL:'All'};
@@ -5986,7 +5986,7 @@ document.addEventListener('submit',async e=>{
 },true);
 
 /* v1028 (owner): profile photo: cropped square, 112 px JPEG, saved with the profile */
-/* v1033 (owner): pick a photo, then drag it to move and use the slider (or the wheel) to zoom; the square inside the circle is what is saved (112 px JPEG). Rejects 'cancel' when closed. */
+/* v1033 (owner): pick a photo, then drag it to move and use the slider (or the wheel) to zoom; the square inside the circle is what is saved (160 px JPEG). Rejects 'cancel' when closed. */
 function photoCrop(f){return new Promise((ok,no)=>{if(!/^image\//.test(f.type))return no('bad');
   const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);no('bad')};
   im.onload=()=>{const S=240,o=document.createElement('div');o.id='phc';o.className='tut';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Move and zoom your photo');
@@ -6004,7 +6004,7 @@ function photoCrop(f){return new Promise((ok,no)=>{if(!/^image\//.test(f.type))r
     const end=()=>{o.remove();URL.revokeObjectURL(u);if($('#gate').hidden&&!$('#phk'))document.body.style.overflow=''};
     o.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-phc]');if(!b)return;
       if(b.dataset.phc==='no'){end();no('cancel');return}
-      const c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(cv,0,0,112,112);const r=c.toDataURL('image/jpeg',.78);end();ok(r)})};
+      const c=document.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(cv,0,0,160,160);const r=c.toDataURL('image/jpeg',.84);end();ok(r)})};
   im.src=u})}
 function nmPhoto(f){nmKeep();photoCrop(f).then(d=>{NM.photo=d;NM.err=''},e=>{if(e!=='cancel')NM.err='That image could not be read. Try a JPG or PNG.'}).then(openName)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nm-ph]');if(!b)return;

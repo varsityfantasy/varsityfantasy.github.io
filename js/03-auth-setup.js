@@ -339,7 +339,7 @@ document.addEventListener('submit',async e=>{
 },true);
 
 /* v1028 (owner): profile photo: cropped square, 112 px JPEG, saved with the profile */
-/* v1033 (owner): pick a photo, then drag it to move and use the slider (or the wheel) to zoom; the square inside the circle is what is saved (112 px JPEG). Rejects 'cancel' when closed. */
+/* v1033 (owner): pick a photo, then drag it to move and use the slider (or the wheel) to zoom; the square inside the circle is what is saved (160 px JPEG). Rejects 'cancel' when closed. */
 function photoCrop(f){return new Promise((ok,no)=>{if(!/^image\//.test(f.type))return no('bad');
   const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);no('bad')};
   im.onload=()=>{const S=240,o=document.createElement('div');o.id='phc';o.className='tut';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Move and zoom your photo');
@@ -357,7 +357,7 @@ function photoCrop(f){return new Promise((ok,no)=>{if(!/^image\//.test(f.type))r
     const end=()=>{o.remove();URL.revokeObjectURL(u);if($('#gate').hidden&&!$('#phk'))document.body.style.overflow=''};
     o.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-phc]');if(!b)return;
       if(b.dataset.phc==='no'){end();no('cancel');return}
-      const c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(cv,0,0,112,112);const r=c.toDataURL('image/jpeg',.78);end();ok(r)})};
+      const c=document.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(cv,0,0,160,160);const r=c.toDataURL('image/jpeg',.84);end();ok(r)})};
   im.src=u})}
 function nmPhoto(f){nmKeep();photoCrop(f).then(d=>{NM.photo=d;NM.err=''},e=>{if(e!=='cancel')NM.err='That image could not be read. Try a JPG or PNG.'}).then(openName)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nm-ph]');if(!b)return;

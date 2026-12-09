@@ -53,7 +53,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-108 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+109 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v1021 (L232), v924 (L85), v923 (L84), v911 (L58)
 - **Bowl run game:** v1028 (L238), v1017 (L228), v1006 (L217), v1004 (L215), v997 (L208), v979 (L167), v960 (L137), v925 (L86)
@@ -72,13 +72,13 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Scores & box scores:** v1029 (L239), v1020 (L231), v1000 (L211), v971 (L149), v966 (L142), v927 (L88), v918 (L78)
 - **Schedules:** v992 (L203), v991 (L202), v990 (L201), v927 (L88), v918 (L78)
 - **Logos & schools:** v1029 (L239), v1027 (L237), v1020 (L231), v995 (L206), v986 (L196), v979 (L167), v978 (L166), v960 (L137)
-- **Accounts/Supabase:** v1031 (L241), v1030 (L240), v1029 (L239), v1028 (L238), v1021 (L232), v1020 (L231), v1008 (L219), v1004 (L215)
+- **Accounts/Supabase:** v1033 (L243), v1031 (L241), v1030 (L240), v1029 (L239), v1028 (L238), v1021 (L232), v1020 (L231), v1008 (L219)
 - **Notifications:** v1021 (L232)
 - **iOS/OTA:** v963 (L139)
 - **Performance:** v1002 (L213), v1001 (L212), v997 (L208), v912 (L65)
 - **Service worker/PWA:** v1004 (L215), v1003 (L214), v979 (L167), v965 (L141), v947 (L112)
 
-Latest 10 notes: v1032 (L242), v1031 (L241), v1030 (L240), v1029 (L239), v1028 (L238), v1027 (L237), v1026 (L236), v1025 (L235), v1024 (L234), v1023 (L233)
+Latest 10 notes: v1033 (L243), v1032 (L242), v1031 (L241), v1030 (L240), v1029 (L239), v1028 (L238), v1027 (L237), v1026 (L236), v1025 (L235), v1024 (L234)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

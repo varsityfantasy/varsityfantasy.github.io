@@ -589,14 +589,14 @@ def transform(s, mp, games, seeds, teams, prior):
     s = between(s, 'const SLOTS_DRAFT=[', 'const slotOk',
                 "const SLOTS_DRAFT=[\n  {k:'PG',label:'PG',elig:['PG']},{k:'SG',label:'SG',elig:['SG']},{k:'SF',label:'SF',elig:['SF']},{k:'PF',label:'PF',elig:['PF']},\n"
                 "  {k:'C',label:'C',elig:['C']},{k:'FLEX',label:'FLEX',elig:['PG','SG','SF','PF','C']}];\n")
-    # Dec 9 2026 (owner): new leagues also get 1 UTIL spot (any position); leagues saved before keep their roster (UTIL 0 via ROSTER_LEGACY).
+    # Dec 9 2026 (owner): new leagues also get 1 UTIL spot (any position); leagues saved before v973 (all 5 live ones, none drafted yet) get it through rosterUp.
     # v973 roster standard (owner): PG, SG, SF, PF, 2 C, G (PG/SG), F (SF/PF), 5 bench; FLEX removed. Rosters saved before v973 are read
     # as this standard (rosterUp) and a player in an old FLEX spot moves to an open G/F/C spot when the lineup is read (luMig, ROSTER_GONE).
     s = rep(s, "const ROSTER_V=2,ROSTER_GONE=[];", "const ROSTER_V=2,ROSTER_GONE=['FLEX'];")
     s = line_replace(s, 'const ROSTER_DEFAULT=', "const ROSTER_DEFAULT={PG:1,SG:1,SF:1,PF:1,C:2,G:1,F:1,UTIL:1,BN:5,v:ROSTER_V};")
     s = line_replace(s, 'const ROSTER_OLD=', "const ROSTER_OLD={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:1,BN:3};")
     s = line_replace(s, 'const ROSTER_SLOTS_DRAFT=', "const ROSTER_SLOTS_DRAFT={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:1,BN:0};")
-    s = line_replace(s, 'const rosterUp=', "const rosterUp=o=>{o.C=Math.max(+o.C||0,2);o.G=Math.max(+o.G||0,1);o.F=Math.max(+o.F||0,1);delete o.FLEX;o.BN=ROSTER_BENCH_MAX;return o};")
+    s = line_replace(s, 'const rosterUp=', "const rosterUp=o=>{o.C=Math.max(+o.C||0,2);o.G=Math.max(+o.G||0,1);o.F=Math.max(+o.F||0,1);o.UTIL=Math.max(+o.UTIL||0,1);delete o.FLEX;o.BN=ROSTER_BENCH_MAX;return o};")
     s = line_replace(s, 'const ROSTER_LEGACY=', "const ROSTER_LEGACY={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:0,BN:0};")
     s = line_replace(s, 'const ROSTER_ORDER=', "const ROSTER_ORDER=['PG','SG','SF','PF','C','G','F','UTIL','BN'];")
     s = between(s, 'const ROSTER_DEF={', 'const ROSTER_MAX',

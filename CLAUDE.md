@@ -38,6 +38,11 @@ Fantasy-sports PWA for San Diego high school sports. Repo `varsityfantasy/varsit
 - Field Goal / Hoops daily course identical for everyone (seeded). Pack card backs never glow; Epic+ cards get the full-screen reveal.
 - Overalls: the owner's standard is in `tools/ovr/CLAUDE.md`. Do not change without asking.
 
+## Obsidian notes (~/Documents/Varsity Maps/Claude/, read at session start by a hook)
+- Inbox.md: the owner's requests. Do or ask about each open `- [ ]` item; when done, change it to `- [x] ... (vNNN)` and move it under Done.
+- Decisions.md: when the owner decides something (a rule, a number, a yes/no), append `- YYYY-MM-DD: decision (vNNN)`. Check it before changing anything it covers.
+- Now.md: keep "Waiting on you" and "Known risks" current when you ship or find a caveat.
+
 ## Where details are
 - `docs/DOCMAP.md` (generated; read before any other doc) indexes every doc, NOTES/HANDOVER sections and HISTORY topics. `docs/CODEMAP.md` indexes the code.
 - `docs/HISTORY.md`: one line per version from v900 (append there). Older notes: `docs/history/YYYY-MM.md`.

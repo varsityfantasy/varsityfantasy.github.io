@@ -25,7 +25,8 @@ def short(s):
     m = re.match(r'(?:Claude )?(v\d+):\s*(.*)', s)
     ver, s = (m.group(1), m.group(2)) if m else ('', s)
     s = re.sub(r'\s*\([^)]*\)?', '', s).strip()          # drop bracketed detail
-    s = re.split(r';\s', s)[0] if len(s) > 110 else s     # first clause when long
+    if len(s) > 110 and len(re.split(r';\s', s)[0]) >= 40:   # first clause when long (if it says enough)
+        s = re.split(r';\s', s)[0]
     if len(s) > 110:
         s = s[:107].rsplit(' ', 1)[0] + '...'
     return ver, s[:1].upper() + s[1:]

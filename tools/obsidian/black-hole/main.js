@@ -400,13 +400,11 @@ class BlackHoleMap {
     }
     this.shots = out;
     const keep = [];
-    x.font = '600 11px var(--font-interface, system-ui)'; x.textAlign = 'center';
     for (const fl of this.flashes) {
       const a = (this.t - fl.t0) / 5; if (a >= 1) continue; keep.push(fl); if (!fl.s.p && fl.s.group) continue;
-      const showLabel = true;
       const p = fl.s.group ? fl.s.p : this.proj(fl.s.x, fl.s.y, fl.s.z); if (!p) continue; const ring = Math.min(1, (this.t - fl.t0) / 1.2);
       if (ring < 1) { x.strokeStyle = `rgba(255,255,255,${0.8 * (1 - ring)})`; x.lineWidth = 1.5; x.beginPath(); x.arc(p[0], p[1], 4 + ring * 30, 0, TAU); x.stroke(); }
-      if (showLabel) { x.fillStyle = `rgba(255,255,255,${0.95 * (1 - a * a)})`; x.fillText(fl.s.name, p[0], p[1] - 14); }
+      // owner (Dec 9): no text when a star is hit, just the ring
     }
     this.flashes = keep;
   }

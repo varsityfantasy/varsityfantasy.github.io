@@ -38,7 +38,7 @@ def main():
     for chunk in out.split('@@')[1:]:
         head, *files = [l for l in chunk.splitlines() if l.strip()]
         day, _, subj = head.partition('\t')
-        if files and all(f.startswith(OBS) for f in files) or re.search(r'^(Black hole map|Obsidian)\b|Obsidian vault', subj):
+        if files and all(f.startswith(OBS) for f in files) or re.search(r'^(Black hole map|Obsidian|Tooling)\b|Obsidian vault', subj):
             continue   # owner: work on the Obsidian vault itself is not app work
         days.setdefault(day, []).append(short(subj))
     n = sum(len(v) for v in days.values())

@@ -1,0 +1,24 @@
+#!/bin/zsh
+# One-command release. Usage (from ~/varsity):
+#   tools/ship.sh "what changed" js/foo.js css/bar.css ...
+# Does: pull, bump version, rebuild basketball, syntax check, sanity checks,
+# HISTORY line, commit (explicit paths only), pull, push. Stops on the first failure.
+set -e
+cd "$(dirname "$0")/.."
+[[ -z "$1" ]] && { echo 'usage: tools/ship.sh "what changed" <changed files...>'; exit 1; }
+MSG="$1"; shift
+git pull --rebase --autostash
+python3 tools/ovr/bump.py
+python3 tools/make_basketball.py
+python3 tools/preview/check_syntax.py
+[[ $(wc -c < sw.js) -gt 0 ]] || { echo 'sw.js is empty'; exit 1; }
+for f in basketball.html tools/make_basketball.py sw.js index.html app.html; do
+  if grep -q '^<<<<<<<' "$f"; then echo "conflict marker in $f"; exit 1; fi
+done
+V=$(grep -o 'varsity-v[0-9]*' sw.js | head -1 | sed 's/varsity-v//')
+echo "- v$V: $MSG" >> docs/HISTORY.md
+git add sw.js index.html app.html basketball.html docs/HISTORY.md "$@"
+git commit -q -m "v$V: $MSG" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git pull --rebase --autostash
+git push -q
+echo "shipped v$V"

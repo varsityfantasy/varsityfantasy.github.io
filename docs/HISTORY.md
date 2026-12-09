@@ -234,3 +234,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1024: Tooling: black hole shows no name text when a star is hit
 - v1025: Basketball leagues: playoffs weeks 12-14 (Jan 25 - Feb 14, top 2/4/6/8, league must start by week 9); new leagues get a UTIL spot (any position); a player's week counts only when all his games that week are final
 - v1026: Basketball: existing leagues get the UTIL spot too
+- v1027: League lineups: a starter whose school has no game this week shows BYE instead of a projection, and adds 0 to projected totals

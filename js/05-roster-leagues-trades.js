@@ -357,7 +357,7 @@ function slotPts(gid,uid,scope){
   const sw=startWeek(S.groups[gid]),cw=CURW();let t=0;for(let w=sw;w<=cw;w++)t+=lineupWeek(gid,uid,w);
   return Math.round(t*10)/10;
 }
-function lineupProj(gid,uid){let t=0;for(const s of slotsFor(gid)){const p=pByKey(lineupOf(gid,uid)[s.k]);if(p)t+=proj(p).pts}return Math.round(t*10)/10}
+function lineupProj(gid,uid){let t=0;for(const s of slotsFor(gid)){const p=pByKey(lineupOf(gid,uid)[s.k]);if(p)t+=wkProj(p,CURW())}return Math.round(t*10)/10}   /* a starter on a BYE adds nothing */
 function lineupWeek(gid,uid,w){const ro=lineupAt(gid,uid,w);let t=0;for(const s of slotsFor(gid)){const p=pByKey(ro[s.k]);if(p&&p.games[w-1])t+=pts(p.games[w-1].stat)}return Math.round(t*10)/10}
 
 /* round-robin: everyone plays someone each week (circle method) */

@@ -1147,6 +1147,7 @@ select option{background:#0B1730;color:#EAF0F8}
 .pj-card>div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.pj-card .lbl{color:#BFD3FF}.pj-card b{font:900 2rem/1 var(--f-display);color:#FFC23D}.pj-card small{color:#D3E0FF}
 .pj-card p{margin:0;font-size:.9rem}.pj-card .muted{color:#BFD3FF}
 .lg-pj{font-style:normal;color:#9FC4FF;font-weight:700}
+.lg-bye{font-style:normal;font-family:var(--f-display);font-weight:800;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 
 /* games page */
 .gm-wks{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;width:100%}.gm-wks::-webkit-scrollbar{display:none}.gm-wks .chip{flex:none}
@@ -5231,7 +5232,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1026 · Dec 9';</script>
+<script>const APP_BUILD='v1027 · Dec 9';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -6569,7 +6570,7 @@ function slotPts(gid,uid,scope){
   const sw=startWeek(S.groups[gid]),cw=CURW();let t=0;for(let w=sw;w<=cw;w++)t+=lineupWeek(gid,uid,w);
   return Math.round(t*10)/10;
 }
-function lineupProj(gid,uid){let t=0;for(const s of slotsFor(gid)){const p=pByKey(lineupOf(gid,uid)[s.k]);if(p)t+=proj(p).pts}return Math.round(t*10)/10}
+function lineupProj(gid,uid){let t=0;for(const s of slotsFor(gid)){const p=pByKey(lineupOf(gid,uid)[s.k]);if(p)t+=wkProj(p,CURW())}return Math.round(t*10)/10}   /* a starter on a BYE adds nothing */
 function lineupWeek(gid,uid,w){const ro=lineupAt(gid,uid,w);let t=0;for(const s of slotsFor(gid)){const p=pByKey(ro[s.k]);if(p&&p.games[w-1])t+=pts(p.games[w-1].stat)}return Math.round(t*10)/10}
 
 /* round-robin: everyone plays someone each week (circle method) */
@@ -12747,12 +12748,12 @@ function lineupHTML(g,uid){
     if(mode==='budget'){const pr=priceOf(p),a2=agg(p,'season'),per=a2.n?a2.v/a2.n/pr:0;
       return `<li class="lg-card bd-c">${tag}
       <button class="lg-who" data-act="player" data-id="${esc(p.key)}">${av(p.name,p.school,40)}<span class="lt">${T10W(p,`<b>${esc(p.name)}</b>`)}<i>${pb(p.pos,p.sub,p.est)}${gtag(p)}<span>${slogo(p.school)}${esc(p.school)}</span></i></span></button>
-      <span class="bd-r"><b>${money(pr)}</b><small>${gm?'wk '+w+': '+f1(wp)+' pts':noGm(w)?'no game this week':'no game yet'}</small></span>
-      <div class="bd-m"><span>proj <b>${f1(wkProj(p,w))}</b></span><span>season <b>${f1(a2.v)}</b></span>${per?`<span><b>${per.toFixed(2)}</b> per $M</span>`:''}</div>
+      <span class="bd-r"><b>${money(pr)}</b><small>${gm?'wk '+w+': '+f1(wp)+' pts':noGm(w)?'<em class="lg-bye">BYE</em> wk '+w:'no game yet'}</small></span>
+      <div class="bd-m">${!gm&&noGm(w)?'':`<span>proj <b>${f1(wkProj(p,w))}</b></span>`}<span>season <b>${f1(a2.v)}</b></span>${per?`<span><b>${per.toFixed(2)}</b> per $M</span>`:''}</div>
       ${acts}</li>`}
     return `<li class="lg-card">${tag}
       <button class="lg-who" data-act="player" data-id="${esc(p.key)}">${av(p.name,p.school,42)}<span class="lt">${T10W(p,`<b>${esc(p.name)}</b>`)}<i>${pb(p.pos,p.sub,p.est)}${gtag(p)}<span>${slogo(p.school)}${esc(p.school)}</span></i></span></button>
-      <span class="lg-pts"><b>${f1(wp)}</b><small>${mode==='budget'?'<em class="lg-price">'+money(priceOf(p))+'</em> ':''}<em class="lg-pj">proj ${f1(wkProj(p,w))}</em> · wk ${w}${gm?'':noGm(w)?' · no game this week':' · no game yet'} · season ${f1(agg(p,'season').v)}</small></span>
+      <span class="lg-pts"><b>${f1(wp)}</b><small>${mode==='budget'?'<em class="lg-price">'+money(priceOf(p))+'</em> ':''}${!gm&&noGm(w)?`<em class="lg-bye">BYE</em> · wk ${w}`:`<em class="lg-pj">proj ${f1(wkProj(p,w))}</em> · wk ${w}${gm?'':' · no game yet'}`} · season ${f1(agg(p,'season').v)}</small></span>
       ${canEdit?(lk&&!s.bench?`<span class="lg-acts">${lockTag}</span>`:`<span class="lg-acts">${BNS.length?(lk?lockTag:`<button class="btn sm" data-act="lgSub" data-slot="${s.k}">${s.bench?'Sub in':'Sub out'}</button>`):''}<button class="btn sm ghost" data-act="lgPick" data-slot="${s.k}">Swap</button><button class="lg-x" data-act="lgClear" data-slot="${s.k}" aria-label="Remove ${esc(p.name)}">✕</button></span>`):''}
     </li>`;
   };
@@ -12945,8 +12946,8 @@ function fzGameLine(p,w){
     const day=nx?new Date(gm.d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short'}):'';
     return `${home?'vs':'at'} ${esc(home?gm.a:gm.h)}, ${nx?day:'final'}${nx&&gs.length>1?` (${gs.length} games)`:''}`}
   if(p.games[w-1])return 'Played week '+w;
-  if(gs&&!gs.length)return 'No game this week';
-  const i=proj(p).info;if(!i)return esc(s);if(i.bye)return 'No game this week';
+  if(gs&&!gs.length)return 'BYE · no game this week';
+  const i=proj(p).info;if(!i)return esc(s);if(i.bye)return 'BYE · no game this week';
   const day=String(i.date||'').split(',')[0];
   return `${i.home?'vs':'at'} ${esc(i.opp)}${day?', '+esc(day):''}`;
 }

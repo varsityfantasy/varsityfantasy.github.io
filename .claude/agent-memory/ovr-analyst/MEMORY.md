@@ -4,3 +4,4 @@
 - 99 cap must be applied per SECTION across lock weeks (locked players use earlier runs), counting only players who would really show 99.
 - Owner (Dec 6): never change/cap stats or add outlier guards without approval; positions = listed roster position, estimates flagged 'est.'.
 - texas.yml runs build_api for ALL sections every 3h: position logic lives in tools/sections/rosters.py, not only in the engine.
+- (Dec 8) A rule number changed in an overall engine (99 max) must change in tools/ovr/health.py too, or every rebuild is blocked.

@@ -2,13 +2,13 @@
 usage: python3 tools/ovr/health.py      reads tools/data/ovr_run_fb.json + ovr_run_bb.json (written by update_ovr.py / update_ovr_bb.py)
 Writes ovr/health.json (served with the site, so the admin dashboard can read /ovr/health.json): per section players, 99s and the max allowed,
 % at 95+, estimated positions, guard counts (fake rows, duplicates, games outside the season), non-11-man schools left out, biggest moves.
-Exit 1 (the workflow then publishes nothing) only on a HARD problem: more 99s than the owner's max (1 per 500 players, bb 400, rounded up), an overall outside 45-99, a section
+Exit 1 (the workflow then publishes nothing) only on a HARD problem: more 99s than the owner's max (1 per 500 players, bb 375, rounded up), an overall outside 45-99, a section
 that had players and now has none, or a fake row (tools/fake_players.py: '_ TEAM', 'null Player #0') in published player data (owner Dec 7). Everything unusual but possible is a FLAG in the file: the run still publishes."""
 import glob, json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from fake_players import is_fake  # noqa: E402
-CAP_PER = {'fb': 500, 'bb': 400}
+CAP_PER = {'fb': 500, 'bb': 375}
 EST_PCT, MOVE, P95 = {'fb': 35, 'bb': 80}, 12, 2.5   # flag: over 35% (football) / 80% (basketball: listed G/F splits count as estimates) on estimated positions, a move of 12+ in one run, over 2.5% at 95+
 
 
@@ -28,7 +28,7 @@ for sp in ('fb', 'bb'):
     for sec, r in sorted(run['sections'].items()):
         o = old['sections'].get(sec) or {}
         tag = '%s %s' % (sp, sec)
-        cap = -(-r['players'] // CAP_PER[sp])   # owner Dec 6 (v961): 1 per 500 players (basketball 400), rounded up; checked here on its own, not taken from the engine
+        cap = -(-r['players'] // CAP_PER[sp])   # owner: 1 per 500 players (Dec 6), basketball 375 (Dec 8), rounded up; checked here on its own, not taken from the engine
         if r['n99'] > min(cap, r['cap99']): hard.append('%s: %d 99s, max allowed %d' % (tag, r['n99'], cap))
         if r['players'] and (r['min'] < 45 or r['max'] > 99): hard.append('%s: overall outside 45-99 (%s-%s)' % (tag, r['min'], r['max']))
         if not r['players'] and o.get('players', 0) > 50: hard.append('%s: 0 players (had %d)' % (tag, o['players']))
@@ -74,7 +74,7 @@ except Exception as e:
     flags.append('card id check failed: %s' % e)
 if fk: hard.append('%d fake player rows published, e.g. %s' % (len(fk), '; '.join('%s: %r (%s)' % x for x in fk[:5])))
 H = {'ok': not hard, 'hard': hard, 'flags': flags,
-     'rules': '99 only if earned (standard score rounds to 99) with 6+ games, at most 1 per 500 players per section (basketball 400), rounded up; '
+     'rules': '99 only if earned (standard score rounds to 99) with 6+ games, at most 1 per 500 players per section (basketball 375), rounded up; '
               'no 6/8/9-man football; basketball games before Nov 1 dropped; listed positions win, estimates marked; fake/duplicate rows skipped',
      **out}
 os.makedirs('ovr', exist_ok=True)

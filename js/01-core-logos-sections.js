@@ -124,7 +124,7 @@ const areaMulti=a=>a==='us'||/^st:[A-Z]{2}$/.test(a||'');
 const lgArea=g=>{const v=g&&g.sec;return areaMulti(v)?v:lgSec(g)};
 const areaSecs=a=>a==='us'?Object.keys(SECTIONS).filter(secLive):areaMulti(a)?stSecs(a.slice(3)).filter(secLive):[a];
 const areaStNm=s=>STATES[s]||ST_NAMES[s]||s;
-const areaNm=a=>a==='us'?'All US':areaMulti(a)?areaStNm(a.slice(3))+' · whole state':(c=>areaStNm(secSt(c.id))+' · '+c.name)(SECTIONS[a]||SECTIONS[HOME_SEC]);
+const areaNm=a=>a==='us'?'Entire nation':areaMulti(a)?areaStNm(a.slice(3))+' · whole state':(c=>areaStNm(secSt(c.id))+' · '+c.name)(SECTIONS[a]||SECTIONS[HOME_SEC]);
 /* how many of an area's sections are still loading. Starts every missing one at once (parallel fetches; secRender batches the redraws).
    Then the draft pool is built in small slices so nothing freezes: each key once (a few basketball players are listed by two
    sections under the same id: the first copy is kept), and at most AREA_TOP players per position, best season points first
@@ -152,7 +152,7 @@ const areaSel=(id,cur)=>{sbIdx();const my=secOfProfile(myProfile()),a=areaMulti(
   const sts=stHas().filter(s=>stSecs(s).some(secLive)),st0=a==='us'?secSt(my):areaMulti(a)?a.slice(3):secSt(a),st=sts.includes(st0)?st0:sts[0];
   const rb=(v,t)=>`<label><input type="radio" name="${id}-k" value="${v}"${sc===v?' checked':''}><span>${t}</span></label>`;
   return `<fieldset class="lg-area" id="${id}-f" data-k="${sc}"><legend>Players from</legend>
-    <div class="lg-ar-seg" role="radiogroup" aria-label="Players from">${rb('sec','Section')}${rb('st','Whole state')}${rb('us','All US')}</div>
+    <div class="lg-ar-seg" role="radiogroup" aria-label="Players from">${rb('sec','Section')}${rb('st','Whole state')}${rb('us','Entire nation')}</div>
     <label class="lg-ar-f lg-ar-st"><span>State</span><select id="${id}-st" aria-label="State">${sts.map(s=>`<option value="${s}"${s===st?' selected':''}>${esc(areaStNm(s))}</option>`).join('')}</select></label>
     <label class="lg-ar-f lg-ar-sc"><span>Section</span><select id="${id}-sc" aria-label="Section" data-st="${st}">${areaOpts(st,sc==='sec'?a:my)}</select></label>
     <p class="lg-ar-n"><span id="${id}-n">${esc(areaNote(sc==='us'?'us':sc==='st'?'st:'+st:a))}</span>${id==='new-sec'?' You cannot change it later.':''}</p>

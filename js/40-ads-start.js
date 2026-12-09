@@ -1,4 +1,3 @@
-async function newPassword(){const p=prompt('Choose a new password (at least 6 characters)');if(!p)return;const {error}=await SB.auth.updateUser({password:p});say(error?'Could not change the password: '+error.message:'Password updated')}
 
 /* ---------- rewarded sponsor spot: watch a sponsor for a few seconds, then collect tokens ---------- */
 /* One place that pays out: used by both the sponsor card and the native rewarded video. */

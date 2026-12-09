@@ -341,6 +341,7 @@ async function boot(){
       if(window.supabase&&window.supabase.createClient)break}}
   DL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
   if(window.supabase&&window.supabase.createClient){
+    if(/type=recovery/.test(location.hash+location.search))try{sessionStorage.setItem('vs-recover','1')}catch(_){}   /* reset-email link: the client signs in from the URL before any listener runs */
     SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'varsity-auth'}});
     DB=supaDb(SB);
     meQuick();
@@ -364,8 +365,9 @@ async function boot(){
     try{const v=JSON.parse(sessionStorage.getItem('varsity-viewas')||'null');if(v&&v.uid&&ME.admin&&ME.mode==='live'&&v.uid!==ME.uid){VA={uid:v.uid,name:v.name||'this member',real:ME.uid};ME.uid=v.uid;ME.mode='readonly'}else sessionStorage.removeItem('varsity-viewas')}catch(_){}
     window.AUTH_READY=true;
     if(session){try{sessionStorage.removeItem('vs-reauth');sessionStorage.removeItem('vs-late')}catch(_){}const g=$('#gate');if(g&&!g.hidden&&g.querySelector('#au-form'))closeGate()}
+    if(session&&(()=>{try{return sessionStorage.getItem('vs-recover')}catch(_){return null}})()){AUTH.mode='newpw';AUTH.err='';openAuth()}
     SB.auth.onAuthStateChange((ev,s)=>{if(window.__admIn&&ev==='SIGNED_IN')return;   /* v1004: admin PIN log-in reloads by itself after admin_unlock */
-      if((ev==='SIGNED_IN'&&s&&s.user.id!==(VA?VA.real:ME.uid))||(ev==='SIGNED_OUT'&&ME.uid))location.reload();if(ev==='PASSWORD_RECOVERY')setTimeout(newPassword,300);
+      if((ev==='SIGNED_IN'&&s&&s.user.id!==(VA?VA.real:ME.uid))||(ev==='SIGNED_OUT'&&ME.uid))location.reload();if(ev==='PASSWORD_RECOVERY'){try{sessionStorage.setItem('vs-recover','1')}catch(_){}AUTH.mode='newpw';AUTH.err='';openAuth()}
       /* v-stay: boot gave up on a slow login check (weak signal, update downloading) but the saved login then came through: use it instead of showing the login screen. Once per tab. */
       if(s&&s.user&&ME.mode==='guest'&&(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN')){try{if(sessionStorage.getItem('vs-late'))return;sessionStorage.setItem('vs-late','1')}catch(_){return}location.reload()}});
   }else if(NEEDS_SERVER){

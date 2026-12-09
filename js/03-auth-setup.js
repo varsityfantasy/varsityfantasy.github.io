@@ -94,6 +94,18 @@ function supaDb(sb){
 /* log in / create account screen */
 const AUTH={mode:(()=>{try{return sessionStorage.getItem('vs-reauth')?'in':'up'}catch(_){return 'up'}})(),busy:false,msg:'',err:'',step:1,pin:'',age:false};
 function authHTML(){
+  /* owner Dec 8: the reset-email link signed people straight in; it now lands here to choose a new password */
+  if(AUTH.mode==='newpw')return `<div class="gcard au" role="dialog" aria-modal="true" aria-labelledby="au-t">
+    <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
+    <h2 id="au-t">Set a new password</h2>
+    <p class="muted">Choose a new password for your account. You'll use it the next time you log in.</p>
+    <form id="au-newpw" class="au-form">
+      <label class="fld"><span>New password</span><input id="au-np1" type="password" autocomplete="new-password" minlength="6" required><small class="muted au-hint">At least 6 characters</small></label>
+      <label class="fld"><span>Type it again</span><input id="au-np2" type="password" autocomplete="new-password" minlength="6" required></label>
+      ${AUTH.err?`<p class="au-err" role="alert">${esc(AUTH.err)}</p>`:''}
+      <button class="btn" type="submit" ${AUTH.busy?'disabled':''}>${AUTH.busy?'One moment…':'Save new password'}</button>
+    </form>
+  </div>`;
   if(AUTH.mode==='admin'){const live=ME.mode==='live'&&ME.uid,two=AUTH.step===2;
     return `<div class="gcard au" role="dialog" aria-modal="true" aria-labelledby="au-t">
     <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
@@ -197,6 +209,17 @@ document.addEventListener('input',e=>{const t=e.target,id=t&&t.id;if(!id)return;
   else if(id==='join-code'||id==='pkl-code'){const a=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);v=a.slice(0,3)+(a.length>3?'-'+a.slice(3):'')}
   else return;
   if(t.value!==v){t.value=v;try{t.setSelectionRange(v.length,v.length)}catch(_){}}});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='au-newpw')return;e.preventDefault();e.stopImmediatePropagation();
+  const a=$('#au-np1').value,b=$('#au-np2').value;
+  if(a.length<6){AUTH.err='Use at least 6 characters.';openAuth();return}
+  if(a!==b){AUTH.err='The two passwords don’t match.';openAuth();return}
+  AUTH.busy=true;AUTH.err='';openAuth();
+  const {error}=await SB.auth.updateUser({password:a});AUTH.busy=false;
+  if(error){AUTH.err=/different from the old/i.test(error.message||'')?'Pick a password you haven’t used before.':'Couldn’t save it: '+(error.message||'try again');openAuth();return}
+  try{sessionStorage.removeItem('vs-recover')}catch(_){}
+  AUTH.mode='in';closeGate();say('Password changed. You’re logged in.')
+},true);
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='au-form')return;e.preventDefault();e.stopImmediatePropagation();
   const email=$('#au-email').value.trim(),pw=$('#au-pass')?$('#au-pass').value:'';

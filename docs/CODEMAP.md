@@ -21,8 +21,8 @@ classes: .dx* (178), .dxp* (14), .clk* (4), .who* (3), .an* (3), .r* (1), .nc* (
 ## css/05b-masthead-field.css (38 KB)
 classes: .mast* (35), .mt* (10), .rn* (8), .brand* (2), .tabs* (2), .sch* (1), .dd* (1), .wk* (1), .bell* (1)
 
-## css/06-scoreboard-teams-compare.css (41 KB)
-classes: .tm* (152), .cmp* (88), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .nt* (15), .act* (12), .gm* (11), .lg* (11), .tp* (10)
+## css/06-scoreboard-teams-compare.css (45 KB)
+classes: .tm* (152), .cmp* (88), .brx* (47), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .br* (16), .nt* (15), .act* (12), .gm* (11)
 
 ## css/07-picks-locker-cards.css (37 KB)
 classes: .lk* (70), .pkl* (66), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .pko* (7), .avt* (6)
@@ -36,8 +36,8 @@ classes: .adm* (240), .wpk* (81), .gp* (21), .gf* (19), .sh* (14), .btn* (10), .
 ## css/10-admin-recruit-stats.css (33 KB)
 classes: .adm* (85), .sx* (73), .rc* (57), .rco* (37), .rk* (35), .lg* (23), .coin* (14), .ai* (13), .fg* (12), .st* (12), .pos* (11), .logo* (11), .fgx* (9), .lu* (8)
 
-## css/11-locker-shop-avatars.css (37 KB)
-classes: .lk* (157), .pko* (43), .tok* (39), .pp* (21), .cpx* (21), .sh* (13), .champ* (13), .ia* (12), .rank* (9), .rk* (8), .adr* (7), .btn* (6), .rw* (6), .av* (6)
+## css/11-locker-shop-avatars.css (41 KB)
+classes: .lk* (157), .pko* (43), .sh* (40), .tok* (39), .pp* (21), .cpx* (21), .sx* (19), .champ* (13), .ia* (12), .btn* (10), .rank* (9), .rk* (8), .adr* (7), .rw* (6)
 
 ## css/12-walkout-duos-parlays.css (31 KB)
 classes: .wko* (91), .tc* (39), .duo* (34), .lk* (31), .mg* (24), .pkp* (23), .wks* (23), .sl* (22), .mast* (16), .pr* (11), .hdr* (9), .parl* (8), .bt* (6), .tabs* (6)
@@ -57,10 +57,10 @@ classes: .fz* (166), .mast* (31), .hdr* (20), .fzp* (9), .tp* (6), .fzr* (6), .l
 ## css/17-stats-tab.css (27 KB)
 classes: .t2* (257), .pwk* (20), .hb* (15), .lg* (11), .ou* (10), .tkp* (10), .ft* (9), .hd* (7), .tkb* (7), .tkr* (7), .pos* (6), .mn* (5), .who* (5), .ar* (5)
 
-## css/18-me-tab.css (40 KB)
-classes: .me5* (104), .lg5* (80), .lg* (58), .t2* (37), .bxs* (22), .mrk* (21), .btn* (20), .chip* (17), .card* (15), .tm* (14), .inv6* (12), .me* (10), .pw* (9), .pr* (9)
+## css/18-me-tab.css (39 KB)
+classes: .me5* (104), .lg5* (80), .lg* (58), .t2* (37), .bxs* (22), .mrk* (21), .btn* (18), .chip* (17), .card* (15), .tm* (14), .inv6* (12), .me* (10), .pw* (9), .pr* (9)
 
-## css/19-minigames-shop-polish.css (20 KB)
+## css/19-minigames-shop-polish.css (19 KB)
 classes: .mg* (124), .bt* (44), .pw* (31), .rc* (27), .mk* (21), .me* (17), .sim* (15), .row* (15), .chip* (14), .cmp* (13), .pr* (12), .btn* (11), .fg* (10), .fc* (10)
 
 ## js/01-core-logos-sections.js (29 KB)
@@ -70,7 +70,7 @@ $, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH
 _every player in the country: San Diego plus each section loaded so far_
 secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avIds, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad
 
-## js/03-auth-setup.js (32 KB)
+## js/03-auth-setup.js (34 KB)
 secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admTO, admFn, admReady, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName
 
 ## js/04-landing-tutorial-state.js (29 KB)
@@ -84,9 +84,9 @@ metric, lastAgg, bestG, gamesP, pgAgg, aggR, trend, SLOTS_DRAFT, slotOk, ROSTER_
 _v294: more reasons to come back. Each has its own time so "Mark all as read" clears it until it is new again._
 ptAt, ptHour, extraNotes, meKeys, teamKeys, statSig, statSnap, rkNone, rkBy, rkLine, myRanks, _nrk, NRK_LS, natRanks, say, act, bigV, subV, scopeSel, rankSw, INJ, injOf, injTag, vtag, trTag, GAMES, OPP, fmtDate, nextWeek, _pj, oppInfo, proj, projLine, projTag, tlk, gameCard, brCur, bracketHTML, viewSchedDays, viewSched, gid, gDone, fRes, TOK0, REF_PAY, refCode, refLink, refOn, refQ, refTail, refFind, refOk, refV2, _rf, refBuild, refKids, refAmt, refBonus, REF_SPN, refHasSp, refSp, _rfo, refOther, refOtherOk, refPacks, refPayTxt, refPend, refClaim, refShare, refCard, refBanner, ADS, adDay, adOf, adLeft, adBonus, _rt, ratings
 
-## js/07-ratings-standings-brackets.js (31 KB)
+## js/07-ratings-standings-brackets.js (33 KB)
 _home team's win chance. v537 (owner): Open Division game is 50-50, Granite Hills slightly favored (55%) at Torrey Pines_
-_rg, ridgeRatings, ODDS_PIN, oddsFor, betsOf, gameMap, betResult, bank, tk, RW_PAY, rwList, rwOf, earned, tokRows, tokBoard, tokBoardHub, rwBonus, rwPend, rwClaim, standingsHTML, PO_DATES, PO_DEFS, buildBrackets, playoffsHTML, BK_ON, bkWt, bkOf, bkId, bkLocked, bkTrees, _bkA, bkActual, bkScore, bkRank, bkPrizes, bkTokDue, bkFav, bkHTML, FC_SIZE, FC_DAILY, dayNo, dayOf, _fgA, fcIdx, fcGamesOf, fcSlotsOf, fcMon, fcMaxW, fcCalW, fcCur, fcWk, fcLabel, fcUnit, fcPts, fcClose, fcOpen, fcNextDay, fcStarted, fcBank, fcX, fcAllow, fcLeft, fcDoc, fcHand, fcSet, fcKeep, fcScore, fcSeason, fcRnd, fcPlays, FC_MIN_OVR, fcPool, fcDraw, _fcBusy, fcDeal
+_rg, ridgeRatings, ODDS_PIN, oddsFor, betsOf, gameMap, betResult, bank, tk, RW_PAY, rwList, rwOf, earned, tokRows, tokBoard, tokBoardHub, rwBonus, rwPend, rwClaim, standingsHTML, PO_DATES, PO_DEFS, buildBrackets, brBoard, playoffsHTML, BK_ON, bkWt, bkOf, bkId, bkLocked, bkTrees, _bkA, bkActual, bkScore, bkRank, bkPrizes, bkTokDue, bkFav, bkHTML, FC_SIZE, FC_DAILY, dayNo, dayOf, _fgA, fcIdx, fcGamesOf, fcSlotsOf, fcMon, fcMaxW, fcCalW, fcCur, fcWk, fcLabel, fcUnit, fcPts, fcClose, fcOpen, fcNextDay, fcStarted, fcBank, fcX, fcAllow, fcLeft, fcDoc, fcHand, fcSet, fcKeep, fcScore, fcSeason, fcRnd, fcPlays, FC_MIN_OVR, fcPool, fcDraw, _fcBusy, fcDeal
 
 ## js/08-fantasy-cup-items.js (31 KB)
 fcLock, fcRedraw, fcViewSheet, fcAutoLock, fcClosedHTML, fcHTML, myPKL, pklOf, pklWeekOf, pklRec, _poSeed, pklHTML, RAR, RAR_ORD, ITEMS, PALS, BN_PATS, FR_STY, TITLES, BADGE_IC
@@ -198,11 +198,12 @@ dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, 
 _v311: logged-out visitors only see the login screen (and the privacy policy)_
 guestGate, invText, smsInvite, copyText, DL
 
-## js/39-groups-profile-boot.js (39 KB)
+## js/39-groups-profile-boot.js (40 KB)
 makeCode, lgStep, lgKeep, newSize, createGroup, lgBuyAsk, lgAfterJoin, joinGroup, cfmFn, confirmBox, stakeOk, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, meFirst, meSave, meQuick, meQuickUndo, EARLY_MS, earlyEnd, lgTrim, SUB_LAST, subscribe, VBAPP, vbAppBack, vbAppStart, boot
 
-## js/40-ads-start.js (10 KB)
-newPassword, adGrant, ADMOB, _amInit, adNative, adPlay, sportCut
+## js/40-ads-start.js (9 KB)
+_---------- rewarded sponsor spot: watch a sponsor for a few seconds, then collect tokens ----------_
+adGrant, ADMOB, _amInit, adNative, adPlay, sportCut
 
 ## js/90-dropdowns.js (5 KB)
 _Themed dropdowns. The real <select> stays in place for forms, keyboard and screen readers;_

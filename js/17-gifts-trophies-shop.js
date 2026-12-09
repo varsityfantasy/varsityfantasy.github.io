@@ -136,21 +136,23 @@ function viewShop(){
   const head=`<div class="head hd-min"><h2><span class="sr-only">Shop</span></h2><p>Get packs with tokens. Open them in your <a href="#locker">Locker</a>.</p></div>`;
   if(!can)return `<div class="hd-row">${head}</div>`+'<p class="empty">Log in to get packs.</p>';
   const v=invOf(ME.uid),bal=bank(ME.uid);
-  const top=`<section class="card lk-top"><div><span class="lbl">Your tokens</span><b class="bt-n">${coinIc(ME.uid)}${Math.round(bal)}</b></div><a class="btn ghost sm" href="#locker">My Locker</a><a class="btn sm tp-go" href="#portal">Transfer Portal</a></section>`;
   let body='';
     const fd=(+fgRec(ME.uid).days||0)%7,adDone=(v.fr||{}).ad===TODAY();
     const myLg=myGroups().filter(g=>g.ownerId===ME.uid);
-    /* v1005 (owner): Send a gift, the invite pack and the ad pack are ONE card with three rows (same actions, same rules); the weekly Rookie line sits at its foot */
-    const sic=d=>`<span class="sf-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${d}</svg></span>`;
-    const row=(ic,t,m,btn)=>`<div class="sf-row">${sic(ic)}<div><b>${t}</b><small class="muted">${m}</small></div>${btn}</div>`;
-    const freeCard=`<section class="card sh-free">`+
-      row('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5-1.5S10 9 12 9zM12 9c1.5-3 5-4 5-1.5S14 9 12 9z"/>','Send a gift','Tokens or a cosmetic, to a friend.','<button class="btn" data-act="gfOpen">Send a gift</button>')+
-      (refQ()?row('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/>',`Free ${esc(PACKS[REF_PK].n)}`,`Invite a friend. You each get one in ${REF_SPN[FG_SPORT]}, plus ${REF_PAY2.toLocaleString()} tokens.`,'<button class="btn" data-act="refShare">Invite</button>'):'')+
-      row('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.6-2.8z"/>','Free pack',adDone?'Back tomorrow for another.':'Watch a short video. Once a day.',`<button class="btn" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Back tomorrow':'Watch ad'}</button>`)+
-      `<p class="sf-wk">Free Rookie pack for every 7 days you play the daily challenge <b>${fd} of 7</b></p></section>`;
+    /* v1011 (owner, mockup C): ONE top card: big white balance, Invite as the only gold action (growth), the daily free pack as a
+       dark secondary, a thin 7-step Rookie streak; Gift, Locker and Transfer portal drop to a quiet link row under it */
+    const svg=(d,w)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true">${d}</svg>`;
+    const inv=refQ()?`<div class="sx-inv"><div class="sx-row"><span class="sx-ic">${svg('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/>',22)}</span><div><b>Invite a friend</b><small>You both get <em>+${REF_PAY2.toLocaleString()} tokens</em> and a free ${esc(PACKS[REF_PK].n)} in ${REF_SPN[FG_SPORT]}.</small></div></div><button class="btn sx-go" data-act="refShare">Invite a friend</button></div>`:'';
+    const ad=`<div class="sx-row sx-ad"><span class="sx-ic">${svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/>',22)}</span><div><b>${adDone?'Free pack opened':'Free pack ready'}</b><small>${adDone?'Back tomorrow for another.':'Watch a short video. Once a day.'}</small></div><button class="btn sx-ad-b${inv?'':' sx-go'}" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Tomorrow':'Watch ad'}</button></div>`;
+    const top=`<section class="card sh-top"><span class="sx-l">Your tokens</span><b class="sx-n">${coinIc(ME.uid)}${Math.round(bal).toLocaleString()}</b>${inv}${ad}
+      <div class="sx-wk" aria-label="${fd} of 7 days to a free Rookie pack"><span>Streak</span><span class="sx-seg">${Array.from({length:7},(_,i)=>`<i${i<fd?' class="on"':''}></i>`).join('')}</span><span>${fd} of 7 to a Rookie pack</span></div></section>
+    <nav class="sh-links" aria-label="More">
+      <button type="button" data-act="gfOpen">${svg('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5-1.5S10 9 12 9zM12 9c1.5-3 5-4 5-1.5S14 9 12 9z"/>',20)}Gift<small>to a friend</small></button>
+      <a href="#locker">${svg('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M7.5 7h2M14.5 7h2M7.5 10h2M14.5 10h2M9 14v2M15 14v2"/>',20)}Locker<small>your items</small></a>
+      <a href="#portal">${svg('<path d="M4 8h14l-3-3M20 16H6l3 3"/>',20)}Portal<small>trade cards</small></a></nav>`;
     const extras=`<div>
       <section class="card sh-tro"><div><b>League trophy</b><small class="muted">${myLg.length?`Design the trophy for a league you run · ${TRO_TOK.toLocaleString()} tokens`:'Start a league to design its trophy.'}</small></div>${myLg.map(g=>`<button class="btn ghost sm" data-act="troOpen" data-gid="${esc(g.id)}">${esc(g.name)}${g.trophy?' · edit':''}</button>`).join('')}</section></div>`;
-    body=freeCard+`
+    body=`
       ${shopHTML()}<h3 class="sh-h">Packs</h3><div class="lk-packs sh-packs">${Object.entries(PACKS).filter(([k,P])=>!P.off&&!(P.gear&&FG_SPORT==='bb')).sort((a,b)=>a[1].tok-b[1].tok)/* owner: cheapest pack first, most expensive last */.map(([k,P])=>P.pick?pkpShopCard(k,P,bal):`<article class="card lk-pack lk-${k}"><div class="lk-art">${lkArt(k,P.c,P.cards?(P.c===1?'card':'cards'):'items')}</div><h3>${esc(P.n)}</h3><small class="lk-ct">${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}</small>
       <details class="lk-odds"><summary>Odds</summary><p class="muted">${P.spc?'Special player cards only · Prizm, Ticket, Hot Streak, Playbook and more · Epic or better':P.duo?'Duo cards only · two teammates on one double-sided card · Epic or better · unlocks parlays':P.team?'You pick the team · its player and team cards only':P.gear?'Bobblehead gear only · arm sleeves and back plates':P.cards?'Player and team cards only':P.cos?(ACH_CHANCE[k]?`Cosmetics, plus a ${ACH_CHANCE[k]}% Immortal card chance per item`:'Cosmetics only'):'Cosmetics and cards'} · ${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}${P.g?` · the last one is ${RAR[P.g].n} or better, the rest are random`:P.c===1?', random rarity':', all random'}</p><ul>${Object.entries(P.odds).map(([r,p])=>`<li><span style="color:${RAR[r].c}">${RAR[r].n}</span><b>${p}%</b></li>`).join('')}${ACH_CHANCE[k]?`<li><span style="color:${RAR.x.c}">${RAR.x.n} card (per slot)</span><b>${ACH_CHANCE[k]}%</b></li>`:''}</ul><small class="muted">Each ${P.cards?'card':'item'} rolls these odds${P.g?`, except the last one, which is at least ${RAR[P.g].n}`:''}. Duplicate ${P.cards?'cards':P.cos&&!ACH_CHANCE[k]?'cosmetics':'cosmetics and cards'} turn into tokens.</small></details>
       ${pkBuyBtn(k,P,bal)}</article>`).join('')}</div>`+extras;

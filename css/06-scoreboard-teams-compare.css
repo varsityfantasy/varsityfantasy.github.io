@@ -264,3 +264,38 @@
 #compare .cmp-res .av{width:30px!important;height:30px!important;font-size:11px}
 #compare .cmp-res .lt b{font:600 14px/1.15 var(--f-body)!important;text-transform:none;letter-spacing:0}
 #compare .cmp-res .pv b{font:800 17px/1 var(--f-display)}
+
+/* playoff bracket board (brBoard, mockup D): connector lines, the final is the only gold, your school's rows have a blue edge.
+   Scrolling stays .br's: snap one round per swipe, opens on the current round. Two rounds fit on a phone. */
+.br.brx{grid-template-columns:repeat(var(--cols),minmax(190px,1fr));gap:0;padding-bottom:4px}
+@media (max-width:759px){.br.brx{grid-template-columns:repeat(var(--cols),50%)}}
+.brx .br-col{padding:0;min-width:0;display:flex;flex-direction:column}
+.brx .br-col h4{margin:0 0 8px;padding:0 7px;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.brx .br-col.cur h4{color:var(--ink)}
+#main .br.brx .br-col h4::before,#main .br.brx .br-col:not(.now) h4::after{content:none}
+.brx h4 small{font:500 .72rem var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.brx-gs{flex:1;display:flex;flex-direction:column;min-height:calc(var(--n) * 80px)}
+.brx-slot{flex:1;display:flex;align-items:center;position:relative;padding:6px 8px}
+.brx-g{position:relative;width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:3px 0}
+.brx-r{position:relative;display:grid;grid-template-columns:13px 20px minmax(0,1fr) auto;gap:5px;align-items:center;min-height:27px;padding:2px 8px 2px 5px;font:500 .8rem/1.12 var(--f-body);color:var(--muted)}
+.brx-r small{font:700 .68rem var(--f-display);text-align:right;color:var(--muted)}
+.brx-r .slogo,.brx-nl{width:20px;height:20px}
+.brx-nl{display:block;border-radius:50%;background:var(--line)}
+.brx-r b{font-weight:inherit;min-width:0;overflow-wrap:normal;word-break:normal}
+.brx-r b .tlk{color:inherit;font:inherit;text-align:left}
+.brx-r span{font:800 1rem/1 var(--f-display);min-width:1.4ch;text-align:right}
+.brx-r.w{color:var(--ink);font-weight:600}
+.brx-r.me,.brx-r.me b .tlk{color:var(--wr)}
+.brx-r.me::before{content:'';position:absolute;left:-1px;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--bar)}
+.brx-g.fin{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.brx-g.fin .brx-r.w b,.brx-g.fin .brx-r.w b .tlk,.brx-g.fin .brx-r.w span{color:var(--accent)}
+.brx-champ{position:absolute;bottom:100%;left:2px;margin:0 0 7px;display:flex;align-items:center;gap:5px;font:900 italic .95rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+.brx-champ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.brx-cap{position:absolute;top:100%;left:2px;margin:7px 0 0;font:400 .78rem var(--f-body);color:var(--muted);white-space:nowrap}
+/* connectors: a stub out of every game that feeds the next round; pairs that meet in one game get an elbow */
+.brx .br-col.feed .brx-slot::after,.brx .br-col.half .brx-slot::after,.brx .br-col.fed .brx-slot::before{content:'';position:absolute;top:50%;width:8px;border-top:1px solid var(--line)}
+.brx .br-col.feed .brx-slot::after,.brx .br-col.half .brx-slot::after{right:0}
+.brx .br-col.fed .brx-slot::before{left:0}
+.brx .br-col.half .brx-slot:nth-child(odd)::after{bottom:0;border-right:1px solid var(--line)}
+.brx .br-col.half .brx-slot:nth-child(even)::after{top:0;bottom:50%;border-top:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.brx .tlk.ch{color:inherit!important;text-shadow:none}.brx .slogo.chlogo{box-shadow:none}   /* champion glow off inside the board: the final carries the gold */

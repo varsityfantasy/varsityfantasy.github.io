@@ -1747,6 +1747,41 @@ html.dx-on #toast.top{top:auto!important;bottom:calc(190px + env(safe-area-inset
 #compare .cmp-res .av{width:30px!important;height:30px!important;font-size:11px}
 #compare .cmp-res .lt b{font:600 14px/1.15 var(--f-body)!important;text-transform:none;letter-spacing:0}
 #compare .cmp-res .pv b{font:800 17px/1 var(--f-display)}
+
+/* playoff bracket board (brBoard, mockup D): connector lines, the final is the only gold, your school's rows have a blue edge.
+   Scrolling stays .br's: snap one round per swipe, opens on the current round. Two rounds fit on a phone. */
+.br.brx{grid-template-columns:repeat(var(--cols),minmax(190px,1fr));gap:0;padding-bottom:4px}
+@media (max-width:759px){.br.brx{grid-template-columns:repeat(var(--cols),50%)}}
+.brx .br-col{padding:0;min-width:0;display:flex;flex-direction:column}
+.brx .br-col h4{margin:0 0 8px;padding:0 7px;font-size:.78rem;color:var(--muted);white-space:nowrap}
+.brx .br-col.cur h4{color:var(--ink)}
+#main .br.brx .br-col h4::before,#main .br.brx .br-col:not(.now) h4::after{content:none}
+.brx h4 small{font:500 .72rem var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.brx-gs{flex:1;display:flex;flex-direction:column;min-height:calc(var(--n) * 80px)}
+.brx-slot{flex:1;display:flex;align-items:center;position:relative;padding:6px 8px}
+.brx-g{position:relative;width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:3px 0}
+.brx-r{position:relative;display:grid;grid-template-columns:13px 20px minmax(0,1fr) auto;gap:5px;align-items:center;min-height:27px;padding:2px 8px 2px 5px;font:500 .8rem/1.12 var(--f-body);color:var(--muted)}
+.brx-r small{font:700 .68rem var(--f-display);text-align:right;color:var(--muted)}
+.brx-r .slogo,.brx-nl{width:20px;height:20px}
+.brx-nl{display:block;border-radius:50%;background:var(--line)}
+.brx-r b{font-weight:inherit;min-width:0;overflow-wrap:normal;word-break:normal}
+.brx-r b .tlk{color:inherit;font:inherit;text-align:left}
+.brx-r span{font:800 1rem/1 var(--f-display);min-width:1.4ch;text-align:right}
+.brx-r.w{color:var(--ink);font-weight:600}
+.brx-r.me,.brx-r.me b .tlk{color:var(--wr)}
+.brx-r.me::before{content:'';position:absolute;left:-1px;top:3px;bottom:3px;width:3px;border-radius:2px;background:var(--bar)}
+.brx-g.fin{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.brx-g.fin .brx-r.w b,.brx-g.fin .brx-r.w b .tlk,.brx-g.fin .brx-r.w span{color:var(--accent)}
+.brx-champ{position:absolute;bottom:100%;left:2px;margin:0 0 7px;display:flex;align-items:center;gap:5px;font:900 italic .95rem/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em;color:var(--accent)}
+.brx-champ svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.brx-cap{position:absolute;top:100%;left:2px;margin:7px 0 0;font:400 .78rem var(--f-body);color:var(--muted);white-space:nowrap}
+/* connectors: a stub out of every game that feeds the next round; pairs that meet in one game get an elbow */
+.brx .br-col.feed .brx-slot::after,.brx .br-col.half .brx-slot::after,.brx .br-col.fed .brx-slot::before{content:'';position:absolute;top:50%;width:8px;border-top:1px solid var(--line)}
+.brx .br-col.feed .brx-slot::after,.brx .br-col.half .brx-slot::after{right:0}
+.brx .br-col.fed .brx-slot::before{left:0}
+.brx .br-col.half .brx-slot:nth-child(odd)::after{bottom:0;border-right:1px solid var(--line)}
+.brx .br-col.half .brx-slot:nth-child(even)::after{top:0;bottom:50%;border-top:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.brx .tlk.ch{color:inherit!important;text-shadow:none}.brx .slogo.chlogo{box-shadow:none}   /* champion glow off inside the board: the final carries the gold */
 .cmp-big b{display:block;font:900 1.45rem/1 'Barlow Condensed','Arial Narrow',sans-serif;color:#fff}
 .cmp-f.ahead .cmp-big b{color:#FFC23D}
 .cmp-big small{display:block;margin-top:3px;font:700 .6rem/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -3082,6 +3117,34 @@ details.lk-col>summary{display:flex;justify-content:space-between;align-items:ce
 .tok-sheet:has(>.tok-bal) .rw li .tk-v b{color:var(--ink)}
 .tok-sheet:has(>.tok-bal) .rw li.ok b{color:var(--muted)}
 .tok-sheet:has(>.tok-bal)>p.muted{margin:12px 0 0;font-size:.78rem}
+/* v1011 Shop top (mockup C): one card, white balance, Invite = the only gold action, free pack = dark secondary, thin streak; quiet link row */
+section.card.sh-top{gap:0;padding:16px 16px 14px;border:0;border-radius:16px;background:var(--surface);box-shadow:none}
+.sh-top .sx-l{font:400 13px/1.2 var(--f-body);color:var(--muted)}
+.sh-top .sx-n{display:flex;align-items:center;gap:10px;margin:4px 0 14px;font:900 56px/.95 var(--f-display);color:var(--ink);letter-spacing:0}
+.sh-top .sx-n .coin-i{width:32px;height:32px;font-size:18px;flex:none}
+.sh-top .sx-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sh-top .sx-row>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sh-top .sx-row b{font:600 16px/1.2 var(--f-body);color:var(--ink);text-transform:none;letter-spacing:0}
+.sh-top .sx-row small{font:400 13px/1.35 var(--f-body);color:var(--muted)}
+.sh-top .sx-row small em{font-style:normal;font-weight:600;color:var(--ink);white-space:nowrap}
+.sh-top .sx-ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--surface2);color:var(--ink)}
+.sh-top .sx-inv .sx-ic{background:rgba(255,194,61,.14);color:var(--accent)}
+.sh-top .sx-ic svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sh-top .sx-inv{padding-bottom:14px}
+.sh-top .btn.sx-go{display:grid;place-items:center;width:100%;min-height:48px;margin:2px 0 0;padding:0 16px;border:0;border-radius:12px;background:var(--accent);box-shadow:none;color:var(--accent-ink);font:900 19px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+.sh-top .sx-ad .btn.sx-go{width:auto;min-height:38px;font-size:15px;border-radius:19px}
+.sh-top .btn.sx-ad-b:not(.sx-go){flex:none;min-height:38px;padding:0 16px;border:0;border-radius:19px;background:var(--tint);box-shadow:inset 0 0 0 1.5px #2B4271;color:var(--ink);font:800 15px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase}
+.sh-top .btn.sx-ad-b:disabled{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+.sh-top .sx-wk{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line);font:400 12.5px/1.2 var(--f-body);color:var(--muted)}
+.sh-top .sx-seg{display:flex;gap:3px;flex:1;min-width:40px}
+.sh-top .sx-seg i{flex:1;height:5px;border-radius:3px;background:var(--tint)}
+.sh-top .sx-seg i.on{background:var(--bar)}
+.sh-top .sx-wk>span:last-child{white-space:nowrap}
+.sh-links{display:grid;grid-template-columns:repeat(3,1fr);margin:2px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sh-links>a,.sh-links>button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0 11px;border:0;background:none;color:var(--ink);text-decoration:none;font:800 13px/1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.sh-links>*+*{border-left:1px solid var(--line)}
+.sh-links svg{color:var(--muted);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sh-links small{font:500 11px/1 var(--f-body);color:var(--muted);text-transform:none;letter-spacing:0}
 .av.avf.f_gold{box-shadow:inset 0 0 0 3.5px #F2BE2C,0 0 10px rgba(255,210,63,.6)!important}
 .av.avf.f_plat{box-shadow:inset 0 0 0 3.5px #DCE3EC,0 0 8px rgba(255,255,255,.4)!important}
 .av.avf.f_letter{box-shadow:inset 0 0 0 2.5px #7A1F2B,inset 0 0 0 5px #E3B23C!important}
@@ -4247,11 +4310,11 @@ a.t2-bk,.t2-back a{display:inline-flex;align-items:center;gap:4px;height:32px;pa
 /* Shop and Locker rows (gifts, prizes, free packs, Send a gift): Me-style rows with a small gold action on the right */
 section.lk-free{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between;gap:12px!important;padding:14px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important;text-align:left!important}
 section.lk-free>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
-section.lk-free b,.sh-free b{font:500 15px/1.25 var(--f-body)!important;color:var(--ink);text-transform:none!important;letter-spacing:0!important}
-section.lk-free small,.sh-free small{display:block;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted)}
-section.lk-free .btn,.sh-free .btn{flex:none;align-self:center;width:auto!important;min-height:34px;padding:8px 13px!important;margin:0!important;border:0!important;border-radius:18px!important;background:rgba(255,194,61,.14)!important;box-shadow:none!important;color:#FFC23D!important;font:800 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;white-space:nowrap;animation:none!important;transform:none!important}
+section.lk-free b{font:500 15px/1.25 var(--f-body)!important;color:var(--ink);text-transform:none!important;letter-spacing:0!important}
+section.lk-free small{display:block;margin-top:2px;font:400 13px/1.3 var(--f-body);color:var(--muted)}
+section.lk-free .btn{flex:none;align-self:center;width:auto!important;min-height:34px;padding:8px 13px!important;margin:0!important;border:0!important;border-radius:18px!important;background:rgba(255,194,61,.14)!important;box-shadow:none!important;color:#FFC23D!important;font:800 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;white-space:nowrap;animation:none!important;transform:none!important}
 section.lk-free .btn::after{display:none!important}
-section.lk-free .btn:disabled,.sh-free .btn:disabled{background:var(--surface2)!important;color:var(--muted)!important}
+section.lk-free .btn:disabled{background:var(--surface2)!important;color:var(--muted)!important}
 section.lk-free+section.lk-free{margin-top:8px}
 /* Shop top: tokens on the left, Locker / Transfer Portal chips on the right */
 section.lk-top{display:flex!important;flex-direction:row!important;align-items:center;flex-wrap:wrap;gap:10px!important;padding:14px 16px!important}
@@ -4634,13 +4697,6 @@ p.empty{border:0}
 .hd-row{display:flex;flex-wrap:wrap;align-items:center;min-height:32px;margin:0 0 6px}.hd-row .t2-back{margin:0}
 .hd-row .head.hd-min{display:contents}.hd-row .hd-min h2{margin:0 0 0 auto;font-size:0!important}.hd-row .hd-min h2 .ib{margin:0;vertical-align:0}
 .hd-row .ib-pop{flex:1 0 100%}
-/* Shop: one card holding gift, invite and ad rows */
-.sh-free{display:flex;flex-direction:column;padding:4px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important}
-.sf-row{display:flex;align-items:center;gap:12px;padding:12px 0}.sf-row+.sf-row{border-top:1px solid var(--line,#22344B)}
-.sf-row>div{flex:1;min-width:0;display:flex;flex-direction:column}
-.sf-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,194,61,.12);color:#FFC23D}
-.sf-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.sf-wk{margin:0;padding:10px 0 12px;border-top:1px solid var(--line,#22344B);font-size:12.5px;line-height:1.35;color:var(--muted)}.sf-wk b{color:var(--ink);font-weight:600;white-space:nowrap}
 /* Locker: slim collection progress line */
 .lk-prog{margin:12px 0;padding:0 2px}.lk-pl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
 .lk-pl b{font:600 14px/1.2 var(--f-body);color:var(--ink)}.lk-pl em{font-style:normal;color:var(--muted);font-weight:500;margin-left:4px}.lk-pl small{font-size:12.5px;color:var(--muted);white-space:nowrap}
@@ -4883,7 +4939,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1019 · Dec 8';</script>
+<script>const APP_BUILD='v1020 · Dec 8';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -5381,6 +5437,18 @@ function supaDb(sb){
 /* log in / create account screen */
 const AUTH={mode:(()=>{try{return sessionStorage.getItem('vs-reauth')?'in':'up'}catch(_){return 'up'}})(),busy:false,msg:'',err:'',step:1,pin:'',age:false};
 function authHTML(){
+  /* owner Dec 8: the reset-email link signed people straight in; it now lands here to choose a new password */
+  if(AUTH.mode==='newpw')return `<div class="gcard au" role="dialog" aria-modal="true" aria-labelledby="au-t">
+    <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
+    <h2 id="au-t">Set a new password</h2>
+    <p class="muted">Choose a new password for your account. You'll use it the next time you log in.</p>
+    <form id="au-newpw" class="au-form">
+      <label class="fld"><span>New password</span><input id="au-np1" type="password" autocomplete="new-password" minlength="6" required><small class="muted au-hint">At least 6 characters</small></label>
+      <label class="fld"><span>Type it again</span><input id="au-np2" type="password" autocomplete="new-password" minlength="6" required></label>
+      ${AUTH.err?`<p class="au-err" role="alert">${esc(AUTH.err)}</p>`:''}
+      <button class="btn" type="submit" ${AUTH.busy?'disabled':''}>${AUTH.busy?'One moment…':'Save new password'}</button>
+    </form>
+  </div>`;
   if(AUTH.mode==='admin'){const live=ME.mode==='live'&&ME.uid,two=AUTH.step===2;
     return `<div class="gcard au" role="dialog" aria-modal="true" aria-labelledby="au-t">
     <div class="au-brand"><img src="logo.png" alt=""><span>VARSITY</span></div>
@@ -5484,6 +5552,17 @@ document.addEventListener('input',e=>{const t=e.target,id=t&&t.id;if(!id)return;
   else if(id==='join-code'||id==='pkl-code'){const a=t.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7);v=a.slice(0,3)+(a.length>3?'-'+a.slice(3):'')}
   else return;
   if(t.value!==v){t.value=v;try{t.setSelectionRange(v.length,v.length)}catch(_){}}});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='au-newpw')return;e.preventDefault();e.stopImmediatePropagation();
+  const a=$('#au-np1').value,b=$('#au-np2').value;
+  if(a.length<6){AUTH.err='Use at least 6 characters.';openAuth();return}
+  if(a!==b){AUTH.err='The two passwords don’t match.';openAuth();return}
+  AUTH.busy=true;AUTH.err='';openAuth();
+  const {error}=await SB.auth.updateUser({password:a});AUTH.busy=false;
+  if(error){AUTH.err=/different from the old/i.test(error.message||'')?'Pick a password you haven’t used before.':'Couldn’t save it: '+(error.message||'try again');openAuth();return}
+  try{sessionStorage.removeItem('vs-recover')}catch(_){}
+  AUTH.mode='in';closeGate();say('Password changed. You’re logged in.')
+},true);
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='au-form')return;e.preventDefault();e.stopImmediatePropagation();
   const email=$('#au-email').value.trim(),pw=$('#au-pass')?$('#au-pass').value:'';
@@ -6687,7 +6766,20 @@ function buildBrackets(){
     return {div:df.div,rounds:out.map((r,ri)=>({name:r.name,games:r.games.map((g,gi)=>{const [p,q]=df.rounds[ri].games[gi];const nm=z=>z&&z.bye?z.n:null;return Object.assign({},g,{a:g.a||nm(p),h:g.h||nm(q)})})}))};
   });
 }
+/* owner-approved mockup D: the whole bracket on one sideways board with connector lines. Same scrolling as before
+   (.br snaps one round per swipe, opens on the current round via .br-col.cur), no round tabs. The final is the only gold
+   (edge + Champion label); your own school's rows get a blue edge. Long names wrap to two lines instead of being cut. */
+function brBoard(b){const cur=brCur(b),d0=((b.rounds[cur]||{}).games||[{}])[0].d,soon=d0&&(new Date(d0+'T12:00:00Z')-new Date(TODAY()+'T12:00:00Z'))<=7*864e5&&d0>=TODAY();
+  const mine=(myProfile()||{}).school,L=b.rounds.length,n=ri=>(b.rounds[ri]||{games:[]}).games.length;
+  const row=(t,s,seed,done,win)=>`<div class="brx-r${done?(win?' w':' l'):''}${t&&t===mine?' me':''}"><small>${seed||''}</small>${t?slogo(t,20):'<i class="brx-nl"></i>'}<b>${t?tlk(t):'TBD'}</b><span>${done&&s!=null?s:''}</span></div>`;
+  const card=(g,fin)=>{const done=g.hs!=null&&g.as!=null&&!!g.win;
+    return `<div class="brx-g${fin?' fin':''}">${fin?'<p class="brx-champ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Champion</p>':''}${row(g.a,g.as,g.sa,done,done&&g.win===g.a)}${row(g.h,g.hs,g.sh,done,done&&g.win===g.h)}${fin&&done?`<p class="brx-cap">${esc(g.win)}, ${Math.max(g.as,g.hs)}-${Math.min(g.as,g.hs)}</p>`:''}</div>`};
+  const when=r=>{const g=r.games.find(x=>x.d);return g&&!r.games.some(x=>x.hs!=null)?`<small>${esc(fmtDate(g.d))}</small>`:''};
+  return `<div class="br brx" style="--cols:${L}">${b.rounds.map((r,ri)=>{const k=ri<L-1?(n(ri+1)*2===n(ri)?' half':' feed'):'',fin=ri===L-1&&n(ri)===1;
+    return `<div class="br-col${ri===cur?' cur'+(soon?' now':''):''}${k}${ri?' fed':''}"><h4>${esc(r.name)}${ri===cur&&soon?'':when(r)}</h4><div class="brx-gs" style="--n:${n(0)}">${r.games.map(g=>`<div class="brx-slot">${card(g,fin)}</div>`).join('')}</div></div>`}).join('')}</div>`;
+}
 function playoffsHTML(){
+  const bracketHTML=brBoard;   /* shadows the plain js/06 bracket here only; the name stays so make_basketball.py's text swap still matches */
   const tog=BK_ON?`<div class="chips bk-tog gpl" role="group" aria-label="Playoffs"><button class="chip" data-act="gpo" data-v="br" aria-pressed="${UI.gpo!=='ch'}">Bracket</button><button class="chip bk-chip" data-act="gpo" data-v="ch" aria-pressed="${UI.gpo==='ch'}">Bracket Challenge</button></div>`:'';
   if(BK_ON&&UI.gpo==='ch')return tog+bkHTML();
   const brs=buildBrackets(),d=brs.find(b=>b.div===UI.gdiv)||brs[0];
@@ -8943,21 +9035,23 @@ function viewShop(){
   const head=`<div class="head hd-min"><h2><span class="sr-only">Shop</span></h2><p>Get packs with tokens. Open them in your <a href="#locker">Locker</a>.</p></div>`;
   if(!can)return `<div class="hd-row">${head}</div>`+'<p class="empty">Log in to get packs.</p>';
   const v=invOf(ME.uid),bal=bank(ME.uid);
-  const top=`<section class="card lk-top"><div><span class="lbl">Your tokens</span><b class="bt-n">${coinIc(ME.uid)}${Math.round(bal)}</b></div><a class="btn ghost sm" href="#locker">My Locker</a><a class="btn sm tp-go" href="#portal">Transfer Portal</a></section>`;
   let body='';
     const fd=(+fgRec(ME.uid).days||0)%7,adDone=(v.fr||{}).ad===TODAY();
     const myLg=myGroups().filter(g=>g.ownerId===ME.uid);
-    /* v1005 (owner): Send a gift, the invite pack and the ad pack are ONE card with three rows (same actions, same rules); the weekly Rookie line sits at its foot */
-    const sic=d=>`<span class="sf-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${d}</svg></span>`;
-    const row=(ic,t,m,btn)=>`<div class="sf-row">${sic(ic)}<div><b>${t}</b><small class="muted">${m}</small></div>${btn}</div>`;
-    const freeCard=`<section class="card sh-free">`+
-      row('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5-1.5S10 9 12 9zM12 9c1.5-3 5-4 5-1.5S14 9 12 9z"/>','Send a gift','Tokens or a cosmetic, to a friend.','<button class="btn" data-act="gfOpen">Send a gift</button>')+
-      (refQ()?row('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/>',`Free ${esc(PACKS[REF_PK].n)}`,`Invite a friend. You each get one in ${REF_SPN[FG_SPORT]}, plus ${REF_PAY2.toLocaleString()} tokens.`,'<button class="btn" data-act="refShare">Invite</button>'):'')+
-      row('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.6-2.8z"/>','Free pack',adDone?'Back tomorrow for another.':'Watch a short video. Once a day.',`<button class="btn" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Back tomorrow':'Watch ad'}</button>`)+
-      `<p class="sf-wk">Free Rookie pack for every 7 days you play the daily challenge <b>${fd} of 7</b></p></section>`;
+    /* v1011 (owner, mockup C): ONE top card: big white balance, Invite as the only gold action (growth), the daily free pack as a
+       dark secondary, a thin 7-step Rookie streak; Gift, Locker and Transfer portal drop to a quiet link row under it */
+    const svg=(d,w)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true">${d}</svg>`;
+    const inv=refQ()?`<div class="sx-inv"><div class="sx-row"><span class="sx-ic">${svg('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/>',22)}</span><div><b>Invite a friend</b><small>You both get <em>+${REF_PAY2.toLocaleString()} tokens</em> and a free ${esc(PACKS[REF_PK].n)} in ${REF_SPN[FG_SPORT]}.</small></div></div><button class="btn sx-go" data-act="refShare">Invite a friend</button></div>`:'';
+    const ad=`<div class="sx-row sx-ad"><span class="sx-ic">${svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/>',22)}</span><div><b>${adDone?'Free pack opened':'Free pack ready'}</b><small>${adDone?'Back tomorrow for another.':'Watch a short video. Once a day.'}</small></div><button class="btn sx-ad-b${inv?'':' sx-go'}" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Tomorrow':'Watch ad'}</button></div>`;
+    const top=`<section class="card sh-top"><span class="sx-l">Your tokens</span><b class="sx-n">${coinIc(ME.uid)}${Math.round(bal).toLocaleString()}</b>${inv}${ad}
+      <div class="sx-wk" aria-label="${fd} of 7 days to a free Rookie pack"><span>Streak</span><span class="sx-seg">${Array.from({length:7},(_,i)=>`<i${i<fd?' class="on"':''}></i>`).join('')}</span><span>${fd} of 7 to a Rookie pack</span></div></section>
+    <nav class="sh-links" aria-label="More">
+      <button type="button" data-act="gfOpen">${svg('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5-1.5S10 9 12 9zM12 9c1.5-3 5-4 5-1.5S14 9 12 9z"/>',20)}Gift<small>to a friend</small></button>
+      <a href="#locker">${svg('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M7.5 7h2M14.5 7h2M7.5 10h2M14.5 10h2M9 14v2M15 14v2"/>',20)}Locker<small>your items</small></a>
+      <a href="#portal">${svg('<path d="M4 8h14l-3-3M20 16H6l3 3"/>',20)}Portal<small>trade cards</small></a></nav>`;
     const extras=`<div>
       <section class="card sh-tro"><div><b>League trophy</b><small class="muted">${myLg.length?`Design the trophy for a league you run · ${TRO_TOK.toLocaleString()} tokens`:'Start a league to design its trophy.'}</small></div>${myLg.map(g=>`<button class="btn ghost sm" data-act="troOpen" data-gid="${esc(g.id)}">${esc(g.name)}${g.trophy?' · edit':''}</button>`).join('')}</section></div>`;
-    body=freeCard+`
+    body=`
       ${shopHTML()}<h3 class="sh-h">Packs</h3><div class="lk-packs sh-packs">${Object.entries(PACKS).filter(([k,P])=>!P.off&&!(P.gear&&FG_SPORT==='bb')).sort((a,b)=>a[1].tok-b[1].tok)/* owner: cheapest pack first, most expensive last */.map(([k,P])=>P.pick?pkpShopCard(k,P,bal):`<article class="card lk-pack lk-${k}"><div class="lk-art">${lkArt(k,P.c,P.cards?(P.c===1?'card':'cards'):'items')}</div><h3>${esc(P.n)}</h3><small class="lk-ct">${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}</small>
       <details class="lk-odds"><summary>Odds</summary><p class="muted">${P.spc?'Special player cards only · Prizm, Ticket, Hot Streak, Playbook and more · Epic or better':P.duo?'Duo cards only · two teammates on one double-sided card · Epic or better · unlocks parlays':P.team?'You pick the team · its player and team cards only':P.gear?'Bobblehead gear only · arm sleeves and back plates':P.cards?'Player and team cards only':P.cos?(ACH_CHANCE[k]?`Cosmetics, plus a ${ACH_CHANCE[k]}% Immortal card chance per item`:'Cosmetics only'):'Cosmetics and cards'} · ${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}${P.g?` · the last one is ${RAR[P.g].n} or better, the rest are random`:P.c===1?', random rarity':', all random'}</p><ul>${Object.entries(P.odds).map(([r,p])=>`<li><span style="color:${RAR[r].c}">${RAR[r].n}</span><b>${p}%</b></li>`).join('')}${ACH_CHANCE[k]?`<li><span style="color:${RAR.x.c}">${RAR.x.n} card (per slot)</span><b>${ACH_CHANCE[k]}%</b></li>`:''}</ul><small class="muted">Each ${P.cards?'card':'item'} rolls these odds${P.g?`, except the last one, which is at least ${RAR[P.g].n}`:''}. Duplicate ${P.cards?'cards':P.cos&&!ACH_CHANCE[k]?'cosmetics':'cosmetics and cards'} turn into tokens.</small></details>
       ${pkBuyBtn(k,P,bal)}</article>`).join('')}</div>`+extras;
@@ -15253,6 +15347,7 @@ async function boot(){
       if(window.supabase&&window.supabase.createClient)break}}
   DL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
   if(window.supabase&&window.supabase.createClient){
+    if(/type=recovery/.test(location.hash+location.search))try{sessionStorage.setItem('vs-recover','1')}catch(_){}   /* reset-email link: the client signs in from the URL before any listener runs */
     SB=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'varsity-auth'}});
     DB=supaDb(SB);
     meQuick();
@@ -15276,8 +15371,9 @@ async function boot(){
     try{const v=JSON.parse(sessionStorage.getItem('varsity-viewas')||'null');if(v&&v.uid&&ME.admin&&ME.mode==='live'&&v.uid!==ME.uid){VA={uid:v.uid,name:v.name||'this member',real:ME.uid};ME.uid=v.uid;ME.mode='readonly'}else sessionStorage.removeItem('varsity-viewas')}catch(_){}
     window.AUTH_READY=true;
     if(session){try{sessionStorage.removeItem('vs-reauth');sessionStorage.removeItem('vs-late')}catch(_){}const g=$('#gate');if(g&&!g.hidden&&g.querySelector('#au-form'))closeGate()}
+    if(session&&(()=>{try{return sessionStorage.getItem('vs-recover')}catch(_){return null}})()){AUTH.mode='newpw';AUTH.err='';openAuth()}
     SB.auth.onAuthStateChange((ev,s)=>{if(window.__admIn&&ev==='SIGNED_IN')return;   /* v1004: admin PIN log-in reloads by itself after admin_unlock */
-      if((ev==='SIGNED_IN'&&s&&s.user.id!==(VA?VA.real:ME.uid))||(ev==='SIGNED_OUT'&&ME.uid))location.reload();if(ev==='PASSWORD_RECOVERY')setTimeout(newPassword,300);
+      if((ev==='SIGNED_IN'&&s&&s.user.id!==(VA?VA.real:ME.uid))||(ev==='SIGNED_OUT'&&ME.uid))location.reload();if(ev==='PASSWORD_RECOVERY'){try{sessionStorage.setItem('vs-recover','1')}catch(_){}AUTH.mode='newpw';AUTH.err='';openAuth()}
       /* v-stay: boot gave up on a slow login check (weak signal, update downloading) but the saved login then came through: use it instead of showing the login screen. Once per tab. */
       if(s&&s.user&&ME.mode==='guest'&&(ev==='INITIAL_SESSION'||ev==='TOKEN_REFRESHED'||ev==='SIGNED_IN')){try{if(sessionStorage.getItem('vs-late'))return;sessionStorage.setItem('vs-late','1')}catch(_){return}location.reload()}});
   }else if(NEEDS_SERVER){
@@ -15291,7 +15387,6 @@ async function boot(){
   subscribe();touch();
   if(VBAPP)vbAppStart();
 }
-async function newPassword(){const p=prompt('Choose a new password (at least 6 characters)');if(!p)return;const {error}=await SB.auth.updateUser({password:p});say(error?'Could not change the password: '+error.message:'Password updated')}
 
 /* ---------- rewarded sponsor spot: watch a sponsor for a few seconds, then collect tokens ---------- */
 /* One place that pays out: used by both the sponsor card and the native rewarded video. */

@@ -155,7 +155,20 @@ function buildBrackets(){
     return {div:df.div,rounds:out.map((r,ri)=>({name:r.name,games:r.games.map((g,gi)=>{const [p,q]=df.rounds[ri].games[gi];const nm=z=>z&&z.bye?z.n:null;return Object.assign({},g,{a:g.a||nm(p),h:g.h||nm(q)})})}))};
   });
 }
+/* owner-approved mockup D: the whole bracket on one sideways board with connector lines. Same scrolling as before
+   (.br snaps one round per swipe, opens on the current round via .br-col.cur), no round tabs. The final is the only gold
+   (edge + Champion label); your own school's rows get a blue edge. Long names wrap to two lines instead of being cut. */
+function brBoard(b){const cur=brCur(b),d0=((b.rounds[cur]||{}).games||[{}])[0].d,soon=d0&&(new Date(d0+'T12:00:00Z')-new Date(TODAY()+'T12:00:00Z'))<=7*864e5&&d0>=TODAY();
+  const mine=(myProfile()||{}).school,L=b.rounds.length,n=ri=>(b.rounds[ri]||{games:[]}).games.length;
+  const row=(t,s,seed,done,win)=>`<div class="brx-r${done?(win?' w':' l'):''}${t&&t===mine?' me':''}"><small>${seed||''}</small>${t?slogo(t,20):'<i class="brx-nl"></i>'}<b>${t?tlk(t):'TBD'}</b><span>${done&&s!=null?s:''}</span></div>`;
+  const card=(g,fin)=>{const done=g.hs!=null&&g.as!=null&&!!g.win;
+    return `<div class="brx-g${fin?' fin':''}">${fin?'<p class="brx-champ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Champion</p>':''}${row(g.a,g.as,g.sa,done,done&&g.win===g.a)}${row(g.h,g.hs,g.sh,done,done&&g.win===g.h)}${fin&&done?`<p class="brx-cap">${esc(g.win)}, ${Math.max(g.as,g.hs)}-${Math.min(g.as,g.hs)}</p>`:''}</div>`};
+  const when=r=>{const g=r.games.find(x=>x.d);return g&&!r.games.some(x=>x.hs!=null)?`<small>${esc(fmtDate(g.d))}</small>`:''};
+  return `<div class="br brx" style="--cols:${L}">${b.rounds.map((r,ri)=>{const k=ri<L-1?(n(ri+1)*2===n(ri)?' half':' feed'):'',fin=ri===L-1&&n(ri)===1;
+    return `<div class="br-col${ri===cur?' cur'+(soon?' now':''):''}${k}${ri?' fed':''}"><h4>${esc(r.name)}${ri===cur&&soon?'':when(r)}</h4><div class="brx-gs" style="--n:${n(0)}">${r.games.map(g=>`<div class="brx-slot">${card(g,fin)}</div>`).join('')}</div></div>`}).join('')}</div>`;
+}
 function playoffsHTML(){
+  const bracketHTML=brBoard;   /* shadows the plain js/06 bracket here only; the name stays so make_basketball.py's text swap still matches */
   const tog=BK_ON?`<div class="chips bk-tog gpl" role="group" aria-label="Playoffs"><button class="chip" data-act="gpo" data-v="br" aria-pressed="${UI.gpo!=='ch'}">Bracket</button><button class="chip bk-chip" data-act="gpo" data-v="ch" aria-pressed="${UI.gpo==='ch'}">Bracket Challenge</button></div>`:'';
   if(BK_ON&&UI.gpo==='ch')return tog+bkHTML();
   const brs=buildBrackets(),d=brs.find(b=>b.div===UI.gdiv)||brs[0];

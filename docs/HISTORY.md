@@ -242,3 +242,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1032: Blue check badge is now the hexagon design (owner pick)
 - v1033: Profile photo: drag to move and slide to zoom before saving (photoCrop)
 - v1034: Profile photo fills the avatar circle exactly (was 4px off), school badge stays in the corner, photo saved at 160 px
+- v1035: Admin Viewing-as Exit bar sits above the bottom tab bar (the tab bar covered it since v1021)

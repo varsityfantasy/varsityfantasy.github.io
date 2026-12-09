@@ -61,7 +61,8 @@
 @media (max-width:759px){.rn-s{width:38px;height:42px}.mast-yards{font-size:.8rem}}
 @media (prefers-reduced-motion:reduce){.mast-run{display:none}}
 
-#va-bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;border-radius:16px;color:#06174A;font:600 .88rem/1.2 var(--f-body);background:linear-gradient(180deg,#FFE08A,#FFC21A);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px rgba(3,12,50,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+#va-bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:66;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;border-radius:16px;color:#06174A;font:600 .88rem/1.2 var(--f-body);background:linear-gradient(180deg,#FFE08A,#FFC21A);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px rgba(3,12,50,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+body:has(nav.tabs-phone) #va-bar{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 #va-bar button{font:800 .8rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:8px 16px;border-radius:999px;border:0;background:#06174A;color:#fff;cursor:pointer}
 
 /* green field */

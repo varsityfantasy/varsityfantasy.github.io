@@ -18,9 +18,9 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 ## Big code/data files (never open whole)
 | File | Size | What | How to look |
 |---|---|---|---|
-| `index.html` | 2,021 KB | Football app page shell (v993): HTML + tags; the code is in css/ and js/ | see docs/CODEMAP.md |
+| `index.html` | 2,018 KB | Football app page shell (v993): HTML + tags; the code is in css/ and js/ | see docs/CODEMAP.md |
 | `docs/CODEMAP.md` | 23 KB | GENERATED: every css/ js/ file of the app with its functions and classes | grep -n NAME docs/CODEMAP.md |
-| `basketball.html` | 2,453 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
+| `basketball.html` | 2,450 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
 | `tools/gridiron/varsity-bowl.html` | 428 KB | Varsity Bowl mini game | grep -n 'function NAME' then read 20-40 lines |
 | `stats.js` | 1,093 KB | Football MaxPreps stats | only when the owner asks about player stats |
 | `ovr.js` | 133 KB | Player overalls (generated) | never read; rebuild with tools/ovr/update_ovr.py |

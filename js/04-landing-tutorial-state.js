@@ -213,13 +213,13 @@ function claimOf(pr){if(!pr||pr.role!=='player')return '';const sp=pr.sport||'fb
   if(ci&&ci[sp]){_ciS=_ciS||{};const m=_ciS[sp]||(_ciS[sp]=(()=>{const o={};for(const [sc,l] of Object.entries(ci[sp]))o[nmNorm(sc)]=l.map(x=>({name:x[0],pos:x[1]}));return o})());
     const pool=m[nmNorm(pr.school||'')];return pool&&pr.name&&mpMatch(pr,pool)?'yes':'no'}
   return sp===FG_SPORT?(mpFind(pr)?'yes':'no'):''}
-/* v1028 (owner): a player whose phone is verified (profile.pv, set only by the database: tools/sql/phone_verified.sql) shows a blue check beside the name in player lists; a claimed player's profile photo replaces the initials.
+/* v1028 (owner): blue check beside the name of a CLAIMED player (their profile matches a box-score player, mpFind) who added a profile photo, and that photo replaces the initials.
    Matched by name + school (profiles save the box-score spelling, v378), same sport only. Photos are small JPEG data URLs on the profile: only that exact shape is ever drawn. */
 let _vrS=null,_vrRev=-1;
 function verOf(name,school){if(!name||!school)return null;
-  if(!_vrS||_vrRev!==_rev){_vrS={};_vrRev=_rev;for(const p of Object.values(S.profiles||{}))if(p&&p.pv===true&&p.role==='player'&&p.name&&p.school&&(p.sport||'fb')===FG_SPORT)_vrS[nmKey(p.name,p.school)]=p}
+  if(!_vrS||_vrRev!==_rev){_vrS={};_vrRev=_rev;for(const p of Object.values(S.profiles||{}))if(p&&p.role==='player'&&photoOk(p.photo)&&p.name&&p.school&&(p.sport||'fb')===FG_SPORT&&mpFind(p))_vrS[nmKey(p.name,p.school)]=p}
   return _vrS[nmKey(name,school)]||null}
-const VCK=(name,school)=>verOf(name,school)?'<em class="vchk" role="img" aria-label="Verified player" title="Verified: this player has a Varsity account"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1D9BF0"/><path d="M7 12.4l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></em>':'';
+const VCK=(name,school)=>verOf(name,school)?'<em class="vchk" role="img" aria-label="Verified player" title="Verified: claimed player with a photo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1D9BF0"/><path d="M7 12.4l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></em>':'';
 const photoOk=u=>typeof u==='string'&&u.length<40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u);
 function players(){
   if(_pl&&_pl.rev===_rev)return _pl.list;

@@ -4791,7 +4791,6 @@ p.empty{border:0}
 .nm-ph{display:flex;align-items:center;gap:12px;margin:2px 0 6px}.nm-pa{flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;background:rgba(127,127,127,.18);display:grid;place-items:center}
 .nm-pa img{width:100%;height:100%;object-fit:cover}.nm-pa svg{width:30px;height:30px;fill:currentColor;opacity:.45}
 .nm-ph .btn+.btn{margin-left:6px}.nm-ph small{display:block;margin-top:4px}.nm-cl{display:block;font-size:12px;margin-top:2px;opacity:.75}.nm-cl.ok{color:#1D9BF0;opacity:1}
-.nm-pv{margin:8px 0}.nm-pv .btns{margin-top:8px}.nm-pv small{display:block;margin-top:6px}
 </style>
 <style>/*@file css/19-minigames-shop-polish.css*/
 /* v1003 minigame screens in the current Play look (viewMini wraps every game screen in .mg-v2): flat surfaces, left-set jersey titles,
@@ -5237,7 +5236,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1029 · Dec 9';</script>
+<script>const APP_BUILD='v1030 · Dec 9';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -5937,9 +5936,8 @@ function nameHTML(){
     <h2 id="nm-t">${mustSetup()?'Are you a player or a fan?':'Your profile'}</h2>
     <p class="muted">${mustSetup()?'Last step. Pick one, then add your name and school.':'Change your name, school or position.'}</p>
     <form id="nm-form" class="au-form">
-      ${(()=>{const ph=NM.photo!=null?NM.photo:pr.photo,has=photoOk(ph),cl=R==='player'&&obDone(pr)&&pr.role==='player'&&(pr.sport||'fb')===FG_SPORT?(mpFind(pr)?'<span class="nm-cl ok">✓ Claimed: you are linked to your stats</span>':'<span class="nm-cl">Not linked to stats yet: check your name and school spelling</span>'):'';
+      ${(()=>{const ph=NM.photo!=null?NM.photo:pr.photo,has=photoOk(ph),cl=R==='player'&&obDone(pr)&&pr.role==='player'&&(pr.sport||'fb')===FG_SPORT?(mpFind(pr)?'<span class="nm-cl ok">✓ Claimed: you are linked to your stats'+(photoOk(ph)?' · blue check on':' · add a photo for the blue check')+'</span>':'<span class="nm-cl">Not linked to stats yet: check your name and school spelling</span>'):'';
         return `<div class="nm-ph"><span class="nm-pa">${has?`<img src="${ph}" alt="Your photo">`:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 8c0-4 3.6-6 8-6s8 2 8 6z"/></svg>'}</span><div><button type="button" class="btn sm" data-nm-ph="pick">${has?'Change photo':'Add a photo'}</button>${has?'<button type="button" class="btn sm ghost" data-nm-ph="del">Remove</button>':''}<small class="muted">Shows on your player card and in player search.</small>${cl}</div><input type="file" id="nm-file" accept="image/*" hidden></div>`})()}
-      ${nmPhoneHTML(pr,R)}
       <div class="nm-roles" role="group" aria-label="Player or fan">${rb('player','Player','I play high school sports','<svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg>')}${rb('fan','Fan','I root for a school','<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>')}</div>
       ${R==='player'?`<div class="nm-sp"><span class="nm-spl">Main sport</span><div class="nm-sps" role="group" aria-label="Main sport">${Object.entries(NM_SP).map(([k,x])=>`<button type="button" class="nm-spb${SP===k?' on':''}" data-nm-sport="${k}" aria-pressed="${SP===k}">${x.t}</button>`).join('')}</div><small class="muted">The app opens on this sport.</small></div>`:''}
       ${R&&(R==='fan'||SP)?`<label class="fld"><span>Your full name</span><input id="nm-name" maxlength="40" autocomplete="name" value="${esc(NM.name!=null?NM.name:pr.name||'')}" placeholder="First and last name" required></label>
@@ -6004,27 +6002,6 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.nmPh==='del'){nmKeep();NM.photo='';openName();return}const f=$('#nm-file');if(f)f.click()});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='nm-file'&&t.files&&t.files[0])nmPhoto(t.files[0])});
 
-/* v1028 (owner): blue check needs a verified phone. Supabase texts a code (updateUser phone, then verifyOtp phone_change); the database then sets profile.pv. Hidden until config/settings.phoneOn. */
-const NMP={step:0,tel:'',e164:'',err:'',busy:false};
-function nmPhoneHTML(pr,R){
-  if(R!=='player'||!obDone(pr)||pr.role!=='player')return '';
-  if(pr.pv)return '<p class="nm-cl ok">✓ Phone verified: you have the blue check</p>';
-  if(!(S.settings&&S.settings.phoneOn))return '';
-  const err=NMP.err?`<p class="au-err" role="alert">${esc(NMP.err)}</p>`:'';
-  return NMP.step===1?`<div class="nm-pv"><label class="fld"><span>Enter the code we texted you</span><input id="nm-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></label>${err}<div class="btns"><button type="button" class="btn sm" data-nm-pv="verify" ${NMP.busy?'disabled':''}>${NMP.busy?'One moment…':'Verify'}</button><button type="button" class="btn sm ghost" data-nm-pv="again">Different number</button></div></div>`
-   :`<div class="nm-pv"><label class="fld"><span>Verify your phone to get the blue check</span><input id="nm-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(619) 555-0123" value="${esc(NMP.tel)}"></label>${err}<div class="btns"><button type="button" class="btn sm" data-nm-pv="send" ${NMP.busy?'disabled':''}>${NMP.busy?'One moment…':'Text me a code'}</button></div><small class="muted">We only use your number to verify you. It is not shown to anyone.</small></div>`}
-function nmTel(v){const d=String(v||'').replace(/\D/g,'');return d.length===10?'+1'+d:d.length===11&&d[0]==='1'?'+'+d:''}
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-nm-pv]');if(!b||NMP.busy||!SB||!ME.uid)return;const k=b.dataset.nmPv;NMP.err='';nmKeep();
-  if(k==='again'){NMP.step=0;openName();return}
-  try{
-    if(k==='send'){NMP.tel=($('#nm-tel')||{}).value||'';const t=nmTel(NMP.tel);if(!t){NMP.err='Enter a 10-digit US phone number.';openName();return}
-      NMP.busy=true;openName();const {error}=await SB.auth.updateUser({phone:t});if(error)throw error;NMP.e164=t;NMP.step=1}
-    else if(k==='verify'){const c=(($('#nm-code')||{}).value||'').replace(/\D/g,'');if(c.length<4){NMP.err='Enter the code from the text.';openName();return}
-      NMP.busy=true;openName();const {error}=await SB.auth.verifyOtp({phone:NMP.e164,token:c,type:'phone_change'});if(error)throw error;
-      NMP.step=0;const s=await DB.doc('profiles/'+ME.uid).get();if(s.exists){S.profiles[ME.uid]=Object.assign({},s.data(),{id:ME.uid});_vrRev=-1}
-      say(S.profiles[ME.uid]&&S.profiles[ME.uid].pv?'Phone verified: blue check on':'Phone verified');render(true)}
-  }catch(err){const m=(err&&err.message)||'';NMP.err=/rate|too many|seconds/i.test(m)?'Too many tries. Wait a minute and try again.':/invalid|expired|token/i.test(m)?'That code is wrong or expired.':'Could not text that number. Try again.'}
-  NMP.busy=false;openName()});
 /*@file js/04-landing-tutorial-state.js*/
 /* v359 (owner): a player's main sport is where the app opens. Once per visit (tab session): if you open the other sport's page,
    it switches to yours. Tapping the sport switch after that is never undone. */
@@ -6241,13 +6218,13 @@ function claimOf(pr){if(!pr||pr.role!=='player')return '';const sp=pr.sport||'fb
   if(ci&&ci[sp]){_ciS=_ciS||{};const m=_ciS[sp]||(_ciS[sp]=(()=>{const o={};for(const [sc,l] of Object.entries(ci[sp]))o[nmNorm(sc)]=l.map(x=>({name:x[0],pos:x[1]}));return o})());
     const pool=m[nmNorm(pr.school||'')];return pool&&pr.name&&mpMatch(pr,pool)?'yes':'no'}
   return sp===FG_SPORT?(mpFind(pr)?'yes':'no'):''}
-/* v1028 (owner): a player whose phone is verified (profile.pv, set only by the database: tools/sql/phone_verified.sql) shows a blue check beside the name in player lists; a claimed player's profile photo replaces the initials.
+/* v1028 (owner): blue check beside the name of a CLAIMED player (their profile matches a box-score player, mpFind) who added a profile photo, and that photo replaces the initials.
    Matched by name + school (profiles save the box-score spelling, v378), same sport only. Photos are small JPEG data URLs on the profile: only that exact shape is ever drawn. */
 let _vrS=null,_vrRev=-1;
 function verOf(name,school){if(!name||!school)return null;
-  if(!_vrS||_vrRev!==_rev){_vrS={};_vrRev=_rev;for(const p of Object.values(S.profiles||{}))if(p&&p.pv===true&&p.role==='player'&&p.name&&p.school&&(p.sport||'fb')===FG_SPORT)_vrS[nmKey(p.name,p.school)]=p}
+  if(!_vrS||_vrRev!==_rev){_vrS={};_vrRev=_rev;for(const p of Object.values(S.profiles||{}))if(p&&p.role==='player'&&photoOk(p.photo)&&p.name&&p.school&&(p.sport||'fb')===FG_SPORT&&mpFind(p))_vrS[nmKey(p.name,p.school)]=p}
   return _vrS[nmKey(name,school)]||null}
-const VCK=(name,school)=>verOf(name,school)?'<em class="vchk" role="img" aria-label="Verified player" title="Verified: this player has a Varsity account"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1D9BF0"/><path d="M7 12.4l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></em>':'';
+const VCK=(name,school)=>verOf(name,school)?'<em class="vchk" role="img" aria-label="Verified player" title="Verified: claimed player with a photo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1D9BF0"/><path d="M7 12.4l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></em>':'';
 const photoOk=u=>typeof u==='string'&&u.length<40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u);
 function players(){
   if(_pl&&_pl.rev===_rev)return _pl.list;

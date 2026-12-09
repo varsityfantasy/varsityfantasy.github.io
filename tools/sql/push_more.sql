@@ -1,4 +1,4 @@
--- Varsity phone alerts, round 2 (Dec 9 2026, owner). Run AFTER push.sql and push_league.sql. Safe to run more than once.
+-- Varsity phone alerts, round 2 (Dec 9 2026, owner). APPLIED to the live project Dec 9. Run AFTER push.sql and push_league.sql. Safe to run more than once.
 -- Adds: draft in 1 hour, someone joined your league, chat @mention (league docs); wager offered/accepted/declined and
 -- gifts received (picks docs); transfer portal outbid/sold/won (tp_listings); card trade offer/accepted/declined (tp_trades);
 -- push_mine() so the app can schedule its own reminders (free pack, streak); matchup final now also says how your wager went.
@@ -30,10 +30,9 @@ begin
     end if;
   end if;
   -- someone joined (before the draft): tell everyone already in; a newcomer also gets the draft reminder
-  if ds not in ('live','done') then
+  if ds not in ('live','done') and tg_op = 'UPDATE' then
     n := (select count(*) from jsonb_object_keys(mem));
-    for u in select k from jsonb_object_keys(mem) k where not (omem ? k) loop
-      continue when tg_op = 'INSERT';
+    for u in select k from jsonb_object_keys(mem) as k where not (omem ? k) loop
       for m in select jsonb_object_keys(mem) loop
         continue when m = u;
         perform public.push_q(m, sp, 'jn|'||new.id||'|'||u, 'league', 'New team in '||lg, public.push_name(u)||' joined. '||n||' teams so far.', url, now(), now() + interval '1 day');
@@ -48,7 +47,7 @@ begin
   -- chat: "@Name" in a new message
   if tg_op = 'UPDATE' and jsonb_typeof(new.data->'chat') = 'object' then
     for c in select key, value from jsonb_each(new.data->'chat') loop
-      continue when (old.data->'chat') ? c.key or jsonb_typeof(c.value) <> 'object' or coalesce(c.value->>'k','') = 'tx';
+      continue when coalesce(old.data->'chat','{}'::jsonb) ? c.key or jsonb_typeof(c.value) <> 'object' or coalesce(c.value->>'k','') = 'tx';
       t := coalesce(c.value->>'t','');
       continue when position('@' in t) = 0;
       for m in select jsonb_object_keys(mem) loop
@@ -76,12 +75,13 @@ declare
   sp text := case when new.coll = 'bb_picks' then 'bb' else 'fb' end;
   url text := case when new.coll = 'bb_picks' then 'basketball.html' else '' end;
   gcoll text := case when new.coll = 'bb_picks' then 'bb_groups' else 'groups' end;
-  ow jsonb := case when tg_op = 'UPDATE' then coalesce(old.data->'lgw','{}'::jsonb) else '{}'::jsonb end;
-  og jsonb := case when tg_op = 'UPDATE' then coalesce(old.data->'gft','{}'::jsonb) else '{}'::jsonb end;
-  x record; lg text; me text := new.id; who text := public.push_name(new.id); queued boolean := false; amt text;
+  ow jsonb; og jsonb; x record; lg text; me text := new.id; who text; queued boolean := false; amt text;
 begin
   if (new.data->'lgw') is not distinct from (case when tg_op = 'UPDATE' then old.data->'lgw' end)
      and (new.data->'gft') is not distinct from (case when tg_op = 'UPDATE' then old.data->'gft' end) then return new; end if;
+  ow := case when tg_op = 'UPDATE' then coalesce(old.data->'lgw','{}'::jsonb) else '{}'::jsonb end;
+  og := case when tg_op = 'UPDATE' then coalesce(old.data->'gft','{}'::jsonb) else '{}'::jsonb end;
+  who := public.push_name(new.id);
   if jsonb_typeof(new.data->'lgw') = 'object' then
     for x in select key, value from jsonb_each(new.data->'lgw') loop
       continue when jsonb_typeof(x.value) <> 'object' or (ow->x.key->>'k') is not distinct from (x.value->>'k') or coalesce(x.value->>'o','') = '';

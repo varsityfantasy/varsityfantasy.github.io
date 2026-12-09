@@ -589,24 +589,25 @@ def transform(s, mp, games, seeds, teams, prior):
     s = between(s, 'const SLOTS_DRAFT=[', 'const slotOk',
                 "const SLOTS_DRAFT=[\n  {k:'PG',label:'PG',elig:['PG']},{k:'SG',label:'SG',elig:['SG']},{k:'SF',label:'SF',elig:['SF']},{k:'PF',label:'PF',elig:['PF']},\n"
                 "  {k:'C',label:'C',elig:['C']},{k:'FLEX',label:'FLEX',elig:['PG','SG','SF','PF','C']}];\n")
+    # Dec 9 2026 (owner): new leagues also get 1 UTIL spot (any position); leagues saved before keep their roster (UTIL 0 via ROSTER_LEGACY).
     # v973 roster standard (owner): PG, SG, SF, PF, 2 C, G (PG/SG), F (SF/PF), 5 bench; FLEX removed. Rosters saved before v973 are read
     # as this standard (rosterUp) and a player in an old FLEX spot moves to an open G/F/C spot when the lineup is read (luMig, ROSTER_GONE).
     s = rep(s, "const ROSTER_V=2,ROSTER_GONE=[];", "const ROSTER_V=2,ROSTER_GONE=['FLEX'];")
-    s = line_replace(s, 'const ROSTER_DEFAULT=', "const ROSTER_DEFAULT={PG:1,SG:1,SF:1,PF:1,C:2,G:1,F:1,BN:5,v:ROSTER_V};")
+    s = line_replace(s, 'const ROSTER_DEFAULT=', "const ROSTER_DEFAULT={PG:1,SG:1,SF:1,PF:1,C:2,G:1,F:1,UTIL:1,BN:5,v:ROSTER_V};")
     s = line_replace(s, 'const ROSTER_OLD=', "const ROSTER_OLD={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:1,BN:3};")
     s = line_replace(s, 'const ROSTER_SLOTS_DRAFT=', "const ROSTER_SLOTS_DRAFT={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:1,BN:0};")
     s = line_replace(s, 'const rosterUp=', "const rosterUp=o=>{o.C=Math.max(+o.C||0,2);o.G=Math.max(+o.G||0,1);o.F=Math.max(+o.F||0,1);delete o.FLEX;o.BN=ROSTER_BENCH_MAX;return o};")
     s = line_replace(s, 'const ROSTER_LEGACY=', "const ROSTER_LEGACY={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:0,BN:0};")
-    s = line_replace(s, 'const ROSTER_ORDER=', "const ROSTER_ORDER=['PG','SG','SF','PF','C','G','F','BN'];")
+    s = line_replace(s, 'const ROSTER_ORDER=', "const ROSTER_ORDER=['PG','SG','SF','PF','C','G','F','UTIL','BN'];")
     s = between(s, 'const ROSTER_DEF={', 'const ROSTER_MAX',
-                "const ROSTER_DEF={PG:{elig:['PG']},SG:{elig:['SG']},SF:{elig:['SF']},PF:{elig:['PF']},C:{elig:['C']},G:{elig:['PG','SG']},F:{elig:['SF','PF']},\n"
+                "const ROSTER_DEF={PG:{elig:['PG']},SG:{elig:['SG']},SF:{elig:['SF']},PF:{elig:['PF']},C:{elig:['C']},G:{elig:['PG','SG']},F:{elig:['SF','PF']},UTIL:{elig:['PG','SG','SF','PF','C']},\n"
                 "  BN:{elig:['PG','SG','SF','PF','C'],bench:true}};\n")
     s = between(s, 'const SLOTS=[', '/* Accepted trades',
                 "const SLOTS=SLOTS_DRAFT;\n")
     s = rep(s, "const what=s.bench?'a bench player':s.k==='FLEX'?'a RB, WR or TE':s.k==='DEF'?'a defender':s.k==='K'?'a kicker':s.k==='DL'?'a defensive lineman':s.k==='LB'?'a linebacker':s.k==='DB'?'a defensive back':'a '+s.label;",
-            "const what=s.bench?'a bench player':s.k==='G'?'a guard (PG or SG)':s.k==='F'?'a forward (SF or PF)':s.k==='FLEX'?'any position':'a '+s.label;")
+            "const what=s.bench?'a bench player':s.k==='G'?'a guard (PG or SG)':s.k==='F'?'a forward (SF or PF)':s.k==='FLEX'||s.label==='UTIL'?'any position':'a '+s.label;")
     s = rep(s, "(s.bench?'bench player':s.k==='FLEX'?'FLEX (RB, WR or TE)':s.k==='DEF'?'defender':s.k==='K'?'kicker':s.k==='DL'?'defensive lineman':s.k==='LB'?'linebacker':s.k==='DB'?'defensive back':s.label)",
-            "(s.bench?'bench player':s.k==='G'?'G (PG or SG)':s.k==='F'?'F (SF or PF)':s.k==='FLEX'?'FLEX (any position)':s.label)")
+            "(s.bench?'bench player':s.k==='G'?'G (PG or SG)':s.k==='F'?'F (SF or PF)':s.label==='UTIL'?'UTIL (any position)':s.k==='FLEX'?'FLEX (any position)':s.label)")
     s = rep(s, "const offS=s=>s.elig.some(e=>['QB','RB','WR','TE'].includes(e)),defS=s=>s.elig.includes('DEF');",
             "const offS=s=>true,defS=s=>false;")
     s = rep(s, "grp('Offense',ST.filter(offS))", "grp('Starters',ST.filter(offS))")
@@ -700,7 +701,8 @@ const SIM_COL={PG:'#E65B28',SG:'#2868E8',SF:'#079B82',PF:'#9655D8',C:'#E0455B',G
     s = rep(s, "const LB_TOK=100,FC_LB_START=12,", "const LB_TOK=100,FC_LB_START=1,")
     s = rep(s, "const CUP_START=13,", "const CUP_START=0,")
     s = rep(s, "const BK_ON=true;", "const BK_ON=false;")
-    s = rep(s, "const LG_PO=true,", "const LG_PO=false,")
+    # Dec 9 2026 (owner): basketball league playoffs on: weeks 12-14 (Jan 25 - Feb 14, before CIF playoffs), league must start by week 9
+    s = rep(s, "const LG_PO=true,PO_W0=10,PO_F=12,PO_MINSTART=7;", "const LG_PO=true,PO_W0=12,PO_F=14,PO_MINSTART=9;")
     # the game is called 82-0 in basketball (every label; the football app keeps 10-0)
     s = s.replace("10-0", "82-0")
 

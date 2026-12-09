@@ -5229,7 +5229,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1024 · Dec 9';</script>
+<script>const APP_BUILD='v1025 · Dec 9';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -12651,7 +12651,8 @@ function standingsOf(g){
    first round of the real San Diego playoffs: quarterfinals week 10, semifinals week 11, championship week 12.
    13 or fewer teams: top 6 (seeds 1-2 get a first-round bye). 14 or more: top 8, no byes. Smaller leagues: 4 teams (4-5 players) or 2 (2-3).
    A matchup is only decided once every player in both lineups has a stat line (or is known not to have played); a tie goes to the higher seed.
-   Needs a league that started by week 7 (three regular-season weeks); newer leagues keep the old round-robin standings. Basketball: off. */
+   Needs a league that started by week 7 (three regular-season weeks); newer leagues keep the old round-robin standings.
+   Basketball (Dec 9 2026, owner): on, weeks 12-14 (Jan 25 - Feb 14), league must start by week 9 (make_basketball.py). */
 const LG_PO=true,PO_W0=10,PO_F=12,PO_MINSTART=7;
 const poSize=m=>m>=14?8:m>=6?6:m>=4?4:m>=2?2:0;
 const PO_SPEC={
@@ -12663,8 +12664,8 @@ const poOn=g=>!!(LG_PO&&g&&g.members&&Object.keys(g.members).length>=2&&startWee
 /* has this player's week finished for scoring: his team's game is final and he has a line (or his team has a real box score without him = did not play); no game that week counts as in */
 function lgPlIn(p,w){if(!p)return true;
   const gs=(GAMES&&GAMES.games)||[];if(!gs.some(x=>x.w===w))return false;
-  const gm=gs.find(x=>x.w===w&&(x.h===p.school||x.a===p.school));if(!gm)return true;
-  if(!gDone(gm))return false;
+  const gms=gs.filter(x=>x.w===w&&(x.h===p.school||x.a===p.school));if(!gms.length)return true;
+  if(!gms.every(gDone))return false;   /* basketball: every game that week (2-3) must be final */
   return !!(p.games&&p.games[w-1])||(fcBox(w)[p.school]||0)>=3}
 function lgReady(g,uid,w){const ro=lineupAt(g.id,uid,w);return slotsFor(g.id).every(s=>lgPlIn(pByKey(ro[s.k]),w))}
 let _poC={};

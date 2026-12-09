@@ -5231,7 +5231,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1024 · Dec 9';</script>
+<script>const APP_BUILD='v1025 · Dec 9';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -6246,14 +6246,14 @@ const slotOk=(s,p)=>!!p&&s.elig.includes(p.pos)&&(!s.sub||s.sub.includes(p.sub||
    (football: 5 bench; basketball: FLEX becomes G + F + a second C, 5 bench). Nothing is written back: drafts that started before keep their
    round count (draftRounds), and players in a spot that no longer exists move to an open spot when the lineup is read (luMig). */
 const ROSTER_V=2,ROSTER_GONE=['FLEX'];
-const ROSTER_DEFAULT={PG:1,SG:1,SF:1,PF:1,C:2,G:1,F:1,BN:5,v:ROSTER_V};
+const ROSTER_DEFAULT={PG:1,SG:1,SF:1,PF:1,C:2,G:1,F:1,UTIL:1,BN:5,v:ROSTER_V};
 /* the default before v973 (old mock drafts keep its round count) and the fixed ten spots of drafts started before rosters were saved */
 const ROSTER_OLD={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:1,BN:3};
 const ROSTER_SLOTS_DRAFT={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:1,BN:0};
 /* a league that saved a roster before bench spots existed keeps exactly what it had: missing counts fall back to these, not to the new default */
 const ROSTER_LEGACY={PG:1,SG:1,SF:1,PF:1,C:1,FLEX:0,BN:0};
-const ROSTER_ORDER=['PG','SG','SF','PF','C','G','F','BN'];
-const ROSTER_DEF={PG:{elig:['PG']},SG:{elig:['SG']},SF:{elig:['SF']},PF:{elig:['PF']},C:{elig:['C']},G:{elig:['PG','SG']},F:{elig:['SF','PF']},
+const ROSTER_ORDER=['PG','SG','SF','PF','C','G','F','UTIL','BN'];
+const ROSTER_DEF={PG:{elig:['PG']},SG:{elig:['SG']},SF:{elig:['SF']},PF:{elig:['PF']},C:{elig:['C']},G:{elig:['PG','SG']},F:{elig:['SF','PF']},UTIL:{elig:['PG','SG','SF','PF','C']},
   BN:{elig:['PG','SG','SF','PF','C'],bench:true}};
 const ROSTER_MAX=3,ROSTER_TOTAL_MAX=14,ROSTER_BENCH_MAX=5;   /* TOTAL_MAX counts starting spots only */
 const rosterUp=o=>{o.C=Math.max(+o.C||0,2);o.G=Math.max(+o.G||0,1);o.F=Math.max(+o.F||0,1);delete o.FLEX;o.BN=ROSTER_BENCH_MAX;return o};
@@ -12577,8 +12577,9 @@ function standingsOf(g){
    first round of the real San Diego playoffs: quarterfinals week 10, semifinals week 11, championship week 12.
    13 or fewer teams: top 6 (seeds 1-2 get a first-round bye). 14 or more: top 8, no byes. Smaller leagues: 4 teams (4-5 players) or 2 (2-3).
    A matchup is only decided once every player in both lineups has a stat line (or is known not to have played); a tie goes to the higher seed.
-   Needs a league that started by week 7 (three regular-season weeks); newer leagues keep the old round-robin standings. Basketball: off. */
-const LG_PO=false,PO_W0=10,PO_F=12,PO_MINSTART=7;
+   Needs a league that started by week 7 (three regular-season weeks); newer leagues keep the old round-robin standings.
+   Basketball (Dec 9 2026, owner): on, weeks 12-14 (Jan 25 - Feb 14), league must start by week 9 (make_basketball.py). */
+const LG_PO=true,PO_W0=12,PO_F=14,PO_MINSTART=9;
 const poSize=m=>m>=14?8:m>=6?6:m>=4?4:m>=2?2:0;
 const PO_SPEC={
   8:[[[1,8],[4,5],[2,7],[3,6]],[['W0.0','W0.1'],['W0.2','W0.3']],[['W1.0','W1.1']]],
@@ -12589,8 +12590,8 @@ const poOn=g=>!!(LG_PO&&g&&g.members&&Object.keys(g.members).length>=2&&startWee
 /* has this player's week finished for scoring: his team's game is final and he has a line (or his team has a real box score without him = did not play); no game that week counts as in */
 function lgPlIn(p,w){if(!p)return true;
   const gs=(GAMES&&GAMES.games)||[];if(!gs.some(x=>x.w===w))return false;
-  const gm=gs.find(x=>x.w===w&&(x.h===p.school||x.a===p.school));if(!gm)return true;
-  if(!gDone(gm))return false;
+  const gms=gs.filter(x=>x.w===w&&(x.h===p.school||x.a===p.school));if(!gms.length)return true;
+  if(!gms.every(gDone))return false;   /* basketball: every game that week (2-3) must be final */
   return !!(p.games&&p.games[w-1])||(fcBox(w)[p.school]||0)>=3}
 function lgReady(g,uid,w){const ro=lineupAt(g.id,uid,w);return slotsFor(g.id).every(s=>lgPlIn(pByKey(ro[s.k]),w))}
 let _poC={};
@@ -12739,7 +12740,7 @@ function lineupHTML(g,uid){
     const p=pByKey(ro[s.k]),gm=p&&p.games[w-1],wp=gm?pts(gm.stat):0;if(!s.bench)total+=wp;
     const noGm=w=>{const gs=p&&fzWkGames(p.school,w);return !!(gs&&!gs.length)};   /* only this week's game, and bench players never count */
     const tag=`<span class="lg-slot">${s.label}</span>`;
-    const what=s.bench?'a bench player':s.k==='G'?'a guard (PG or SG)':s.k==='F'?'a forward (SF or PF)':s.k==='FLEX'?'any position':'a '+s.label;
+    const what=s.bench?'a bench player':s.k==='G'?'a guard (PG or SG)':s.k==='F'?'a forward (SF or PF)':s.k==='FLEX'||s.label==='UTIL'?'any position':'a '+s.label;
     if(!p)return `<li class="lg-card empty">${tag}${canAdd?`<button class="lg-add" data-act="lgPick" data-slot="${s.k}"><span>+</span> ${myTurn?'Draft':'Add'} ${what}${mode==='budget'?`<em class="bd-up">up to ${money(Math.max(0,budgetFor(g,uid,s.k)))}</em>`:''}</button>`:`<span class="muted">${mine&&mode==='draft'&&di.status!=='done'?(di.status==='live'?'Fill this spot on your draft turn':'Fills during the draft'):'Empty'}</span>`}</li>`;
     const lk=canEdit&&statsIn(p),lockTag='<span class="lg-lock" title="His game has started, so he is locked until next week">'+LOCK_IC+'Locked</span>';
     const acts=canEdit?(lk&&!s.bench?`<span class="lg-acts">${lockTag}</span>`:`<span class="lg-acts">${BNS.length?(lk?lockTag:`<button class="btn sm" data-act="lgSub" data-slot="${s.k}">${s.bench?'Sub in':'Sub out'}</button>`):''}<button class="btn sm ghost" data-act="lgPick" data-slot="${s.k}">Swap</button><button class="lg-x" data-act="lgClear" data-slot="${s.k}" aria-label="Remove ${esc(p.name)}">✕</button></span>`):'';
@@ -16326,7 +16327,7 @@ async function lgCmLineup(g,uid,doc){
     let sort='pts',aff=false;
     const SORTS=[['pts','Points'],['proj','Projected']].concat(mode==='budget'?[['val','Best value'],['price','Price']]:[]);
     pk=document.createElement('div');pk.className='pk-bg';
-    const title=(di.status==='live'?'Draft your ':'Pick your ')+(s.bench?'bench player':s.k==='G'?'G (PG or SG)':s.k==='F'?'F (SF or PF)':s.k==='FLEX'?'FLEX (any position)':s.label);
+    const title=(di.status==='live'?'Draft your ':'Pick your ')+(s.bench?'bench player':s.k==='G'?'G (PG or SG)':s.k==='F'?'F (SF or PF)':s.label==='UTIL'?'UTIL (any position)':s.k==='FLEX'?'FLEX (any position)':s.label);
     pk.innerHTML=`<div class="pk" role="dialog" aria-modal="true" aria-label="${title}"><div class="pk-h"><h3>${title}</h3><button class="lg-x" data-pk="close" aria-label="Close">✕</button></div>
       ${mode==='budget'?`<div class="bd-pkinfo"><div><small>Spend up to</small><b>${money(Math.max(0,left))}</b></div><div><small>Total left</small><b>${money(totalLeft)}</b></div>${cur?`<div><small>Back from ${esc(cur.name.split(' ')[0])}</small><b>${money(priceOf(cur))}</b></div>`:''}</div>`:''}
       <div class="pk-tools"><input type="search" placeholder="Search players or schools" aria-label="Search players"></div>

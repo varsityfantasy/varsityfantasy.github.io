@@ -65,26 +65,30 @@ const tutSvg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function tutSteps(){
   if(TUT.set==='tp'||TUT.set==='promo')return tpTutSteps(TUT.set);
   const bb=FG_SPORT==='bb',ic=q=>{const e=document.querySelector(q);return e?e.outerHTML:''};
-  let st=null;try{st=players().map(p=>({p,a:agg(p,'season')})).filter(x=>x.a.n>0&&!x.p.sample).sort((x,y)=>y.a.v-x.a.v)[0]||null}catch(_){}
-  /* v1040 (owner): flat new-theme art. Step 1 shows a real player's stat line turning into fantasy points */
-  const sb=(()=>{const rows=st?String(tickLine(st.p,st.a,true)).split(' · ').slice(0,3):['207 rush yds','3 TD'],av=st?f1(st.a.v/(st.a.n||1)):'45.9';
-    return `<div class="tg-pts"><div class="tg-who"><b>${esc(st?st.p.name:'Your player')}</b><small>${esc(st?st.p.school+', '+st.p.pos:'')}</small></div>
-      <div class="tg-eq"><ul>${rows.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><i aria-hidden="true">=</i><em>${av}<small>points a game</small></em></div></div>`})();
-  const tk=ME.uid?Math.round(bank(ME.uid)).toLocaleString():(typeof TOK0==='number'?TOK0:200).toLocaleString(),coin=coinIc(ME.uid||'',true);
+  /* v1041 (owner): full-screen guide on the dark page. The story: draft real players, call props, earn tokens, open packs for a better
+     Varsity Bowl team. Every picture uses real players from the data. */
+  let top=[];try{top=players().map(p=>({p,a:agg(p,'season')})).filter(x=>x.a.n>0&&!x.p.sample).sort((x,y)=>y.a.v-x.a.v).slice(0,3)}catch(_){}
+  const ppg=x=>f1(x.a.v/(x.a.n||1)),nm=x=>esc(x.p.name),sc=x=>esc(x.p.school);
+  const coin=coinIc(ME.uid||'',true),T=n=>`<em class="tg-t">${coin}${n}</em>`;
   let wl=0,wp=false;try{wp=!!spCan();wl=wp?0:(wpCan0()&&!invOf(ME.uid).sp2?wpLeft():0)}catch(_){}
-  /* v1039 (owner): a quick guide to finding your way: the real tab bar with the tab being explained lit up */
-  const tabs=on=>`<div class="tv-tabs">${[...document.querySelectorAll('.tabs [data-tab]')].map(a=>{const sv=a.querySelector('svg');return `<span class="${on.includes(a.dataset.tab)?'on':''}">${sv?sv.outerHTML:''}<small>${esc(a.textContent.trim())}</small></span>`}).join('')}</div>`;
+  const P=top.length?top:[{p:{name:'Your player',school:'Your school',pos:'RB'},a:{v:24,n:1}}];
+  // props lines: a real stat from the player's line, set just under their average
+  const ln=x=>{const t=String(tickLine(x.p,x.a,true)).split(' · ')[0]||'',m=t.match(/^([\d.]+)\s*(.*)$/);return m?{v:Math.max(.5,Math.floor(+m[1])-.5),k:m[2]}:{v:99.5,k:'YDS'}};
+  const draft=`<div class="tg-board">${P.map((x,i)=>`<div class="tg-pk"><i>1.0${i+1}</i><span><b>${nm(x)}</b><small>${sc(x)}, ${esc(x.p.pos)}</small></span><em>${ppg(x)}<small>pts/gm</small></em></div>`).join('')}</div>`;
+  const slip=`<div class="tg-slip">${P.slice(0,2).map((x,i)=>{const l=ln(x);return `<div class="tg-leg"><span><b>${nm(x)}</b><small>${l.v} ${esc(l.k)}</small></span><span class="tg-ou"><i class="${i?'':'on'}">Over</i><i class="${i?'on':''}">Under</i></span></div>`}).join('')}<div class="tg-pay"><span>2-pick slip</span><b>${T('100')}<i aria-hidden="true">→</i>${T('340')}</b></div></div>`;
+  const earn=`<div class="tg-earn">${[['Props','Over or under on real players'],['Pick ’em','Call this week’s winners'],['Field Goal','One kick a day'],['Varsity Bowl','Win games, win tokens']].map(([n,d])=>`<div><span><b>${n}</b><small>${d}</small></span>${T('+')}</div>`).join('')}</div>`;
+  const pc=P[0],ov=pc.p.key?ovrOf(pc.p.key):0;
+  const packs=`<div class="tg-flow"><div class="tg-pack"><b>V</b><small>Pack</small></div><i aria-hidden="true">→</i><div class="tg-card" style="--rc:${RAR.e.c}"><small>Epic</small><b>${ov||88}</b><span>${nm(pc)}</span></div><i aria-hidden="true">→</i><div class="tg-bowl"><small>Bowl team</small><b>76<i>+4</i></b></div></div>`;
+  const tabsRows=[...document.querySelectorAll('.tabs [data-tab]')].map(a=>{const sv=a.querySelector('svg'),k=a.dataset.tab;
+    const d={play:'Props, Pick ’em and games',players:'Every player’s stats',fantasy:'Your leagues and drafts',scores:'Games and box scores',me:'Profile and invites'}[k]||'';
+    return `<div class="tg-tab"><span class="tg-ti">${sv?sv.outerHTML:''}</span><b>${esc(a.textContent.trim())}</b><small>${d}</small></div>`}).join('');
   return [
-    {art:sb,t:'Real games. Real points.',b:`Your players’ stats from ${bb?'their real games':'Friday night'} become your fantasy points.`},
-    {art:tabs(['fantasy']),t:'Fantasy: your leagues',b:`Join a friend’s league or start one, draft local players, then set your lineup before each week’s games.`},
-    {art:tabs(['players','scores']),t:'Players and Scores',b:`Look up any player’s stats in <b>Players</b>. <b>Scores</b> has every game and box score.`},
-    {art:`<div class="tg-games">${[['Pick ’em','Call this week’s winners'],['Field Goal','One kick a day'],['Varsity Bowl','Play a full game']].map(([n,d])=>`<div><span><b>${n}</b><small>${d}</small></span><em><b>+</b>${coin}</em></div>`).join('')}</div>`,
-     t:'Play to earn tokens',b:`Every game in the <b>Play</b> tab pays tokens. Tokens have no cash value.`},
-    {art:`<div class="tv-hdr"><span class="tv-tok">${coin}<b>${tk}</b></span><span class="tv-hb">${ic('header .hdr-shop svg')}<small>Shop</small></span><span class="tv-hb">${ic('header .hdr-lkb svg')}<small>Locker</small></span></div>`,
-     t:'Shop and Locker',b:`Spend tokens on packs in the <b>Shop</b> (top right). Every card you pull lands in your <b>Locker</b>.`},
-    {art:(()=>{const pr=(typeof myProfile==='function'&&myProfile())||{},n=pr.name||'You';return `<div class="tg-me"><div class="tg-meh">${av(n,ME.uid||'me',40)}<span><b>${esc(n)}</b><small>${esc(pr.school||'Your school')}</small></span></div>
-      <div class="tg-mer"><span>Invite a friend</span><em>${coin}+1,000</em></div><div class="tg-mer"><span>Settings</span><small>Replay this guide</small></div></div>`})(),t:'Me: you and your friends',b:`Your profile, settings and invites live in the <b>Me</b> tab.`+(wl?`<br><b>Your Welcome pack unlocks after 5 minutes in the app.</b>`:wp?`<br><b>Your Welcome pack is waiting in the Locker.</b>`:''),
-     cta:'Let’s play'}];
+    {art:draft,t:'Draft your town’s best',b:`Start a league with friends and draft real high school players. Their ${FG_SPORT==='bb'?'game':'Friday night'} stats are your points.`},
+    {art:slip,t:'Call the over or under',b:`Props: pick real players to beat their lines. Stack picks in one slip for a bigger payout.`},
+    {art:earn,t:'Tokens everywhere',b:`Every game in the <b>Play</b> tab pays tokens. Tokens have no cash value.`},
+    {art:packs,t:'Packs build your team',b:`Spend tokens on packs. Better cards make a stronger Varsity Bowl team and boost your props payouts.`},
+    {art:`<div class="tg-tabs">${tabsRows}</div>`,t:'Five tabs. That’s it.',b:`Shop and Locker are up top, next to your tokens.`},
+    {art:`<div class="tg-inv"><b>${coin}+1,000</b><small>for every friend who joins</small></div>`,t:'Bring your friends',b:`Invite them from the <b>Me</b> tab.`+(wl?` Your Welcome pack unlocks after 5 minutes in the app.`:wp?` Your Welcome pack is waiting in the Locker.`:''),cta:'Let’s play'}];
 }
 /* v550 (owner): Transfer Portal tutorial (first time you open the Portal, profiles.tpt) and a one-time big announcement of the
    listing bonus on the next app open (profiles.tpp). Both reuse the tour overlay (TUT.set 'tp' / 'promo'). */
@@ -118,9 +122,9 @@ function tutOpen(replay,set){
 }
 function tutGo(d){const n=tutSteps().length,j=TUT.i+d;if(j>=n){TUT.go=1;tutClose();return}if(j<0)return;TUT.i=j;tutDraw()}
 function tutDraw(){const o=TUT.el;if(!o)return;document.body.style.overflow='hidden';const L=tutSteps(),n=L.length,x=L[TUT.i],last=TUT.i===n-1;
-  if(x.art){o.innerHTML=`<div class="gcard tut-card tut-v2"><div class="tut-pic" aria-hidden="true">${x.art}</div><h2 id="tut-t">${x.t}</h2><p class="tut-l" aria-live="polite">${x.b}</p>
-    <div class="tut-dots" role="img" aria-label="Step ${TUT.i+1} of ${n}">${L.map((_,i)=>`<i class="${i===TUT.i?'on':i<TUT.i?'done':''}"></i>`).join('')}</div>
-    <div class="gbtns tut-btns">${TUT.i?'<button type="button" class="btn ghost" data-tut="back">Back</button>':'<button type="button" class="btn ghost" data-tut="skip">Skip</button>'}<button type="button" class="btn" data-tut="next">${last?(x.cta||'Done'):'Next'}</button></div></div>`;
+  if(x.art){o.innerHTML=`<div class="tut-v3" role="document"><div class="tg-top"><div class="tg-bars" role="img" aria-label="Step ${TUT.i+1} of ${n}">${L.map((_,i)=>`<i class="${i<=TUT.i?'on':''}"></i>`).join('')}</div>${last?'':'<button type="button" class="tg-skip" data-tut="skip">Skip</button>'}</div>
+    <div class="tg-art" aria-hidden="true">${x.art}</div><div class="tg-txt"><h2 id="tut-t">${x.t}</h2><p aria-live="polite">${x.b}</p></div>
+    <div class="tg-btns">${TUT.i?'<button type="button" class="btn ghost tg-back" data-tut="back">Back</button>':''}<button type="button" class="btn tg-next" data-tut="next">${last?(x.cta||'Done'):'Next'}</button></div></div>`;
     const nb=o.querySelector('[data-tut=next]');if(nb)nb.focus({preventScroll:true});return}
   o.innerHTML=`<div class="gcard tut-card${TUT.set==='promo'?' tut-big':''}">${TUT.set==='promo'?'<button type="button" class="tut-skip" data-tut="skip">Not now</button>':last?'':'<button type="button" class="tut-skip" data-tut="skip">Skip</button>'}
     <div class="tut-art" aria-hidden="true" style="--tc:${x.c}">${x.ic}</div>

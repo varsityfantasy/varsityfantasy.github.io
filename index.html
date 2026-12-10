@@ -889,6 +889,61 @@ select option{background:#0B1730;color:#EAF0F8}
 .tut-v2 .tut-btns .btn.ghost{border:0!important;outline:0;box-shadow:none!important}
 .tut-v2 .tut-btns .btn:focus{outline:none}.tut-v2 .tut-btns .btn:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 .tut-v2 .tut-btns .btn:not(.ghost){border:0!important;box-shadow:none}
+/* v1041 full-screen guide on the dark page */
+.tut:has(.tut-v3){padding:0!important;background:var(--bg)!important;backdrop-filter:none!important;align-items:stretch!important}
+.tut-v3{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 18px);max-width:560px;margin:0 auto}
+.tg-top{display:flex;align-items:center;gap:14px}.tg-bars{flex:1;display:flex;gap:5px}.tg-bars i{flex:1;height:3px;border-radius:2px;background:var(--line)}.tg-bars i.on{background:var(--ink)}
+.tg-skip{background:none;border:0;color:var(--muted);font:700 14px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em;padding:6px 0;cursor:pointer}
+.tg-art{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:18px 0}
+.tg-txt h2{margin:0;font:900 40px/.92 var(--f-display);text-transform:uppercase;text-wrap:balance}
+.tg-txt p{margin:12px 0 0;font:400 16px/1.45 var(--f-body);color:var(--muted)}.tg-txt p b{color:var(--ink);font-weight:600}
+.tg-btns{display:flex;gap:10px;margin-top:22px}.tg-next{flex:1;height:54px;background:var(--accent)!important;color:var(--accent-ink)!important;border:0!important;box-shadow:none!important;font-size:18px}
+.tg-back{flex:0 0 96px;height:54px;background:none!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important}
+.tg-btns .btn:focus{outline:none}.tg-btns .btn:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.tg-t{display:inline-flex;align-items:center;gap:4px;font:800 18px/1 var(--f-display);font-style:normal;color:var(--accent)}.tg-t svg,.tg-t img{width:20px;height:20px}
+.tg-art>div{width:100%}
+/* draft board */
+.tg-board{display:flex;flex-direction:column;gap:8px}
+.tg-pk{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.tg-pk:first-child{border-color:var(--bar);box-shadow:0 0 0 1px var(--bar) inset}
+.tg-pk i{font:800 15px/1 var(--f-display);font-style:normal;color:var(--muted);width:34px}
+.tg-pk span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.tg-pk b{font:800 20px/1 var(--f-display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-pk small,.tg-leg small,.tg-earn small,.tg-tab small{font:400 12px/1.2 var(--f-body);color:var(--muted)}
+.tg-pk em{font:900 30px/.9 var(--f-display);font-style:normal;text-align:right;display:flex;flex-direction:column;align-items:flex-end}.tg-pk em small{font-size:10px;margin-top:3px}
+/* props slip */
+.tg-slip{border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.tg-leg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px}.tg-leg+.tg-leg{border-top:1px solid var(--line)}
+.tg-leg span:first-child{display:flex;flex-direction:column;gap:4px;min-width:0}.tg-leg b{font:800 20px/1 var(--f-display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-leg small{font:700 14px/1 var(--f-display);text-transform:uppercase;color:var(--ink);opacity:.8}
+.tg-ou{display:flex;gap:6px}.tg-ou i{font:800 13px/1 var(--f-display);font-style:normal;text-transform:uppercase;padding:10px 12px;border-radius:10px;background:var(--surface2);color:var(--muted)}
+.tg-ou i.on{background:var(--bar);color:#fff}
+.tg-pay{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--surface2);border-top:1px solid var(--line);font:600 14px/1 var(--f-body);color:var(--muted)}
+.tg-pay b{display:flex;align-items:center;gap:8px}.tg-pay b>i{font-style:normal;color:var(--muted)}.tg-pay .tg-t:first-child{color:var(--ink)}
+/* tokens */
+.tg-earn{display:flex;flex-direction:column}
+.tg-earn>div{display:flex;justify-content:space-between;align-items:center;padding:15px 2px}.tg-earn>div+div{border-top:1px solid var(--line)}
+.tg-earn span{display:flex;flex-direction:column;gap:4px}.tg-earn b{font:800 22px/1 var(--f-display);text-transform:uppercase}
+/* packs -> card -> bowl */
+.tg-flow{display:flex;align-items:center;justify-content:center;gap:8px}.tg-flow>i{font-style:normal;color:var(--muted);font:800 20px var(--f-display)}
+.tg-pack{width:78px;height:108px;border-radius:10px;background:repeating-linear-gradient(135deg,#0F1E3B 0 10px,#142748 10px 20px);border:2px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tg-pack b{font:900 34px/1 var(--f-display);color:var(--accent)}.tg-pack small,.tg-bowl small,.tg-card small{font:700 10px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tg-card{width:96px;height:132px;border-radius:12px;background:var(--surface);border:2px solid var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center}
+.tg-card small{color:var(--rc)}.tg-card b{font:900 44px/.9 var(--f-display)}.tg-card span{font:800 12px/1.05 var(--f-display);text-transform:uppercase}
+.tg-bowl{width:84px;height:108px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tg-bowl b{font:900 36px/.9 var(--f-display);display:flex;flex-direction:column;align-items:center}.tg-bowl b i{font:800 14px/1 var(--f-display);font-style:normal;color:var(--pos);margin-top:4px}
+/* tabs legend */
+.tg-tabs{display:flex;flex-direction:column}
+.tg-tab{display:grid;grid-template-columns:44px 92px 1fr;align-items:center;padding:12px 2px}.tg-tab+.tg-tab{border-top:1px solid var(--line)}
+.tg-ti svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tg-tab b{font:800 19px/1 var(--f-display);text-transform:uppercase}
+/* invite */
+.tg-inv{display:flex;flex-direction:column;align-items:center;gap:10px}.tg-inv b{display:flex;align-items:center;gap:10px;font:900 72px/.9 var(--f-display);color:var(--accent)}.tg-inv b svg,.tg-inv b img{width:58px;height:58px}
+.tg-inv small{font:500 15px/1.2 var(--f-body);color:var(--muted)}
+@media (max-height:700px){.tg-txt h2{font-size:32px}.tg-art{padding:10px 0}.tg-pk{padding:10px 12px}}
+.tg-skip:focus{outline:none}.tg-skip:focus-visible{outline:2px solid var(--bar)}
+.tg-flow{gap:10px}.tg-pack{width:96px;height:134px}.tg-pack b{font-size:44px}
+.tg-card{width:124px;height:170px;border-width:2.5px;box-shadow:0 0 0 4px rgba(180,140,255,.12)}.tg-card b{font-size:60px}.tg-card span{font-size:14px}
+.tg-bowl{width:100px;height:134px}.tg-bowl b{font-size:46px}.tg-inv b svg,.tg-inv b img{width:48px;height:48px}
 /*@file css/04-masthead-leagues-setup.css*/
 .mast-in{position:relative;z-index:1}
 
@@ -5296,7 +5351,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1040 · Dec 9';</script>
+<script>const APP_BUILD='v1041 · Dec 9';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -6164,26 +6219,30 @@ const tutSvg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function tutSteps(){
   if(TUT.set==='tp'||TUT.set==='promo')return tpTutSteps(TUT.set);
   const bb=FG_SPORT==='bb',ic=q=>{const e=document.querySelector(q);return e?e.outerHTML:''};
-  let st=null;try{st=players().map(p=>({p,a:agg(p,'season')})).filter(x=>x.a.n>0&&!x.p.sample).sort((x,y)=>y.a.v-x.a.v)[0]||null}catch(_){}
-  /* v1040 (owner): flat new-theme art. Step 1 shows a real player's stat line turning into fantasy points */
-  const sb=(()=>{const rows=st?String(tickLine(st.p,st.a,true)).split(' · ').slice(0,3):['207 rush yds','3 TD'],av=st?f1(st.a.v/(st.a.n||1)):'45.9';
-    return `<div class="tg-pts"><div class="tg-who"><b>${esc(st?st.p.name:'Your player')}</b><small>${esc(st?st.p.school+', '+st.p.pos:'')}</small></div>
-      <div class="tg-eq"><ul>${rows.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><i aria-hidden="true">=</i><em>${av}<small>points a game</small></em></div></div>`})();
-  const tk=ME.uid?Math.round(bank(ME.uid)).toLocaleString():(typeof TOK0==='number'?TOK0:200).toLocaleString(),coin=coinIc(ME.uid||'',true);
+  /* v1041 (owner): full-screen guide on the dark page. The story: draft real players, call props, earn tokens, open packs for a better
+     Varsity Bowl team. Every picture uses real players from the data. */
+  let top=[];try{top=players().map(p=>({p,a:agg(p,'season')})).filter(x=>x.a.n>0&&!x.p.sample).sort((x,y)=>y.a.v-x.a.v).slice(0,3)}catch(_){}
+  const ppg=x=>f1(x.a.v/(x.a.n||1)),nm=x=>esc(x.p.name),sc=x=>esc(x.p.school);
+  const coin=coinIc(ME.uid||'',true),T=n=>`<em class="tg-t">${coin}${n}</em>`;
   let wl=0,wp=false;try{wp=!!spCan();wl=wp?0:(wpCan0()&&!invOf(ME.uid).sp2?wpLeft():0)}catch(_){}
-  /* v1039 (owner): a quick guide to finding your way: the real tab bar with the tab being explained lit up */
-  const tabs=on=>`<div class="tv-tabs">${[...document.querySelectorAll('.tabs [data-tab]')].map(a=>{const sv=a.querySelector('svg');return `<span class="${on.includes(a.dataset.tab)?'on':''}">${sv?sv.outerHTML:''}<small>${esc(a.textContent.trim())}</small></span>`}).join('')}</div>`;
+  const P=top.length?top:[{p:{name:'Your player',school:'Your school',pos:'RB'},a:{v:24,n:1}}];
+  // props lines: a real stat from the player's line, set just under their average
+  const ln=x=>{const t=String(tickLine(x.p,x.a,true)).split(' · ')[0]||'',m=t.match(/^([\d.]+)\s*(.*)$/);return m?{v:Math.max(.5,Math.floor(+m[1])-.5),k:m[2]}:{v:99.5,k:'YDS'}};
+  const draft=`<div class="tg-board">${P.map((x,i)=>`<div class="tg-pk"><i>1.0${i+1}</i><span><b>${nm(x)}</b><small>${sc(x)}, ${esc(x.p.pos)}</small></span><em>${ppg(x)}<small>pts/gm</small></em></div>`).join('')}</div>`;
+  const slip=`<div class="tg-slip">${P.slice(0,2).map((x,i)=>{const l=ln(x);return `<div class="tg-leg"><span><b>${nm(x)}</b><small>${l.v} ${esc(l.k)}</small></span><span class="tg-ou"><i class="${i?'':'on'}">Over</i><i class="${i?'on':''}">Under</i></span></div>`}).join('')}<div class="tg-pay"><span>2-pick slip</span><b>${T('100')}<i aria-hidden="true">→</i>${T('340')}</b></div></div>`;
+  const earn=`<div class="tg-earn">${[['Props','Over or under on real players'],['Pick ’em','Call this week’s winners'],['Field Goal','One kick a day'],['Varsity Bowl','Win games, win tokens']].map(([n,d])=>`<div><span><b>${n}</b><small>${d}</small></span>${T('+')}</div>`).join('')}</div>`;
+  const pc=P[0],ov=pc.p.key?ovrOf(pc.p.key):0;
+  const packs=`<div class="tg-flow"><div class="tg-pack"><b>V</b><small>Pack</small></div><i aria-hidden="true">→</i><div class="tg-card" style="--rc:${RAR.e.c}"><small>Epic</small><b>${ov||88}</b><span>${nm(pc)}</span></div><i aria-hidden="true">→</i><div class="tg-bowl"><small>Bowl team</small><b>76<i>+4</i></b></div></div>`;
+  const tabsRows=[...document.querySelectorAll('.tabs [data-tab]')].map(a=>{const sv=a.querySelector('svg'),k=a.dataset.tab;
+    const d={play:'Props, Pick ’em and games',players:'Every player’s stats',fantasy:'Your leagues and drafts',scores:'Games and box scores',me:'Profile and invites'}[k]||'';
+    return `<div class="tg-tab"><span class="tg-ti">${sv?sv.outerHTML:''}</span><b>${esc(a.textContent.trim())}</b><small>${d}</small></div>`}).join('');
   return [
-    {art:sb,t:'Real games. Real points.',b:`Your players’ stats from ${bb?'their real games':'Friday night'} become your fantasy points.`},
-    {art:tabs(['fantasy']),t:'Fantasy: your leagues',b:`Join a friend’s league or start one, draft local players, then set your lineup before each week’s games.`},
-    {art:tabs(['players','scores']),t:'Players and Scores',b:`Look up any player’s stats in <b>Players</b>. <b>Scores</b> has every game and box score.`},
-    {art:`<div class="tg-games">${[['Pick ’em','Call this week’s winners'],['Field Goal','One kick a day'],['Varsity Bowl','Play a full game']].map(([n,d])=>`<div><span><b>${n}</b><small>${d}</small></span><em><b>+</b>${coin}</em></div>`).join('')}</div>`,
-     t:'Play to earn tokens',b:`Every game in the <b>Play</b> tab pays tokens. Tokens have no cash value.`},
-    {art:`<div class="tv-hdr"><span class="tv-tok">${coin}<b>${tk}</b></span><span class="tv-hb">${ic('header .hdr-shop svg')}<small>Shop</small></span><span class="tv-hb">${ic('header .hdr-lkb svg')}<small>Locker</small></span></div>`,
-     t:'Shop and Locker',b:`Spend tokens on packs in the <b>Shop</b> (top right). Every card you pull lands in your <b>Locker</b>.`},
-    {art:(()=>{const pr=(typeof myProfile==='function'&&myProfile())||{},n=pr.name||'You';return `<div class="tg-me"><div class="tg-meh">${av(n,ME.uid||'me',40)}<span><b>${esc(n)}</b><small>${esc(pr.school||'Your school')}</small></span></div>
-      <div class="tg-mer"><span>Invite a friend</span><em>${coin}+1,000</em></div><div class="tg-mer"><span>Settings</span><small>Replay this guide</small></div></div>`})(),t:'Me: you and your friends',b:`Your profile, settings and invites live in the <b>Me</b> tab.`+(wl?`<br><b>Your Welcome pack unlocks after 5 minutes in the app.</b>`:wp?`<br><b>Your Welcome pack is waiting in the Locker.</b>`:''),
-     cta:'Let’s play'}];
+    {art:draft,t:'Draft your town’s best',b:`Start a league with friends and draft real high school players. Their ${FG_SPORT==='bb'?'game':'Friday night'} stats are your points.`},
+    {art:slip,t:'Call the over or under',b:`Props: pick real players to beat their lines. Stack picks in one slip for a bigger payout.`},
+    {art:earn,t:'Tokens everywhere',b:`Every game in the <b>Play</b> tab pays tokens. Tokens have no cash value.`},
+    {art:packs,t:'Packs build your team',b:`Spend tokens on packs. Better cards make a stronger Varsity Bowl team and boost your props payouts.`},
+    {art:`<div class="tg-tabs">${tabsRows}</div>`,t:'Five tabs. That’s it.',b:`Shop and Locker are up top, next to your tokens.`},
+    {art:`<div class="tg-inv"><b>${coin}+1,000</b><small>for every friend who joins</small></div>`,t:'Bring your friends',b:`Invite them from the <b>Me</b> tab.`+(wl?` Your Welcome pack unlocks after 5 minutes in the app.`:wp?` Your Welcome pack is waiting in the Locker.`:''),cta:'Let’s play'}];
 }
 /* v550 (owner): Transfer Portal tutorial (first time you open the Portal, profiles.tpt) and a one-time big announcement of the
    listing bonus on the next app open (profiles.tpp). Both reuse the tour overlay (TUT.set 'tp' / 'promo'). */
@@ -6217,9 +6276,9 @@ function tutOpen(replay,set){
 }
 function tutGo(d){const n=tutSteps().length,j=TUT.i+d;if(j>=n){TUT.go=1;tutClose();return}if(j<0)return;TUT.i=j;tutDraw()}
 function tutDraw(){const o=TUT.el;if(!o)return;document.body.style.overflow='hidden';const L=tutSteps(),n=L.length,x=L[TUT.i],last=TUT.i===n-1;
-  if(x.art){o.innerHTML=`<div class="gcard tut-card tut-v2"><div class="tut-pic" aria-hidden="true">${x.art}</div><h2 id="tut-t">${x.t}</h2><p class="tut-l" aria-live="polite">${x.b}</p>
-    <div class="tut-dots" role="img" aria-label="Step ${TUT.i+1} of ${n}">${L.map((_,i)=>`<i class="${i===TUT.i?'on':i<TUT.i?'done':''}"></i>`).join('')}</div>
-    <div class="gbtns tut-btns">${TUT.i?'<button type="button" class="btn ghost" data-tut="back">Back</button>':'<button type="button" class="btn ghost" data-tut="skip">Skip</button>'}<button type="button" class="btn" data-tut="next">${last?(x.cta||'Done'):'Next'}</button></div></div>`;
+  if(x.art){o.innerHTML=`<div class="tut-v3" role="document"><div class="tg-top"><div class="tg-bars" role="img" aria-label="Step ${TUT.i+1} of ${n}">${L.map((_,i)=>`<i class="${i<=TUT.i?'on':''}"></i>`).join('')}</div>${last?'':'<button type="button" class="tg-skip" data-tut="skip">Skip</button>'}</div>
+    <div class="tg-art" aria-hidden="true">${x.art}</div><div class="tg-txt"><h2 id="tut-t">${x.t}</h2><p aria-live="polite">${x.b}</p></div>
+    <div class="tg-btns">${TUT.i?'<button type="button" class="btn ghost tg-back" data-tut="back">Back</button>':''}<button type="button" class="btn tg-next" data-tut="next">${last?(x.cta||'Done'):'Next'}</button></div></div>`;
     const nb=o.querySelector('[data-tut=next]');if(nb)nb.focus({preventScroll:true});return}
   o.innerHTML=`<div class="gcard tut-card${TUT.set==='promo'?' tut-big':''}">${TUT.set==='promo'?'<button type="button" class="tut-skip" data-tut="skip">Not now</button>':last?'':'<button type="button" class="tut-skip" data-tut="skip">Skip</button>'}
     <div class="tut-art" aria-hidden="true" style="--tc:${x.c}">${x.ic}</div>

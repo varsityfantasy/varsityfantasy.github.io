@@ -177,7 +177,7 @@ function rollCard(r){const P=cardPools(),team=fcRnd(100)<35;if(team)return P.tm.
    Found in Pro and Champion packs (ACH_CHANCE % per card slot). Stored in inv.cards[id]={x:1}; they are not one of the six normal
    versions (RAR_ORD), so the normal card lists ignore them. The best one you own for a player replaces his normal card boost on his props. */
 const ACH={pos:{n:'Top 25',pct:125,pr:55,k:'TOP 25'},all:{n:'Top 50',pct:200,pr:28,k:'TOP 50'},potw:{n:'Player of the Week',pct:300,pr:12,k:'POTW'},t10:{n:'Top 10',pct:400,pr:5,k:'TOP 10'}};
-const ACH_CHANCE={player:1,cards:2.5,champs:4,god:7};   /* v351 (owner): Pro 1%, Hall of Fame 7% (its only cards); Player + Team 2.5%, Champion 4% */
+const ACH_CHANCE={player:0,cards:0,champs:0,god:0};/* owner Dec 9: weekly Immortal cards removed (no drops, hidden, no boost) */   /* v351 (owner): Pro 1%, Hall of Fame 7% (its only cards); Player + Team 2.5%, Champion 4% */
 let _ac=null;
 function achData(){
   if(_ac&&_ac.rev===_rev)return _ac;
@@ -196,7 +196,7 @@ function achParse(id){const m=/^ac:(pos|all|potw|t10):(.+):(\d+)$/.exec(id);retu
 function rollAch(){const D=achData(),ts=Object.keys(ACH).filter(t=>D.pool[t].length);if(!ts.length)return '';
   let x=fcRnd(ts.reduce((a,t)=>a+ACH[t].pr,0)),t=ts[ts.length-1];for(const k of ts){if(x<ACH[k].pr){t=k;break}x-=ACH[k].pr}
   const a=D.pool[t];return a[fcRnd(a.length)]}
-function achBest(u,key){let m=0;for(const id of Object.keys(cardsOf(u))){if(!id.startsWith('ac:'))continue;const a=achParse(id);if(a&&a.key===key&&cardsOf(u)[id].x)m=Math.max(m,ACH[a.t].pct)}return m}
+function achBest(u,key){return 0;let m=0;for(const id of Object.keys(cardsOf(u))){if(!id.startsWith('ac:'))continue;const a=achParse(id);if(a&&a.key===key&&cardsOf(u)[id].x)m=Math.max(m,ACH[a.t].pct)}return m}
 function achInfo(id){const a=achParse(id);if(!a)return {name:'Player',school:'',sub:'',t:'pos',w:0,k:'',line:''};
   const p=pByKey(a.key)||{},r=(achData().rk[id]||{}),A=ACH[a.t],pl=p.name?p.name:'Player';
   const where=a.t==='pos'?`${A.n} ${r.ps||p.pos||''}`.trim():A.n;
@@ -204,7 +204,7 @@ function achInfo(id){const a=achParse(id);if(!a)return {name:'Player',school:'',
     line:a.w?`${where} · ${WKL(a.w)}`:`${A.n} this season`,sub:(a.w?`${where} · ${WKL(a.w)}`:`${A.n} this season`)+' · '+(p.school||'')}}
 function achArt(id,s=54){const a=achInfo(id),w=Math.round(s*.78);
   return `<span class="tcard tc-x ax-${a.t}" style="width:${w}px;height:${s}px"><b class="tcx-k">${a.k}</b>${av(a.name,a.school,Math.round(s*.34))}<i>${a.w?'WK '+a.w:'SEASON'}</i><u class="tcx-s"></u></span>`}
-const achOwned=u=>Object.keys(cardsOf(u)).filter(id=>id.startsWith('ac:')&&cardsOf(u)[id].x);
+const achOwned=u=>[];/* owner Dec 9: weekly Immortal cards removed */
 function cardInfo(id){if(id.startsWith('dc:'))return duoInfo(id);if(id.startsWith('sc:')){const [,st,key]=id.split(':'),p=pByKey(key);return {team:0,spc:st,name:p?p.name:'Player',school:p?p.school:'',sub:(p?(p.pos==='DEF'?(p.sub||'DEF'):p.pos)+' · '+p.school:'')+' · '+(SPEC[st]||{n:''}).n,key:p?p.key:''}}if(id.startsWith('ac:')){const a=achInfo(id);return {team:0,ach:1,at:a.t,name:a.name,school:a.school,sub:a.sub,key:a.key,pct:a.pct,line:a.line}}
   if(id.startsWith('tc:')){const t=id.slice(3);return {team:1,name:t,school:t,sub:'Team card'}}
   const p=pByKey(id.slice(3));return p?{team:0,name:p.name,school:p.school,sub:(p.pos==='DEF'?(p.sub||'DEF'):p.pos)+' · '+p.school,key:p.key}:{team:0,name:'Player',school:'',sub:''}}

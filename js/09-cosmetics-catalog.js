@@ -127,18 +127,18 @@ const PACKS={
   /* v400 (owner): Accessories pack: 3 pieces of bobblehead gear (arm sleeves, back plates), nothing else */
   gear:{n:'Accessories pack',c:3,tok:300,odds:{c:40,u:30,r:18,e:8,l:3,m:1},g:'',gear:1,off:1},   /* owner Dec 5: avatar removed, so no Accessories pack (kept defined for packs people already own) */
   /* v420 (owner): Spotlight pack: special player cards only (Prizm, Game Ticket, Hot Streak, Playbook, Signature, Friday Night Lights, Headline, Rivalry, Arcade) */
-  spot:{n:'Spotlight pack',c:3,tok:1800,odds:{e:70,l:24,m:6},g:'',cards:1,spc:1},
+  spot:{n:'Spotlight pack',c:3,tok:2000,odds:{e:70,l:24,m:6},g:'',cards:1,spc:1},
   /* v421 (owner): Special Edition pack: one card of every special style (9 cards). Gift only. */
   alls:{n:'Special Edition pack',c:9,tok:0,odds:{e:70,l:24,m:6},g:'',cards:1,spc:1,each:1,off:1},
-  rookie:{n:'Rookie pack',c:3,tok:150,odds:{c:50,u:30,r:15,e:3,l:1.5,m:.5},g:''},
-  player:{n:'Pro pack',c:5,tok:450,odds:{c:30,u:35,r:22,e:8,l:3,m:2},g:''},
+  rookie:{n:'Rookie pack',c:3,tok:250,odds:{c:50,u:30,r:15,e:3,l:1.5,m:.5},g:''},
+  player:{n:'Pro pack',c:5,tok:750,odds:{c:30,u:35,r:22,e:8,l:3,m:2},g:''},
   /* v380 (owner): Pick Your Team pack: Pro pack odds, but you pick the team; the card is one of that team's players or its team card. v381: 1 card */
-  team:{n:'Pick Your Team pack',c:1,tok:1100,odds:{c:30,u:35,r:22,e:8,l:3,m:2},g:'',cards:1,team:1},
+  team:{n:'Pick Your Team pack',c:1,tok:1200,odds:{c:30,u:35,r:22,e:8,l:3,m:2},g:'',cards:1,team:1},
   /* v342 (owner): Player + Team pack: 5 player/team cards only (no cosmetics, perks or boosts), a bit better odds than the Pro pack (v380: no guaranteed last card, just the odds) */
-  cards:{n:'Player + Team pack',c:5,tok:950,odds:{c:20,u:32,r:26,e:12,l:6,m:4},g:'',cards:1},
-  champs:{n:'Champion pack',c:10,tok:1250,odds:{c:20,u:30,r:25,e:13,l:7,m:5},g:''},
+  cards:{n:'Player + Team pack',c:5,tok:1000,odds:{c:20,u:32,r:26,e:12,l:6,m:4},g:'',cards:1},
+  champs:{n:'Champion pack',c:10,tok:1750,odds:{c:20,u:30,r:25,e:13,l:7,m:5},g:''},
   /* v285 Hall of Fame pack (was God pack; key stays 'god'): cosmetics only (no cards or perks), Rare and up (v380: no guaranteed last item) */
-  god:{n:'Hall of Fame pack',c:5,tok:3500,odds:{r:33,e:35,l:17,m:8},g:'',cos:1},
+  god:{n:'Hall of Fame pack',c:5,tok:5000,odds:{r:33,e:35,l:17,m:8},g:'',cos:1},
   /* v366 (owner): Pick 1 of 5: 5 players, one is a Top 10 Immortal card, you keep 1 (odds are for the other 4, Rare or better) */
   pick:{n:'Pick 1 of 5 pack',c:5,tok:4000,odds:{r:40,e:32,l:19,m:9},g:'',pick:1,off:1},   /* v380 (owner): removed from the Shop (off); gifts/half-done picks still open */
   /* v382 (owner): the Welcome pack: you pick a team and get a walkout player (Rare to Immortal) + 10 more cards, once per account (off: not in the Shop) */

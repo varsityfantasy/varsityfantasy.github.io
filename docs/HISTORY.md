@@ -260,3 +260,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1051: Every player has a card: packs pull from your own section only (San Diego pulls San Diego, San Francisco pulls San Francisco), team packs and Pick Your Team too; Portal shows your section's cards; any section's cards play on My Team
 - v1052: School picker: each section lists only its own schools (no repeats like 3 Mandarins); different schools with the same name show their state
 - v1053: Bowl: players 10% smaller, linemen 10% closer together
+- v1054: Remove weekly Immortal (Top 25/Top 50/POTW) cards; new pack prices: Rookie 250, Pro 750, Player+Team 1000, Pick Your Team 1200, Champion 1750, Spotlight 2000, Hall of Fame 5000

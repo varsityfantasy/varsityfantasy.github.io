@@ -70,7 +70,7 @@ function giftSheet(){const c=$('#cfm'),fr=giftFriends(),q=GF.q.trim().toLowerCas
    Once you have a profile you get one free pack, once per account: ONE player card, Epic or better (WP_ODDS).
    It is rolled in three steps and shown that way: the TEAM (a slot reel of school logos), the RARITY (a wheel split by the odds),
    then the PLAYER (a carousel of that team's players). Saved as picks/<uid>.inv.wp = when opened, plus the card in inv.cards. */
-const WP_ODDS={e:49,l:33,m:17},WP_ACH=1,WPO={e:49,l:33,m:17,x:1};   /* v355 (owner): 1% Immortal card (rolled first), Epic 49 / Legendary 33 / Mythical 17 */   /* v349 (owner): Epic or better (was Rare 40 / Epic 30 / Legendary 20 / Mythical 10) */
+const WP_ODDS={e:49,l:33,m:17},WP_ACH=0,WPO={e:49,l:33,m:17};/* owner Dec 9: no weekly Immortal cards */   /* v355 (owner): 1% Immortal card (rolled first), Epic 49 / Legendary 33 / Mythical 17 */   /* v349 (owner): Epic or better (was Rare 40 / Epic 30 / Legendary 20 / Mythical 10) */
 const wpDone=u=>!!(invOf(u).wp);
 const wpCan=()=>false&&ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'&&!!myProfile()&&S.loaded&&S.loaded.picks&&!wpDone(ME.uid);
 let _wpAsked=false,_wpBusy=false;

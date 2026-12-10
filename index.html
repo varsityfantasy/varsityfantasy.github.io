@@ -5377,7 +5377,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1053 · Dec 9';</script>
+<script>const APP_BUILD='v1054 · Dec 9';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -7971,18 +7971,18 @@ const PACKS={
   /* v400 (owner): Accessories pack: 3 pieces of bobblehead gear (arm sleeves, back plates), nothing else */
   gear:{n:'Accessories pack',c:3,tok:300,odds:{c:40,u:30,r:18,e:8,l:3,m:1},g:'',gear:1,off:1},   /* owner Dec 5: avatar removed, so no Accessories pack (kept defined for packs people already own) */
   /* v420 (owner): Spotlight pack: special player cards only (Prizm, Game Ticket, Hot Streak, Playbook, Signature, Friday Night Lights, Headline, Rivalry, Arcade) */
-  spot:{n:'Spotlight pack',c:3,tok:1800,odds:{e:70,l:24,m:6},g:'',cards:1,spc:1},
+  spot:{n:'Spotlight pack',c:3,tok:2000,odds:{e:70,l:24,m:6},g:'',cards:1,spc:1},
   /* v421 (owner): Special Edition pack: one card of every special style (9 cards). Gift only. */
   alls:{n:'Special Edition pack',c:9,tok:0,odds:{e:70,l:24,m:6},g:'',cards:1,spc:1,each:1,off:1},
-  rookie:{n:'Rookie pack',c:3,tok:150,odds:{c:50,u:30,r:15,e:3,l:1.5,m:.5},g:''},
-  player:{n:'Pro pack',c:5,tok:450,odds:{c:30,u:35,r:22,e:8,l:3,m:2},g:''},
+  rookie:{n:'Rookie pack',c:3,tok:250,odds:{c:50,u:30,r:15,e:3,l:1.5,m:.5},g:''},
+  player:{n:'Pro pack',c:5,tok:750,odds:{c:30,u:35,r:22,e:8,l:3,m:2},g:''},
   /* v380 (owner): Pick Your Team pack: Pro pack odds, but you pick the team; the card is one of that team's players or its team card. v381: 1 card */
-  team:{n:'Pick Your Team pack',c:1,tok:1100,odds:{c:30,u:35,r:22,e:8,l:3,m:2},g:'',cards:1,team:1},
+  team:{n:'Pick Your Team pack',c:1,tok:1200,odds:{c:30,u:35,r:22,e:8,l:3,m:2},g:'',cards:1,team:1},
   /* v342 (owner): Player + Team pack: 5 player/team cards only (no cosmetics, perks or boosts), a bit better odds than the Pro pack (v380: no guaranteed last card, just the odds) */
-  cards:{n:'Player + Team pack',c:5,tok:950,odds:{c:20,u:32,r:26,e:12,l:6,m:4},g:'',cards:1},
-  champs:{n:'Champion pack',c:10,tok:1250,odds:{c:20,u:30,r:25,e:13,l:7,m:5},g:''},
+  cards:{n:'Player + Team pack',c:5,tok:1000,odds:{c:20,u:32,r:26,e:12,l:6,m:4},g:'',cards:1},
+  champs:{n:'Champion pack',c:10,tok:1750,odds:{c:20,u:30,r:25,e:13,l:7,m:5},g:''},
   /* v285 Hall of Fame pack (was God pack; key stays 'god'): cosmetics only (no cards or perks), Rare and up (v380: no guaranteed last item) */
-  god:{n:'Hall of Fame pack',c:5,tok:3500,odds:{r:33,e:35,l:17,m:8},g:'',cos:1},
+  god:{n:'Hall of Fame pack',c:5,tok:5000,odds:{r:33,e:35,l:17,m:8},g:'',cos:1},
   /* v366 (owner): Pick 1 of 5: 5 players, one is a Top 10 Immortal card, you keep 1 (odds are for the other 4, Rare or better) */
   pick:{n:'Pick 1 of 5 pack',c:5,tok:4000,odds:{r:40,e:32,l:19,m:9},g:'',pick:1,off:1},   /* v380 (owner): removed from the Shop (off); gifts/half-done picks still open */
   /* v382 (owner): the Welcome pack: you pick a team and get a walkout player (Rare to Immortal) + 10 more cards, once per account (off: not in the Shop) */
@@ -8456,7 +8456,7 @@ function rollCard(r){const P=cardPools(),team=fcRnd(100)<35;if(team)return P.tm.
    Found in Pro and Champion packs (ACH_CHANCE % per card slot). Stored in inv.cards[id]={x:1}; they are not one of the six normal
    versions (RAR_ORD), so the normal card lists ignore them. The best one you own for a player replaces his normal card boost on his props. */
 const ACH={pos:{n:'Top 25',pct:125,pr:55,k:'TOP 25'},all:{n:'Top 50',pct:200,pr:28,k:'TOP 50'},potw:{n:'Player of the Week',pct:300,pr:12,k:'POTW'},t10:{n:'Top 10',pct:400,pr:5,k:'TOP 10'}};
-const ACH_CHANCE={player:1,cards:2.5,champs:4,god:7};   /* v351 (owner): Pro 1%, Hall of Fame 7% (its only cards); Player + Team 2.5%, Champion 4% */
+const ACH_CHANCE={player:0,cards:0,champs:0,god:0};/* owner Dec 9: weekly Immortal cards removed (no drops, hidden, no boost) */   /* v351 (owner): Pro 1%, Hall of Fame 7% (its only cards); Player + Team 2.5%, Champion 4% */
 let _ac=null;
 function achData(){
   if(_ac&&_ac.rev===_rev)return _ac;
@@ -8475,7 +8475,7 @@ function achParse(id){const m=/^ac:(pos|all|potw|t10):(.+):(\d+)$/.exec(id);retu
 function rollAch(){const D=achData(),ts=Object.keys(ACH).filter(t=>D.pool[t].length);if(!ts.length)return '';
   let x=fcRnd(ts.reduce((a,t)=>a+ACH[t].pr,0)),t=ts[ts.length-1];for(const k of ts){if(x<ACH[k].pr){t=k;break}x-=ACH[k].pr}
   const a=D.pool[t];return a[fcRnd(a.length)]}
-function achBest(u,key){let m=0;for(const id of Object.keys(cardsOf(u))){if(!id.startsWith('ac:'))continue;const a=achParse(id);if(a&&a.key===key&&cardsOf(u)[id].x)m=Math.max(m,ACH[a.t].pct)}return m}
+function achBest(u,key){return 0;let m=0;for(const id of Object.keys(cardsOf(u))){if(!id.startsWith('ac:'))continue;const a=achParse(id);if(a&&a.key===key&&cardsOf(u)[id].x)m=Math.max(m,ACH[a.t].pct)}return m}
 function achInfo(id){const a=achParse(id);if(!a)return {name:'Player',school:'',sub:'',t:'pos',w:0,k:'',line:''};
   const p=pByKey(a.key)||{},r=(achData().rk[id]||{}),A=ACH[a.t],pl=p.name?p.name:'Player';
   const where=a.t==='pos'?`${A.n} ${r.ps||p.pos||''}`.trim():A.n;
@@ -8483,7 +8483,7 @@ function achInfo(id){const a=achParse(id);if(!a)return {name:'Player',school:'',
     line:a.w?`${where} · ${WKL(a.w)}`:`${A.n} this season`,sub:(a.w?`${where} · ${WKL(a.w)}`:`${A.n} this season`)+' · '+(p.school||'')}}
 function achArt(id,s=54){const a=achInfo(id),w=Math.round(s*.78);
   return `<span class="tcard tc-x ax-${a.t}" style="width:${w}px;height:${s}px"><b class="tcx-k">${a.k}</b>${av(a.name,a.school,Math.round(s*.34))}<i>${a.w?'WK '+a.w:'SEASON'}</i><u class="tcx-s"></u></span>`}
-const achOwned=u=>Object.keys(cardsOf(u)).filter(id=>id.startsWith('ac:')&&cardsOf(u)[id].x);
+const achOwned=u=>[];/* owner Dec 9: weekly Immortal cards removed */
 function cardInfo(id){if(id.startsWith('dc:'))return duoInfo(id);if(id.startsWith('sc:')){const [,st,key]=id.split(':'),p=pByKey(key);return {team:0,spc:st,name:p?p.name:'Player',school:p?p.school:'',sub:(p?(p.pos==='DEF'?(p.sub||'DEF'):p.pos)+' · '+p.school:'')+' · '+(SPEC[st]||{n:''}).n,key:p?p.key:''}}if(id.startsWith('ac:')){const a=achInfo(id);return {team:0,ach:1,at:a.t,name:a.name,school:a.school,sub:a.sub,key:a.key,pct:a.pct,line:a.line}}
   if(id.startsWith('tc:')){const t=id.slice(3);return {team:1,name:t,school:t,sub:'Team card'}}
   const p=pByKey(id.slice(3));return p?{team:0,name:p.name,school:p.school,sub:(p.pos==='DEF'?(p.sub||'DEF'):p.pos)+' · '+p.school,key:p.key}:{team:0,name:'Player',school:'',sub:''}}
@@ -9420,7 +9420,7 @@ function giftSheet(){const c=$('#cfm'),fr=giftFriends(),q=GF.q.trim().toLowerCas
    Once you have a profile you get one free pack, once per account: ONE player card, Epic or better (WP_ODDS).
    It is rolled in three steps and shown that way: the TEAM (a slot reel of school logos), the RARITY (a wheel split by the odds),
    then the PLAYER (a carousel of that team's players). Saved as picks/<uid>.inv.wp = when opened, plus the card in inv.cards. */
-const WP_ODDS={e:49,l:33,m:17},WP_ACH=1,WPO={e:49,l:33,m:17,x:1};   /* v355 (owner): 1% Immortal card (rolled first), Epic 49 / Legendary 33 / Mythical 17 */   /* v349 (owner): Epic or better (was Rare 40 / Epic 30 / Legendary 20 / Mythical 10) */
+const WP_ODDS={e:49,l:33,m:17},WP_ACH=0,WPO={e:49,l:33,m:17};/* owner Dec 9: no weekly Immortal cards */   /* v355 (owner): 1% Immortal card (rolled first), Epic 49 / Legendary 33 / Mythical 17 */   /* v349 (owner): Epic or better (was Rare 40 / Epic 30 / Legendary 20 / Mythical 10) */
 const wpDone=u=>!!(invOf(u).wp);
 const wpCan=()=>false&&ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'&&!!myProfile()&&S.loaded&&S.loaded.picks&&!wpDone(ME.uid);
 let _wpAsked=false,_wpBusy=false;
@@ -10386,7 +10386,7 @@ async function slipGo(){
 /* v445 (owner): Top Cards on the Props tab: your cards ranked by the advantage they give on bets (no bet suggestions, just what each card adds). */
 function topCardsList(){const u=ME.uid,m=cardsOf(u),out=[],ro={x:-1,m:0,l:1,e:2,r:3,u:4,c:5};
   Object.keys(m).forEach(id=>{
-    if(id.startsWith('ac:')){if(!m[id].x)return;const a=achParse(id);if(!a)return;out.push({id,r:'x',v:ACH[a.t].pct,t:'+'+ACH[a.t].pct+'%',w:'on his props · '+ACH[a.t].n+' Immortal'});return}
+    if(id.startsWith('ac:')){return;if(!m[id].x)return;const a=achParse(id);if(!a)return;out.push({id,r:'x',v:ACH[a.t].pct,t:'+'+ACH[a.t].pct+'%',w:'on his props · '+ACH[a.t].n+' Immortal'});return}
     const r=cardR(u,id);if(!r)return;
     if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st];if(!S)return;out.push({id,r,v:S.pc[r]||0,t:spcLine(st,r),w:S.n+' · '+S.w.charAt(0).toLowerCase()+S.w.slice(1)})}
     else if(id.startsWith('dc:'))out.push({id,r,v:(cardRoll(id,r)||0)+DUO_BOOST,t:'+'+((cardRoll(id,r)||0)+DUO_BOOST)+'%',w:'on parlays with both players (incl. +'+DUO_BOOST+'% duo booster)'});

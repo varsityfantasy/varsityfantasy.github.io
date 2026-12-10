@@ -248,7 +248,7 @@ async function slipGo(){
 /* v445 (owner): Top Cards on the Props tab: your cards ranked by the advantage they give on bets (no bet suggestions, just what each card adds). */
 function topCardsList(){const u=ME.uid,m=cardsOf(u),out=[],ro={x:-1,m:0,l:1,e:2,r:3,u:4,c:5};
   Object.keys(m).forEach(id=>{
-    if(id.startsWith('ac:')){if(!m[id].x)return;const a=achParse(id);if(!a)return;out.push({id,r:'x',v:ACH[a.t].pct,t:'+'+ACH[a.t].pct+'%',w:'on his props · '+ACH[a.t].n+' Immortal'});return}
+    if(id.startsWith('ac:')){return;if(!m[id].x)return;const a=achParse(id);if(!a)return;out.push({id,r:'x',v:ACH[a.t].pct,t:'+'+ACH[a.t].pct+'%',w:'on his props · '+ACH[a.t].n+' Immortal'});return}
     const r=cardR(u,id);if(!r)return;
     if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st];if(!S)return;out.push({id,r,v:S.pc[r]||0,t:spcLine(st,r),w:S.n+' · '+S.w.charAt(0).toLowerCase()+S.w.slice(1)})}
     else if(id.startsWith('dc:'))out.push({id,r,v:(cardRoll(id,r)||0)+DUO_BOOST,t:'+'+((cardRoll(id,r)||0)+DUO_BOOST)+'%',w:'on parlays with both players (incl. +'+DUO_BOOST+'% duo booster)'});

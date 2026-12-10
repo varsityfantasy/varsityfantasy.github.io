@@ -149,7 +149,7 @@ function viewShop(){
     <nav class="sh-links" aria-label="More">
       <button type="button" data-act="gfOpen">${svg('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5-1.5S10 9 12 9zM12 9c1.5-3 5-4 5-1.5S14 9 12 9z"/>',20)}Gift<small>to a friend</small></button>
       <a href="#locker">${svg('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M7.5 7h2M14.5 7h2M7.5 10h2M14.5 10h2M9 14v2M15 14v2"/>',20)}Locker<small>your items</small></a>
-      <a href="#portal">${svg('<path d="M4 8h14l-3-3M20 16H6l3 3"/>',20)}Portal<small>trade cards</small></a></nav>`;
+      <a href="#portal">${svg('<path d="M4 8h14l-3-3M20 16H6l3 3"/>',20)}Trade<small>swap cards</small></a></nav>`;
     const extras=`<div>
       <section class="card sh-tro"><div><b>League trophy</b><small class="muted">${myLg.length?`Design the trophy for a league you run · ${TRO_TOK.toLocaleString()} tokens`:'Start a league to design its trophy.'}</small></div>${myLg.map(g=>`<button class="btn ghost sm" data-act="troOpen" data-gid="${esc(g.id)}">${esc(g.name)}${g.trophy?' · edit':''}</button>`).join('')}</section></div>`;
     body=`

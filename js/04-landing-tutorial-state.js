@@ -69,14 +69,17 @@ function tutSteps(){
   const sb=st?`<div class="tv-sb"><b>${esc(st.p.name)}</b><small>${esc(st.p.school)} · ${esc(st.p.pos)}</small><span>${esc(tickLine(st.p,st.a,true))}</span><em>${f1(st.a.v/(st.a.n||1))}<i>pts a game</i></em></div>`:`<div class="tv-sb"><em>24.6<i>pts</i></em></div>`;
   const tk=ME.uid?Math.round(bank(ME.uid)).toLocaleString():(typeof TOK0==='number'?TOK0:200).toLocaleString(),coin=coinIc(ME.uid||'',true);
   let wl=0,wp=false;try{wp=!!spCan();wl=wp?0:(wpCan0()&&!invOf(ME.uid).sp2?wpLeft():0)}catch(_){}
+  /* v1039 (owner): a quick guide to finding your way: the real tab bar with the tab being explained lit up */
+  const tabs=on=>`<div class="tv-tabs">${[...document.querySelectorAll('.tabs [data-tab]')].map(a=>{const sv=a.querySelector('svg');return `<span class="${on.includes(a.dataset.tab)?'on':''}">${sv?sv.outerHTML:''}<small>${esc(a.textContent.trim())}</small></span>`}).join('')}</div>`;
   return [
     {art:sb,t:'Real games. Real points.',b:`Your players’ stats from ${bb?'their real games':'Friday night'} become your fantasy points.`},
+    {art:tabs(['fantasy']),t:'Fantasy: your leagues',b:`Join a friend’s league or start one, draft local players, then set your lineup before each week’s games.`},
+    {art:tabs(['players','scores']),t:'Players and Scores',b:`Look up any player’s stats in <b>Players</b>. <b>Scores</b> has every game and box score.`},
     {art:`<div class="tv-play"><span class="tv-disc">${ic('.tabs [data-tab=play] svg')}</span><i class="tv-c c1">${coin}</i><i class="tv-c c2">${coin}</i><i class="tv-c c3">${coin}</i><small>Play</small></div>`,
      t:'Play to earn tokens',b:`Minigames in the <b>Play</b> tab pay out tokens. Tokens have no cash value.`},
     {art:`<div class="tv-hdr"><span class="tv-tok">${coin}<b>${tk}</b></span><span class="tv-hb">${ic('header .hdr-shop svg')}<small>Shop</small></span><span class="tv-hb">${ic('header .hdr-lkb svg')}<small>Locker</small></span></div>`,
-     t:'Shop and Locker',b:`Spend tokens on packs in the <b>Shop</b>. Every card you pull lands in your <b>Locker</b>.`},
-    {art:`<div class="tv-inv">${coin}<em>+${(typeof REF_PAY2==='number'?REF_PAY2:1000).toLocaleString()}</em><small>per friend</small></div>`,
-     t:'Bring your friends',b:`Invite a friend from the <b>Me</b> tab. When they join, you get 1,000 tokens.`+(wl?`<br><b>Your Welcome pack unlocks after 5 minutes in the app.</b>`:wp?`<br><b>Your Welcome pack is waiting in the Locker.</b>`:''),
+     t:'Shop and Locker',b:`Spend tokens on packs in the <b>Shop</b> (top right). Every card you pull lands in your <b>Locker</b>.`},
+    {art:tabs(['me']),t:'Me: you and your friends',b:`Your profile, settings and invites. Each friend who joins gets you 1,000 tokens. Replay this guide from Settings.`+(wl?`<br><b>Your Welcome pack unlocks after 5 minutes in the app.</b>`:wp?`<br><b>Your Welcome pack is waiting in the Locker.</b>`:''),
      cta:'Let’s play'}];
 }
 /* v550 (owner): Transfer Portal tutorial (first time you open the Portal, profiles.tpt) and a one-time big announcement of the
@@ -113,7 +116,7 @@ function tutGo(d){const n=tutSteps().length,j=TUT.i+d;if(j>=n){TUT.go=1;tutClose
 function tutDraw(){const o=TUT.el;if(!o)return;document.body.style.overflow='hidden';const L=tutSteps(),n=L.length,x=L[TUT.i],last=TUT.i===n-1;
   if(x.art){o.innerHTML=`<div class="gcard tut-card tut-v2"><div class="tut-pic" aria-hidden="true">${x.art}</div><h2 id="tut-t">${x.t}</h2><p class="tut-l" aria-live="polite">${x.b}</p>
     <div class="tut-dots" role="img" aria-label="Step ${TUT.i+1} of ${n}">${L.map((_,i)=>`<i class="${i===TUT.i?'on':i<TUT.i?'done':''}"></i>`).join('')}</div>
-    <div class="gbtns tut-btns">${last?'':'<button type="button" class="btn ghost" data-tut="skip">Skip</button>'}<button type="button" class="btn" data-tut="next">${last?(x.cta||'Done'):'Next'}</button></div></div>`;
+    <div class="gbtns tut-btns">${TUT.i?'<button type="button" class="btn ghost" data-tut="back">Back</button>':'<button type="button" class="btn ghost" data-tut="skip">Skip</button>'}<button type="button" class="btn" data-tut="next">${last?(x.cta||'Done'):'Next'}</button></div></div>`;
     const nb=o.querySelector('[data-tut=next]');if(nb)nb.focus({preventScroll:true});return}
   o.innerHTML=`<div class="gcard tut-card${TUT.set==='promo'?' tut-big':''}">${TUT.set==='promo'?'<button type="button" class="tut-skip" data-tut="skip">Not now</button>':last?'':'<button type="button" class="tut-skip" data-tut="skip">Skip</button>'}
     <div class="tut-art" aria-hidden="true" style="--tc:${x.c}">${x.ic}</div>

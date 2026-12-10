@@ -161,12 +161,12 @@ function slotClaims(g,ids){const N=ids.length,sl=(g.draft&&g.draft.slots)||{},by
   Object.entries(sl).filter(([u,x])=>x&&g.members[u]&&x.n>=1&&x.n<=N).sort((a,b)=>(a[1].at||0)-(b[1].at||0))
     .forEach(([u,x])=>{if(!by[x.n]&&!Object.values(by).includes(u))by[x.n]=u});return by}
 function slotGridHTML(g,ids){const N=ids.length,by=slotClaims(g,ids),mine=Object.keys(by).find(k=>by[k]===ME.uid);
-  return `<div class="dslot-h"><b>Draft order</b><span>${mine?'You pick '+ordinal(+mine)+'. Tap it again to give it up.':'Tap an open spot to take that pick.'}</span></div>
+  return `<div class="dslot-h"><b>Draft order</b><span>${mine?'You pick '+ordinal(+mine)+'. Tap to give it up.':'Tap a spot to claim it.'}</span></div>
     <div class="dslots">${Array.from({length:N},(_,i)=>{const n=i+1,u=by[n];
       return u?`<button class="dslot ${u===ME.uid?'me':'taken'}" data-act="drSlot" data-n="${n}" ${u===ME.uid?'':'disabled'} aria-label="Pick ${n}: ${esc(u===ME.uid?'you':nm(u))}"><i>${n}</i>${av(nm(u),u,24)}<span>${esc(u===ME.uid?'You':nm(u))}</span></button>`
         :`<button class="dslot open" data-act="drSlot" data-n="${n}" aria-label="Take pick ${n}"><i>${n}</i><span>Open</span></button>`}).join('')}</div>
     ${(()=>{const left=ids.filter(u=>!Object.values(by).includes(u));return left.length?`<p class="dslot-left"><span>Still choosing:</span> ${left.map(u=>esc(u===ME.uid?'You':nm(u))).join(', ')}</p>`:''})()}
-    <p class="muted">${R_TXT(g)} Open spots are filled at random when the draft starts. ${ids.length} of ${lgCap(g)} teams.</p>`}
+    <p class="pd-note">Open spots are filled at random when the draft starts.</p>`}
 const R_TXT=g=>`${draftRounds(g)} rounds in snake order: the last pick of a round picks first in the next.`;
 function draftRoomHTML(g){
   const di=draftInfo(g);if(di.status==='off')return '';
@@ -228,16 +228,20 @@ function pdDraftHTML(g,di,own){
   const c=(g.draft&&g.draft.clock)!=null?g.draft.clock:90,cl=(DCLOCK.find(x=>x[0]===c)||DCLOCK[1])[1];
   const iso=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);
   const full=ids.length>=lgCap(g);
-  return `<section class="pd-dr"><div class="pd-dh"><h3>Draft time</h3>${at?`<span>${pdWhen(at)}</span>`:''}</div>
-      ${own?`<div class="pd-when"><input type="datetime-local" id="pd-at" value="${at?iso(at):''}" aria-label="Draft date and time"><button class="btn sm" data-act="pdSched">Save</button>${at?'<button class="btn sm ghost" data-act="pdSched" data-v="clear">Clear</button>':''}</div>
-        <p class="pd-wv">Everyone sees the countdown. You still start the draft yourself.</p>`:`<p class="pd-wv">${at?'Be here on time: when you’re up, you have '+cl+' to pick.':'Not set yet. '+esc(nm(g.ownerId))+' picks the time.'}</p>`}</section>
-    <section class="pd-dr"><div class="pd-dh"><h3>How it works</h3></div>${row('Type','Snake draft')}${row('Rounds',R)}${row('Roster',esc(rosterText(g.roster||ROSTER_DEFAULT)))}${row('Pick clock',cl)}
-      <p class="pd-wv">If a clock runs out, Varsity picks the best player for that team’s open spot. Teams that join after the draft pick from free agents.</p>
-      ${own?`<details class="ro-edit"><summary>Change roster spots</summary>${rosterPickerHTML('ro-edit',g.roster||ROSTER_DEFAULT)}<button class="btn ghost" data-act="lgRoster">Save roster</button></details>`:''}</section>
-    <section class="pd-dr">${slotGridHTML(g,ids)}</section>
-    ${own?(ids.length<2?'<p class="pd-note">Invite at least one friend before you start the draft.</p>':`<section class="pd-dr pd-go"><label class="fld"><span>Pick clock</span><select id="dclock">${DCLOCK.map(([v,l])=>`<option value="${v}" ${v===c?'selected':''}>${l}</option>`).join('')}</select></label>
-        <button class="btn fz-go${full?'':' ghost'}" data-act="lgDraftStart">Start the draft</button>${full?'':`<p class="pd-wv">${lgCap(g)-ids.length} spots are still open. Teams that join later pick from free agents.</p>`}</section>`)
-      :`<p class="pd-note">${esc(nm(g.ownerId))} starts the draft. Keep this page open: you’ll hear a sound when you’re up.</p>`}
+  /* v1039 (owner): one loud countdown, one row of facts, the draft order; settings tucked in one drawer for the commissioner */
+  const cd=t=>{const m=Math.round((t-NOW())/6e4);if(m<=0)return 'Any minute';const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d}d ${h}h`:h?`${h}h ${mi}m`:`${mi}m`};
+  const fact=(v,k)=>`<div><b>${v}</b><span>${k}</span></div>`;
+  return `<section class="pdx">
+      <div class="pdx-hero"><b class="pdx-big${at?'':' off'}">${at?cd(at):'Not set'}</b><span>${at?'Draft '+pdWhen(at):own?'Set a time so everyone gets the countdown.':esc(nm(g.ownerId))+' picks the time.'}</span></div>
+      <div class="pdx-facts">${fact('Snake','draft')}${fact(R,'rounds')}${fact(esc(cl),'per pick')}${fact(ids.length+'/'+lgCap(g),'teams')}</div>
+      <p class="pdx-ros">${esc(rosterText(g.roster||ROSTER_DEFAULT))}</p></section>
+    <section class="pdx-ord">${slotGridHTML(g,ids)}</section>
+    ${own?(ids.length<2?'<p class="pd-note">Invite at least one friend, then start the draft here.</p>':`<button class="btn fz-go pdx-go${full?'':' ghost'}" data-act="lgDraftStart">Start the draft</button>${full?'':`<p class="pd-note">${lgCap(g)-ids.length} open spots. Late joiners pick from free agents.</p>`}`)
+      +`<details class="pdx-set"><summary>Draft settings</summary>
+        <label class="fld"><span>Draft time</span><div class="pd-when"><input type="datetime-local" id="pd-at" value="${at?iso(at):''}" aria-label="Draft date and time"><button class="btn sm" data-act="pdSched">Save</button>${at?'<button class="btn sm ghost" data-act="pdSched" data-v="clear">Clear</button>':''}</div></label>
+        <label class="fld"><span>Pick clock</span><select id="dclock">${DCLOCK.map(([v,l])=>`<option value="${v}" ${v===c?'selected':''}>${l}</option>`).join('')}</select></label>
+        <div class="ro-edit"><span class="pdx-lb">Roster spots</span>${rosterPickerHTML('ro-edit',g.roster||ROSTER_DEFAULT)}<button class="btn ghost" data-act="lgRoster">Save roster</button></div></details>`
+      :`<p class="pd-note">${esc(nm(g.ownerId))} starts the draft. You’ll hear a sound when you’re up. If your clock runs out, Varsity picks for you.</p>`}
     ${mock}<div class="pd-snd">${soundToggle()}</div>`;
 }
 /* ---------- transaction log (v999) ----------

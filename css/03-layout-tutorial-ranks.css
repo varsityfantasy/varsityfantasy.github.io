@@ -451,3 +451,9 @@ select option{background:#0B1730;color:#EAF0F8}
   
   @keyframes belt{from{background-position:0 0,0 0,0 0}to{background-position:720px 0,0 0,0 0}}
 }
+/* v1039 guide: the real tab bar with the explained tab lit */
+.tv-tabs{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:320px;padding:8px 4px;border-radius:16px;background:var(--surface2);border:1px solid var(--line)}
+.tv-tabs span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;border-radius:12px;color:var(--muted);opacity:.45}
+.tv-tabs span.on{opacity:1;color:var(--ink);background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--bar)}
+.tv-tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tv-tabs small{font:800 11px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}

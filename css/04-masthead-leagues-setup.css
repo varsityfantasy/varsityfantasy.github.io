@@ -444,3 +444,22 @@ html.dx-on #toast.top{top:auto!important;bottom:calc(190px + env(safe-area-inset
 .ch-tx p{color:var(--muted)}
 .pk-wv{font-style:normal;color:#6FA8FF}
 .pk-cl{padding:1px 7px;border-radius:9px;box-shadow:inset 0 0 0 1px #2F6BFF;color:#6FA8FF;font-weight:600}
+/* v1039 pre-draft Draft tab: countdown hero, fact strip, settings drawer */
+.pdx{padding:18px 16px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.pdx-hero{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.pdx-big{font:900 54px/.9 var(--f-display);text-transform:uppercase;letter-spacing:.01em;color:var(--ink)}
+.pdx-big.off{font-size:38px;color:var(--muted)}
+.pdx-hero span{font:500 14px/1.3 var(--f-body);color:var(--muted)}
+.pdx-facts{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pdx-facts>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 2px}
+.pdx-facts>div+div{border-left:1px solid var(--line)}
+.pdx-facts b{font:800 19px/1 var(--f-display);text-transform:uppercase;white-space:nowrap}
+.pdx-facts span{font:400 11px/1 var(--f-body);color:var(--muted)}
+.pdx-ros{margin:10px 0 0;text-align:center;font:500 12px/1.4 var(--f-body);color:var(--muted)}
+.pdx-ord{margin-top:14px}.pdx-ord .dslot-h{margin-top:0}.pdx-ord .dslot-h b{font:800 19px/1 var(--f-display);text-transform:uppercase}
+.pdx-go{display:block;width:100%;margin-top:14px}
+.pdx-set{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.pdx-set>summary{padding:13px 16px;font:800 15px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.pdx-set>summary::-webkit-details-marker{display:none}.pdx-set>summary::after{content:'+';color:var(--muted)}.pdx-set[open]>summary::after{content:'−'}
+.pdx-set>*:not(summary){margin:0 16px 14px}.pdx-set .fld{display:block}.pdx-set .fld>span,.pdx-lb{display:block;font:500 12px/1 var(--f-body);color:var(--muted);margin-bottom:6px}
+.pdx-set select{width:100%;height:40px;border:0;border-radius:10px;background:var(--surface2);color:var(--ink);padding:0 10px;font:500 15px var(--f-body)}

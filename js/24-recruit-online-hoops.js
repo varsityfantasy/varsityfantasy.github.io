@@ -334,7 +334,8 @@ function vbRoster(){
   const u=ME.uid,own=u&&ME.mode!=='guest'?cardsOf(u):{},by={};
   players().forEach(p=>{if(p&&p.key&&!p.ext)by['pc:'+p.key]=p});
   const pool=[];
-  for(const id of Object.keys(own)){const p=by[id];if(!p||!['QB','RB','WR','TE','K','DEF'].includes(p.pos))continue;
+  /* owner (Dec 9): cards of players from any section play on My Team, not just San Diego */
+  for(const id of Object.keys(own)){const p=by[id]||(id.startsWith('pc:')?pByKey(id.slice(3)):null);if(!p||!['QB','RB','WR','TE','K','DEF'].includes(p.pos))continue;
     const base=ovrOf(p.key)||58,o=Math.min(99,base+(VB_BUMP[cardR(u,id)]||0)),sl=p.pos==='DEF'?(['CB','S','DB'].includes(p.sub)?'DB':p.sub==='DL'?'DL':'LB'):p.pos;
     let g=0,st={};try{const a=agg(p,'season');g=a.n||0;for(const k in a.s)if(a.s[k])st[k]=Math.round(a.s[k]*10)/10}catch(_){}
     pool.push({slot:sl,n:p.name||'Player',o,g,s:st,sc:p.school||'',key:id})}

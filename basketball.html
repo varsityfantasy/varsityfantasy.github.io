@@ -5379,7 +5379,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1050 · Dec 9';</script>
+<script>const APP_BUILD='v1051 · Dec 9';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -8132,11 +8132,19 @@ function cardRoll(id,r,u){const b=BOOST_N[r];if(!b)return 0;if(!/^(pc|tc|sc|dc):
 const PCT_NOTE='<b>These cards are your Varsity Bowl team.</b> Open Varsity Bowl › My Team and your best players start automatically. The % is a bonus on your token winnings (not points) when a pick or prop on this player or team wins.';
 let _pnSess=0;const pctNew=()=>{try{return !localStorage.getItem('v_pctnote')&&!_pnSess}catch(_){return false}},pctMark=()=>{_pnSess=1;try{localStorage.setItem('v_pctnote','1')}catch(_){}};
 let _cp=null;
+/* owner (Dec 9): every player in the app has a card, and packs only pull players (and teams) from the user's own section:
+   San Diego accounts pull San Diego, a San Francisco account pulls San Francisco. A section's players load on first use (secPl). */
 function cardPools(){
-  if(_cp&&_cp.rev===_rev)return _cp;
-  const pl=players().filter(p=>!p.sample&&!/x$/.test(p.key)).map(p=>'pc:'+p.key);
-  const tm=SD_SCHOOLS.map(t=>'tc:'+t);
-  _cp={rev:_rev,pl,tm,nP:pl.length,nT:tm.length};return _cp}
+  const sec=typeof mySec==='function'?mySec():HOME_SEC,SP=sec!==HOME_SEC?secPl(sec):null,ck=_rev+'|'+sec+'|'+(SP?SP.list.length:0);
+  if(_cp&&_cp.ck===ck)return _cp;
+  let pl,tm,wait=false;
+  if(sec===HOME_SEC){pl=players().filter(p=>!p.sample&&!/x$/.test(p.key)).map(p=>'pc:'+p.key);tm=SD_SCHOOLS.map(t=>'tc:'+t)}
+  else if(SP){const seen=new Set();pl=SP.list.filter(p=>!seen.has(p.key)&&seen.add(p.key)).map(p=>'pc:'+p.key);
+    tm=[...new Set(SP.list.map(p=>p.school).filter(Boolean))].sort().map(t=>'tc:'+t)}
+  else{pl=[];tm=[];wait=true}
+  _cp={rev:_rev,ck,sec,wait,pl,tm,nP:pl.length,nT:tm.length};return _cp}
+/* the players a team pack can pull: that school's players in the user's section */
+const secSchoolPl=t=>cardPools().pl.filter(id=>{const p=pByKey(id.slice(3));return p&&p.school===t});
 /* inv.cards = {id: {rarity:1,...}}: every player and team comes in all six versions; the best one you own sets the boost */
 /* v715 (owner, Nov 25): a player card's rarity is set by his OVR, not rolled. Common up to 64, Uncommon 65-72, Rare 73-79, Epic 80-86,
    Legendary 87-93, Mythical 94-98, Immortal 99. Packs still roll a rarity, then pick a player from that band (a Mythical roll can be an
@@ -8202,10 +8210,10 @@ function arcBonus(u){let t=0;const d=+fgRec(u).days||0;if(!d)return 0;for(const 
 const spcLine=(st,r)=>{const S=SPEC[st];return '+'+S.pc[r]+S.u};
 /* v423 (owner): special cards only exist for the top 25 players of each position, ranked by overall (ties by key). Cards people already own stay. */
 let _sp25=null;
-function specPool(){const cp=cardPools();if(_sp25&&_sp25.rev===cp.rev)return _sp25.pl;const by={};
+function specPool(){const cp=cardPools();if(_sp25&&_sp25.rev===cp.ck)return _sp25.pl;const by={};
   for(const id of cp.pl){const k=id.slice(3),p=pByKey(k);if(!p)continue;const o=ovrOf(k);if(!o)continue;const pos=p.pos==='DEF'?(p.sub||'DEF'):p.pos;(by[pos]=by[pos]||[]).push([o,id])}
   let pl=[];for(const a of Object.values(by)){pl=pl.concat(a.map(x=>x[1]))} /* owner Nov 29: every player can come as a special (rarity follows overall, so Epic+ means 80+) */
-  if(!pl.length)pl=cp.pl;_sp25={rev:cp.rev,pl};return pl}
+  if(!pl.length)pl=cp.pl;_sp25={rev:cp.ck,pl};return pl}
 /* owner Nov 29: a special card also gives the random boost of its rarity (like a normal card); the player's best card roll counts, then the special's own effect is added */
 function specRoll(u,key){let b=0;for(const st of Object.keys(SPEC)){const r=specRaw(u,st,key);if(r)b=Math.max(b,cardRoll('sc:'+st+':'+key,r,u))}return b}
 function rollSpec(st0,r){const P=specPool();if(!P.length)return '';const st=st0||Object.keys(SPEC)[fcRnd(Object.keys(SPEC).length)];const pk=r?bandPick(P,r):P[fcRnd(P.length)];return pk?'sc:'+st+':'+pk.slice(3):''}/* owner Nov 29: the player comes from rarity r's overall band, like normal cards */
@@ -8356,7 +8364,7 @@ async function parlGo(id){
   if(await act(()=>upsert('picks/'+ME.uid,{parl:{[key]:rec}}),'Parlay locked in')){delete UI.pl[id]}else S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{parl:cur});
   render()}
 /* v380: a card from one team: its team card 20% of the time, otherwise one of its players */
-function rollTeamCard(t,r){const pl=players().filter(p=>!p.sample&&!/x$/.test(p.key)&&p.school===t).map(p=>'pc:'+p.key);return(!pl.length||fcRnd(100)<20)?'tc:'+t:bandPick(pl,r)}
+function rollTeamCard(t,r){const pl=secSchoolPl(t);return(!pl.length||fcRnd(100)<20)?'tc:'+t:bandPick(pl,r)}
 /* v396 (owner): small ⓘ buttons next to game words; tap one for a one-line definition (INFO) */
 const INFO={
   pickem:['Pick ’em','Pick the winner of each game. You score for every game you call right.'],
@@ -8757,7 +8765,8 @@ function viewPortal(){
   if(!SB)body='<p class="empty">The Transfer Portal needs the live app. It does not run in the demo.</p>';
   else if(TP.err&&!TP.ok)body=`<p class="empty">The Portal is not open yet (${esc(TP.err)}). Try again soon.</p>`;
   else if(tab==='browse'){
-    const rows=TP.rows.filter(l=>l.status==='open'&&tpEnd(l)>now).sort((a,b)=>tpEnd(a)-tpEnd(b));
+    const CP=cardPools(),inSec=new Set(CP.pl.concat(CP.tm));   /* owner (Dec 9): you only see cards from your own section */
+    const rows=TP.rows.filter(l=>l.status==='open'&&tpEnd(l)>now&&(inSec.has(l.card)||!/^(pc|tc):/.test(l.card))).sort((a,b)=>tpEnd(a)-tpEnd(b));
     body=trOfferHTML()+(rows.length?rows.map(l=>tpCardRow(l)).join(''):'<p class="empty">No cards listed right now. List one of yours.</p>')}
   else if(tab==='mine'){
     const rows=TP.rows.filter(l=>l.seller===ME.uid||l.bidder===ME.uid).sort((a,b)=>(b.status==='open')-(a.status==='open')||tpEnd(a)-tpEnd(b));
@@ -8829,6 +8838,7 @@ async function packOpen(type,how,day,team){
   if(how==='ref'&&!refPacks(ME.uid).some(x=>x.id===day&&x.type===type)){say('That pack was already opened.');return}
   if(how==='fclb'&&!fcPrizes(ME.uid).some(x=>String(x.w)===String(day)&&x.type===type)){say('That prize was already opened.');return}
   if(how==='own'&&!(ownN(ME.uid,day)>0&&String(day).split('|')[0]===type)){say('That pack was already opened.');return}
+  if(cardPools().wait){say('Loading your section’s players. Try again in a second.');return}
   const v=invOf(ME.uid),it=Object.assign({},v.it),got=[];let dup=0;
   const cards=Object.assign({},v.cards);let gotCard=false;
   /* owner Nov 29: chance of a special card is per PACK (at most one), not per card: Rookie 1%, Pro 2.5%, Pick Your Team 5%, Player + Team 10%, Champion 25%. That slot is Epic+ (Immortal 1%). */
@@ -9348,7 +9358,7 @@ const WP_ODDS={e:49,l:33,m:17},WP_ACH=1,WPO={e:49,l:33,m:17,x:1};   /* v355 (own
 const wpDone=u=>!!(invOf(u).wp);
 const wpCan=()=>false&&ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'&&!!myProfile()&&S.loaded&&S.loaded.picks&&!wpDone(ME.uid);
 let _wpAsked=false,_wpBusy=false;
-function wpTeams(){const by={};for(const p of players())if(!p.sample&&!/x$/.test(p.key)&&p.school){(by[p.school]=by[p.school]||[]).push(p)}return by}
+function wpTeams(){const by={};for(const id of cardPools().pl){const p=pByKey(id.slice(3));if(p&&p.school)(by[p.school]=by[p.school]||[]).push(p)}return by}   /* the user's own section (owner, Dec 9) */
 /* v352: the player was one of the team's top 10 (replaced in v360 by the best player at each position, below) */
 /* v360 (owner): the welcome pack's pool is a team's best player at each position, not its top 10. Football: QB, RB, WR, TE, DL, LB,
    DB, K (8 cards per team; defenders without a DL/LB/DB position are left out). Basketball: PG, SG, SF, PF, C (5). */
@@ -9407,7 +9417,7 @@ function spSheet(){if(!spCan())return;PT.k='sp';PT.t='';const c=$('#cfm');if(!c)
     <div class="pt-list" role="listbox" aria-label="Teams">${ts.map(t=>`<button type="button" class="pt-t" data-act="ptPick" data-v="${esc(t)}" aria-pressed="false">${slogo(t,26)}<span>${esc(t)}</span></button>`).join('')}</div>
     <div class="gbtns"><button class="btn wp-go" data-act="spGo" disabled><span>${ptLabel()}</span></button></div></div>`;c.hidden=false}
 async function spGo(){if(_spBusy||!spCan()||!PT.t)return;_spBusy=true;const team=PT.t;
-  try{const pool=players().filter(p=>!p.sample&&!/x$/.test(p.key)&&p.school===team);if(!pool.length){say('No players on that team yet. Pick another.');return}
+  try{const pool=wpTeams()[team]||[];if(!pool.length){say('No players on that team yet. Pick another.');return}
     try{closeConfirm()}catch(_){}
     const good=pool.filter(x=>['r','e','l','m','x'].includes(pcBand('pc:'+x.key))),top=good.length?good:[pool.slice().sort((a,b)=>(ovrOf(b.key)||0)-(ovrOf(a.key)||0))[0]],p=top[fcRnd(top.length)],r0=pcBand('pc:'+p.key)||'r',P=PACKS.welcome,v=invOf(ME.uid),cards=Object.assign({},v.cards);let dup=0;
     const add=(cid,rr)=>{const z=cardPut(cards,cid,rr);if(z.dup)dup+=RAR[z.r].dup;return z};
@@ -11759,7 +11769,8 @@ function vbRoster(){
   const u=ME.uid,own=u&&ME.mode!=='guest'?cardsOf(u):{},by={};
   players().forEach(p=>{if(p&&p.key&&!p.ext)by['pc:'+p.key]=p});
   const pool=[];
-  for(const id of Object.keys(own)){const p=by[id];if(!p||!['QB','RB','WR','TE','K','DEF'].includes(p.pos))continue;
+  /* owner (Dec 9): cards of players from any section play on My Team, not just San Diego */
+  for(const id of Object.keys(own)){const p=by[id]||(id.startsWith('pc:')?pByKey(id.slice(3)):null);if(!p||!['QB','RB','WR','TE','K','DEF'].includes(p.pos))continue;
     const base=ovrOf(p.key)||58,o=Math.min(99,base+(VB_BUMP[cardR(u,id)]||0)),sl=p.pos==='DEF'?(['CB','S','DB'].includes(p.sub)?'DB':p.sub==='DL'?'DL':'LB'):p.pos;
     let g=0,st={};try{const a=agg(p,'season');g=a.n||0;for(const k in a.s)if(a.s[k])st[k]=Math.round(a.s[k]*10)/10}catch(_){}
     pool.push({slot:sl,n:p.name||'Player',o,g,s:st,sc:p.school||'',key:id})}

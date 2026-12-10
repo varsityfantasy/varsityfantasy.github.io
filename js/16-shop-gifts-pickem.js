@@ -74,7 +74,7 @@ const WP_ODDS={e:49,l:33,m:17},WP_ACH=1,WPO={e:49,l:33,m:17,x:1};   /* v355 (own
 const wpDone=u=>!!(invOf(u).wp);
 const wpCan=()=>false&&ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'&&!!myProfile()&&S.loaded&&S.loaded.picks&&!wpDone(ME.uid);
 let _wpAsked=false,_wpBusy=false;
-function wpTeams(){const by={};for(const p of players())if(!p.sample&&!/x$/.test(p.key)&&p.school){(by[p.school]=by[p.school]||[]).push(p)}return by}
+function wpTeams(){const by={};for(const id of cardPools().pl){const p=pByKey(id.slice(3));if(p&&p.school)(by[p.school]=by[p.school]||[]).push(p)}return by}   /* the user's own section (owner, Dec 9) */
 /* v352: the player was one of the team's top 10 (replaced in v360 by the best player at each position, below) */
 /* v360 (owner): the welcome pack's pool is a team's best player at each position, not its top 10. Football: QB, RB, WR, TE, DL, LB,
    DB, K (8 cards per team; defenders without a DL/LB/DB position are left out). Basketball: PG, SG, SF, PF, C (5). */
@@ -133,7 +133,7 @@ function spSheet(){if(!spCan())return;PT.k='sp';PT.t='';const c=$('#cfm');if(!c)
     <div class="pt-list" role="listbox" aria-label="Teams">${ts.map(t=>`<button type="button" class="pt-t" data-act="ptPick" data-v="${esc(t)}" aria-pressed="false">${slogo(t,26)}<span>${esc(t)}</span></button>`).join('')}</div>
     <div class="gbtns"><button class="btn wp-go" data-act="spGo" disabled><span>${ptLabel()}</span></button></div></div>`;c.hidden=false}
 async function spGo(){if(_spBusy||!spCan()||!PT.t)return;_spBusy=true;const team=PT.t;
-  try{const pool=players().filter(p=>!p.sample&&!/x$/.test(p.key)&&p.school===team);if(!pool.length){say('No players on that team yet. Pick another.');return}
+  try{const pool=wpTeams()[team]||[];if(!pool.length){say('No players on that team yet. Pick another.');return}
     try{closeConfirm()}catch(_){}
     const good=pool.filter(x=>['r','e','l','m','x'].includes(pcBand('pc:'+x.key))),top=good.length?good:[pool.slice().sort((a,b)=>(ovrOf(b.key)||0)-(ovrOf(a.key)||0))[0]],p=top[fcRnd(top.length)],r0=pcBand('pc:'+p.key)||'r',P=PACKS.welcome,v=invOf(ME.uid),cards=Object.assign({},v.cards);let dup=0;
     const add=(cid,rr)=>{const z=cardPut(cards,cid,rr);if(z.dup)dup+=RAR[z.r].dup;return z};

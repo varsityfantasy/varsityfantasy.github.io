@@ -165,11 +165,19 @@ function cardRoll(id,r,u){const b=BOOST_N[r];if(!b)return 0;if(!/^(pc|tc|sc|dc):
 const PCT_NOTE='<b>These cards are your Varsity Bowl team.</b> Open Varsity Bowl › My Team and your best players start automatically. The % is a bonus on your token winnings (not points) when a pick or prop on this player or team wins.';
 let _pnSess=0;const pctNew=()=>{try{return !localStorage.getItem('v_pctnote')&&!_pnSess}catch(_){return false}},pctMark=()=>{_pnSess=1;try{localStorage.setItem('v_pctnote','1')}catch(_){}};
 let _cp=null;
+/* owner (Dec 9): every player in the app has a card, and packs only pull players (and teams) from the user's own section:
+   San Diego accounts pull San Diego, a San Francisco account pulls San Francisco. A section's players load on first use (secPl). */
 function cardPools(){
-  if(_cp&&_cp.rev===_rev)return _cp;
-  const pl=players().filter(p=>!p.sample&&!/x$/.test(p.key)).map(p=>'pc:'+p.key);
-  const tm=SD_SCHOOLS.map(t=>'tc:'+t);
-  _cp={rev:_rev,pl,tm,nP:pl.length,nT:tm.length};return _cp}
+  const sec=typeof mySec==='function'?mySec():HOME_SEC,SP=sec!==HOME_SEC?secPl(sec):null,ck=_rev+'|'+sec+'|'+(SP?SP.list.length:0);
+  if(_cp&&_cp.ck===ck)return _cp;
+  let pl,tm,wait=false;
+  if(sec===HOME_SEC){pl=players().filter(p=>!p.sample&&!/x$/.test(p.key)).map(p=>'pc:'+p.key);tm=SD_SCHOOLS.map(t=>'tc:'+t)}
+  else if(SP){const seen=new Set();pl=SP.list.filter(p=>!seen.has(p.key)&&seen.add(p.key)).map(p=>'pc:'+p.key);
+    tm=[...new Set(SP.list.map(p=>p.school).filter(Boolean))].sort().map(t=>'tc:'+t)}
+  else{pl=[];tm=[];wait=true}
+  _cp={rev:_rev,ck,sec,wait,pl,tm,nP:pl.length,nT:tm.length};return _cp}
+/* the players a team pack can pull: that school's players in the user's section */
+const secSchoolPl=t=>cardPools().pl.filter(id=>{const p=pByKey(id.slice(3));return p&&p.school===t});
 /* inv.cards = {id: {rarity:1,...}}: every player and team comes in all six versions; the best one you own sets the boost */
 /* v715 (owner, Nov 25): a player card's rarity is set by his OVR, not rolled. Common up to 64, Uncommon 65-72, Rare 73-79, Epic 80-86,
    Legendary 87-93, Mythical 94-98, Immortal 99. Packs still roll a rarity, then pick a player from that band (a Mythical roll can be an
@@ -235,9 +243,9 @@ function arcBonus(u){let t=0;const d=+fgRec(u).days||0;if(!d)return 0;for(const 
 const spcLine=(st,r)=>{const S=SPEC[st];return '+'+S.pc[r]+S.u};
 /* v423 (owner): special cards only exist for the top 25 players of each position, ranked by overall (ties by key). Cards people already own stay. */
 let _sp25=null;
-function specPool(){const cp=cardPools();if(_sp25&&_sp25.rev===cp.rev)return _sp25.pl;const by={};
+function specPool(){const cp=cardPools();if(_sp25&&_sp25.rev===cp.ck)return _sp25.pl;const by={};
   for(const id of cp.pl){const k=id.slice(3),p=pByKey(k);if(!p)continue;const o=ovrOf(k);if(!o)continue;const pos=p.pos==='DEF'?(p.sub||'DEF'):p.pos;(by[pos]=by[pos]||[]).push([o,id])}
   let pl=[];for(const a of Object.values(by)){pl=pl.concat(a.map(x=>x[1]))} /* owner Nov 29: every player can come as a special (rarity follows overall, so Epic+ means 80+) */
-  if(!pl.length)pl=cp.pl;_sp25={rev:cp.rev,pl};return pl}
+  if(!pl.length)pl=cp.pl;_sp25={rev:cp.ck,pl};return pl}
 /* owner Nov 29: a special card also gives the random boost of its rarity (like a normal card); the player's best card roll counts, then the special's own effect is added */
 function specRoll(u,key){let b=0;for(const st of Object.keys(SPEC)){const r=specRaw(u,st,key);if(r)b=Math.max(b,cardRoll('sc:'+st+':'+key,r,u))}return b}

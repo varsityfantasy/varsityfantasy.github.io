@@ -146,7 +146,7 @@ async function parlGo(id){
   if(await act(()=>upsert('picks/'+ME.uid,{parl:{[key]:rec}}),'Parlay locked in')){delete UI.pl[id]}else S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{parl:cur});
   render()}
 /* v380: a card from one team: its team card 20% of the time, otherwise one of its players */
-function rollTeamCard(t,r){const pl=players().filter(p=>!p.sample&&!/x$/.test(p.key)&&p.school===t).map(p=>'pc:'+p.key);return(!pl.length||fcRnd(100)<20)?'tc:'+t:bandPick(pl,r)}
+function rollTeamCard(t,r){const pl=secSchoolPl(t);return(!pl.length||fcRnd(100)<20)?'tc:'+t:bandPick(pl,r)}
 /* v396 (owner): small ⓘ buttons next to game words; tap one for a one-line definition (INFO) */
 const INFO={
   pickem:['Pick ’em','Pick the winner of each game. You score for every game you call right.'],

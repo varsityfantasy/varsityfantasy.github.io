@@ -173,7 +173,8 @@ function viewPortal(){
   if(!SB)body='<p class="empty">The Transfer Portal needs the live app. It does not run in the demo.</p>';
   else if(TP.err&&!TP.ok)body=`<p class="empty">The Portal is not open yet (${esc(TP.err)}). Try again soon.</p>`;
   else if(tab==='browse'){
-    const rows=TP.rows.filter(l=>l.status==='open'&&tpEnd(l)>now).sort((a,b)=>tpEnd(a)-tpEnd(b));
+    const CP=cardPools(),inSec=new Set(CP.pl.concat(CP.tm));   /* owner (Dec 9): you only see cards from your own section */
+    const rows=TP.rows.filter(l=>l.status==='open'&&tpEnd(l)>now&&(inSec.has(l.card)||!/^(pc|tc):/.test(l.card))).sort((a,b)=>tpEnd(a)-tpEnd(b));
     body=trOfferHTML()+(rows.length?rows.map(l=>tpCardRow(l)).join(''):'<p class="empty">No cards listed right now. List one of yours.</p>')}
   else if(tab==='mine'){
     const rows=TP.rows.filter(l=>l.seller===ME.uid||l.bidder===ME.uid).sort((a,b)=>(b.status==='open')-(a.status==='open')||tpEnd(a)-tpEnd(b));

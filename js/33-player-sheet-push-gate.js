@@ -126,7 +126,8 @@ function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode!=='live'||!S.loaded.groups
   const gs=myGroups(),justJoined=gs.some(g=>NOW()-(+g.members[ME.uid]||0)<30*6e4),cg=UI.view==='groups'&&typeof curGroup==='function'&&curGroup(),
     draftOpen=!!(cg&&cg.members&&cg.members[ME.uid]&&lgMode(cg)==='draft'&&['pending','live'].includes(draftInfo(cg).status));
   /* owner (Dec 9): alerts start on for everyone. Phones still need one tap to allow them, so we ask everyone after 90 seconds in the app (not only league players), and the button opens the phone's prompt directly */
-  if(!justJoined&&!draftOpen&&performance.now()<9e4)return;
+  /* owner (Dec 9): alerts start on. Right after you sign in (and after the guide, if it's showing) the phone asks once; you choose Don't allow to opt out */
+  if(typeof TUT!=='undefined'&&TUT.el)return;void justJoined;void draftOpen;
   try{localStorage.setItem('vs-pushasked',String(NOW()))}catch(_){}
   confirmBox(draftOpen?'Don’t miss your pick':'Turn on alerts?',(draftOpen?'Get a phone alert when the draft starts and when you’re on the clock. ':'Your picks and props results, your school’s games, free packs, trades and your league. ')+
     (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'All alerts start on. You can turn any of them off in Settings.'),iosNeedsHome()?'Show me how':'Turn on alerts',()=>{if(iosNeedsHome()){UI.notifView='settings';openNotes()}else ntPhoneAsk()})}

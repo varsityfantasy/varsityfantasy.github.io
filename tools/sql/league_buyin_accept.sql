@@ -1,4 +1,4 @@
--- Owner (Dec 9 2026): you can't join a buy-in league without accepting the buy-in. NOT APPLIED YET (needs owner OK).
+-- Owner (Dec 9 2026): you cannot join a buy-in league without accepting the buy-in. Applied live Dec 9 2026.
 -- join_league gets a 3rd argument: the buy-in the player accepted. A buy-in league refuses joins that don't match it.
 -- The old 2-argument version refuses buy-in leagues, so old app versions fall back to their own confirm step.
 create or replace function public.league_buy_of(d jsonb) returns int language sql immutable as $$

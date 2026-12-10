@@ -60,11 +60,11 @@ document.addEventListener('click',async e=>{
   if(a==='tpBid'){const l=TP.rows.find(x=>x.id===id);if(l)tpBidSheet(l);return}
   if(a==='tpBuy'){const l=TP.rows.find(x=>x.id===id);if(l)confirmBox('Buy now?',`Pay <b>${l.buy_now} tokens</b> for the ${RAR[l.ver].n} ${esc(cardInfo(l.card).name)} card. You can’t undo this.`,'Buy',()=>tpCall('tp_buy',{p_id:l.id,p_bal:Math.round(bank(ME.uid))},'It’s yours. Check your locker.'));return}
   if(a==='tpCancel'){tpCall('tp_cancel',{p_id:id},'Card back in your locker');return}
-  if(a==='trTo'){TRX.to=id;TRX.give=TRX.want=null;render();return}
-  if(a==='trClear'){TRX.to='';TRX.give=TRX.want=null;render();return}
+  if(a==='tpTrade'){const l=TP.rows.find(x=>x.id===id);if(!l)return;TRX.lid=id;TRX.to=l.seller;TRX.want={id:l.card,r:l.ver};TRX.give=null;TP.tab='browse';render();scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='trClear'){TRX.to='';TRX.lid='';TRX.give=TRX.want=null;render();return}
   if(a==='trGive'){TRX.give={id,r:t.dataset.r};render();return}
   if(a==='trWant'){TRX.want={id,r:t.dataset.r};render();return}
-  if(a==='trSend'){if(!(TRX.to&&TRX.give&&TRX.want))return;const g=TRX.give,w=TRX.want,to=TRX.to;confirmBox('Send this trade?',`Offer your ${RAR[g.r].n} <b>${esc(cardInfo(g.id).name)}</b> to ${esc(nm(to))} for their ${RAR[w.r].n} <b>${esc(cardInfo(w.id).name)}</b>. Your card is held until they answer.`,'Send offer',async()=>{if(await tpCall('tp_trade_offer',{p_pre:tpPre(),p_to:to,p_give:g.id,p_gv:g.r,p_want:w.id,p_wv:w.r},'Trade offer sent')){TRX.to='';TRX.give=TRX.want=null;render()}});return}
+  if(a==='trSend'){if(!(TRX.to&&TRX.give&&TRX.want))return;const g=TRX.give,w=TRX.want,to=TRX.to;confirmBox('Send this trade?',`Offer your ${RAR[g.r].n} <b>${esc(cardInfo(g.id).name)}</b> to ${esc(nm(to))} for their ${RAR[w.r].n} <b>${esc(cardInfo(w.id).name)}</b>. Your card is held until they answer.`,'Send offer',async()=>{const lid=TRX.lid;if(await (lid?tpCall('tp_trade_offer_listing',{p_listing:lid,p_give:g.id,p_gv:g.r},'Trade offer sent'):tpCall('tp_trade_offer',{p_pre:tpPre(),p_to:to,p_give:g.id,p_gv:g.r,p_want:w.id,p_wv:w.r},'Trade offer sent'))){TRX.to='';TRX.lid='';TRX.give=TRX.want=null;render()}});return}
   if(a==='trAccept'){const x=TP.tr.find(y=>y.id===id);if(x)confirmBox('Accept this trade?',`You give your ${RAR[x.want_ver].n} <b>${esc(cardInfo(x.want_card).name)}</b> and get ${esc(nm(x.from_uid))}’s ${RAR[x.give_ver].n} <b>${esc(cardInfo(x.give_card).name)}</b>. You can’t undo this.`,'Accept',()=>tpCall('tp_trade_accept',{p_id:id},'Trade done'));return}
   if(a==='trDecline'){tpCall('tp_trade_decline',{p_id:id},'Offer declined');return}
   if(a==='trCancel'){tpCall('tp_trade_cancel',{p_id:id},'Card back in your locker');return}

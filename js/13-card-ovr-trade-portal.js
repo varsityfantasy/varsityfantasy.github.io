@@ -110,7 +110,7 @@ const SELL={c:3,u:5,r:8,e:20,l:50,m:130};
    card while it is listed and moves cards and tokens when it ends. Tokens from the Portal sit in inv.tp (counted in the balance by invBonus).
    A 5% fee comes off every sale. A bid in the last 2 minutes adds 2 minutes. */
 const TP={rows:[],t:0,tab:'browse',err:'',ok:0,sel:null,tr:[],trOk:0,trErr:''};
-const TRX={to:'',q:'',give:null,want:null};
+const TRX={to:'',q:'',give:null,want:null,lid:''};
 const tpPre=()=>FG_SPORT==='bb'?'bb_':'';
 const TP_FEE=5,TP_HRS=[1,6,12,24,48];
 const tpMin=l=>l.bid==null?l.start_bid:l.bid+Math.max(1,Math.ceil(l.bid*.05));
@@ -158,30 +158,29 @@ function tpCardRow(l,mode){
   const st=l.status==='sold'?(mine?'Sold for '+l.bid+' tokens':hi?'You won it':'Sold'):l.status==='expired'?(mine?'Ended with no sale, card returned':'Ended'):l.status==='cancelled'?'Cancelled':'';
   const price=l.bid==null?`<b>${l.start_bid}</b> <small class="muted">starting bid</small>`:`<b>${l.bid}</b> <small class="muted">${hi?'your bid is top':'top bid'}</small>`;
   const btns=!open?'':mine?(l.bid==null?`<button class="btn ghost sm" data-act="tpCancel" data-id="${l.id}">Take it back</button>`:`<small class="muted">Has a bid</small>`):own?`<small class="muted">You own this</small>`:
-    `<button class="btn sm" data-act="tpBid" data-id="${l.id}">${hi?'Raise bid':'Bid'}</button>${l.buy_now&&(l.bid==null||l.bid<l.buy_now)?`<button class="btn ghost sm" data-act="tpBuy" data-id="${l.id}">Buy now ${l.buy_now}</button>`:''}`;
+    `<button class="btn sm" data-act="tpBid" data-id="${l.id}">${hi?'Raise bid':'Bid'}</button>${l.buy_now&&(l.bid==null||l.bid<l.buy_now)?`<button class="btn ghost sm" data-act="tpBuy" data-id="${l.id}">Buy now ${l.buy_now}</button>`:''}<button class="btn ghost sm" data-act="tpTrade" data-id="${l.id}">Offer trade</button>`;
   return `<article class="card tp-row" style="--rc:${R.c}"><div class="tp-art">${cardArt(l.card,l.ver,c.duo?96:64)}</div><div class="tp-in"><b>${esc(c.name)}</b><small style="color:${R.c}">${R.n} ${c.duo?'Duo':c.team?'team':c.ach?'Immortal':'player'} card</small><small class="muted">${mine?'Your listing':'Seller · '+esc(nm(l.seller))}</small>
     ${open?`<div class="tp-pr">${price}</div><small class="tp-left" data-e="${tpEnd(l)}">${tpLeft(left)}</small>`:`<small class="tp-st">${esc(st)}</small>`}</div><div class="tp-bt">${btns}</div></article>`}
 function viewPortal(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
-  const head=`<div class="head"><h2>Transfer Portal</h2><p>Auction your cards for tokens, bid on other players’ cards, or trade cards with another player. Tokens only, no real money.</p></div>`;
+  const head=`<div class="head"><h2>Transfer Portal</h2><p>Bid on, buy or trade for listed cards.</p></div>`;
   if(!can)return head+'<p class="empty">Log in to use the Transfer Portal.</p>';
   tpLoad();tpTutMaybe();
-  const bal=bank(ME.uid),tab=['browse','mine','sell','trade'].includes(TP.tab)?TP.tab:'browse',now=Date.now(),inTr=TP.tr.filter(x=>x.to_uid===ME.uid&&x.status==='pending').length;
-  const tabs=`<div class="lk-seg" role="tablist" aria-label="Transfer Portal">${[['browse','Auctions'],['mine','My bids & listings'],['sell','Sell a card'],['trade','Trades'+(inTr?' ('+inTr+')':'')]].map(([k,l])=>`<button role="tab" data-act="tpTab" data-v="${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
+  const bal=bank(ME.uid),tab=['browse','mine','sell'].includes(TP.tab)?TP.tab:'browse',now=Date.now(),inTr=TP.tr.filter(x=>x.to_uid===ME.uid&&x.status==='pending').length;
+  const tabs=`<div class="lk-seg" role="tablist" aria-label="Transfer Portal">${[['browse','Listings'],['mine','My activity'+(inTr?' ('+inTr+')':'')],['sell','List a card']].map(([k,l])=>`<button role="tab" data-act="tpTab" data-v="${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
   const top=`<section class="card lk-top"><div><span class="lbl">Your tokens</span><b class="bt-n">${coinIc(ME.uid)}${Math.round(bal)}</b></div><a class="btn ghost sm" href="#locker">My Locker</a></section>`;
   let body='';
   if(!SB)body='<p class="empty">The Transfer Portal needs the live app. It does not run in the demo.</p>';
-  else if(tab==='trade')body=trHTML();
   else if(TP.err&&!TP.ok)body=`<p class="empty">The Portal is not open yet (${esc(TP.err)}). Try again soon.</p>`;
   else if(tab==='browse'){
     const rows=TP.rows.filter(l=>l.status==='open'&&tpEnd(l)>now).sort((a,b)=>tpEnd(a)-tpEnd(b));
-    body=rows.length?rows.map(l=>tpCardRow(l)).join(''):'<p class="empty">No cards for sale right now. List one from the Sell a card tab.</p>'}
+    body=trOfferHTML()+(rows.length?rows.map(l=>tpCardRow(l)).join(''):'<p class="empty">No cards listed right now. List one of yours.</p>')}
   else if(tab==='mine'){
     const rows=TP.rows.filter(l=>l.seller===ME.uid||l.bidder===ME.uid).sort((a,b)=>(b.status==='open')-(a.status==='open')||tpEnd(a)-tpEnd(b));
-    body=rows.length?rows.map(l=>tpCardRow(l)).join(''):'<p class="empty">Nothing yet. Bid on a card or list one of yours.</p>'}
+    body=trHTML()+(rows.length?rows.map(l=>tpCardRow(l)).join(''):'<p class="empty">Nothing yet. Bid on a card or list one of yours.</p>')}
   else{
     const mine=cardsOf(ME.uid),items=[];
     Object.keys(mine).forEach(id=>cardVers(ME.uid,id).forEach(r=>items.push({id,r})));
     const ord={m:0,x:0,l:1,e:2,r:3,u:4,c:5};items.sort((a,b)=>ord[a.r]-ord[b.r]||cardInfo(a.id).name.localeCompare(cardInfo(b.id).name));
     body=`<p class="muted">Pick a card to auction. It leaves your locker while it is listed and comes back if nobody bids. A ${TP_FEE}% fee comes off the winning bid.</p>`+(items.length?`<div class="tp-sell">${items.map(x=>{const c=cardInfo(x.id),R=RAR[x.r];return `<button type="button" class="card tp-s" style="--rc:${R.c}" data-act="tpList" data-id="${esc(x.id)}" data-r="${x.r}">${cardArt(x.id,x.r,c.duo?80:56)}<b>${esc(c.name)}</b><small style="color:${R.c}">${R.n}</small></button>`}).join('')}</div>`:'<p class="empty">You have no cards to sell yet. Open packs in the Shop.</p>')}
-  return head+top+tabs+`<div class="tp-list">${body}</div><p class="muted lk-note">Tokens have no cash value. A bid is held until you are outbid or the auction ends.</p>`}
+  return head+top+tabs+`<div class="tp-list">${body}</div>`}

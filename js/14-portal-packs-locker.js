@@ -15,28 +15,25 @@ function tpBidSheet(l){
 
 /* v437 (owner): card-for-card trades. Server: tools/sql/transfer_trades.sql (owner runs it once). The proposer's card is held while the offer is open. */
 const trMini=(id,r,z)=>{const c=cardInfo(id),R=RAR[r]||RAR.c;return `<span class="tr-m" style="--rc:${R.c}">${cardArt(id,r,z||64)}<b>${esc(c.name)}</b><small style="color:${R.c}">${R.n}</small></span>`};
-const trUsers=()=>{const q=nmNorm(TRX.q||'');return Object.keys(S.picks).filter(u=>u!==ME.uid&&S.profiles[u]&&Object.keys(cardsOf(u)).some(id=>cardVers(u,id).length)).map(u=>({u,n:nm(u)})).filter(x=>!q||nmNorm(x.n).includes(q)).sort((a,b)=>a.n.localeCompare(b.n)).slice(0,12)};
-const trUsersHTML=()=>{const L=trUsers();return L.length?L.map(x=>`<button type="button" class="tr-u" data-act="trTo" data-id="${esc(x.u)}"><b>${esc(x.n)}</b><small class="muted">${Object.keys(cardsOf(x.u)).filter(id=>cardVers(x.u,id).length).length} cards</small></button>`).join(''):'<p class="empty">No players found.</p>'};
 function trPick(u,mine,sel,act){const own=cardsOf(u),other=cardsOf(mine?ME.uid:TRX.to),items=[];
   Object.keys(own).forEach(id=>cardVers(u,id).forEach(r=>{if(!cardVers(mine?TRX.to:ME.uid,id).includes(r))items.push({id,r})}));
   const ord={m:0,x:0,l:1,e:2,r:3,u:4,c:5};items.sort((a,b)=>ord[a.r]-ord[b.r]||cardInfo(a.id).name.localeCompare(cardInfo(b.id).name));
   return items.length?`<div class="tp-sell">${items.map(x=>{const c=cardInfo(x.id),R=RAR[x.r],on=sel&&sel.id===x.id&&sel.r===x.r;return `<button type="button" class="card tp-s${on?' on':''}" style="--rc:${R.c}" aria-pressed="${on}" data-act="${act}" data-id="${esc(x.id)}" data-r="${x.r}">${cardArt(x.id,x.r,c.duo?80:56)}<b>${esc(c.name)}</b><small style="color:${R.c}">${R.n}</small></button>`}).join('')}</div>`:'<p class="empty">No cards to pick from.</p>'}
+/* owner (Dec 9): trades only happen on listed cards. Offer trade on a listing opens this: pick one of your cards for it (tools/sql/portal_listing_trades.sql) */
+function trOfferHTML(){const l=TRX.lid&&TP.rows.find(x=>x.id===TRX.lid);if(!l)return '';
+  return `<section class="card tr-new"><div class="qh"><h3>Trade for ${esc(cardInfo(l.card).name)}</h3><button type="button" class="btn ghost sm" data-act="trClear">Cancel</button></div>
+    <div class="tr-pair tr-sum">${TRX.give?trMini(TRX.give.id,TRX.give.r):'<span class="tr-m tr-empty"><b>Your card</b><small class="muted">Pick one below</small></span>'}<span class="tr-sw" aria-hidden="true">⇄</span>${trMini(l.card,l.ver)}</div>
+    <h4 class="tr-h">Pick a card to offer</h4>${trPick(ME.uid,true,TRX.give,'trGive')}
+    <div class="gbtns"><button class="btn" data-act="trSend" ${TRX.give?'':'disabled'}>Send trade offer</button></div><small class="muted">Your card is held until ${esc(nm(l.seller))} answers. If they decline or the listing ends, it comes back.</small></section>`}
 function trHTML(){
-  if(!TP.trOk)return `<p class="empty">Trading is not open yet${TP.trErr?' ('+esc(TP.trErr)+')':''}. Try again soon.</p>`;
+  if(!TP.trOk)return '';
   const me=ME.uid,P=TP.tr.filter(x=>x.status==='pending'),inc=P.filter(x=>x.to_uid===me),out=P.filter(x=>x.from_uid===me),done=TP.tr.filter(x=>x.status!=='pending').slice(0,8);
   const row=(x,kind)=>{const who=kind==='in'?x.from_uid:x.to_uid;
     return `<article class="card tr-row"><div class="tr-top"><b>${kind==='in'?esc(nm(who))+' offers you a trade':'Your offer to '+esc(nm(who))}</b></div><div class="tr-pair">${trMini(x.give_card,x.give_ver)}<span class="tr-sw" aria-hidden="true">⇄</span>${trMini(x.want_card,x.want_ver)}</div><div class="tr-lb"><small class="muted">${kind==='in'?'You get the first card and give the second.':'You give the first card and get the second.'}</small></div><div class="tp-bt">${kind==='in'?`<button class="btn sm" data-act="trAccept" data-id="${x.id}">Accept</button><button class="btn ghost sm" data-act="trDecline" data-id="${x.id}">Decline</button>`:`<button class="btn ghost sm" data-act="trCancel" data-id="${x.id}">Take it back</button>`}</div></article>`};
   const stl={accepted:'Accepted',declined:'Declined',cancelled:'Cancelled',expired:'Ended with no answer, card returned'};
   const hist=x=>`<article class="card tr-row tr-done"><div class="tr-top"><b>${x.from_uid===me?'To '+esc(nm(x.to_uid)):'From '+esc(nm(x.from_uid))}</b><small class="muted"> · ${stl[x.status]||x.status}</small></div><div class="tr-pair">${trMini(x.give_card,x.give_ver,44)}<span class="tr-sw" aria-hidden="true">⇄</span>${trMini(x.want_card,x.want_ver,44)}</div></article>`;
-  let prop;
-  if(!TRX.to)prop=`<section class="card tr-new"><h3>Propose a trade</h3><p class="muted">Pick a player to trade with.</p><input id="tr-q" class="pt-q" type="search" placeholder="Search players" autocomplete="off" value="${esc(TRX.q||'')}" aria-label="Search players"><div id="tr-users" class="tr-users">${trUsersHTML()}</div></section>`;
-  else{const ok=TRX.give&&TRX.want;
-    prop=`<section class="card tr-new"><div class="qh"><h3>Trade with ${esc(nm(TRX.to))}</h3><button type="button" class="btn ghost sm" data-act="trClear">Change player</button></div>
-      <h4 class="tr-h">You give</h4>${trPick(me,true,TRX.give,'trGive')}<h4 class="tr-h">You get</h4>${trPick(TRX.to,false,TRX.want,'trWant')}
-      ${ok?`<div class="tr-pair tr-sum">${trMini(TRX.give.id,TRX.give.r)}<span class="tr-sw" aria-hidden="true">⇄</span>${trMini(TRX.want.id,TRX.want.r)}</div>`:''}
-      <div class="gbtns"><button class="btn" data-act="trSend" ${ok?'':'disabled'}>Send trade offer</button></div><small class="muted">Your card is held while the offer is open. If ${esc(nm(TRX.to))} declines or doesn’t answer in 7 days, it comes back.</small></section>`}
+  const prop='';
   return (inc.length?`<h3 class="tr-sec">Offers to you</h3>`+inc.map(x=>row(x,'in')).join(''):'')+prop+(out.length?`<h3 class="tr-sec">Your open offers</h3>`+out.map(x=>row(x,'out')).join(''):'')+(done.length?`<h3 class="tr-sec">Recent</h3>`+done.map(hist).join(''):'')}
-document.addEventListener('input',e=>{const q=e.target&&e.target.id==='tr-q';if(!q)return;TRX.q=e.target.value;const u=document.getElementById('tr-users');if(u)u.innerHTML=trUsersHTML()});
 setInterval(()=>{if(UI.view!=='portal'||document.hidden)return;const n=Date.now();let end=0;document.querySelectorAll('.tp-left').forEach(e=>{const ms=+e.dataset.e-n;e.textContent=tpLeft(ms);if(ms<=0)end=1});if(end)tpLoad(true);else if(n-TP.t>15000)tpLoad(true)},1000);
 const cardTag=(u,id)=>{const p=cardPct(u,id);return p?`<span class="cb-tag" title="You own this card">Card +${p}%</span>`:''};
 function rollGear(r){let i=RAR_ORD.indexOf(r);for(;i>=0;i--){const pool=ITEMS.filter(x=>x.r===RAR_ORD[i]&&BH_K.includes(x.k));if(pool.length)return pool[fcRnd(pool.length)].id}return 'bhs_black'}

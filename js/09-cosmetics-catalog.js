@@ -17,10 +17,10 @@ const SOLID_NC=[['white','White','#FFFFFF'],['silver','Silver','#C9CFD6'],['red'
   /* v340 (owner): only Legendary (Diamond) and Mythical (Inferno) badges exist; Bronze/Silver/Gold/Platinum were removed. Owned copies of removed ones just stop showing. */
   for(const [ik,[inm]] of Object.entries(BADGE_IC))for(const [mk,mn,r,c1,c2] of METALS)if(r==='l'||r==='m')add({id:`bd_${ik}_${mk}`,k:'badge',r,n:`${mn} ${inm}`,d:`${mn} ${inm.toLowerCase()} next to your name.`,ic:ik,m:[c1,c2]});
   /* collection milestones (exclusive, never in packs) */
-  for(const [need,id,k,n,extra] of [[25,'mx_25','title','Collector',{}],[50,'mx_50','frame','Collector frame',{cg:'conic-gradient(#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',fc:['#9FF3FF','#B48CFF'],glow:1}],
+  for(const [need,id,k,n,extra] of [[25,'mx_25','name','Collector name',{grad:'linear-gradient(90deg,#FFC23D,#FFE9A8)'}],[50,'mx_50','frame','Collector frame',{cg:'conic-gradient(#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',fc:['#9FF3FF','#B48CFF'],glow:1}],
     [100,'mx_100','banner','Hall of Fame banner',{bg:'radial-gradient(ellipse at 50% -10%,rgba(255,236,170,.9),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 9px),linear-gradient(180deg,#3a2705,#0b0a12)'}],
     [150,'mx_150','name','Prism name',{grad:'linear-gradient(90deg,#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',anim:1}],[250,'mx_250','badge','Diamond Crown',{ic:'crown',m:['#9FF3FF','#3a7bd5']}],
-    [400,'mx_400','title','Completionist',{}],[600,'mx_600','cback','Prism card back',{cb:['#fff','#7c5cff','#14062e','#fff'],holo:1}]])
+    [400,'mx_400','badge','Completionist crown',{ic:'crown',m:['#FFE9A8','#FFC23D']}],[600,'mx_600','cback','Prism card back',{cb:['#fff','#7c5cff','#14062e','#fff'],holo:1}]])
     add(Object.assign({id,k,r:'m',ex:1,need,n,d:`Own ${need} cosmetics to unlock.`},extra));
 })();
 /* v254: the design cosmetics, built. Each kind is applied in one place:
@@ -122,7 +122,7 @@ const BH_K=['bhSleeve','bhPlate'];
     add({id:'bhp_t_'+k,k:'bhPlate',r,n:`Northfield "${txt}" back plate`,d:`A back plate that says ${txt}.`,bh:{c,c2,d:'solid',txt}});
 })();
 const ITEM=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
-const COS_K=['ball','frame','banner','name','cback','bubble','title','badge','theme','coin','icon','share','walkup','crest','lineup','field','jersey'];   /* owner Dec 5: avatar is gone, so back plates and arm sleeves (bhSleeve, bhPlate) are no longer cosmetics: not in the shop, Cosmetics tab or counts */
+const COS_K=['ball','frame','banner','name','cback','bubble','badge','theme','coin','icon','share','walkup','crest','lineup','field','jersey']/* owner Dec 9: titles removed */;   /* owner Dec 5: avatar is gone, so back plates and arm sleeves (bhSleeve, bhPlate) are no longer cosmetics: not in the shop, Cosmetics tab or counts */
 const PACKS={
   /* v400 (owner): Accessories pack: 3 pieces of bobblehead gear (arm sleeves, back plates), nothing else */
   gear:{n:'Accessories pack',c:3,tok:300,odds:{c:40,u:30,r:18,e:8,l:3,m:1},g:'',gear:1,off:1},   /* owner Dec 5: avatar removed, so no Accessories pack (kept defined for packs people already own) */

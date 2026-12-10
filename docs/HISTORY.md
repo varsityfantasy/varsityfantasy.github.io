@@ -262,3 +262,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1053: Bowl: players 10% smaller, linemen 10% closer together
 - v1054: Remove weekly Immortal (Top 25/Top 50/POTW) cards; new pack prices: Rookie 250, Pro 750, Player+Team 1000, Pick Your Team 1200, Champion 1750, Spotlight 2000, Hall of Fame 5000
 - v1055: Daily scores: 30 basketball finals (Dec 8-9), new SD basketball box scores, basketball collector queued
+- v1057: Locker redesign (cosmetics look card, boosts counters, binder pips); titles removed; Champion pack gift for Zed

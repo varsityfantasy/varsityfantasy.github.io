@@ -22,7 +22,7 @@ function cosStyle(id){const x=ITEM[id];if(!x)return '';
 const cbCls=id=>{const x=ITEM[id];return x?(x.cbs?' cb-s':'')+(x.holo?' cb_holo':''):''};
 function bdgHTML(id,sz){const x=ITEM[id];if(!x||x.k!=='badge')return '';const ic=BADGE_IC[x.ic];if(!ic)return '';
   return `<span class="bdg" style="--m1:${x.m[0]};--m2:${x.m[1]}${sz?`;width:${sz}px;height:${sz}px`:''}" title="${esc(x.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic[1]}" fill="color-mix(in srgb,var(--m1) 45%,transparent)" stroke="color-mix(in srgb,var(--m1) 75%,#fff)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></span>`}
-const titleOf=u=>{const t=eqOf(u,'title');return t?ITEM[t].n:''};
+const titleOf=u=>'';/* owner Dec 9: titles removed */
 /* ---- v254 design cosmetics: drawing them ---- */
 const itemSp=x=>!x.sp||x.sp===FG_SPORT;
 /* the app-wide ones live on <html>, so they apply on every page */

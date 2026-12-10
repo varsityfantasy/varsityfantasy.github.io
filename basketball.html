@@ -5117,6 +5117,56 @@ p.empty{border:0}
 /* owner Dec 8: darker look is the main theme. Selected tabs, segments and filter chips use the dark tint pill (as on Players/Scores); blue stays for live/links/YOU. */
 .pr-seg button[aria-pressed=true],.pr-sw button[aria-pressed=true],.me5 .me-pp.on,.me5 .me-pp[aria-pressed=true],.me5-tools .chip[aria-pressed=true],.lk-seg button[aria-selected="true"],.pr-bt[aria-pressed=true],body[data-view=groups] .wks .chip[aria-pressed="true"],.fg-seg .chip[aria-pressed=true],.mk-row .chip[aria-pressed=true],.tm-tabs .chip[aria-pressed=true],.gm-divs .chip[aria-pressed=true],.gpl .chip[aria-pressed=true],.lk-ty .chip[aria-pressed=true],.card>.qh .chips .chip[aria-pressed=true],.lg5-seg button[aria-selected="true"],.chips .chip[aria-pressed=true]{background:var(--tint)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important}
 .tk-wait{font-style:normal;opacity:.55;letter-spacing:.1em}
+
+/* ===== owner Dec 9: Locker redesign (cosmetics, boosts, binder) ===== */
+.lk-look{position:relative;overflow:hidden;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin:0 0 12px;min-height:96px}
+.lk-look-bn{position:absolute;inset:0;opacity:.9}
+.lk-look-bn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,26,.85),rgba(5,12,26,.25))}
+.lk-look-r{position:relative;display:flex;align-items:center;gap:14px;padding:18px 16px}
+.lk-look-t{display:flex;flex-direction:column;min-width:0}
+.lk-look-t small{font:800 .68rem var(--f-display);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.lk-look-t b{font:900 1.5rem/1.05 var(--f-display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-look-t span{font-size:.8rem;color:var(--muted)}
+.lk-items .lk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lk-it{padding:10px 6px 9px!important;border-radius:12px!important;border:1px solid var(--line)!important;border-bottom:3px solid var(--rc,var(--line))!important;border-top:1px solid var(--line)!important;background:var(--surface2)!important;box-shadow:none!important}
+.lk-it b{font:800 .74rem/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;text-align:center}
+.lk-it small{font:700 .62rem var(--f-display);text-transform:uppercase;letter-spacing:.06em}
+.lk-it.on{border-color:var(--accent)!important;border-bottom-color:var(--accent)!important}
+.lk-it.on::after{content:'';position:absolute;top:6px;right:6px;left:auto;width:16px;height:16px;border-radius:50%;transform:none;padding:0;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%231E1400' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.lk-now{border-bottom:0;padding:2px 0 4px}
+/* boosts */
+.bx-top{display:flex;align-items:baseline;gap:8px;padding:6px 2px 14px;flex-wrap:wrap}
+.bx-top>b{font:900 2.6rem/1 var(--f-display);color:var(--accent)}
+.bx-top>span{font:800 1rem var(--f-display);text-transform:uppercase;letter-spacing:.04em}
+.bx-get{margin-left:auto;font-size:.82rem;color:#6FA8FF}
+.bx-g{margin:0 0 16px}
+.bx-h{display:flex;flex-direction:column;gap:2px;margin:0 2px 8px}
+.bx-h h3{font:900 1.05rem var(--f-display);text-transform:uppercase;letter-spacing:.04em}
+.bx-h small{color:var(--muted);font-size:.78rem}
+.bx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bx-t{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i n" "nm nm" "d d";gap:4px 10px;align-items:center;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.bx-i{grid-area:i;opacity:.55}.bx-t.has .bx-i{opacity:1}
+.bx-n{grid-area:n;justify-self:end;font:900 1.9rem/1 var(--f-display);color:var(--muted)}
+.bx-t.has .bx-n{color:var(--ink)}
+.bx-nm{grid-area:nm;font:800 .9rem/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.bx-t small{grid-area:d;color:var(--muted);font-size:.74rem;line-height:1.3}
+/* binder */
+.bnd-h2{padding:4px 2px 12px}
+.bnd-sb{display:flex;align-items:baseline;gap:8px}
+.bnd-sb b{font:900 2.6rem/1 var(--f-display);color:var(--accent)}
+.bnd-sb span{font:800 1rem var(--f-display);text-transform:uppercase;letter-spacing:.04em}
+.bnd-h2 p{color:var(--muted);font-size:.85rem;line-height:1.4;margin:6px 0 12px}
+.bnd-h2 p b{color:var(--ink)}.bnd-h2 p b.gold{color:var(--accent)}
+.bnd-wrap .bnd-l{grid-template-columns:1fr;gap:6px}
+.bnd-s{padding:10px 12px!important;border-radius:12px!important;background:var(--surface)!important;border:1px solid var(--line)!important}
+.bnd-s.dn{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))!important}
+.bnd-t{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.bnd-t b{font:800 .95rem var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.bnd-t small{color:var(--muted);font-size:.72rem}
+.bnd-pp{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.bnd-pp u{height:6px;border-radius:2px;background:rgba(255,255,255,.1)}
+.bnd-pp u.on{background:#3D7BFF}
+.bnd-s.dn .bnd-pp u{background:var(--accent)}
 </style><style id="bb-theme">
 .bb-pre{display:flex;flex-direction:column;gap:4px;margin:12px 0;border-color:rgba(255,194,61,.45);background:radial-gradient(120% 100% at 0 0,rgba(255,194,61,.14),transparent 60%),var(--card,#132235)}
 .bb-pre b{font:800 1.15rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#FFC23D}.bb-pre span{opacity:.8}
@@ -5379,7 +5429,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1056 · Dec 9';</script>
+<script>const APP_BUILD='v1057 · Dec 10';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -7806,10 +7856,10 @@ const SOLID_NC=[['white','White','#FFFFFF'],['silver','Silver','#C9CFD6'],['red'
   /* v340 (owner): only Legendary (Diamond) and Mythical (Inferno) badges exist; Bronze/Silver/Gold/Platinum were removed. Owned copies of removed ones just stop showing. */
   for(const [ik,[inm]] of Object.entries(BADGE_IC))for(const [mk,mn,r,c1,c2] of METALS)if(r==='l'||r==='m')add({id:`bd_${ik}_${mk}`,k:'badge',r,n:`${mn} ${inm}`,d:`${mn} ${inm.toLowerCase()} next to your name.`,ic:ik,m:[c1,c2]});
   /* collection milestones (exclusive, never in packs) */
-  for(const [need,id,k,n,extra] of [[25,'mx_25','title','Collector',{}],[50,'mx_50','frame','Collector frame',{cg:'conic-gradient(#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',fc:['#9FF3FF','#B48CFF'],glow:1}],
+  for(const [need,id,k,n,extra] of [[25,'mx_25','name','Collector name',{grad:'linear-gradient(90deg,#FFC23D,#FFE9A8)'}],[50,'mx_50','frame','Collector frame',{cg:'conic-gradient(#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',fc:['#9FF3FF','#B48CFF'],glow:1}],
     [100,'mx_100','banner','Hall of Fame banner',{bg:'radial-gradient(ellipse at 50% -10%,rgba(255,236,170,.9),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 9px),linear-gradient(180deg,#3a2705,#0b0a12)'}],
     [150,'mx_150','name','Prism name',{grad:'linear-gradient(90deg,#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',anim:1}],[250,'mx_250','badge','Diamond Crown',{ic:'crown',m:['#9FF3FF','#3a7bd5']}],
-    [400,'mx_400','title','Completionist',{}],[600,'mx_600','cback','Prism card back',{cb:['#fff','#7c5cff','#14062e','#fff'],holo:1}]])
+    [400,'mx_400','badge','Completionist crown',{ic:'crown',m:['#FFE9A8','#FFC23D']}],[600,'mx_600','cback','Prism card back',{cb:['#fff','#7c5cff','#14062e','#fff'],holo:1}]])
     add(Object.assign({id,k,r:'m',ex:1,need,n,d:`Own ${need} cosmetics to unlock.`},extra));
 })();
 /* v254: the design cosmetics, built. Each kind is applied in one place:
@@ -7911,7 +7961,7 @@ const BH_K=['bhSleeve','bhPlate'];
     add({id:'bhp_t_'+k,k:'bhPlate',r,n:`Northfield "${txt}" back plate`,d:`A back plate that says ${txt}.`,bh:{c,c2,d:'solid',txt}});
 })();
 const ITEM=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
-const COS_K=['ball','frame','banner','name','cback','bubble','title','badge','theme','coin','icon','share','walkup','crest','lineup','field','jersey'];   /* owner Dec 5: avatar is gone, so back plates and arm sleeves (bhSleeve, bhPlate) are no longer cosmetics: not in the shop, Cosmetics tab or counts */
+const COS_K=['ball','frame','banner','name','cback','bubble','badge','theme','coin','icon','share','walkup','crest','lineup','field','jersey']/* owner Dec 9: titles removed */;   /* owner Dec 5: avatar is gone, so back plates and arm sleeves (bhSleeve, bhPlate) are no longer cosmetics: not in the shop, Cosmetics tab or counts */
 const PACKS={
   /* v400 (owner): Accessories pack: 3 pieces of bobblehead gear (arm sleeves, back plates), nothing else */
   gear:{n:'Accessories pack',c:3,tok:300,odds:{c:40,u:30,r:18,e:8,l:3,m:1},g:'',gear:1,off:1},   /* owner Dec 5: avatar removed, so no Accessories pack (kept defined for packs people already own) */
@@ -7993,7 +8043,7 @@ function cosStyle(id){const x=ITEM[id];if(!x)return '';
 const cbCls=id=>{const x=ITEM[id];return x?(x.cbs?' cb-s':'')+(x.holo?' cb_holo':''):''};
 function bdgHTML(id,sz){const x=ITEM[id];if(!x||x.k!=='badge')return '';const ic=BADGE_IC[x.ic];if(!ic)return '';
   return `<span class="bdg" style="--m1:${x.m[0]};--m2:${x.m[1]}${sz?`;width:${sz}px;height:${sz}px`:''}" title="${esc(x.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic[1]}" fill="color-mix(in srgb,var(--m1) 45%,transparent)" stroke="color-mix(in srgb,var(--m1) 75%,#fff)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></span>`}
-const titleOf=u=>{const t=eqOf(u,'title');return t?ITEM[t].n:''};
+const titleOf=u=>'';/* owner Dec 9: titles removed */
 /* ---- v254 design cosmetics: drawing them ---- */
 const itemSp=x=>!x.sp||x.sp===FG_SPORT;
 /* the app-wide ones live on <html>, so they apply on every page */
@@ -8249,16 +8299,15 @@ function bndHTML(){const u=ME.uid,all=bndSchools(),N=UI.bndN||12,q=(UI.bndQ||'')
   const rows=all.map(sc=>({sc,h:bndHave(u,sc),d:bndDone(u,sc)})).map(x=>Object.assign(x,{rdy:!x.d&&x.h.have>=BND_PL})).filter(x=>!q||x.sc.toLowerCase().includes(q)).sort((a,b)=>(b.rdy-a.rdy)||(b.d-a.d)||(Math.min(BND_PL,b.h.have)-Math.min(BND_PL,a.h.have))||a.sc.localeCompare(b.sc));
   const nd=all.filter(sc=>bndDone(u,sc)).length,open=UI.bndO&&all.includes(UI.bndO)?UI.bndO:'';
   const cl=sc=>`<button type="button" class="btn sm" data-act="bndGo" data-v="${esc(sc)}">Claim ${BND2_TOK.toLocaleString()} tokens</button>`;
-  const card=x=>{const n=Math.min(BND_PL,x.h.have),p=n/BND_PL*100;return `<button type="button" class="bnd-s ${x.d?'dn':''}" data-act="bndOpen" data-v="${esc(x.sc)}" aria-pressed="${open===x.sc}">${slogo(x.sc,34)}<span><b>${esc(x.sc)}</b><small class="muted">${x.d?'Set complete ✓':x.rdy?'Ready to claim · '+n+'/'+BND_PL:n+'/'+BND_PL+' players'}</small><i class="bnd-b"><u style="width:${x.d?100:p}%"></u></i></span></button>`};
+  const card=x=>{const n=Math.min(BND_PL,x.h.have),p=n/BND_PL*100;return `<button type="button" class="bnd-s ${x.d?'dn':''}" data-act="bndOpen" data-v="${esc(x.sc)}" aria-pressed="${open===x.sc}">${slogo(x.sc,34)}<span class="bnd-t"><b>${esc(x.sc)}</b><small>${x.d?'Complete':x.rdy?'Ready to claim':n+' of '+BND_PL}</small><i class="bnd-pp" aria-hidden="true">${Array.from({length:BND_PL},(_,k)=>`<u class="${x.d||k<n?'on':''}"></u>`).join('')}</i></span></button>`};   /* owner Dec 9: binder pips */
   let det='';if(open){const h=bndHave(u,open),d=bndDone(u,open),own=id=>cardR(u,id),ids=h.ids.slice().sort((a,b)=>(!!own(b))-(!!own(a)));
     det=`<section class="card bnd-d"><div class="qh"><h3>${slogo(open,28)} ${esc(open)} set</h3><span class="muted">${Math.min(BND_PL,h.have)}/${BND_PL}</span></div>
       <p class="muted">${d?`Set complete. ${bnd2Of(u)[open]?`You got ${BND2_TOK.toLocaleString()} tokens.`:'Your reward was paid when you finished it.'}`:`Own ${BND_PL} different ${esc(open)} players, any version, then claim ${BND2_TOK.toLocaleString()} tokens. Once per team. You own ${h.have} of ${h.ids.length}.`}</p>
       ${!d&&h.have>=BND_PL?`<div class="gbtns">${cl(open)}</div>`:''}
       <div class="bnd-g">${ids.map(id=>{const c=cardInfo(id),r=own(id),on=!!r;return `<div class="bnd-c ${on?'on':''}" style="--rc:${on?RAR[r].c:'#566'}">${on?cardArt(id,r,70):`<span class="tcard bnd-e" style="width:55px;height:70px">?</span>`}<b>${esc(c.name)}</b><small class="muted">${esc((c.sub||'').split(' · ')[0])}</small>${on?`<small style="color:${RAR[r].c}">${RAR[r].n}</small>`:'<small class="muted">Missing</small>'}</div>`}).join('')}</div></section>`}
-  return `<section class="card bnd-h"><div class="qh"><h3>Card Binder</h3><span class="muted">${nd} of ${all.length} teams</span></div>
-    <p class="muted">A set is one team. Own <b>${BND_PL} different players</b> from a team (any version) to complete it, then claim <b>${BND2_TOK.toLocaleString()} tokens</b>. Each team pays once. Tokens have no cash value.</p>
+  return `<section class="bnd-h2"><div class="bnd-sb"><b>${nd}</b><span>of ${all.length} teams complete</span></div><p>Own <b>${BND_PL} different players</b> from a team, any version, to fill its page. Each full page pays <b class="gold">${BND2_TOK.toLocaleString()} tokens</b>, once per team.</p>
     <label class="fld"><span>Find a team</span><input id="bnd-q" type="search" value="${esc(UI.bndQ||'')}" placeholder="School name" autocomplete="off"></label></section>${det}
-    <section class="card"><div class="bnd-l">${rows.slice(0,N).map(card).join('')||'<p class="empty">No team matches.</p>'}</div>${rows.length>N?`<button class="btn ghost" data-act="bndMore">Show more (${rows.length-N})</button>`:''}</section>`}
+    <section class="bnd-wrap"><div class="bnd-l">${rows.slice(0,N).map(card).join('')||'<p class="empty">No team matches.</p>'}</div>${rows.length>N?`<button class="btn ghost" data-act="bndMore">Show more (${rows.length-N})</button>`:''}</section>`}
 /* ---------- Duo cards and parlays (v401, owner) ----------
    A Duo card is double sided: two teammates on one card (it flips between them). Every school has DUO_N duos, made from pairs of its
    top 3 players (by season fantasy points). Duos only drop from the Duo pack; a duo's rarity is its better player's overall band (owner Nov 29).
@@ -9529,7 +9578,8 @@ const CARD_FIX=[{id:'zh-ig',who:ZH,name:'Isaiah Garcia',school:'Bishop\'s',r:'l'
   {id:'is-lx',who:/^\s*isaac\s+smedra\s*$/i,rar:['x','l']},
   {id:'no-sc-1',who:/^/,sp:1},   /* v453 (owner, Nov 11): every special card (sc:) removed from every account's locker, once per account on its next open */   /* v409 (owner): every Immortal and Legendary card removed from Isaac Smedra */
   {id:'ab-tok-1',who:AB,tok:-2794},   /* v555 (owner, Nov 16): take 2,794 tokens from Ari Borkar */
-  {id:'zh-rk-1',who:ZH,gp:'rookie',m:'A Rookie pack to test with'},   /* v554 (owner asked for one to test) */
+  {id:'zh-rk-1',who:ZH,gp:'rookie',m:'A Rookie pack to test with'},
+  {id:'zh-champ-1209',who:ZH,gp:'champs',m:'A Champion pack from Varsity'},   /* owner Dec 9 */   /* v554 (owner asked for one to test) */
   {id:'ab-duo-1',who:AB,gp:'duo'},{id:'ab-spot-1',who:AB,gp:'spot'},{id:'ab-spot-2',who:AB,gp:'spot'},{id:'se-all-1',who:ABZH,gp:'alls',m:'Here’s all of the new special edition cards'},{id:'se-all-2',who:AB,gp:'alls',m:'Here’s another Special Edition pack'},{id:'se-all-3',who:AB,gp:'alls',m:'Here’s a new Special Edition pack'},{id:'zh-spot-1',who:ZH,gp:'spot',m:'Here’s a Spotlight pack with the new special player cards'}];   /* v408 (owner): Ari Borkar gets a free Duo pack (a gift pack in the Shop) */   /* v366 (owner): Max London gets another welcome pack */   /* v353: Zed gets another welcome pack */   /* v350: Ari and Zed get a new welcome pack */
 function cardFix(){const u=ME.uid;if(!u||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline'||!S.loaded.picks||!S.loaded.profiles)return;
   const nmU=String((myProfile()||{}).name||''),old=invOf(u),rv=Object.assign({},(old.fr||{}).rv),gp=Object.assign({},(old.fr||{}).gp),cards=Object.assign({},old.cards),own=cardsOf(u),patch={};let n=0,ng=0;
@@ -9793,7 +9843,7 @@ function viewLocker(){
       walkup:`<span class="ia ia-wu" style="width:72px;height:48px"><b>ON THE CLOCK</b></span>`,crest:`<span class="ia" style="width:48px;height:48px"><span class="av" style="--h:210;width:36px;height:36px;font-size:13px">VS</span></span>`,
       lineup:`<span class="ia ia-lu" style="width:72px;height:48px"><span class="lg-card"><b>QB</b></span><span class="lg-card"><b>RB</b></span></span>`,field:`<span class="ia ia-bn" style="width:58px;height:48px;background:${FG_SPORT==='bb'?'linear-gradient(90deg,#c98a45,#b87a3a)':'repeating-linear-gradient(0deg,#1c6c37 0 8px,#16572b 8px 16px)'}"></span>`,
       jersey:`<span class="ia ia-jy" style="width:48px;height:48px"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M8 3l-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3c-1 2-3 2-4 2s-3 0-4-2z" fill="#2F6BFF" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`};
-    const KINDS=[['banner','Banners','No banner'],['frame','Frames','No frame'],['name','Name colours','Standard'],['title','Titles','No title'],['badge','Badges','No badge'],['theme','App themes','Varsity'],['coin','Token coins','Gold'],['icon','App icons','Standard'],['share','Share cards','Varsity'],['crest','League crests','No crest'],['lineup','Lineup cards','Standard'],['walkup','Draft walk-ups','Standard'],['field',FG_SPORT==='bb'?'Courts':'Fields','Standard'],['jersey','Jerseys','Position colours'],['cback','Card backs','Standard'],['bubble','Chat bubbles','Standard'],['ball','Ball skins','Standard ball']];
+    const KINDS=[['banner','Banners','No banner'],['frame','Frames','No frame'],['name','Name colours','Standard'],['badge','Badges','No badge'],['theme','App themes','Varsity'],['coin','Token coins','Gold'],['icon','App icons','Standard'],['share','Share cards','Varsity'],['crest','League crests','No crest'],['lineup','Lineup cards','Standard'],['walkup','Draft walk-ups','Standard'],['field',FG_SPORT==='bb'?'Courts':'Fields','Standard'],['jersey','Jerseys','Position colours'],['cback','Card backs','Standard'],['bubble','Chat bubbles','Standard'],['ball','Ball skins','Standard ball']];
     const kk=KINDS.find(x=>x[0]===UI.lkK)||KINDS[0],k=kk[0],cur=eq[k],onlyOwn=true,N=UI.lkN||30;
     const own=cosOwnCount(ME.uid),MS=ITEMS.filter(x=>x.ex&&x.need).sort((p,q)=>p.need-q.need),next=MS.find(x=>own<x.need);
     const sets=PALS.map(([pk,pn,a,b2])=>{const ids=SET_IDS[pk]||[],have=ids.filter(i=>invHas(ME.uid,i)).length;return {pk,pn,a,b:b2,have,tot:ids.length}}).sort((p,q)=>q.have/q.tot-p.have/p.tot).slice(0,4);
@@ -9810,13 +9860,18 @@ function viewLocker(){
     if(onlyOwn)list=list.filter(x=>invHas(ME.uid,x.id));
     const shown=list.slice(0,N);
     const curItem=cur&&invHas(ME.uid,cur)?ITEM[cur]:null;
-    body=`<section class="card lk-items">${kinds}<div class="lk-now"><span class="lk-now-a">${curItem?itemArt(cur,64):dflt[k]}</span><div><small class="muted">Equipped ${esc(kk[1].toLowerCase())}</small><b>${curItem?esc(curItem.n):kk[2]}</b>${curItem?`<small style="color:${RAR[curItem.r].c};font-weight:800">${RAR[curItem.r].n}</small>`:''}</div><span class="muted lk-cnt">${list.length} found</span></div>
+    const pr=myProfile()||{},bnE=eqOf(ME.uid,'banner');
+    const look=`<section class="lk-look">${bnE?`<div class="lk-look-bn bn ${bnE}" style="${cosStyle(bnE)}" aria-hidden="true"></div>`:''}<div class="lk-look-r">${av(pr.name||'You',pr.school||'',58,ME.uid)}<div class="lk-look-t"><small>Your look</small><b>${nmC(ME.uid,esc(pr.name||'You'))}</b><span>${esc(pr.school||'')}</span></div></div></section>`;   /* owner Dec 9: cosmetics page redesign */
+    body=look+`<section class="card lk-items">${kinds}<div class="lk-now"><span class="lk-now-a">${curItem?itemArt(cur,64):dflt[k]}</span><div><small class="muted">Equipped ${esc(kk[1].toLowerCase())}</small><b>${curItem?esc(curItem.n):kk[2]}</b>${curItem?`<small style="color:${RAR[curItem.r].c};font-weight:800">${RAR[curItem.r].n}</small>`:''}</div><span class="muted lk-cnt">${list.length} found</span></div>
       <div class="lk-grid"><button class="lk-it ${!cur||!invHas(ME.uid,cur)?'on':''}" data-act="lkEq" data-k="${k}" data-v="">${dflt[k]}<b>${kk[2]}</b><small class="muted">Default</small></button>
       ${shown.map(x=>{const o=invHas(ME.uid,x.id);return `<button class="lk-it r-${x.r} ${cur===x.id&&o?'on':''} ${o?'':'lock'}" style="--rc:${RAR[x.r].c}" data-act="lkEq" data-k="${k}" data-v="${x.id}" ${o?'':'disabled'} title="${esc(x.d)}">${itemArt(x.id,48)}<b>${esc(x.n)}</b><small style="color:${RAR[x.r].c}">${o?RAR[x.r].n:'Locked · '+RAR[x.r].n}</small>${x.ex&&!o?`<small class="ex">${x.need?'Own '+x.need+' cosmetics':'Complete the team set'}</small>`:''}</button>`}).join('')}</div>
       ${list.length?'':`<p class="empty">No ${kk[1].toLowerCase()} yet. Open packs in the <a href="#shop">Shop</a> to find them.</p>`}${list.length>N?`<button class="btn ghost" data-act="lkMore">Show more (${list.length-N})</button>`:''}${k==='ball'?`<p class="hint">The golden ball from a 7-day streak still shows over any skin while your streak is alive.</p>`:''}</section>`+col;
   }else{
-    body=`<section class="card"><div class="qh"><h3>Boosts & perks</h3></div><div class="lk-list">${ITEMS.filter(x=>x.k==='perk'||x.k==='tboost').map(x=>`<div class="lk-row">${itemArt(x.id,42)}<span><b>${esc(x.n)}</b><small class="muted">${esc(x.d)}</small></span><b class="lk-n">${invLeft(ME.uid,x.id)}</b></div>`).join('')}</div>
-      <p class="muted">Token boosts go on a Pick ’em or player prop pick from the pick itself, before the game starts. Perks show up in the game they belong to.</p></section>`;
+    /* owner Dec 9: Boosts page redesign: scoreboard counters, grouped by where you use them */
+    const bt=x=>{const n=invLeft(ME.uid,x.id);return `<div class="bx-t ${n?'has':''}"><span class="bx-i">${itemArt(x.id,34)}</span><b class="bx-n">${n}</b><b class="bx-nm">${esc(x.n)}</b><small>${esc(x.d)}</small></div>`};
+    const grp=(k,h,p)=>{const L=ITEMS.filter(x=>x.k===k);return L.length?`<section class="bx-g"><div class="bx-h"><h3>${h}</h3><small>${p}</small></div><div class="bx-grid">${L.map(bt).join('')}</div></section>`:''};
+    const tot=ITEMS.filter(x=>x.k==='perk'||x.k==='tboost').reduce((a,x)=>a+invLeft(ME.uid,x.id),0);
+    body=`<section class="bx-top"><b>${tot}</b><span>boost${tot===1?'':'s'} ready</span><a href="#shop" class="bx-get">Get more in the Shop</a></section>`+grp('tboost','For your picks','Add one to a Pick ’em or prop pick before the game starts.')+grp('perk','In the games','Used automatically in the game it belongs to.');
   }
   return `<div class="hd-row">${meBack()}${head}</div>`+lkShelf()+lkNote()+top+tabs+body;   /* v487 (owner): the big My Cards button is now the first tab of the strip */
 }

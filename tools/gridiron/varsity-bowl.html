@@ -263,7 +263,7 @@ function nameTags(){const S=G.pl;let al=1;if(G.phase==='play'&&S)al=clamp((S.sna
   else{rect(tx,ty,w,h,'rgba(0,0,0,.28)');txt3(nm,tx+2,ty+1,'rgba(255,255,255,.78)')}};
  me.forEach(p=>one(p,true));g.restore()}
 /* ---------- plays (route points are offsets in px from the start spot, x forward, y down) ---------- */
-const PS=.78;
+const PS=.70;/* owner Dec 9: players 10% smaller (was .78) */
 /* plays (owner, Nov 19): real concepts with spacing; every receiver finishes in his own part of the field (tools: /tmp check, min 34 px apart) */
 const PLAYS=[
  {id:'fourv',fm:'TRIPS R',n:'FOUR VERTS',k:'pass',r:{wr0:[[220,0]],wr1:[[220,0]],wr2:[[30,0],[200,-4]],te:[[30,0],[200,-16]],rb:[[12,18],[38,30]]}},
@@ -925,7 +925,7 @@ function setupPlay(pl){
  S.dp=dbPlan(pl);S.blitz=pl.k==='pass'&&Math.random()<S.dp.bz;const fD=G.forceDef;G.forceDef=null;if(fD)S.blitz=fD.blitz;
  const olo=rosOl();
  P={ol:[],dl:[],lb:[],cb:[],s:[],rc:[],all:[]};
- for(let i=0;i<5;i++)P.ol.push(mkP('ol',0,los-7,CY-28+i*14,olo,'OL'))/* owner Dec 2: linemen packed in (was 17 apart); they drift out a little once the play starts */;
+ for(let i=0;i<5;i++)P.ol.push(mkP('ol',0,los-7,CY-25.2+i*12.6,olo,'OL'))/* owner Dec 9: 10% closer (was 14); Dec 2: was 17; they drift out a little once the play starts */;
  S.sg=pl.tr==='give'||Math.random()<.5;/* v781: a drawn handoff always comes from the gun, so the mesh spot is where you drew it */P.qb=mkP('qb',0,los-(S.sg?46:15),CY,R.qb.o,R.qb.n);setQ(P.qb,R.qb);P.qb.spd=(44+24*P.qb.q.spd)*SPD;
  /* owner Nov 27: RB right beside the QB in the gun, a step behind him under center */P.rb=mkP('rb',0,S.sg?los-46:los-34,S.sg?CY+16:CY+18,R.rb.o,R.rb.n);P.te=mkP('te',0,los-4,CY+50,R.te.o,R.te.n);
  P.wr0=mkP('wr',0,los-3,14,R.wr[0].o,R.wr[0].n);P.wr1=mkP('wr',0,los-3,FH-14,R.wr[1].o,R.wr[1].n);P.wr2=mkP('wr',0,los-12,38,R.wr[2].o,R.wr[2].n);setQ(P.rb,R.rb);setQ(P.te,R.te);setQ(P.wr0,R.wr[0]);setQ(P.wr1,R.wr[1]);setQ(P.wr2,R.wr[2]);
@@ -942,7 +942,7 @@ function setupPlay(pl){
   r.rt=(pl.r[r.key]||[]).map(q=>({x:r.x0+e[0]+q[0]*.95,y:clamp(r.y0+e[1]+q[1]*.95,8,FH-8)}));
   let L=0,px=r.x0,py=r.y0;r.mo.forEach(q=>{L+=Math.hypot(q.x-px,q.y-py);px=q.x;py=q.y});
   const v=r.spd*(pl.mo.t==='JET'?1.45:pl.mo.t==='ORBIT'?1.25:1.05);S.mo={r,v,i:0,t:pl.mo.t,T:.25+L/v+(pl.mo.t==='SHIFT'?.4:0)}}
- const dl=[-28,-9,9,28],lbY=[-66,0,66];
+ const dl=[-25,-8,8,25]/* owner Dec 9: 10% closer */,lbY=[-66,0,66];
  const dm=()=>dO+rnd(-6,6);
  dl.forEach(d=>{const p=mkP('dl',1,los+10,CY+d,dm(),'DL');p.spd=(54+26*p.a)*SPD;P.dl.push(p)});
  lbY.forEach(d=>{const p=mkP('lb',1,los+24,CY+d,dm(),'LB');p.spd=(56+26*p.a)*SPD;P.lb.push(p)});

@@ -259,3 +259,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1050: Varsity Bowl: midfield logo is one clean circle (team-color ring, logo clipped round)
 - v1051: Every player has a card: packs pull from your own section only (San Diego pulls San Diego, San Francisco pulls San Francisco), team packs and Pick Your Team too; Portal shows your section's cards; any section's cards play on My Team
 - v1052: School picker: each section lists only its own schools (no repeats like 3 Mandarins); different schools with the same name show their state
+- v1053: Bowl: players 10% smaller, linemen 10% closer together

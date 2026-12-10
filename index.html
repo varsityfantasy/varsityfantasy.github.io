@@ -3350,6 +3350,7 @@ section.card.sh-top{gap:0;padding:16px 16px 14px;border:0;border-radius:16px;bac
 @media (hover:hover){.sh-links>a:hover,.sh-links>button:hover{border-color:#2a4374}}
 .sh-links svg{color:var(--ink);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sh-links small{font:500 11px/1 var(--f-body);color:var(--muted);text-transform:none;letter-spacing:0}
+.sx-30{margin:8px 0 0;font:400 12px/1.3 var(--f-body);color:var(--muted)}.sx-30 b{color:var(--ink);font-weight:600}
 /*@file css/12-walkout-duos-parlays.css*/
 .av.avf.f_gold{box-shadow:inset 0 0 0 3.5px #F2BE2C,0 0 10px rgba(255,210,63,.6)!important}
 .av.avf.f_plat{box-shadow:inset 0 0 0 3.5px #DCE3EC,0 0 8px rgba(255,255,255,.4)!important}
@@ -5363,7 +5364,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1042 · Dec 9';</script>
+<script>const APP_BUILD='v1043 · Dec 9';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -8150,7 +8151,9 @@ const invBonus=u=>{const v=invOf(u);return (+v.dup||0)-(+v.sp||0)+(+v.tp||0)+(+v
 /* free packs: the Welcome pack (shown as 'Welcome pack'), plus one Rookie pack for every 7 days you play the daily challenge */
 /* packs given to an account by the owner (v346): inv.fr.gp={id:{t:'god'}} lists them, inv.fr.gpo={id:1} marks the ones already opened */
 const giftPacks=u=>{const f=invOf(u).fr||{},o=f.gpo||{};return Object.keys(f.gp||{}).filter(id=>!o[id]&&PACKS[(f.gp[id]||{}).t]).map(id=>({id,type:f.gp[id].t,m:f.gp[id].m||''})).sort((x,y)=>(y.type==='alls')-(x.type==='alls'))};   /* v428 (owner): Special Edition packs come first */
-function freePacks(u){const v=invOf(u),fr=v.fr||{},d=+fgRec(u).days||0;return (fr.st?0:1)+Math.max(0,Math.floor(d/7)-(+fr.d7||0))}
+/* owner (Dec 9): every 7 days of daily play = a Pro pack (was Rookie), every 30 days = a Champion pack (fr.d30 counts the ones opened) */
+function streakPacks(u){const fr=invOf(u).fr||{},d=+fgRec(u).days||0;return {pro:Math.max(0,Math.floor(d/7)-(+fr.d7||0)),champ:Math.max(0,Math.floor(d/30)-(+fr.d30||0))}}
+function freePacks(u){const fr=invOf(u).fr||{},k=streakPacks(u);return (fr.st?0:1)+k.pro+k.champ}
 function rollRarity(odds,floor){const ord=RAR_ORD,tot=ord.reduce((a,k)=>a+(+odds[k]||0),0)||100;let x=fcRnd(10000)/10000*tot,acc=0,r=ord.find(k=>odds[k]>0)||'c';for(const k of ord){acc+=odds[k]||0;if(x<acc){r=k;break}}
   if(floor&&ord.indexOf(r)<ord.indexOf(floor))r=floor;return r}
 /* ---------- Player and team cards (v246) ----------
@@ -8863,7 +8866,8 @@ async function packOpen(type,how,day,team){
   if(P.team&&!team){ptSheet(type,how,day);return}
   if(ME.mode==='readonly'||ME.mode==='offline'){say('Can’t open packs right now.');return}
   if(how==='duog'&&!dgCan()){say('You already opened your Duo gift.');return}
-  if(how==='free'&&freePacks(ME.uid)<1){say('No free packs right now.');return}
+  if(how==='free'&&(type==='rookie'?!!(invOf(ME.uid).fr||{}).st:streakPacks(ME.uid).pro<1)){say('No free packs right now.');return}
+  if(how==='free30'&&streakPacks(ME.uid).champ<1){say('No free packs right now.');return}
   if(how==='ad'&&((invOf(ME.uid).fr||{}).ad===TODAY())){say('You already got today’s free pack. Come back tomorrow.');return}
   if(how==='dglb'&&!dgPrizes(ME.uid).some(x=>x.g+'|'+x.day===day&&x.type===type)){say('That prize was already opened.');return}
   if(how==='lb'&&!fgPrizes(ME.uid).some(x=>x.day===day&&x.type===type)){say('That prize was already opened.');return}
@@ -8890,7 +8894,8 @@ async function packOpen(type,how,day,team){
     const was=Math.max(+it[id]||0,invHas(ME.uid,id)),isDup=isCos(id)&&was>0;if(isDup)dup+=RAR[r].dup;else it[id]=(+it[id]||0)+1;got.push({id,r,dup:isDup})}
   const patch=Object.assign({it,n:(+v.n||0)+1},pkTrack(v,type,how==='own'?ownHow(day):how));if(gotCard)patch.cards=cards;
   if(dup)patch.dup=(+v.dup||0)+dup;
-  if(how==='free'){const fr=Object.assign({},v.fr);if(!fr.st)fr.st=NOW();else fr.d7=(+fr.d7||0)+1;patch.fr=fr}
+  if(how==='free'){const fr=Object.assign({},v.fr);if(type==='rookie'&&!fr.st)fr.st=NOW();else fr.d7=(+fr.d7||0)+1;patch.fr=fr}
+  if(how==='free30'){patch.fr=Object.assign({},v.fr,{d30:(+(v.fr||{}).d30||0)+1})}
   if(how==='ad'){patch.fr=Object.assign({},v.fr,{ad:TODAY()})}
   if(how==='own')patch.own=ownDec(v,day);
   if(how==='duog'){patch.fr=Object.assign({},v.fr,{duog:NOW()})}
@@ -8979,7 +8984,8 @@ function lkPackSrc(u){const L=[],ord=['','1st','2nd','3rd'],add=(type,lab,go)=>{
   try{bkPrizes(u).forEach(x=>add(x.type,ord[x.place]+' place · Bracket',()=>packOpen(x.type,'bk','bk')))}catch(_){}
   try{cupPrizes(u).forEach(x=>add(x.type,'Top scorer · School Cup',()=>packOpen(x.type,'cup',String(x.w))))}catch(_){}
   try{refPacks(u).forEach(x=>add(x.type,'Invite reward',()=>packOpen(x.type,'ref',x.id)))}catch(_){}
-  try{const n=freePacks(u);for(let i=0;i<n;i++)add('rookie','Free',()=>packOpen('rookie','free'))}catch(_){}
+  try{const fr=invOf(u).fr||{},k=streakPacks(u);if(!fr.st)add('rookie','Free',()=>packOpen('rookie','free'));
+    for(let i=0;i<k.pro;i++)add('player','7-day streak',()=>packOpen('player','free'));for(let i=0;i<k.champ;i++)add('champs','30-day streak',()=>packOpen('champs','free30'))}catch(_){}
   try{ownPacks(u).forEach(x=>{for(let i=0;i<x.n;i++)add(x.type,ownHow(x.key)==='ad'?'Free · from a video':'Bought',()=>PACKS[x.type].pick?pkpBuy(0,x.type,x.key):packOpen(x.type,'own',x.key))})}catch(_){}
   return L}
 function lkOpenType(type){if(Date.now()-(lkOpenType.at||0)<1500)return;lkOpenType.at=Date.now();/* a double tap on a tile with 2+ packs opened two stacked reveals */try{const x=lkPackSrc(ME.uid).find(p=>p.type===type);if(x)x.go();else render()}catch(e){console.error(e)}}
@@ -9724,7 +9730,7 @@ function viewShop(){
   if(!can)return `<div class="hd-row">${head}</div>`+'<p class="empty">Log in to get packs.</p>';
   const v=invOf(ME.uid),bal=bank(ME.uid);
   let body='';
-    const fd=(+fgRec(ME.uid).days||0)%7,adDone=(v.fr||{}).ad===TODAY();
+    const dd=(+fgRec(ME.uid).days||0)%30,fd=(+fgRec(ME.uid).days||0)%7,adDone=(v.fr||{}).ad===TODAY();
     const myLg=myGroups().filter(g=>g.ownerId===ME.uid);
     /* v1011 (owner, mockup C): ONE top card: big white balance, Invite as the only gold action (growth), the daily free pack as a
        dark secondary, a thin 7-step Rookie streak; Gift, Locker and Transfer portal drop to a quiet link row under it */
@@ -9732,7 +9738,7 @@ function viewShop(){
     const inv=refQ()?`<div class="sx-inv"><div class="sx-row"><span class="sx-ic">${svg('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/>',22)}</span><div><b>Invite a friend</b><small>You both get <em>+${REF_PAY2.toLocaleString()} tokens</em> and a free ${esc(PACKS[REF_PK].n)} in ${REF_SPN[FG_SPORT]}.</small></div></div><button class="btn sx-go" data-act="refShare">Invite a friend</button></div>`:'';
     const ad=`<div class="sx-row sx-ad"><span class="sx-ic">${svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/>',22)}</span><div><b>${adDone?'Free pack opened':'Free pack ready'}</b><small>${adDone?'Back tomorrow for another.':'Watch a short video. Once a day.'}</small></div><button class="btn sx-ad-b${inv?'':' sx-go'}" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Tomorrow':'Watch ad'}</button></div>`;
     const top=`<section class="card sh-top"><span class="sx-l">Your tokens</span><b class="sx-n">${coinIc(ME.uid)}${Math.round(bal).toLocaleString()}</b>${inv}${ad}
-      <div class="sx-wk" aria-label="${fd} of 7 days to a free Rookie pack"><span>Streak</span><span class="sx-seg">${Array.from({length:7},(_,i)=>`<i${i<fd?' class="on"':''}></i>`).join('')}</span><span>${fd} of 7 to a Rookie pack</span></div></section>
+      <div class="sx-wk" aria-label="${fd} of 7 days to a free Pro pack"><span>Streak</span><span class="sx-seg">${Array.from({length:7},(_,i)=>`<i${i<fd?' class="on"':''}></i>`).join('')}</span><span>${fd} of 7 to a Pro pack</span></div><p class="sx-30">Day ${dd} of 30: a <b>Champion pack</b> at 30</p></section>
     <nav class="sh-links" aria-label="More">
       <button type="button" data-act="gfOpen">${svg('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5-1.5S10 9 12 9zM12 9c1.5-3 5-4 5-1.5S14 9 12 9z"/>',20)}Gift<small>to a friend</small></button>
       <a href="#locker">${svg('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M7.5 7h2M14.5 7h2M7.5 10h2M14.5 10h2M9 14v2M15 14v2"/>',20)}Locker<small>your items</small></a>
@@ -14538,10 +14544,11 @@ function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode!=='live'||!S.loaded.groups
   try{if(localStorage.getItem('vs-pushasked')||localStorage.getItem('vs-push')==='off')return}catch(_){return}
   const gs=myGroups(),justJoined=gs.some(g=>NOW()-(+g.members[ME.uid]||0)<30*6e4),cg=UI.view==='groups'&&typeof curGroup==='function'&&curGroup(),
     draftOpen=!!(cg&&cg.members&&cg.members[ME.uid]&&lgMode(cg)==='draft'&&['pending','live'].includes(draftInfo(cg).status));
-  if(!justJoined&&!draftOpen)return;
+  /* owner (Dec 9): alerts start on for everyone. Phones still need one tap to allow them, so we ask everyone after 90 seconds in the app (not only league players), and the button opens the phone's prompt directly */
+  if(!justJoined&&!draftOpen&&performance.now()<9e4)return;
   try{localStorage.setItem('vs-pushasked',String(NOW()))}catch(_){}
-  confirmBox(draftOpen?'Don’t miss your pick':'Get league alerts?',(draftOpen?'Get a phone alert when the draft starts and when you’re on the clock. ':'Get a phone alert when you’re on the clock, get a trade offer, win a waiver claim, win or lose, or have an empty lineup spot. ')+
-    (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'You choose which ones.'),'Choose alerts',()=>{UI.notifView='settings';openNotes()})}
+  confirmBox(draftOpen?'Don’t miss your pick':'Turn on alerts?',(draftOpen?'Get a phone alert when the draft starts and when you’re on the clock. ':'Your picks and props results, your school’s games, free packs, trades and your league. ')+
+    (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'All alerts start on. You can turn any of them off in Settings.'),iosNeedsHome()?'Show me how':'Turn on alerts',()=>{if(iosNeedsHome()){UI.notifView='settings';openNotes()}else ntPhoneAsk()})}
 function ntPush(seedOnly){try{if(seedOnly!==true)pushAskMaybe()}catch(_){}if(!ntPhoneOK()||!ME.uid)return;if(seedOnly!==true&&(inQuiet()||pushSrv()))return;const p=ntPrefs(),pc=pushCats(),notes=computeNotes().filter(x=>x.c&&p[x.c]!==false&&pc[x.c]===true),key=n=>n.c+'|'+n.text;
   let had=null;try{had=JSON.parse(localStorage.getItem('vs-pushed')||'null')}catch(_){}
   if(!had||seedOnly===true){try{localStorage.setItem('vs-pushed',JSON.stringify(notes.map(key).slice(-300)))}catch(_){}return}
@@ -16048,9 +16055,12 @@ async function createGroup(coll,name,stateKey){
 const lgBuyAsk=g=>{const b=+(g&&g.buy)||0;if(!b||(g.members||{})[ME.uid])return Promise.resolve(true);
   if(lgBal()<b){say(`${g.name} has a ${b.toLocaleString()}-token buy-in. You have ${lgBal().toLocaleString()}.`);return Promise.resolve(false)}
   return new Promise(res=>confirmBox('Join '+g.name+'?',`It has a <b>${b.toLocaleString()}-token</b> buy-in. The champion takes the pot. You get it back if you leave ${lgBackTxt(g)}.`,'Pay and join',()=>res(true),()=>res(false)))};
-async function lgAfterJoin(coll,id){if(coll!=='groups')return;let g=S.groups[id];
+async function lgAfterJoin(coll,id,asked){if(coll!=='groups')return;let g=S.groups[id];
   for(let i=0;i<20&&!g;i++){await new Promise(r=>setTimeout(r,150));g=S.groups[id]}
-  if(!g||!(+g.buy))return;if(await lgPay(Object.assign({id},g)))return;
+  if(!g||!(+g.buy))return;
+  /* owner (Dec 9): nobody stays in a buy-in league without accepting it. If the code was joined before we could show the buy-in, ask now; No = leave */
+  if(!asked&&!lgPaid(ME.uid,id)&&!(await lgBuyAsk(Object.assign({id},g)))){try{await leaveGroupDoc('groups',Object.assign({id},g))}catch(_){}UI.gi=null;say('You didn’t join '+g.name+'.');render();return}
+  if(await lgPay(Object.assign({id},g)))return;
   say(`${g.name} has a ${(+g.buy).toLocaleString()}-token buy-in. You have ${lgBal().toLocaleString()}.`);try{await leaveGroupDoc('groups',Object.assign({id},g))}catch(_){}}
 async function joinGroup(coll,code,stateKey,quiet){
   if(needJoin('join a league'))return;
@@ -16059,9 +16069,14 @@ async function joinGroup(coll,code,stateKey,quiet){
   const pre=Object.values(S[coll]||{}).find(x=>x&&x.code===code);   /* full already: say so and do not join */
   if(pre&&!(pre.members||{})[ME.uid]&&(pre.size||coll==='groups')&&Object.keys(pre.members||{}).length>=lgCap(pre)){say('That league is full ('+lgCap(pre)+' teams). Ask the commissioner to add spots.');return}
   if(pre&&!(await lgBuyAsk(pre)))return;
-  if(typeof SB!=='undefined'&&SB&&ME.mode==='live'){let r=null;try{r=await SB.rpc('join_league',{p_coll:DB.collection(coll).path,p_code:code})}catch(_){}
+  if(typeof SB!=='undefined'&&SB&&ME.mode==='live'){let r=null,asked=!!pre;const pc=DB.collection(coll).path;
+    /* the server refuses a buy-in league unless p_buy matches it (tools/sql/league_buyin_accept.sql); older servers only have the 2-argument join */
+    try{r=await SB.rpc('join_league',{p_coll:pc,p_code:code,p_buy:pre?(+pre.buy||0):0});
+      if(r&&r.error&&/function|PGRST202|could not find/i.test((r.error.message||'')+(r.error.code||'')))r=await SB.rpc('join_league',{p_coll:pc,p_code:code});
+      const m=r&&r.error&&/buy-in (\d+) not accepted/i.exec(r.error.message||'');
+      if(m){const b=+m[1];if(!(await lgBuyAsk({id:'',name:'this league',buy:b,ownerId:''})))return;asked=true;r=await SB.rpc('join_league',{p_coll:pc,p_code:code,p_buy:b})}}catch(_){}
     if(r&&r.error&&/full/i.test(r.error.message||'')){say('That league is full');return}
-    if(r&&!r.error){if(!r.data){if(quiet)return 'nf';say('No league found for that code');return}UI[stateKey]=r.data;UI.member=null;say('Joined the league');render();await lgAfterJoin(coll,r.data);return}}
+    if(r&&!r.error){if(!r.data){if(quiet)return 'nf';say('No league found for that code');return}UI[stateKey]=r.data;UI.member=null;say('Joined the league');render();await lgAfterJoin(coll,r.data,asked);return}}
   let snap;
   try{snap=await DB.collection(coll).where('code','==',code).get()}catch(_){say('Could not look that code up. Try again.');return}
   const d=snap.docs[0];
@@ -16071,7 +16086,7 @@ async function joinGroup(coll,code,stateKey,quiet){
   if((g.size||coll==='groups')&&Object.keys(g.members||{}).length>=lgCap(g)){say('That league is full ('+lgCap(g)+' teams). Ask the commissioner to add spots.');return}
   if(!pre&&!(await lgBuyAsk(g)))return;
   const ok=await act(()=>upsert(coll+'/'+d.id,{members:{[ME.uid]:NOW()}}),'Joined '+g.name);
-  if(ok){UI[stateKey]=d.id;UI.member=null;await lgAfterJoin(coll,d.id)}
+  if(ok){UI[stateKey]=d.id;UI.member=null;await lgAfterJoin(coll,d.id,true)}
 }
 document.addEventListener('submit',async e=>{
   e.preventDefault();

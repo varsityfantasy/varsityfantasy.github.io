@@ -51,7 +51,8 @@ async function packOpen(type,how,day,team){
   if(P.team&&!team){ptSheet(type,how,day);return}
   if(ME.mode==='readonly'||ME.mode==='offline'){say('Can’t open packs right now.');return}
   if(how==='duog'&&!dgCan()){say('You already opened your Duo gift.');return}
-  if(how==='free'&&freePacks(ME.uid)<1){say('No free packs right now.');return}
+  if(how==='free'&&(type==='rookie'?!!(invOf(ME.uid).fr||{}).st:streakPacks(ME.uid).pro<1)){say('No free packs right now.');return}
+  if(how==='free30'&&streakPacks(ME.uid).champ<1){say('No free packs right now.');return}
   if(how==='ad'&&((invOf(ME.uid).fr||{}).ad===TODAY())){say('You already got today’s free pack. Come back tomorrow.');return}
   if(how==='dglb'&&!dgPrizes(ME.uid).some(x=>x.g+'|'+x.day===day&&x.type===type)){say('That prize was already opened.');return}
   if(how==='lb'&&!fgPrizes(ME.uid).some(x=>x.day===day&&x.type===type)){say('That prize was already opened.');return}
@@ -78,7 +79,8 @@ async function packOpen(type,how,day,team){
     const was=Math.max(+it[id]||0,invHas(ME.uid,id)),isDup=isCos(id)&&was>0;if(isDup)dup+=RAR[r].dup;else it[id]=(+it[id]||0)+1;got.push({id,r,dup:isDup})}
   const patch=Object.assign({it,n:(+v.n||0)+1},pkTrack(v,type,how==='own'?ownHow(day):how));if(gotCard)patch.cards=cards;
   if(dup)patch.dup=(+v.dup||0)+dup;
-  if(how==='free'){const fr=Object.assign({},v.fr);if(!fr.st)fr.st=NOW();else fr.d7=(+fr.d7||0)+1;patch.fr=fr}
+  if(how==='free'){const fr=Object.assign({},v.fr);if(type==='rookie'&&!fr.st)fr.st=NOW();else fr.d7=(+fr.d7||0)+1;patch.fr=fr}
+  if(how==='free30'){patch.fr=Object.assign({},v.fr,{d30:(+(v.fr||{}).d30||0)+1})}
   if(how==='ad'){patch.fr=Object.assign({},v.fr,{ad:TODAY()})}
   if(how==='own')patch.own=ownDec(v,day);
   if(how==='duog'){patch.fr=Object.assign({},v.fr,{duog:NOW()})}
@@ -167,7 +169,8 @@ function lkPackSrc(u){const L=[],ord=['','1st','2nd','3rd'],add=(type,lab,go)=>{
   try{bkPrizes(u).forEach(x=>add(x.type,ord[x.place]+' place · Bracket',()=>packOpen(x.type,'bk','bk')))}catch(_){}
   try{cupPrizes(u).forEach(x=>add(x.type,'Top scorer · School Cup',()=>packOpen(x.type,'cup',String(x.w))))}catch(_){}
   try{refPacks(u).forEach(x=>add(x.type,'Invite reward',()=>packOpen(x.type,'ref',x.id)))}catch(_){}
-  try{const n=freePacks(u);for(let i=0;i<n;i++)add('rookie','Free',()=>packOpen('rookie','free'))}catch(_){}
+  try{const fr=invOf(u).fr||{},k=streakPacks(u);if(!fr.st)add('rookie','Free',()=>packOpen('rookie','free'));
+    for(let i=0;i<k.pro;i++)add('player','7-day streak',()=>packOpen('player','free'));for(let i=0;i<k.champ;i++)add('champs','30-day streak',()=>packOpen('champs','free30'))}catch(_){}
   try{ownPacks(u).forEach(x=>{for(let i=0;i<x.n;i++)add(x.type,ownHow(x.key)==='ad'?'Free · from a video':'Bought',()=>PACKS[x.type].pick?pkpBuy(0,x.type,x.key):packOpen(x.type,'own',x.key))})}catch(_){}
   return L}
 function lkOpenType(type){if(Date.now()-(lkOpenType.at||0)<1500)return;lkOpenType.at=Date.now();/* a double tap on a tile with 2+ packs opened two stacked reveals */try{const x=lkPackSrc(ME.uid).find(p=>p.type===type);if(x)x.go();else render()}catch(e){console.error(e)}}

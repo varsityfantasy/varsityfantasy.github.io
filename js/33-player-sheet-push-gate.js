@@ -125,10 +125,11 @@ function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode!=='live'||!S.loaded.groups
   try{if(localStorage.getItem('vs-pushasked')||localStorage.getItem('vs-push')==='off')return}catch(_){return}
   const gs=myGroups(),justJoined=gs.some(g=>NOW()-(+g.members[ME.uid]||0)<30*6e4),cg=UI.view==='groups'&&typeof curGroup==='function'&&curGroup(),
     draftOpen=!!(cg&&cg.members&&cg.members[ME.uid]&&lgMode(cg)==='draft'&&['pending','live'].includes(draftInfo(cg).status));
-  if(!justJoined&&!draftOpen)return;
+  /* owner (Dec 9): alerts start on for everyone. Phones still need one tap to allow them, so we ask everyone after 90 seconds in the app (not only league players), and the button opens the phone's prompt directly */
+  if(!justJoined&&!draftOpen&&performance.now()<9e4)return;
   try{localStorage.setItem('vs-pushasked',String(NOW()))}catch(_){}
-  confirmBox(draftOpen?'Don’t miss your pick':'Get league alerts?',(draftOpen?'Get a phone alert when the draft starts and when you’re on the clock. ':'Get a phone alert when you’re on the clock, get a trade offer, win a waiver claim, win or lose, or have an empty lineup spot. ')+
-    (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'You choose which ones.'),'Choose alerts',()=>{UI.notifView='settings';openNotes()})}
+  confirmBox(draftOpen?'Don’t miss your pick':'Turn on alerts?',(draftOpen?'Get a phone alert when the draft starts and when you’re on the clock. ':'Your picks and props results, your school’s games, free packs, trades and your league. ')+
+    (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'All alerts start on. You can turn any of them off in Settings.'),iosNeedsHome()?'Show me how':'Turn on alerts',()=>{if(iosNeedsHome()){UI.notifView='settings';openNotes()}else ntPhoneAsk()})}
 function ntPush(seedOnly){try{if(seedOnly!==true)pushAskMaybe()}catch(_){}if(!ntPhoneOK()||!ME.uid)return;if(seedOnly!==true&&(inQuiet()||pushSrv()))return;const p=ntPrefs(),pc=pushCats(),notes=computeNotes().filter(x=>x.c&&p[x.c]!==false&&pc[x.c]===true),key=n=>n.c+'|'+n.text;
   let had=null;try{had=JSON.parse(localStorage.getItem('vs-pushed')||'null')}catch(_){}
   if(!had||seedOnly===true){try{localStorage.setItem('vs-pushed',JSON.stringify(notes.map(key).slice(-300)))}catch(_){}return}

@@ -144,7 +144,9 @@ const invBonus=u=>{const v=invOf(u);return (+v.dup||0)-(+v.sp||0)+(+v.tp||0)+(+v
 /* free packs: the Welcome pack (shown as 'Welcome pack'), plus one Rookie pack for every 7 days you play the daily challenge */
 /* packs given to an account by the owner (v346): inv.fr.gp={id:{t:'god'}} lists them, inv.fr.gpo={id:1} marks the ones already opened */
 const giftPacks=u=>{const f=invOf(u).fr||{},o=f.gpo||{};return Object.keys(f.gp||{}).filter(id=>!o[id]&&PACKS[(f.gp[id]||{}).t]).map(id=>({id,type:f.gp[id].t,m:f.gp[id].m||''})).sort((x,y)=>(y.type==='alls')-(x.type==='alls'))};   /* v428 (owner): Special Edition packs come first */
-function freePacks(u){const v=invOf(u),fr=v.fr||{},d=+fgRec(u).days||0;return (fr.st?0:1)+Math.max(0,Math.floor(d/7)-(+fr.d7||0))}
+/* owner (Dec 9): every 7 days of daily play = a Pro pack (was Rookie), every 30 days = a Champion pack (fr.d30 counts the ones opened) */
+function streakPacks(u){const fr=invOf(u).fr||{},d=+fgRec(u).days||0;return {pro:Math.max(0,Math.floor(d/7)-(+fr.d7||0)),champ:Math.max(0,Math.floor(d/30)-(+fr.d30||0))}}
+function freePacks(u){const fr=invOf(u).fr||{},k=streakPacks(u);return (fr.st?0:1)+k.pro+k.champ}
 function rollRarity(odds,floor){const ord=RAR_ORD,tot=ord.reduce((a,k)=>a+(+odds[k]||0),0)||100;let x=fcRnd(10000)/10000*tot,acc=0,r=ord.find(k=>odds[k]>0)||'c';for(const k of ord){acc+=odds[k]||0;if(x<acc){r=k;break}}
   if(floor&&ord.indexOf(r)<ord.indexOf(floor))r=floor;return r}
 /* ---------- Player and team cards (v246) ----------

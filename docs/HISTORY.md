@@ -249,3 +249,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1040: Guide on the new theme: flat dark card, stats-to-points picture, Play games list, Me profile picture, quieter Skip/Back
 - v1041: Guide rebuilt full-screen on the dark page: draft board, props slip, tokens, packs to Varsity Bowl team, tabs, invite
 - v1042: Guide: draft step is a draft room on the clock with real player cards; packs step pulls a real Epic player card
+- v1043: Buy-in leagues: you must accept the buy-in or you're taken back out. Streak: Pro pack every 7 days, Champion pack every 30. Alerts: everyone is asked after 90s, all alerts start on, one tap turns them on

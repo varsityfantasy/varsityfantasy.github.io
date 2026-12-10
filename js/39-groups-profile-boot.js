@@ -71,9 +71,12 @@ async function createGroup(coll,name,stateKey){
 const lgBuyAsk=g=>{const b=+(g&&g.buy)||0;if(!b||(g.members||{})[ME.uid])return Promise.resolve(true);
   if(lgBal()<b){say(`${g.name} has a ${b.toLocaleString()}-token buy-in. You have ${lgBal().toLocaleString()}.`);return Promise.resolve(false)}
   return new Promise(res=>confirmBox('Join '+g.name+'?',`It has a <b>${b.toLocaleString()}-token</b> buy-in. The champion takes the pot. You get it back if you leave ${lgBackTxt(g)}.`,'Pay and join',()=>res(true),()=>res(false)))};
-async function lgAfterJoin(coll,id){if(coll!=='groups')return;let g=S.groups[id];
+async function lgAfterJoin(coll,id,asked){if(coll!=='groups')return;let g=S.groups[id];
   for(let i=0;i<20&&!g;i++){await new Promise(r=>setTimeout(r,150));g=S.groups[id]}
-  if(!g||!(+g.buy))return;if(await lgPay(Object.assign({id},g)))return;
+  if(!g||!(+g.buy))return;
+  /* owner (Dec 9): nobody stays in a buy-in league without accepting it. If the code was joined before we could show the buy-in, ask now; No = leave */
+  if(!asked&&!lgPaid(ME.uid,id)&&!(await lgBuyAsk(Object.assign({id},g)))){try{await leaveGroupDoc('groups',Object.assign({id},g))}catch(_){}UI.gi=null;say('You didn’t join '+g.name+'.');render();return}
+  if(await lgPay(Object.assign({id},g)))return;
   say(`${g.name} has a ${(+g.buy).toLocaleString()}-token buy-in. You have ${lgBal().toLocaleString()}.`);try{await leaveGroupDoc('groups',Object.assign({id},g))}catch(_){}}
 async function joinGroup(coll,code,stateKey,quiet){
   if(needJoin('join a league'))return;
@@ -82,9 +85,14 @@ async function joinGroup(coll,code,stateKey,quiet){
   const pre=Object.values(S[coll]||{}).find(x=>x&&x.code===code);   /* full already: say so and do not join */
   if(pre&&!(pre.members||{})[ME.uid]&&(pre.size||coll==='groups')&&Object.keys(pre.members||{}).length>=lgCap(pre)){say('That league is full ('+lgCap(pre)+' teams). Ask the commissioner to add spots.');return}
   if(pre&&!(await lgBuyAsk(pre)))return;
-  if(typeof SB!=='undefined'&&SB&&ME.mode==='live'){let r=null;try{r=await SB.rpc('join_league',{p_coll:DB.collection(coll).path,p_code:code})}catch(_){}
+  if(typeof SB!=='undefined'&&SB&&ME.mode==='live'){let r=null,asked=!!pre;const pc=DB.collection(coll).path;
+    /* the server refuses a buy-in league unless p_buy matches it (tools/sql/league_buyin_accept.sql); older servers only have the 2-argument join */
+    try{r=await SB.rpc('join_league',{p_coll:pc,p_code:code,p_buy:pre?(+pre.buy||0):0});
+      if(r&&r.error&&/function|PGRST202|could not find/i.test((r.error.message||'')+(r.error.code||'')))r=await SB.rpc('join_league',{p_coll:pc,p_code:code});
+      const m=r&&r.error&&/buy-in (\d+) not accepted/i.exec(r.error.message||'');
+      if(m){const b=+m[1];if(!(await lgBuyAsk({id:'',name:'this league',buy:b,ownerId:''})))return;asked=true;r=await SB.rpc('join_league',{p_coll:pc,p_code:code,p_buy:b})}}catch(_){}
     if(r&&r.error&&/full/i.test(r.error.message||'')){say('That league is full');return}
-    if(r&&!r.error){if(!r.data){if(quiet)return 'nf';say('No league found for that code');return}UI[stateKey]=r.data;UI.member=null;say('Joined the league');render();await lgAfterJoin(coll,r.data);return}}
+    if(r&&!r.error){if(!r.data){if(quiet)return 'nf';say('No league found for that code');return}UI[stateKey]=r.data;UI.member=null;say('Joined the league');render();await lgAfterJoin(coll,r.data,asked);return}}
   let snap;
   try{snap=await DB.collection(coll).where('code','==',code).get()}catch(_){say('Could not look that code up. Try again.');return}
   const d=snap.docs[0];
@@ -94,7 +102,7 @@ async function joinGroup(coll,code,stateKey,quiet){
   if((g.size||coll==='groups')&&Object.keys(g.members||{}).length>=lgCap(g)){say('That league is full ('+lgCap(g)+' teams). Ask the commissioner to add spots.');return}
   if(!pre&&!(await lgBuyAsk(g)))return;
   const ok=await act(()=>upsert(coll+'/'+d.id,{members:{[ME.uid]:NOW()}}),'Joined '+g.name);
-  if(ok){UI[stateKey]=d.id;UI.member=null;await lgAfterJoin(coll,d.id)}
+  if(ok){UI[stateKey]=d.id;UI.member=null;await lgAfterJoin(coll,d.id,true)}
 }
 document.addEventListener('submit',async e=>{
   e.preventDefault();

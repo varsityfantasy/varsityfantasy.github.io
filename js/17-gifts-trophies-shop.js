@@ -137,7 +137,7 @@ function viewShop(){
   if(!can)return `<div class="hd-row">${head}</div>`+'<p class="empty">Log in to get packs.</p>';
   const v=invOf(ME.uid),bal=bank(ME.uid);
   let body='';
-    const fd=(+fgRec(ME.uid).days||0)%7,adDone=(v.fr||{}).ad===TODAY();
+    const dd=(+fgRec(ME.uid).days||0)%30,fd=(+fgRec(ME.uid).days||0)%7,adDone=(v.fr||{}).ad===TODAY();
     const myLg=myGroups().filter(g=>g.ownerId===ME.uid);
     /* v1011 (owner, mockup C): ONE top card: big white balance, Invite as the only gold action (growth), the daily free pack as a
        dark secondary, a thin 7-step Rookie streak; Gift, Locker and Transfer portal drop to a quiet link row under it */
@@ -145,7 +145,7 @@ function viewShop(){
     const inv=refQ()?`<div class="sx-inv"><div class="sx-row"><span class="sx-ic">${svg('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M18 8v6M15 11h6"/>',22)}</span><div><b>Invite a friend</b><small>You both get <em>+${REF_PAY2.toLocaleString()} tokens</em> and a free ${esc(PACKS[REF_PK].n)} in ${REF_SPN[FG_SPORT]}.</small></div></div><button class="btn sx-go" data-act="refShare">Invite a friend</button></div>`:'';
     const ad=`<div class="sx-row sx-ad"><span class="sx-ic">${svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/>',22)}</span><div><b>${adDone?'Free pack opened':'Free pack ready'}</b><small>${adDone?'Back tomorrow for another.':'Watch a short video. Once a day.'}</small></div><button class="btn sx-ad-b${inv?'':' sx-go'}" data-act="pkAd" ${adDone?'disabled':''}>${adDone?'Tomorrow':'Watch ad'}</button></div>`;
     const top=`<section class="card sh-top"><span class="sx-l">Your tokens</span><b class="sx-n">${coinIc(ME.uid)}${Math.round(bal).toLocaleString()}</b>${inv}${ad}
-      <div class="sx-wk" aria-label="${fd} of 7 days to a free Rookie pack"><span>Streak</span><span class="sx-seg">${Array.from({length:7},(_,i)=>`<i${i<fd?' class="on"':''}></i>`).join('')}</span><span>${fd} of 7 to a Rookie pack</span></div></section>
+      <div class="sx-wk" aria-label="${fd} of 7 days to a free Pro pack"><span>Streak</span><span class="sx-seg">${Array.from({length:7},(_,i)=>`<i${i<fd?' class="on"':''}></i>`).join('')}</span><span>${fd} of 7 to a Pro pack</span></div><p class="sx-30">Day ${dd} of 30: a <b>Champion pack</b> at 30</p></section>
     <nav class="sh-links" aria-label="More">
       <button type="button" data-act="gfOpen">${svg('<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-4-5-1.5S10 9 12 9zM12 9c1.5-3 5-4 5-1.5S14 9 12 9z"/>',20)}Gift<small>to a friend</small></button>
       <a href="#locker">${svg('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18M7.5 7h2M14.5 7h2M7.5 10h2M14.5 10h2M9 14v2M15 14v2"/>',20)}Locker<small>your items</small></a>

@@ -944,6 +944,18 @@ select option{background:#0B1730;color:#EAF0F8}
 .tg-flow{gap:10px}.tg-pack{width:96px;height:134px}.tg-pack b{font-size:44px}
 .tg-card{width:124px;height:170px;border-width:2.5px;box-shadow:0 0 0 4px rgba(180,140,255,.12)}.tg-card b{font-size:60px}.tg-card span{font-size:14px}
 .tg-bowl{width:100px;height:134px}.tg-bowl b{font-size:46px}.tg-inv b svg,.tg-inv b img{width:48px;height:48px}
+/* v1042 draft room + real cards in the guide */
+.tg-room{display:flex;flex-direction:column;gap:16px}
+.tg-clk{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--bar)}
+.tg-clk span{display:flex;flex-direction:column;gap:4px}.tg-clk b{font:800 20px/1 var(--f-display);text-transform:uppercase}.tg-clk small{font:400 12px/1 var(--f-body);color:var(--muted)}
+.tg-clk em{font:900 40px/1 var(--f-display);font-style:normal;font-variant-numeric:tabular-nums}
+.tg-cards{display:flex;justify-content:center;gap:10px}
+.tg-cw{display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.6;transform:scale(.94)}
+.tg-cw.on{opacity:1;transform:none}.tg-cw.on>.tcard{box-shadow:0 0 0 3px var(--bar)}
+.tg-cw small{font:700 13px/1 var(--f-display);text-transform:uppercase;color:var(--muted)}.tg-cw.on small{color:var(--ink)}
+.tg-realc{display:flex}.tg-flow .tcard{flex:none}
+.tg-flow{gap:8px}.tg-flow .tg-pack{width:78px;height:108px}.tg-flow .tg-bowl{width:84px;height:108px}
+.tg-skip,.tg-skip:focus,.tg-skip:focus-visible{outline:none!important;box-shadow:none!important;border:0!important}
 /*@file css/04-masthead-leagues-setup.css*/
 .mast-in{position:relative;z-index:1}
 
@@ -5351,7 +5363,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1041 · Dec 9';</script>
+<script>const APP_BUILD='v1042 · Dec 9';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -6228,11 +6240,14 @@ function tutSteps(){
   const P=top.length?top:[{p:{name:'Your player',school:'Your school',pos:'RB'},a:{v:24,n:1}}];
   // props lines: a real stat from the player's line, set just under their average
   const ln=x=>{const t=String(tickLine(x.p,x.a,true)).split(' · ')[0]||'',m=t.match(/^([\d.]+)\s*(.*)$/);return m?{v:Math.max(.5,Math.floor(+m[1])-.5),k:m[2]}:{v:99.5,k:'YDS'}};
-  const draft=`<div class="tg-board">${P.map((x,i)=>`<div class="tg-pk"><i>1.0${i+1}</i><span><b>${nm(x)}</b><small>${sc(x)}, ${esc(x.p.pos)}</small></span><em>${ppg(x)}<small>pts/gm</small></em></div>`).join('')}</div>`;
+  const card=(x,r,sz)=>{try{return x.p.key?cardArt('pc:'+x.p.key,r,sz):''}catch(_){return ''}};
+  /* v1042 (owner): the draft step is a draft room on the clock with real player cards */
+  const draft=`<div class="tg-room"><div class="tg-clk"><span><b>On the clock</b><small>Round 1, pick 3</small></span><em>0:42</em></div>
+    <div class="tg-cards">${P.map((x,i)=>`<div class="tg-cw${i?'':' on'}">${card(x,['l','e','r'][i]||'r',150)||`<b>${nm(x)}</b>`}<small>${ppg(x)} pts/gm</small></div>`).join('')}</div></div>`;
   const slip=`<div class="tg-slip">${P.slice(0,2).map((x,i)=>{const l=ln(x);return `<div class="tg-leg"><span><b>${nm(x)}</b><small>${l.v} ${esc(l.k)}</small></span><span class="tg-ou"><i class="${i?'':'on'}">Over</i><i class="${i?'on':''}">Under</i></span></div>`}).join('')}<div class="tg-pay"><span>2-pick slip</span><b>${T('100')}<i aria-hidden="true">→</i>${T('340')}</b></div></div>`;
   const earn=`<div class="tg-earn">${[['Props','Over or under on real players'],['Pick ’em','Call this week’s winners'],['Field Goal','One kick a day'],['Varsity Bowl','Win games, win tokens']].map(([n,d])=>`<div><span><b>${n}</b><small>${d}</small></span>${T('+')}</div>`).join('')}</div>`;
   const pc=P[0],ov=pc.p.key?ovrOf(pc.p.key):0;
-  const packs=`<div class="tg-flow"><div class="tg-pack"><b>V</b><small>Pack</small></div><i aria-hidden="true">→</i><div class="tg-card" style="--rc:${RAR.e.c}"><small>Epic</small><b>${ov||88}</b><span>${nm(pc)}</span></div><i aria-hidden="true">→</i><div class="tg-bowl"><small>Bowl team</small><b>76<i>+4</i></b></div></div>`;
+  const packs=`<div class="tg-flow"><div class="tg-pack"><b>V</b><small>Pack</small></div><i aria-hidden="true">→</i><div class="tg-realc">${card(pc,'e',180)||`<div class="tg-card" style="--rc:${RAR.e.c}"><small>Epic</small><b>${ov||88}</b><span>${nm(pc)}</span></div>`}</div><i aria-hidden="true">→</i><div class="tg-bowl"><small>Bowl team</small><b>76<i>+4</i></b></div></div>`;
   const tabsRows=[...document.querySelectorAll('.tabs [data-tab]')].map(a=>{const sv=a.querySelector('svg'),k=a.dataset.tab;
     const d={play:'Props, Pick ’em and games',players:'Every player’s stats',fantasy:'Your leagues and drafts',scores:'Games and box scores',me:'Profile and invites'}[k]||'';
     return `<div class="tg-tab"><span class="tg-ti">${sv?sv.outerHTML:''}</span><b>${esc(a.textContent.trim())}</b><small>${d}</small></div>`}).join('');

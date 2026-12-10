@@ -74,11 +74,14 @@ function tutSteps(){
   const P=top.length?top:[{p:{name:'Your player',school:'Your school',pos:'RB'},a:{v:24,n:1}}];
   // props lines: a real stat from the player's line, set just under their average
   const ln=x=>{const t=String(tickLine(x.p,x.a,true)).split(' · ')[0]||'',m=t.match(/^([\d.]+)\s*(.*)$/);return m?{v:Math.max(.5,Math.floor(+m[1])-.5),k:m[2]}:{v:99.5,k:'YDS'}};
-  const draft=`<div class="tg-board">${P.map((x,i)=>`<div class="tg-pk"><i>1.0${i+1}</i><span><b>${nm(x)}</b><small>${sc(x)}, ${esc(x.p.pos)}</small></span><em>${ppg(x)}<small>pts/gm</small></em></div>`).join('')}</div>`;
+  const card=(x,r,sz)=>{try{return x.p.key?cardArt('pc:'+x.p.key,r,sz):''}catch(_){return ''}};
+  /* v1042 (owner): the draft step is a draft room on the clock with real player cards */
+  const draft=`<div class="tg-room"><div class="tg-clk"><span><b>On the clock</b><small>Round 1, pick 3</small></span><em>0:42</em></div>
+    <div class="tg-cards">${P.map((x,i)=>`<div class="tg-cw${i?'':' on'}">${card(x,['l','e','r'][i]||'r',150)||`<b>${nm(x)}</b>`}<small>${ppg(x)} pts/gm</small></div>`).join('')}</div></div>`;
   const slip=`<div class="tg-slip">${P.slice(0,2).map((x,i)=>{const l=ln(x);return `<div class="tg-leg"><span><b>${nm(x)}</b><small>${l.v} ${esc(l.k)}</small></span><span class="tg-ou"><i class="${i?'':'on'}">Over</i><i class="${i?'on':''}">Under</i></span></div>`}).join('')}<div class="tg-pay"><span>2-pick slip</span><b>${T('100')}<i aria-hidden="true">→</i>${T('340')}</b></div></div>`;
   const earn=`<div class="tg-earn">${[['Props','Over or under on real players'],['Pick ’em','Call this week’s winners'],['Field Goal','One kick a day'],['Varsity Bowl','Win games, win tokens']].map(([n,d])=>`<div><span><b>${n}</b><small>${d}</small></span>${T('+')}</div>`).join('')}</div>`;
   const pc=P[0],ov=pc.p.key?ovrOf(pc.p.key):0;
-  const packs=`<div class="tg-flow"><div class="tg-pack"><b>V</b><small>Pack</small></div><i aria-hidden="true">→</i><div class="tg-card" style="--rc:${RAR.e.c}"><small>Epic</small><b>${ov||88}</b><span>${nm(pc)}</span></div><i aria-hidden="true">→</i><div class="tg-bowl"><small>Bowl team</small><b>76<i>+4</i></b></div></div>`;
+  const packs=`<div class="tg-flow"><div class="tg-pack"><b>V</b><small>Pack</small></div><i aria-hidden="true">→</i><div class="tg-realc">${card(pc,'e',180)||`<div class="tg-card" style="--rc:${RAR.e.c}"><small>Epic</small><b>${ov||88}</b><span>${nm(pc)}</span></div>`}</div><i aria-hidden="true">→</i><div class="tg-bowl"><small>Bowl team</small><b>76<i>+4</i></b></div></div>`;
   const tabsRows=[...document.querySelectorAll('.tabs [data-tab]')].map(a=>{const sv=a.querySelector('svg'),k=a.dataset.tab;
     const d={play:'Props, Pick ’em and games',players:'Every player’s stats',fantasy:'Your leagues and drafts',scores:'Games and box scores',me:'Profile and invites'}[k]||'';
     return `<div class="tg-tab"><span class="tg-ti">${sv?sv.outerHTML:''}</span><b>${esc(a.textContent.trim())}</b><small>${d}</small></div>`}).join('');

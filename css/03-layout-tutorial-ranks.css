@@ -540,3 +540,15 @@ select option{background:#0B1730;color:#EAF0F8}
 .tg-flow{gap:10px}.tg-pack{width:96px;height:134px}.tg-pack b{font-size:44px}
 .tg-card{width:124px;height:170px;border-width:2.5px;box-shadow:0 0 0 4px rgba(180,140,255,.12)}.tg-card b{font-size:60px}.tg-card span{font-size:14px}
 .tg-bowl{width:100px;height:134px}.tg-bowl b{font-size:46px}.tg-inv b svg,.tg-inv b img{width:48px;height:48px}
+/* v1042 draft room + real cards in the guide */
+.tg-room{display:flex;flex-direction:column;gap:16px}
+.tg-clk{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--bar)}
+.tg-clk span{display:flex;flex-direction:column;gap:4px}.tg-clk b{font:800 20px/1 var(--f-display);text-transform:uppercase}.tg-clk small{font:400 12px/1 var(--f-body);color:var(--muted)}
+.tg-clk em{font:900 40px/1 var(--f-display);font-style:normal;font-variant-numeric:tabular-nums}
+.tg-cards{display:flex;justify-content:center;gap:10px}
+.tg-cw{display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.6;transform:scale(.94)}
+.tg-cw.on{opacity:1;transform:none}.tg-cw.on>.tcard{box-shadow:0 0 0 3px var(--bar)}
+.tg-cw small{font:700 13px/1 var(--f-display);text-transform:uppercase;color:var(--muted)}.tg-cw.on small{color:var(--ink)}
+.tg-realc{display:flex}.tg-flow .tcard{flex:none}
+.tg-flow{gap:8px}.tg-flow .tg-pack{width:78px;height:108px}.tg-flow .tg-bowl{width:84px;height:108px}
+.tg-skip,.tg-skip:focus,.tg-skip:focus-visible{outline:none!important;box-shadow:none!important;border:0!important}

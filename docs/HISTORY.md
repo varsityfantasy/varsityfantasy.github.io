@@ -265,3 +265,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1057: Locker redesign (cosmetics look card, boosts counters, binder pips); titles removed; Champion pack gift for Zed
 - v1058: Me tab: You vs the average card redesigned as a tale of the tape (you left, average right, Bishop's/Section switch)
 - v1059: Me tab: You vs the average card back to the v1057 look (owner didn't like the v1058 redesign)
+- v1060: Gift: 2 Champion packs for Kamran Minokadeh

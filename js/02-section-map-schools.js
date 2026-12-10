@@ -34,7 +34,10 @@ const allLoading=()=>Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&secSt(id)==
 /* v497: sign-up school picker grouped by section (San Diego first); each option carries its section */
 function nmSchoolOpts(sel,selSec){secSchools();sel=SCH_CAN[sel]||sel;const grp=[[HOME_SEC,nmSchools()]];for(const id in SECTIONS)if(id!==HOME_SEC&&(SEC_SCH[id]||[]).length)grp.push([id,SEC_SCH[id]]);
   const pickSec=grp.some(g=>g[0]===selSec&&g[1].includes(sel))?selSec:(grp.find(g=>g[1].includes(sel))||[HOME_SEC])[0];
-  return grp.map(([id,l])=>`<optgroup label="${esc(STATES[secSt(id)]+' · '+SECTIONS[id].full)}">${l.map(x=>`<option data-sec="${id}" ${x===sel&&id===pickSec?'selected':''}>${esc(x)}</option>`).join('')}</optgroup>`).join('')}
+  /* owner (Dec 9): two different schools with the same name show their state, "Mandarin (FL)"; same name in the same state adds the city */
+  const cnt={},cst={};grp.forEach(([id,l])=>l.forEach(x=>{cnt[x]=(cnt[x]||0)+1;const k=x+'|'+secSt(id);cst[k]=(cst[k]||0)+1}));
+  const lab=(x,id)=>{if(cnt[x]<2)return x;const st=secSt(id);if(cst[x+'|'+st]<2)return x+' ('+st+')';const c=SEC_CITY[id+'|'+x]||(SECTIONS[id]&&SECTIONS[id].name)||'';return x+' ('+(c?c+', ':'')+st+')'};
+  return grp.map(([id,l])=>`<optgroup label="${esc(STATES[secSt(id)]+' · '+SECTIONS[id].full)}">${l.map(x=>`<option value="${esc(x)}" data-sec="${id}" ${x===sel&&id===pickSec?'selected':''}>${esc(lab(x,id))}</option>`).join('')}</optgroup>`).join('')}
 let _nmSch=null;function nmSchools(){if(!_nmSch||_nmSch.n!==SD_SCHOOLS.length+':'+_rev){try{const s=new Set(SD_SCHOOLS);players().forEach(p=>{if(p.school&&p.key!=='me')s.add(SCH_CAN[p.school]||p.school)});_nmSch={n:SD_SCHOOLS.length+':'+_rev,l:[...s].filter(x=>!(SCH_CAN[x]&&s.has(SCH_CAN[x]))).sort((a,b)=>a.localeCompare(b))}}catch(_){return SD_SCHOOLS}}return _nmSch.l}
 
 /* sample players (placeholders so the boards are never empty) */

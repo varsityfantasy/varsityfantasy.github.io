@@ -166,9 +166,10 @@ function areaSync(id){const f=document.getElementById(id+'-f');if(!f)return;cons
   const v=k==='us'?'us':k==='st'?'st:'+st:(c&&c.value)||secOfProfile(myProfile());f.dataset.k=k;document.getElementById(id).value=v;
   const n=document.getElementById(id+'-n');if(n)n.textContent=areaNote(v)}
 /* v497 (owner): every section's school list (teams.json) so the sign-up team picker covers all sections; kept apart from SECTIONS[].schools so San Diego players are never moved by a shared school name */
-const SEC_SCH={},SEC_SCH_BUSY={};
+const SEC_SCH={},SEC_SCH_BUSY={},SEC_CITY={};
 function secSchools(){for(const id in SECTIONS){if(id===HOME_SEC||SEC_SCH[id]||SEC_SCH_BUSY[id])continue;SEC_SCH_BUSY[id]=1;
-  sxfetch('api/v1/sections/'+id+'/'+FG_SPORT+'/teams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{SEC_SCH[id]=[...new Set((j.teams||[]).map(t=>t.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));_nmSch=null;try{if(!$('#gate').hidden&&$('#nm-form')){nmKeep();openName()}}catch(_){}render()}).catch(()=>{SEC_SCH[id]=[]})}}
+  sxfetch('api/v1/sections/'+id+'/'+FG_SPORT+'/teams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const T0=(j.teams||[]).filter(t=>t&&t.name),TH=T0.filter(t=>t.league||t.division||t.city);   /* owner (Dec 9): teams.json also lists out-of-section opponents (no league/city); only a section's own schools go in its list */
+  SEC_SCH[id]=[...new Set((TH.length?TH:T0).map(t=>t.name))].sort((a,b)=>a.localeCompare(b));(TH.length?TH:T0).forEach(t=>{if(t.city)SEC_CITY[id+'|'+t.name]=t.city});_nmSch=null;try{if(!$('#gate').hidden&&$('#nm-form')){nmKeep();openName()}}catch(_){}render()}).catch(()=>{SEC_SCH[id]=[]})}}
 /* the section of the logged-in person's team: the one picked at sign-up (profile.sec), else the section whose team list has their school */
 const mySec=()=>{const p=myProfile();if(!p)return HOME_SEC;if(p.sec&&SECTIONS[p.sec])return p.sec;if(p.school&&!SD_SCHOOLS.includes(p.school)){for(const k in SEC_SCH)if(SEC_SCH[k].includes(p.school))return k}return HOME_SEC};
 /* section chips: your section first */

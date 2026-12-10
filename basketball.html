@@ -5376,7 +5376,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1046 · Dec 9';</script>
+<script>const APP_BUILD='v1047 · Dec 9';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -13164,12 +13164,18 @@ document.addEventListener('click',e=>{if(UI.lgMenu&&e.target&&e.target.closest&&
 const fzPosCls=p=>p?(p.pos==='DEF'?'DEF':p.pos):'';
 const fzLogo=s=>{const u=logoFor(s);return u?`<img class="fz-lg" src="${u}" alt="" width="28" height="28" loading="lazy" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'fz-lg fz-ini'}))">`:'<span class="fz-lg fz-ini" aria-hidden="true"></span>'};
 /* a school's games in week w (basketball can have two or three): [] when that week's schedule is listed without one, null when unknown */
-function fzWkGames(s,w){if(!GAMES||!GAMES.games)return null;let any=false;const out=[];for(const x of GAMES.games){if(x.w!==w)continue;any=true;if(x.h===s||x.a===s)out.push(x)}return any?out.sort((a,b)=>a.d<b.d?-1:1):null}
+let _fzG=null,_fzGN=-1;
+function fzWkGames(s,w){if(!GAMES||!GAMES.games)return null;if(_fzGN!==GAMES.games.length){_fzG={};_fzGN=GAMES.games.length}const ck=s+'|'+w;if(ck in _fzG)return _fzG[ck];return _fzG[ck]=fzWkGames0(s,w)}
+function fzWkGames0(s,w){let any=false;const out=[];for(const x of GAMES.games){if(x.w!==w)continue;any=true;if(x.h===s||x.a===s)out.push(x)}return any?out.sort((a,b)=>a.d<b.d?-1:1):null}
 /* this week's points for a starter: the real score once stats are in, 0 with no game this week, else the projection */
 /* a starter's projection for week w: 0 when the school has no game that week (the full lineup editor and budget card use this too, so they match the home) */
 /* owner (Dec 9): how many games the player's school plays in week w (null: schedule unknown) */
 const wkGmN=(p,w)=>{const gs=p&&fzWkGames(p.school,w);return gs?gs.length:null};
-function wkProj(p,w){const gs=fzWkGames(p.school,w);return gs&&!gs.length?0:(proj(p).pts||0)}
+/* owner (Dec 9): the projection covers the whole week. Basketball (WK_MULTI) turns the usual weekly number into a per-game rate
+   (divided by the school's average games in the weeks he played) and multiplies by this week's games. Football is one game a week. */
+const WK_MULTI=true;
+const wkAvgN=p=>{let s=0,n=0;(p.games||[]).forEach((g,i)=>{if(!g)return;const gs=fzWkGames(p.school,i+1),c=gs?gs.length:0;if(c>0){s+=c;n++}});return n?s/n:1};
+function wkProj(p,w){const gs=fzWkGames(p.school,w);if(gs&&!gs.length)return 0;const b=proj(p).pts||0;if(!WK_MULTI||!gs)return b;return Math.round(b/wkAvgN(p)*gs.length*10)/10}
 const fzWkPts=(p,w)=>{if(p.games[w-1])return pts(p.games[w-1].stat);return wkProj(p,w)};
 function fzGameLine(p,w){
   /* this week's real game: "at Mt. Carmel, Fri" before it, "vs Del Norte, final" after; "2 games, final" for a basketball week */
@@ -13224,7 +13230,7 @@ function wvHTML(g){
   for(const sc in K){const a=K[sc];for(let i=a.length-1;i>=0;i--)if(a[i].ms<=now){if(wvNext(a[i].ms+DAYMS)>now)hot.add(sc);break}}
   Object.keys(g.members).forEach(u=>Object.keys(wvDoc(u,'wd',g.id)).forEach(k=>drp.add(k)));R.won.forEach(c=>{if(c.d)drp.add(c.d)});
   const list=lgPool(g).filter(p=>(hot.has(p.school)||drp.has(p.key))&&!owned.has(p.key)&&SL.some(s=>slotOk(s,p)))
-    .map(p=>({p,t:wvUntil(g,p,owned),v:proj(p).pts||0})).filter(x=>x.t).sort((a,b)=>b.v-a.v||(a.p.key<b.p.key?-1:1)).slice(0,5);
+    .map(p=>({p,t:wvUntil(g,p,owned),v:wkProj(p,CURW())})).filter(x=>x.t).sort((a,b)=>b.v-a.v||(a.p.key<b.p.key?-1:1)).slice(0,5);
   const res=[...R.won.filter(c=>c.uid===ME.uid).map(c=>({c,w:1})),...R.lost.filter(c=>c.uid===ME.uid).map(c=>({c,w:0}))].filter(x=>now-x.c.P<2*DAYMS).sort((a,b)=>b.c.P-a.c.P).slice(0,3);
   return `<section class="wv" aria-label="Waivers"><div class="wv-h"><h3>Waivers</h3><small>Claims run daily at 3am</small></div>
     <div class="wv-pr"><small>Priority</small><ol>${R.prio.map((u,i)=>`<li${u===ME.uid?' class="me"':''}><b>${i+1}</b>${esc(u===ME.uid?'You':nm(u))}</li>`).join('')}</ol></div>
@@ -16592,7 +16598,7 @@ async function lgCmLineup(g,uid,doc){
     if(di.status!=='live'&&!s.bench&&statsIn(cur)){say(LOCK_MSG(cur));return}
     const inMine=new Set(Object.entries(mine).filter(([k])=>k!==slot).map(([,v])=>v));
     const left=mode==='budget'?budgetFor(g,ME.uid,slot):Infinity,totalLeft=mode==='budget'?Math.round((capOf(g)-spent(g,ME.uid))*10)/10:0;
-    const all=lgPool(g).filter(p=>slotOk(s,p)).map(p=>{const a=agg(p,'season'),c=mode==='budget'?priceOf(p):0,pj=proj(p).pts,gm=a.n?a.v/a.n:0;return{p,a,c,pj,gm,val:c?gm/c:0}});
+    const all=lgPool(g).filter(p=>slotOk(s,p)).map(p=>{const a=agg(p,'season'),c=mode==='budget'?priceOf(p):0,pj=wkProj(p,CURW()),gm=a.n?a.v/a.n:0;return{p,a,c,pj,gm,val:c?gm/c:0}});
     let sort='pts',aff=false;
     const SORTS=[['pts','Points'],['proj','Projected']].concat(mode==='budget'?[['val','Best value'],['price','Price']]:[]);
     pk=document.createElement('div');pk.className='pk-bg';

@@ -704,6 +704,7 @@ const SIM_COL={PG:'#E65B28',SG:'#2868E8',SF:'#079B82',PF:'#9655D8',C:'#E0455B',G
     # Dec 9 2026 (owner): basketball league playoffs on: weeks 12-14 (Jan 25 - Feb 14, before CIF playoffs), league must start by week 9
     s = rep(s, "const LG_PO=true,PO_W0=10,PO_F=12,PO_MINSTART=7;", "const LG_PO=true,PO_W0=12,PO_F=14,PO_MINSTART=9;")
     s = rep(s, "const PO_WHEN='';", "const PO_WHEN='Jan 25 to Feb 14';")
+    s = rep(s, "const WK_MULTI=false;", "const WK_MULTI=true;")
     # the game is called 82-0 in basketball (every label; the football app keeps 10-0)
     s = s.replace("10-0", "82-0")
 

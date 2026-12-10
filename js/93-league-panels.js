@@ -22,7 +22,7 @@ async function lgCmLineup(g,uid,doc){
     if(di.status!=='live'&&!s.bench&&statsIn(cur)){say(LOCK_MSG(cur));return}
     const inMine=new Set(Object.entries(mine).filter(([k])=>k!==slot).map(([,v])=>v));
     const left=mode==='budget'?budgetFor(g,ME.uid,slot):Infinity,totalLeft=mode==='budget'?Math.round((capOf(g)-spent(g,ME.uid))*10)/10:0;
-    const all=lgPool(g).filter(p=>slotOk(s,p)).map(p=>{const a=agg(p,'season'),c=mode==='budget'?priceOf(p):0,pj=proj(p).pts,gm=a.n?a.v/a.n:0;return{p,a,c,pj,gm,val:c?gm/c:0}});
+    const all=lgPool(g).filter(p=>slotOk(s,p)).map(p=>{const a=agg(p,'season'),c=mode==='budget'?priceOf(p):0,pj=wkProj(p,CURW()),gm=a.n?a.v/a.n:0;return{p,a,c,pj,gm,val:c?gm/c:0}});
     let sort='pts',aff=false;
     const SORTS=[['pts','Points'],['proj','Projected']].concat(mode==='budget'?[['val','Best value'],['price','Price']]:[]);
     pk=document.createElement('div');pk.className='pk-bg';

@@ -16,10 +16,11 @@ function lgSettingsHTML(g){
     ${row('League type',bud?'Budget · '+money(capOf(g))+' salary cap':'Snake draft')}
     ${row('Players from',esc(areaNm(lgArea(g))))}
     ${row('Roster',esc(rosterText(g.roster||ROSTER_DEFAULT)))}
+    ${bud?'':row('Trade deadline',g.tdl?'After week '+esc(String(g.tdl)):'None')}
     ${bud?'':row('Draft',di.status==='done'?'Complete':di.status==='live'?'Live now':'Not started')+(clk?row('Pick clock',clk>=60&&clk%60===0?clk/60+' min':clk+' sec'):'')}
     ${(()=>{const n=Object.keys(g.members).length,cap=lgCap(g);   /* v998: the commissioner can change the team cap, never below the teams already in */
       return g.ownerId===ME.uid?`<div class="ls-row"><span>Teams</span><label class="ls-cap">${n} of <select id="lg-cap" data-gid="${esc(g.id)}" aria-label="Team cap">${Array.from({length:LG_MAX-Math.max(2,n)+1},(_,i)=>i+Math.max(2,n)).map(v=>`<option value="${v}"${v===cap?' selected':''}>${v}</option>`).join('')}</select></label></div>`:row('Teams',n+' of '+cap)})()}
-    ${LG_PO?row('Playoffs',poOn(g)?'Top '+poSize(Object.keys(g.members).length)+' · weeks '+(PO_F-(PO_SPEC[poSize(Object.keys(g.members).length)].length-1))+'-'+PO_F:startWeek(g)>PO_MINSTART?'None (league started after week '+PO_MINSTART+')':'Needs 2+ teams'):''}
+    ${LG_PO?row('Playoffs',poOn(g)?'Top '+poSize(Object.keys(g.members).length)+' · weeks '+(PO_F-(PO_SPEC[poSize(Object.keys(g.members).length)].length-1))+'-'+PO_F+(PO_WHEN?' ('+PO_WHEN+')':''):startWeek(g)>PO_MINSTART?'None (league started after week '+PO_MINSTART+')':'Needs 2+ teams'):''}
     ${+g.buy?row('Buy-in',(+g.buy).toLocaleString()+' tokens · set at creation'):''}
     ${row('Commissioner',esc(nm(g.ownerId))+(g.ownerId===ME.uid?' (you)':''))}
     ${g.ownerId===ME.uid?cmToolsHTML(g,di):''}
@@ -34,7 +35,10 @@ function cmToolsHTML(g,di){
     n>1?b('cmRemove','Remove a team',live?'Wait until the draft is over':'For a team that stopped playing',live):'',
     done&&n>1?b('cmLuPick','Set a lineup','For a team whose owner is away this week'):'',
     trs?b('cmRev','Reverse a trade','Send the players back where they came from'):'',
-    n>1?b('cmHand','Hand off commissioner','Make another team the commissioner'):''].join('');
+    n>1?b('cmHand','Hand off commissioner','Make another team the commissioner'):'',
+    lgMode(g)==='draft'?b('cmTdl','Trade deadline',g.tdl?'No trades after week '+g.tdl:'None set'):'',
+    b('cmNote','League notice',g.note&&g.note.t?'Shown at the top of the league':'Post a message every team sees'),
+    b('cmName','Rename the league',esc(g.name))].join('');
   return L?`<div class="cm-tools"><h4>Commissioner tools</h4><p>Only you see these. Each change goes in the league’s transaction log.</p>${L}</div>`:'';
 }
 /* a 1080x1920 story card for any player: name, school, season fantasy points, rank and stat line */

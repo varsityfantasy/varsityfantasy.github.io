@@ -1418,6 +1418,10 @@ html.dx-on #toast.top{top:auto!important;bottom:calc(190px + env(safe-area-inset
 .pdx-set>summary::-webkit-details-marker{display:none}.pdx-set>summary::after{content:'+';color:var(--muted)}.pdx-set[open]>summary::after{content:'−'}
 .pdx-set>*:not(summary){margin:0 16px 14px}.pdx-set .fld{display:block}.pdx-set .fld>span,.pdx-lb{display:block;font:500 12px/1 var(--f-body);color:var(--muted);margin-bottom:6px}
 .pdx-set select{width:100%;height:40px;border:0;border-radius:10px;background:var(--surface2);color:var(--ink);padding:0 10px;font:500 15px var(--f-body)}
+/* commissioner league notice (Dec 9) */
+.lg-note{border-color:var(--accent);padding:12px 14px;margin-bottom:12px}
+.lg-note b{font-family:var(--f-display);text-transform:uppercase;font-size:14px;color:var(--accent)}
+.lg-note p{margin:4px 0 0;color:var(--ink)}
 .dx-tg.on{background:var(--accent)}.dx-tg.on::after{left:17px;background:#fff}
 /* the clock: gold when it's you, calm navy when someone else is picking */
 .dx-otc{margin-top:6px;background:rgba(255,194,61,.10);box-shadow:inset 0 0 0 1px rgba(255,194,61,.28);border-radius:14px;overflow:hidden}
@@ -5366,7 +5370,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1044 · Dec 9';</script>
+<script>const APP_BUILD='v1045 · Dec 9';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -10541,10 +10545,11 @@ function lgSettingsHTML(g){
     ${row('League type',bud?'Budget · '+money(capOf(g))+' salary cap':'Snake draft')}
     ${row('Players from',esc(areaNm(lgArea(g))))}
     ${row('Roster',esc(rosterText(g.roster||ROSTER_DEFAULT)))}
+    ${bud?'':row('Trade deadline',g.tdl?'After week '+esc(String(g.tdl)):'None')}
     ${bud?'':row('Draft',di.status==='done'?'Complete':di.status==='live'?'Live now':'Not started')+(clk?row('Pick clock',clk>=60&&clk%60===0?clk/60+' min':clk+' sec'):'')}
     ${(()=>{const n=Object.keys(g.members).length,cap=lgCap(g);   /* v998: the commissioner can change the team cap, never below the teams already in */
       return g.ownerId===ME.uid?`<div class="ls-row"><span>Teams</span><label class="ls-cap">${n} of <select id="lg-cap" data-gid="${esc(g.id)}" aria-label="Team cap">${Array.from({length:LG_MAX-Math.max(2,n)+1},(_,i)=>i+Math.max(2,n)).map(v=>`<option value="${v}"${v===cap?' selected':''}>${v}</option>`).join('')}</select></label></div>`:row('Teams',n+' of '+cap)})()}
-    ${LG_PO?row('Playoffs',poOn(g)?'Top '+poSize(Object.keys(g.members).length)+' · weeks '+(PO_F-(PO_SPEC[poSize(Object.keys(g.members).length)].length-1))+'-'+PO_F:startWeek(g)>PO_MINSTART?'None (league started after week '+PO_MINSTART+')':'Needs 2+ teams'):''}
+    ${LG_PO?row('Playoffs',poOn(g)?'Top '+poSize(Object.keys(g.members).length)+' · weeks '+(PO_F-(PO_SPEC[poSize(Object.keys(g.members).length)].length-1))+'-'+PO_F+(PO_WHEN?' ('+PO_WHEN+')':''):startWeek(g)>PO_MINSTART?'None (league started after week '+PO_MINSTART+')':'Needs 2+ teams'):''}
     ${+g.buy?row('Buy-in',(+g.buy).toLocaleString()+' tokens · set at creation'):''}
     ${row('Commissioner',esc(nm(g.ownerId))+(g.ownerId===ME.uid?' (you)':''))}
     ${g.ownerId===ME.uid?cmToolsHTML(g,di):''}
@@ -10559,7 +10564,10 @@ function cmToolsHTML(g,di){
     n>1?b('cmRemove','Remove a team',live?'Wait until the draft is over':'For a team that stopped playing',live):'',
     done&&n>1?b('cmLuPick','Set a lineup','For a team whose owner is away this week'):'',
     trs?b('cmRev','Reverse a trade','Send the players back where they came from'):'',
-    n>1?b('cmHand','Hand off commissioner','Make another team the commissioner'):''].join('');
+    n>1?b('cmHand','Hand off commissioner','Make another team the commissioner'):'',
+    lgMode(g)==='draft'?b('cmTdl','Trade deadline',g.tdl?'No trades after week '+g.tdl:'None set'):'',
+    b('cmNote','League notice',g.note&&g.note.t?'Shown at the top of the league':'Post a message every team sees'),
+    b('cmName','Rename the league',esc(g.name))].join('');
   return L?`<div class="cm-tools"><h4>Commissioner tools</h4><p>Only you see these. Each change goes in the league’s transaction log.</p>${L}</div>`:'';
 }
 /* a 1080x1920 story card for any player: name, school, season fantasy points, rank and stat line */
@@ -12789,6 +12797,7 @@ function standingsOf(g){
    Needs a league that started by week 7 (three regular-season weeks); newer leagues keep the old round-robin standings.
    Basketball (Dec 9 2026, owner): on, weeks 12-14 (Jan 25 - Feb 14), league must start by week 9 (make_basketball.py). */
 const LG_PO=true,PO_W0=12,PO_F=14,PO_MINSTART=9;
+const PO_WHEN='Jan 25 to Feb 14';/* basketball sets the playoff dates (make_basketball.py) */
 const poSize=m=>m>=14?8:m>=6?6:m>=4?4:m>=2?2:0;
 const PO_SPEC={
   8:[[[1,8],[4,5],[2,7],[3,6]],[['W0.0','W0.1'],['W0.2','W0.3']],[['W1.0','W1.1']]],
@@ -12831,8 +12840,8 @@ function lgPairs(g,w){const po=poBuild(g);
 const poGameOf=(po,uid,w)=>{if(!po)return null;for(const r of po.rounds)if(r.w===w)for(const x of r.games)if(x.a===uid||x.b===uid)return x;return null};
 function poHTML(g){const po=poBuild(g);if(!po)return '';
   const cw=CURW(),nm2=u=>u?nmC(u,esc(u===ME.uid?'You':nm(u))):'<span class="muted">TBD</span>',tag=u=>u?`<em class="po-sd">${po.sd(u)}</em>`:'';
-  const rule=`Top ${po.q} after week ${PO_W0-1}${po.byes.length?`, seeds 1-${po.byes.length} get a bye`:''}. ${po.rounds.map(r=>r.n+' week '+r.w).join(', ')}. A matchup counts once every player in both lineups has stats; a tie goes to the higher seed.`;
-  const pill=po.champion?'<span class="pill final">Champion crowned</span>':cw>=PO_W0?'<span class="pill live">Live</span>':`<span class="pill">Starts week ${PO_W0}</span>`;
+  const rule=`${PO_WHEN?'Playoffs run '+PO_WHEN+'. ':''}Top ${po.q} after week ${PO_W0-1}${po.byes.length?`, seeds 1-${po.byes.length} get a bye`:''}. ${po.rounds.map(r=>r.n+' week '+r.w).join(', ')}. A matchup counts once every player in both lineups has stats; a tie goes to the higher seed.`;
+  const pill=po.champion?'<span class="pill final">Champion crowned</span>':cw>=PO_W0?'<span class="pill live">Live</span>':`<span class="pill">Starts week ${PO_W0}${PO_WHEN?', '+PO_WHEN.split(' to ')[0]:''}</span>`;
   const seedsRow=`<div class="po-seeds">${po.seeds.map((u,i)=>`<span class="po-s ${u===ME.uid?'me':''}"><b>${i+1}</b>${esc(u===ME.uid?'You':nm(u))}${po.byes.includes(u)?'<small>BYE</small>':''}</span>`).join('')}</div>`;
   const rnd=r=>`<div class="po-rd"><h4>${r.n} <small class="muted">Week ${r.w}</small></h4>${r.games.map(x=>{
       const st=x.done?'':x.a&&x.b&&po.locked&&r.w<=cw?'<small class="po-w">Waiting for stats</small>':x.a&&x.b&&po.locked?'<small class="po-w">Not played yet</small>':'';
@@ -12977,7 +12986,9 @@ function lineupHTML(g,uid){
 }
 /* ---------- trades: swap any number of players for any number, after the draft ----------
    A team that gets more players than it sends has to drop players to make room. Dropped players go back to free agency. */
-const tradesOn=g=>lgMode(g)==='draft'&&draftInfo(g).status==='done';
+const tdlPast=g=>!!(g&&g.tdl&&CURW()>+g.tdl);   /* owner (Dec 9): commissioner trade deadline, no trades after that week */
+const tradesOn=g=>lgMode(g)==='draft'&&draftInfo(g).status==='done'&&!tdlPast(g);
+const lgNoteHTML=g=>g&&g.note&&g.note.t?`<section class="card lg-note"><b>From the commissioner</b><p>${esc(g.note.t)}</p></section>`:'';
 const trArr=v=>Array.isArray(v)?v:(v?[v]:[]);
 /* where a team's players would sit after a trade: matches each incoming player to a spot that is open, being vacated or being dropped.
    returns the spot changes, or null if somebody has nowhere to go */
@@ -13009,6 +13020,7 @@ function dropsNeeded(g,uid,out,inc){
 const trLocked=ks=>ks.map(pByKey).find(p=>p&&statsIn(p));
 /* why a pending trade cannot go through right now, or '' if it can. dropsTo: who the accepting team drops */
 function tradeProblem(g,t,dropsTo){
+  if(tdlPast(g))return 'The trade deadline has passed';
   if(!tradesOn(g))return 'Trades open once the draft is done';
   const give=trArr(t.give),want=trArr(t.want),fd=trArr(t.fdrop);
   if(!give.length||!want.length)return 'A trade needs players on both sides';
@@ -13506,11 +13518,11 @@ function viewGroups0(){
   const setRow=UI.lgSet?lgSettingsHTML(g):`<button class="fz-more" data-act="lgSet" aria-expanded="false"><span><b>League settings</b><small>Format, roster, draft, playoffs and scoring rules</small></span>${FZI.chev}</button>`;
   const rc=refCard(),foot=`<div class="lg-foot"><span class="muted">${own?'You started '+esc(g.name)+'. Deleting it removes it for every team.':'You can rejoin later with the invite code.'}</span><button class="btn sm danger" data-act="${own?'delGroup':'leaveGroup'}" data-coll="groups" data-id="${esc(g.id)}">${own?'Delete league':'Leave league'}</button></div>`;
   const tx=txLogHTML(g,pre);
-  const pane=pre?(tab==='draft'?pdDraftHTML(g,drI,own):tab==='league'?lgPotHTML(g)+chatHTML(g)+tx+setRow+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot:pdTeamsHTML(g,drI))
+  const pane=lgNoteHTML(g)+(pre?(tab==='draft'?pdDraftHTML(g,drI,own):tab==='league'?lgPotHTML(g)+chatHTML(g)+tx+setRow+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot:pdTeamsHTML(g,drI))
     :tab==='lineup'?luSec+tradesHTML(g)
     :tab==='standings'?standings+poHTML(g)+(drDone?drH:'')
     :tab==='league'?invCard+lgPotHTML(g)+chatHTML(g)+tx+setRow+trophyCard(g,st)+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot
-    :lgPotHTML(g)+matchup+wgCardHTML(g)+weeklyHTML(g)+matchupsHTML(g);
+    :lgPotHTML(g)+matchup+wgCardHTML(g)+weeklyHTML(g)+matchupsHTML(g));
   return `${head}${drCard}<div class="lg5-seg" role="tablist" aria-label="League">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-act="lgTab" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="lg5-pane" data-tab="${tab}">${pane}</div>`;
 }
@@ -13663,7 +13675,7 @@ function txLine(g,e,txt){
     const gb=u=>`${W(u)} ${u===ME.uid&&!txt?'get':'gets'} back`;
     return e.k==='reverse'?`${W(e.by)} reversed a trade: ${gb(t.from)} ${P(t.want)}, ${gb(t.to)} ${P(t.give)}.`
       :`${W(t.from)} traded ${P(t.give)} to ${W(t.to)} for ${P(t.want)}.${trArr(t.fdrop).length?` ${W(t.from)} dropped ${P(t.fdrop)}.`:''}${trArr(t.td).length?` ${W(t.to)} dropped ${P(t.td)}.`:''}`}
-  if(e.k==='commish'){const tg=W(e.u),A={remove:`removed ${tg} from the league`,lineup:`set ${tg}’s lineup`,pause:'paused the draft',resume:'resumed the draft',handoff:`made ${tg} the commissioner`};return `${W(e.by)} ${A[e.a]||'changed a league setting'}.`}
+  if(e.k==='commish'){const tg=W(e.u),A={remove:`removed ${tg} from the league`,lineup:`set ${tg}’s lineup`,pause:'paused the draft',resume:'resumed the draft',tdl:e.w?'set the trade deadline to after week '+e.w:'removed the trade deadline',rename:'renamed the league to '+esc(e.n||''),handoff:`made ${tg} the commissioner`};return `${W(e.by)} ${A[e.a]||'changed a league setting'}.`}
   const add=trArr(e.add),drop=trArr(e.drop);
   if(e.k==='waiver')return `${W(e.u)} claimed ${P(add)} off waivers${drop.length?`, dropped ${P(drop)}`:''}${by}.`;
   if(add.length)return `${W(e.u)} added ${P(add)}${drop.length?`, dropped ${P(drop)}`:''}${by}.`;
@@ -16760,6 +16772,17 @@ async function lgCmLineup(g,uid,doc){
     cmSheet('Hand off commissioner','The new commissioner gets these tools and starts the draft. You stay in the league as a regular team.',others(g).map(u=>[u,tmRow(g,u,'Make commissioner')]),u=>
       confirmBox('Make '+nm(u)+' the commissioner?','You lose the commissioner tools. Only '+esc(nm(u))+' can hand them back.','Hand off',async()=>{
         await act(()=>upsert('groups/'+g.id,{ownerId:u,tx:cmTx({a:'handoff',u,n:nm(u)})}),nm(u)+' is now the commissioner')}))};
+  const cmTdl=()=>{const g=cmG();if(!g)return;const cw=CURW(),last=(typeof LG_PO!=='undefined'&&LG_PO?PO_W0-1:WEEKS);
+    const ws=[];for(let w=Math.max(1,cw);w<=last;w++)ws.push(w);
+    cmSheet('Trade deadline','Trades stop after the week you pick. Pending offers stay frozen until you change it.',[['0','<span class="lt"><b>No deadline</b></span>']].concat(ws.map(w=>[String(w),`<span class="lt"><b>After week ${w}</b>${w===cw?'<i><span>This week</span></i>':''}</span>`])),
+      async v=>{const w=+v||null;await act(()=>upsert('groups/'+g.id,{tdl:w,tx:cmTx({a:'tdl',w})}),w?'Trade deadline: after week '+w:'Trade deadline removed')})};
+  const cmNote=()=>{const g=cmG();if(!g)return;const cur=g.note&&g.note.t||'';
+    confirmBox('League notice',`<textarea id="cm-note" maxlength="200" rows="3" style="width:100%" placeholder="Draft is Sunday 7pm. Set your lineups.">${esc(cur)}</textarea><small class="muted">Every team sees it at the top of the league. Leave it empty to take it down.</small>`,'Post',async()=>{
+      const t=($('#cm-note').value||'').trim().slice(0,200);await act(()=>upsert('groups/'+g.id,{note:t?{t,at:NOW()}:null}),t?'Notice posted':'Notice taken down')})};
+  const cmName=()=>{const g=cmG();if(!g)return;
+    confirmBox('Rename the league',`<input id="cm-nm" maxlength="30" style="width:100%" value="${esc(g.name)}">`,'Save',async()=>{
+      const n=($('#cm-nm').value||'').trim().slice(0,30);if(n.length<2){say('Use at least 2 letters');return}if(n===g.name)return;
+      await act(()=>upsert('groups/'+g.id,{name:n,tx:cmTx({a:'rename',n})}),'League renamed')})};
   const cmPause=async on=>{const g=cmG();if(!g)return;if(draftInfo(g).status!=='live'){say('The draft is not running');return}
     await act(()=>upsert('groups/'+g.id,{draft:on?{paused:NOW()}:{paused:null,resumedAt:NOW()},tx:cmTx({a:on?'pause':'resume'})}),on?'Draft paused':'Draft resumed. The team on the clock has a fresh clock.')};
   /* the draft countdown on the league page ticks without a redraw */
@@ -16824,6 +16847,9 @@ async function lgCmLineup(g,uid,doc){
     else if(a==='cmLu')cmLineup(t.dataset.u)
     else if(a==='cmRev')cmRev()
     else if(a==='cmHand')cmHand()
+    else if(a==='cmTdl')cmTdl()
+    else if(a==='cmNote')cmNote()
+    else if(a==='cmName')cmName()
     else if(a==='cmPause'||a==='cmResume')cmPause(a==='cmPause')
     else if(a==='txAll'){UI.txAll=UI.txAll===t.dataset.v?null:t.dataset.v;render()}
     else if(a==='pdSched'){const g=cmG();if(!g)return;const el=document.getElementById('pd-at'),v=t.dataset.v==='clear'?null:el&&el.value?new Date(el.value).getTime():NaN;

@@ -251,3 +251,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1042: Guide: draft step is a draft room on the clock with real player cards; packs step pulls a real Epic player card
 - v1043: Buy-in leagues: you must accept the buy-in or you're taken back out. Streak: Pro pack every 7 days, Champion pack every 30. Alerts: everyone is asked after 90s, all alerts start on, one tap turns them on
 - v1044: Buy-in check live on the server. Alerts: asked right after sign-in. Portal: trades only on listed cards (Offer trade on a listing), Trades tab removed, no cash-value line
+- v1045: Basketball playoff dates on league pages (Jan 25 to Feb 14). Commissioner tools: trade deadline, league notice, rename. Listing trades live on the server. Email card picture hosted

@@ -210,6 +210,7 @@ function standingsOf(g){
    Needs a league that started by week 7 (three regular-season weeks); newer leagues keep the old round-robin standings.
    Basketball (Dec 9 2026, owner): on, weeks 12-14 (Jan 25 - Feb 14), league must start by week 9 (make_basketball.py). */
 const LG_PO=true,PO_W0=10,PO_F=12,PO_MINSTART=7;
+const PO_WHEN='';/* basketball sets the playoff dates (make_basketball.py) */
 const poSize=m=>m>=14?8:m>=6?6:m>=4?4:m>=2?2:0;
 const PO_SPEC={
   8:[[[1,8],[4,5],[2,7],[3,6]],[['W0.0','W0.1'],['W0.2','W0.3']],[['W1.0','W1.1']]],
@@ -252,8 +253,8 @@ function lgPairs(g,w){const po=poBuild(g);
 const poGameOf=(po,uid,w)=>{if(!po)return null;for(const r of po.rounds)if(r.w===w)for(const x of r.games)if(x.a===uid||x.b===uid)return x;return null};
 function poHTML(g){const po=poBuild(g);if(!po)return '';
   const cw=CURW(),nm2=u=>u?nmC(u,esc(u===ME.uid?'You':nm(u))):'<span class="muted">TBD</span>',tag=u=>u?`<em class="po-sd">${po.sd(u)}</em>`:'';
-  const rule=`Top ${po.q} after week ${PO_W0-1}${po.byes.length?`, seeds 1-${po.byes.length} get a bye`:''}. ${po.rounds.map(r=>r.n+' week '+r.w).join(', ')}. A matchup counts once every player in both lineups has stats; a tie goes to the higher seed.`;
-  const pill=po.champion?'<span class="pill final">Champion crowned</span>':cw>=PO_W0?'<span class="pill live">Live</span>':`<span class="pill">Starts week ${PO_W0}</span>`;
+  const rule=`${PO_WHEN?'Playoffs run '+PO_WHEN+'. ':''}Top ${po.q} after week ${PO_W0-1}${po.byes.length?`, seeds 1-${po.byes.length} get a bye`:''}. ${po.rounds.map(r=>r.n+' week '+r.w).join(', ')}. A matchup counts once every player in both lineups has stats; a tie goes to the higher seed.`;
+  const pill=po.champion?'<span class="pill final">Champion crowned</span>':cw>=PO_W0?'<span class="pill live">Live</span>':`<span class="pill">Starts week ${PO_W0}${PO_WHEN?', '+PO_WHEN.split(' to ')[0]:''}</span>`;
   const seedsRow=`<div class="po-seeds">${po.seeds.map((u,i)=>`<span class="po-s ${u===ME.uid?'me':''}"><b>${i+1}</b>${esc(u===ME.uid?'You':nm(u))}${po.byes.includes(u)?'<small>BYE</small>':''}</span>`).join('')}</div>`;
   const rnd=r=>`<div class="po-rd"><h4>${r.n} <small class="muted">Week ${r.w}</small></h4>${r.games.map(x=>{
       const st=x.done?'':x.a&&x.b&&po.locked&&r.w<=cw?'<small class="po-w">Waiting for stats</small>':x.a&&x.b&&po.locked?'<small class="po-w">Not played yet</small>':'';

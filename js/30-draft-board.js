@@ -111,11 +111,11 @@ function viewGroups0(){
   const setRow=UI.lgSet?lgSettingsHTML(g):`<button class="fz-more" data-act="lgSet" aria-expanded="false"><span><b>League settings</b><small>Format, roster, draft, playoffs and scoring rules</small></span>${FZI.chev}</button>`;
   const rc=refCard(),foot=`<div class="lg-foot"><span class="muted">${own?'You started '+esc(g.name)+'. Deleting it removes it for every team.':'You can rejoin later with the invite code.'}</span><button class="btn sm danger" data-act="${own?'delGroup':'leaveGroup'}" data-coll="groups" data-id="${esc(g.id)}">${own?'Delete league':'Leave league'}</button></div>`;
   const tx=txLogHTML(g,pre);
-  const pane=pre?(tab==='draft'?pdDraftHTML(g,drI,own):tab==='league'?lgPotHTML(g)+chatHTML(g)+tx+setRow+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot:pdTeamsHTML(g,drI))
+  const pane=lgNoteHTML(g)+(pre?(tab==='draft'?pdDraftHTML(g,drI,own):tab==='league'?lgPotHTML(g)+chatHTML(g)+tx+setRow+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot:pdTeamsHTML(g,drI))
     :tab==='lineup'?luSec+tradesHTML(g)
     :tab==='standings'?standings+poHTML(g)+(drDone?drH:'')
     :tab==='league'?invCard+lgPotHTML(g)+chatHTML(g)+tx+setRow+trophyCard(g,st)+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot
-    :lgPotHTML(g)+matchup+wgCardHTML(g)+weeklyHTML(g)+matchupsHTML(g);
+    :lgPotHTML(g)+matchup+wgCardHTML(g)+weeklyHTML(g)+matchupsHTML(g));
   return `${head}${drCard}<div class="lg5-seg" role="tablist" aria-label="League">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-act="lgTab" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="lg5-pane" data-tab="${tab}">${pane}</div>`;
 }
@@ -268,7 +268,7 @@ function txLine(g,e,txt){
     const gb=u=>`${W(u)} ${u===ME.uid&&!txt?'get':'gets'} back`;
     return e.k==='reverse'?`${W(e.by)} reversed a trade: ${gb(t.from)} ${P(t.want)}, ${gb(t.to)} ${P(t.give)}.`
       :`${W(t.from)} traded ${P(t.give)} to ${W(t.to)} for ${P(t.want)}.${trArr(t.fdrop).length?` ${W(t.from)} dropped ${P(t.fdrop)}.`:''}${trArr(t.td).length?` ${W(t.to)} dropped ${P(t.td)}.`:''}`}
-  if(e.k==='commish'){const tg=W(e.u),A={remove:`removed ${tg} from the league`,lineup:`set ${tg}’s lineup`,pause:'paused the draft',resume:'resumed the draft',handoff:`made ${tg} the commissioner`};return `${W(e.by)} ${A[e.a]||'changed a league setting'}.`}
+  if(e.k==='commish'){const tg=W(e.u),A={remove:`removed ${tg} from the league`,lineup:`set ${tg}’s lineup`,pause:'paused the draft',resume:'resumed the draft',tdl:e.w?'set the trade deadline to after week '+e.w:'removed the trade deadline',rename:'renamed the league to '+esc(e.n||''),handoff:`made ${tg} the commissioner`};return `${W(e.by)} ${A[e.a]||'changed a league setting'}.`}
   const add=trArr(e.add),drop=trArr(e.drop);
   if(e.k==='waiver')return `${W(e.u)} claimed ${P(add)} off waivers${drop.length?`, dropped ${P(drop)}`:''}${by}.`;
   if(add.length)return `${W(e.u)} added ${P(add)}${drop.length?`, dropped ${P(drop)}`:''}${by}.`;

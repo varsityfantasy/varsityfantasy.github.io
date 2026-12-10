@@ -131,7 +131,9 @@ function lineupHTML(g,uid){
 }
 /* ---------- trades: swap any number of players for any number, after the draft ----------
    A team that gets more players than it sends has to drop players to make room. Dropped players go back to free agency. */
-const tradesOn=g=>lgMode(g)==='draft'&&draftInfo(g).status==='done';
+const tdlPast=g=>!!(g&&g.tdl&&CURW()>+g.tdl);   /* owner (Dec 9): commissioner trade deadline, no trades after that week */
+const tradesOn=g=>lgMode(g)==='draft'&&draftInfo(g).status==='done'&&!tdlPast(g);
+const lgNoteHTML=g=>g&&g.note&&g.note.t?`<section class="card lg-note"><b>From the commissioner</b><p>${esc(g.note.t)}</p></section>`:'';
 const trArr=v=>Array.isArray(v)?v:(v?[v]:[]);
 /* where a team's players would sit after a trade: matches each incoming player to a spot that is open, being vacated or being dropped.
    returns the spot changes, or null if somebody has nowhere to go */
@@ -163,6 +165,7 @@ function dropsNeeded(g,uid,out,inc){
 const trLocked=ks=>ks.map(pByKey).find(p=>p&&statsIn(p));
 /* why a pending trade cannot go through right now, or '' if it can. dropsTo: who the accepting team drops */
 function tradeProblem(g,t,dropsTo){
+  if(tdlPast(g))return 'The trade deadline has passed';
   if(!tradesOn(g))return 'Trades open once the draft is done';
   const give=trArr(t.give),want=trArr(t.want),fd=trArr(t.fdrop);
   if(!give.length||!want.length)return 'A trade needs players on both sides';

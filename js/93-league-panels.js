@@ -216,6 +216,17 @@ async function lgCmLineup(g,uid,doc){
     cmSheet('Hand off commissioner','The new commissioner gets these tools and starts the draft. You stay in the league as a regular team.',others(g).map(u=>[u,tmRow(g,u,'Make commissioner')]),u=>
       confirmBox('Make '+nm(u)+' the commissioner?','You lose the commissioner tools. Only '+esc(nm(u))+' can hand them back.','Hand off',async()=>{
         await act(()=>upsert('groups/'+g.id,{ownerId:u,tx:cmTx({a:'handoff',u,n:nm(u)})}),nm(u)+' is now the commissioner')}))};
+  const cmTdl=()=>{const g=cmG();if(!g)return;const cw=CURW(),last=(typeof LG_PO!=='undefined'&&LG_PO?PO_W0-1:WEEKS);
+    const ws=[];for(let w=Math.max(1,cw);w<=last;w++)ws.push(w);
+    cmSheet('Trade deadline','Trades stop after the week you pick. Pending offers stay frozen until you change it.',[['0','<span class="lt"><b>No deadline</b></span>']].concat(ws.map(w=>[String(w),`<span class="lt"><b>After week ${w}</b>${w===cw?'<i><span>This week</span></i>':''}</span>`])),
+      async v=>{const w=+v||null;await act(()=>upsert('groups/'+g.id,{tdl:w,tx:cmTx({a:'tdl',w})}),w?'Trade deadline: after week '+w:'Trade deadline removed')})};
+  const cmNote=()=>{const g=cmG();if(!g)return;const cur=g.note&&g.note.t||'';
+    confirmBox('League notice',`<textarea id="cm-note" maxlength="200" rows="3" style="width:100%" placeholder="Draft is Sunday 7pm. Set your lineups.">${esc(cur)}</textarea><small class="muted">Every team sees it at the top of the league. Leave it empty to take it down.</small>`,'Post',async()=>{
+      const t=($('#cm-note').value||'').trim().slice(0,200);await act(()=>upsert('groups/'+g.id,{note:t?{t,at:NOW()}:null}),t?'Notice posted':'Notice taken down')})};
+  const cmName=()=>{const g=cmG();if(!g)return;
+    confirmBox('Rename the league',`<input id="cm-nm" maxlength="30" style="width:100%" value="${esc(g.name)}">`,'Save',async()=>{
+      const n=($('#cm-nm').value||'').trim().slice(0,30);if(n.length<2){say('Use at least 2 letters');return}if(n===g.name)return;
+      await act(()=>upsert('groups/'+g.id,{name:n,tx:cmTx({a:'rename',n})}),'League renamed')})};
   const cmPause=async on=>{const g=cmG();if(!g)return;if(draftInfo(g).status!=='live'){say('The draft is not running');return}
     await act(()=>upsert('groups/'+g.id,{draft:on?{paused:NOW()}:{paused:null,resumedAt:NOW()},tx:cmTx({a:on?'pause':'resume'})}),on?'Draft paused':'Draft resumed. The team on the clock has a fresh clock.')};
   /* the draft countdown on the league page ticks without a redraw */
@@ -280,6 +291,9 @@ async function lgCmLineup(g,uid,doc){
     else if(a==='cmLu')cmLineup(t.dataset.u)
     else if(a==='cmRev')cmRev()
     else if(a==='cmHand')cmHand()
+    else if(a==='cmTdl')cmTdl()
+    else if(a==='cmNote')cmNote()
+    else if(a==='cmName')cmName()
     else if(a==='cmPause'||a==='cmResume')cmPause(a==='cmPause')
     else if(a==='txAll'){UI.txAll=UI.txAll===t.dataset.v?null:t.dataset.v;render()}
     else if(a==='pdSched'){const g=cmG();if(!g)return;const el=document.getElementById('pd-at'),v=t.dataset.v==='clear'?null:el&&el.value?new Date(el.value).getTime():NaN;

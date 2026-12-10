@@ -457,3 +457,31 @@ select option{background:#0B1730;color:#EAF0F8}
 .tv-tabs span.on{opacity:1;color:var(--ink);background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--bar)}
 .tv-tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tv-tabs small{font:800 11px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+/* v1040 guide on the new theme: flat dark card, thin lines, gold only on Next and token amounts */
+.tut-v2{background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.55)}
+.tut-v2 .tut-pic{background:var(--bg);border:1px solid var(--line)}
+.tut-v2 h2{font-style:normal}
+.tut-v2 .tut-btns .btn.ghost{background:none;border:0;box-shadow:none;color:var(--muted)}
+.tg-pts{width:100%;padding:0 18px}
+.tg-who{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.tg-who b{font:800 20px/1 var(--f-display);text-transform:uppercase}.tg-who small{font:500 12px/1.2 var(--f-body);color:var(--muted)}
+.tg-eq{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding-top:12px}
+.tg-eq ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;text-align:left}
+.tg-eq li{font:700 15px/1 var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.tg-eq>i{font:800 26px/1 var(--f-display);color:var(--muted);font-style:normal}
+.tg-eq em{font:900 58px/.85 var(--f-display);font-style:normal;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.tg-eq em small{font:500 11px/1.2 var(--f-body);color:var(--muted);margin-top:6px}
+.tg-games{width:100%;padding:0 14px;display:flex;flex-direction:column}
+.tg-games>div{display:flex;justify-content:space-between;align-items:center;padding:11px 4px}.tg-games>div+div{border-top:1px solid var(--line)}
+.tg-games span{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left}
+.tg-games span b{font:800 18px/1 var(--f-display);text-transform:uppercase}.tg-games small{font:400 12px/1.2 var(--f-body);color:var(--muted)}
+.tg-games em,.tg-mer em{display:flex;align-items:center;gap:4px;font:800 16px/1 var(--f-display);font-style:normal;color:var(--accent)}
+.tg-games em svg,.tg-games em img,.tg-mer em svg,.tg-mer em img{width:22px;height:22px}
+.tg-me{width:100%;padding:0 16px;display:flex;flex-direction:column}
+.tg-meh{display:flex;align-items:center;gap:12px;padding-bottom:12px;text-align:left}
+.tg-meh span{display:flex;flex-direction:column;gap:3px}.tg-meh b{font:800 20px/1 var(--f-display);text-transform:uppercase}.tg-meh small{font:500 12px/1.2 var(--f-body);color:var(--muted)}
+.tg-mer{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-top:1px solid var(--line);font:600 14px/1 var(--f-body)}
+.tg-mer small{font:400 12px/1 var(--f-body);color:var(--muted)}
+.tut-v2 .tut-btns .btn.ghost{border:0!important;outline:0;box-shadow:none!important}
+.tut-v2 .tut-btns .btn:focus{outline:none}.tut-v2 .tut-btns .btn:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.tut-v2 .tut-btns .btn:not(.ghost){border:0!important;box-shadow:none}

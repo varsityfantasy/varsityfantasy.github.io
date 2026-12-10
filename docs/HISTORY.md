@@ -246,3 +246,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1036: Photo avatars get an even ring in the school colour (no stray background showing), photo inset 88%
 - v1038: Phone alerts look better: school logo icon, white V status-bar badge, a button on each alert, draft clock buzzes and stays up, sharper score wording
 - v1039: Shop: Gift/Locker/Trade are bordered tiles (Portal renamed Trade). Draft tab redesigned: big countdown, one fact row, settings drawer, less text. New-user guide: 6 quick steps showing each tab
+- v1040: Guide on the new theme: flat dark card, stats-to-points picture, Play games list, Me profile picture, quieter Skip/Back

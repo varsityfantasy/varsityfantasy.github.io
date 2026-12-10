@@ -66,7 +66,10 @@ function tutSteps(){
   if(TUT.set==='tp'||TUT.set==='promo')return tpTutSteps(TUT.set);
   const bb=FG_SPORT==='bb',ic=q=>{const e=document.querySelector(q);return e?e.outerHTML:''};
   let st=null;try{st=players().map(p=>({p,a:agg(p,'season')})).filter(x=>x.a.n>0&&!x.p.sample).sort((x,y)=>y.a.v-x.a.v)[0]||null}catch(_){}
-  const sb=st?`<div class="tv-sb"><b>${esc(st.p.name)}</b><small>${esc(st.p.school)} · ${esc(st.p.pos)}</small><span>${esc(tickLine(st.p,st.a,true))}</span><em>${f1(st.a.v/(st.a.n||1))}<i>pts a game</i></em></div>`:`<div class="tv-sb"><em>24.6<i>pts</i></em></div>`;
+  /* v1040 (owner): flat new-theme art. Step 1 shows a real player's stat line turning into fantasy points */
+  const sb=(()=>{const rows=st?String(tickLine(st.p,st.a,true)).split(' · ').slice(0,3):['207 rush yds','3 TD'],av=st?f1(st.a.v/(st.a.n||1)):'45.9';
+    return `<div class="tg-pts"><div class="tg-who"><b>${esc(st?st.p.name:'Your player')}</b><small>${esc(st?st.p.school+', '+st.p.pos:'')}</small></div>
+      <div class="tg-eq"><ul>${rows.map(r=>`<li>${esc(r)}</li>`).join('')}</ul><i aria-hidden="true">=</i><em>${av}<small>points a game</small></em></div></div>`})();
   const tk=ME.uid?Math.round(bank(ME.uid)).toLocaleString():(typeof TOK0==='number'?TOK0:200).toLocaleString(),coin=coinIc(ME.uid||'',true);
   let wl=0,wp=false;try{wp=!!spCan();wl=wp?0:(wpCan0()&&!invOf(ME.uid).sp2?wpLeft():0)}catch(_){}
   /* v1039 (owner): a quick guide to finding your way: the real tab bar with the tab being explained lit up */
@@ -75,11 +78,12 @@ function tutSteps(){
     {art:sb,t:'Real games. Real points.',b:`Your players’ stats from ${bb?'their real games':'Friday night'} become your fantasy points.`},
     {art:tabs(['fantasy']),t:'Fantasy: your leagues',b:`Join a friend’s league or start one, draft local players, then set your lineup before each week’s games.`},
     {art:tabs(['players','scores']),t:'Players and Scores',b:`Look up any player’s stats in <b>Players</b>. <b>Scores</b> has every game and box score.`},
-    {art:`<div class="tv-play"><span class="tv-disc">${ic('.tabs [data-tab=play] svg')}</span><i class="tv-c c1">${coin}</i><i class="tv-c c2">${coin}</i><i class="tv-c c3">${coin}</i><small>Play</small></div>`,
-     t:'Play to earn tokens',b:`Minigames in the <b>Play</b> tab pay out tokens. Tokens have no cash value.`},
+    {art:`<div class="tg-games">${[['Pick ’em','Call this week’s winners'],['Field Goal','One kick a day'],['Varsity Bowl','Play a full game']].map(([n,d])=>`<div><span><b>${n}</b><small>${d}</small></span><em><b>+</b>${coin}</em></div>`).join('')}</div>`,
+     t:'Play to earn tokens',b:`Every game in the <b>Play</b> tab pays tokens. Tokens have no cash value.`},
     {art:`<div class="tv-hdr"><span class="tv-tok">${coin}<b>${tk}</b></span><span class="tv-hb">${ic('header .hdr-shop svg')}<small>Shop</small></span><span class="tv-hb">${ic('header .hdr-lkb svg')}<small>Locker</small></span></div>`,
      t:'Shop and Locker',b:`Spend tokens on packs in the <b>Shop</b> (top right). Every card you pull lands in your <b>Locker</b>.`},
-    {art:tabs(['me']),t:'Me: you and your friends',b:`Your profile, settings and invites. Each friend who joins gets you 1,000 tokens. Replay this guide from Settings.`+(wl?`<br><b>Your Welcome pack unlocks after 5 minutes in the app.</b>`:wp?`<br><b>Your Welcome pack is waiting in the Locker.</b>`:''),
+    {art:(()=>{const pr=(typeof myProfile==='function'&&myProfile())||{},n=pr.name||'You';return `<div class="tg-me"><div class="tg-meh">${av(n,ME.uid||'me',40)}<span><b>${esc(n)}</b><small>${esc(pr.school||'Your school')}</small></span></div>
+      <div class="tg-mer"><span>Invite a friend</span><em>${coin}+1,000</em></div><div class="tg-mer"><span>Settings</span><small>Replay this guide</small></div></div>`})(),t:'Me: you and your friends',b:`Your profile, settings and invites live in the <b>Me</b> tab.`+(wl?`<br><b>Your Welcome pack unlocks after 5 minutes in the app.</b>`:wp?`<br><b>Your Welcome pack is waiting in the Locker.</b>`:''),
      cta:'Let’s play'}];
 }
 /* v550 (owner): Transfer Portal tutorial (first time you open the Portal, profiles.tpt) and a one-time big announcement of the

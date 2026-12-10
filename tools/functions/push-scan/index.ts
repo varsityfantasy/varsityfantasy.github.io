@@ -74,7 +74,7 @@ Deno.serve(async (req: Request) => {
       if (g.d !== today || done(g)) continue;
       const at = ptAt(g.d, g.t || "19:00"); if (at < now) continue;
       for (const [me, opp, home] of [[g.h, g.a, true], [g.a, g.h, false]] as const)
-        for (const u of fans(me)) q(u, sport, "gd|" + gid(g), "school", "Game day", `${me} ${home ? "hosts" : "plays at"} ${opp} at ${hm12(g.t || "19:00")}.`, Math.max(now, at - 5 * 36e5), at);
+        for (const u of fans(me)) q(u, sport, "gd|" + gid(g), "school", `Game day: ${me} vs ${opp}`, `${sport === "bb" ? "Tip-off" : "Kickoff"} ${hm12(g.t || "19:00")}, ${home ? "at home" : "on the road"}.`, Math.max(now, at - 5 * 36e5), at);
     }
     // finals and pick 'em results
     let bets: { id: string; bets: Record<string, { s?: string }> }[] | null = null;
@@ -84,14 +84,14 @@ Deno.serve(async (req: Request) => {
       if (boot || g.d < ptDay(now - 3 * 864e5)) continue;
       const win = g.hs! > g.as! ? g.h : g.as! > g.hs! ? g.a : "";
       for (const me of [g.h, g.a]) for (const u of fans(me))
-        q(u, sport, "fs|" + gid(g), "school", win === me ? `${me} wins` : win ? `${me} falls` : "Final: tie", `Final: ${g.h} ${g.hs}, ${g.a} ${g.as}.`, now, now + 2 * 864e5);
+        q(u, sport, "fs|" + gid(g), "school", `${me} ${win === me ? "wins" : win ? "falls" : "ties"} ${Math.max(g.hs!, g.as!)}-${Math.min(g.hs!, g.as!)}`, `Final vs ${me === g.h ? g.a : g.h}.`, now, now + 2 * 864e5);
       if (!bets) bets = ((await sb.from("docs").select("id,bets:data->bets").eq("coll", sport === "bb" ? "bb_picks" : "picks").not("data->bets", "is", null)).data ?? []) as { id: string; bets: Record<string, { s?: string }> }[];
       for (const d of bets) {
         const r = { id: d.id, b: (d.bets || {})[gid(g)] };
         if (!r.b || !hasSub.has(sport + "|" + r.id)) continue;
         const mine = r.b.s === "h" ? g.h : g.a, res = !win ? "push" : mine === win ? "won" : "lost";
-        q(r.id, sport, "pk|" + gid(g), "picks", res === "won" ? "Your pick won" : res === "lost" ? "Your pick lost" : "Your pick pushed",
-          `${g.h} ${g.hs}, ${g.a} ${g.as}. You picked ${mine}${res === "push" ? ": your tokens are back" : ""}.`, now, now + 2 * 864e5);
+        q(r.id, sport, "pk|" + gid(g), "picks", `${mine}: your pick ${res === "won" ? "won" : res === "lost" ? "lost" : "pushed"}`,
+          `Final: ${g.h} ${g.hs}, ${g.a} ${g.as}.${res === "push" ? " Your tokens are back." : ""}`, now, now + 2 * 864e5);
       }
     }
     if (sport === "bb" && players.length) {
@@ -100,7 +100,7 @@ Deno.serve(async (req: Request) => {
       for (const p of players) for (const [wk, list] of Object.entries(p.gm ?? {})) for (const x of list) {
         const k = `bg|${p.id}|${x.d}`; if (seen.has(k)) continue; mark(k);
         const f = bbPts(x.s); if (boot || f < 30 || x.d < ptDay(now - 3 * 864e5)) continue;
-        for (const u of fans(p.s)) q(u, sport, k, "school", "Big game", `${p.n} (${p.s}) put up ${f} fantasy points vs ${x.o}: ${x.s[0]} pts, ${x.s[1]} reb, ${x.s[2]} ast.`, now, now + 2 * 864e5);
+        for (const u of fans(p.s)) q(u, sport, k, "school", `${p.n}: ${f} fantasy pts`, `${x.s[0]} pts, ${x.s[1]} reb, ${x.s[2]} ast for ${p.s} vs ${x.o}.`, now, now + 2 * 864e5);
         void wk;
       }
       // Player of the Week: the latest week whose Sunday has passed
@@ -108,7 +108,7 @@ Deno.serve(async (req: Request) => {
       if (last >= 1 && !seen.has("pow|" + last)) {
         mark("pow|" + last);
         const top = players.map((p) => ({ p, v: p.gm?.[String(last)] ? p.gm[String(last)].reduce((a, x) => a + bbPts(x.s), 0) : 0 })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 3);
-        if (!boot) top.forEach(({ p, v }, i) => { for (const u of fans(p.s)) q(u, sport, `pow|${last}|${p.id}`, "school", "Player of the Week", `${p.n} (${p.s}) is #${i + 1} for week ${last} with ${Math.round(v * 10) / 10} fantasy points.`, now, now + 3 * 864e5); });
+        if (!boot) top.forEach(({ p, v }, i) => { for (const u of fans(p.s)) q(u, sport, `pow|${last}|${p.id}`, "school", i ? `Week ${last}: ${p.n} is #${i + 1}` : `Player of the Week: ${p.n}`, `${Math.round(v * 10) / 10} fantasy points for ${p.s} in week ${last}${i ? "" : ", the most in San Diego"}.`, now, now + 3 * 864e5); });
       }
       // rank change for athletes who claimed their player (name + school match), once per finished week
       if (last >= 1 && !seen.has("rk|" + last)) {

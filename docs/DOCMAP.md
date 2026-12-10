@@ -53,7 +53,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-111 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+112 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v1021 (L232), v924 (L85), v923 (L84), v911 (L58)
 - **Bowl run game:** v1028 (L238), v1017 (L228), v1006 (L217), v1004 (L215), v997 (L208), v979 (L167), v960 (L137), v925 (L86)
@@ -62,7 +62,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Bowl playbook/roster:** v992 (L203), v991 (L202), v979 (L167), v973 (L155), v969 (L144), v966 (L142), v960 (L137), v925 (L86)
 - **Bowl camera/HUD:** v996 (L207), v991 (L202), v966 (L142), v927 (L88), v923 (L84)
 - **Cards & packs:** v1031 (L241), v1029 (L239), v1020 (L231), v1019 (L230), v1015 (L226), v1014 (L225), v1013 (L224), v1012 (L223)
-- **Locker/Shop/Me:** v1034 (L244), v1031 (L241), v1021 (L232), v1020 (L231), v1019 (L230), v1017 (L228), v1014 (L225), v1005 (L216)
+- **Locker/Shop/Me:** v1036 (L246), v1034 (L244), v1031 (L241), v1021 (L232), v1020 (L231), v1019 (L230), v1017 (L228), v1014 (L225)
 - **Leagues & lineups:** v1029 (L239), v1027 (L237), v1026 (L236), v1025 (L235), v1021 (L232), v1019 (L230), v1018 (L229), v1017 (L228)
 - **Stats & ranks:** v1021 (L232), v1019 (L230), v1015 (L226), v1014 (L225), v1013 (L224), v1004 (L215), v1003 (L214), v996 (L207)
 - **Overalls (OVR):** v1012 (L223), v1008 (L219), v1007 (L218), v1006 (L217), v1003 (L214), v993 (L204), v991 (L202), v990 (L201)
@@ -71,14 +71,14 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Basketball:** v1026 (L236), v1025 (L235), v1011 (L222), v1008 (L219), v1007 (L218), v1006 (L217), v1000 (L211), v979 (L167)
 - **Scores & box scores:** v1029 (L239), v1020 (L231), v1000 (L211), v971 (L149), v966 (L142), v927 (L88), v918 (L78)
 - **Schedules:** v992 (L203), v991 (L202), v990 (L201), v927 (L88), v918 (L78)
-- **Logos & schools:** v1034 (L244), v1029 (L239), v1027 (L237), v1020 (L231), v995 (L206), v986 (L196), v979 (L167), v978 (L166)
+- **Logos & schools:** v1036 (L246), v1034 (L244), v1029 (L239), v1027 (L237), v1020 (L231), v995 (L206), v986 (L196), v979 (L167)
 - **Accounts/Supabase:** v1034 (L244), v1033 (L243), v1031 (L241), v1030 (L240), v1029 (L239), v1028 (L238), v1021 (L232), v1020 (L231)
 - **Notifications:** v1021 (L232)
 - **iOS/OTA:** v963 (L139)
 - **Performance:** v1002 (L213), v1001 (L212), v997 (L208), v912 (L65)
 - **Service worker/PWA:** v1004 (L215), v1003 (L214), v979 (L167), v965 (L141), v947 (L112)
 
-Latest 10 notes: v1035 (L245), v1034 (L244), v1033 (L243), v1032 (L242), v1031 (L241), v1030 (L240), v1029 (L239), v1028 (L238), v1027 (L237), v1026 (L236)
+Latest 10 notes: v1036 (L246), v1035 (L245), v1034 (L244), v1033 (L243), v1032 (L242), v1031 (L241), v1030 (L240), v1029 (L239), v1028 (L238), v1027 (L237)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

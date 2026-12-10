@@ -1,7 +1,7 @@
 /* Varsity service worker: lets the app open from the home screen, and offline.
    The page is always fetched fresh when there is a connection, so updates show up right away;
    the saved copy is only used offline. League data from Supabase is never cached. */
-const CACHE='varsity-v1037';
+const CACHE='varsity-v1038';
 const RUNTIME = 'varsity-data';   // NOT versioned: schedules, stats, overalls, section data and images stay cached across app updates; they are re-checked on the network each time they are used, so changes still show up
 const CORE = ['./', 'vendor/supabase.min.js', 'manifest.webmanifest', 'logo.png'];   // the app cannot open offline without these: install fails if one is missing
 const OPTIONAL = ['basketball.html', 'bh.js', 'vendor/three-bh.min.js', 'logos.js', 'usmap.js', 'secmap.js', 'flyover.js', 'games.js', 'ovr.js', 'fonts.css', 'cardfonts.css', 'icons/icon-192-v2.png', 'icons/icon-512-v2.png', 'icons/apple-touch-icon-v2.png'];   // one failing here does not stop the install. stats.js (1 MB) is cached the first time it is used, not at install
@@ -45,7 +45,8 @@ self.addEventListener('fetch', e => {
 // v294: tapping a Varsity notification opens (or focuses) the app. v320: the right sport, and a #link (e.g. #groups) when the alert has one.
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const want = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  const nd = e.notification.data || {}, ai = /^a\d$/.test(e.action || '') ? +e.action.slice(1) : -1;
+  const want = new URL((ai >= 0 && nd.urls && nd.urls[ai]) || nd.url || './', self.registration.scope).href;
   const page = u => { const p = u.split('#')[0]; return /basketball\.html$/.test(p) ? 'bb' : 'fb'; };
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     for (const c of cs) if (page(c.url) === page(want) && 'focus' in c) { if (want.includes('#') && 'navigate' in c) c.navigate(want).catch(() => {}); return c.focus(); }
@@ -55,5 +56,9 @@ self.addEventListener('notificationclick', e => {
 // v311/v320: closed-app push. tools/push/send.mjs sends {title, body, url, tag}. Every push must show a notification (iOS withdraws permission for silent ones).
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Varsity', { body: d.body || '', tag: d.tag || 'varsity', icon: 'icons/icon-192-v2.png', badge: 'icons/icon-192-v2.png', data: { url: d.url || './' } }));
+  // v1030: school logo as the icon (Android/desktop; iPhone always shows the app icon), white V badge for the status bar, up to 2 buttons that open the alert's page
+  const acts = Array.isArray(d.actions) ? d.actions.slice(0, 2).map((a, i) => ({ action: 'a' + i, title: String(a.t || a.title || '').slice(0, 24) })) : [];
+  e.waitUntil(self.registration.showNotification(d.title || 'Varsity', { body: d.body || '', tag: d.tag || 'varsity', icon: d.icon || 'icons/icon-192-v2.png', badge: 'icons/badge-96.png',
+    image: d.image || undefined, actions: acts, timestamp: d.ts || Date.now(), renotify: !!d.loud, requireInteraction: !!d.loud, vibrate: d.loud ? [120, 60, 120, 60, 240] : [80],
+    data: { url: d.url || './', urls: Array.isArray(d.actions) ? d.actions.map(a => a.url || d.url || './') : [] } }));
 });

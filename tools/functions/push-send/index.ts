@@ -9,6 +9,22 @@ import webpush from "npm:web-push@3.6.7";
 import { pick } from "./plan.mjs";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
+// v1030 look: the school logo as the icon when the alert names a school, one button per kind, the draft clock buzzes and stays up
+const SITE = "https://varsityfantasy.github.io/";
+let logos: [string, string][] | null = null;
+async function logoMap() {
+  if (logos) return logos;
+  try { const t = await (await fetch(SITE + "logos.js")).text(); const i = t.indexOf("{"), j = t.indexOf("};", i);
+    logos = Object.entries(JSON.parse(t.slice(i, j + 1)) as Record<string, string>).sort((a, b) => b[0].length - a[0].length); }
+  catch (_) { logos = []; }
+  return logos;
+}
+function iconFor(text: string, map: [string, string][]) {
+  let best: [number, string] | null = null;
+  for (const [n, f] of map) { const k = text.indexOf(n); if (k >= 0 && (!best || k < best[0])) best = [k, f]; }
+  return best ? SITE + best[1] : undefined;
+}
+const BTN: Record<string, string> = { clock: "Open draft", trade: "Review trade", waiver: "See roster", wager: "See wager", picks: "Make picks", cards: "Open Locker", school: "See scores", league: "Open league", chat: "Reply" };
 const out = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req: Request) => {
@@ -38,11 +54,14 @@ Deno.serve(async (req: Request) => {
   if (dry) return out({ dry: true, phones: subs.length, queued: rows.length,
     would_send: plan.send.map(({ sub, row }) => `${row.sport} ${row.cat} -> ${sub.uid}: ${row.title}: ${row.body}`) });
 
+  const map = plan.send.length ? await logoMap() : [];
   const done: { endpoint: string; key: string }[] = [], gone: string[] = [];
   for (const { sub, row } of plan.send) {
     try {
       await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-        JSON.stringify({ title: row.title, body: row.body, tag: "vs-" + row.key, url: row.url }), { TTL: 3600, urgency: row.cat === "clock" ? "high" : "normal" });
+        JSON.stringify({ title: row.title, body: row.body, tag: "vs-" + row.key, url: row.url, ts: Date.parse(row.send_after) || now,
+          icon: ["school", "picks"].includes(row.cat) ? iconFor(row.title + " " + row.body, map) : undefined,
+          actions: BTN[row.cat] ? [{ t: BTN[row.cat] }] : [], loud: row.cat === "clock" }), { TTL: 3600, urgency: row.cat === "clock" ? "high" : "normal" });
       done.push({ endpoint: sub.endpoint, key: row.key });
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;

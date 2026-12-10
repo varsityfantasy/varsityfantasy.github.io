@@ -16,7 +16,7 @@ function lgSettingsHTML(g){
     ${row('League type',bud?'Budget · '+money(capOf(g))+' salary cap':'Snake draft')}
     ${row('Players from',esc(areaNm(lgArea(g))))}
     ${row('Roster',esc(rosterText(g.roster||ROSTER_DEFAULT)))}
-    ${bud?'':row('Trade deadline',g.tdl?'After week '+esc(String(g.tdl)):'None')}
+    ${bud?'':row('Trade deadline',tdlOf(g)?'After week '+tdlOf(g):'None')}
     ${bud?'':row('Draft',di.status==='done'?'Complete':di.status==='live'?'Live now':'Not started')+(clk?row('Pick clock',clk>=60&&clk%60===0?clk/60+' min':clk+' sec'):'')}
     ${(()=>{const n=Object.keys(g.members).length,cap=lgCap(g);   /* v998: the commissioner can change the team cap, never below the teams already in */
       return g.ownerId===ME.uid?`<div class="ls-row"><span>Teams</span><label class="ls-cap">${n} of <select id="lg-cap" data-gid="${esc(g.id)}" aria-label="Team cap">${Array.from({length:LG_MAX-Math.max(2,n)+1},(_,i)=>i+Math.max(2,n)).map(v=>`<option value="${v}"${v===cap?' selected':''}>${v}</option>`).join('')}</select></label></div>`:row('Teams',n+' of '+cap)})()}
@@ -37,7 +37,7 @@ function cmToolsHTML(g,di){
     done&&n>1?b('cmLuPick','Set a lineup','For a team whose owner is away this week'):'',
     trs?b('cmRev','Reverse a trade','Send the players back where they came from'):'',
     n>1?b('cmHand','Hand off commissioner','Make another team the commissioner'):'',
-    lgMode(g)==='draft'?b('cmTdl','Trade deadline',g.tdl?'No trades after week '+g.tdl:'None set'):'',
+    lgMode(g)==='draft'?b('cmTdl','Trade deadline',tdlOf(g)?'No trades after week '+tdlOf(g):'None'):'',
     b('cmNote','League notice',g.note&&g.note.t?'Shown at the top of the league':'Post a message every team sees'),
     b('cmScore','Edit scoring',g.sc?'Custom points for this league':'Standard Varsity scoring'),
     b('cmName','Rename the league',esc(g.name))].join('');

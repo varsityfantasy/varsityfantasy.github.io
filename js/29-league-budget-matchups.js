@@ -131,7 +131,8 @@ function lineupHTML(g,uid){
 }
 /* ---------- trades: swap any number of players for any number, after the draft ----------
    A team that gets more players than it sends has to drop players to make room. Dropped players go back to free agency. */
-const tdlPast=g=>!!(g&&g.tdl&&CURW()>+g.tdl);   /* owner (Dec 9): commissioner trade deadline, no trades after that week */
+const tdlOf=g=>!g?0:g.tdl==null?(typeof LG_PO!=='undefined'&&LG_PO?PO_W0-2:0):(+g.tdl||0);   /* default: 2 weeks before the playoffs; 0 = no deadline */
+const tdlPast=g=>{const d=tdlOf(g);return !!(d&&CURW()>d)};   /* owner (Dec 9): commissioner trade deadline, no trades after that week */
 const tradesOn=g=>lgMode(g)==='draft'&&draftInfo(g).status==='done'&&!tdlPast(g);
 const lgNoteHTML=g=>g&&g.note&&g.note.t?`<section class="card lg-note"><b>From the commissioner</b><p>${esc(g.note.t)}</p></section>`:'';
 const trArr=v=>Array.isArray(v)?v:(v?[v]:[]);

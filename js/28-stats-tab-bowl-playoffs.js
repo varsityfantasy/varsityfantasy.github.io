@@ -211,7 +211,10 @@ function standingsOf(g){
    Basketball (Dec 9 2026, owner): on, weeks 12-14 (Jan 25 - Feb 14), league must start by week 9 (make_basketball.py). */
 const LG_PO=true,PO_W0=10,PO_F=12,PO_MINSTART=7;
 const PO_WHEN='';/* basketball sets the playoff dates (make_basketball.py) */
-const poSize=m=>m>=14?8:m>=6?6:m>=4?4:m>=2?2:0;
+/* owner (Dec 9): about half the league or fewer make it. 2-5 teams: final only; 6-9: 4; 10-13: 6 (top 2 bye); 14+: 8 */
+const poSize=m=>m>=14?8:m>=10?6:m>=6?4:m>=2?2:0;
+/* owner (Dec 9): the Toilet Bowl, the same bracket upside down for the worst teams that missed: the LOSER of each game moves on, and the team that loses the final finishes last */
+const tbSize=(m,q)=>{const n=m-q;return n>=4?4:n>=2?2:0};
 const PO_SPEC={
   8:[[[1,8],[4,5],[2,7],[3,6]],[['W0.0','W0.1'],['W0.2','W0.3']],[['W1.0','W1.1']]],
   6:[[[3,6],[4,5]],[[1,'W0.1'],[2,'W0.0']],[['W1.0','W1.1']]],
@@ -233,27 +236,34 @@ function poBuild(g){if(!poOn(g))return null;
   const rank=ids.slice().sort((a,b)=>(rec[b].w-rec[a].w)||(rec[b].t-rec[a].t)||(rec[b].pf-rec[a].pf)||(a<b?-1:1));
   const seeds=rank.slice(0,q),sd=u=>seeds.indexOf(u)+1;
   const locked=cw>PO_W0-1&&ids.every(u=>lgReady(g,u,PO_W0-1));
-  const spec=PO_SPEC[q],R=spec.length,win={},rounds=[];
-  spec.forEach((gs,ri)=>{const w=PO_F-(R-1-ri);
-    const games=gs.map((pr,gi)=>{const res=x=>typeof x==='number'?seeds[x-1]:(win[x]||null),a=res(pr[0]),b=res(pr[1]);
-      const gm={id:ri+'.'+gi,w,a,b,round:ri};
-      if(a&&b&&locked&&w<=cw){gm.sa=lineupWeek(g.id,a,w);gm.sb=lineupWeek(g.id,b,w);gm.ready=lgReady(g,a,w)&&lgReady(g,b,w);
-        if(gm.ready){gm.done=true;gm.win=gm.sa>gm.sb?a:gm.sb>gm.sa?b:(sd(a)<sd(b)?a:b);gm.tie=gm.sa===gm.sb;win['W'+gm.id]=gm.win}}
-      return gm});
-    rounds.push({w,n:ri===R-1?'Championship':ri===R-2?'Semifinals':'Quarterfinals',games})});
+  const mkBr=(seeds,spec,low,names)=>{const sd=u=>seeds.indexOf(u)+1,R=spec.length,win={},rounds=[];
+    spec.forEach((gs,ri)=>{const w=PO_F-(R-1-ri);
+      const games=gs.map((pr,gi)=>{const res=x=>typeof x==='number'?seeds[x-1]:(win[x]||null),a=res(pr[0]),b=res(pr[1]);
+        const gm={id:ri+'.'+gi,w,a,b,round:ri,tb:low};
+        if(a&&b&&locked&&w<=cw){gm.sa=lineupWeek(g.id,a,w);gm.sb=lineupWeek(g.id,b,w);gm.ready=lgReady(g,a,w)&&lgReady(g,b,w);
+          if(gm.ready){gm.done=true;gm.tie=gm.sa===gm.sb;gm.win=gm.sa>gm.sb?a:gm.sb>gm.sa?b:(sd(a)<sd(b)?a:b);
+            gm.adv=low?(gm.tie?gm.win:(gm.win===a?b:a)):gm.win;win['W'+gm.id]=gm.adv}}
+        return gm});
+      rounds.push({w,n:names(ri,R),games})});
+    return rounds};
+  const spec=PO_SPEC[q],R=spec.length;
+  const rounds=mkBr(seeds,spec,false,(ri,R)=>ri===R-1?'Championship':ri===R-2?'Semifinals':'Quarterfinals');
+  const tq=tbSize(ids.length,q),tbSeeds=tq?rank.slice(q).reverse().slice(0,tq):[];
+  const tbRounds=tq?mkBr(tbSeeds,PO_SPEC[tq],true,(ri,R)=>ri===R-1?'Toilet Bowl':'Toilet Bowl semis'):[];
+  const tbFin=tbRounds.length?tbRounds[tbRounds.length-1].games[0]:null;
   const inR1=new Set();(spec[0]||[]).forEach(pr=>pr.forEach(x=>{if(typeof x==='number')inR1.add(x)}));
   const byes=q===6?seeds.filter((u,i)=>!inR1.has(i+1)):[];
-  const fin=rounds[R-1].games[0],out={q,seeds,rounds,byes,locked,rank,rec,champion:fin&&fin.done?fin.win:null,sd};
+  const fin=rounds[R-1].games[0],out={q,seeds,rounds,byes,locked,rank,rec,champion:fin&&fin.done?fin.win:null,sd,tbSeeds,tbRounds,last:tbFin&&tbFin.done?tbFin.adv:null};
   return _poC[ck]=out}
 /* games of one week for a league: the round-robin matchups, or the playoff games from week 10 on (only pairs that are known) */
 function lgPairs(g,w){const po=poBuild(g);
-  if(po&&w>=PO_W0){const out=[];po.rounds.filter(r=>r.w===w).forEach(r=>r.games.forEach(x=>{if(x.a&&x.b)out.push([x.a,x.b])}));if(w===PO_W0)po.byes.forEach(u=>out.push([u,null]));return out}
+  if(po&&w>=PO_W0){const out=[];po.rounds.concat(po.tbRounds).filter(r=>r.w===w).forEach(r=>r.games.forEach(x=>{if(x.a&&x.b)out.push([x.a,x.b])}));if(w===PO_W0)po.byes.forEach(u=>out.push([u,null]));return out}
   return pairings(Object.keys(g.members).sort(),w)}
 /* the playoff game one member plays in a given week, or null */
-const poGameOf=(po,uid,w)=>{if(!po)return null;for(const r of po.rounds)if(r.w===w)for(const x of r.games)if(x.a===uid||x.b===uid)return x;return null};
+const poGameOf=(po,uid,w)=>{if(!po)return null;for(const r of po.rounds.concat(po.tbRounds))if(r.w===w)for(const x of r.games)if(x.a===uid||x.b===uid)return x;return null};
 function poHTML(g){const po=poBuild(g);if(!po)return '';
   const cw=CURW(),nm2=u=>u?nmC(u,esc(u===ME.uid?'You':nm(u))):'<span class="muted">TBD</span>',tag=u=>u?`<em class="po-sd">${po.sd(u)}</em>`:'';
-  const rule=`${PO_WHEN?'Playoffs run '+PO_WHEN+'. ':''}Top ${po.q} after week ${PO_W0-1}${po.byes.length?`, seeds 1-${po.byes.length} get a bye`:''}. ${po.rounds.map(r=>r.n+' week '+r.w).join(', ')}. A matchup counts once every player in both lineups has stats; a tie goes to the higher seed.`;
+  const rule=`${PO_WHEN?'Playoffs run '+PO_WHEN+'. ':''}Top ${po.q} after week ${PO_W0-1} make the playoffs${po.byes.length?`, seeds 1-${po.byes.length} get a bye`:''}. ${po.rounds.map(r=>r.n+' week '+r.w).join(', ')}. A matchup counts once every player in both lineups has stats; a tie goes to the higher seed.`;
   const pill=po.champion?'<span class="pill final">Champion crowned</span>':cw>=PO_W0?'<span class="pill live">Live</span>':`<span class="pill">Starts week ${PO_W0}${PO_WHEN?', '+PO_WHEN.split(' to ')[0]:''}</span>`;
   const seedsRow=`<div class="po-seeds">${po.seeds.map((u,i)=>`<span class="po-s ${u===ME.uid?'me':''}"><b>${i+1}</b>${esc(u===ME.uid?'You':nm(u))}${po.byes.includes(u)?'<small>BYE</small>':''}</span>`).join('')}</div>`;
   const rnd=r=>`<div class="po-rd"><h4>${r.n} <small class="muted">Week ${r.w}</small></h4>${r.games.map(x=>{
@@ -265,4 +275,9 @@ function poHTML(g){const po=poBuild(g);if(!po)return '';
     ${po.champion?`<div class="po-champ"><span class="lbl">League champion</span><b>${nmC(po.champion,esc(po.champion===ME.uid?'You':nm(po.champion)))}</b></div>`:''}
     <p class="muted">${esc(rule)}</p>
     ${po.locked?'':`<p class="po-proj muted">${cw>=PO_W0?'Seeds lock when every week '+(PO_W0-1)+' lineup has its stats.':'Projected seeds, they can still change.'}</p>`}
-    ${seedsRow}${byeRow}${po.rounds.map(rnd).join('')}</section>`}
+    ${seedsRow}${byeRow}${po.rounds.map(rnd).join('')}
+    ${po.tbRounds.length?`<div class="po-tb"><h3>Toilet Bowl</h3><p class="muted">The worst ${po.tbSeeds.length} teams that missed the playoffs. Lose and you move on; lose the final and you finish last.</p>
+      ${po.last?`<div class="po-champ po-last"><span class="lbl">Last place</span><b>${nmC(po.last,esc(po.last===ME.uid?'You':nm(po.last)))}</b></div>`:''}
+      ${po.tbRounds.map(r=>`<div class="po-rd"><h4>${r.n} <small class="muted">Week ${r.w}</small></h4>${r.games.map(x=>{
+        const sc=x.sa!=null?`<span class="sc">${f1(x.sa)} – ${f1(x.sb)}</span>`:'<span class="sc">vs</span>',t2=u=>u?`<em class="po-sd">${po.tbSeeds.indexOf(u)+1}</em>`:'';
+        return `<div class="po-g ${(x.a===ME.uid||x.b===ME.uid)?'me':''}"><span class="${x.done&&x.adv===x.a?'lose':''}">${t2(x.a)}${nm2(x.a)}</span>${sc}<span class="${x.done&&x.adv===x.b?'lose':''}">${t2(x.b)}${nm2(x.b)}</span></div>`}).join('')}</div>`).join('')}</div>`:''}</section>`}

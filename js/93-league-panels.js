@@ -221,7 +221,7 @@ async function lgCmLineup(g,uid,doc){
   const cmTdl=()=>{const g=cmG();if(!g)return;const cw=CURW(),last=(typeof LG_PO!=='undefined'&&LG_PO?PO_W0-1:WEEKS);
     const ws=[];for(let w=Math.max(1,cw);w<=last;w++)ws.push(w);
     cmSheet('Trade deadline','Trades stop after the week you pick. Pending offers stay frozen until you change it.',[['0','<span class="lt"><b>No deadline</b></span>']].concat(ws.map(w=>[String(w),`<span class="lt"><b>After week ${w}</b>${w===cw?'<i><span>This week</span></i>':''}</span>`])),
-      async v=>{const w=+v||null;await act(()=>upsert('groups/'+g.id,{tdl:w,tx:cmTx({a:'tdl',w})}),w?'Trade deadline: after week '+w:'Trade deadline removed')})};
+      async v=>{const w=+v||0;await act(()=>upsert('groups/'+g.id,{tdl:w,tx:cmTx({a:'tdl',w})}),w?'Trade deadline: after week '+w:'Trade deadline removed')})};
   const cmNote=()=>{const g=cmG();if(!g)return;const cur=g.note&&g.note.t||'';
     confirmBox('League notice',`<textarea id="cm-note" maxlength="200" rows="3" style="width:100%" placeholder="Draft is Sunday 7pm. Set your lineups.">${esc(cur)}</textarea><small class="muted">Every team sees it at the top of the league. Leave it empty to take it down.</small>`,'Post',async()=>{
       const t=($('#cm-note').value||'').trim().slice(0,200);await act(()=>upsert('groups/'+g.id,{note:t?{t,at:NOW()}:null}),t?'Notice posted':'Notice taken down')})};

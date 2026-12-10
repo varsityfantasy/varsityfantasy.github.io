@@ -473,3 +473,6 @@ html.dx-on #toast.top{top:auto!important;bottom:calc(190px + env(safe-area-inset
 .ls-scl{list-style:none;margin:0;padding:0}.ls-scl li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}
 .sc-pre{display:flex;gap:8px;margin-bottom:10px}.sc-ed{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:46vh;overflow:auto;margin-bottom:8px}
 .sc-ed label{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--muted)}.sc-ed input{width:100%}
+.po-tb{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.po-tb h3{margin:0 0 4px}.po-g .lose{color:var(--neg);font-weight:600}
+.po-last b{color:var(--neg)}

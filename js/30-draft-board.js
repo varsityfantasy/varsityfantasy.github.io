@@ -50,8 +50,8 @@ function viewGroups0(){
   const po=poBuild(g),poW=po&&cw>=PO_W0,pr=lgPairs(g,cw).find(p=>p.includes(ME.uid));
   const opp=pr?(pr[0]===ME.uid?pr[1]:pr[0]):null;
   const mySc=lineupWeek(g.id,ME.uid,cw),opSc=opp?lineupWeek(g.id,opp,cw):0;
-  const poGm=poW?poGameOf(po,ME.uid,cw):null,poRd=poGm?po.rounds[poGm.round].n:'',poIn=poW&&po.seeds.includes(ME.uid);
-  const poMsg=!poW?'':poIn?(poGm&&poGm.a&&poGm.b?'':po.byes.includes(ME.uid)&&cw===PO_W0?'You have a first-round bye. Your next game is week '+(PO_W0+1)+'.':poGm?'Waiting for your opponent to be decided.':'Your season is over.'):'Your team missed the playoffs. Follow the bracket below.';
+  const poGm=poW?poGameOf(po,ME.uid,cw):null,poRd=poGm?(poGm.tb?po.tbRounds:po.rounds)[poGm.round].n:'',poIn=poW&&po.seeds.includes(ME.uid);
+  const poMsg=!poW?'':poIn?(poGm&&poGm.a&&poGm.b?'':po.byes.includes(ME.uid)&&cw===PO_W0?'You have a first-round bye. Your next game is week '+(PO_W0+1)+'.':poGm?'Waiting for your opponent to be decided.':'Your season is over.'):po.tbSeeds.includes(ME.uid)?(poGm&&poGm.a&&poGm.b?'You’re in the Toilet Bowl. Win to get out; lose the final and you finish last.':'You’re out of the Toilet Bowl. You didn’t finish last.'):'Your team missed the playoffs. Follow the bracket below.';
   /* 5B scoreboard: this week's score (yours in gold), records and places, and a projected-final bar.
      Projected final = points already in plus the projection for every starter still to play. */
   const fzFin=u=>{const ro=lineupOf(g.id,u);let t=0;for(const s of slotsFor(g.id)){const p=pByKey(ro[s.k]);if(p)t+=fzWkPts(p,cw)}return Math.round(t*10)/10};

@@ -82,10 +82,11 @@ async function lgCmLineup(g,uid,doc){
     const rows=slotsOf(g).map(s=>({s,p:pByKey(ro[s.k])})).filter(o=>o.p&&!(skip&&skip.has(o.p.key)));
     return rows.map(o=>{const lk=statsIn(o.p);return `<label class="tr-pl ${lk?'lk':''}"><input type="checkbox" data-tr="${name}" value="${esc(o.p.key)}" ${sel.has(o.p.key)?'checked':''} ${lk?'disabled':''}><span>${T10W(o.p,`<b>${esc(o.p.name)}</b>`)} <small class="muted">${o.p.pos==='DEF'?esc(o.p.sub||'DEF'):o.p.pos} · ${esc(o.s.label)}${o.s.bench?' (bench)':''}${lk?' · locked, has stats this week':''}</small></span></label>`}).join('')||'<p class="hint">No players</p>';
   };
-  const openTrade=()=>{
+  /* pre (owner, Dec 9: counter offers): {to,give,want,of} starts the form from an offer you were sent, flipped */
+  const openTrade=pre=>{
     const g=curGroup();if(!g||!tradesOn(g))return;
     const others=Object.keys(g.members).filter(u=>u!==ME.uid);if(!others.length){say('You need another team in the league');return}
-    const st={to:others[0],give:new Set(),want:new Set(),drop:new Set()};
+    const st={to:pre&&pre.to||others[0],give:new Set(pre&&pre.give||[]),want:new Set(pre&&pre.want||[]),drop:new Set()};
     const draw=()=>{
       const old=sk&&sk.querySelector('.tr-form'),top=old?old.scrollTop:0;closeSk();
       const give=[...st.give],want=[...st.want],need=dropsNeeded(g,ME.uid,give,want);
@@ -97,22 +98,23 @@ async function lgCmLineup(g,uid,doc){
       else if(!planSide(g,ME.uid,give,want,drop))msg='Those players do not fit your open spots. Try dropping someone at a matching position.';
       else{ok=true;const tn=dropsNeeded(g,st.to,want,give);msg=tn>0?`${nm(st.to)} would have to drop ${tn} player${tn===1?'':'s'} to make room, and they choose who.`:''}
       sk=document.createElement('div');sk.className='pk-bg';
-      sk.innerHTML=`<div class="pk" role="dialog" aria-modal="true" aria-label="Propose a trade"><div class="pk-h"><h3>Propose a trade</h3><button class="lg-x" data-pk="close" aria-label="Close">✕</button></div>
+      sk.innerHTML=`<div class="pk" role="dialog" aria-modal="true" aria-label="${pre?'Counter offer':'Propose a trade'}"><div class="pk-h"><h3>${pre?'Counter offer':'Propose a trade'}</h3><button class="lg-x" data-pk="close" aria-label="Close">✕</button></div>
         <div class="tr-form">
-          <label class="fld"><span>Trade with</span><select data-tr="to">${others.map(u=>`<option value="${esc(u)}" ${u===st.to?'selected':''}>${esc(nm(u))}</option>`).join('')}</select></label>
+          ${pre?`<p class="pk-sum">Change what goes each way, then send it back to ${esc(nm(st.to))}. Their offer closes when you send this.</p>`:`<label class="fld"><span>Trade with</span><select data-tr="to">${others.map(u=>`<option value="${esc(u)}" ${u===st.to?'selected':''}>${esc(nm(u))}</option>`).join('')}</select></label>`}
           <div class="tr-col"><b>You send (${give.length})</b>${trList(g,ME.uid,'give',st.give)}</div>
           <div class="tr-col"><b>You get from ${esc(nm(st.to))} (${want.length})</b>${trList(g,st.to,'want',st.want)}</div>
           ${need>0||drop.length?`<div class="tr-col"><b>You drop (${drop.length} of ${need} needed)</b><small class="muted">Dropped players go back to free agency.</small>${trList(g,ME.uid,'drop',st.drop,st.give)}</div>`:''}
           <p class="tr-err" id="tr-err">${esc(msg)}</p>
-          <button class="btn" data-tr="send" ${ok?'':'disabled'}>Send trade offer</button>
+          <button class="btn" data-tr="send" ${ok?'':'disabled'}>${pre?'Send counter offer':'Send trade offer'}</button>
         </div></div>`;
       sk.addEventListener('click',async e=>{
         if(e.target===sk||e.target.closest('[data-pk=close]')){closeSk();return}
         if(!e.target.closest('[data-tr=send]'))return;
-        const gg=curGroup(),t={id:'t'+NOW(),from:ME.uid,to:st.to,give:[...st.give],want:[...st.want],fdrop:[...st.drop],status:'pending',at:NOW()};
+        const gg=curGroup(),t={id:'t'+NOW(),from:ME.uid,to:st.to,give:[...st.give],want:[...st.want],fdrop:[...st.drop],status:'pending',at:NOW()};if(pre&&pre.of)t.ctr=pre.of;
         const why=tradeProblem(gg,t);
         if(why){const el=document.getElementById('tr-err');if(el)el.textContent=why;return}
-        closeSk();await act(()=>upsert('groups/'+gg.id,{trades:{[t.id]:t}}),'Trade offer sent to '+nm(st.to));
+        if(pre&&pre.of){const o=(gg.trades||{})[pre.of];if(!o||o.status!=='pending'){closeSk();say('That offer is no longer open');return}}
+        closeSk();await act(()=>upsert('groups/'+gg.id,{trades:Object.assign({[t.id]:t},pre&&pre.of?{[pre.of]:{status:'countered'}}:{})}),(pre?'Counter offer sent to ':'Trade offer sent to ')+nm(st.to));
       });
       sk.addEventListener('change',e=>{
         const k=e.target.dataset&&e.target.dataset.tr;if(!k)return;
@@ -227,6 +229,15 @@ async function lgCmLineup(g,uid,doc){
     confirmBox('Rename the league',`<input id="cm-nm" maxlength="30" style="width:100%" value="${esc(g.name)}">`,'Save',async()=>{
       const n=($('#cm-nm').value||'').trim().slice(0,30);if(n.length<2){say('Use at least 2 letters');return}if(n===g.name)return;
       await act(()=>upsert('groups/'+g.id,{name:n,tx:cmTx({a:'rename',n})}),'League renamed')})};
+  /* owner (Dec 9): the commissioner sets the draft order or randomizes it; it fills every slot and stops teams claiming */
+  const cmOrdSave=async(g,ids,how)=>{const t=NOW(),sl={};Object.keys(g.members).forEach(u=>{sl[u]=null});ids.forEach((u,i)=>{sl[u]={n:i+1,at:t+i}});
+    await act(()=>upsert('groups/'+g.id,{draft:{slots:sl,olock:how},tx:cmTx({a:'order',how})}),how==='random'?'Draft order randomized':'Draft order set')};
+  const cmScore=()=>{const g=cmG();if(!g)return;const T=lgPTS(g)||PTS,ks=Object.keys(PTS).filter(k=>PTS[k]||T[k]);
+    const pre=PTS.rec!=null?`<div class="sc-pre"><button type="button" class="fz-chip" data-scp="1">Full PPR</button><button type="button" class="fz-chip" data-scp=".5">Half PPR</button><button type="button" class="fz-chip" data-scp="0">Standard</button></div>`:'';
+    confirmBox('Edit scoring',`${pre}<div class="sc-ed">${ks.map(k=>`<label><span>${esc(LABEL[k]||k)}</span><input type="number" step="0.01" inputmode="decimal" data-sck="${k}" value="${T[k]}"></label>`).join('')}</div><small class="muted">Points per stat. Changes count for every week of this league, past weeks too.</small>`,'Save scoring',async()=>{
+      const sc={};let same=true;document.querySelectorAll('[data-sck]').forEach(e=>{const v=Math.round((+e.value||0)*100)/100;sc[e.dataset.sck]=v;if(v!==PTS[e.dataset.sck])same=false});
+      await act(()=>upsert('groups/'+g.id,{sc:same?null:sc,tx:cmTx({a:'score'})}),same?'Back to standard scoring':'Scoring saved')});
+    setTimeout(()=>document.querySelectorAll('[data-scp]').forEach(b=>b.onclick=()=>{const i=document.querySelector('[data-sck="rec"]');if(i)i.value=b.dataset.scp}),0)};
   const cmPause=async on=>{const g=cmG();if(!g)return;if(draftInfo(g).status!=='live'){say('The draft is not running');return}
     await act(()=>upsert('groups/'+g.id,{draft:on?{paused:NOW()}:{paused:null,resumedAt:NOW()},tx:cmTx({a:on?'pause':'resume'})}),on?'Draft paused':'Draft resumed. The team on the clock has a fresh clock.')};
   /* the draft countdown on the league page ticks without a redraw */
@@ -294,12 +305,14 @@ async function lgCmLineup(g,uid,doc){
     else if(a==='cmTdl')cmTdl()
     else if(a==='cmNote')cmNote()
     else if(a==='cmName')cmName()
+    else if(a==='cmScore')cmScore()
     else if(a==='cmPause'||a==='cmResume')cmPause(a==='cmPause')
     else if(a==='txAll'){UI.txAll=UI.txAll===t.dataset.v?null:t.dataset.v;render()}
     else if(a==='pdSched'){const g=cmG();if(!g)return;const el=document.getElementById('pd-at'),v=t.dataset.v==='clear'?null:el&&el.value?new Date(el.value).getTime():NaN;
       if(v!==null&&!(v>NOW())){say('Pick a date and time in the future');return}
       await act(()=>upsert('groups/'+g.id,{draft:{sched:v}}),v?'Draft set for '+pdWhen(v):'Draft time cleared')}
     else if(a==='trNew')openTrade()
+    else if(a==='trCounter'){const g=curGroup(),x=g&&(g.trades||{})[t.dataset.id];if(!x||x.status!=='pending'||x.to!==ME.uid){say('That offer is no longer open');return}openTrade({to:x.from,give:trArr(x.want),want:trArr(x.give),of:x.id})}
     else if(a==='trAccept')tradeAct(t.dataset.id,'accept')
     else if(a==='trDecline')tradeAct(t.dataset.id,'decline')
     else if(a==='trCancel')tradeAct(t.dataset.id,'cancel')
@@ -314,7 +327,13 @@ async function lgCmLineup(g,uid,doc){
       for(let i=0;i<order.length;i++)if(!order[i])order[i]=rest.shift();
       const ck=$('#dclock')?+$('#dclock').value:90;
       await act(()=>upsert('groups/'+g.id,{roster:cleanRoster(g.roster||ROSTER_DEFAULT),draft:{status:'live',order,startedAt:NOW(),clock:ck,picks:{},slots:(g.draft&&g.draft.slots)||{}}}),'The draft has started')}
-    else if(a==='drSlot'){const g=curGroup();if(!g||!g.members[ME.uid]||draftInfo(g).status!=='pending')return;
+    else if(a==='cmOrdRand'){const g=cmG();if(!g||draftInfo(g).status!=='pending')return;const ids=Object.keys(g.members).map(u=>[Math.random(),u]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+      confirmBox('Randomize the draft order?','Every team gets a random pick. Teams can no longer claim spots.','Randomize',()=>cmOrdSave(g,ids,'random'))}
+    else if(a==='cmOrdSet'){const g=cmG();if(!g||draftInfo(g).status!=='pending')return;const ids=Object.keys(g.members),pick=[];
+      const step=()=>{const left=ids.filter(u=>!pick.includes(u));if(left.length===1){pick.push(left[0]);cmOrdSave(g,pick,'set');return}
+        cmSheet('Pick '+(pick.length+1)+' of '+ids.length,'Tap the team that picks '+ordinal(pick.length+1)+'.',left.map(u=>[u,tmRow(g,u,'Picks '+ordinal(pick.length+1))]),u=>{pick.push(u);setTimeout(step,50)})};step()}
+    else if(a==='cmOrdOpen'){const g=cmG();if(!g)return;await act(()=>upsert('groups/'+g.id,{draft:{olock:null}}),'Teams can claim draft spots again')}
+    else if(a==='drSlot'){const g=curGroup();if(!g||!g.members[ME.uid]||draftInfo(g).status!=='pending')return;if(g.draft&&g.draft.olock){say('The commissioner set the draft order');return}
       const n=+t.dataset.n,ids=Object.keys(g.members),by=slotClaims(g,ids);
       if(by[n]&&by[n]!==ME.uid){say(nm(by[n])+' already has pick '+n);return}
       const val=by[n]===ME.uid?null:{n,at:NOW()};

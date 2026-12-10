@@ -161,7 +161,8 @@ function slotClaims(g,ids){const N=ids.length,sl=(g.draft&&g.draft.slots)||{},by
   Object.entries(sl).filter(([u,x])=>x&&g.members[u]&&x.n>=1&&x.n<=N).sort((a,b)=>(a[1].at||0)-(b[1].at||0))
     .forEach(([u,x])=>{if(!by[x.n]&&!Object.values(by).includes(u))by[x.n]=u});return by}
 function slotGridHTML(g,ids){const N=ids.length,by=slotClaims(g,ids),mine=Object.keys(by).find(k=>by[k]===ME.uid);
-  return `<div class="dslot-h"><b>Draft order</b><span>${mine?'You pick '+ordinal(+mine)+'. Tap to give it up.':'Tap a spot to claim it.'}</span></div>
+  const lk=g.draft&&g.draft.olock;
+  return `<div class="dslot-h"><b>Draft order</b><span>${lk?(mine?'You pick '+ordinal(+mine)+'.':''):mine?'You pick '+ordinal(+mine)+'. Tap to give it up.':'Tap a spot to claim it.'}</span></div>
     <div class="dslots">${Array.from({length:N},(_,i)=>{const n=i+1,u=by[n];
       return u?`<button class="dslot ${u===ME.uid?'me':'taken'}" data-act="drSlot" data-n="${n}" ${u===ME.uid?'':'disabled'} aria-label="Pick ${n}: ${esc(u===ME.uid?'you':nm(u))}"><i>${n}</i>${av(nm(u),u,24)}<span>${esc(u===ME.uid?'You':nm(u))}</span></button>`
         :`<button class="dslot open" data-act="drSlot" data-n="${n}" aria-label="Take pick ${n}"><i>${n}</i><span>Open</span></button>`}).join('')}</div>
@@ -235,7 +236,7 @@ function pdDraftHTML(g,di,own){
       <div class="pdx-hero"><b class="pdx-big${at?'':' off'}">${at?cd(at):'Not set'}</b><span>${at?'Draft '+pdWhen(at):own?'Set a time so everyone gets the countdown.':esc(nm(g.ownerId))+' picks the time.'}</span></div>
       <div class="pdx-facts">${fact('Snake','draft')}${fact(R,'rounds')}${fact(esc(cl),'per pick')}${fact(ids.length+'/'+lgCap(g),'teams')}</div>
       <p class="pdx-ros">${esc(rosterText(g.roster||ROSTER_DEFAULT))}</p></section>
-    <section class="pdx-ord">${slotGridHTML(g,ids)}</section>
+    <section class="pdx-ord">${slotGridHTML(g,ids)}${g.draft&&g.draft.olock?`<p class="pd-note">${g.draft.olock==='random'?'The commissioner randomized the order.':'The commissioner set the order.'}</p>`:''}${own&&ids.length>1?`<div class="pdx-ob"><button class="fz-chip" data-act="cmOrdRand">Randomize</button><button class="fz-chip" data-act="cmOrdSet">Set order</button>${g.draft&&g.draft.olock?'<button class="fz-chip" data-act="cmOrdOpen">Let teams pick</button>':''}</div>`:''}</section>
     ${own?(ids.length<2?'<p class="pd-note">Invite at least one friend, then start the draft here.</p>':`<button class="btn fz-go pdx-go${full?'':' ghost'}" data-act="lgDraftStart">Start the draft</button>${full?'':`<p class="pd-note">${lgCap(g)-ids.length} open spots. Late joiners pick from free agents.</p>`}`)
       +`<details class="pdx-set"><summary>Draft settings</summary>
         <label class="fld"><span>Draft time</span><div class="pd-when"><input type="datetime-local" id="pd-at" value="${at?iso(at):''}" aria-label="Draft date and time"><button class="btn sm" data-act="pdSched">Save</button>${at?'<button class="btn sm ghost" data-act="pdSched" data-v="clear">Clear</button>':''}</div></label>
@@ -268,7 +269,7 @@ function txLine(g,e,txt){
     const gb=u=>`${W(u)} ${u===ME.uid&&!txt?'get':'gets'} back`;
     return e.k==='reverse'?`${W(e.by)} reversed a trade: ${gb(t.from)} ${P(t.want)}, ${gb(t.to)} ${P(t.give)}.`
       :`${W(t.from)} traded ${P(t.give)} to ${W(t.to)} for ${P(t.want)}.${trArr(t.fdrop).length?` ${W(t.from)} dropped ${P(t.fdrop)}.`:''}${trArr(t.td).length?` ${W(t.to)} dropped ${P(t.td)}.`:''}`}
-  if(e.k==='commish'){const tg=W(e.u),A={remove:`removed ${tg} from the league`,lineup:`set ${tg}’s lineup`,pause:'paused the draft',resume:'resumed the draft',tdl:e.w?'set the trade deadline to after week '+e.w:'removed the trade deadline',rename:'renamed the league to '+esc(e.n||''),handoff:`made ${tg} the commissioner`};return `${W(e.by)} ${A[e.a]||'changed a league setting'}.`}
+  if(e.k==='commish'){const tg=W(e.u),A={remove:`removed ${tg} from the league`,lineup:`set ${tg}’s lineup`,pause:'paused the draft',resume:'resumed the draft',score:'changed the league scoring',order:e.how==='random'?'randomized the draft order':'set the draft order',tdl:e.w?'set the trade deadline to after week '+e.w:'removed the trade deadline',rename:'renamed the league to '+esc(e.n||''),handoff:`made ${tg} the commissioner`};return `${W(e.by)} ${A[e.a]||'changed a league setting'}.`}
   const add=trArr(e.add),drop=trArr(e.drop);
   if(e.k==='waiver')return `${W(e.u)} claimed ${P(add)} off waivers${drop.length?`, dropped ${P(drop)}`:''}${by}.`;
   if(add.length)return `${W(e.u)} added ${P(add)}${drop.length?`, dropped ${P(drop)}`:''}${by}.`;

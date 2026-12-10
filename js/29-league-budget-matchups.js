@@ -115,7 +115,7 @@ function lineupHTML(g,uid){
       ${acts}</li>`}
     return `<li class="lg-card">${tag}
       <button class="lg-who" data-act="player" data-id="${esc(p.key)}">${av(p.name,p.school,42)}<span class="lt">${T10W(p,`<b>${esc(p.name)}</b>`)}<i>${pb(p.pos,p.sub,p.est)}${gtag(p)}<span>${slogo(p.school)}${esc(p.school)}</span></i></span></button>
-      <span class="lg-pts"><b>${f1(wp)}</b><small>${mode==='budget'?'<em class="lg-price">'+money(priceOf(p))+'</em> ':''}${!gm&&noGm(w)?`<em class="lg-bye">BYE</em> · wk ${w}`:`<em class="lg-pj">proj ${f1(wkProj(p,w))}</em> · wk ${w}${gm?'':' · no game yet'}`} · season ${f1(agg(p,'season').v)}</small></span>
+      <span class="lg-pts"><b>${f1(wp)}</b><small>${mode==='budget'?'<em class="lg-price">'+money(priceOf(p))+'</em> ':''}${!gm&&noGm(w)?`<em class="lg-bye">BYE</em> · wk ${w}`:`<em class="lg-pj">proj ${f1(wkProj(p,w))}</em> · wk ${w}${(()=>{const n=wkGmN(p,w);return n>0?` · <em class="lg-gn">${n} ${n===1?'game':'games'}</em>`:''})()}${gm?'':' · no game yet'}`} · season ${f1(agg(p,'season').v)}</small></span>
       ${canEdit?(lk&&!s.bench?`<span class="lg-acts">${lockTag}</span>`:`<span class="lg-acts">${BNS.length?(lk?lockTag:`<button class="btn sm" data-act="lgSub" data-slot="${s.k}">${s.bench?'Sub in':'Sub out'}</button>`):''}<button class="btn sm ghost" data-act="lgPick" data-slot="${s.k}">Swap</button><button class="lg-x" data-act="lgClear" data-slot="${s.k}" aria-label="Remove ${esc(p.name)}">✕</button></span>`):''}
     </li>`;
   };
@@ -181,9 +181,9 @@ function tradesHTML(g){
   const who=(u,y,o)=>u===ME.uid?y:o;
   const line=t=>`${esc(who(t.from,'You',nm(t.from)))} ${t.from===ME.uid?'send':'sends'} ${trNames(t.give)} for ${esc(who(t.to,'your',nm(t.to)+'’s'))} ${trNames(t.want)}${trArr(t.fdrop).length?` <small class="muted">(${esc(who(t.from,'You',nm(t.from)))} ${t.from===ME.uid?'drop':'drops'}: ${trNames(t.fdrop).replace(/<[^>]+>/g,'')})</small>`:''}${trArr(t.td).length?` <small class="muted">(${esc(who(t.to,'You',nm(t.to)))} ${t.to===ME.uid?'drop':'drops'}: ${trNames(t.td).replace(/<[^>]+>/g,'')})</small>`:''}`;
   const inc=T.filter(t=>t.status==='pending'&&t.to===ME.uid),out=T.filter(t=>t.status==='pending'&&t.from===ME.uid),done=T.filter(t=>t.status==='accepted').slice(0,4);
-  const row=(t,btns)=>`<li><span>${line(t)}</span><span class="tr-b">${btns}</span></li>`;
+  const row=(t,btns)=>`<li><span>${t.ctr?'<small class="tr-ctr">Counter offer</small> ':''}${line(t)}</span><span class="tr-b">${btns}</span></li>`;
   const body=[
-    ...inc.map(t=>row(t,`<button class="btn sm" data-act="trAccept" data-id="${esc(t.id)}">Accept</button><button class="btn sm ghost" data-act="trDecline" data-id="${esc(t.id)}">Decline</button>`)),
+    ...inc.map(t=>row(t,`<button class="btn sm" data-act="trAccept" data-id="${esc(t.id)}">Accept</button><button class="btn sm ghost" data-act="trCounter" data-id="${esc(t.id)}">Counter</button><button class="btn sm ghost" data-act="trDecline" data-id="${esc(t.id)}">Decline</button>`)),
     ...out.map(t=>row(t,`<span class="muted">Waiting for ${esc(nm(t.to))}</span><button class="btn sm ghost" data-act="trCancel" data-id="${esc(t.id)}">Cancel</button>`))
   ].join('');
   return `<section class="card tr-card"><div class="qh"><h3>Trades</h3><button class="btn sm" data-act="trNew" ${Object.keys(g.members).length<2?'disabled':''}>Propose a trade</button></div>
@@ -235,7 +235,7 @@ function recapData(g){
   const games=prs.filter(([a,b])=>a&&b).map(([a,b])=>({a,b,sa:sc[a],sb:sc[b],m:Math.abs(sc[a]-sc[b])}));
   const pids=ids.filter(u=>part.has(u)),top=pids.reduce((x,u)=>sc[u]>sc[x]?u:x,pids[0]);
   const big=games.slice().sort((x,y)=>y.m-x.m)[0],close=games.filter(x=>x.sa||x.sb).sort((x,y)=>x.m-y.m)[0];
-  let star=null;for(const u of pids){const ro=lineupAt(g.id,u,w);for(const sl of slotsFor(g.id)){const p=pByKey(ro[sl.k]);if(!p||!p.games[w-1])continue;const v=pts(p.games[w-1].stat);if(!star||v>star.v)star={p,v,u}}}
+  let star=null;for(const u of pids){const ro=lineupAt(g.id,u,w);for(const sl of slotsFor(g.id)){const p=pByKey(ro[sl.k]);if(!p||!p.games[w-1])continue;const v=lgPts(g.id,p.games[w-1].stat);if(!star||v>star.v)star={p,v,u}}}
   const win=x=>x.sa>=x.sb?[x.a,x.b,x.sa,x.sb]:[x.b,x.a,x.sb,x.sa];
   return{w,top,ts:sc[top],big:big&&win(big),close:close&&close!==big?win(close):null,star};
 }
@@ -301,6 +301,8 @@ const fzLogo=s=>{const u=logoFor(s);return u?`<img class="fz-lg" src="${u}" alt=
 function fzWkGames(s,w){if(!GAMES||!GAMES.games)return null;let any=false;const out=[];for(const x of GAMES.games){if(x.w!==w)continue;any=true;if(x.h===s||x.a===s)out.push(x)}return any?out.sort((a,b)=>a.d<b.d?-1:1):null}
 /* this week's points for a starter: the real score once stats are in, 0 with no game this week, else the projection */
 /* a starter's projection for week w: 0 when the school has no game that week (the full lineup editor and budget card use this too, so they match the home) */
+/* owner (Dec 9): how many games the player's school plays in week w (null: schedule unknown) */
+const wkGmN=(p,w)=>{const gs=p&&fzWkGames(p.school,w);return gs?gs.length:null};
 function wkProj(p,w){const gs=fzWkGames(p.school,w);return gs&&!gs.length?0:(proj(p).pts||0)}
 const fzWkPts=(p,w)=>{if(p.games[w-1])return pts(p.games[w-1].stat);return wkProj(p,w)};
 function fzGameLine(p,w){

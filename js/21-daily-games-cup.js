@@ -24,8 +24,9 @@ function lgSettingsHTML(g){
     ${+g.buy?row('Buy-in',(+g.buy).toLocaleString()+' tokens · set at creation'):''}
     ${row('Commissioner',esc(nm(g.ownerId))+(g.ownerId===ME.uid?' (you)':''))}
     ${g.ownerId===ME.uid?cmToolsHTML(g,di):''}
-    <details class="ls-sc"><summary>Scoring rules</summary>${sc}</details></section>`;
+    <details class="ls-sc"><summary>Scoring rules${g.sc?' (custom for this league)':''}</summary>${g.sc?lgScHTML(g):sc}</details></section>`;
 }
+const lgScHTML=g=>{const T=lgPTS(g);return `<ul class="ls-scl">${Object.keys(PTS).filter(k=>T[k]||PTS[k]).map(k=>`<li><span>${esc(LABEL[k]||k)}</span><b>${T[k]>0?'+':''}${T[k]}</b></li>`).join('')}</ul>`};
 /* v999 commissioner tools (the league's ownerId only; the handlers are in js/93) */
 function cmToolsHTML(g,di){
   const n=Object.keys(g.members).length,live=di.status==='live',pz=dPaused(g),done=di.status==='done'||lgMode(g)==='budget',
@@ -38,6 +39,7 @@ function cmToolsHTML(g,di){
     n>1?b('cmHand','Hand off commissioner','Make another team the commissioner'):'',
     lgMode(g)==='draft'?b('cmTdl','Trade deadline',g.tdl?'No trades after week '+g.tdl:'None set'):'',
     b('cmNote','League notice',g.note&&g.note.t?'Shown at the top of the league':'Post a message every team sees'),
+    b('cmScore','Edit scoring',g.sc?'Custom points for this league':'Standard Varsity scoring'),
     b('cmName','Rename the league',esc(g.name))].join('');
   return L?`<div class="cm-tools"><h4>Commissioner tools</h4><p>Only you see these. Each change goes in the league’s transaction log.</p>${L}</div>`:'';
 }

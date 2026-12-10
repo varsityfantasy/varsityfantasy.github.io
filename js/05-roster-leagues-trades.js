@@ -358,7 +358,10 @@ function slotPts(gid,uid,scope){
   return Math.round(t*10)/10;
 }
 function lineupProj(gid,uid){let t=0;for(const s of slotsFor(gid)){const p=pByKey(lineupOf(gid,uid)[s.k]);if(p)t+=wkProj(p,CURW())}return Math.round(t*10)/10}   /* a starter on a BYE adds nothing */
-function lineupWeek(gid,uid,w){const ro=lineupAt(gid,uid,w);let t=0;for(const s of slotsFor(gid)){const p=pByKey(ro[s.k]);if(p&&p.games[w-1])t+=pts(p.games[w-1].stat)}return Math.round(t*10)/10}
+/* owner (Dec 9): a commissioner can change the league's point values (g.sc overrides PTS, league games only) */
+const lgPTS=gid=>{const g=gid&&(typeof gid==='string'?S.groups[gid]:gid),sc=g&&g.sc;return sc&&typeof sc==='object'?Object.assign({},PTS,sc):null};
+const lgPts=(gid,s)=>{const T=lgPTS(gid);if(!T)return pts(s);return Math.round(KEYS.reduce((a,k)=>a+((s&&s[k])||0)*(+T[k]||0),0)*10)/10};
+function lineupWeek(gid,uid,w){const ro=lineupAt(gid,uid,w);let t=0;for(const s of slotsFor(gid)){const p=pByKey(ro[s.k]);if(p&&p.games[w-1])t+=lgPts(gid,p.games[w-1].stat)}return Math.round(t*10)/10}
 
 /* round-robin: everyone plays someone each week (circle method) */
 function pairings(ids,w){

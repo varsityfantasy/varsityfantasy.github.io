@@ -617,11 +617,12 @@ function drawField(){
  for(let y=1;y<100;y++){if(y%5===0)continue;const sx=Math.round(EZ+y*YD-camX);if(sx<0||sx>W)continue;rect(sx-1,FT+HL-1,3,1,'#dfeccf');rect(sx-1,FT+HR,3,1,'#dfeccf');rect(sx,FT+2,1,3,'#b9d4b0');rect(sx,FT+FH-5,1,3,'#b9d4b0')}
  for(let y=10;y<=90;y+=10){const sx=EZ+y*YD-camX,n=y<=50?y:100-y;if(sx<-30||sx>W+30)continue;const s=String(n);const w=tw(s,2);for(let i=0;i<s.length;i++){drawFlip(s[s.length-1-i],sx-w/2+i*12,FT+8,'#e6efd6',2,1);drawStr(s[i],Math.round(sx-w/2+i*12),FT+FH-22,'#e6efd6',2)}}
  /* mid logo */
- {const sx=Math.round(EZ+50*YD-camX),cy=FT+CY;if(sx>-40&&sx<W+40){const r=24,disk=(rr,col)=>{g.fillStyle=col;g.beginPath();g.arc(sx,cy,rr,0,7);g.fill()};
+ {const sx=Math.round(EZ+50*YD-camX),cy=FT+CY;if(sx>-40&&sx<W+40){const r=24,disk=(rr,col)=>{g.fillStyle=col;g.beginPath();g.arc(sx,cy,rr,0,Math.PI*2);g.fill()};
   /* owner (Dec 9): the home team's logo sits at midfield (your logo at home, the opponent's on the road); no logo: the Varsity V */
   const HT=TEAMS[G&&G.home===0?1:0];
-  if(HT&&lgKey(HT.lg)){disk(r+5,'rgba(0,0,0,.3)');disk(r+4,'#f4f1e6');disk(r+2,HT.e||'#123459');disk(r-1,'#fff');
-   g.save();g.beginPath();g.arc(sx,cy,r-2,0,7);g.clip();lgo(HT.lg,sx-(r-4),cy-(r-4),2*(r-4));g.restore()}else{
+  if(HT&&lgKey(HT.lg)){const R=r+2,ln=2*(R-3);   /* one clean disk: team-color ring, the logo filling the circle and clipped round */
+   disk(R+2,'rgba(0,0,0,.28)');disk(R,HT.e||'#123459');disk(R-3,'#fff');
+   g.save();g.beginPath();g.arc(sx,cy,R-3,0,Math.PI*2);g.clip();lgo(HT.lg,sx-ln/2,cy-ln/2,ln);g.restore()}else{
   disk(r+4,'rgba(0,0,0,.3)');disk(r+3,'#f4f1e6');disk(r+1,'#f2c230');disk(r-2,'#0f2a4a');disk(r-5,'#123459');
   const V=['##.....##','##.....##','.##...##.','.##...##.','..##.##..','..##.##..','...###...','...###...','....#....'];
   pxi(V,sx-13,cy-12,3,'#071a30');pxi(V,sx-14,cy-14,3,'#f2c230');pxi(['#','#'],sx-14,cy-14,3,'#fff3b0');

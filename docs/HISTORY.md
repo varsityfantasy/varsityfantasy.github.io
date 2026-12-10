@@ -256,3 +256,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1047: Basketball: projections cover the whole week (per-game rate x games this week), also for free agents
 - v1048: Playoffs: new sizes (2-5 teams final only, 6-9 four, 10-13 six, 14+ eight), Toilet Bowl for the worst teams, trade deadline defaults to 2 weeks before playoffs. Plain written email
 - v1049: Varsity Bowl: the home team's logo at midfield (yours at home, the opponent's on the road)
+- v1050: Varsity Bowl: midfield logo is one clean circle (team-color ring, logo clipped round)

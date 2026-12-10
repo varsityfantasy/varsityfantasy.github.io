@@ -104,17 +104,14 @@ function viewMe0(){
     const avgOf=(list,k)=>list.length?list.reduce((s,x)=>s+(x.a.s[k]||0)/x.a.n,0)/list.length:null;
     const ptsAvg=l=>l.length?l.reduce((s,x)=>s+x.a.v/x.a.n,0)/l.length:null;
     const sNm=esc(me.school);
-    /* tale of the tape: your bar grows left, the average grows right; a switch picks your school or the section (pure CSS, :has) */
-    const abar=(label,mine,sch,sec,hero)=>{const r=v=>v==null?0:Math.max(0,v),w=(x,o)=>{const m=Math.max(r(x),r(o))||1;return (r(x)/m).toFixed(3)},
-        cl=(x,o)=>o==null||Math.abs(x-o)<0.05?'':x>o?' w':' l';
-      return `<li class="tt${hero?' hero':''}" style="--ys:${w(mine,sch)};--os:${w(sch,mine)};--yx:${w(mine,sec)};--ox:${w(sec,mine)}">
-        <b class="tt-v y"><span class="s${cl(mine,sch)}">${f1(mine)}</span><span class="x${cl(mine,sec)}">${f1(mine)}</span></b><span class="tt-b y"><i></i></span><span class="tt-l">${label}</span><span class="tt-b o"><i></i></span>
-        <b class="tt-v o"><span class="s${cl(sch,mine)}">${sch==null?'–':f1(sch)}</span><span class="x${cl(sec,mine)}">${sec==null?'–':f1(sec)}</span></b></li>`};
+    const abar=(label,mine,sch,sec,hero)=>{const mx=Math.max(mine,sch||0,sec||0)*1.08||1,pc=v=>Math.min(100,Math.max(0,v/mx*100)).toFixed(1);
+      return `<li class="avb${hero?' hero':''}"><span class="avb-l">${label}</span><b class="avb-y">${f1(mine)}</b><span class="avb-o">${sch==null?'–':f1(sch)}</span><span class="avb-o">${sec==null?'–':f1(sec)}</span>
+        <span class="avb-t"><i class="avb-f" style="width:${pc(mine)}%"></i>${sch!=null?`<i class="avb-m s" style="left:${pc(sch)}%"></i>`:''}${sec!=null?`<i class="avb-m x" style="left:${pc(sec)}%"></i>`:''}</span></li>`};
     const myP=info.a.v/info.a.n,sP=ptsAvg(schPos),xP=ptsAvg(secPos);
     const heroNote=sP==null?'':Math.abs(myP-sP)<0.05?`Right on the average ${me.pos} at ${sNm}.`:myP>sP?`<b class="up">+${f1(myP-sP)}</b> a game over the average ${me.pos} at ${sNm}.`:`<b class="dn">${f1(sP-myP)}</b> a game under the average ${me.pos} at ${sNm}.`;
     avgCard=`<section class="card me-sec ${pcC}"><h3>You vs the average ${PW}</h3><p class="muted">Average over your ${info.a.n} ${info.a.n===1?'game':'games'}${UI.scope==='season'?'':' ('+GAME_H.toLowerCase()+' '+UI.scope+')'}. ${heroNote}</p>
-      <div class="tt-hd"><span class="tt-you">You</span><span class="tt-sw" role="radiogroup" aria-label="Compare with"><label><input type="radio" name="avcmp" checked><span>${sNm}</span></label><label><input type="radio" name="avcmp" class="x"><span>Section</span></label></span></div>
-      <ol class="avs">${abar('Points',myP,sP,xP,1)}${keys.map(k=>[k,info.a.s[k]/info.a.n,avgOf(schPos,k),avgOf(secPos,k)]).filter(r=>Math.max(r[1],r[2]||0,r[3]||0)>=0.05).map(r=>abar(LABEL[r[0]],r[1],r[2],r[3])).join('')}</ol></section>`;
+      <ol class="avs"><li class="avb avb-hd" aria-hidden="true"><span class="avb-l"></span><span class="avb-y"><i class="k y"></i>You</span><span class="avb-o"><i class="k s"></i>${sNm}</span><span class="avb-o"><i class="k x"></i>Section</span></li>
+      ${abar('Fantasy points',myP,sP,xP,1)}${keys.map(k=>[k,info.a.s[k]/info.a.n,avgOf(schPos,k),avgOf(secPos,k)]).filter(r=>Math.max(r[1],r[2]||0,r[3]||0)>=0.05).map(r=>abar(LABEL[r[0]],r[1],r[2],r[3])).join('')}</ol></section>`;
     const list=info.pool.filter(x=>x.p.pos===me.pos).sort((a,b)=>info.mv(b)-info.mv(a));
     const idx=list.findIndex(x=>x.p.key===me.key),start=Math.max(0,Math.min(idx-2,list.length-5));
     const nUnit=UI.rank==='ovr'?'overall':'points';

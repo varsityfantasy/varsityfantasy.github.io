@@ -4860,38 +4860,25 @@ p.empty{border:0}
 .wkc-box[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
 .wkc-box[open]>summary{margin-bottom:6px}
 
-/* you vs the average: tale of the tape. You grow left in blue, the average grows right in grey, the stat name sits in the middle.
-   The switch (your school / section) swaps which numbers and bar lengths show, with no JS. */
-.tt-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 4px}
-.tt-you{font:800 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--bar)}
-.tt-sw{display:inline-flex;padding:2px;border-radius:8px;background:var(--surface2);min-width:0}
-.tt-sw label{position:relative;cursor:pointer;min-width:0}
-.tt-sw input{position:absolute;opacity:0;pointer-events:none}
-.tt-sw span{display:block;padding:6px 10px 5px;border-radius:6px;font:800 12px/1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
-.tt-sw input:checked+span{background:var(--tint);color:var(--ink)}
-.tt-sw input:focus-visible+span{outline:2px solid var(--bar)}
-.avs{list-style:none;margin:6px 0 10px;padding:0}
-.tt{display:grid;grid-template-columns:42px minmax(0,1fr) 76px minmax(0,1fr) 42px;align-items:center;column-gap:8px;padding:9px 0;border-top:1px solid var(--line)}
-.tt:first-child{border-top:0}
-.tt-l{text-align:center;font:600 12px/1.15 var(--f-body);color:var(--muted)}
-.tt-v{font:800 17px/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--muted)}
-.tt-v.y{text-align:left}.tt-v.o{text-align:right}
-.tt-v .w{color:var(--ink)}.tt-v.y .w{color:#fff}
-.tt-v .x{display:none}
-.tt-b{display:flex;height:8px}
-.tt-b.y{justify-content:flex-end}
-.tt-b i{display:block;height:100%;border-radius:2px}
-.tt-b.y i{width:calc(var(--ys)*100%);background:var(--bar)}
-.tt-b.o i{width:calc(var(--os)*100%);background:var(--muted);opacity:.55}
-.me-sec:has(.tt-sw input.x:checked) .tt-v .s{display:none}
-.me-sec:has(.tt-sw input.x:checked) .tt-v .x{display:inline}
-.me-sec:has(.tt-sw input.x:checked) .tt-b.y i{width:calc(var(--yx)*100%)}
-.me-sec:has(.tt-sw input.x:checked) .tt-b.o i{width:calc(var(--ox)*100%)}
-.tt.hero{padding:6px 0 14px;grid-template-columns:62px minmax(0,1fr) 56px minmax(0,1fr) 62px}
-.tt.hero .tt-v{font-size:30px}
-.tt.hero .tt-l{font:800 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
-.tt.hero .tt-b{height:14px}
-@media (prefers-reduced-motion:no-preference){.tt-b i{transition:width .25s ease-out}}
+/* you vs the average: broadcast stat graphic. Your bar in blue, ticks for your school (ink) and the section (muted) */
+.avs{list-style:none;margin:10px 0 14px;padding:0}
+.avb{display:grid;grid-template-columns:minmax(0,1fr) 50px 84px 58px;align-items:baseline;column-gap:6px;padding:9px 0 0}
+.avb-l{min-width:0;font:600 13px/1.2 var(--f-body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avb-y{text-align:right;font:800 18px/1 var(--f-display);color:var(--ink);font-variant-numeric:tabular-nums}
+.avb-o{text-align:right;font:700 15px/1 var(--f-display);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avb-t{grid-column:1/-1;position:relative;height:6px;margin-top:7px;border-radius:3px;background:var(--surface2)}
+.avb-f{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--bar)}
+.avb-m{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px}
+.avb-m.s{background:var(--ink)}.avb-m.x{background:var(--muted)}
+.avb-hd{padding:0 0 6px;border-bottom:1px solid var(--line)}
+.avb-hd>span{font:800 11px/1 var(--f-display)!important;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.avb-hd .k{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:2px;vertical-align:0}
+.avb-hd .k.y{background:var(--bar)}.avb-hd .k.s{width:2px;background:var(--ink)}.avb-hd .k.x{width:2px;background:var(--muted)}
+.avb.hero{padding:12px 0 8px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.avb.hero .avb-l{font:800 14px/1 var(--f-display);letter-spacing:.04em;text-transform:uppercase}
+.avb.hero .avb-y{font-size:30px}
+.avb.hero .avb-o{font-size:18px;color:var(--ink)}
+.avb.hero .avb-t{height:10px;border-radius:5px}.avb.hero .avb-f{border-radius:5px}
 .me-sec p.muted .up{color:var(--pos)}.me-sec p.muted .dn{color:var(--neg)}
 .me-sec p.muted b{font-weight:700}
 
@@ -14374,17 +14361,14 @@ function viewMe0(){
     const avgOf=(list,k)=>list.length?list.reduce((s,x)=>s+(x.a.s[k]||0)/x.a.n,0)/list.length:null;
     const ptsAvg=l=>l.length?l.reduce((s,x)=>s+x.a.v/x.a.n,0)/l.length:null;
     const sNm=esc(me.school);
-    /* tale of the tape: your bar grows left, the average grows right; a switch picks your school or the section (pure CSS, :has) */
-    const abar=(label,mine,sch,sec,hero)=>{const r=v=>v==null?0:Math.max(0,v),w=(x,o)=>{const m=Math.max(r(x),r(o))||1;return (r(x)/m).toFixed(3)},
-        cl=(x,o)=>o==null||Math.abs(x-o)<0.05?'':x>o?' w':' l';
-      return `<li class="tt${hero?' hero':''}" style="--ys:${w(mine,sch)};--os:${w(sch,mine)};--yx:${w(mine,sec)};--ox:${w(sec,mine)}">
-        <b class="tt-v y"><span class="s${cl(mine,sch)}">${f1(mine)}</span><span class="x${cl(mine,sec)}">${f1(mine)}</span></b><span class="tt-b y"><i></i></span><span class="tt-l">${label}</span><span class="tt-b o"><i></i></span>
-        <b class="tt-v o"><span class="s${cl(sch,mine)}">${sch==null?'–':f1(sch)}</span><span class="x${cl(sec,mine)}">${sec==null?'–':f1(sec)}</span></b></li>`};
+    const abar=(label,mine,sch,sec,hero)=>{const mx=Math.max(mine,sch||0,sec||0)*1.08||1,pc=v=>Math.min(100,Math.max(0,v/mx*100)).toFixed(1);
+      return `<li class="avb${hero?' hero':''}"><span class="avb-l">${label}</span><b class="avb-y">${f1(mine)}</b><span class="avb-o">${sch==null?'–':f1(sch)}</span><span class="avb-o">${sec==null?'–':f1(sec)}</span>
+        <span class="avb-t"><i class="avb-f" style="width:${pc(mine)}%"></i>${sch!=null?`<i class="avb-m s" style="left:${pc(sch)}%"></i>`:''}${sec!=null?`<i class="avb-m x" style="left:${pc(sec)}%"></i>`:''}</span></li>`};
     const myP=info.a.v/info.a.n,sP=ptsAvg(schPos),xP=ptsAvg(secPos);
     const heroNote=sP==null?'':Math.abs(myP-sP)<0.05?`Right on the average ${me.pos} at ${sNm}.`:myP>sP?`<b class="up">+${f1(myP-sP)}</b> a game over the average ${me.pos} at ${sNm}.`:`<b class="dn">${f1(sP-myP)}</b> a game under the average ${me.pos} at ${sNm}.`;
     avgCard=`<section class="card me-sec ${pcC}"><h3>You vs the average ${PW}</h3><p class="muted">Average over your ${info.a.n} ${info.a.n===1?'game':'games'}${UI.scope==='season'?'':' ('+GAME_H.toLowerCase()+' '+UI.scope+')'}. ${heroNote}</p>
-      <div class="tt-hd"><span class="tt-you">You</span><span class="tt-sw" role="radiogroup" aria-label="Compare with"><label><input type="radio" name="avcmp" checked><span>${sNm}</span></label><label><input type="radio" name="avcmp" class="x"><span>Section</span></label></span></div>
-      <ol class="avs">${abar('Points',myP,sP,xP,1)}${keys.map(k=>[k,info.a.s[k]/info.a.n,avgOf(schPos,k),avgOf(secPos,k)]).filter(r=>Math.max(r[1],r[2]||0,r[3]||0)>=0.05).map(r=>abar(LABEL[r[0]],r[1],r[2],r[3])).join('')}</ol></section>`;
+      <ol class="avs"><li class="avb avb-hd" aria-hidden="true"><span class="avb-l"></span><span class="avb-y"><i class="k y"></i>You</span><span class="avb-o"><i class="k s"></i>${sNm}</span><span class="avb-o"><i class="k x"></i>Section</span></li>
+      ${abar('Fantasy points',myP,sP,xP,1)}${keys.map(k=>[k,info.a.s[k]/info.a.n,avgOf(schPos,k),avgOf(secPos,k)]).filter(r=>Math.max(r[1],r[2]||0,r[3]||0)>=0.05).map(r=>abar(LABEL[r[0]],r[1],r[2],r[3])).join('')}</ol></section>`;
     const list=info.pool.filter(x=>x.p.pos===me.pos).sort((a,b)=>info.mv(b)-info.mv(a));
     const idx=list.findIndex(x=>x.p.key===me.key),start=Math.max(0,Math.min(idx-2,list.length-5));
     const nUnit=UI.rank==='ovr'?'overall':'points';

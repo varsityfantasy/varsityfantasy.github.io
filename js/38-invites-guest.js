@@ -281,7 +281,7 @@ document.addEventListener('click',async e=>{
   else if(a==='lkMoreA'){UI.lkA=(UI.lkA||12)+12;render()}
   else if(a==='lkMore'){UI.lkN=(UI.lkN||30)+30;render()}
   else if(a==='lkPk')lkOpenType(t.dataset.v);
-  else if(a==='pkSc'){if(PK_SC.includes(t.dataset.v)){try{localStorage.setItem('v_pkscope',t.dataset.v)}catch(_){}if(t.dataset.v!=='sec')cidxLoad();render()}}
+  else if(a==='pkSc'){if(PK_SC.includes(t.dataset.v)){try{localStorage.setItem('v_pkscope',t.dataset.v)}catch(_){}if(t.dataset.v!=='sec')packPools(t.dataset.v);render()}}
   else if(a==='pkBuy'){const k=t.dataset.v,P=PACKS[k];if(!P)return;
     confirmBox('Buy a '+P.n+'?',`Spend ${P.tok.toLocaleString()} tokens. ${P.pick?(P.all?`${P.c} players, all Top 10 Immortal cards (+${ACH.t10.pct}% on his props). You keep 1, your pick is final.`:`${P.c} players: one is a Top 10 Immortal card and the other 4 are ${RAR.r.n} or better. You keep 1.`):`${P.c} random ${P.cards?'player and team cards':'items'}${P.g?` (the last one is ${RAR[P.g].n} or better)`:''}.`} It goes to your Locker; open it there.`,'Buy it',()=>pkGet(k,'tok'))}
   else if(a==='lkEq'){const k=t.dataset.k,v=t.dataset.v;if(v&&!invHas(ME.uid,v))return;if(t.closest('.pko')){t.closest('.pko').querySelectorAll(`.pko-eq[data-k="${k}"]`).forEach(x=>{x.textContent='Equip';x.disabled=false});t.textContent='Equipped ✓';t.disabled=true}const inv=invOf(ME.uid),eq=Object.assign({},inv.eq,{[k]:v}),prevPk=S.picks[ME.uid];

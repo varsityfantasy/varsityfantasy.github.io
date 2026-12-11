@@ -586,7 +586,8 @@ function resetGame(o){o=o||{};if(!o.ssn){try{if(SET.lvl===0||SET.lvl===1||SET.lv
  G={q:1,clock:CFG.ql,to:[3,3],aud:3,gap:0,score:[0,0],los:EZ+25*YD,fd:0,down:1,phase:'select',opp:op,oppO:Math.min(99,LVL[CFG.lvl].o+(o.bump||0)+(op.ov?clamp((op.ov-66)*.45,-6,8):0)),ssn:!!o.ssn,home:o.home===0?0:1,playoff:!!o.po,prac:!!o.prac,ot:0,over:false,msg:null,rt:0,next:null,st:{py:0,ry:0,td:0,pl:0,cmp:0,att:0,it:0,sk:0},hint:true,hintN:0,sel:-1,zn:{},zb:null};
  teamCols();setFD();
  /* owner Nov 25: the game opens with you returning the opening kickoff */
- if(!G.prac&&!o.nokick)startReturn({k:'kick',yl:Math.round(rnd(0,9))});else toSelect()}
+ if(!G.prac&&!o.nokick)startReturn({k:'kick',yl:Math.round(rnd(0,9))});else toSelect();
+ giStart()}
 function setFD(){G.fd=Math.min(GOAL,G.los+10*YD);G.down=1}
 function toSelect(){const fourth=G.down===4&&!G.nofourth&&!G.prac;G.nofourth=false;camT=G.los-170;P=null;fx=[];if(fourth){G.phase='fourth';return}choosePlay(G.prac&&PBT?PBT:pbAuto(G.curPlay))}
 
@@ -3624,8 +3625,45 @@ function update(dt){
    else if(G.phase==='opp')G.camOpp+=dt;
    else if(G.phase==='kick'&&G.kick){G.kick.t+=dt*(G.kick.sl||1);if(G.kick.t>0)G.cheerP=0}
    else if(G.phase==='meter'){const M=G.meter;if(!M.done){if(M.st===0){M.pw+=M.pd*M.psp*dt;if(M.pw>=1){M.pw=1;M.pd=-1}if(M.pw<=0){M.pw=0;M.pd=1}}else{M.a+=M.ad*M.asp*dt;if(M.a>=M.a0+.42){M.a=M.a0+.42;M.ad=-1}if(M.a<=M.a0-.42){M.a=M.a0-.42;M.ad=1}}}}}try{if(paused||!G)return;rpRec(dt);if(G.phase==='result'&&G.rt>=1.0&&rpPending()&&!(G.pl&&G.pl.carrier&&G.pl.carrier.rin>0))rpStart()}catch(e){console.error(e)}}
+/* owner Dec 10: GAME INTRO. A new game (not practice or online) opens on the whole stadium at night, then the camera flies in to the
+   normal view (about 2.8 s) and play starts. Tap to skip; off with reduced motion. The field + players are drawn once, in strips with
+   the normal camera, into an offscreen canvas (GI.oc) that is then scaled; the stands bowl, light towers and sky are drawn around it. */
+let GI=null,GI_CROWD=null;
+function giSnap(oc,fin){const o=oc.getContext('2d');for(let x=0;x<FL;x+=W){camX=Math.min(x,FL-W);try{drawField();drawWorld()}catch(_){}o.drawImage(cv,camX,0)}camX=fin}
+function giStart(){if(!G||G.prac||G.vs)return;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(_){}
+ const oc=document.createElement('canvas');oc.width=FL;oc.height=H;const fin=clamp(camT,0,FL-W);giSnap(oc,fin);GI={t:0,f:0,oc,cam:fin};
+ if(!GI_CROWD){const c=document.createElement('canvas');c.width=48;c.height=24;const x=c.getContext('2d');x.fillStyle='#141824';x.fillRect(0,0,48,24);
+  const C=['#c9423c','#3d6ad8','#e8d9a0','#2b3345','#444b5e','#f1c27d','#8d5524'];for(let i=0;i<48;i+=2)for(let j=0;j<24;j+=2){x.fillStyle=C[(((i*73856093)^(j*19349663))>>>0)%C.length];x.fillRect(i,j,2,2)}
+  GI_CROWD=c}}
+function giBowl(){
+ const sk=g.createLinearGradient(0,-900,0,H+400);sk.addColorStop(0,'#01030a');sk.addColorStop(.55,'#071226');sk.addColorStop(1,'#02040a');
+ g.fillStyle=sk;g.fillRect(-1400,-1200,FL+2800,H+2400);
+ g.fillStyle='#fff';for(let i=0;i<140;i++){const x=((i*7919)%(FL+2400))-1200,y=-1100+((i*104729)%700);g.globalAlpha=.25+(i%5)*.12;g.fillRect(x,y,2+(i%3===0?1:0),2)}g.globalAlpha=1;
+ const pat=g.createPattern(GI_CROWD,'repeat');
+ /* stands: three tiers wrapping the field, a concourse line between tiers */
+ const tier=(m,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(-m,14-m*1.15,FL+2*m,H-14+m*2.2,m*.9);g.fill()};
+ [[300,'#0b0f19'],[290,pat],[200,'#1a2030'],[192,pat],[110,'#1a2030'],[104,pat],[22,'#0d1a10']].forEach(([m,c])=>tier(m,c));
+ g.fillStyle='rgba(2,4,10,.35)';g.beginPath();g.roundRect(-300,14-345,FL+600,H-14+660,270);g.fill();
+ /* scoreboard over the far end zone */
+ g.fillStyle='#05070c';g.fillRect(FL/2-170,-300,340,92);g.strokeStyle='#FFC23D';g.lineWidth=4;g.strokeRect(FL/2-170,-300,340,92);
+ g.fillStyle='#0f1420';g.fillRect(FL/2-10,-208,20,60)}
+function giLights(e){const T=[[-330,-360],[FL+330,-360],[-330,H+330],[FL+330,H+330]],on=Math.min(1,GI.t/.9);
+ T.forEach(([x,y],i)=>{if(GI.t<.18*i)return;const up=y<0;
+  g.fillStyle='#1b2333';g.fillRect(x-6,up?y:y-200,12,200);
+  const gl=g.createRadialGradient(x,y,0,x,y,520);gl.addColorStop(0,'rgba(255,240,200,'+(.55*on)+')');gl.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=gl;g.fillRect(x-520,y-520,1040,1040);
+  g.fillStyle='#111827';g.fillRect(x-60,y-34,120,68);g.fillStyle='#FFF6D8';for(let r=0;r<4;r++)for(let c=0;c<8;c++)g.fillRect(x-54+c*14,y-28+r*15,10,10)})}
+function giDraw(dt){GI.t+=dt;if(++GI.f%20===0)giSnap(GI.oc,GI.cam);   /* logos load late: refresh the field picture */
+ const D=2.8,u=Math.min(1,GI.t/D),v=Math.max(0,(u-.2)/.8),e=v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;
+ const vw0=FL*1.9,vw=vw0+(W-vw0)*e,vh=vw*H/W,cx=FL/2+(GI.cam+W/2-FL/2)*e,cy=H*.5,k=W/vw;
+ g.save();g.setTransform(k,0,0,k,-(cx-vw/2)*k,-(cy-vh/2)*k);g.imageSmoothingEnabled=k<.98;
+ giBowl();giLights(e);g.drawImage(GI.oc,0,0);
+ g.restore();g.imageSmoothingEnabled=false;
+ const a=Math.max(0,Math.min(1,(GI.t-.35)*3,(1.75-GI.t)*3));
+ if(a>0){g.globalAlpha=a;txt(TEAMS[0].n,W/2,H/2-26,'#FFC23D',2,'c');txt('VS',W/2,H/2-4,'#fff',1,'c');txt(TEAMS[1].n,W/2,H/2+10,'#FFC23D',2,'c');g.globalAlpha=1}
+ if(GI.t>=D)GI=null}
+addEventListener('pointerdown',e=>{if(GI){GI=null;e.stopImmediatePropagation();e.preventDefault()}},true);
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow=now/1000;
- try{const sl=G&&G.phase==='play'&&G.slow?G.slow:1;update(dt*sl);if(!paused)jbStep(dt);draw()}catch(err){console.error(err);try{g.fillStyle='#f66';g.fillRect(0,0,4,4)}catch(_){}}
+ try{if(GI&&G&&!paused){giDraw(dt)}else{const sl=G&&G.phase==='play'&&G.slow?G.slow:1;update(dt*sl);if(!paused)jbStep(dt);draw()}}catch(err){console.error(err);try{g.fillStyle='#f66';g.fillRect(0,0,4,4)}catch(_){}}
  requestAnimationFrame(frame)}
 function stepDef2(dt){/* after the whistle, nobody moves */ if(P)P.all.forEach(p=>{p.vx*=.7;p.vy*=.7})}
 /* tap while the field-goal meter runs */

@@ -46,7 +46,7 @@ function sdHi(sc){if(!SDHI){if(!SDHI_BUSY){SDHI_BUSY=1;fetch('api/v1/sections/sa
   const h=SDHI[sc];if(!h)return '';cutLogo(sc,h);return _cut[h]&&_cut[h]!==1?_cut[h]:''}
 const cutImg=(sc,z)=>{const u=cutLogo(sc);return u?`<img class="lg-cut" data-cut="${esc(sc)}" src="${u}" alt="" width="${z}" height="${z}">`:''};
 /* ovr.js values are [OVR, per-game pct, season-total pct, position-stats pct, schedule pct] since v439 (plain numbers before) */
-const ovrOf=k=>{const v=k&&((window.OVR_ALL||{})[FG_SPORT]||{})[k];if(!v&&typeof k==='string'&&k[0]==='x')return secOvrOf(k);return v?+(Array.isArray(v)?v[0]:v)||0:0};
+const ovrOf=k=>{const v=k&&((window.OVR_ALL||{})[FG_SPORT]||{})[k];if(!v&&typeof k==='string'&&k[0]==='x')return secOvrOf(k)||(typeof cidxByKey==='function'&&cidxByKey(k)||{}).ovr||0;return v?+(Array.isArray(v)?v[0]:v)||0:0};
 /* v491 overall for every section player, worked out in the app with the make_ovr.py recipe: points per game (pulled toward the position
    average, 2 games) and season total, each measured against his own position and ranked against everyone, plus his rank in the position's
    key stats. FALLBACK ONLY (owner Dec 6): every section now has ovr/<section>.json from tools/ovr/update_ovr.py (the OVERALL STANDARD); this runs only

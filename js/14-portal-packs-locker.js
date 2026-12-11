@@ -59,7 +59,7 @@ async function packOpen(type,how,day,team){
   if(how==='ref'&&!refPacks(ME.uid).some(x=>x.id===day&&x.type===type)){say('That pack was already opened.');return}
   if(how==='fclb'&&!fcPrizes(ME.uid).some(x=>String(x.w)===String(day)&&x.type===type)){say('That prize was already opened.');return}
   if(how==='own'&&!(ownN(ME.uid,day)>0&&String(day).split('|')[0]===type)){say('That pack was already opened.');return}
-  if(cardPools().wait){say('Loading your section’s players. Try again in a second.');return}
+  if(packPools().wait){say('Loading players. Try again in a second.');return}
   const v=invOf(ME.uid),it=Object.assign({},v.it),got=[];let dup=0;
   const cards=Object.assign({},v.cards);let gotCard=false;
   /* owner Nov 29: chance of a special card is per PACK (at most one), not per card: Rookie 1%, Pro 2.5%, Pick Your Team 5%, Player + Team 10%, Champion 25%. That slot is Epic+ (Immortal 1%). */
@@ -173,12 +173,14 @@ function lkPackSrc(u){const L=[],ord=['','1st','2nd','3rd'],add=(type,lab,go)=>{
   return L}
 function lkOpenType(type){if(Date.now()-(lkOpenType.at||0)<1500)return;lkOpenType.at=Date.now();/* a double tap on a tile with 2+ packs opened two stacked reveals */try{const x=lkPackSrc(ME.uid).find(p=>p.type===type);if(x)x.go();else render()}catch(e){console.error(e)}}
 /* the Locker's pack shelf: each pack you can open, shown as its pack art with its name and a count */
+/* owner Dec 10: where the players in your packs come from: your section, your state, or national (packPools) */
+const pkScopeHTML=()=>{const sc=pkScope();return `<div class="pksc" role="radiogroup" aria-label="Pull players from">${PK_SC.map(k=>`<button type="button" class="pksc-b${sc===k?' on':''}" role="radio" aria-checked="${sc===k}" data-act="pkSc" data-v="${k}">${esc(pkScopeName(k))}</button>`).join('')}</div><p class="pksc-n">${sc==='sec'?'Player cards come from your section.':sc==='st'?'Player cards come from every section in your state.':'Player cards come from every state on Varsity.'} Same odds either way.</p>`};
 function lkShelf(){const u=ME.uid,L=lkPackSrc(u),g=[];L.forEach(x=>{const o=g.find(y=>y.type===x.type);if(o)o.n++;else g.push({type:x.type,lab:x.lab,n:1})});
   let pend='';try{pend=fcPending(u).map(x=>`<p class="lk-shelf-w muted">5 Card Draw prizes for ${fcLabel(x.w)} land here once ${x.open?x.open+' more '+(x.open===1?'game finishes':'games finish'):x.wait+' more '+(x.wait===1?'stat line arrives':'stat lines arrive')}.</p>`).join('')}catch(_){}
   if(!g.length)return `<section class="lk-shelf-s"><p class="lk-shelf-e">No packs to open. <a href="#shop">Get packs in the Shop</a></p>${pend}</section>`;
   const tile=x=>{const P=x.type==='welcome'?{n:'Welcome pack',c:11,cards:1}:PACKS[x.type],c=P.pick?'1/'+P.c:P.c,lab=P.pick?'pick one':(P.cards||P.spc||P.duo||P.team?'card':'item')+(c===1?'':'s');
     return `<button type="button" class="lk-pk lk-${x.type}" data-act="lkPk" data-v="${x.type}" aria-label="Open ${esc(P.n)}${x.n>1?', '+x.n+' waiting':''}"><span class="lk-pk-art">${lkArt(x.type==='duogift'?'duo':x.type,c,lab)}${x.n>1?`<em class="lk-pk-n">×${x.n}</em>`:''}</span><b>${esc(P.n)}</b><small>${x.n>1?x.n+' to open':esc(x.lab)}</small></button>`};
-  return `<section class="lk-shelf-s"><div class="qh"><h3>Packs to open</h3><span class="muted">Tap a pack</span></div><div class="lk-shelf">${g.map(tile).join('')}</div>${pend}</section>`}
+  return `<section class="lk-shelf-s"><div class="qh"><h3>Packs to open</h3><span class="muted">Tap a pack</span></div>${pkScopeHTML()}<div class="lk-shelf">${g.map(tile).join('')}</div>${pend}</section>`}
 function pkpRoll(u,all){
   if(all){const D0=achData(),own0=cardsOf(u),ids0=D0.pool.t10.filter(id=>pByKey(achParse(id).key)),fr=ids0.filter(id=>!(own0[id]||{}).x),pool=fr.concat(ids0.filter(id=>(own0[id]||{}).x)),o=[];
     while(o.length<5&&pool.length)o.push(pool.shift()+'|x');if(o.length<5)return null;for(let i=o.length-1;i>0;i--){const j=fcRnd(i+1);[o[i],o[j]]=[o[j],o[i]]}return {o,g:0}}

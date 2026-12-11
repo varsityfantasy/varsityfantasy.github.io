@@ -169,7 +169,7 @@ function ptSheet(k,h,d){Object.assign(PT,{k:k||'team',h:h||'tok',d:d==null?null:
     <div class="gbtns"><button class="btn" data-act="ptGo" ${PT.t?'':'disabled'}>${ptLabel()}</button></div></div>`;
   c.hidden=false}
 const ptLabel=()=>{if(PT.k==='sp')return PT.t?'Open '+esc(PT.t):'Pick a team';const P=PACKS[PT.k];return (PT.t?'Open '+esc(PT.t):'Pick a team')+(PT.h==='tok'?' · '+P.tok.toLocaleString()+' tokens':'')};
-function rollCard(r){const P=cardPools(),team=fcRnd(100)<35;if(team)return P.tm.length?P.tm[fcRnd(P.tm.length)]:'';return bandPick(P.pl,r)}
+function rollCard(r){const P=packPools(),team=fcRnd(100)<35;if(team)return P.tm.length?P.tm[fcRnd(P.tm.length)]:'';return bandPick(P.pl,r)}
 /* ---------- Immortal achievement cards (v342) ----------
    A tier above Mythical, only for players who earned it: Top 25 at his position in a week, Top 50 of all players in a week,
    Player of the Week (top 3 of a week), or Top 10 of the season right now. Id = 'ac:<type>:<player key>:<week>' (week 0 for the season card).

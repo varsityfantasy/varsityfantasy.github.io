@@ -256,7 +256,7 @@ const _goneP={};function goneByKey(k){const g=window.MAXPREPS&&MAXPREPS.gone&&MA
    profiles that now match a roster player (players() leaves them out, so pc:<uid> cards showed as 'Player'). Only used when nothing else matches. */
 function cardAlias(k){const a=window.MAXPREPS&&MAXPREPS.alias&&MAXPREPS.alias[k];if(a&&a!==k)return _pl.map[a]||goneByKey(a);
   const q=_pl.pal&&_pl.pal[k];if(!q||!_mpS)return;const [m,p]=q,pool=_mpS[nmNorm(SCH_PL[p.school]||p.school)]||_mpS[nmNorm(p.school)]||[],x=pool.find(x=>x.name===m&&x.pos===p.pos)||pool.find(x=>x.name===m);return x&&(_pl.map[x.key]||x)}
-const pByKey=k=>{players();return k?(_pl.map[k]||secByKey(k)||goneByKey(k)||cardAlias(k)):undefined};
+const pByKey=k=>{players();return k?(_pl.map[k]||secByKey(k)||(typeof cidxByKey==='function'&&cidxByKey(k))||goneByKey(k)||cardAlias(k)):undefined};
 const scoped=(p,scope)=>scope==='season'?p.games.filter(Boolean):[p.games[scope-1]].filter(Boolean);
 function agg(p,scope){
   /* memoised per player for the current data revision (the Stats tab calls this thousands of times per render) */

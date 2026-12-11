@@ -176,6 +176,28 @@ function cardPools(){
     tm=[...new Set(SP.list.map(p=>p.school).filter(Boolean))].sort().map(t=>'tc:'+t)}
   else{pl=[];tm=[];wait=true}
   _cp={rev:_rev,ck,sec,wait,pl,tm,nP:pl.length,nT:tm.length};return _cp}
+/* owner Dec 10: packs can pull from your Section, your State, or National (pkScope, saved per device). State and National use
+   cardidx.json (tools/cards/build_cardidx.py): a fixed 50-player set per section spread over the rarity bands, plus the same-size
+   set from your own section, so pack odds mean the same thing at every scope. Team cards stay from your own section (logos). */
+let CIDX=null,_cidxBusy=0;const _cidxMap={};
+function cidxLoad(){if(CIDX||_cidxBusy)return;_cidxBusy=1;
+  sxfetch('cardidx.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.sec)return;CIDX=j;
+    for(const id in j.sec)for(const r of j.sec[id].p){const ps=FIELDS[r[3]]?r[3]:'DEF';_cidxMap[r[0]]={key:r[0],sec:id,ext:true,idx:true,name:r[1],school:r[2],pos:ps,sub:ps==='DEF'?r[3]:ps,ovr:r[4],mp:true,tw:false,sample:false,games:[]}}
+    _pp=null;try{render()}catch(_){}}).catch(()=>{}).finally(()=>{_cidxBusy=0})}
+const cidxByKey=k=>_cidxMap[k];
+const PK_SC=['sec','st','nat'];
+const pkScope=()=>{try{const v=localStorage.getItem('v_pkscope');return PK_SC.includes(v)?v:'sec'}catch(_){return 'sec'}};
+const PK_BANDS=[[94,4],[87,6],[80,8],[73,10],[65,10],[0,12]];
+const bandSet=ids=>{const o=ids.map(id=>[id,ovrOf(id.slice(3))]).sort((a,b)=>b[1]-a[1]),out=[];let hi=1000;
+  for(const [lo,n] of PK_BANDS){out.push(...o.filter(x=>x[1]>=lo&&x[1]<hi).slice(0,n).map(x=>x[0]));hi=lo}return out};
+let _pp=null;
+function packPools(sc){sc=sc||pkScope();const base=cardPools();if(sc==='sec'||base.wait)return base;
+  if(!CIDX){cidxLoad();return {wait:true,pl:[],tm:[],sec:base.sec,sc}}
+  const ck=base.ck+'|'+sc;if(_pp&&_pp.ck===ck)return _pp;
+  const st=secSt(base.sec),pl=bandSet(base.pl);
+  for(const id in CIDX.sec){if(id===base.sec||(sc==='st'&&CIDX.sec[id].st!==st))continue;for(const r of CIDX.sec[id].p)pl.push('pc:'+r[0])}
+  _pp={ck,sec:base.sec,sc,wait:false,pl,tm:base.tm,nP:pl.length,nT:base.tm.length};return _pp}
+const pkScopeName=sc=>sc==='nat'?'National':sc==='st'?((typeof STATES!=='undefined'&&STATES[secSt(cardPools().sec)])||'State'):((SECTIONS[cardPools().sec]||{}).name||'Section');
 /* the players a team pack can pull: that school's players in the user's section */
 const secSchoolPl=t=>cardPools().pl.filter(id=>{const p=pByKey(id.slice(3));return p&&p.school===t});
 /* inv.cards = {id: {rarity:1,...}}: every player and team comes in all six versions; the best one you own sets the boost */
@@ -196,7 +218,7 @@ function cardPut(cards,cid,r){const b=pcBand(cid),cur=typeof cards[cid]==='strin
   if(b){const d=Object.keys(cur).some(k=>cur[k]);if(!d){cur[b]=1;cards[cid]=cur}return {r:b,dup:d}}
   const d=!!cur[r];if(!d){cur[r]=1;cards[cid]=cur}return {r,dup:d}}
 const _cof=new WeakMap();
-const cardsOf=u=>{const c=invOf(u).cards||{},ok=!!((window.OVR_ALL||{})[FG_SPORT]),m=_cof.get(c);if(m&&m.ok===ok)return m.o;const o={};
+const cardsOf=u=>{if(!CIDX&&!_cidxBusy){const c0=invOf(u).cards||{};for(const id in c0)if(id.startsWith('pc:x')&&!pByKey(id.slice(3))){cidxLoad();break}}const c=invOf(u).cards||{},ok=!!((window.OVR_ALL||{})[FG_SPORT]),m=_cof.get(c);if(m&&m.ok===ok)return m.o;const o={};
   for(const [id,v] of Object.entries(c)){let x=typeof v==='string'?{[v]:1}:(v||{});const b=ok&&pcBand(id);if(b)x=Object.keys(x).some(k=>x[k])?{[b]:1}:{};o[id]=x}
   _cof.set(c,{ok,o});return o};
 /* owner Nov 29: a special card is never rarer than the player's overall band (Epic 80+, Legendary 87+, Mythic 94+); below 80 it shows as Epic, the lowest special */

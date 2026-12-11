@@ -269,3 +269,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1062: Packs: choose Section, State or National players (cardidx.json, fixed 50-card set per section across rarity bands)
 - v1063: Bowl: stadium fly-in intro when a game starts (tap to skip; off for practice, online and reduced motion)
 - v1064: Packs: State and National now pull every player in the state / country (cardidx/ per-section files)
+- v1065: Bowl: remove coded stadium intro (owner will make it in Higgsfield)

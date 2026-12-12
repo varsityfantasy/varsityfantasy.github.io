@@ -74,15 +74,27 @@ def clean_players(P, lo, hi, side=lambda p: ''):
     grp = collections.defaultdict(list)
     for p in Q: grp[(low(p['name']), p['school'], side(p))].append(p)
     drop = set()
+    # owner Dec 12: two people with the same name at one school (their cards on one side of the ball played the same day with different lines) stay apart on the other side too
+    base = lambda k: k[:-1] if k.endswith('x') else k
+    def _md(p):
+        md = {}
+        for y in p['_L']: md.setdefault(y['d'][:10], set()).add(_sig(y))
+        return md
+    apart = set()
+    for G in grp.values():
+        for i, a in enumerate(G):
+            ma = _md(a)
+            for b in G[i + 1:]:
+                if any(y['d'] and y['d'][:10] in ma and _sig(y) not in ma[y['d'][:10]] for y in b['_L']): apart.add(frozenset((base(a['key']), base(b['key']))))
     for G in grp.values():
         if len(G) < 2: continue
         G.sort(key=lambda p: (-len(p['_L']), p['key']))
         main = G[0]
         for o in G[1:]:
             if any(not y['d'] and any(y['st'].values()) for y in main['_L'] + o['_L']): c['same name and school, no game dates: left alone'] += 1; continue
-            md = {}
-            for y in main['_L']: md.setdefault(y['d'][:10], set()).add(_sig(y))
+            md = _md(main)
             if any(y['d'] and y['d'][:10] in md and _sig(y) not in md[y['d'][:10]] for y in o['_L']): c['same name and school, kept apart (both played the same day)'] += 1; continue
+            if frozenset((base(main['key']), base(o['key']))) in apart: c['same name and school, kept apart (two people on the other side of the ball)'] += 1; continue
             add = [y for y in o['_L'] if y['d'] and y['d'][:10] not in md]
             main['_L'] = main['_L'] + add; main['g'] = _rebuild(main['_L']); drop.add(o['key']); c['same name and school, joined'] += 1
     Q = [p for p in Q if p['key'] not in drop]

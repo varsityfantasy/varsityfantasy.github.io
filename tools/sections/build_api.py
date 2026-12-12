@@ -209,6 +209,18 @@ def main(argv=None):
     if os.path.isdir(a.out):
         shutil.rmtree(a.out)
     idx, updated = {}, ''
+    # owner Dec 12: every team on a section's schedule gets its logo and colour, opponents from other sections and states too.
+    # By MaxPreps school id, from every section's school list, then tools/data/opponent_logos.json (logos found on MaxPreps by
+    # tools/sections/opponent_logos.py for teams that are in no section's school list).
+    LOGO_ID, COL_ID = {}, {}
+    for fn in sorted(os.listdir(a.data)):
+        if fn.endswith('.json') and fn != 'index.json':
+            for sc in json.load(open(os.path.join(a.data, fn), encoding='utf-8')).get('schools', []):
+                u, c = sc.get('logo') or '', (sc.get('color') or '').strip().lstrip('#')
+                if u.startswith(LOGO_BASE): LOGO_ID.setdefault(sc.get('id'), u[len(LOGO_BASE):].split('&width=')[0])
+                if len(c) == 6: COL_ID.setdefault(sc.get('id'), '#' + c.lower())
+    ol = os.path.join(ROOT, 'tools', 'data', 'opponent_logos.json')
+    for i, p in (json.load(open(ol)) if os.path.exists(ol) else {}).items(): LOGO_ID.setdefault(i, p)
     for fn in sorted(os.listdir(a.data)):
         if not fn.endswith('.json') or fn == 'index.json':
             continue
@@ -224,15 +236,26 @@ def main(argv=None):
                 info[s]['players'] = np
         info = {s: v for s, v in info.items() if v}
         # logos.json: {school name: logo path}. The app shows https://image.maxpreps.io/school-mascot/<path>&width=96&height=96
-        logos = {}
+        logos, cols = {}, {}
         for sc in sec.get('schools', []):
             u = sc.get('logo') or ''
             if u.startswith(LOGO_BASE):
                 logos.setdefault(sc['name'], u[len(LOGO_BASE):].split('&width=')[0])
+        team = {sc['name']: sc.get('id') for sc in sec.get('schools', [])}
+        for g in sec.get('games', []):
+            for k in ('home', 'away'):
+                if g.get(k) and g.get(k + '_id'): team.setdefault(g[k], g[k + '_id'])
+        for n, i in team.items():
+            if n not in logos and i in LOGO_ID: logos[n] = LOGO_ID[i]
+            if i in COL_ID: cols[n] = COL_ID[i]
         if logos and info:
             os.makedirs(os.path.join(a.out, 'sections', sec['section']), exist_ok=True)
             with open(os.path.join(a.out, 'sections', sec['section'], 'logos.json'), 'w', encoding='utf-8') as f:
                 json.dump({'base': LOGO_BASE, 'logos': logos}, f, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+        if cols and info:   # card colour per school (MaxPreps' own school colour); the app reads it in secLogos
+            os.makedirs(os.path.join(a.out, 'sections', sec['section']), exist_ok=True)
+            with open(os.path.join(a.out, 'sections', sec['section'], 'colors.json'), 'w', encoding='utf-8') as f:
+                json.dump({'colors': cols}, f, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
         if info:
             idx[sec['section']] = {'id': sec['section'], 'partial': bool(sec.get('partial')), 'sports': info,
                                    'links': {s: 'sections/%s/%s/' % (sec['section'], s) for s in info}}

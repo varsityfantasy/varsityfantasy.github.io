@@ -161,6 +161,7 @@ def section(sec):
                 me = x['home_id'] == t; sc = x.get('hs') is not None; w = wk(x['date'])
                 won = sc and x['hs'] != x['as'] and (x['hs'] > x['as']) == me
                 sched[s][w] = (x['away_id'] if me else x['home_id'], sc, won, w >= PO_WEEK)
+    if not any(p['g'] for p in P): return None   # owner Dec 12: nothing to rate (e.g. every school is 6/8/9-man)
     latest = max([w for s in sched.values() for w, g in s.items() if g[1]] or [max(g['w'] for p in P for g in p['g'])])
     end, elim, locked = {}, {}, {}
     for s, G in sched.items():
@@ -219,6 +220,12 @@ def section(sec):
         return out
     runs = {c: run(c) for c in set(cut.values())}
     target = {p['key']: runs[cut[p['key']]][p['key']] for p in P if p['key'] in runs[cut[p['key']]]}
+    # owner Dec 12: a player whose only games come after his team's lock week (e.g. a Week 13 playoff line after the schedule ended) still gets an overall, from the latest week
+    late = [p['key'] for p in P if p['key'] not in target and p['g']]
+    if late:
+        if latest not in runs: runs[latest] = run(latest)
+        target.update({k: runs[latest][k] for k in late if k in runs[latest]})
+        print(sec, 'games only after the lock week, rated at the latest week:', sum(k in target for k in late), flush=True)
     return d, target, cut, {s: end[s] for s in end}, {p['key']: locked.get(p['school'], False) for p in P}, latest
 js = open('ovr.js').read(); OVR = json.loads(js[js.index('OVR_ALL=') + 8:js.rindex(';')])
 state = json.load(open(MANUAL99_FILE)) if os.path.exists(MANUAL99_FILE) else None
@@ -229,7 +236,9 @@ os.makedirs('ovr', exist_ok=True)
 RUN = {'sport': 'fb', 'built': dt.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), 'sections': {}}
 for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
     if not os.path.exists('%s/%s.json' % (D, sec)): continue
-    d, target, cut, end, lock, latest = section(sec)
+    r_ = section(sec)
+    if r_ is None: print(sec, 'no 11-man players with games: skipped', flush=True); continue
+    d, target, cut, end, lock, latest = r_
     old = (state or {}).get('sections', {}).get(sec)
     live = {k: v[0] for k, v in OVR['fb'].items()} if sec == 'san-diego' else d['live']
     prevP = old['players'] if old else {}
@@ -281,6 +290,6 @@ for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
     ch = [final[k] - live[k] for k in final if live.get(k)]
     RUN['sections'][sec] = CL.section_report(final, prev, d, MAX99(len(final)), latest)
     print(sec, 'week', latest, 'players', len(final), '99s', sum(v == 99 for v in final.values()), 'moved max', max(map(abs, ch or [0])), 'avg %.1f' % np.mean(np.abs(ch or [0])))
-open('ovr.js', 'w').write('/* Varsity player overalls (OVR): fb by tools/ovr/update_ovr.py, bb by make_ovr.py. Do not edit by hand. */\nwindow.OVR_ALL=' + json.dumps(OVR, separators=(',', ':')) + ';\n')
+open('ovr.js', 'w').write('/* Varsity player overalls (OVR): fb by tools/ovr/update_ovr.py, bb by tools/ovr/update_ovr_bb.py. Do not edit by hand. */\nwindow.OVR_ALL=' + json.dumps(OVR, separators=(',', ':')) + ';\n')
 json.dump(new_state, open(MANUAL99_FILE, 'w'), separators=(',', ':'))
 json.dump(RUN, open('tools/data/ovr_run_fb.json', 'w'), indent=0, sort_keys=True)   # read by tools/ovr/health.py

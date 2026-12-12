@@ -270,3 +270,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1063: Bowl: stadium fly-in intro when a game starts (tap to skip; off for practice, online and reduced motion)
 - v1064: Packs: State and National now pull every player in the state / country (cardidx/ per-section files)
 - v1065: Bowl: remove coded stadium intro (owner will make it in Higgsfield)
+- v1067: Every 11-man player in every state gets a real overall (late-game players, two same-name players, Storage-only states AL IL LA MI NC NY OK TN rated by the engine); cards use each school's MaxPreps colour and a clean cut-out logo on any screen; opponent logos found for 480 schools

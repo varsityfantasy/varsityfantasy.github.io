@@ -204,7 +204,7 @@ function secPl(id){if(!id||id===HOME_SEC||!SECTIONS[id])return null;if(SECP[id])
   const get=u=>sxfetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)),base='api/v1/sections/'+id+'/'+FG_SPORT+'/';
   const ov=get('ovr/'+(FG_SPORT==='fb'?'':'bb-')+id+'.json').catch(()=>null);   /* overalls load alongside the weekly file, not after it */
   get(base+'weekly.json').then(j=>{const b=secBuild(j,id);if(!b)throw 0;return ov.then(o=>{if(o){b.ov=o.ovr;b.end=o.end}return b})}).catch(()=>get(base+'players.json').then(j=>{const b=secBuildTot(j,id);if(!b)throw 0;return b}))
-    .then(b=>{SECP[id]=b}).catch(()=>{SBR.err[k]=1}).finally(()=>{delete SBR.busy[k];secRender()});return null}
+    .then(b=>{SECP[id]=b;b.list.forEach(p=>{if(p.school&&!SCH_SEC[p.school])SCH_SEC[p.school]=id})}).catch(()=>{SBR.err[k]=1}).finally(()=>{delete SBR.busy[k];secRender()});return null}
 /* several sections can finish within a moment of each other (the national rank loads all of them): one redraw for the lot */
 let _srT=0;const secRender=()=>{if(_srT)return;_srT=setTimeout(()=>{_srT=0;render()},60)};
 const secTot=sc=>!!(sc&&SECP[sc]&&SECP[sc].tot);

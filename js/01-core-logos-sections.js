@@ -27,12 +27,17 @@ const LOGO_ALIAS={'Army and Navy Academy':'Army-Navy','Central Union':'Central',
 /* v789: schedule spelling -> box-score spelling of the same school, and back */
 const SCH_PL=Object.assign({"O'Farrell":"O'Farrell Charter"},LOGO_ALIAS),SCH_CAN=Object.fromEntries(Object.entries(SCH_PL).map(([a,b])=>[b,a]));
 /* other sections: logo addresses come from api/v1/sections/<id>/logos.json (MaxPreps mascot images, 96 px), loaded when that section is on screen */
-const SECLOGO={},SECLOGO_BUSY={};
+const SECLOGO={},SECLOGO_BUSY={},SECCOL={},SCH_SEC={};
+/* owner Dec 12: every school's card colour (api/v1/sections/<id>/colors.json, MaxPreps' own school colour, written by tools/sections/build_api.py; 'bw' = black-and-white)
+   and its home section (SCH_SEC, filled as section players load), so a card shows its own school's logo and colour on any screen */
 function secLogos(id){if(SECLOGO[id]||SECLOGO_BUSY[id])return;SECLOGO_BUSY[id]=1;
+  sxfetch('api/v1/sections/'+id+'/colors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{SECCOL[id]=j.colors||{};if(Object.keys(SECCOL[id]).length&&typeof render==='function')render()}).catch(()=>{SECCOL[id]={}});
   sxfetch('api/v1/sections/'+id+'/logos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const m={};Object.entries(j.logos||{}).forEach(([n,q])=>{m[n]=j.base+q+'&width=96&height=96'});SECLOGO[id]=m;if(Object.keys(m).length&&typeof render==='function')render()}).catch(()=>{SECLOGO[id]={}})}
 const logoSec=()=>{try{const v=UI.view==='games'?UI.sb:UI.view==='league'?UI.psec:'';return v&&v!=='ALL'&&SECTIONS[v]?v:HOME_SEC}catch(_){return''}};
 const logoFor=s=>{const L=window.SCHOOL_LOGOS||{},c=logoSec(),sec=()=>{if(!c)return'';if(!SECLOGO[c]){secLogos(c);return''}return SECLOGO[c][s]||''};
-  if(c&&c!==HOME_SEC)return sec();return L[s]||L[LOGO_ALIAS[s]]||L[SCH_PL[s]]||L[String(s).replace(/[’‘`]/g,"'")]||L[SCH_PL[String(s).replace(/[’‘`]/g,"'")]]||sec()};
+  const own=()=>{const h=SCH_SEC[s];if(!h||h===c||h===HOME_SEC)return'';if(!SECLOGO[h]){secLogos(h);return''}return SECLOGO[h][s]||''};
+  if(c&&c!==HOME_SEC)return sec()||own();return L[s]||L[LOGO_ALIAS[s]]||L[SCH_PL[s]]||L[String(s).replace(/[’‘`]/g,"'")]||L[SCH_PL[String(s).replace(/[’‘`]/g,"'")]]||sec()||own()};
+const secCol=s=>{const c=logoSec(),h=SCH_SEC[s];let v=(c&&SECCOL[c]&&SECCOL[c][s])||(h&&SECCOL[h]&&SECCOL[h][s]);if(!v&&h&&!SECLOGO[h])secLogos(h);return v?(v==='bw'?['#121417','#ffffff']:[v,'#ffffff']):null};
 /* v780 (owner): every 2026 San Diego champion gets a gold crown + ring on its logo, everywhere. Champion = winner of a division's last game when that game is the only one on the last date and has a score (football only; basketball has no games.js) */
 let _chK=null,_chM={};
 function champOf(sc){try{sc=SCH_CAN[sc]||sc;const G=(window.VARSITY_GAMES||{}).games;if(!G)return'';if(_chK!==G||_chK.length!==G.length||_chM.n!==G.length){_chK=G;const by={},m={n:G.length};G.forEach(g=>{if(g.k==='P'&&g.dv)(by[g.dv]=by[g.dv]||[]).push(g)});Object.entries(by).forEach(([dv,a])=>{const d=a.reduce((x,g)=>g.d>x?g.d:x,''),f=a.filter(g=>g.d===d);if(f.length!==1)return;const g=f[0];if(g.hs==null||g.as==null||g.hs===g.as)return;m[g.hs>g.as?g.h:g.a]=dv});_chM=m}

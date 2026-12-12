@@ -13,7 +13,7 @@ const edA=(h,a)=>{const [r,g,b]=edHex(h);return `rgba(${r},${g},${b},${a})`};
 const eu=n=>`calc(var(--u)*${n})`;
 const edDiv=d=>/open/i.test(String(d||''))?'OPEN':String(d||'').replace('Division ','D-');
 const ED_SANS="Inter,Jost,var(--f-body,system-ui),sans-serif",ED_DISP="Anton,'Barlow Condensed',Impact,sans-serif";
-function edImg(sc,st){const u=cutLogo(sc);return u?`<img data-cut="${esc(sc)}" src="${u}" alt="" style="display:block;object-fit:contain;${st}">`:''}
+function edImg(sc,st){const u=cutLogo(sc),k=logoFor(sc);return u&&_cutOk[k]!==false?`<img data-cut="${esc(sc)}" src="${u}" alt="" style="display:block;object-fit:contain;${st}${_cutOk[k]?'':';visibility:hidden'}">`:''}
 function edShell(r,s,cls,inner){const R=RAR[r]||RAR.c,g=ED_GLOW[r]||[0,0];
   return `<span class="tcard ped ${cls} pc-${r||'c'}" style="--rc:${R.c};--u:${(s/336).toFixed(4)}px;display:inline-block;box-sizing:border-box;width:${Math.round(s*.72)}px;height:${s}px;padding:${eu(4)};border:0;border-radius:${eu(14)};background:${ED_FR[r]||ED_FR.c};box-shadow:0 ${eu(6)} ${eu(18)} rgba(0,0,0,.45)${g[0]?`,0 0 ${eu(g[0])} ${edA(R.c,g[1])}`:''};overflow:visible;line-height:1;text-align:left;font-style:normal"><span style="position:relative;display:block;width:100%;height:100%;border-radius:${eu(10)};overflow:hidden">${inner}</span></span>`}
 function edBand(r,sp){const R=RAR[r]||RAR.c,d=`<span style="display:block;width:${eu(5)};height:${eu(5)};transform:rotate(45deg);background:#0b0f1a"></span>`;

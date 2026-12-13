@@ -1,0 +1,55 @@
+"""Settle a git conflict in the two shared index files while a state from crawl_state.py is rebased onto main.
+
+    python3 tools/sections/resolve_index.py      (run inside a stopped rebase or cherry-pick; exit 1 = a conflict it does not handle)
+
+The cloud jobs (Supabase states, player stats) rewrite data/sections/index.json and api/v1/index.json all day, so a state commit often
+meets a newer copy. Both are lists of sections: the result is the other side's copy plus every section this side has that the other does
+not, and for data/sections/index.json this side's 'varsity-crawler' sections win (they are the ones being added). Anything else in
+conflict is left alone and reported."""
+import json, subprocess, sys
+
+FILES = ('data/sections/index.json', 'api/v1/index.json')
+
+
+def show(stage, path):
+    r = subprocess.run(['git', 'show', ':%d:%s' % (stage, path)], capture_output=True, text=True)
+    return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
+
+
+def merge(base, mine):
+    """base: the other side's (upstream) copy, mine: the commit being replayed."""
+    if not isinstance(base, dict) or not isinstance(mine, dict):
+        return base or mine
+    out = dict(base)
+    for k, v in mine.items():
+        if k not in out:
+            out[k] = v
+        elif isinstance(v, dict) and isinstance(out[k], dict) and k == 'sections':
+            for sid, e in v.items():
+                if sid not in out[k] or (isinstance(e, dict) and e.get('source') == 'varsity-crawler'):
+                    out[k][sid] = e
+        elif isinstance(v, list) and isinstance(out[k], list):   # api index: a list of section entries
+            ids = {(x.get('section') or x.get('id')) for x in out[k] if isinstance(x, dict)}
+            out[k] = out[k] + [x for x in v if isinstance(x, dict) and (x.get('section') or x.get('id')) not in ids]
+    return out
+
+
+def main():
+    bad = [f for f in subprocess.run(['git', 'diff', '--name-only', '--diff-filter=U'], capture_output=True, text=True).stdout.split() if f]
+    for f in [f for f in bad if f in FILES]:
+        # stage 2 = HEAD (during a rebase or cherry-pick: the upstream main being built on), stage 3 = the state commit being replayed
+        up, mine = show(2, f), show(3, f)
+        res = merge(up, mine)
+        with open(f, 'w', encoding='utf-8') as fh:
+            json.dump(res, fh, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+        subprocess.run(['git', 'add', f], check=True)
+        print('resolved', f)
+    left = [f for f in bad if f not in FILES]
+    if left:
+        print('conflicts not handled:', ' '.join(left))
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -43,9 +43,6 @@ for i in '$ids'.split(','):
     except Exception: pass
 print(t,o)")
   git commit -q -m "New state: $st ($ids): schools, games, box scores, rosters with jersey numbers, overalls (crawl_state.py)" -- $paths || { say "$st: nothing to commit"; continue; }
-  for try in 1 2 3; do
-    git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && break
-    sleep 20
-  done && say "$st: LIVE (players, football overalls: $n)" || say "$st: PUSH FAILED (committed locally)"
+  if tools/sections/push_main.sh >> "$L/$st.log" 2>&1; then say "$st: LIVE (players, football overalls: $n)"; else say "$st: PUSH FAILED (committed locally; see $L/$st.log)"; fi
 done
 say "all done"

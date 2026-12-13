@@ -96,6 +96,15 @@ def full_name(shown, slug):
     return shown
 
 
+def _jc(p, N, C):
+    """Jersey number (Jersey column) and class year (the '(Jr)' caption under the name) from a box-score row, kept on the player."""
+    if 'Jersey' in N and str(C[N.index('Jersey')].get('value') or '').strip().isdigit():
+        p['j'] = str(C[N.index('Jersey')]['value']).strip()
+    cap = re.sub(r'[^A-Za-z]', '', str(C[N.index('Name')].get('caption') or '')) if 'Name' in N else ''
+    if cap[:2].lower() in ('fr', 'so', 'jr', 'sr'):
+        p['c'] = cap[:2].capitalize() + '.'
+
+
 def football_lines(o):
     """-> [(team label, {careerid: {'n': name, 'k': {key: value}}})] from one box score."""
     out = []
@@ -107,6 +116,7 @@ def football_lines(o):
                 for sg in grp.get('subgroups') or []:
                     for cid, name, N, C in _rows(sg):
                         p = P.setdefault(cid, {'n': name, 'k': {}})
+                        _jc(p, N, C)
                         k = p['k']
                         v = lambda n: _num(C[N.index(n)]['value']) if n in N else 0.0
                         add = lambda key, x: k.__setitem__(key, k.get(key, 0) + x) if x else None
@@ -137,6 +147,7 @@ def basketball_lines(o, unknown=None):
                 for sg in grp.get('subgroups') or []:
                     for cid, name, N, C in _rows(sg):
                         p = P.setdefault(cid, {'n': name, 'k': {}})
+                        _jc(p, N, C)
                         for i, cn in enumerate(N):
                             if cn == 'Name':
                                 continue
@@ -328,8 +339,9 @@ def run(a, log=print, fetcher=None):
                 school, opp = g[side], g['away' if side == 'home' else 'home']
                 for cid, p in P.items():
                     e = store[sid].setdefault(cid, {'n': p['n'], 's': school, 'i': sc_id, 'g': 0, 't': {}, 'gl': {}})
+                    e.update({k: p[k] for k in ('j', 'c') if p.get(k)})   # jersey and class from the box score (a re-read only adds these)
                     if g['id'] in e['gl']:
-                        continue   # this game is already in his log (a run that died between saving players and the done list)
+                        continue   # this game is already in his log (a re-read, or a run that died between saving players and the done list)
                     if len(p['n']) > len(e['n']):
                         e['n'] = p['n']
                     e['g'] += 1

@@ -149,7 +149,7 @@ def build_players(sec_id, sport, src, out, rosters=None, schools=None):
         else:
             pos, est = BBP.get(cid) or (None, 0)
             sub, alt = pos or '', ''
-        e = dict(e, _pos=pos, _sub=sub, _alt=alt, _gr=RO.grade(r[1]) if r else 0, _est=est)
+        e = dict(e, _pos=pos, _sub=sub, _alt=alt, _gr=RO.grade(r[1] if r and r[1] else e.get('c') or ''), _est=est)   # class: roster, else the box score's '(Jr)'
         rows.append((PL.fantasy(t, sport), e, t, cid))
     rows.sort(key=lambda r: (-r[0], -r[1]['_gr'] if sport == 'bb' else 0, r[1]['n']))   # basketball before its first games: seniors first
     body = [[e['n'], e['s'], e['_pos'], e['g'], fp] + [t.get(k, 0) for k in keys] for fp, e, t, cid in (rows if TOP is None else rows[:TOP])]

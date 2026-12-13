@@ -169,11 +169,36 @@ def publish(st, sids, kind):
     return n
 
 
+def reread(st, sids, sp):
+    """Take out of the box-score done list every game that has a player whose roster gives no jersey or class and the box scores read so far
+    gave none either, so the players step reads it again (players.py only adds jersey and class on a re-read, never stats twice)."""
+    w = os.path.join(WORK, st)
+    dp = os.path.join(w, 'players', sp + '.done.json')
+    if not os.path.exists(dp):
+        return
+    done = json.load(open(dp))
+    again = set()
+    for sid in sids:
+        pf, rf = [os.path.join(w, d, '%s.%s.json' % (sid, sp)) for d in ('players', 'rosters')]
+        if not os.path.exists(pf):
+            continue
+        R = json.load(open(rf)) if os.path.exists(rf) else {}
+        rp, ri = R.get('players') or {}, R.get('info') or {}
+        for cid, e in json.load(open(pf))['players'].items():
+            if not (((ri.get(cid) or [''])[0] or e.get('j')) and ((rp.get(cid) or ['', ''])[1] or e.get('c'))):
+                again.update(e.get('gl') or {})
+    n0 = len(done['games'])
+    done['games'] = [g for g in done['games'] if g not in again]
+    json.dump(done, open(dp, 'w'))
+    print('%s %s: %d of %d box scores to read again for jersey / class' % (st, sp, n0 - len(done['games']), n0))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('states', nargs='*', help='two-letter states (default: every missing state, closest to California first)')
     ap.add_argument('--sport', default='both', choices=['fb', 'bb', 'both'])
-    ap.add_argument('--steps', default='games,rosters,players')
+    ap.add_argument('--steps', default='games,rosters,players,gamerosters')
+    ap.add_argument('--reread', action='store_true', help='players step: read again the box scores of games whose players still lack a jersey or class (only adds those)')
     ap.add_argument('--delay', type=float, default=1.5)
     ap.add_argument('--workers', type=int, default=3)
     ap.add_argument('--max-teams', type=int, default=4000)
@@ -206,10 +231,15 @@ def main(argv=None):
                 import rosters as RO
                 RO.run(SimpleNamespace(sport=sp, data=data, out=os.path.join(WORK, st, 'rosters'), cache=CACHE, delay=a.delay, workers=a.workers,
                                        max_teams=0, max_minutes=a.max_minutes, max_age_days=6, last_season='25-26' if sp == 'bb' else None, crawler=True))
+            if 'players' in steps and a.reread:
+                reread(st, sids, sp)
             if 'players' in steps:
                 import players as PL
                 PL.run(SimpleNamespace(sport=sp, data=data, out=os.path.join(WORK, st, 'players'), delay=a.delay, workers=a.workers,
                                        max_games=0, max_minutes=a.max_minutes, crawler=True))
+            if 'gamerosters' in steps:
+                import game_rosters as GRS
+                GRS.run(SimpleNamespace(sport=sp, data=data, rosters=os.path.join(WORK, st, 'rosters'), delay=a.delay, workers=a.workers, max_minutes=a.max_minutes))
         print('%s: copied %d roster and %d player files into data/ (%.0f min)' % (
             st, publish(st, sids, 'rosters'), publish(st, sids, 'players'), (time.time() - t0) / 60))
     return 0

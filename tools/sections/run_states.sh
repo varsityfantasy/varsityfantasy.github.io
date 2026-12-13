@@ -3,6 +3,7 @@
 # crawl_state.py (schools, games, rosters with jersey numbers, box scores) -> build_api.py -> football + basketball overalls for that
 # state only -> commit and push that state's files. Keeps going if one state fails; progress in ~/.varsity-cache/states/run.log.
 #   tools/sections/run_states.sh [ST ...]      (run it under caffeinate so the Mac does not sleep)
+#   CRAWL_ARGS="--steps players,gamerosters --reread" tools/sections/run_states.sh OR   fill only what is missing in a state already done
 cd "$(dirname "$0")/../.." || exit 1
 PY=~/.cache/varsity-venv/bin/python      # playwright, numpy, scipy (the overall engine)
 export VARSITY_CONTACT=https://varsityfantasy.com
@@ -11,7 +12,7 @@ STATES="${*:-OR WA ID NM CO MT WY HI AK NE SD ND KS MN IA MO AR MS WI IN KY SC W
 say() { echo "$(date '+%m-%d %H:%M') $*"; }
 for st in $STATES; do
   say "$st: crawling"
-  if ! python3 -u tools/sections/crawl_state.py "$st" > "$L/$st.log" 2>&1; then
+  if ! python3 -u tools/sections/crawl_state.py "$st" $CRAWL_ARGS > "$L/$st.log" 2>&1; then
     say "$st: CRAWL FAILED: $(grep -E 'STOPPED|Error|Traceback' "$L/$st.log" | tail -1)"; continue
   fi
   ids=$(python3 -c "import json;print(','.join(k for k,v in json.load(open('data/sections/index.json'))['sections'].items() if isinstance(v,dict) and v.get('state')=='$st' and v.get('source')=='varsity-crawler'))")

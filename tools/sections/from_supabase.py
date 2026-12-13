@@ -53,7 +53,7 @@ def main(argv=None):
     keep = {e['section'] for e in secs}
     # a section Supabase no longer lists (renamed or merged by the crawler) is removed, so the app never shows a dead one
     for sid, x in list(idx['sections'].items()):
-        if isinstance(x, dict) and x.get('state') and x.get('state') != 'CA' and sid not in keep:
+        if isinstance(x, dict) and x.get('state') and x.get('state') != 'CA' and sid not in keep and x.get('source') != 'varsity-crawler':   # crawl_state.py's own
             del idx['sections'][sid]
             for f in [D('sections', sid + '.json')] + [D(d, '%s.%s.json' % (sid, sp)) for d in ('players', 'rosters') for sp in ('fb', 'bb')]:
                 if os.path.exists(f):

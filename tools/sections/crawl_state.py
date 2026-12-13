@@ -1,0 +1,219 @@
+"""Varsity's own crawler for a whole state (replaces the old Supabase crawler, which stopped on Dec 8, 2026).
+
+    python3 tools/sections/crawl_state.py OR [WA ...] [--sport both|fb|bb] [--steps games,rosters,players] [--max-minutes M] [--dry-run]
+
+For each state, from MaxPreps team pages (maxpreps.py; polite: robots.txt, delays, stops on 403/429):
+  1. games:   snowballs from seeds/states.txt through every in-state opponent, football and boys basketball. Every school gets its
+              name, city, MaxPreps section / league / division, logo, colour and team pages; every game its date, time, teams, score,
+              playoff bracket. Schools are split into sections by the section MaxPreps lists (sections under MIN_SEC schools are pooled
+              into '<st>-other'; a state with one section is '<st>-<state name>'). Writes data/sections/<id>.json and index.json.
+  2. rosters: rosters.py for this state's teams: positions, class year, jersey number, height, weight.
+  3. players: players.py: every played game's box score, per-game stat lines and season totals.
+Rosters and box scores keep their own 'done' lists in ~/.varsity-cache/states/<st>/ (separate from the California job), so a re-run only
+reads new games. Then run build_api.py (and the overall engine) to publish. Sections written here carry source 'varsity-crawler':
+from_supabase.py never deletes them, and the cloud players job leaves them to this script.
+"""
+import argparse, datetime, json, os, re, shutil, sys, time
+from types import SimpleNamespace
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import maxpreps as M  # noqa: E402
+import sections_lib as L  # noqa: E402
+
+SOURCE = 'varsity-crawler'
+MIN_SEC = 40
+CACHE = os.path.expanduser('~/.varsity-cache/maxpreps')
+WORK = os.path.expanduser('~/.varsity-cache/states')
+NAMES = {'AK': 'Alaska', 'AR': 'Arkansas', 'CO': 'Colorado', 'CT': 'Connecticut', 'DC': 'District of Columbia', 'DE': 'Delaware', 'HI': 'Hawaii',
+         'IA': 'Iowa', 'ID': 'Idaho', 'IN': 'Indiana', 'KS': 'Kansas', 'KY': 'Kentucky', 'MA': 'Massachusetts', 'MD': 'Maryland', 'ME': 'Maine',
+         'MN': 'Minnesota', 'MO': 'Missouri', 'MS': 'Mississippi', 'MT': 'Montana', 'ND': 'North Dakota', 'NE': 'Nebraska', 'NH': 'New Hampshire',
+         'NJ': 'New Jersey', 'NM': 'New Mexico', 'OR': 'Oregon', 'RI': 'Rhode Island', 'SC': 'South Carolina', 'SD': 'South Dakota',
+         'VA': 'Virginia', 'VT': 'Vermont', 'WA': 'Washington', 'WI': 'Wisconsin', 'WV': 'West Virginia', 'WY': 'Wyoming'}
+# closest to California first (the owner's order)
+ORDER = ['OR', 'WA', 'ID', 'NM', 'CO', 'MT', 'WY', 'HI', 'AK', 'NE', 'SD', 'ND', 'KS', 'MN', 'IA', 'MO', 'AR', 'MS', 'WI', 'IN', 'KY',
+         'SC', 'WV', 'VA', 'MD', 'DC', 'DE', 'NJ', 'CT', 'RI', 'MA', 'VT', 'NH', 'ME']
+
+
+def slug(s):
+    return re.sub(r'[^a-z0-9]+', '-', (s or '').lower()).strip('-')
+
+
+def seeds(st):
+    out = []
+    for line in open(os.path.join(HERE, 'seeds', 'states.txt'), encoding='utf-8'):
+        a, _, p = line.strip().partition('|')
+        if a == st and p:
+            out.append('https://www.maxpreps.com/' + p.strip().strip('/') + '/')
+    return out
+
+
+def section_ids(st, schools):
+    """{school id: section id} and {section id: (short name, full name)}."""
+    sn = NAMES[st]
+    by = {}
+    for sc in schools:
+        by.setdefault((sc.get('section') or '').strip(), []).append(sc['id'])
+    big = {k: v for k, v in by.items() if k and len(v) >= MIN_SEC}
+    if len(big) <= 1:   # one section (or none big enough): the whole state is one
+        sid = '%s-%s' % (st.lower(), slug(sn))
+        return {i: sid for v in by.values() for i in v}, {sid: (sn, sn)}
+    of, names = {}, {}
+    for k, v in by.items():
+        if k in big:
+            short = re.sub(r'\s+Section$', '', k).strip()
+            sid = '%s-%s' % (st.lower(), slug(short))
+            names[sid] = (short, '%s %s' % (sn, short))
+        else:
+            sid = '%s-other' % st.lower()
+            names[sid] = ('Other', '%s Other' % sn)
+        for i in v:
+            of[i] = sid
+    return of, names
+
+
+def crawl_games(st, sports, a):
+    fetcher = M.Fetcher(delay=a.delay, cache=CACHE, max_age_h=a.max_age_h)
+    schools, games, brackets, blocked = {}, {}, {}, None
+    for sp in sports:
+        word = 'football' if sp == 'fb' else 'basketball'
+        sd = [u + word + '/' for u in seeds(st)]
+        sd = [u for u in sd if M.TEAM_URL_RE.match(u)]
+        if not sd:
+            print('%s %s: no seeds' % (st, sp)); continue
+        teams, g, rep = M.crawl(sd, sp, names=None, state=st, max_teams=a.max_teams, fetcher=fetcher)
+        print('%s %s: crawled %d teams, %d games, %d rows rejected%s' % (st, sp, rep['teams_crawled'], len(g), rep['rejects'],
+              ', STOPPED: ' + rep['blocked'] if rep['blocked'] else ''))
+        blocked = blocked or rep['blocked']
+        for sid, t in teams.items():
+            if t.get('state') != st:
+                continue
+            keep = schools.get(sid) or {}
+            s = {'id': sid, 'name': t['name'], 'city': t['city']}
+            for k in ('section', 'league', 'division', 'size', 'logo', 'color'):
+                if t.get(k) or keep.get(k):
+                    s[k] = t.get(k) or keep.get(k)
+            urls = dict(keep.get('urls') or {})
+            if t.get('url'):
+                urls[sp] = t['url']
+            if urls:
+                s['urls'] = urls
+            schools[sid] = s
+        games.update(g)
+        brackets.update(rep.get('brackets') or {})
+    return list(schools.values()), list(games.values()), brackets, blocked
+
+
+def write_sections(st, schools, games, brackets, partial, dry):
+    of, names = section_ids(st, schools)
+    idx_p = os.path.join(ROOT, 'data', 'sections', 'index.json')
+    idx = json.load(open(idx_p, encoding='utf-8'))
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
+    # a section id this state used before but no longer (MaxPreps renamed a section, or it shrank into '<st>-other'): removed
+    old = [k for k, v in idx['sections'].items() if isinstance(v, dict) and v.get('state') == st and v.get('source') == SOURCE and k not in names]
+    written = []
+    for sid, (short, full) in sorted(names.items()):
+        mine = {i for i, s in of.items() if s == sid}
+        part = {'section': sid, 'source': SOURCE, 'players': [], 'lines': [],
+                'schools': [dict(sc, section=full) for sc in schools if sc['id'] in mine],
+                'games': [g for g in games if g.get('home_id') in mine or g.get('away_id') in mine]}
+        used = {g.get('bracket') for g in part['games'] if g.get('bracket')}
+        part['brackets'] = {k: v for k, v in brackets.items() if k in used}
+        path = os.path.join(ROOT, 'data', 'sections', sid + '.json')
+        merged, ch = L.upsert(L.load(path), part)
+        merged.update(synced=now, partial=bool(partial), source=SOURCE)
+        ent = {'name': short, 'full': full, 'state': st, 'state_name': NAMES[st], 'status': 'live', 'source': SOURCE,
+               'schools': len(merged['schools']), 'games': len(merged['games']), 'played': sum(1 for g in merged['games'] if g.get('hs') is not None)}
+        print('  %-22s %4d schools %5d games (%d played), %d new' % (sid, ent['schools'], ent['games'], ent['played'], ch['added_games']))
+        if not dry:
+            L.save(path, merged)
+            idx['sections'][sid] = ent
+        written.append(sid)
+    if not dry:
+        for k in old:
+            del idx['sections'][k]
+            for f in [os.path.join(ROOT, 'data', 'sections', k + '.json')] + [os.path.join(ROOT, 'data', d, '%s.%s.json' % (k, sp)) for d in ('players', 'rosters') for sp in ('fb', 'bb')]:
+                if os.path.exists(f):
+                    os.remove(f)
+            print('  %s: no longer used, removed' % k)
+        idx['updated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        json.dump(idx, open(idx_p, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+    return written
+
+
+def state_sections(st):
+    idx = json.load(open(os.path.join(ROOT, 'data', 'sections', 'index.json'), encoding='utf-8'))['sections']
+    return [k for k, v in idx.items() if isinstance(v, dict) and v.get('state') == st and v.get('source') == SOURCE]
+
+
+def stage(st, sids):
+    """This state's section files in its own work folder (rosters.py / players.py read every file in --data)."""
+    d = os.path.join(WORK, st, 'sections')
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    for sid in sids:
+        shutil.copy(os.path.join(ROOT, 'data', 'sections', sid + '.json'), d)
+    return d
+
+
+def publish(st, sids, kind):
+    """Copy this state's roster / player files from the work folder into data/<kind>/."""
+    src, dst = os.path.join(WORK, st, kind), os.path.join(ROOT, 'data', kind)
+    n = 0
+    for sid in sids:
+        for sp in ('fb', 'bb'):
+            f = os.path.join(src, '%s.%s.json' % (sid, sp))
+            if os.path.exists(f):
+                shutil.copy(f, dst); n += 1
+    return n
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('states', nargs='*', help='two-letter states (default: every missing state, closest to California first)')
+    ap.add_argument('--sport', default='both', choices=['fb', 'bb', 'both'])
+    ap.add_argument('--steps', default='games,rosters,players')
+    ap.add_argument('--delay', type=float, default=1.5)
+    ap.add_argument('--workers', type=int, default=3)
+    ap.add_argument('--max-teams', type=int, default=4000)
+    ap.add_argument('--max-age-h', type=float, default=12)
+    ap.add_argument('--max-minutes', type=float, default=0, help='per state and step (rosters / players)')
+    ap.add_argument('--dry-run', action='store_true')
+    a = ap.parse_args(argv)
+    sports = ['fb', 'bb'] if a.sport == 'both' else [a.sport]
+    steps = set(a.steps.split(','))
+    for st in [s.upper() for s in a.states] or ORDER:
+        if st not in NAMES:
+            print('%s: not a state this crawler handles' % st); continue
+        t0 = time.time()
+        print('=== %s (%s)' % (NAMES[st], st))
+        if 'games' in steps:
+            schools, games, brackets, blocked = crawl_games(st, sports, a)
+            if not schools:
+                print('%s: no schools found, skipped' % st); continue
+            write_sections(st, schools, games, brackets, blocked, a.dry_run)
+            if blocked:
+                print('%s: STOPPED (%s); later steps skipped' % (st, blocked)); return 1
+        if a.dry_run:
+            continue
+        sids = state_sections(st)
+        if not sids:
+            continue
+        data = stage(st, sids)
+        for sp in sports:
+            if 'rosters' in steps:
+                import rosters as RO
+                RO.run(SimpleNamespace(sport=sp, data=data, out=os.path.join(WORK, st, 'rosters'), cache=CACHE, delay=a.delay, workers=a.workers,
+                                       max_teams=0, max_minutes=a.max_minutes, max_age_days=6, last_season='25-26' if sp == 'bb' else None, crawler=True))
+            if 'players' in steps:
+                import players as PL
+                PL.run(SimpleNamespace(sport=sp, data=data, out=os.path.join(WORK, st, 'players'), delay=a.delay, workers=a.workers,
+                                       max_games=0, max_minutes=a.max_minutes, crawler=True))
+        print('%s: copied %d roster and %d player files into data/ (%.0f min)' % (
+            st, publish(st, sids, 'rosters'), publish(st, sids, 'players'), (time.time() - t0) / 60))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

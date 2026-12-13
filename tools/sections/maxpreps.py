@@ -40,11 +40,48 @@ def norm(name):
     return re.sub(r'[^a-z0-9]', '', (name or '').lower().replace('high school', '').replace('saint', 'st'))
 
 
+def _rsc_lines(html):
+    """Next.js app-router pages (MaxPreps since Dec 2026) stream their data as self.__next_f.push chunks: id:json lines."""
+    out = []
+    for m in re.finditer(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)', html):
+        try:
+            out.append(json.loads('"' + m.group(1) + '"'))
+        except ValueError:
+            pass
+    return ''.join(out).split('\n')
+
+
+def _find_props(o, depth=0):
+    """The page's props object: the dict that holds both 'contests' and 'teamContext'."""
+    if depth > 40:
+        return None
+    if isinstance(o, dict):
+        if 'contests' in o and 'teamContext' in o:
+            return o
+        o = list(o.values())
+    if isinstance(o, list):
+        for x in o:
+            if isinstance(x, (dict, list)):
+                r = _find_props(x, depth + 1)
+                if r is not None:
+                    return r
+    return None
+
+
 def next_data(html):
     m = NEXT_RE.search(html)
-    if not m:
-        raise FormatChanged('no __NEXT_DATA__ in page')
-    return json.loads(m.group(1))
+    if m:
+        return json.loads(m.group(1))
+    for line in _rsc_lines(html):
+        if '"contests":' not in line or '"teamContext":' not in line:
+            continue
+        try:
+            props = _find_props(json.loads(line[line.index(':') + 1:]))
+        except ValueError:
+            continue
+        if props is not None:
+            return {'props': {'pageProps': props}}
+    raise FormatChanged('no __NEXT_DATA__ and no streamed page data in page')
 
 
 def _score(v):
@@ -123,7 +160,8 @@ def team_meta(pp):
     for t in pp.get('tournaments') or []:
         if isinstance(t, dict) and t.get('tournamentBracketId'):
             br[t['tournamentBracketId']] = {'name': t.get('bracketName') or '', 'tournament': t.get('tournamentName') or ''}
-    return {'team_id': d.get('teamId'), 'section': d.get('sectionName'), 'league': d.get('leagueName'), 'division': d.get('sectionDivisionName'), 'brackets': br}
+    return {'team_id': d.get('teamId'), 'section': d.get('sectionName'), 'league': d.get('leagueName'), 'division': d.get('sectionDivisionName'),
+            'size': d.get('teamSize'), 'brackets': br}
 
 
 def teams_in(contests):
@@ -168,24 +206,38 @@ class Fetcher:
                 raise NotFound('HTTP %d from %s' % (e.code, url))
             raise
         except (urllib.error.URLError, OSError) as e:
+            # a dropped connection (the computer's wifi, a slow page) is retried after 15 s, 1 min, 3 min and 10 min before the run stops
+            n = getattr(self, '_tries', 0)
+            if n < 4:
+                self._tries = n + 1
+                self.log('  network trouble (%s), retrying in %d s' % (getattr(e, 'reason', e), (15, 60, 180, 600)[n]))
+                time.sleep((15, 60, 180, 600)[n])
+                try:
+                    return self._open(url)
+                finally:
+                    self._tries = n
             raise Blocked('cannot reach %s (%s)' % (url, getattr(e, 'reason', e)))
         finally:
             self.last = time.time()
 
     def get(self, url):
-        """Like _open but without the shared pacing: for parallel workers that pace themselves (players.py)."""
+        """Like _open but without the shared pacing: for parallel workers that pace themselves (players.py). Dropped connections are retried."""
         req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'text/html', 'Accept-Encoding': 'identity'})
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return r.read().decode('utf-8', 'replace')
-        except urllib.error.HTTPError as e:
-            if e.code in (403, 429, 503):
-                raise Blocked('HTTP %d from %s' % (e.code, url))
-            if e.code in (404, 410):
-                raise NotFound('HTTP %d from %s' % (e.code, url))
-            raise
-        except (urllib.error.URLError, OSError) as e:
-            raise Blocked('cannot reach %s (%s)' % (url, getattr(e, 'reason', e)))
+        for wait in (15, 60, 180, 600, None):
+            try:
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    return r.read().decode('utf-8', 'replace')
+            except urllib.error.HTTPError as e:
+                if e.code in (403, 429, 503):
+                    raise Blocked('HTTP %d from %s' % (e.code, url))
+                if e.code in (404, 410):
+                    raise NotFound('HTTP %d from %s' % (e.code, url))
+                raise
+            except (urllib.error.URLError, OSError) as e:
+                if wait is None:
+                    raise Blocked('cannot reach %s (%s)' % (url, getattr(e, 'reason', e)))
+                self.log('  network trouble (%s), retrying in %d s' % (getattr(e, 'reason', e), wait))
+                time.sleep(wait)
 
     def allowed(self, url):
         if self.rp is None:
@@ -279,7 +331,7 @@ def crawl(seeds, sport, names=None, state='CA', max_teams=300, fetcher=None, log
             teams.setdefault(sid, t)
         report.setdefault('brackets', {}).update(meta.get('brackets') or {})
         if meta.get('team_id') and 'mp:' + meta['team_id'] in teams:
-            teams['mp:' + meta['team_id']].update({k: meta.get(k) for k in ('section', 'league', 'division')})
+            teams['mp:' + meta['team_id']].update({k: meta.get(k) for k in ('section', 'league', 'division', 'size')})
         for sid, t in teams_in(contests).items():
             if t['state'] != state or not t['url'] or not TEAM_URL_RE.match(t['url']) or t['url'] in seen:
                 continue

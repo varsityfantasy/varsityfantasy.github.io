@@ -208,18 +208,21 @@ def box_url(g):
     return u + ('&' if '?' in u else '?') + 'tab=Stats'
 
 
-def load_sections(data_dir):
+def load_sections(data_dir, crawler=False):
+    """Section files in data_dir. States crawled by crawl_state.py (source 'varsity-crawler') are read only when it runs this (crawler=True)."""
     secs = {}
     for fn in sorted(os.listdir(data_dir)):
         if fn.endswith('.json') and fn != 'index.json':
             d = json.load(open(os.path.join(data_dir, fn), encoding='utf-8'))
+            if d.get('source') == 'varsity-crawler' and not crawler:
+                continue
             secs[d.get('section') or fn[:-5]] = d
     return secs
 
 
 def run(a, log=print, fetcher=None):
     sport = a.sport
-    secs = load_sections(a.data)
+    secs = load_sections(a.data, getattr(a, 'crawler', False))
     if not secs:
         log('no section data in %s; run the schools-and-games collector first' % a.data)
         return 2

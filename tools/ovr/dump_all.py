@@ -32,7 +32,9 @@ with sync_playwright() as p:
     try: g.wait_for_function('()=>{sbIdx();return !!SBR.idx&&Object.keys(SECTIONS).length>12}', timeout=90000, polling=500)   # owner Dec 6: every state, not just CA
     except Exception: print('warning: no extra sections registered', flush=True)
     g.wait_for_timeout(2000)
+    only = [x for x in os.environ.get('ONLY', '').split(',') if x]   # ONLY=or-oregon,...: just these sections (crawl_state runs, one state at a time)
     for s in g.evaluate('()=>Object.keys(SECTIONS).filter(k=>k!==HOME_SEC)'):
+        if only and s not in only: continue
         g.wait_for_function('s=>{secPl(s);return !!SECP[s]||!!SBR.err["wk:"+s]}', arg=s, timeout=90000, polling=500)
         # in chunks: one big transfer of Southern's ~15k players ran the runner's browser out of memory ("Execution context was destroyed")
         n = g.evaluate('s=>{const S_=SECP[s];if(!S_||S_.tot)return -1;delete S_.ov;delete S_.ovr;return S_.list.length}', s)

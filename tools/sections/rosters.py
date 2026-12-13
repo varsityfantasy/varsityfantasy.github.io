@@ -7,7 +7,7 @@ San Diego has always taken them from the roster page (tools/fb_boxscores/collect
 [number, name, class, positions]); this is the same read for every team the collector knows, so every section gets the same positions.
 Team addresses come from the school record ('urls', saved by the collector since v493) or, for data collected before that, from the
 collector's page cache (--cache: every cached schedule page lists the teams on it with their address).
-Writes data/rosters/<section>.<sport>.json  {players: {career id: [name, class, positions, school id]}}
+Writes data/rosters/<section>.<sport>.json  {players: {career id: [name, class, positions, school id]}, info: {career id: [jersey, height, weight]}}
 and    data/rosters/<sport>.done.json       {school id: date read}  (a team is read again after --max-age-days).
 Basketball (v494): a team whose 2026-27 roster page is empty or missing is read from last season's roster (--last-season 25-26,
 '<team>/basketball/25-26/roster/') the way San Diego's basketball app does: seniors removed, everyone else one class up. Those players
@@ -62,8 +62,13 @@ def clean_pos(s):
     return ','.join(p.upper() for p in re.split(r'[,/\s]+', s or '') if POS_RE.match(p))
 
 
-def parse_roster(page):
-    """-> {career id: [name, class ('Fr.' 'So.' 'Jr.' 'Sr.' or ''), positions 'QB,FS']} from a roster page."""
+HT_RE = re.compile(r'^\d\'\s*\d{1,2}"?$')
+WT_RE = re.compile(r'^(\d{2,3})\s*lbs?$', re.I)
+
+
+def parse_roster(page, info=None):
+    """-> {career id: [name, class ('Fr.' 'So.' 'Jr.' 'Sr.' or ''), positions 'QB,FS']} from a roster page.
+    info (a dict) also gets {career id: [jersey number, height, weight]} ('' when the page leaves one out)."""
     pr = _Rows()
     pr.feed(page)
     out = {}
@@ -80,6 +85,12 @@ def parse_roster(page):
         else:
             pos = clean_pos(rest[1]) if len(rest) > 1 else ''
         out[cid] = [name, cls, pos]
+        if info is not None:
+            num = cells[li - 1] if li > 0 and re.fullmatch(r'\d{1,3}', cells[li - 1] or '') else ''
+            ht = next((c for c in rest if HT_RE.match(c)), '')
+            wt = next((WT_RE.match(c).group(1) for c in rest if WT_RE.match(c)), '')
+            if num or ht or wt:
+                info[cid] = [num, ht.replace(' ', ''), wt]
     return out
 
 
@@ -227,6 +238,8 @@ def run(a, log=print, fetcher=None):
     for fn in sorted(os.listdir(a.data)):
         if fn.endswith('.json') and fn != 'index.json':
             d = json.load(open(os.path.join(a.data, fn), encoding='utf-8'))
+            if d.get('source') == 'varsity-crawler' and not getattr(a, 'crawler', False):
+                continue   # crawl_state.py reads those states itself
             secs[d.get('section') or fn[:-5]] = d
     cached = urls_from_cache(a.cache, sport) if a.cache else {}
     teams = []   # (section, school id, address)
@@ -239,10 +252,11 @@ def run(a, log=print, fetcher=None):
     os.makedirs(a.out, exist_ok=True)
     done_path = os.path.join(a.out, sport + '.done.json')
     done = json.load(open(done_path)) if os.path.exists(done_path) else {}
-    store = {}
+    store, extra = {}, {}   # extra: {section: {career id: [jersey, height, weight]}}
     for sid in secs:
         p = os.path.join(a.out, '%s.%s.json' % (sid, sport))
-        store[sid] = json.load(open(p, encoding='utf-8'))['players'] if os.path.exists(p) else {}
+        old = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+        store[sid], extra[sid] = old.get('players') or {}, old.get('info') or {}
     today = datetime.date.today()
     old = lambda s: (today - datetime.date.fromisoformat(s)).days >= a.max_age_days
     todo = [t for t in teams if t[1] not in done or old(done[t[1]])]
@@ -258,7 +272,7 @@ def run(a, log=print, fetcher=None):
         for sid, pl in store.items():
             if pl:
                 tmp = os.path.join(a.out, '%s.%s.json.tmp' % (sid, sport))
-                json.dump({'section': sid, 'sport': sport, 'synced': now, 'players': pl}, open(tmp, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+                json.dump({'section': sid, 'sport': sport, 'synced': now, 'players': pl, 'info': {k: v for k, v in extra[sid].items() if k in pl}}, open(tmp, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
                 os.replace(tmp, os.path.join(a.out, '%s.%s.json' % (sid, sport)))
         json.dump(done, open(done_path + '.tmp', 'w'), sort_keys=True, separators=(',', ':'))
         os.replace(done_path + '.tmp', done_path)
@@ -312,7 +326,8 @@ def run(a, log=print, fetcher=None):
                 stat['notfound'] += 1
                 done[t[1]] = today.isoformat()
                 continue
-            R = parse_roster(res[1])
+            inf = {}
+            R = parse_roster(res[1], inf)
             stat['read'] += 1
             if not R:
                 stat['empty'] += 1
@@ -335,6 +350,7 @@ def run(a, log=print, fetcher=None):
                     store[t[0]][cid] = [name, cls, pos, t[1], 'ly']
                 else:
                     store[t[0]][cid] = [name, cls, pos, t[1]]
+            extra[t[0]].update(inf)
             stat['players'] += len(R)
             if res[2]:
                 stat['last'] = stat.get('last', 0) + 1

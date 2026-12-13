@@ -1,13 +1,12 @@
-@keyframes pkoFoil{to{background-position:-300% 0}}
-.pko-leak{position:absolute;left:8px;right:8px;top:22px;height:0;z-index:2;border-radius:50%;pointer-events:none;opacity:calc(var(--tp,0)*1.2);box-shadow:0 0 18px 6px #fff,0 0 50px 18px #FFC23D,0 0 90px 30px rgba(255,194,61,.5)}
-.pko-wrap .pko-lid{z-index:3;height:22px!important;bottom:auto!important;border-radius:16px 16px 0 0;box-shadow:none;animation:none!important;overflow:visible;display:block;transform:translateY(calc(var(--tp,0)*-5px)) rotate(calc(var(--tp,0)*-3deg));transform-origin:0 100%;clip-path:polygon(0 0,100% 0,100% 100%,92% 85%,85% 100%,78% 82%,70% 100%,62% 88%,55% 100%,47% 84%,40% 100%,32% 86%,25% 100%,17% 84%,10% 100%,4% 88%,0 100%)}
+.pko-leak{position:absolute;left:8px;right:8px;top:16px;height:0;z-index:2;border-radius:50%;pointer-events:none;opacity:calc(var(--tp,0)*1.2);box-shadow:0 0 18px 6px #fff,0 0 50px 18px #FFC23D,0 0 90px 30px rgba(255,194,61,.5)}
+.pko-wrap .pko-lid{z-index:3;height:16px!important;bottom:auto!important;border-radius:16px 16px 0 0;box-shadow:none;animation:none!important;overflow:visible;display:block;transform:translateY(calc(var(--tp,0)*-5px)) rotate(calc(var(--tp,0)*-3deg));transform-origin:0 100%;clip-path:polygon(0 0,100% 0,100% 100%,92% 85%,85% 100%,78% 82%,70% 100%,62% 88%,55% 100%,47% 84%,40% 100%,32% 86%,25% 100%,17% 84%,10% 100%,4% 88%,0 100%)}
 .pko-lid::after{display:none}
 .pko-pack.held .pko-pk:not(.pko-lid){animation:pkoHeld .18s ease-in-out infinite}
 @keyframes pkoHeld{50%{transform:translate(1px,-1px) rotate(calc(var(--tp)*-4deg)) scale(calc(1 + var(--tp)*.06))}}
 .pko-flash{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,255,255,.6) 30%,transparent 70%);opacity:0;pointer-events:none;z-index:4}
 .pko-pack.rip .pko-lid{animation:pkoLid .75s cubic-bezier(.2,.6,.3,1) forwards!important}
 @keyframes pkoLid{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(-90px,-260px) rotate(-70deg);opacity:0}}
-.pko-pack.rip .pko-pk:not(.pko-lid){clip-path:polygon(0 100%,0 22px,4% 22px,10% 20px,17% 23px,25% 19px,32% 23px,40% 19px,47% 23px,55% 19px,62% 23px,70% 19px,78% 23px,85% 19px,92% 23px,100% 21px,100% 100%);animation:pkoRip 1.15s ease-in forwards!important}
+.pko-pack.rip .pko-pk:not(.pko-lid){clip-path:polygon(0 100%,0 16px,4% 16px,10% 14px,17% 17px,25% 13px,32% 17px,40% 13px,47% 17px,55% 13px,62% 17px,70% 13px,78% 17px,85% 13px,92% 17px,100% 15px,100% 100%);animation:pkoRip 1.15s ease-in forwards!important}
 .pko-pack.rip .pko-leak{opacity:1;animation:pkoLeak 1.15s ease-in forwards}
 @keyframes pkoLeak{0%{box-shadow:0 0 18px 6px #fff,0 0 50px 18px #FFC23D}60%{box-shadow:0 0 40px 16px #fff,0 0 120px 50px var(--rc,#FFC23D)}100%{box-shadow:0 0 80px 40px #fff,0 0 200px 90px var(--rc,#FFC23D)}}
 .pko-pack.rip .pko-flash{animation:pkoFlash .5s .32s ease-out forwards}
@@ -41,7 +40,7 @@
 .pko-pts i{position:absolute;left:0;top:0;width:var(--z);height:var(--z);margin:calc(var(--z)/-2);border-radius:50%;background:var(--rc);box-shadow:0 0 8px var(--rc),0 0 2px #fff;animation:pkoPt var(--t) cubic-bezier(.15,.7,.4,1) forwards}
 .pko-pts i:nth-child(3n){border-radius:1px;transform:rotate(45deg);background:#fff}
 @keyframes pkoPt{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 30px)) scale(.3)}}
-@media (prefers-reduced-motion:reduce){.pko-foil,.pko-hand,.pko-pk,.pko-pk::after,.pko-bg,.pko-rays,.pko.open .pko-c,.pko-c.fl .pko-in3,.pko-c.land{animation:none!important}.pko-c.fl .pko-in3{transform:rotateY(180deg)}.pko-c.fl.spin .pko-in3{transform:rotateY(540deg)}}
+@media (prefers-reduced-motion:reduce){.pko-hand,.pko-pk,.pko-pk::after,.pko-bg,.pko-rays,.pko.open .pko-c,.pko-c.fl .pko-in3,.pko-c.land{animation:none!important}.pko-c.fl .pko-in3{transform:rotateY(180deg)}.pko-c.fl.spin .pko-in3{transform:rotateY(540deg)}}
 /* v334 Epic+ reveal: the card flies to the middle on a dark stage, spins, then bursts with a rarity banner (card backs never glow) */
 .pko-c.now .pko-in3{animation:none!important;transform:rotateY(180deg)!important}
 .pks{position:fixed;inset:0;z-index:430;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--rc) 22%,#02060F),#02060F 75%);cursor:pointer;overflow:hidden;opacity:0;animation:pksIn .35s ease-out forwards}
@@ -115,3 +114,13 @@
 @media (prefers-reduced-motion:reduce){.wp-ask-art{animation:none!important}}
 /* short landscape screens (phones turned sideways): a slimmer header so the page keeps its room */
 @media (max-height:500px){header.mast .mast-in{padding-block:6px 4px!important;gap:6px 12px!important}header.mast .logo{width:34px!important;height:34px!important}header.mast .logo img{width:30px;height:30px}header.mast .brand h1{font-size:1.3rem!important}header.mast .brand p,header.mast .mast-tick{display:none!important}}
+/* Dec 13 pack wrappers (lkArt, js/09b): the SVG draws its own foil crimps and ridged seals, so the old CSS crimp and ridges go; the sheen sweep stays, kept off the crimped ends */
+.lk-packs .lk-pack .lk-art,.lk-pk-art{clip-path:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.lk-packs .lk-pack .lk-art::before,.lk-pk-art::before{inset:6.25% 0;background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.22) 50%,transparent 62%) 0 0/300% 100%;animation-name:lkSheen2}
+@keyframes lkSheen2{0%,20%{background-position:0% 0}70%,100%{background-position:100% 0}}
+.pko-wrap{width:162px;height:240px}
+.pko-pack .pko-wrap .pko-pk.pkart{background:none;border-radius:0;box-shadow:none;filter:drop-shadow(0 24px 30px rgba(0,0,0,.7))}
+.pko-pk.pkart svg{position:absolute;left:0;top:0;width:162px;height:240px;display:block}
+.pko-pk.pkart::after{inset:6.25% 0}
+.pko-tear{top:16px}
+@media (prefers-reduced-motion:reduce){.lk-packs .lk-pack .lk-art::before,.lk-pk-art::before{animation:none}}

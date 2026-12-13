@@ -37,8 +37,11 @@ function trHTML(){
 setInterval(()=>{if(UI.view!=='portal'||document.hidden)return;const n=Date.now();let end=0;document.querySelectorAll('.tp-left').forEach(e=>{const ms=+e.dataset.e-n;e.textContent=tpLeft(ms);if(ms<=0)end=1});if(end)tpLoad(true);else if(n-TP.t>15000)tpLoad(true)},1000);
 const cardTag=(u,id)=>{const p=cardPct(u,id);return p?`<span class="cb-tag" title="You own this card">Card +${p}%</span>`:''};
 function rollGear(r){let i=RAR_ORD.indexOf(r);for(;i>=0;i--){const pool=ITEMS.filter(x=>x.r===RAR_ORD[i]&&BH_K.includes(x.k));if(pool.length)return pool[fcRnd(pool.length)].id}return 'bhs_black'}
-function rollItem(r,cosOnly){const pool=ITEMS.filter(x=>x.r===r&&!x.ex&&itemSp(x)&&!BH_K.includes(x.k)),use=pool.filter(x=>x.k==='perk'||x.k==='tboost'),cos=pool.filter(x=>!(x.k==='perk'||x.k==='tboost'));
-  const P=use.length&&!(cosOnly&&cos.length)&&(!cos.length||fcRnd(100)<18)?use:cos;return P[fcRnd(P.length)].id}
+function rollUse(r){const L=ITEMS.filter(x=>(x.k==='perk'||x.k==='tboost')&&!x.ex&&itemSp(x)),i0=Math.max(0,RAR_ORD.indexOf(r));   /* a perk or token boost at rarity r, else the nearest */
+  for(let d=0;d<RAR_ORD.length;d++)for(const j of d?[i0-d,i0+d]:[i0]){const c=L.filter(x=>x.r===RAR_ORD[j]);if(c.length)return c[fcRnd(c.length)].id}return L.length?L[0].id:''}
+function rollItem(r,cosOnly){const at=q=>ITEMS.filter(x=>x.r===q&&!x.ex&&itemSp(x)&&!BH_K.includes(x.k)),isU=x=>x.k==='perk'||x.k==='tboost';
+  if(cosOnly){const i0=Math.max(0,RAR_ORD.indexOf(r));for(let d=0;d<RAR_ORD.length;d++)for(const j of d?[i0-d,i0+d]:[i0]){const c=RAR_ORD[j]?at(RAR_ORD[j]).filter(x=>!isU(x)):[];if(c.length)return c[fcRnd(c.length)].id}}   /* cosmetics-only packs never give a perk or boost: none at this rarity, the nearest rarity (lower first) */
+  const pool=at(r),use=pool.filter(isU),cos=pool.filter(x=>!isU(x)),P=use.length&&(!cos.length||fcRnd(100)<18)?use:cos;return P[fcRnd(P.length)].id}
 /* v571 (owner): the admin dashboard counts opened packs. Each open adds to inv.pk (by pack), inv.ph (by where it came from: tokens, free, ad, gift, prize...) and inv.pd (by day). Opens before v571 are only in inv.n. */
 function pkTrack(v,type,how){const b=o=>Object.assign({},o),pk=b(v.pk),ph=b(v.ph),pd=b(v.pd),d=TODAY();pk[type]=(+pk[type]||0)+1;ph[how]=(+ph[how]||0)+1;pd[d]=(+pd[d]||0)+1;return {pk,ph,pd}}
 async function packOpen(type,how,day,team){
@@ -59,7 +62,9 @@ async function packOpen(type,how,day,team){
   if(how==='ref'&&!refPacks(ME.uid).some(x=>x.id===day&&x.type===type)){say('That pack was already opened.');return}
   if(how==='fclb'&&!fcPrizes(ME.uid).some(x=>String(x.w)===String(day)&&x.type===type)){say('That prize was already opened.');return}
   if(how==='own'&&!(ownN(ME.uid,day)>0&&String(day).split('|')[0]===type)){say('That pack was already opened.');return}
-  if(packPools().wait){say('Loading players. Try again in a second.');return}
+  if(!pkSportOk(P)){say('Open the '+P.n+' in the football app.');return}
+  if(!P.cos&&!P.gear){const pool=packPool(P);if(pool.wait){say('Loading players. Try again in a second.');return}
+    if(!pool.pl.length&&!pool.tm.length){say(pkEmptyMsg(P)+' Your pack and tokens are safe.');return}}   /* owner Dec 13: an empty pool never uses up the pack */
   const v=invOf(ME.uid),it=Object.assign({},v.it),got=[];let dup=0;
   const cards=Object.assign({},v.cards);let gotCard=false;
   /* owner Nov 29: chance of a special card is per PACK (at most one), not per card: Rookie 1%, Pro 2.5%, Pick Your Team 5%, Player + Team 10%, Champion 25%. That slot is Epic+ (Immortal 1%). */
@@ -72,9 +77,10 @@ async function packOpen(type,how,day,team){
     if(P.duo){const cid=team?rollDuoTeam(team):rollDuo();if(cid){const dr=duoRar(cid),cur=Object.assign({},cards[cid]),isDup=Object.keys(cur).some(k=>cur[k]);if(isDup)dup+=RAR[dr].dup;else{cur[dr]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r:dr,dup:isDup});continue}}
     if(P.team){const cid=rollTeamCard(team,r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
     if(fcRnd(10000)<(ACH_CHANCE[type]||0)*100){const aid=rollAch();if(aid){const cur=Object.assign({},cards[aid]),isDup=!!cur.x;if(isDup)dup+=RAR.x.dup;else{cur.x=1;cards[aid]=cur;gotCard=true}got.push({card:aid,r:'x',dup:isDup});continue}}
-    if(!P.cos&&!P.gear&&(P.cards||fcRnd(100)<CARD_CHANCE)){let cid=rollCard(r);if(P.cards)for(let k=0;!cid&&k<5;k++)cid=rollCard(r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
-    const id=P.gear?rollGear(r):rollItem(r,!!P.cos);
-    const was=Math.max(+it[id]||0,invHas(ME.uid,id)),isDup=isCos(id)&&was>0;if(isDup)dup+=RAR[r].dup;else it[id]=(+it[id]||0)+1;got.push({id,r,dup:isDup})}
+    const useSlot=P.use&&fcRnd(10000)<P.use*100;
+    if(!useSlot&&!P.cos&&!P.gear&&(P.cards||fcRnd(100)<CARD_CHANCE)){let cid=rollCard(r,P);if(P.cards)for(let k=0;!cid&&k<5;k++)cid=rollCard(r,P);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
+    const id=useSlot?rollUse(r):P.gear?rollGear(r):rollItem(r,!!P.cos),ir=(ITEM[id]||{}).r||r;
+    const was=Math.max(+it[id]||0,invHas(ME.uid,id)),isDup=isCos(id)&&was>0;if(isDup)dup+=RAR[ir].dup;else it[id]=(+it[id]||0)+1;got.push({id,r:ir,dup:isDup})}
   const patch=Object.assign({it,n:(+v.n||0)+1},pkTrack(v,type,how==='own'?ownHow(day):how));if(gotCard)patch.cards=cards;
   if(dup)patch.dup=(+v.dup||0)+dup;
   if(how==='free'){const fr=Object.assign({},v.fr);if(type==='rookie'&&!fr.st)fr.st=NOW();else fr.d7=(+fr.d7||0)+1;patch.fr=fr}
@@ -134,7 +140,8 @@ function lkNote(){const u=ME.uid,b=lkUnseen(u),nb=b.pk.length+b.pp.length;
 const ownN=(u,k)=>+((invOf(u).own||{})[k])||0;
 const ownHow=k=>String(k).split('|')[1]||'tok';
 const ownDec=(v,k)=>Object.assign({},v.own,{[k]:Math.max(0,(+(v.own||{})[k]||0)-1)});   /* count goes to 0 (saves merge, a deleted key would come back) */
-function ownPacks(u){const o=invOf(u).own||{};return Object.keys(o).map(k=>({key:k,type:k.split('|')[0],n:+o[k]||0})).filter(x=>x.n>0&&PACKS[x.type])}
+const pkEmptyMsg=P=>P.sr?'No seniors in your section yet.':P.pos?'No '+(P.n.replace(/ pack$/,''))+' players in your '+(pkScope()==='nat'?'pool':pkScope()==='st'?'state':'section')+' yet.':'No players in your section yet.';
+function ownPacks(u){const o=invOf(u).own||{};return Object.keys(o).map(k=>({key:k,type:k.split('|')[0],n:+o[k]||0})).filter(x=>x.n>0&&pkSportOk(PACKS[x.type]))}   /* football-only packs wait in the football app */
 let _pkGetBusy=false;
 async function pkGet(type,how){const P=PACKS[type];if(!P||_pkGetBusy)return;
   if(!ME.uid||ME.mode==='guest'){try{openAuth()}catch(_){}return}
@@ -142,6 +149,8 @@ async function pkGet(type,how){const P=PACKS[type];if(!P||_pkGetBusy)return;
   if(ME.mode==='readonly'||ME.mode==='offline'){say('Can’t get packs right now.');return}
   if(how==='tok'&&bank(ME.uid)<P.tok){say(`You need ${P.tok.toLocaleString()} tokens for the ${P.n}.`);return}
   if(how==='ad'&&((invOf(ME.uid).fr||{}).ad===TODAY())){say('You already got today’s free pack. Come back tomorrow.');return}
+  if(!pkSportOk(P))return;
+  if(P.pos||P.sr){const pool=packPool(P);if(pool.wait){say('Loading players. Try again in a second.');return}if(!pool.pl.length){say(pkEmptyMsg(P)+' No tokens were spent.');return}}   /* owner Dec 13: check the pool before charging */
   _pkGetBusy=true;
   try{const v=invOf(ME.uid),k=type+'|'+how,patch={own:Object.assign({},v.own,{[k]:(+(v.own||{})[k]||0)+1})};
     if(how==='tok')patch.sp=(+v.sp||0)+P.tok;

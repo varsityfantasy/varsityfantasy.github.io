@@ -3,3 +3,5 @@
 - Basketball ids before v852 (Nov 30) were list positions: to learn who an old id was, read old basketball.html builds (git fetch --shallow-since) at the date the card was opened (inv.pd / sp2 timestamps).
 - tools/data/card_ids.json is append-only; make_basketball keeps lost bb ids (alias or gone), health.py flags lost ids of both sports.
 - Packs open only in the Locker (owner Dec 8): Shop buys go to inv.own {'type|how':n} (tokens spent at buy, pkTrack at open); lkPackSrc lists every openable source, lkShelf draws it. New pack sources must be added to lkPackSrc + lkPacksWaiting. Inv saves deep-merge, so zero counts, never delete keys.
+- Owner Dec 13: card packs = cards only, cosmetics only in Locker Room / Hall of Fame packs. Filtered packs (P.pos, P.sr) pull via packPool(P); Senior Night is own section only (cardidx has no grade). Check the pool before charging (pkGet) and before decrementing (packOpen).
+- Test pack logic fast: ~/.cache/varsity-venv/bin/python + Playwright on make_previews demo; override window.packShow/say/bank in page JS and call pkGet/packOpen directly.

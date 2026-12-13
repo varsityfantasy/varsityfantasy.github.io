@@ -280,3 +280,5 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1077: Players tab: top 3 are signed trading cards (gold/silver/bronze frame, OVR, signature, school stamp, opponent, trend, POTW and 1/2 1/3 badges); rows start at #4 with big white ranks and no avatar
 - v1078: Players tab: top 4 are trading cards (4th steel-blue); badges show POTW or N/N found (card #N has N copies in packs, count 0 until packs drop them); list below starts at #1 again
 - v1079: Players tab: every section looks exactly like California (backup list for sections still loading now uses the same 4 cards, filter bar, Top overall + Rank by and rows from #1); removed the old podium, First Team strip and their unused CSS
+- v1080: New packs: Backfield, Air Raid, Trenches, Senior Night, Locker Room; all packs redesigned (draft 2); card packs give no cosmetics (Locker Room does); pack footer follows section/state/national and sport
+- v1081: New packs: Backfield, Air Raid, Trenches, Senior Night, Locker Room; all packs redesigned (draft 2); card packs give no cosmetics (Locker Room does); pack footer follows section/state/national and sport

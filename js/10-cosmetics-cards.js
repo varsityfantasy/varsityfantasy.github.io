@@ -198,6 +198,13 @@ function packPools(sc){sc=sc||pkScope();const base=cardPools();if(sc==='sec'||ba
   const ck=base.ck+'|'+sc;if(_pp&&_pp.ck===ck)return _pp;
   const pl=base.pl.slice();for(const id of need)for(const k of CIDXS[id])pl.push(k);
   _pp={ck,sec:base.sec,sc,wait:false,pl,tm:base.tm,nP:pl.length,nT:base.tm.length};return _pp}
+/* owner Dec 13: the pool a pack pulls from. Position packs (P.pos) filter the scope's players by position (cardidx has pos);
+   Senior Night (P.sr) uses your own section whatever the scope (only section rosters have the grade). Filtered pools have no team cards. */
+const _pfC=new WeakMap(),pkSportOk=P=>!!P&&!(P.fb&&FG_SPORT==='bb');
+function packPool(P){const base=P&&P.sr?cardPools():packPools();if(base.wait||!P||!(P.pos||P.sr))return base;
+  let c=_pfC.get(base.pl);if(!c){c={};_pfC.set(base.pl,c)}const fk=P.sr?'sr':P.pos.join();if(c[fk])return c[fk];
+  const pl=base.pl.filter(id=>{const k=id.slice(3),p=_cidxMap[k]||pByKey(k);return !!p&&(P.sr?p.gr===4:P.pos.includes(p.pos))});
+  return c[fk]=Object.assign({},base,{pl,tm:[],nP:pl.length,nT:0})}
 /* owned cards from another section: load that state's files (or all) so the card has a name */
 function cidxOwned(){if(!CIDX){cidxLoad();return}const sc=pkScope(),st=secSt(cardPools().sec);
   Object.keys(CIDX.sec).filter(id=>sc==='nat'||CIDX.sec[id].st===st||sc==='sec').forEach(cidxSec)}

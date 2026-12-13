@@ -25,7 +25,7 @@ classes: .mast* (35), .mt* (10), .rn* (8), .brand* (2), .tabs* (2), .sch* (1), .
 classes: .tm* (152), .cmp* (88), .brx* (47), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .br* (16), .nt* (15), .act* (12), .gm* (11)
 
 ## css/07-picks-locker-cards.css (37 KB)
-classes: .lk* (70), .pkl* (66), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .pko* (7), .sx* (6)
+classes: .lk* (70), .pkl* (66), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .sx* (6), .cup* (6)
 
 ## css/08-rewards-pickem-admin.css (34 KB)
 classes: .bt* (34), .me* (31), .pw* (30), .fc* (28), .ia* (23), .tok* (17), .nc* (16), .rw* (14), .bn* (13), .pp* (12), .pko* (11), .av* (10), .bu* (9), .cb* (9)
@@ -43,10 +43,10 @@ classes: .lk* (157), .pko* (43), .sh* (42), .tok* (39), .pp* (21), .cpx* (21), .
 classes: .wko* (91), .tc* (39), .duo* (34), .lk* (33), .wv* (33), .mg* (24), .pkp* (23), .wks* (23), .sl* (22), .mast* (16), .pr* (11), .hdr* (9), .parl* (8), .bt* (6)
 
 ## css/13-card-reveal.css (33 KB)
-classes: .pc2* (152), .pc* (126), .wko* (35), .pb* (35), .pko* (33), .wks* (23), .adv* (21), .tcard* (18), .sp* (17), .tr* (15), .tp* (15), .cv* (5), .pv* (1)
+classes: .pc2* (152), .pc* (126), .wko* (35), .pb* (35), .wks* (23), .pko* (23), .adv* (21), .tcard* (18), .sp* (17), .tr* (15), .tp* (15), .cv* (5), .pv* (1)
 
-## css/14-packs-banners.css (17 KB)
-classes: .pko* (73), .pks* (68), .tc* (9), .ctl* (8), .ban* (6), .tcx* (5), .ax* (2), .mast* (2), .logo* (2), .brand* (2), .av* (1), .lk* (1)
+## css/14-packs-banners.css (18 KB)
+classes: .pko* (79), .pks* (68), .lk* (12), .tc* (9), .ctl* (8), .ban* (6), .tcx* (5), .ax* (2), .mast* (2), .logo* (2), .brand* (2), .av* (1)
 
 ## css/15-display-fix.css (4 KB)
 classes: .wl* (7), .rk* (7), .chips* (6), .br* (3), .wkt* (3), .chip* (2), .qh* (2), .tk* (2), .bt* (2), .rw* (2), .rkt* (2), .h* (1), .mast* (1), .sport* (1)
@@ -95,11 +95,15 @@ _rg, ridgeRatings, ODDS_PIN, oddsFor, betsOf, gameMap, betResult, bank, tk, RW_P
 ## js/08-fantasy-cup-items.js (31 KB)
 fcLock, fcRedraw, fcViewSheet, fcAutoLock, fcClosedHTML, fcHTML, myPKL, pklOf, pklWeekOf, pklRec, _poSeed, pklHTML, RAR, RAR_ORD, ITEMS, PALS, BN_PATS, FR_STY, TITLES, BADGE_IC
 
-## js/09-cosmetics-catalog.js (31 KB)
-METALS, SOLID_NC, THEMES, COINS, ICONS, WALKUPS, LINEUPS, SIM_SKINS, SHARE, CREST_SHAPES, BH_K, ITEM, COS_K, PACKS, _lkN, lkArt
+## js/09-cosmetics-catalog.js (22 KB)
+METALS, SOLID_NC, THEMES, COINS, ICONS, WALKUPS, LINEUPS, SIM_SKINS, SHARE, CREST_SHAPES, BH_K, ITEM, COS_K, PACKS
 
-## js/10-cosmetics-cards.js (33 KB)
-invOf, invHas, cosOwnCount, _cosT, SET_IDS, cosEarned, ncLift, ncLiftAll, cosStyle, cbCls, bdgHTML, titleOf, itemSp, cosApplyRoot, coinIc, crestHTML, crestOr, lineupCls, simSkin, jerseyStyle, shCss, shareDraw, walkupOf, walkupFx, isCos, invLeft, invBonus, giftPacks, streakPacks, freePacks, rollRarity, CARD_PCT, BOOST_N, cardRoll, PCT_NOTE, _pnSess, _cp, cardPools, CIDX, cidxLoad, cidxSec, cidxByKey, PK_SC, pkScope, _pp, packPools, cidxOwned, pkScopeName, secSchoolPl, OVR_BANDS, ovrR, pcBand, bandGrp, _bpC, bandPick, cardPut, _cof, cardsOf, specCap, cardVers, duoRar, pcSync, cardR, cardPct, SPC_R, SPEC, ARC_OLD, SPC_PACK, specRaw, specProp, specTeam, arcBonus, spcLine, _sp25, specPool, specRoll
+## js/09b-pack-art.js (25 KB)
+_Dec 13 (owner approved draft 2): pack wrappers. One foil-wrapped pack per type: ridged crimp seals in the pack's foil,_
+_lkN, LK_FOIL, lkX, lkSeason, lkScope, lkSport, lkMyName, lkArt
+
+## js/10-cosmetics-cards.js (34 KB)
+invOf, invHas, cosOwnCount, _cosT, SET_IDS, cosEarned, ncLift, ncLiftAll, cosStyle, cbCls, bdgHTML, titleOf, itemSp, cosApplyRoot, coinIc, crestHTML, crestOr, lineupCls, simSkin, jerseyStyle, shCss, shareDraw, walkupOf, walkupFx, isCos, invLeft, invBonus, giftPacks, streakPacks, freePacks, rollRarity, CARD_PCT, BOOST_N, cardRoll, PCT_NOTE, _pnSess, _cp, cardPools, CIDX, cidxLoad, cidxSec, cidxByKey, PK_SC, pkScope, _pp, packPools, _pfC, packPool, cidxOwned, pkScopeName, secSchoolPl, OVR_BANDS, ovrR, pcBand, bandGrp, _bpC, bandPick, cardPut, _cof, cardsOf, specCap, cardVers, duoRar, pcSync, cardR, cardPct, SPC_R, SPEC, ARC_OLD, SPC_PACK, specRaw, specProp, specTeam, arcBonus, spcLine, _sp25, specPool, specRoll
 
 ## js/11-duos-parlays-achievements.js (30 KB)
 rollSpec, BND_N, bndOf, bnd2Of, bndBoost, bndBonus, _bs, bndSet, bndHave, bndSchools, bndDone, bndClaim, _bndBusy, bndGo, bndHTML, _du, duoSets, duoKeys, rollDuoTeam, dgCan, rollDuo, duoInfo, lastN, duoArt, turnCard, duoFlip, duoBuzz, parlOf, parlLegs, parlResult, parlEff, parlWin, DUO_BOOST, duoPct, parlHTML, parlGo, rollTeamCard, INFO, ii, infoSheet, PT, ptSheet, ptLabel, rollCard, ACH, ACH_CHANCE, _ac, achData, achParse, rollAch, achBest, achInfo, achArt, achOwned, cardInfo, pcBack
@@ -111,8 +115,8 @@ ED_FR, ED_FOIL, ED_GLOW, edHex, edMix, edLum, edA, eu, edDiv, ED_SANS, edImg, ed
 ## js/13-card-ovr-trade-portal.js (33 KB)
 cardArt, PC_KEYS, pcStats, _cut, cutLogo, SDHI, trimCv, sdHi, cutImg, ovrOf, _ninv, _pctl, OVR_KEYS, secOvr, secOvrOf, ovrTag, ovrParts, SCH_COL, schCol, _pod, poDiv, poShort, pcSerial, openCard, closeCard, SELL, TP, TRX, tpPre, TP_FEE, tpMin, tpEnd, tpLeft, tpLoad, TP_BONUS, tpBonusCheck, tpCall, tpCardRow, viewPortal
 
-## js/14-portal-packs-locker.js (38 KB)
-tpListSheet, tpBidSheet, trMini, trPick, trOfferHTML, trHTML, cardTag, rollGear, rollItem, pkTrack, packOpen, pkSave, posOf, pkpOf, lkPacksWaiting, lkBetKeys, lkSeenKey, lkSeen, lkUnseen, lkMarkSeen, lkCount, lkNote, ownN, ownHow, ownDec, ownPacks, _pkGetBusy, pkGet, adPackReady, lkPackSrc, lkOpenType, pkScopeHTML, lkShelf, pkpRoll, pkStat, _pkBusy, pkpBuy, pkpTake, pkpShopCard, pkBuyBtn, WKS, pkWalkout, pkpShow
+## js/14-portal-packs-locker.js (40 KB)
+tpListSheet, tpBidSheet, trMini, trPick, trOfferHTML, trHTML, cardTag, rollGear, rollUse, rollItem, pkTrack, packOpen, pkSave, posOf, pkpOf, lkPacksWaiting, lkBetKeys, lkSeenKey, lkSeen, lkUnseen, lkMarkSeen, lkCount, lkNote, ownN, ownHow, ownDec, pkEmptyMsg, ownPacks, _pkGetBusy, pkGet, adPackReady, lkPackSrc, lkOpenType, pkScopeHTML, lkShelf, pkpRoll, pkStat, _pkBusy, pkpBuy, pkpTake, pkpShopCard, pkBuyBtn, WKS, pkWalkout, pkpShow
 
 ## js/15-pack-reveal-bobbleheads.js (31 KB)
 _the opening (v256): the sealed pack shakes and rips open, the cards deal out face down. Tap one to flip it, or Flip all._

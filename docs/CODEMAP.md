@@ -74,7 +74,7 @@ $, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH
 _every player in the country: San Diego plus each section loaded so far_
 secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avIds, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad
 
-## js/03-auth-setup.js (40 KB)
+## js/03-auth-setup.js (41 KB)
 secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admTO, admFn, admReady, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName, photoCrop, nmPhoto, phNeed, phCard, phMaybe, phClose, phSave
 
 ## js/04-landing-tutorial-state.js (33 KB)
@@ -112,7 +112,7 @@ ED_FR, ED_FOIL, ED_GLOW, edHex, edMix, edLum, edA, eu, edDiv, ED_SANS, edImg, ed
 cardArt, PC_KEYS, pcStats, _cut, cutLogo, SDHI, trimCv, sdHi, cutImg, ovrOf, _ninv, _pctl, OVR_KEYS, secOvr, secOvrOf, ovrTag, ovrParts, SCH_COL, schCol, _pod, poDiv, poShort, pcSerial, openCard, closeCard, SELL, TP, TRX, tpPre, TP_FEE, tpMin, tpEnd, tpLeft, tpLoad, TP_BONUS, tpBonusCheck, tpCall, tpCardRow, viewPortal
 
 ## js/14-portal-packs-locker.js (38 KB)
-tpListSheet, tpBidSheet, trMini, trPick, trOfferHTML, trHTML, cardTag, rollGear, rollItem, pkTrack, packOpen, posOf, pkpOf, lkPacksWaiting, lkBetKeys, lkSeenKey, lkSeen, lkUnseen, lkMarkSeen, lkCount, lkNote, ownN, ownHow, ownDec, ownPacks, _pkGetBusy, pkGet, adPackReady, lkPackSrc, lkOpenType, pkScopeHTML, lkShelf, pkpRoll, pkStat, _pkBusy, pkpBuy, pkpTake, pkpShopCard, pkBuyBtn, WKS, pkWalkout, pkpShow
+tpListSheet, tpBidSheet, trMini, trPick, trOfferHTML, trHTML, cardTag, rollGear, rollItem, pkTrack, packOpen, pkSave, posOf, pkpOf, lkPacksWaiting, lkBetKeys, lkSeenKey, lkSeen, lkUnseen, lkMarkSeen, lkCount, lkNote, ownN, ownHow, ownDec, ownPacks, _pkGetBusy, pkGet, adPackReady, lkPackSrc, lkOpenType, pkScopeHTML, lkShelf, pkpRoll, pkStat, _pkBusy, pkpBuy, pkpTake, pkpShopCard, pkBuyBtn, WKS, pkWalkout, pkpShow
 
 ## js/15-pack-reveal-bobbleheads.js (31 KB)
 _the opening (v256): the sealed pack shakes and rips open, the cards deal out face down. Tap one to flip it, or Flip all._

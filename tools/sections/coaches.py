@@ -1,8 +1,9 @@
-"""Head coach of every school's football and basketball team, from the MaxPreps staff page (<team url>staff/).
+"""Head coach of every school's football team, from the MaxPreps staff page (<team url>staff/). Football only (owner Dec 13:
+no basketball coaches); a basketball coach left from before is removed.
 
     python3 tools/sections/coaches.py <section id> [...]     (crawl_state.py runs it as its 'coaches' step)
 
-Writes school['coach'] = {'fb': 'First Last', 'bb': 'First Last'} into data/sections/<id>.json. Kept as data only for now (owner Dec 13:
+Writes school['coach'] = {'fb': 'First Last'} into data/sections/<id>.json. Kept as data only for now (owner Dec 13:
 for the Varsity Bowl later). A team whose staff page lists no head coach gets nothing; pages are cached, so a re-run reads only new ones."""
 import concurrent.futures, hashlib, json, os, random, re, sys, time
 
@@ -51,8 +52,11 @@ def run(sids, delay=1.5, workers=3, log=print):
     for sid in sids:
         path = os.path.join(ROOT, 'data', 'sections', sid + '.json')
         d = json.load(open(path, encoding='utf-8'))
-        jobs = [(s, sp, url) for s in d.get('schools', []) for sp, url in sorted((s.get('urls') or {}).items())
-                if sp in ('fb', 'bb') and url.endswith('/')]
+        for s in d.get('schools', []):
+            (s.get('coach') or {}).pop('bb', None)
+            if 'coach' in s and not s['coach']:
+                del s['coach']
+        jobs = [(s, 'fb', (s.get('urls') or {})['fb']) for s in d.get('schools', []) if ((s.get('urls') or {}).get('fb') or '').endswith('/')]
         found, stop = 0, None
         with concurrent.futures.ThreadPoolExecutor(workers) as pool:
             futs = {pool.submit(coach_of, f, url, delay): (s, sp) for s, sp, url in jobs}

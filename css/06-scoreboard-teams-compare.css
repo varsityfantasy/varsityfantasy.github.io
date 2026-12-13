@@ -160,8 +160,8 @@
 /* TOP 10 tag: a small navy pill with gold lettering, pinned to the top right corner of each row and podium card */
 .top10{flex:none;display:inline-flex;align-items:center;font:800 italic .6rem/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#FFC23D;background:#0A1E55;border:1px solid rgba(255,194,61,.6);padding:3px 6px 2px 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
 .who .nm{display:flex;align-items:center;gap:7px;min-width:0}.who .nm b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.row,.pod{position:relative}
-.pod .top10{position:absolute;top:8px;right:10px;z-index:2}
+.row{position:relative}
+
 /* the position row wraps instead of sliding sideways on phones */
 @media (min-width:760px){.tools .chips[aria-label="Position"]{flex-wrap:wrap!important;overflow:visible!important;margin:0!important;padding:0!important;width:auto!important}}
 @media (max-width:759px){.tools .chips[aria-label="Position"]{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -10px!important;padding:2px 10px!important;width:calc(100% + 20px)!important;touch-action:pan-x pan-y;overscroll-behavior-x:contain}.tools .chips[aria-label="Position"]::-webkit-scrollbar{display:none}.tools .chips[aria-label="Position"] .chip{flex:none;white-space:nowrap}}

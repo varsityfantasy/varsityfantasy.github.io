@@ -177,17 +177,17 @@
   .tools>.fld,.tools>label.fld,.tools>div.fld{flex:1 1 calc(50% - 5px);min-width:0}
   .tools select,.tools input{width:100%;min-height:40px}
   .tools .fld>span{font-size:.7rem}
-  .leads{flex-wrap:nowrap!important;}
+
   /* podium: tighter so names fit */
-  .podium{gap:6px!important}
-  .pod{padding:12px 4px 10px!important;border-radius:16px!important;gap:4px!important}
-  .pod.p1{padding-block:16px 12px!important}
-  .pod .av{width:44px!important;height:44px!important;font-size:.95rem!important}
-  .pod .pn{font-size:.82rem!important;line-height:1.05!important;overflow-wrap:anywhere}
-  .pod .ps{font-size:.68rem!important;flex-wrap:wrap;justify-content:center;gap:3px!important}
-  .pod .pv{font-size:1.5rem!important}.pod.p1 .pv{font-size:1.85rem!important}
-  .pod small{font-size:.66rem!important}
-  .pod .medal{width:22px!important;height:22px!important;font-size:.8rem!important;top:6px!important;left:6px!important}
+
+
+
+
+
+
+
+
+
   /* list rows: one line for the name, school and stat line below, points on the right */
   .row{grid-template-columns:1.5rem 36px minmax(0,1fr) auto!important;gap:2px 10px!important;padding:10px 12px!important}
   .row .av{width:36px!important;height:36px!important;font-size:.8rem!important}
@@ -212,9 +212,9 @@
 }
 
 @media (max-width:759px){
-  .leads{display:flex!important;overflow-x:auto;scrollbar-width:none;margin:0 -14px!important;padding:0 14px 2px!important;gap:8px!important}
-  .leads::-webkit-scrollbar{display:none}
-  .lead{flex:0 0 132px!important;padding:8px 10px!important}.lead b{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+
+
   .tools .chips[aria-label="Rank by"]{flex-wrap:nowrap}.tools .chips[aria-label="Rank by"] .chip{flex:1;justify-content:center;padding:7px 8px!important;}
   .who .vt.tw{display:none}
   .pt small{font-size:.64rem;white-space:nowrap}.pt small .tr{display:none}

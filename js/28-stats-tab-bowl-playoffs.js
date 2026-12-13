@@ -13,19 +13,25 @@ const t2Found=(p,i)=>Math.min(i+1,+((window.T2FOUND||{})[p.key])||0);
 function t2Opp(sc){try{const gs=((GAMES&&GAMES.games)||[]).filter(g=>g.h===sc||g.a===sc).sort((a,b)=>a.d<b.d?-1:1),d=gs.filter(gDone),g=d[d.length-1]||gs[0];return g?String(g.h===sc?g.a:g.h).replace(/\s+High( School)?$/i,''):''}catch(_){return''}}
 function t2Stk(im){const s=im.getAttribute('src'),d=im.nextElementSibling;if(!d)return;let R=VBCUT[s];if(R===undefined){try{R=vbCutPx(im)}catch(_){R=null}VBCUT[s]=R}
   if(R&&R.u){d.style.webkitMaskImage=d.style.maskImage='url('+R.u+')';d.classList.add('on')}else{d.style.backgroundImage='url('+s+')';d.classList.add('raw')}}
-const t2Card=(x,i)=>{const p=x.p,G=(p.games||[]).filter(g=>g&&g.stat),S={},o=ovrOf(p.key),c=schCol(p.school)||[t2PC(p),'#EEF3FB'],u=logoFor(p.school),n=String(p.name),k=n.lastIndexOf(' '),op=t2Opp(p.school);
-  G.forEach(g=>{for(const q in g.stat)if(T2SAB[q])S[q]=(S[q]||0)+(+g.stat[q]||0)});
-  const top=Object.keys(S).filter(q=>S[q]>0).sort((a,b)=>Math.abs(S[b]*(PTS[b]||1))-Math.abs(S[a]*(PTS[a]||1))).slice(0,2);
-  const v=G.map(g=>pts(g.stat)),dl=v.length>1?v[v.length-1]-v.slice(0,-1).reduce((a,b)=>a+b,0)/(v.length-1):0,ink=T2INK[i];
-  const fd=t2Found(p,i),bd=i===0&&potwRank(p)===1?`<em class="t2c-bd potw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v3a4 4 0 0 1-8 0zM7 9.5h2v2.5H7zM5 13.5h6V15H5zM4 3H1.5a2.5 2.5 0 0 0 2.5 3M12 3h2.5A2.5 2.5 0 0 1 12 6" fill="currentColor"/></svg>POTW</em>`:`<em class="t2c-bd" title="${i+1} of this card exist in packs across Varsity">${fd}/${i+1} found</em>`;
-  const stamp=u?`<span class="t2c-st" aria-hidden="true" style="--ink:${ink}"><svg viewBox="0 0 100 100"><defs><path id="t2rp${i}" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="43.5" class="t"/><circle cx="50" cy="50" r="29" class="m"/><text><textPath href="#t2rp${i}">${esc(String(p.school).toUpperCase())} ★ VARSITY ★ WEEK ${CURW()} ★</textPath></text></svg><img src="${u}" alt="" hidden onload="t2Stk(this)"><i></i></span>`:'';
-  return `<button type="button" class="t2c ${T2MT[i]}" style="--c1:${esc(c[0])}" data-act="player" data-id="${esc(p.key)}" aria-label="#${x.rank} ${esc(n)}, ${esc(p.school||'')}, ${t2V(x)} ${t2Lab()}"><span class="t2c-in">
-    <span class="t2c-jn" aria-hidden="true">${x.rank}</span>${stamp}
-    <span class="t2c-ov">${o?`<b>${o}</b><small>OVR</small>`:`<b>#${x.rank}</b>`}<i>${esc(p.sub||p.pos)}</i></span>
+/* one card for both player sources: o={rank,name,school,pos,ovr,val,lab,S (season totals by stat key),dl (last game vs average),opp,potw,found,attrs (tap target)} */
+const t2CardH=(o,i)=>{const c=schCol(o.school)||[t2PC({pos:o.pos}),'#EEF3FB'],u=logoFor(o.school),n=String(o.name),k=n.lastIndexOf(' '),S=o.S||{},ink=T2INK[i];
+  const top=Object.keys(S).filter(q=>T2SAB[q]&&S[q]>0).sort((a,b)=>Math.abs(S[b]*(PTS[b]||1))-Math.abs(S[a]*(PTS[a]||1))).slice(0,2);
+  const bd=o.potw?`<em class="t2c-bd potw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v3a4 4 0 0 1-8 0zM7 9.5h2v2.5H7zM5 13.5h6V15H5zM4 3H1.5a2.5 2.5 0 0 0 2.5 3M12 3h2.5A2.5 2.5 0 0 1 12 6" fill="currentColor"/></svg>POTW</em>`:`<em class="t2c-bd" title="${i+1} of this card exist in packs across Varsity">${o.found||0}/${i+1} found</em>`;
+  const stamp=u?`<span class="t2c-st" aria-hidden="true" style="--ink:${ink}"><svg viewBox="0 0 100 100"><defs><path id="t2rp${i}" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="43.5" class="t"/><circle cx="50" cy="50" r="29" class="m"/><text><textPath href="#t2rp${i}">${esc(String(o.school).toUpperCase())} ★ VARSITY ★ WEEK ${CURW()} ★</textPath></text></svg><img src="${u}" alt="" hidden onload="t2Stk(this)"><i></i></span>`:'';
+  return `<button type="button" class="t2c ${T2MT[i]}" style="--c1:${esc(c[0])}" ${o.attrs} aria-label="#${o.rank} ${esc(n)}, ${esc(o.school||'')}, ${o.val} ${esc(o.lab)}"><span class="t2c-in">
+    <span class="t2c-jn" aria-hidden="true">${o.rank}</span>${stamp}
+    <span class="t2c-ov">${o.ovr?`<b>${o.ovr}</b><small>OVR</small>`:`<b>#${o.rank}</b>`}<i>${esc(o.pos||'')}</i></span>
     <span class="t2c-sig" aria-hidden="true"${n.length>13?` style="font-size:${n.length>17?18:21}px"`:''}>${esc(n)}</span>${bd}
     <span class="t2c-pl"><b class="t2c-nm">${esc(k>0?n.slice(0,k):n)}${k>0?'<br>'+esc(n.slice(k+1)):''}</b>
-      <span class="t2c-sc">${VCK(p.name,p.school)}<span class="h">${esc(p.school||'')}</span>${op?`<span class="vs">vs ${esc(op)}${dl>0.05?`<em class="up">▲ ${f1(dl)}</em>`:''}</span>`:''}</span>
-      <span class="t2c-sr"><span><b>${t2V(x)}</b><small>${UI.rank==='ovr'?'OVR':'FPTS'}</small></span>${top.map(q=>`<span><b>${S[q]>=1000?(Math.round(S[q]/100)/10)+'K':Math.round(S[q]*10)/10}</b><small>${T2SAB[q]}</small></span>`).join('')}</span></span></span></button>`};
+      <span class="t2c-sc">${VCK(o.name,o.school)}<span class="h">${esc(o.school||'')}</span>${o.opp?`<span class="vs">vs ${esc(o.opp)}${o.dl>0.05?`<em class="up">▲ ${f1(o.dl)}</em>`:''}</span>`:''}</span>
+      <span class="t2c-sr"><span><b>${o.val}</b><small>${o.short||'FPTS'}</small></span>${top.map(q=>`<span><b>${S[q]>=1000?(Math.round(S[q]/100)/10)+'K':Math.round(S[q]*10)/10}</b><small>${T2SAB[q]}</small></span>`).join('')}</span></span></span></button>`};
+const t2Card=(x,i)=>{const p=x.p,G=(p.games||[]).filter(g=>g&&g.stat),S={},v=G.map(g=>pts(g.stat));
+  G.forEach(g=>{for(const q in g.stat)if(T2SAB[q])S[q]=(S[q]||0)+(+g.stat[q]||0)});
+  return t2CardH({rank:x.rank,name:p.name,school:p.school,pos:p.sub||p.pos,ovr:ovrOf(p.key),val:t2V(x),lab:t2Lab(),short:UI.rank==='ovr'?'OVR':'FPTS',S,
+    dl:v.length>1?v[v.length-1]-v.slice(0,-1).reduce((a,b)=>a+b,0)/(v.length-1):0,opp:t2Opp(p.school),potw:i===0&&potwRank(p)===1,found:t2Found(p,i),attrs:`data-act="player" data-id="${esc(p.key)}"`},i)};
+/* every other section (MaxPreps season totals): same cards, from the section's players.json row */
+const t2SbCard=(x,i)=>{const r=x.r,q=secFind(sbSecNow(),r[0],r[1],r[2]);
+  return t2CardH({rank:x.rank,name:r[0],school:r[1],pos:r[2],ovr:q?ovrOf(q.key):0,val:f1(r[4]),lab:'fantasy pts',S:x.s,dl:0,opp:'',potw:false,found:0,attrs:`data-act="sbplayer" data-i="${x.gi}"`},i)};
 const t2Hero=L=>`<div class="t2c-row">${L.slice(0,4).map(t2Card).join('')}</div>`;
 const t2Row=x=>{const p=x.p,on=UI.cmp.includes(p.key);return `<li class="t2-r"><button type="button" class="t2-rm" data-act="player" data-id="${esc(p.key)}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span><span class="t2-nm"><b><span>${esc(p.name)}</span>${VCK(p.name,p.school)}${CHRING(p)}${t2Pw(p)}</b><small>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</small></span><span class="t2-pt"><span class="v">${t2Up(p)}${t2V(x)}</span><small>${t2Lab()}</small></span></button><button type="button" class="t2-cmp" data-act="t2cmp" data-id="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take '+esc(p.name)+' out of compare':'Compare '+esc(p.name)}"><i>${t2ic(on?'check':'plus',2.4)}</i></button></li>`};
 const t2Sort=()=>{const o=[['total','Total pts'],...(GAME_L==='Game'?[['pg','Per game']]:[]),['prev',GAME_L==='Game'?'Last game':'Last week'],['ovr','Overall']].filter(x=>x[0]!=='prev'||!secTot(vsec()));
@@ -141,7 +147,7 @@ function viewLeague(){
   if(UI.stab==='overall')return `<div class="head"><h2>Deep Stats</h2><p>${esc(secFullNm(secId))}: teams, scoring and the biggest games.</p></div>${bar}${sbOverall(secId)}${sheet}`;
   if(UI.stab==='stats')return `<div class="head"><h2>Stats</h2><p>${secId===HOME_SEC?'Leaders, hot streaks and top teams.':esc(secFullNm(secId))+': leaders by position and top teams.'}</p></div>${bar}${secId===HOME_SEC||xr?(xr?hotHTML(xs,true):'')+statsHTML():xst==='loading'?secLoad('Crunching the stats',secId):sbSecStats(secId)}${sheet}`;
   if(xs&&!xr&&xst==='loading')return `<div class="head"><h2>Players</h2><p>${esc(SECTIONS[xs].full)}, ranked by fantasy points.</p></div>${bar}${secLoad('Rounding up players',xs)}${sheet}`;
-  if(xs&&!xr)return `<div class="head"><h2>Players</h2><p>${esc(SECTIONS[UI.psec].full)}, ranked by fantasy points.</p></div>${bar}${sbPlayersHTML(UI.psec)}${sheet}`;
+  if(xs&&!xr)return `<div class="head"><h2>Players</h2><p>${esc(SECTIONS[UI.psec].full)}, ranked by fantasy points.</p></div><div class="t2 t2-pl">${bar}${sbPlayersHTML(UI.psec)}</div>${sheet}`;
   const sr=!!(UI.srch||UI.q.trim());
   return `<div class="head"><h2>Players</h2><p>${UI.psec==="ALL"?"Every player in "+esc(STATES[curSt('ALL')])+", ranked by fantasy points."+(allLoading()?" Loading "+allLoading()+" more "+(allLoading()===1?"section":"sections")+"…":""):esc(SECTIONS[UI.psec].full)+", ranked by fantasy points."}</p></div>
   <div class="t2 t2-pl">${bar}

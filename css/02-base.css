@@ -226,17 +226,17 @@ tr.ch>td{background:linear-gradient(90deg,rgba(255,194,61,.28),rgba(255,194,61,.
 
 /* podium */
 .lb{display:flex;flex-direction:column;gap:16px}
-.podium{display:grid;grid-template-columns:1fr 1.14fr 1fr;gap:10px;align-items:end}
-.pod{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 8px 14px;box-shadow:var(--shadow);min-width:0;position:relative}
-.pod:hover{border-color:var(--muted)}
-.pod.p1{padding-block:26px 18px;}
-.medal{position:absolute;top:8px;left:10px;font:800 1.1rem/1 var(--f-display);color:var(--muted)}
-.pod.p1 .medal{color:var(--accent-ink);background:var(--accent);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;top:10px;left:10px;font-size:1rem}
+
+
+
+
+
+
 .pn{line-height:1.2;overflow-wrap:anywhere}
 .ps{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:center;align-items:center;color:var(--muted);font-size:.78rem}
 .pv{font:800 2rem/1 var(--f-display);margin-top:2px}
-.pod.p1 .pv{font-size:2.5rem}
-.pod small{color:var(--muted);}
+
+
 
 /* leaderboard rows */
 .board{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
@@ -260,7 +260,7 @@ button.row:hover{background:var(--tint)}
 @media (min-width:700px){
   .row{grid-template-columns:2.6rem 44px minmax(0,1.2fr) minmax(0,1.4fr) 6.5rem;grid-template-areas:"rk av who ln pt"}
   .hd .ln{display:block}
-  .pod{padding-inline:14px}
+
   
 }
 

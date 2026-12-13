@@ -165,23 +165,9 @@ function sbPlList(D){
   const q=UI.sbq.trim().toLowerCase(),keys=D.columns.slice(5);
   const all=D.players.map((r,gi)=>({r,gi,fp:r[4],s:Object.fromEntries(keys.map((k,j)=>[k,r[5+j]||0]))}))
     .filter(x=>(UI.sbpos==='ALL'||x.r[2]===UI.sbpos)&&(UI.sbsch==='ALL'||x.r[1]===UI.sbsch));
+  const pg=x=>x.r[3]?x.r[4]/x.r[3]:0;if(UI.rank==='pg')all.sort((a,b)=>pg(b)-pg(a));   /* Dec 13 (owner): same Rank by menu as California (Total pts / Per game) */
   all.forEach((x,i)=>x.rank=i+1);
-  return q?all.filter(x=>x.r[0].toLowerCase().includes(q)):all;
-}
-function sbPlRow(x){
-  const r=x.r,pos=r[2]||'RB',per=r[3]?Math.round(r[4]/r[3]*10)/10:0;
-  return `<button class="row" data-act="sbplayer" data-i="${x.gi}" role="listitem"><span class="rk">${x.rank}</span>${av(r[0],r[1],40)}
-    <span class="who"><span class="nm"><b>${esc(r[0])}</b>${VCK(r[0],r[1])}${(q=>q?T10(q):x.gi<10?'<em class="top10">TOP 10</em>':'')(secFind(sbSecNow(),r[0],r[1],r[2]))}</span><i>${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}</span></i></span>
-    <span class="ln">${esc(line(pos,x.s))}</span>
-    <span class="pt"><b>${f1(r[4])}</b><small>${per} per game</small></span></button>`;
-}
-function sbPlPodium(v){
-  return `<div class="podium">${[1,0,2].map(i=>{const x=v[i],r=x.r;return `<button class="pod p${i+1}" data-act="sbplayer" data-i="${x.gi}"><span class="medal">${i+1}</span>${x.gi<10?'<em class="top10">TOP 10</em>':''}${av(r[0],r[1],i===0?64:52)}<b class="pn">${esc(r[0])}</b><span class="ps">${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}</span></span><span class="pv">${f1(r[4])}</span><small>${r[3]?Math.round(r[4]/r[3]*10)/10:0} per game</small></button>`}).join('')}</div>`;
-}
-function sbLeads(D){
-  if(UI.sbpos!=='ALL'||UI.sbq.trim()||UI.sbsch!=='ALL')return '';
-  const out=SB_POS.filter(x=>x!=='ALL').map(ps=>{const r=D.players.find(y=>y[2]===ps);return r?`<button class="lead" data-act="sbpos" data-v="${ps}">${pb(ps)}<b>${esc(r[0])}</b><span class="pv2">${f1(r[4])}</span></button>`:''}).join('');
-  return out?`<div class="leads-t">First Team All-Varsity</div><div class="leads" aria-label="Leader at each position">${out}</div>`:'';
+  return q?all.filter(x=>(x.r[0]+' '+x.r[1]).toLowerCase().includes(q)):all;
 }
 /* a section player's card: season totals from the API (no weekly log, projections or lineups) in the same sheet as the San Diego cards */
 function sbPlayerSheet(id,gi){
@@ -205,21 +191,25 @@ function openSbPlayer(gi){
   const d=$('#drawer');d.dataset.id='';d.innerHTML=h;d.__html=h;d.hidden=false;const c=$('#dclose');if(c)c.focus();sheetPush();
 }
 function sbPlBody(id){
-  const D=SBR.pl[id],rows=sbPlList(D),shown=Math.max(10,SBR.pn),vis=rows.slice(0,shown);
+  const D=SBR.pl[id],rows=sbPlList(D),shown=Math.max(8,SBR.pn),vis=rows.slice(0,shown),q=UI.sbq.trim();
   if(!rows.length)return '<p class="empty">No players match these filters.</p>';
-  const top=!UI.sbq.trim()&&vis.length>=3,rest=top?vis.slice(3):vis,left=rows.length-shown;
-  const more=rows.length>10?`<div class="btns" style="justify-content:center">${left>0?`<button class="btn ghost" data-act="sbpmore">Show ${Math.min(10,left)} more (${fmtK(left)} left)</button>`:''}${shown>10?`<button class="btn ghost" data-act="sbpless">Show less</button>`:''}</div>`:'';
-  return sbLeads(D)+(top?sbPlPodium(vis):'')+(rest.length?`<div class="board" role="list"><div class="row hd"><span class="rk">#</span><span></span><span class="who">Player</span><span class="ln">Stat line</span><span class="pt">Fantasy pts</span></div>${rest.map(sbPlRow).join('')}</div>`:'')+more;
+  const left=rows.length-shown,pg=UI.rank==='pg',more=rows.length>8?`<div class="t2-more">${left>0?`<button class="btn ghost sm" data-act="sbpmore">Show ${Math.min(10,left)} more (${fmtK(left)} left)</button>`:''}${shown>8?`<button class="btn ghost sm" data-act="sbpless">Show less</button>`:''}</div>`:'';
+  const sort=`<label class="t2-sort"><select data-act="t2rank" aria-label="Rank by">${[['total','Total pts'],['pg','Per game']].map(([v,l])=>`<option value="${v}"${(UI.rank==='pg'?'pg':'total')===v?' selected':''}>${l}</option>`).join('')}</select>${t2ic('caret',2.4)}</label>`;
+  /* Dec 13 (owner): every section looks exactly like California: top 4 cards, "Top overall" + Rank by, then the same rows from #1 */
+  const row=x=>{const r=x.r,v=pg?(r[3]?f1(r[4]/r[3]):'0.0'):f1(r[4]);return `<li class="t2-r"><button type="button" class="t2-rm" data-act="sbplayer" data-i="${x.gi}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span><span class="t2-nm"><b><span>${esc(r[0])}</span>${VCK(r[0],r[1])}</b><small>${r[2]?pb(r[2]):''}<i>${esc(r[1]||'')}</i></small></span><span class="t2-pt"><span class="v">${v}</span><small>${pg?'pts per game':'fantasy pts'}</small></span></button></li>`};
+  return (!q&&vis.length>=4?`<div class="t2c-row">${vis.slice(0,4).map(t2SbCard).join('')}</div>`:'')+`<div class="t2-sh"><h2>${q?'Search results':UI.sbpos==='ALL'?'Top overall':'Top '+esc(UI.sbpos)}</h2>${sort}</div><ol class="t2-pr">${vis.map(row).join('')}</ol>`+more;
 }
 function sbPlayersHTML(id){
   const D=sbPlayers(id),sec=SECTIONS[id];
   if(!D)return SBR.err['pl:'+id]?`<p class="empty">Player stats for the ${esc(sec.full)} are coming soon.</p>`:secLoad('Rounding up players',id);
   if(!D.players.length)return `<p class="empty">Player stats for the ${esc(sec.full)} are coming soon.</p>`;
-  const schools=[...new Set(D.players.map(r=>r[1]))].sort((a,b)=>a.localeCompare(b));
-  return `<div class="tools lite"><div class="sb"><span class="sw"><input id="sbq" type="search" placeholder="Search players" aria-label="Search players" value="${esc(UI.sbq)}"></span></div>
-    <div class="chips" role="group" aria-label="Position">${SB_POS.map(x=>`<button class="chip" data-act="sbpos" data-v="${x}" aria-pressed="${UI.sbpos===x}">${x==='ALL'?'All':x}</button>`).join('')}</div>
-    <label class="fld"><span>School</span><select data-act="sbsch"><option value="ALL">All schools</option>${schools.map(x=>`<option ${UI.sbsch===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
-    <div class="qh"><h3>Players</h3><span class="muted">${D.total.toLocaleString()} in the section</span></div><div id="sb-list">${sbPlBody(id)}</div>`;
+  const schools=[...new Set(D.players.map(r=>r[1]))].sort((a,b)=>a.localeCompare(b)),sr=!!(UI.srch||UI.sbq.trim()),fN=UI.sbsch!=='ALL'?1:0;
+  return `<div class="t2-flt"><div class="t2-pos" role="group" aria-label="Position">${SB_POS.map(x=>`<button type="button" data-act="sbpos" data-v="${x}" aria-pressed="${UI.sbpos===x}">${x==='ALL'?'All':x}</button>`).join('')}</div><button type="button" class="t2-ib" data-act="t2srch" aria-expanded="${sr}" aria-label="Search and filters">${t2ic('search')}${fN?`<b>${fN}</b>`:''}</button></div>
+  <div class="tools lite t2-tools"${sr?'':' hidden'}>
+    <div class="sb"><span class="sw"><input id="sbq" type="search" placeholder="Search players or schools" aria-label="Search players" value="${esc(UI.sbq)}"></span></div>
+    <div class="fpanel"><label class="fld"><span>School</span><select data-act="sbsch"><option value="ALL">All schools</option>${schools.map(x=>`<option ${UI.sbsch===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
+  </div>
+  <div class="lb" id="sb-list">${sbPlBody(id)}</div>`;
 }
 function sbTeamLink(t,fallback){return t?`<button class="tlk" data-act="sbteam" data-id="${esc(t.id)}">${esc(t.name)}</button>`:esc(fallback)}
 /* ---- section views: same look as the San Diego Games and Stats pages ---- */

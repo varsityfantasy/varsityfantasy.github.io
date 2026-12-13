@@ -4,15 +4,15 @@ Edit `app.html` (page shell) plus these files, loaded in this order (users get t
 (or `grep -n "function NAME" js/*.js`). Top-level code may only use functions from the same or an earlier file.
 
 ## css/01-head.css (13 KB)
-classes: .cup* (65), .lg* (23), .bk* (15), .pko* (13), .mg* (10), .pw* (10), .sport* (7), .st* (5), .ds* (4), .pod* (3), .dp* (3), .w* (1), .bt* (1), .pos* (1)
+classes: .cup* (65), .lg* (23), .bk* (15), .pko* (13), .mg* (10), .pw* (10), .sport* (7), .st* (5), .ds* (4), .dp* (3), .w* (1), .bt* (1), .wko* (1)
 
 ## css/02-base.css (33 KB)
-classes: .fc* (58), .sim* (37), .sb* (34), .cmp* (34), .ch* (22), .bt* (21), .fcv* (11), .tr* (11), .pt* (9), .tabs* (7), .who* (7), .pod* (7), .row* (7), .st* (7)
+classes: .fc* (58), .sim* (37), .sb* (34), .cmp* (34), .ch* (22), .bt* (21), .fcv* (11), .tr* (11), .pt* (9), .tabs* (7), .who* (7), .row* (7), .st* (7), .wk* (6)
 
-## css/03-layout-tutorial-ranks.css (49 KB)
-classes: .tg* (138), .tut* (48), .pod* (39), .tv* (30), .btn* (21), .tabs* (16), .metric* (15), .wpu* (12), .rk* (11), .dd* (11), .pos* (10), .gm* (10), .setm* (10), .ovr* (9)
+## css/03-layout-tutorial-ranks.css (46 KB)
+classes: .tg* (138), .tut* (48), .tv* (30), .btn* (21), .tabs* (16), .metric* (15), .wpu* (12), .rk* (11), .dd* (11), .pos* (10), .gm* (10), .setm* (10), .ad* (8), .pill* (8)
 
-## css/04-masthead-leagues-setup.css (43 KB)
+## css/04-masthead-leagues-setup.css (42 KB)
 classes: .lg* (124), .pd* (50), .po* (26), .pdx* (26), .pk* (24), .gm* (24), .au* (22), .nm* (22), .tx* (20), .dslot* (16), .tools* (15), .lgt* (14), .an* (12), .gcard* (11)
 
 ## css/05-draft-room.css (16 KB)
@@ -25,7 +25,7 @@ classes: .mast* (35), .mt* (10), .rn* (8), .brand* (2), .tabs* (2), .sch* (1), .
 classes: .tm* (152), .cmp* (88), .brx* (47), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .br* (16), .nt* (15), .act* (12), .gm* (11)
 
 ## css/07-picks-locker-cards.css (37 KB)
-classes: .lk* (70), .pkl* (66), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .pko* (7), .avt* (6)
+classes: .lk* (70), .pkl* (66), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .pko* (7), .sx* (6)
 
 ## css/08-rewards-pickem-admin.css (34 KB)
 classes: .bt* (34), .me* (31), .pw* (30), .fc* (28), .ia* (23), .tok* (17), .nc* (16), .rw* (14), .bn* (13), .pp* (12), .pko* (11), .av* (10), .bu* (9), .cb* (9)
@@ -152,7 +152,7 @@ _---- Ring Chaser online: you against a real person, same draft as against the A
 RCO_COLL, RCO_ABC, rcoCode, rcoOpp, rcoWho, rcoView, rcoOut, rcoFirst, RCO_WG, rcoWgOn, rcoWgAsk, rcoFresh, rcoCan, rcoClaim, rcoStop, rcoListen, rcoForget, rcoResume, rcoGot, rcoSpin, rcoMove, rcoTick, fmtWait, rcoNew, rcoJoin, rcoLeave, rcoClaimWin, rcoSave, rcoRecord, rcoWgOffer, rcoWgAnswer, rcoRematch, rcoRematchCancel, rcoRematchAnswer, rcoFollow, rcoWgBar, rcoRmBar, rcoShare, rcoHTML, hbHTML, HB, hbRecord, hbOpen, VB_BUMP, vbRec, vbRoster
 
 ## js/25-bowl-scoreboard.js (31 KB)
-vbTeams, vbHTML, VBS, vbSkip, vbKeys, vbDeep, vbMgPb, vbMerge, vbLoc, vbSync, vbOp, vbOpen, vbOpen2, viewMini, MGI, SEC_URL, SX_BASE, sxu, sxfetch, SBR, sbFetch, sbIdx, sbData, sbPrep, SB8, sb8Mark, sbMon, sbDay, sbRec, sbPct, sbChips, secFullNm, stMerge, sbPlayers, SB_POS, sbPlList, sbPlRow, sbPlPodium, sbLeads, sbPlayerSheet, openSbPlayer, sbPlBody, sbPlayersHTML, sbTeamLink, sbLogo, sbTD, sbCard, sbWkN, sbWeeks, sbSchedBody, sbSched, sbStandBody
+vbTeams, vbHTML, VBS, vbSkip, vbKeys, vbDeep, vbMgPb, vbMerge, vbLoc, vbSync, vbOp, vbOpen, vbOpen2, viewMini, MGI, SEC_URL, SX_BASE, sxu, sxfetch, SBR, sbFetch, sbIdx, sbData, sbPrep, SB8, sb8Mark, sbMon, sbDay, sbRec, sbPct, sbChips, secFullNm, stMerge, sbPlayers, SB_POS, sbPlList, sbPlayerSheet, openSbPlayer, sbPlBody, sbPlayersHTML, sbTeamLink, sbLogo, sbTD, sbCard, sbWkN, sbWeeks, sbSchedBody, sbSched, sbStandBody
 
 ## js/26-scoreboard-section-hub.js (42 KB)
 sbStand, SB_SORTS, sbTeamsBody, sbTeams, sbSecStats, sbOverall, TM_TABS, tmTab, tmTabs, tmPRow, tmSh, _sos, tmSos, tmTile, tmSosCard, tmOverview, _tmr, tmRanks, tmSheet, tmGbg, tmLeaders, tmMakeup, openTeam, drawTeam, tmStatsCard, tmInjList, tmInjCard, secTeamId, secTlk, sbTeamPage, sbRealPlayers, sbBrackets, sbPlayoffs, viewSection, viewGames, viewTeam, viewHub
@@ -161,8 +161,8 @@ sbStand, SB_SORTS, sbTeamsBody, sbTeams, sbSecStats, sbOverall, TM_TABS, tmTab, 
 _---------- league ----------_
 leagueRows, rowHTML, AV_SPOT, AV_T, avCard, avCardBlob, leadersHTML, listHTML, pwShut, hotHTML, SX_DEF, _sx, sxData, sxFields, sxFmt, sxSpark, sxWho, sxLeaders, sxPG, sxForm, sxBest, sxTeams, statsHTML, T2P, t2ic, t2Bar, t2AreaNm, t2Pill, t2Sheet, t2Starters, t2Day, t2Ini, t2Game, t2Lk, t2T, t2SD, t2SB, t2Days, t2Leg, t2Sel, t2V, t2Lab, t2PC
 
-## js/28-stats-tab-bowl-playoffs.js (40 KB)
-t2Where, t2Ov, t2Pw, _t2R, t2Up, T2SAB, t2Found, t2Opp, t2Stk, t2Card, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpener, vbMono, VBCUT, vbKey, vbCutPx, vbCutCls, vbCut, t2VsTeam, T2POS, t2Ovr, t2Bowl, t2Hoops, t2Feat, t2Star, t2NextDay, t2Props, t2Minis, viewLeague, cmpSearch, cmpResHTML, compareHTML, standingsOf, LG_PO, PO_WHEN, poSize, tbSize, PO_SPEC, poOn, lgPlIn, lgReady, _poC, poBuild, lgPairs, poGameOf, poHTML
+## js/28-stats-tab-bowl-playoffs.js (41 KB)
+t2Where, t2Ov, t2Pw, _t2R, t2Up, T2SAB, t2Found, t2Opp, t2Stk, t2CardH, t2Card, t2SbCard, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpener, vbMono, VBCUT, vbKey, vbCutPx, vbCutCls, vbCut, t2VsTeam, T2POS, t2Ovr, t2Bowl, t2Hoops, t2Feat, t2Star, t2NextDay, t2Props, t2Minis, viewLeague, cmpSearch, cmpResHTML, compareHTML, standingsOf, LG_PO, PO_WHEN, poSize, tbSize, PO_SPEC, poOn, lgPlIn, lgReady, _poC, poBuild, lgPairs, poGameOf, poHTML
 
 ## js/29-league-budget-matchups.js (39 KB)
 _---------- league formats ----------_

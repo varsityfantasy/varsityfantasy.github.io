@@ -64,9 +64,9 @@
 .bt-res.bt-flash{animation:btFlash 1.6s ease-out 1}@keyframes btFlash{0%,30%{box-shadow:0 0 0 3px var(--accent,#3b6cff),0 0 24px rgba(59,108,255,.55)}100%{box-shadow:0 0 0 0 transparent}}
 
 /* v710 (owner): podium position/class pills readable on gold, silver and bronze (dark chips) */
-.pod .pos{background:rgba(18,14,6,.86);color:color-mix(in srgb,var(--c) 55%,#fff);box-shadow:0 1px 2px rgba(0,0,0,.25)}
-.pod .gr{background:rgba(18,14,6,.86);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
-.pod .ps{color:#17130A!important;font-weight:700}
+
+
+
 /* v710: Players of the Week dropdown */
 .pw-h{width:100%;background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:left}
 .pw-hr{display:flex;align-items:center;gap:8px}
@@ -332,17 +332,17 @@ tr.ch>td{background:linear-gradient(90deg,rgba(255,194,61,.28),rgba(255,194,61,.
 
 /* podium */
 .lb{display:flex;flex-direction:column;gap:16px}
-.podium{display:grid;grid-template-columns:1fr 1.14fr 1fr;gap:10px;align-items:end}
-.pod{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 8px 14px;box-shadow:var(--shadow);min-width:0;position:relative}
-.pod:hover{border-color:var(--muted)}
-.pod.p1{padding-block:26px 18px;}
-.medal{position:absolute;top:8px;left:10px;font:800 1.1rem/1 var(--f-display);color:var(--muted)}
-.pod.p1 .medal{color:var(--accent-ink);background:var(--accent);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;top:10px;left:10px;font-size:1rem}
+
+
+
+
+
+
 .pn{line-height:1.2;overflow-wrap:anywhere}
 .ps{display:flex;flex-wrap:wrap;gap:4px 6px;justify-content:center;align-items:center;color:var(--muted);font-size:.78rem}
 .pv{font:800 2rem/1 var(--f-display);margin-top:2px}
-.pod.p1 .pv{font-size:2.5rem}
-.pod small{color:var(--muted);}
+
+
 
 /* leaderboard rows */
 .board{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
@@ -366,7 +366,7 @@ button.row:hover{background:var(--tint)}
 @media (min-width:700px){
   .row{grid-template-columns:2.6rem 44px minmax(0,1.2fr) minmax(0,1.4fr) 6.5rem;grid-template-areas:"rk av who ln pt"}
   .hd .ln{display:block}
-  .pod{padding-inline:14px}
+
   
 }
 
@@ -429,7 +429,6 @@ html,body{overscroll-behavior-y:none}
 .pill.pending{color:var(--muted)} .pill.approved{color:var(--pos)} .pill.rejected{color:var(--neg)}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
 
-
 .pform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .row.me{background:var(--tint)}
 .row.me .who b::after{content:"you";font:800 .66rem var(--f-body);background:var(--accent);color:var(--accent-ink);padding:3px 7px;border-radius:999px;margin-left:8px;vertical-align:middle}
@@ -472,9 +471,6 @@ td.n,th.n{text-align:right;padding-right:0;font-weight:700}
 tr.dim td{color:var(--muted)}
 #toast.top{bottom:auto;width:max-content}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:80;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;max-width:calc(100% - 32px);font-weight:600;font-size:.9rem;box-shadow:var(--shadow)}
-
-
-
 
 /* consent gate */
 .gate{position:fixed;inset:0;z-index:70;background:linear-gradient(135deg,var(--mast-a),var(--mast-b));display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -571,7 +567,6 @@ tr.dim td{color:var(--muted)}
   .dp{width:100%;height:auto;max-height:92%;border-radius:22px 22px 0 0}
 }
 
-
 /* v2: accounts, matchups, trends, schedule, notifications */
 .mast-r{display:flex;align-items:center;gap:10px}
 .bell{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:var(--mast-ink);display:grid;place-items:center;padding:0}
@@ -586,16 +581,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .vt.ok{color:var(--pos)} .vt.un{color:var(--muted)} .vt.no{color:var(--neg)}
 .tr{font:700 .78rem/1 var(--f-body);font-style:normal;white-space:nowrap}
 .tr.up{color:var(--pos)} .tr.dn{color:var(--neg)}
-.leads-t{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold,#f5c542);margin:2px 2px 6px;opacity:.9}
-.leads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.lead{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;min-width:0}
-.lead:hover{border-color:var(--muted)}
-.lead b{overflow-wrap:anywhere}
-.lead .pv2{font:700 1.3rem/1 var(--f-display)}
+
+
+
+
+
+
 .hot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
-
-
-
 
 .mu{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
 .mu:first-of-type{border-top:0}
@@ -637,15 +629,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 [hidden]{display:none!important}
 
 /* Distinct solid medal backgrounds for the league podium */
-.pod.p1,.pod.p2,.pod.p3{color:#17130A;border:2px solid rgba(0,0,0,.12);box-shadow:0 8px 22px rgba(15,27,45,.16)}
-.pod.p1{border-color:#D4A900}
-.pod.p2{border-color:#969696}
-.pod.p3{border-color:#A85E1C}
-.pod.p1 .medal,.pod.p2 .medal,.pod.p3 .medal{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;top:10px;left:10px;background:rgba(255,255,255,.55);color:#17130A;font-size:1rem}
-.pod .ps,.pod small{color:rgba(23,19,10,.78)}
-.pod .pn,.pod .pv{color:#17130A}
-.pod .av{outline:3px solid rgba(255,255,255,.72);box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.pod small{font-size:.75rem}
+
 /* expanded competition tools */
 .rk-pvw{margin:16px 0 0}.rk-pvw h3{margin:0 0 10px}
 .rk-pv{display:block;width:100%;max-width:340px;margin:0 auto 6px;padding:0;border:0;background:none;cursor:pointer;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px -14px rgba(0,0,0,.7)}
@@ -656,7 +640,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .rk-pvw .rank-cta{margin-top:12px}
 .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.metric{border:1px solid var(--line);border-radius:14px;padding:13px}.metric b{display:block;font:800 1.5rem var(--f-display)}.metric small{color:var(--muted)}.trend-up{color:var(--pos)}.trend-down{color:var(--neg)}.matchup{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;margin-top:9px}.matchup .side{display:flex;align-items:center;gap:9px}.matchup .side:last-child{justify-content:flex-end;text-align:right}.matchup .score{font:800 1.25rem var(--f-display)}.matchup .vs{color:var(--muted);font-weight:800}.notice-list{display:grid;gap:8px}.notice-item{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}.notice-item small{display:block;color:var(--muted)}.night-game{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid var(--line)}.night-game:last-child{border:0}.status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--pos);margin-right:7px}.status-dot.wait{background:var(--accent)}.share-preview{background:linear-gradient(135deg,#12315a,#2878b3);color:white;border-radius:16px;padding:20px;text-align:center}.share-preview b{font:800 2.3rem var(--f-display);display:block;color:#ffc21a}
 @media(max-width:620px){.matchup{gap:6px}.matchup .side{font-size:.86rem}.matchup .score{font-size:1rem}}
-
 
 /* Vibrant Gridiron visual refresh: stronger contrast, sport-inspired color and clearer visual landmarks. */
 :root{
@@ -679,20 +662,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
   --shadow:0 2px 6px rgba(0,0,0,.24),0 16px 36px -18px rgba(0,0,0,.72);
 }
 
-
-
-
 .tabs a[aria-current="page"]{background:linear-gradient(135deg,#FFD15A,#FFAD19);box-shadow:0 3px 12px rgba(255,178,26,.28)}
 .head h2{display:inline-block;position:relative;}
 .head h2::after{content:"";position:absolute;left:0;bottom:0;width:54px;height:4px;border-radius:9px;}
 .head p{margin-top:8px}.sr-link{margin-left:6px;vertical-align:1px;white-space:nowrap}
 .card,.board,.tools{box-shadow:var(--shadow)}
-
-
-
-
-
-
 
 .metric{border:1px solid color-mix(in srgb,var(--line) 70%,#82B9E9);position:relative;overflow:hidden}
 .metric::after{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 4px 4px 0;background:var(--metric-accent,#08A6A6)}
@@ -702,21 +676,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .btn.ghost{box-shadow:none}
 .chip[aria-pressed="true"]{background:linear-gradient(135deg,#1769A6,#087F91);border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(23,105,166,.2)}
 .gtab[aria-selected="true"]{background:linear-gradient(135deg,#1769A6,#087F91);border-color:transparent;color:#fff;box-shadow:0 5px 14px rgba(23,105,166,.2)}
-.pod{border-color:color-mix(in srgb,var(--line) 76%,#91BCE7)}
+
 /* Solid medal colors fill the complete podium cards, not just their borders. */
-.pod.p1{background:#FFD700 !important;border:2px solid #D4A900;color:#17130A;box-shadow:0 8px 24px rgba(218,155,35,.24)}
-.pod.p2{background:#C0C0C0 !important;border:2px solid #969696;color:#17130A}
-.pod.p3{background:#CD7F32 !important;border:2px solid #A85E1C;color:#17130A}
-.pod.p1 .pn,.pod.p1 .pv,.pod.p2 .pn,.pod.p2 .pv,.pod.p3 .pn,.pod.p3 .pv{color:#17130A}
-.pod.p1 .ps,.pod.p1 small,.pod.p2 .ps,.pod.p2 small,.pod.p3 .ps,.pod.p3 small{color:rgba(23,19,10,.82)}
+
 /* OVR badge on the podium: golden like everywhere else, but top 3 get a dark chip with a moving gold-foil border, glow and shine so it stands out on gold/silver/bronze; #1 is bigger */
-.pod .ovr-t{position:relative;overflow:hidden;margin-top:3px;padding:5px 10px;font-size:1.05rem;color:#FFE08A;border:2px solid transparent;border-radius:10px;background:linear-gradient(160deg,#1A1203,#2E2108) padding-box,linear-gradient(110deg,#8A5A00,#FFD84A,#FFF6C2,#FFC21A,#8A5A00,#FFD84A) border-box;background-size:100% 100%,300% 100%;animation:ovrFoil 3.6s linear infinite;box-shadow:0 0 0 1px rgba(20,12,0,.6),0 0 14px rgba(255,200,40,.7),0 3px 8px rgba(0,0,0,.3);text-shadow:0 0 9px rgba(255,205,60,.9)}
-.pod .ovr-t i{color:#FFF1B8;opacity:1;font-size:.58rem;letter-spacing:.12em}
-.pod .ovr-t::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,244,190,.6),transparent);transform:skewX(-20deg);animation:ovrShine 3s ease-in-out infinite}
-.pod.p1 .ovr-t{font-size:1.35rem;padding:6px 14px;box-shadow:0 0 0 1px rgba(20,12,0,.6),0 0 20px rgba(255,210,60,.95),0 0 38px rgba(255,190,30,.55),0 3px 10px rgba(0,0,0,.35)}
+
 @keyframes ovrFoil{to{background-position:0 0,300% 0}}
 @keyframes ovrShine{0%,55%{left:-60%}100%{left:130%}}
-@media (prefers-reduced-motion:reduce){.pod .ovr-t,.pod .ovr-t::after{animation:none}.pod .ovr-t::after{display:none}}
 .row:not(.hd):nth-child(even){background:color-mix(in srgb,var(--surface2) 62%,var(--surface))}
 .row:not(.hd):hover{background:var(--tint)}
 .rk{color:color-mix(in srgb,var(--muted) 75%,#2C83BC)}
@@ -724,12 +690,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .pos.QB{--c:#E65B28}.pos.RB{--c:#079B82}.pos.WR{--c:#2868E8}.pos.TE{--c:#9655D8}.pos.DEF{--c:#66758C}.pos.K{--c:#F2C230}
 
 @media (prefers-reduced-motion:no-preference){
- .card,.pod,.gtab,.metric{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
- .card:hover,.pod:hover,.gtab:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,55,95,.10)}
+ .card,.gtab,.metric{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+ .card:hover,.gtab:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,55,95,.10)}
 }
 @media (max-width:759px){}
-
-
 
 /* ===== Dark navy theme + Nike-style type (always dark, whatever the device setting) ===== */
 :root:not(#_){
@@ -744,7 +708,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 }
 body{background:radial-gradient(ellipse at 15% -10%,rgba(40,80,170,.22),transparent 36rem),radial-gradient(ellipse at 95% 30%,rgba(20,45,110,.25),transparent 30rem),var(--bg);font-family:var(--f-body);letter-spacing:.005em}
 
-
 .gate,.invite{background:linear-gradient(135deg,#030914,#0D2350)}
 .card{border-color:transparent;background:var(--surface)}   /* v968 theme pass: flat 5B surfaces, no outline */
 .note{border-color:var(--line);background:var(--surface2)}
@@ -756,11 +719,10 @@ body{background:radial-gradient(ellipse at 15% -10%,rgba(40,80,170,.22),transpar
 .btn,.tabs a[aria-current="page"]{background:linear-gradient(135deg,#FFD25E,#FFAE1A)}
 /* Nike-style: heavy condensed caps for anything that shouts */
 h1,h2,h3,legend,.brand h1,.head h2,.gcard h2,.dh h2,
-.btn,.chip,.gtab,.tabs a,.wk,.medal,.pos,.pill,.lbl,.fld>span,
+.btn,.chip,.gtab,.tabs a,.wk,.pos,.pill,.lbl,.fld>span,
 .rk,.pt b,.pv,.pn,.tt,.sp,.big b,.metric b,.tot b,.st .tt,.rkt .rc b,.gl b,.rules b,.who b,.lt b,.hotc h3,th,code{
   font-family:var(--f-display)!important;text-transform:uppercase}
 h1,h2,.head h2,.gcard h2,.dh h2,.brand h1{font-weight:900!important;letter-spacing:.01em!important;line-height:.95!important}
-
 
 h3{font-weight:800!important;letter-spacing:.03em!important;font-size:1.35rem!important}
 .who b,.lt b,.pn{font-weight:800!important;font-size:1.12rem!important;letter-spacing:.02em}
@@ -773,8 +735,8 @@ h3{font-weight:800!important;letter-spacing:.03em!important;font-size:1.35rem!im
   .tabs a{letter-spacing:.03em!important;padding:7px 0}
   .tabs a[aria-current="page"]{background:var(--tint)!important;color:#FFC23D!important;box-shadow:inset 0 -3px #FFC23D!important}
 }
-.lead b,.lead .pv2{font-family:var(--f-display)!important;text-transform:uppercase;font-weight:800!important;letter-spacing:.02em}
-.lead b{font-size:1.1rem}.lead .pv2{font-weight:900!important;font-size:1.6rem}
+
+
 .cfm{position:fixed;inset:0;z-index:80;background:rgba(2,6,15,.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
 .cfm .gcard{max-width:440px}
 .danger-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;border:1px solid color-mix(in srgb,var(--neg) 35%,var(--line))!important;margin-top:4px}
@@ -813,7 +775,6 @@ select option{background:#0B1730;color:#EAF0F8}
 
 /* masthead: a football field, darkened toward the edges so the title and tabs stay readable */
 
-
 .brand h1,.brand p{text-shadow:0 2px 8px rgba(0,0,0,.55)}
 .tabs a:not([aria-current="page"]){color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .tabs a:not([aria-current="page"]):hover{background:rgba(0,0,0,.28)}
@@ -825,7 +786,6 @@ select option{background:#0B1730;color:#EAF0F8}
   .tabs a:not([aria-current="page"]){color:#fff!important;text-shadow:none!important;}
   .tabs a:not([aria-current="page"]):hover{border-color:rgba(255,255,255,.4)}
 }
-
 
 /* settings menu from the gear */
 .setm{position:fixed;z-index:9998;min-width:240px;background:#0B1730;border:1px solid #2A4472;border-radius:16px;padding:8px;box-shadow:0 18px 48px -12px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:2px}
@@ -1136,17 +1096,17 @@ select option{background:#0B1730;color:#EAF0F8}
   .tools>.fld,.tools>label.fld,.tools>div.fld{flex:1 1 calc(50% - 5px);min-width:0}
   .tools select,.tools input{width:100%;min-height:40px}
   .tools .fld>span{font-size:.7rem}
-  .leads{flex-wrap:nowrap!important;}
+
   /* podium: tighter so names fit */
-  .podium{gap:6px!important}
-  .pod{padding:12px 4px 10px!important;border-radius:16px!important;gap:4px!important}
-  .pod.p1{padding-block:16px 12px!important}
-  .pod .av{width:44px!important;height:44px!important;font-size:.95rem!important}
-  .pod .pn{font-size:.82rem!important;line-height:1.05!important;overflow-wrap:anywhere}
-  .pod .ps{font-size:.68rem!important;flex-wrap:wrap;justify-content:center;gap:3px!important}
-  .pod .pv{font-size:1.5rem!important}.pod.p1 .pv{font-size:1.85rem!important}
-  .pod small{font-size:.66rem!important}
-  .pod .medal{width:22px!important;height:22px!important;font-size:.8rem!important;top:6px!important;left:6px!important}
+
+
+
+
+
+
+
+
+
   /* list rows: one line for the name, school and stat line below, points on the right */
   .row{grid-template-columns:1.5rem 36px minmax(0,1fr) auto!important;gap:2px 10px!important;padding:10px 12px!important}
   .row .av{width:36px!important;height:36px!important;font-size:.8rem!important}
@@ -1171,9 +1131,9 @@ select option{background:#0B1730;color:#EAF0F8}
 }
 
 @media (max-width:759px){
-  .leads{display:flex!important;overflow-x:auto;scrollbar-width:none;margin:0 -14px!important;padding:0 14px 2px!important;gap:8px!important}
-  .leads::-webkit-scrollbar{display:none}
-  .lead{flex:0 0 132px!important;padding:8px 10px!important}.lead b{font-size:.85rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+
+
   .tools .chips[aria-label="Rank by"]{flex-wrap:nowrap}.tools .chips[aria-label="Rank by"] .chip{flex:1;justify-content:center;padding:7px 8px!important;}
   .who .vt.tw{display:none}
   .pt small{font-size:.64rem;white-space:nowrap}.pt small .tr{display:none}
@@ -1855,8 +1815,8 @@ body:has(nav.tabs-phone) #va-bar{bottom:calc(88px + env(safe-area-inset-bottom,0
 /* TOP 10 tag: a small navy pill with gold lettering, pinned to the top right corner of each row and podium card */
 .top10{flex:none;display:inline-flex;align-items:center;font:800 italic .6rem/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#FFC23D;background:#0A1E55;border:1px solid rgba(255,194,61,.6);padding:3px 6px 2px 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
 .who .nm{display:flex;align-items:center;gap:7px;min-width:0}.who .nm b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.row,.pod{position:relative}
-.pod .top10{position:absolute;top:8px;right:10px;z-index:2}
+.row{position:relative}
+
 /* the position row wraps instead of sliding sideways on phones */
 @media (min-width:760px){.tools .chips[aria-label="Position"]{flex-wrap:wrap!important;overflow:visible!important;margin:0!important;padding:0!important;width:auto!important}}
 @media (max-width:759px){.tools .chips[aria-label="Position"]{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -10px!important;padding:2px 10px!important;width:calc(100% + 20px)!important;touch-action:pan-x pan-y;overscroll-behavior-x:contain}.tools .chips[aria-label="Position"]::-webkit-scrollbar{display:none}.tools .chips[aria-label="Position"] .chip{flex:none;white-space:nowrap}}
@@ -2189,7 +2149,7 @@ body:has(nav.tabs-phone) #va-bar{bottom:calc(88px + env(safe-area-inset-bottom,0
 .avt::before{content:'\2605';font-style:normal;font-size:.8em;line-height:1}
 .avt.s{color:#EAF4FF;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) -160% 0/60% 100% no-repeat,linear-gradient(100deg,#27528F,#3F78C4 50%,#244A80);box-shadow:0 0 6px rgba(63,120,196,.45)}
 .who .nm{flex-wrap:wrap;row-gap:3px}.who .nm b{flex:0 1 auto;min-width:min(5.5em,100%)}
-.nmt .avt{flex:none}.dh h2 .avt{font-size:.68rem}.pod .avt{align-self:center;margin-top:-2px}
+.nmt .avt{flex:none}.dh h2 .avt{font-size:.68rem}
 .avc{--ac:#E9C46A;--ac2:#B8860B;position:relative;margin:0 0 16px;padding:18px 14px 12px;border-radius:16px;color:#F5ECD7;background:radial-gradient(80% 50% at 50% 0,rgba(233,196,106,.16),transparent 70%),#070D1F;border:1px solid rgba(233,196,106,.45);box-shadow:inset 0 0 0 4px #070D1F,inset 0 0 0 5px rgba(233,196,106,.25),0 14px 36px rgba(0,0,0,.4)}
 .avc.sec{--ac:#C9D6EA;--ac2:#7D8FAA;border-color:rgba(201,214,234,.4);box-shadow:inset 0 0 0 4px #070D1F,inset 0 0 0 5px rgba(201,214,234,.2),0 14px 36px rgba(0,0,0,.4);background:radial-gradient(80% 50% at 50% 0,rgba(201,214,234,.12),transparent 70%),#070D1F}
 .avc-h{display:flex;align-items:center;gap:10px}
@@ -2470,7 +2430,7 @@ body:has(nav.tabs-phone) #va-bar{bottom:calc(88px + env(safe-area-inset-bottom,0
 .av.rim-g{box-shadow:0 0 0 2px #0A1426,0 0 0 4px #F5B300,0 0 12px 2px rgba(255,194,61,.55)}
 .av.rim-s{box-shadow:0 0 0 2px #0A1426,0 0 0 4px #C3CDD9,0 0 9px 1px rgba(200,214,232,.35)}
 /* when a player has more than one tag, stack them instead of overlapping */
-.pod .top10+.top10{top:-9px;right:auto;left:50%;transform:translateX(-50%)}
+
 .top10.sm+.top10.sm{top:calc(4px + max(.4rem,1.9cqw) + 4px)}
 .nmt{flex-wrap:wrap;row-gap:3px}.nmt .top10{flex:none}.nmt>b,.nmt>h2{flex:0 1 auto;min-width:min(5.5em,100%)}
 
@@ -2492,7 +2452,7 @@ body:has(nav.tabs-phone) #va-bar{bottom:calc(88px + env(safe-area-inset-bottom,0
 @media (max-width:759px){.tabs{transition:transform .22s ease}html.navhide .tabs{transform:translateY(110%)}}
 
 /* nothing may push the page sideways: grid/flex children can shrink, and anything that still overflows is clipped */
-.st-grid>*,.lb,.podium,.pod,.wrap>*{min-width:0}
+.st-grid>*,.lb,.wrap>*{min-width:0}
 @media (max-width:759px){.st-grid{grid-template-columns:minmax(0,1fr)!important}}
 html,body{overflow-x:clip;max-width:100%}
 @supports not (overflow:clip){html,body{overflow-x:hidden}}
@@ -5490,7 +5450,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1078 · Dec 13';</script>
+<script>const APP_BUILD='v1079 · Dec 13';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -12188,23 +12148,9 @@ function sbPlList(D){
   const q=UI.sbq.trim().toLowerCase(),keys=D.columns.slice(5);
   const all=D.players.map((r,gi)=>({r,gi,fp:r[4],s:Object.fromEntries(keys.map((k,j)=>[k,r[5+j]||0]))}))
     .filter(x=>(UI.sbpos==='ALL'||x.r[2]===UI.sbpos)&&(UI.sbsch==='ALL'||x.r[1]===UI.sbsch));
+  const pg=x=>x.r[3]?x.r[4]/x.r[3]:0;if(UI.rank==='pg')all.sort((a,b)=>pg(b)-pg(a));   /* Dec 13 (owner): same Rank by menu as California (Total pts / Per game) */
   all.forEach((x,i)=>x.rank=i+1);
-  return q?all.filter(x=>x.r[0].toLowerCase().includes(q)):all;
-}
-function sbPlRow(x){
-  const r=x.r,pos=r[2]||'RB',per=r[3]?Math.round(r[4]/r[3]*10)/10:0;
-  return `<button class="row" data-act="sbplayer" data-i="${x.gi}" role="listitem"><span class="rk">${x.rank}</span>${av(r[0],r[1],40)}
-    <span class="who"><span class="nm"><b>${esc(r[0])}</b>${VCK(r[0],r[1])}${(q=>q?T10(q):x.gi<10?'<em class="top10">TOP 10</em>':'')(secFind(sbSecNow(),r[0],r[1],r[2]))}</span><i>${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}</span></i></span>
-    <span class="ln">${esc(line(pos,x.s))}</span>
-    <span class="pt"><b>${f1(r[4])}</b><small>${per} per game</small></span></button>`;
-}
-function sbPlPodium(v){
-  return `<div class="podium">${[1,0,2].map(i=>{const x=v[i],r=x.r;return `<button class="pod p${i+1}" data-act="sbplayer" data-i="${x.gi}"><span class="medal">${i+1}</span>${x.gi<10?'<em class="top10">TOP 10</em>':''}${av(r[0],r[1],i===0?64:52)}<b class="pn">${esc(r[0])}</b><span class="ps">${r[2]?pb(r[2]):''}<span>${slogo(r[1])}${esc(r[1])}</span></span><span class="pv">${f1(r[4])}</span><small>${r[3]?Math.round(r[4]/r[3]*10)/10:0} per game</small></button>`}).join('')}</div>`;
-}
-function sbLeads(D){
-  if(UI.sbpos!=='ALL'||UI.sbq.trim()||UI.sbsch!=='ALL')return '';
-  const out=SB_POS.filter(x=>x!=='ALL').map(ps=>{const r=D.players.find(y=>y[2]===ps);return r?`<button class="lead" data-act="sbpos" data-v="${ps}">${pb(ps)}<b>${esc(r[0])}</b><span class="pv2">${f1(r[4])}</span></button>`:''}).join('');
-  return out?`<div class="leads-t">First Team All-Varsity</div><div class="leads" aria-label="Leader at each position">${out}</div>`:'';
+  return q?all.filter(x=>(x.r[0]+' '+x.r[1]).toLowerCase().includes(q)):all;
 }
 /* a section player's card: season totals from the API (no weekly log, projections or lineups) in the same sheet as the San Diego cards */
 function sbPlayerSheet(id,gi){
@@ -12228,21 +12174,25 @@ function openSbPlayer(gi){
   const d=$('#drawer');d.dataset.id='';d.innerHTML=h;d.__html=h;d.hidden=false;const c=$('#dclose');if(c)c.focus();sheetPush();
 }
 function sbPlBody(id){
-  const D=SBR.pl[id],rows=sbPlList(D),shown=Math.max(10,SBR.pn),vis=rows.slice(0,shown);
+  const D=SBR.pl[id],rows=sbPlList(D),shown=Math.max(8,SBR.pn),vis=rows.slice(0,shown),q=UI.sbq.trim();
   if(!rows.length)return '<p class="empty">No players match these filters.</p>';
-  const top=!UI.sbq.trim()&&vis.length>=3,rest=top?vis.slice(3):vis,left=rows.length-shown;
-  const more=rows.length>10?`<div class="btns" style="justify-content:center">${left>0?`<button class="btn ghost" data-act="sbpmore">Show ${Math.min(10,left)} more (${fmtK(left)} left)</button>`:''}${shown>10?`<button class="btn ghost" data-act="sbpless">Show less</button>`:''}</div>`:'';
-  return sbLeads(D)+(top?sbPlPodium(vis):'')+(rest.length?`<div class="board" role="list"><div class="row hd"><span class="rk">#</span><span></span><span class="who">Player</span><span class="ln">Stat line</span><span class="pt">Fantasy pts</span></div>${rest.map(sbPlRow).join('')}</div>`:'')+more;
+  const left=rows.length-shown,pg=UI.rank==='pg',more=rows.length>8?`<div class="t2-more">${left>0?`<button class="btn ghost sm" data-act="sbpmore">Show ${Math.min(10,left)} more (${fmtK(left)} left)</button>`:''}${shown>8?`<button class="btn ghost sm" data-act="sbpless">Show less</button>`:''}</div>`:'';
+  const sort=`<label class="t2-sort"><select data-act="t2rank" aria-label="Rank by">${[['total','Total pts'],['pg','Per game']].map(([v,l])=>`<option value="${v}"${(UI.rank==='pg'?'pg':'total')===v?' selected':''}>${l}</option>`).join('')}</select>${t2ic('caret',2.4)}</label>`;
+  /* Dec 13 (owner): every section looks exactly like California: top 4 cards, "Top overall" + Rank by, then the same rows from #1 */
+  const row=x=>{const r=x.r,v=pg?(r[3]?f1(r[4]/r[3]):'0.0'):f1(r[4]);return `<li class="t2-r"><button type="button" class="t2-rm" data-act="sbplayer" data-i="${x.gi}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span><span class="t2-nm"><b><span>${esc(r[0])}</span>${VCK(r[0],r[1])}</b><small>${r[2]?pb(r[2]):''}<i>${esc(r[1]||'')}</i></small></span><span class="t2-pt"><span class="v">${v}</span><small>${pg?'pts per game':'fantasy pts'}</small></span></button></li>`};
+  return (!q&&vis.length>=4?`<div class="t2c-row">${vis.slice(0,4).map(t2SbCard).join('')}</div>`:'')+`<div class="t2-sh"><h2>${q?'Search results':UI.sbpos==='ALL'?'Top overall':'Top '+esc(UI.sbpos)}</h2>${sort}</div><ol class="t2-pr">${vis.map(row).join('')}</ol>`+more;
 }
 function sbPlayersHTML(id){
   const D=sbPlayers(id),sec=SECTIONS[id];
   if(!D)return SBR.err['pl:'+id]?`<p class="empty">Player stats for the ${esc(sec.full)} are coming soon.</p>`:secLoad('Rounding up players',id);
   if(!D.players.length)return `<p class="empty">Player stats for the ${esc(sec.full)} are coming soon.</p>`;
-  const schools=[...new Set(D.players.map(r=>r[1]))].sort((a,b)=>a.localeCompare(b));
-  return `<div class="tools lite"><div class="sb"><span class="sw"><input id="sbq" type="search" placeholder="Search players" aria-label="Search players" value="${esc(UI.sbq)}"></span></div>
-    <div class="chips" role="group" aria-label="Position">${SB_POS.map(x=>`<button class="chip" data-act="sbpos" data-v="${x}" aria-pressed="${UI.sbpos===x}">${x==='ALL'?'All':x}</button>`).join('')}</div>
-    <label class="fld"><span>School</span><select data-act="sbsch"><option value="ALL">All schools</option>${schools.map(x=>`<option ${UI.sbsch===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
-    <div class="qh"><h3>Players</h3><span class="muted">${D.total.toLocaleString()} in the section</span></div><div id="sb-list">${sbPlBody(id)}</div>`;
+  const schools=[...new Set(D.players.map(r=>r[1]))].sort((a,b)=>a.localeCompare(b)),sr=!!(UI.srch||UI.sbq.trim()),fN=UI.sbsch!=='ALL'?1:0;
+  return `<div class="t2-flt"><div class="t2-pos" role="group" aria-label="Position">${SB_POS.map(x=>`<button type="button" data-act="sbpos" data-v="${x}" aria-pressed="${UI.sbpos===x}">${x==='ALL'?'All':x}</button>`).join('')}</div><button type="button" class="t2-ib" data-act="t2srch" aria-expanded="${sr}" aria-label="Search and filters">${t2ic('search')}${fN?`<b>${fN}</b>`:''}</button></div>
+  <div class="tools lite t2-tools"${sr?'':' hidden'}>
+    <div class="sb"><span class="sw"><input id="sbq" type="search" placeholder="Search players or schools" aria-label="Search players" value="${esc(UI.sbq)}"></span></div>
+    <div class="fpanel"><label class="fld"><span>School</span><select data-act="sbsch"><option value="ALL">All schools</option>${schools.map(x=>`<option ${UI.sbsch===x?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
+  </div>
+  <div class="lb" id="sb-list">${sbPlBody(id)}</div>`;
 }
 function sbTeamLink(t,fallback){return t?`<button class="tlk" data-act="sbteam" data-id="${esc(t.id)}">${esc(t.name)}</button>`:esc(fallback)}
 /* ---- section views: same look as the San Diego Games and Stats pages ---- */
@@ -12874,19 +12824,25 @@ const t2Found=(p,i)=>Math.min(i+1,+((window.T2FOUND||{})[p.key])||0);
 function t2Opp(sc){try{const gs=((GAMES&&GAMES.games)||[]).filter(g=>g.h===sc||g.a===sc).sort((a,b)=>a.d<b.d?-1:1),d=gs.filter(gDone),g=d[d.length-1]||gs[0];return g?String(g.h===sc?g.a:g.h).replace(/\s+High( School)?$/i,''):''}catch(_){return''}}
 function t2Stk(im){const s=im.getAttribute('src'),d=im.nextElementSibling;if(!d)return;let R=VBCUT[s];if(R===undefined){try{R=vbCutPx(im)}catch(_){R=null}VBCUT[s]=R}
   if(R&&R.u){d.style.webkitMaskImage=d.style.maskImage='url('+R.u+')';d.classList.add('on')}else{d.style.backgroundImage='url('+s+')';d.classList.add('raw')}}
-const t2Card=(x,i)=>{const p=x.p,G=(p.games||[]).filter(g=>g&&g.stat),S={},o=ovrOf(p.key),c=schCol(p.school)||[t2PC(p),'#EEF3FB'],u=logoFor(p.school),n=String(p.name),k=n.lastIndexOf(' '),op=t2Opp(p.school);
-  G.forEach(g=>{for(const q in g.stat)if(T2SAB[q])S[q]=(S[q]||0)+(+g.stat[q]||0)});
-  const top=Object.keys(S).filter(q=>S[q]>0).sort((a,b)=>Math.abs(S[b]*(PTS[b]||1))-Math.abs(S[a]*(PTS[a]||1))).slice(0,2);
-  const v=G.map(g=>pts(g.stat)),dl=v.length>1?v[v.length-1]-v.slice(0,-1).reduce((a,b)=>a+b,0)/(v.length-1):0,ink=T2INK[i];
-  const fd=t2Found(p,i),bd=i===0&&potwRank(p)===1?`<em class="t2c-bd potw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v3a4 4 0 0 1-8 0zM7 9.5h2v2.5H7zM5 13.5h6V15H5zM4 3H1.5a2.5 2.5 0 0 0 2.5 3M12 3h2.5A2.5 2.5 0 0 1 12 6" fill="currentColor"/></svg>POTW</em>`:`<em class="t2c-bd" title="${i+1} of this card exist in packs across Varsity">${fd}/${i+1} found</em>`;
-  const stamp=u?`<span class="t2c-st" aria-hidden="true" style="--ink:${ink}"><svg viewBox="0 0 100 100"><defs><path id="t2rp${i}" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="43.5" class="t"/><circle cx="50" cy="50" r="29" class="m"/><text><textPath href="#t2rp${i}">${esc(String(p.school).toUpperCase())} ★ VARSITY ★ WEEK ${CURW()} ★</textPath></text></svg><img src="${u}" alt="" hidden onload="t2Stk(this)"><i></i></span>`:'';
-  return `<button type="button" class="t2c ${T2MT[i]}" style="--c1:${esc(c[0])}" data-act="player" data-id="${esc(p.key)}" aria-label="#${x.rank} ${esc(n)}, ${esc(p.school||'')}, ${t2V(x)} ${t2Lab()}"><span class="t2c-in">
-    <span class="t2c-jn" aria-hidden="true">${x.rank}</span>${stamp}
-    <span class="t2c-ov">${o?`<b>${o}</b><small>OVR</small>`:`<b>#${x.rank}</b>`}<i>${esc(p.sub||p.pos)}</i></span>
+/* one card for both player sources: o={rank,name,school,pos,ovr,val,lab,S (season totals by stat key),dl (last game vs average),opp,potw,found,attrs (tap target)} */
+const t2CardH=(o,i)=>{const c=schCol(o.school)||[t2PC({pos:o.pos}),'#EEF3FB'],u=logoFor(o.school),n=String(o.name),k=n.lastIndexOf(' '),S=o.S||{},ink=T2INK[i];
+  const top=Object.keys(S).filter(q=>T2SAB[q]&&S[q]>0).sort((a,b)=>Math.abs(S[b]*(PTS[b]||1))-Math.abs(S[a]*(PTS[a]||1))).slice(0,2);
+  const bd=o.potw?`<em class="t2c-bd potw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v3a4 4 0 0 1-8 0zM7 9.5h2v2.5H7zM5 13.5h6V15H5zM4 3H1.5a2.5 2.5 0 0 0 2.5 3M12 3h2.5A2.5 2.5 0 0 1 12 6" fill="currentColor"/></svg>POTW</em>`:`<em class="t2c-bd" title="${i+1} of this card exist in packs across Varsity">${o.found||0}/${i+1} found</em>`;
+  const stamp=u?`<span class="t2c-st" aria-hidden="true" style="--ink:${ink}"><svg viewBox="0 0 100 100"><defs><path id="t2rp${i}" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="43.5" class="t"/><circle cx="50" cy="50" r="29" class="m"/><text><textPath href="#t2rp${i}">${esc(String(o.school).toUpperCase())} ★ VARSITY ★ WEEK ${CURW()} ★</textPath></text></svg><img src="${u}" alt="" hidden onload="t2Stk(this)"><i></i></span>`:'';
+  return `<button type="button" class="t2c ${T2MT[i]}" style="--c1:${esc(c[0])}" ${o.attrs} aria-label="#${o.rank} ${esc(n)}, ${esc(o.school||'')}, ${o.val} ${esc(o.lab)}"><span class="t2c-in">
+    <span class="t2c-jn" aria-hidden="true">${o.rank}</span>${stamp}
+    <span class="t2c-ov">${o.ovr?`<b>${o.ovr}</b><small>OVR</small>`:`<b>#${o.rank}</b>`}<i>${esc(o.pos||'')}</i></span>
     <span class="t2c-sig" aria-hidden="true"${n.length>13?` style="font-size:${n.length>17?18:21}px"`:''}>${esc(n)}</span>${bd}
     <span class="t2c-pl"><b class="t2c-nm">${esc(k>0?n.slice(0,k):n)}${k>0?'<br>'+esc(n.slice(k+1)):''}</b>
-      <span class="t2c-sc">${VCK(p.name,p.school)}<span class="h">${esc(p.school||'')}</span>${op?`<span class="vs">vs ${esc(op)}${dl>0.05?`<em class="up">▲ ${f1(dl)}</em>`:''}</span>`:''}</span>
-      <span class="t2c-sr"><span><b>${t2V(x)}</b><small>${UI.rank==='ovr'?'OVR':'FPTS'}</small></span>${top.map(q=>`<span><b>${S[q]>=1000?(Math.round(S[q]/100)/10)+'K':Math.round(S[q]*10)/10}</b><small>${T2SAB[q]}</small></span>`).join('')}</span></span></span></button>`};
+      <span class="t2c-sc">${VCK(o.name,o.school)}<span class="h">${esc(o.school||'')}</span>${o.opp?`<span class="vs">vs ${esc(o.opp)}${o.dl>0.05?`<em class="up">▲ ${f1(o.dl)}</em>`:''}</span>`:''}</span>
+      <span class="t2c-sr"><span><b>${o.val}</b><small>${o.short||'FPTS'}</small></span>${top.map(q=>`<span><b>${S[q]>=1000?(Math.round(S[q]/100)/10)+'K':Math.round(S[q]*10)/10}</b><small>${T2SAB[q]}</small></span>`).join('')}</span></span></span></button>`};
+const t2Card=(x,i)=>{const p=x.p,G=(p.games||[]).filter(g=>g&&g.stat),S={},v=G.map(g=>pts(g.stat));
+  G.forEach(g=>{for(const q in g.stat)if(T2SAB[q])S[q]=(S[q]||0)+(+g.stat[q]||0)});
+  return t2CardH({rank:x.rank,name:p.name,school:p.school,pos:p.sub||p.pos,ovr:ovrOf(p.key),val:t2V(x),lab:t2Lab(),short:UI.rank==='ovr'?'OVR':'FPTS',S,
+    dl:v.length>1?v[v.length-1]-v.slice(0,-1).reduce((a,b)=>a+b,0)/(v.length-1):0,opp:t2Opp(p.school),potw:i===0&&potwRank(p)===1,found:t2Found(p,i),attrs:`data-act="player" data-id="${esc(p.key)}"`},i)};
+/* every other section (MaxPreps season totals): same cards, from the section's players.json row */
+const t2SbCard=(x,i)=>{const r=x.r,q=secFind(sbSecNow(),r[0],r[1],r[2]);
+  return t2CardH({rank:x.rank,name:r[0],school:r[1],pos:r[2],ovr:q?ovrOf(q.key):0,val:f1(r[4]),lab:'fantasy pts',S:x.s,dl:0,opp:'',potw:false,found:0,attrs:`data-act="sbplayer" data-i="${x.gi}"`},i)};
 const t2Hero=L=>`<div class="t2c-row">${L.slice(0,4).map(t2Card).join('')}</div>`;
 const t2Row=x=>{const p=x.p,on=UI.cmp.includes(p.key);return `<li class="t2-r"><button type="button" class="t2-rm" data-act="player" data-id="${esc(p.key)}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span><span class="t2-nm"><b><span>${esc(p.name)}</span>${VCK(p.name,p.school)}${CHRING(p)}${t2Pw(p)}</b><small>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</small></span><span class="t2-pt"><span class="v">${t2Up(p)}${t2V(x)}</span><small>${t2Lab()}</small></span></button><button type="button" class="t2-cmp" data-act="t2cmp" data-id="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take '+esc(p.name)+' out of compare':'Compare '+esc(p.name)}"><i>${t2ic(on?'check':'plus',2.4)}</i></button></li>`};
 const t2Sort=()=>{const o=[['total','Total pts'],...(GAME_L==='Game'?[['pg','Per game']]:[]),['prev',GAME_L==='Game'?'Last game':'Last week'],['ovr','Overall']].filter(x=>x[0]!=='prev'||!secTot(vsec()));
@@ -13002,7 +12958,7 @@ function viewLeague(){
   if(UI.stab==='overall')return `<div class="head"><h2>Deep Stats</h2><p>${esc(secFullNm(secId))}: teams, scoring and the biggest games.</p></div>${bar}${sbOverall(secId)}${sheet}`;
   if(UI.stab==='stats')return `<div class="head"><h2>Stats</h2><p>${secId===HOME_SEC?'Leaders, hot streaks and top teams.':esc(secFullNm(secId))+': leaders by position and top teams.'}</p></div>${bar}${secId===HOME_SEC||xr?(xr?hotHTML(xs,true):'')+statsHTML():xst==='loading'?secLoad('Crunching the stats',secId):sbSecStats(secId)}${sheet}`;
   if(xs&&!xr&&xst==='loading')return `<div class="head"><h2>Players</h2><p>${esc(SECTIONS[xs].full)}, ranked by fantasy points.</p></div>${bar}${secLoad('Rounding up players',xs)}${sheet}`;
-  if(xs&&!xr)return `<div class="head"><h2>Players</h2><p>${esc(SECTIONS[UI.psec].full)}, ranked by fantasy points.</p></div>${bar}${sbPlayersHTML(UI.psec)}${sheet}`;
+  if(xs&&!xr)return `<div class="head"><h2>Players</h2><p>${esc(SECTIONS[UI.psec].full)}, ranked by fantasy points.</p></div><div class="t2 t2-pl">${bar}${sbPlayersHTML(UI.psec)}</div>${sheet}`;
   const sr=!!(UI.srch||UI.q.trim());
   return `<div class="head"><h2>Players</h2><p>${UI.psec==="ALL"?"Every player in "+esc(STATES[curSt('ALL')])+", ranked by fantasy points."+(allLoading()?" Loading "+allLoading()+" more "+(allLoading()===1?"section":"sections")+"…":""):esc(SECTIONS[UI.psec].full)+", ranked by fantasy points."}</p></div>
   <div class="t2 t2-pl">${bar}
@@ -16032,7 +15988,7 @@ document.addEventListener('click',async e=>{
   else if(a==='mtab'){const w=UI.mtab;UI.mtab=t.dataset.v==='predict'?(propCands().length?'props':'picks'):t.dataset.v;render();if(w==='home'||UI.mtab==='home')scrollTo(0,0)}
   else if(a==='t2Area'){UI.t2a=t.dataset.v;UI.stMap=0;window.__smSt='';render()}
   else if(a==='t2AreaX'){UI.t2a=0;UI.stMap=0;render()}
-  else if(a==='t2srch'){if(UI.srch||UI.q.trim()){UI.srch=0;UI.q='';UI.more=false;render()}else{UI.srch=1;render();const q=document.getElementById('q');if(q)q.focus()}}
+  else if(a==='t2srch'){if(UI.srch||UI.q.trim()||UI.sbq.trim()){UI.srch=0;UI.q='';UI.sbq='';UI.more=false;render()}else{UI.srch=1;render();const q=document.getElementById('q')||document.getElementById('sbq');if(q)q.focus()}}
   else if(a==='t2cmp'){const k=t.dataset.id,i=UI.cmp.indexOf(k);if(i>=0){UI.cmp[i]=null;render();return}
     const sd=UI.cmp[0]?1:0;UI.cmp[sd]=k;UI.cmpNew=sd;UI.cmpPh='land';UI.cmpReel=[];render();setTimeout(()=>{if(UI.cmpNew===sd){UI.cmpNew=null;UI.cmpPh=null}},1500)}
   else if(a==='t2cmpGo'){const c=document.getElementById('compare');if(c)c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}

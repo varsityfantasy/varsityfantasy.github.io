@@ -25,7 +25,6 @@ html,body{overscroll-behavior-y:none}
 .pill.pending{color:var(--muted)} .pill.approved{color:var(--pos)} .pill.rejected{color:var(--neg)}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
 
-
 .pform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .row.me{background:var(--tint)}
 .row.me .who b::after{content:"you";font:800 .66rem var(--f-body);background:var(--accent);color:var(--accent-ink);padding:3px 7px;border-radius:999px;margin-left:8px;vertical-align:middle}
@@ -68,9 +67,6 @@ td.n,th.n{text-align:right;padding-right:0;font-weight:700}
 tr.dim td{color:var(--muted)}
 #toast.top{bottom:auto;width:max-content}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:80;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;max-width:calc(100% - 32px);font-weight:600;font-size:.9rem;box-shadow:var(--shadow)}
-
-
-
 
 /* consent gate */
 .gate{position:fixed;inset:0;z-index:70;background:linear-gradient(135deg,var(--mast-a),var(--mast-b));display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -167,7 +163,6 @@ tr.dim td{color:var(--muted)}
   .dp{width:100%;height:auto;max-height:92%;border-radius:22px 22px 0 0}
 }
 
-
 /* v2: accounts, matchups, trends, schedule, notifications */
 .mast-r{display:flex;align-items:center;gap:10px}
 .bell{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:var(--mast-ink);display:grid;place-items:center;padding:0}
@@ -182,16 +177,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .vt.ok{color:var(--pos)} .vt.un{color:var(--muted)} .vt.no{color:var(--neg)}
 .tr{font:700 .78rem/1 var(--f-body);font-style:normal;white-space:nowrap}
 .tr.up{color:var(--pos)} .tr.dn{color:var(--neg)}
-.leads-t{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold,#f5c542);margin:2px 2px 6px;opacity:.9}
-.leads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.lead{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;min-width:0}
-.lead:hover{border-color:var(--muted)}
-.lead b{overflow-wrap:anywhere}
-.lead .pv2{font:700 1.3rem/1 var(--f-display)}
+
+
+
+
+
+
 .hot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
-
-
-
 
 .mu{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
 .mu:first-of-type{border-top:0}
@@ -233,15 +225,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 [hidden]{display:none!important}
 
 /* Distinct solid medal backgrounds for the league podium */
-.pod.p1,.pod.p2,.pod.p3{color:#17130A;border:2px solid rgba(0,0,0,.12);box-shadow:0 8px 22px rgba(15,27,45,.16)}
-.pod.p1{border-color:#D4A900}
-.pod.p2{border-color:#969696}
-.pod.p3{border-color:#A85E1C}
-.pod.p1 .medal,.pod.p2 .medal,.pod.p3 .medal{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;top:10px;left:10px;background:rgba(255,255,255,.55);color:#17130A;font-size:1rem}
-.pod .ps,.pod small{color:rgba(23,19,10,.78)}
-.pod .pn,.pod .pv{color:#17130A}
-.pod .av{outline:3px solid rgba(255,255,255,.72);box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.pod small{font-size:.75rem}
+
 /* expanded competition tools */
 .rk-pvw{margin:16px 0 0}.rk-pvw h3{margin:0 0 10px}
 .rk-pv{display:block;width:100%;max-width:340px;margin:0 auto 6px;padding:0;border:0;background:none;cursor:pointer;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px -14px rgba(0,0,0,.7)}
@@ -252,7 +236,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .rk-pvw .rank-cta{margin-top:12px}
 .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.metric{border:1px solid var(--line);border-radius:14px;padding:13px}.metric b{display:block;font:800 1.5rem var(--f-display)}.metric small{color:var(--muted)}.trend-up{color:var(--pos)}.trend-down{color:var(--neg)}.matchup{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;margin-top:9px}.matchup .side{display:flex;align-items:center;gap:9px}.matchup .side:last-child{justify-content:flex-end;text-align:right}.matchup .score{font:800 1.25rem var(--f-display)}.matchup .vs{color:var(--muted);font-weight:800}.notice-list{display:grid;gap:8px}.notice-item{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}.notice-item small{display:block;color:var(--muted)}.night-game{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid var(--line)}.night-game:last-child{border:0}.status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--pos);margin-right:7px}.status-dot.wait{background:var(--accent)}.share-preview{background:linear-gradient(135deg,#12315a,#2878b3);color:white;border-radius:16px;padding:20px;text-align:center}.share-preview b{font:800 2.3rem var(--f-display);display:block;color:#ffc21a}
 @media(max-width:620px){.matchup{gap:6px}.matchup .side{font-size:.86rem}.matchup .score{font-size:1rem}}
-
 
 /* Vibrant Gridiron visual refresh: stronger contrast, sport-inspired color and clearer visual landmarks. */
 :root{
@@ -275,20 +258,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
   --shadow:0 2px 6px rgba(0,0,0,.24),0 16px 36px -18px rgba(0,0,0,.72);
 }
 
-
-
-
 .tabs a[aria-current="page"]{background:linear-gradient(135deg,#FFD15A,#FFAD19);box-shadow:0 3px 12px rgba(255,178,26,.28)}
 .head h2{display:inline-block;position:relative;}
 .head h2::after{content:"";position:absolute;left:0;bottom:0;width:54px;height:4px;border-radius:9px;}
 .head p{margin-top:8px}.sr-link{margin-left:6px;vertical-align:1px;white-space:nowrap}
 .card,.board,.tools{box-shadow:var(--shadow)}
-
-
-
-
-
-
 
 .metric{border:1px solid color-mix(in srgb,var(--line) 70%,#82B9E9);position:relative;overflow:hidden}
 .metric::after{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 4px 4px 0;background:var(--metric-accent,#08A6A6)}
@@ -298,21 +272,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .btn.ghost{box-shadow:none}
 .chip[aria-pressed="true"]{background:linear-gradient(135deg,#1769A6,#087F91);border-color:transparent;color:#fff;box-shadow:0 3px 10px rgba(23,105,166,.2)}
 .gtab[aria-selected="true"]{background:linear-gradient(135deg,#1769A6,#087F91);border-color:transparent;color:#fff;box-shadow:0 5px 14px rgba(23,105,166,.2)}
-.pod{border-color:color-mix(in srgb,var(--line) 76%,#91BCE7)}
+
 /* Solid medal colors fill the complete podium cards, not just their borders. */
-.pod.p1{background:#FFD700 !important;border:2px solid #D4A900;color:#17130A;box-shadow:0 8px 24px rgba(218,155,35,.24)}
-.pod.p2{background:#C0C0C0 !important;border:2px solid #969696;color:#17130A}
-.pod.p3{background:#CD7F32 !important;border:2px solid #A85E1C;color:#17130A}
-.pod.p1 .pn,.pod.p1 .pv,.pod.p2 .pn,.pod.p2 .pv,.pod.p3 .pn,.pod.p3 .pv{color:#17130A}
-.pod.p1 .ps,.pod.p1 small,.pod.p2 .ps,.pod.p2 small,.pod.p3 .ps,.pod.p3 small{color:rgba(23,19,10,.82)}
+
 /* OVR badge on the podium: golden like everywhere else, but top 3 get a dark chip with a moving gold-foil border, glow and shine so it stands out on gold/silver/bronze; #1 is bigger */
-.pod .ovr-t{position:relative;overflow:hidden;margin-top:3px;padding:5px 10px;font-size:1.05rem;color:#FFE08A;border:2px solid transparent;border-radius:10px;background:linear-gradient(160deg,#1A1203,#2E2108) padding-box,linear-gradient(110deg,#8A5A00,#FFD84A,#FFF6C2,#FFC21A,#8A5A00,#FFD84A) border-box;background-size:100% 100%,300% 100%;animation:ovrFoil 3.6s linear infinite;box-shadow:0 0 0 1px rgba(20,12,0,.6),0 0 14px rgba(255,200,40,.7),0 3px 8px rgba(0,0,0,.3);text-shadow:0 0 9px rgba(255,205,60,.9)}
-.pod .ovr-t i{color:#FFF1B8;opacity:1;font-size:.58rem;letter-spacing:.12em}
-.pod .ovr-t::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,244,190,.6),transparent);transform:skewX(-20deg);animation:ovrShine 3s ease-in-out infinite}
-.pod.p1 .ovr-t{font-size:1.35rem;padding:6px 14px;box-shadow:0 0 0 1px rgba(20,12,0,.6),0 0 20px rgba(255,210,60,.95),0 0 38px rgba(255,190,30,.55),0 3px 10px rgba(0,0,0,.35)}
+
 @keyframes ovrFoil{to{background-position:0 0,300% 0}}
 @keyframes ovrShine{0%,55%{left:-60%}100%{left:130%}}
-@media (prefers-reduced-motion:reduce){.pod .ovr-t,.pod .ovr-t::after{animation:none}.pod .ovr-t::after{display:none}}
 .row:not(.hd):nth-child(even){background:color-mix(in srgb,var(--surface2) 62%,var(--surface))}
 .row:not(.hd):hover{background:var(--tint)}
 .rk{color:color-mix(in srgb,var(--muted) 75%,#2C83BC)}
@@ -320,12 +286,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .pos.QB{--c:#E65B28}.pos.RB{--c:#079B82}.pos.WR{--c:#2868E8}.pos.TE{--c:#9655D8}.pos.DEF{--c:#66758C}.pos.K{--c:#F2C230}
 
 @media (prefers-reduced-motion:no-preference){
- .card,.pod,.gtab,.metric{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
- .card:hover,.pod:hover,.gtab:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,55,95,.10)}
+ .card,.gtab,.metric{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+ .card:hover,.gtab:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,55,95,.10)}
 }
 @media (max-width:759px){}
-
-
 
 /* ===== Dark navy theme + Nike-style type (always dark, whatever the device setting) ===== */
 :root:not(#_){
@@ -340,7 +304,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 }
 body{background:radial-gradient(ellipse at 15% -10%,rgba(40,80,170,.22),transparent 36rem),radial-gradient(ellipse at 95% 30%,rgba(20,45,110,.25),transparent 30rem),var(--bg);font-family:var(--f-body);letter-spacing:.005em}
 
-
 .gate,.invite{background:linear-gradient(135deg,#030914,#0D2350)}
 .card{border-color:transparent;background:var(--surface)}   /* v968 theme pass: flat 5B surfaces, no outline */
 .note{border-color:var(--line);background:var(--surface2)}
@@ -352,11 +315,10 @@ body{background:radial-gradient(ellipse at 15% -10%,rgba(40,80,170,.22),transpar
 .btn,.tabs a[aria-current="page"]{background:linear-gradient(135deg,#FFD25E,#FFAE1A)}
 /* Nike-style: heavy condensed caps for anything that shouts */
 h1,h2,h3,legend,.brand h1,.head h2,.gcard h2,.dh h2,
-.btn,.chip,.gtab,.tabs a,.wk,.medal,.pos,.pill,.lbl,.fld>span,
+.btn,.chip,.gtab,.tabs a,.wk,.pos,.pill,.lbl,.fld>span,
 .rk,.pt b,.pv,.pn,.tt,.sp,.big b,.metric b,.tot b,.st .tt,.rkt .rc b,.gl b,.rules b,.who b,.lt b,.hotc h3,th,code{
   font-family:var(--f-display)!important;text-transform:uppercase}
 h1,h2,.head h2,.gcard h2,.dh h2,.brand h1{font-weight:900!important;letter-spacing:.01em!important;line-height:.95!important}
-
 
 h3{font-weight:800!important;letter-spacing:.03em!important;font-size:1.35rem!important}
 .who b,.lt b,.pn{font-weight:800!important;font-size:1.12rem!important;letter-spacing:.02em}
@@ -369,8 +331,8 @@ h3{font-weight:800!important;letter-spacing:.03em!important;font-size:1.35rem!im
   .tabs a{letter-spacing:.03em!important;padding:7px 0}
   .tabs a[aria-current="page"]{background:var(--tint)!important;color:#FFC23D!important;box-shadow:inset 0 -3px #FFC23D!important}
 }
-.lead b,.lead .pv2{font-family:var(--f-display)!important;text-transform:uppercase;font-weight:800!important;letter-spacing:.02em}
-.lead b{font-size:1.1rem}.lead .pv2{font-weight:900!important;font-size:1.6rem}
+
+
 .cfm{position:fixed;inset:0;z-index:80;background:rgba(2,6,15,.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
 .cfm .gcard{max-width:440px}
 .danger-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;border:1px solid color-mix(in srgb,var(--neg) 35%,var(--line))!important;margin-top:4px}
@@ -409,7 +371,6 @@ select option{background:#0B1730;color:#EAF0F8}
 
 /* masthead: a football field, darkened toward the edges so the title and tabs stay readable */
 
-
 .brand h1,.brand p{text-shadow:0 2px 8px rgba(0,0,0,.55)}
 .tabs a:not([aria-current="page"]){color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .tabs a:not([aria-current="page"]):hover{background:rgba(0,0,0,.28)}
@@ -421,7 +382,6 @@ select option{background:#0B1730;color:#EAF0F8}
   .tabs a:not([aria-current="page"]){color:#fff!important;text-shadow:none!important;}
   .tabs a:not([aria-current="page"]):hover{border-color:rgba(255,255,255,.4)}
 }
-
 
 /* settings menu from the gear */
 .setm{position:fixed;z-index:9998;min-width:240px;background:#0B1730;border:1px solid #2A4472;border-radius:16px;padding:8px;box-shadow:0 18px 48px -12px rgba(0,0,0,.75);display:flex;flex-direction:column;gap:2px}

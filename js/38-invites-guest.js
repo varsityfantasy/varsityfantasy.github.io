@@ -166,7 +166,7 @@ document.addEventListener('click',async e=>{
   else if(a==='mtab'){const w=UI.mtab;UI.mtab=t.dataset.v==='predict'?(propCands().length?'props':'picks'):t.dataset.v;render();if(w==='home'||UI.mtab==='home')scrollTo(0,0)}
   else if(a==='t2Area'){UI.t2a=t.dataset.v;UI.stMap=0;window.__smSt='';render()}
   else if(a==='t2AreaX'){UI.t2a=0;UI.stMap=0;render()}
-  else if(a==='t2srch'){if(UI.srch||UI.q.trim()){UI.srch=0;UI.q='';UI.more=false;render()}else{UI.srch=1;render();const q=document.getElementById('q');if(q)q.focus()}}
+  else if(a==='t2srch'){if(UI.srch||UI.q.trim()||UI.sbq.trim()){UI.srch=0;UI.q='';UI.sbq='';UI.more=false;render()}else{UI.srch=1;render();const q=document.getElementById('q')||document.getElementById('sbq');if(q)q.focus()}}
   else if(a==='t2cmp'){const k=t.dataset.id,i=UI.cmp.indexOf(k);if(i>=0){UI.cmp[i]=null;render();return}
     const sd=UI.cmp[0]?1:0;UI.cmp[sd]=k;UI.cmpNew=sd;UI.cmpPh='land';UI.cmpReel=[];render();setTimeout(()=>{if(UI.cmpNew===sd){UI.cmpNew=null;UI.cmpPh=null}},1500)}
   else if(a==='t2cmpGo'){const c=document.getElementById('compare');if(c)c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}

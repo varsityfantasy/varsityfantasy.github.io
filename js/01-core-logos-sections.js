@@ -28,13 +28,15 @@ const LOGO_ALIAS={'Army and Navy Academy':'Army-Navy','Central Union':'Central',
 const SCH_PL=Object.assign({"O'Farrell":"O'Farrell Charter"},LOGO_ALIAS),SCH_CAN=Object.fromEntries(Object.entries(SCH_PL).map(([a,b])=>[b,a]));
 /* other sections: logo addresses come from api/v1/sections/<id>/logos.json (MaxPreps mascot images, 96 px), loaded when that section is on screen */
 const SECLOGO={},SECLOGO_BUSY={},SECCOL={},SCH_SEC={};
+/* owner Dec 13: games list some out-of-section opponents under a short name; the section logo file spells them out */
+const SECL_ALIAS={'San Mateo Serra':'Junipero Serra',"The King's Academy":"King's Academy",'Mater Academy East':'Mater Academy East Las Vegas','SPXSMA':'St. Pius X-St. Matthias Academy','St. Jeanne de Lestonnac':'Saint Jeanne de Lestonnac Catholic School'};
 /* owner Dec 12: every school's card colour (api/v1/sections/<id>/colors.json, MaxPreps' own school colour, written by tools/sections/build_api.py; 'bw' = black-and-white)
    and its home section (SCH_SEC, filled as section players load), so a card shows its own school's logo and colour on any screen */
 function secLogos(id){if(SECLOGO[id]||SECLOGO_BUSY[id])return;SECLOGO_BUSY[id]=1;
   sxfetch('api/v1/sections/'+id+'/colors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{SECCOL[id]=j.colors||{};if(Object.keys(SECCOL[id]).length&&typeof render==='function')render()}).catch(()=>{SECCOL[id]={}});
   sxfetch('api/v1/sections/'+id+'/logos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const m={};Object.entries(j.logos||{}).forEach(([n,q])=>{m[n]=j.base+q+'&width=96&height=96'});SECLOGO[id]=m;if(Object.keys(m).length&&typeof render==='function')render()}).catch(()=>{SECLOGO[id]={}})}
 const logoSec=()=>{try{const v=UI.view==='games'?UI.sb:UI.view==='league'?UI.psec:'';return v&&v!=='ALL'&&SECTIONS[v]?v:HOME_SEC}catch(_){return''}};
-const logoFor=s=>{const L=window.SCHOOL_LOGOS||{},c=logoSec(),sec=()=>{if(!c)return'';if(!SECLOGO[c]){secLogos(c);return''}return SECLOGO[c][s]||''};
+const logoFor=s=>{const L=window.SCHOOL_LOGOS||{},c=logoSec(),sec=()=>{if(!c)return'';if(!SECLOGO[c]){secLogos(c);return''}return SECLOGO[c][s]||SECLOGO[c][SECL_ALIAS[s]]||''};
   const own=()=>{const h=SCH_SEC[s];if(!h||h===c||h===HOME_SEC)return'';if(!SECLOGO[h]){secLogos(h);return''}return SECLOGO[h][s]||''};
   if(c&&c!==HOME_SEC)return sec()||own();return L[s]||L[LOGO_ALIAS[s]]||L[SCH_PL[s]]||L[String(s).replace(/[’‘`]/g,"'")]||L[SCH_PL[String(s).replace(/[’‘`]/g,"'")]]||sec()||own()};
 const secCol=s=>{const c=logoSec(),h=SCH_SEC[s];let v=(c&&SECCOL[c]&&SECCOL[c][s])||(h&&SECCOL[h]&&SECCOL[h][s]);if(!v&&h&&!SECLOGO[h])secLogos(h);return v?(v==='bw'?['#121417','#ffffff']:[v,'#ffffff']):null};

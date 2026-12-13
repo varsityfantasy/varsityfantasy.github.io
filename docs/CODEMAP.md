@@ -63,12 +63,15 @@ classes: .me5* (118), .lg5* (80), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), 
 ## css/19-minigames-shop-polish.css (24 KB)
 classes: .mg* (124), .bt* (44), .pw* (31), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .sim* (15), .row* (15), .chip* (14), .cmp* (13), .pr* (12)
 
+## css/20-restyle.css (13 KB)
+classes: .fz* (33), .t2* (28), .mast* (22), .rs* (19), .sh* (12), .me5* (8), .btn* (5), .lk* (4), .hdr* (3), .inv6* (3), .c* (3), .w* (2), .card* (2), .pksc* (2)
+
 ## js/94-opening-animation.js (13 KB)
 _alpha map of the logo, used to keep only the triangles that touch the diamond_
 __introScene
 
 ## js/01-core-logos-sections.js (31 KB)
-$, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, secCol, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
+$, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, SECL_ALIAS, secLogos, logoSec, logoFor, secCol, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
 
 ## js/02-section-map-schools.js (30 KB)
 _every player in the country: San Diego plus each section loaded so far_
@@ -227,4 +230,8 @@ lgCmLineup
 
 ## js/95-draft-night.js (7 KB)
 _---------- draft night: sounds, the pick announcement, the clock and autopick ----------_
+(no top-level names)
+
+## js/96-restyle.js (8 KB)
+_---------- restyle preview (Dec 13): motion that answers the player ----------_
 (no top-level names)

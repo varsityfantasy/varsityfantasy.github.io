@@ -275,3 +275,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1071: Daily scores: basketball finals (Dec 9, 11, 12), football state regionals and title games (Dec 4, 11, 12), new SD basketball box scores
 - v1072: Daily games and packs open at once when the server is slow; a daily try is used only when a game starts; an opened pack no longer vanishes and comes back
 - v1074: New states stay hidden until their crawl finishes (New Mexico was listed with no data); crawler marks a state live only when done
+- v1075: Sleeper-style restyle: dark night header with big italic titles, neon glass panels, 3D field floors, glowing tab bar and segment thumbs, rolling scores, live scoring flash, win-odds bar, press feedback; real logos for out-of-section opponents (cards unchanged)

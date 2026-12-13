@@ -76,10 +76,12 @@ def section_ids(st, schools):
 def crawl_games(st, sports, a):
     fetcher = M.Fetcher(delay=a.delay, cache=CACHE, max_age_h=a.max_age_h)
     schools, games, brackets, blocked = {}, {}, {}, None
-    for sp in sports:
+    # basketball first: nearly every school has a team, so its crawl finds the whole state. Football is then seeded with every
+    # school basketball found, so leagues that only play each other (6-man, 8-man) are reached too.
+    for sp in sorted(sports, key=lambda x: x != 'bb'):
         word = 'football' if sp == 'fb' else 'basketball'
-        sd = [u + word + '/' for u in seeds(st)]
-        sd = [u for u in sd if M.TEAM_URL_RE.match(u)]
+        base = list(seeds(st)) + [re.sub(r'(football|basketball)/.*$', '', u) for s in schools.values() for u in (s.get('urls') or {}).values()]
+        sd = [u for u in dict.fromkeys(b + word + '/' for b in base) if M.TEAM_URL_RE.match(u)]
         if not sd:
             print('%s %s: no seeds' % (st, sp)); continue
         teams, g, rep = M.crawl(sd, sp, names=None, state=st, max_teams=a.max_teams, fetcher=fetcher)

@@ -204,21 +204,26 @@ class Fetcher:
                 raise Blocked('HTTP %d from %s' % (e.code, url))
             if e.code in (404, 410):
                 raise NotFound('HTTP %d from %s' % (e.code, url))
-            raise
+            if e.code < 500:
+                raise
+            return self._retry(url, e)   # 500 / 502 / 504: the site had a bad moment, same as a dropped connection
         except (urllib.error.URLError, OSError) as e:
-            # a dropped connection (the computer's wifi, a slow page) is retried after 15 s, 1 min, 3 min and 10 min before the run stops
-            n = getattr(self, '_tries', 0)
-            if n < 4:
-                self._tries = n + 1
-                self.log('  network trouble (%s), retrying in %d s' % (getattr(e, 'reason', e), (15, 60, 180, 600)[n]))
-                time.sleep((15, 60, 180, 600)[n])
-                try:
-                    return self._open(url)
-                finally:
-                    self._tries = n
-            raise Blocked('cannot reach %s (%s)' % (url, getattr(e, 'reason', e)))
+            return self._retry(url, e)
         finally:
             self.last = time.time()
+
+    def _retry(self, url, e):
+        # a dropped connection (the computer's wifi, a slow page) is retried after 15 s, 1 min, 3 min and 10 min before the run stops
+        n = getattr(self, '_tries', 0)
+        if n < 4:
+            self._tries = n + 1
+            self.log('  network trouble (%s), retrying in %d s' % (getattr(e, 'reason', e), (15, 60, 180, 600)[n]))
+            time.sleep((15, 60, 180, 600)[n])
+            try:
+                return self._open(url)
+            finally:
+                self._tries = n
+        raise Blocked('cannot reach %s (%s)' % (url, getattr(e, 'reason', e)))
 
     def get(self, url):
         """Like _open but without the shared pacing: for parallel workers that pace themselves (players.py). Dropped connections are retried."""
@@ -232,7 +237,12 @@ class Fetcher:
                     raise Blocked('HTTP %d from %s' % (e.code, url))
                 if e.code in (404, 410):
                     raise NotFound('HTTP %d from %s' % (e.code, url))
-                raise
+                if e.code < 500:
+                    raise
+                if wait is None:   # 500 / 502 / 504 that never cleared
+                    raise Blocked('HTTP %d from %s' % (e.code, url))
+                self.log('  server error %d, retrying in %d s' % (e.code, wait))
+                time.sleep(wait)
             except (urllib.error.URLError, OSError) as e:
                 if wait is None:
                     raise Blocked('cannot reach %s (%s)' % (url, getattr(e, 'reason', e)))

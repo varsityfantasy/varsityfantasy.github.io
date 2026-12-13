@@ -5,7 +5,10 @@ cd "$(dirname "$0")/../.." || exit 1
 R=$(mktemp -t resolve_index).py; cp tools/sections/resolve_index.py "$R"   # the rebase swaps the working tree to older commits: keep this copy
 for try in 1 2 3; do
   git fetch -q origin main || { sleep 20; continue; }
-  if ! git rebase -q --autostash origin/main >/dev/null 2>&1; then
+  if ! git rebase -q --autostash origin/main > "$R.log" 2>&1; then
+    if [ ! -d "$(git rev-parse --git-path rebase-merge)" ] && [ ! -d "$(git rev-parse --git-path rebase-apply)" ]; then
+      echo "push_main: the rebase could not start:"; tail -4 "$R.log"; exit 1   # e.g. a stray untracked file in the way
+    fi
     n=0
     # a worktree keeps its rebase state under .git/worktrees/<name>/, so ask git where it is
     while [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; do

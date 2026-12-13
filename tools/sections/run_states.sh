@@ -14,7 +14,11 @@ for st in $STATES; do
   say "$st: crawling"
   before=$(git diff --name-only)   # files someone was already editing here: never reset those
   if ! python3 -u tools/sections/crawl_state.py "$st" $CRAWL_ARGS > "$L/$st.log" 2>&1; then
-    say "$st: CRAWL FAILED: $(grep -E 'STOPPED|Error|Traceback' "$L/$st.log" | tail -1)"; continue
+    say "$st: CRAWL FAILED: $(grep -E 'STOPPED|Error|Traceback' "$L/$st.log" | tail -1)"
+    # leave nothing of the failed state behind: stray files block the next rebase, and index.json would carry its half-made sections
+    git clean -fq -- data/sections data/players data/rosters api ovr 2>/dev/null
+    echo "$before" | grep -qxF data/sections/index.json || git checkout -q -- data/sections/index.json 2>/dev/null
+    continue
   fi
   ids=$(python3 -c "import json;print(','.join(k for k,v in json.load(open('data/sections/index.json'))['sections'].items() if isinstance(v,dict) and v.get('state')=='$st' and v.get('source')=='varsity-crawler'))")
   [ -z "$ids" ] && { say "$st: no sections written"; continue; }

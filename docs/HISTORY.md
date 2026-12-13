@@ -271,3 +271,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1064: Packs: State and National now pull every player in the state / country (cardidx/ per-section files)
 - v1065: Bowl: remove coded stadium intro (owner will make it in Higgsfield)
 - v1067: Every 11-man player in every state gets a real overall (late-game players, two same-name players, Storage-only states AL IL LA MI NC NY OK TN rated by the engine); cards use each school's MaxPreps colour and a clean cut-out logo on any screen; opponent logos found for 480 schools
+- v1069: Card logos: any logo whose background cuts out now shows (logos drawn to the image edge like Mansfield's M were wrongly hidden); overalls for AL IL LA MI NC NY OK TN now live (site copy, app falls back to it until Storage has them)

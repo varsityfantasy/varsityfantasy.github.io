@@ -33,8 +33,8 @@ function cutLogo(sc,hu){const u=hu||logoFor(sc);if(!u)return '';if(_cut[u])retur
       for(let k=0;k<3&&r.n<N*.18&&r.n>0;k++){const L=edge(r.seen);if(!L.length||mode(L)<.5)break;const r2=run(72,L,r.seen);if(r2.n>=N*.92||r2.n===r.n)break;r=r2}
       const seen=r.seen,L=edge(seen);for(let i=0;i<N;i++)if(seen[i])a[i*4+3]=0;L.forEach(i=>{a[i*4+3]=Math.min(a[i*4+3],Math.round(Math.min(1,df(i)/150)*255))});
       if(r.n>0&&r.n<N*.92){x.putImageData(d,0,0);out=cv.toDataURL('image/png')}}if(hu)out=trimCv(cv,x,w,h)||out
-      /* owner Dec 12: a card logo shows only as a clean cut-out: if the edge is still mostly solid (a photo, or a logo drawn on its own square), cards leave it off */
-      if(!hu)_cutOk[u]=!T0||o0<.2||(out!==u&&eo()<.2)}catch(_){if(!hu)_cutOk[u]=false}
+      /* owner Dec 12: a card logo shows only as a clean cut-out (background gone). Artwork that touches the image edge (Mansfield's M) is fine; only a logo whose background could not be removed at all is left off */
+      if(!hu)_cutOk[u]=!T0||o0<.2||out!==u}catch(_){if(!hu)_cutOk[u]=false}
     _cut[u]=out;if(!hu)document.querySelectorAll('img[data-cut]').forEach(g=>{if(!g.dataset.hi&&logoFor(g.dataset.cut)===u){if(_cutOk[u])g.style.visibility='';else g.remove()}});if(hu){if(out!==u)document.querySelectorAll('img[data-cuthi]').forEach(g=>{if(g.dataset.cuthi===sc){g.src=out;g.dataset.hi=1}})}else if(out!==u)document.querySelectorAll('img[data-cut]').forEach(g=>{if(!g.dataset.hi&&logoFor(g.dataset.cut)===u)g.src=out})};
   im.onerror=()=>{_cut[u]=hu?1:u;if(!hu){_cutOk[u]=false;document.querySelectorAll('img[data-cut]').forEach(g=>{if(!g.dataset.hi&&logoFor(g.dataset.cut)===u)g.remove()})}};if(/^https?:/.test(u))im.crossOrigin='anonymous';im.src=u;return hu?(cutLogo(sc)||u):u}
 /* owner Nov 29: big logos (team cards) use the 512 px MaxPreps original, background cut out, instead of the 128 px logos.js copy. Falls back to logos.js. */

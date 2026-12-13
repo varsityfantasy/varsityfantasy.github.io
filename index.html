@@ -5194,157 +5194,6 @@ p.empty{border:0}
 .bnd-pp u{height:6px;border-radius:2px;background:rgba(255,255,255,.1)}
 .bnd-pp u.on{background:#3D7BFF}
 .bnd-s.dn .bnd-pp u{background:var(--accent)}
-/*@file css/20-restyle.css*/
-/* Restyle pass 2 (Dec 13, preview): Sleeper-style night interface. Follows /motion/SPEC.md (v2): deep night background with
-   one stadium light, dark glass panels with gold-to-blue neon edges, a dark header with a huge italic tab title that blurs in,
-   big italic section headlines, a 3D field under the key panel of each screen, a glowing sliding tab highlight, brighter gold
-   buttons. Springs come from js/96-restyle.js (--spr / --spr-d). Owner rule: NO changes to cards (player trading cards, pack art,
-   rank card, card backs, card reveal); only the interface around them. Gold + electric blue only. */
-:root{
-  --bg:#040A17;
-  --glass:linear-gradient(180deg,rgba(22,42,80,.66),rgba(7,15,32,.88));
-  --row:linear-gradient(180deg,rgba(18,36,70,.7),rgba(10,21,44,.85));
-  --row-edge:inset 0 0 0 1px rgba(91,140,255,.18),inset 0 1px 0 rgba(255,255,255,.05);
-  --edge:linear-gradient(160deg,rgba(255,194,61,.95),rgba(47,107,255,.14) 38%,rgba(47,107,255,.14) 62%,rgba(91,140,255,1));
-  --blue2:#5B8CFF;
-  --glow-b:0 0 0 1px rgba(91,140,255,.35),0 0 22px -4px rgba(47,107,255,.55);
-  --glow-g:0 0 0 1px rgba(255,194,61,.6),0 0 34px -2px rgba(255,194,61,.7);
-  --glow-pos:0 0 0 1px rgba(61,220,151,.7),0 0 18px -4px rgba(61,220,151,.6);
-  --drop:0 24px 48px -24px #000;
-  --out:cubic-bezier(.16,1,.3,1);
-  --spr:cubic-bezier(.2,.9,.25,1.12);--spr-d:.5s;
-  --t-press:120ms;--t-fast:180ms;--t-base:260ms;--t-slow:420ms;
-}
-
-/* ===== night sky: one stadium light at the top, deep navy everywhere else ===== */
-html,body{background:radial-gradient(90% 46% at 50% -8%,rgba(47,107,255,.26),transparent 70%),radial-gradient(50% 26% at 85% 0,rgba(255,194,61,.08),transparent 70%),#040A17!important;background-attachment:fixed!important}
-#main{display:flex;flex-direction:column;gap:18px}
-#main>*{margin-top:0!important}
-
-/* ===== header (phones): dark night bar, neon hairline, gold wordmark row, huge italic tab title ===== */
-@media (max-width:759px){
-  .mast{background:linear-gradient(180deg,#081633 0%,#050D20 70%,rgba(4,10,23,.96) 100%)!important;
-    box-shadow:0 1px 0 rgba(255,194,61,.0),0 14px 40px -20px rgba(47,107,255,.7)!important;
-    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-  .mast::before{display:block!important;content:""!important;inset:auto 0 0 0!important;top:auto!important;height:1px!important;width:auto!important;z-index:3!important;animation:none!important;
-    background:linear-gradient(90deg,transparent 2%,#FFC23D 30%,#5B8CFF 70%,transparent 98%)!important;box-shadow:0 0 12px rgba(91,140,255,.8)!important;opacity:1!important}
-  .mast::after{display:none!important}
-  .mast .mast-in{flex-wrap:wrap!important;row-gap:2px!important;padding-block:calc(8px + env(safe-area-inset-top,0px)) 10px!important}
-  .mast .mast-in::before{content:"VARSITY";order:0;flex:1 1 auto;font:900 italic 17px/1 var(--f-display);letter-spacing:.06em;color:#FFC23D;text-shadow:0 0 16px rgba(255,194,61,.5)}
-  .mast .mast-r{order:1}
-  .mast .brand{order:2;flex:1 1 100%!important}
-  .mast .logo{display:none!important}
-  .mast-ttl{font:900 italic 46px/1 var(--f-display)!important;letter-spacing:-.005em!important;color:#fff!important;padding:4px .14em 0 0;
-    text-shadow:0 0 30px rgba(91,140,255,.45)!important;overflow:visible!important}
-  .mast-ttl .w{display:inline-block;white-space:nowrap}.mast-ttl .w>span{display:inline-block}
-  /* header controls: dark blue glass instead of green */
-  .hdr-shop,.hdr-lkb,.mast .mast-r>button,.mast .mast-r>a,.mast .hdr-tk,.mast .set,.mast .sp-sw{background:rgba(20,40,80,.55)!important;border-color:rgba(91,140,255,.35)!important}
-  .mast-tick{background:rgba(6,14,32,.92)!important;border-block:1px solid rgba(91,140,255,.3)!important;box-shadow:none!important;margin:2px 0 6px!important}
-}
-
-/* ===== dark glass panels with neon edges ===== */
-/* every panel: dark glass with a clear blue hairline */
-.card,.fz-hero,.fz-ref,.fz-2t>*,.inv6,.me5-pc,.t2-fc,.pw-card,.lk-cs,.t2-gl,.sh-links a,.sh-it,ol.t2-pr,.fz-lu,.me5-tools,.lk-prog,.lk-seg,.pksc{
-  background:var(--glass)!important;border:0!important;border-radius:18px!important;
-  box-shadow:inset 0 0 0 1px rgba(91,140,255,.32),inset 0 1px 0 rgba(255,255,255,.07),var(--drop)!important}
-/* the main panel of each screen: gold-to-blue gradient border + glow */
-.fz-mu,.fz-hero,.me5-pc,.t2-fc,.sh-top,.t2-gl{position:relative!important;isolation:isolate}
-.fz-mu,.fz-hero,.me5-pc,.t2-fc,.sh-top{background:var(--glass)!important;border:0!important;border-radius:20px!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 44px -12px rgba(47,107,255,.65),0 -10px 40px -26px rgba(255,194,61,.7),var(--drop)!important}
-.fz-mu::before,.fz-hero::before,.me5-pc::before,.t2-fc::before,.sh-top::before{content:""!important;position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--edge);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:2;display:block!important;width:auto!important;height:auto!important;top:0!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;opacity:1!important;border:0!important;box-shadow:none!important}
-.fz-mu,.fz-hero,.me5-pc,.t2-fc,.sh-top,.card,.inv6,.fz-ref{padding:18px 18px 18px!important}
-ol.t2-pr,.fz-lu{padding:4px 14px!important}
-.t2-gl{padding:6px 16px!important}
-
-/* ===== 3D field floor under the matchup, the Players #1 panel and each game day on Scores ===== */
-.fz-mu,.t2-fc,.t2-gl{margin-bottom:44px!important;overflow:visible!important}
-.fz-mu::after,.t2-fc::after,.t2-gl::after{content:"";position:absolute;left:3%;right:3%;bottom:-58px;height:150px;z-index:-1;pointer-events:none;border-radius:6px;
-  background:
-    linear-gradient(0deg,rgba(91,140,255,.0),rgba(4,10,23,.0)),
-    repeating-linear-gradient(90deg,transparent 0 9.6%,rgba(160,195,255,.32) 9.6% 10%),
-    linear-gradient(90deg,rgba(255,194,61,.55) 0 7%,#0B1D3D 7% 93%,rgba(47,107,255,.65) 93%);
-  transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;
-  box-shadow:0 0 0 1px rgba(91,140,255,.6),0 0 60px -6px rgba(47,107,255,.75)}
-.fz-mu>*,.t2-fc>*,.t2-gl>*,.me5-pc>*,.fz-hero>*,.sh-top>*{position:relative;z-index:1}
-.t2-gl::after{left:6%;right:6%;bottom:-50px;height:120px;opacity:.85}
-
-/* ===== big italic section headlines ===== */
-.t2-sh h2,.qh h3,.me5-sh h3,.head h2,.fz-bn-h b,.sh-card .qh h3{font:900 italic 28px/1 var(--f-display)!important;letter-spacing:.005em!important;color:#fff!important;text-transform:uppercase}
-.t2-sh{margin:6px 0 2px!important;height:auto!important;align-items:flex-end}
-.fz-hero h2{font:900 italic clamp(40px,12vw,52px)/.95 var(--f-display)!important;text-shadow:0 0 30px rgba(91,140,255,.45)}
-.fz-tm .fz-n{font-size:54px!important;text-shadow:0 0 30px rgba(255,194,61,.55)}
-.fz-tm.op .fz-n{color:#fff!important;text-shadow:0 0 24px rgba(91,140,255,.4)}
-.sx-n{text-shadow:0 0 30px rgba(255,194,61,.45)}
-
-/* ===== gold buttons: bright neon ===== */
-.btn:not(.ghost):not(.sm),.inv6-go,.sx-go,.fz-go{background:linear-gradient(180deg,#FFE08A,#FFC23D 45%,#FFAE12)!important;color:#1E1400!important;border:0!important;
-  box-shadow:var(--glow-g),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(150,90,0,.35)!important;text-shadow:none!important}
-.btn.ghost,.btn.sm{background:rgba(47,107,255,.10)!important;box-shadow:inset 0 0 0 1px rgba(91,140,255,.55),0 0 18px -6px rgba(47,107,255,.7)!important;color:#EAF0FF!important}
-
-/* ===== bottom tab bar: dark glass with a glowing sliding highlight ===== */
-nav.tabs{background:linear-gradient(180deg,rgba(9,20,44,.86),rgba(4,10,23,.95))!important;-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
-  border-top:0!important;box-shadow:0 -1px 0 rgba(91,140,255,.35),0 -16px 40px -20px rgba(47,107,255,.6)!important;--navring:#060F24}
-nav.tabs.rs-tb a[aria-current="page"]:not(.tab-play){background:none!important;box-shadow:none!important;color:#FFC23D!important}
-.rs-tp{position:absolute;top:5px;left:0;height:54px;border-radius:16px;pointer-events:none;z-index:0;
-  background:radial-gradient(80% 90% at 50% 0,rgba(255,194,61,.28),transparent 70%),linear-gradient(180deg,rgba(47,107,255,.38),rgba(47,107,255,.10));
-  box-shadow:inset 0 0 0 1px rgba(91,140,255,.6),0 0 22px -2px rgba(47,107,255,.8),inset 0 2px 0 #FFC23D}
-nav.tabs a{z-index:1}
-nav.tabs a svg{transition:transform var(--spr-d) var(--spr)}
-nav.tabs a[aria-current="page"]:not(.tab-play) svg{transform:translateY(-2px) scale(1.14);filter:drop-shadow(0 0 8px rgba(255,194,61,.7))}
-nav.tabs a.tab-play .tp-disc{background:linear-gradient(180deg,#FFE08A,#FFC23D 50%,#FFAE12)!important;box-shadow:0 0 0 5px #060F24,0 0 34px rgba(255,194,61,.75),0 8px 18px rgba(0,0,0,.45)!important}
-
-/* ===== segmented controls: a glowing thumb slides between options (js adds .rs-seg / .rs-th) ===== */
-.t2-tabs,.t2-pos,.t2-wks,.pksc,.lk-seg,.wks{background:rgba(6,14,32,.85)!important;box-shadow:inset 0 0 0 1px rgba(91,140,255,.3)!important;border-radius:12px!important;padding:3px!important}
-.rs-seg{position:relative;isolation:isolate}
-.rs-seg>button{position:relative;z-index:1;background:none!important;box-shadow:none!important}
-.rs-seg>button[aria-pressed="true"],.rs-seg>button[aria-selected="true"],.rs-seg>button.on{color:#fff!important}
-.rs-th{position:absolute;top:0;left:0;z-index:0;pointer-events:none;border-radius:9px;background:linear-gradient(180deg,#3D7BFF,#2453C8);box-shadow:0 0 0 1px rgba(140,180,255,.6),0 0 20px -2px rgba(47,107,255,.9)}
-
-/* ===== rows: dark glass with a blue hairline; your row and selected rows glow ===== */
-.t2-gm{border-bottom-color:rgba(91,140,255,.16)!important}
-.t2-tm>b{font-size:24px!important}
-.t2-tm:not(.l)>b{color:#fff;text-shadow:0 0 16px rgba(91,140,255,.55)}
-.t2-mt b{color:#9FB4DA!important}
-.lg-tbl tr.me td{background:rgba(255,194,61,.08)!important}
-.fz-pb{height:10px!important;border-radius:6px!important;background:rgba(91,140,255,.18)!important;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(91,140,255,.3)}
-.fz-pb i{background:linear-gradient(90deg,#FFAE12,#FFE08A)!important;box-shadow:0 0 16px rgba(255,194,61,.85);border-radius:6px}
-
-/* ===== motion (springs from js/96: --spr / --spr-d) ===== */
-@media (prefers-reduced-motion:no-preference){
-  :where(button,.btn,.fz-row,.t2-gm,.sh-it,.row,.sh-links a,[data-act]){transition:transform var(--spr-d) var(--spr),filter var(--t-fast)}
-  :where(button,.btn,.fz-row,.t2-gm,.sh-it,.row,.sh-links a,[data-act]):active{transform:scale(.96);filter:brightness(1.15);transition-duration:var(--t-press)}
-  nav.tabs a:active svg{transform:scale(.86)}
-  .rs-th,.rs-tp{transition:transform var(--spr-d) var(--spr),width var(--spr-d) var(--spr),height var(--spr-d) var(--spr)}
-  #main.rs-rise>*,#main.rs-rise>*>section,#main.rs-rise>*>div{animation:rsRise .5s var(--out) both}
-  #main.rs-rise>*:nth-child(2),#main.rs-rise>*>*:nth-child(2){animation-delay:.04s}
-  #main.rs-rise>*:nth-child(3),#main.rs-rise>*>*:nth-child(3){animation-delay:.08s}
-  #main.rs-rise>*:nth-child(n+4),#main.rs-rise>*>*:nth-child(n+4){animation-delay:.12s}
-  @keyframes rsRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  #drawer:not([hidden]) .dp{animation:rsPush .42s var(--out) both}
-  @keyframes rsPush{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
-  .t2-sheet .pn{animation:rsSheet var(--spr-d) var(--spr) both}.t2-sheet .bg{animation:rsFade .3s ease-out both}
-  @keyframes rsSheet{from{transform:translateY(100%)}to{transform:none}}@keyframes rsFade{from{opacity:0}}
-  .rs-flash{animation:rsFlash 1.3s ease-out}
-  @keyframes rsFlash{0%{background:rgba(47,107,255,.42);box-shadow:inset 0 0 0 1px #5B8CFF,0 0 22px -4px rgba(47,107,255,.8)}100%{background:transparent;box-shadow:none}}
-  .rs-chip{position:absolute;right:56px;top:8px;font:800 16px/1 var(--f-display);color:#3DDC97;text-shadow:0 0 12px rgba(61,220,151,.7);pointer-events:none;animation:rsChip 1.2s var(--out) forwards;z-index:3}
-  @keyframes rsChip{0%{opacity:0;transform:translateY(8px) scale(.8)}15%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
-  .rs-live::before{animation:rsBreathe 1.8s ease-in-out infinite}@keyframes rsBreathe{50%{opacity:.35;transform:scale(.75)}}
-}
-.fz-row,.fz-lu li{position:relative}
-.rs-live{display:inline-flex;align-items:center;gap:6px;color:#FF6B6B!important}
-.rs-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#FF6B6B;box-shadow:0 0 10px #FF6B6B}
-
-/* rolling scoreboard digits */
-.rs-odo{display:inline-flex;height:1em;line-height:1em;overflow:hidden;vertical-align:top}
-.rs-odo .c{display:block;height:1em;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
-.rs-odo .c>span{display:block}
-.rs-odo .c>span>i{display:block;height:1em;font-style:normal}
-.fz-tm .fz-n.rs-has{line-height:1}
-
-/* skeleton loader utility */
-.rs-sk{display:block;height:54px;border-radius:13px;margin:0 0 8px;background:linear-gradient(100deg,rgba(18,36,70,.7) 30%,rgba(47,107,255,.22) 50%,rgba(18,36,70,.7) 70%);background-size:300% 100%;box-shadow:var(--row-edge)}
-@media (prefers-reduced-motion:no-preference){.rs-sk{animation:rsShim 1.3s linear infinite}@keyframes rsShim{from{background-position:100% 0}to{background-position:0 0}}}
 </style>
 <header class="mast">
   <div class="wrap mast-in">
@@ -5585,7 +5434,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1075 · Dec 13';</script>
+<script>const APP_BUILD='v1076 · Dec 13';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -5617,15 +5466,13 @@ const LOGO_ALIAS={'Army and Navy Academy':'Army-Navy','Central Union':'Central',
 const SCH_PL=Object.assign({"O'Farrell":"O'Farrell Charter"},LOGO_ALIAS),SCH_CAN=Object.fromEntries(Object.entries(SCH_PL).map(([a,b])=>[b,a]));
 /* other sections: logo addresses come from api/v1/sections/<id>/logos.json (MaxPreps mascot images, 96 px), loaded when that section is on screen */
 const SECLOGO={},SECLOGO_BUSY={},SECCOL={},SCH_SEC={};
-/* owner Dec 13: games list some out-of-section opponents under a short name; the section logo file spells them out */
-const SECL_ALIAS={'San Mateo Serra':'Junipero Serra',"The King's Academy":"King's Academy",'Mater Academy East':'Mater Academy East Las Vegas','SPXSMA':'St. Pius X-St. Matthias Academy','St. Jeanne de Lestonnac':'Saint Jeanne de Lestonnac Catholic School'};
 /* owner Dec 12: every school's card colour (api/v1/sections/<id>/colors.json, MaxPreps' own school colour, written by tools/sections/build_api.py; 'bw' = black-and-white)
    and its home section (SCH_SEC, filled as section players load), so a card shows its own school's logo and colour on any screen */
 function secLogos(id){if(SECLOGO[id]||SECLOGO_BUSY[id])return;SECLOGO_BUSY[id]=1;
   sxfetch('api/v1/sections/'+id+'/colors.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{SECCOL[id]=j.colors||{};if(Object.keys(SECCOL[id]).length&&typeof render==='function')render()}).catch(()=>{SECCOL[id]={}});
   sxfetch('api/v1/sections/'+id+'/logos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const m={};Object.entries(j.logos||{}).forEach(([n,q])=>{m[n]=j.base+q+'&width=96&height=96'});SECLOGO[id]=m;if(Object.keys(m).length&&typeof render==='function')render()}).catch(()=>{SECLOGO[id]={}})}
 const logoSec=()=>{try{const v=UI.view==='games'?UI.sb:UI.view==='league'?UI.psec:'';return v&&v!=='ALL'&&SECTIONS[v]?v:HOME_SEC}catch(_){return''}};
-const logoFor=s=>{const L=window.SCHOOL_LOGOS||{},c=logoSec(),sec=()=>{if(!c)return'';if(!SECLOGO[c]){secLogos(c);return''}return SECLOGO[c][s]||SECLOGO[c][SECL_ALIAS[s]]||''};
+const logoFor=s=>{const L=window.SCHOOL_LOGOS||{},c=logoSec(),sec=()=>{if(!c)return'';if(!SECLOGO[c]){secLogos(c);return''}return SECLOGO[c][s]||''};
   const own=()=>{const h=SCH_SEC[s];if(!h||h===c||h===HOME_SEC)return'';if(!SECLOGO[h]){secLogos(h);return''}return SECLOGO[h][s]||''};
   if(c&&c!==HOME_SEC)return sec()||own();return L[s]||L[LOGO_ALIAS[s]]||L[SCH_PL[s]]||L[String(s).replace(/[’‘`]/g,"'")]||L[SCH_PL[String(s).replace(/[’‘`]/g,"'")]]||sec()||own()};
 const secCol=s=>{const c=logoSec(),h=SCH_SEC[s];let v=(c&&SECCOL[c]&&SECCOL[c][s])||(h&&SECCOL[h]&&SECCOL[h][s]);if(!v&&h&&!SECLOGO[h])secLogos(h);return v?(v==='bw'?['#121417','#ffffff']:[v,'#ffffff']):null};
@@ -17435,120 +17282,6 @@ runInvite();
     if(a==='dSound'){try{localStorage.setItem('vs-snd',sndOn()?'off':'on')}catch(_){}if(sndOn())sndClock();render()}
   });
 
-})();
-</script>
-<script>/*@file js/96-restyle.js*/
-
-/* ---------- restyle preview (Dec 13): motion that answers the player ----------
-   The app redraws #main with innerHTML, so motion can't live on the old nodes. After each redraw this file compares
-   what is on screen with what was there before (same tab, same spot) and animates only what changed:
-   scores roll like a scoreboard, a player whose points went up flashes with a +N chip, the projected bar glides,
-   segmented controls slide their thumb from the old option to the new one, and the tab bar highlight slides.
-   Nothing animates on first load. Everything is skipped under prefers-reduced-motion. */
-(()=>{
-  const RM=matchMedia('(prefers-reduced-motion: reduce)');
-  /* one spring system (SPEC.md 6): a real damped spring turned into a CSS linear() easing */
-  const LIN=CSS.supports('animation-timing-function','linear(0, 1)');
-  function spring(k,c){let x=0,v=0,t=0;const dt=1/240,p=[0];
-    while(t<4){const a=-k*(x-1)-c*v;v+=a*dt;x+=v*dt;t+=dt;p.push(x);if(Math.abs(x-1)<6e-4&&Math.abs(v)<6e-3)break}
-    const n=48,o=[];for(let i=0;i<=n;i++)o.push(+p[Math.round(i/n*(p.length-1))].toFixed(4));o[n]=1;
-    return {ease:LIN?`linear(${o.join(',')})`:'cubic-bezier(.2,.9,.25,1.12)',dur:Math.round(t*1000)}}
-  const SP={snappy:spring(420,32),bouncy:spring(260,17),gentle:spring(170,24),soft:spring(120,20)};
-  document.documentElement.style.setProperty('--spr',SP.bouncy.ease);
-  document.documentElement.style.setProperty('--spr-d',SP.bouncy.dur+'ms');
-  window.RS_SP=SP;
-  /* headline blur-in: split by word, then letter, 28 ms apart */
-  function blurIn(el){const txt=el.textContent;if(!txt.trim())return;
-    if(el.dataset.rsSplit!==txt){el.innerHTML=txt.split(/(\s+)/).map(w=>/^\s+$/.test(w)?w:'<span class="w">'+[...w].map(c=>'<span>'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>').join('')+'</span>').join('');el.dataset.rsSplit=txt}
-    el.querySelectorAll('.w>span').forEach((s,i)=>s.animate([{opacity:0,filter:'blur(14px)',transform:'translateY(.18em) skewX(-8deg)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)',fill:'both',delay:i*28}))}
-  const main=document.getElementById('main');if(!main)return;
-  const last=new Map(),segPos=new Map();
-  let view=location.hash,fresh=true;
-  const num=t=>{const m=String(t).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN};
-  const valOf=el=>el.dataset.rsv!=null?el.dataset.rsv:el.textContent.trim();
-
-  /* rolling digits: each digit column slides from its old digit to its new one, right-most first */
-  function roll(el,from,to){
-    const ch=[...to],old=[...from].reverse();
-    el.classList.add('rs-has');el.dataset.rsv=to;el.setAttribute('aria-label',to);
-    el.innerHTML=`<span class="rs-odo" aria-hidden="true">${ch.map(c=>/\d/.test(c)?'<span class="c"><span>'+'0123456789'.split('').map(d=>'<i>'+d+'</i>').join('')+'</span></span>':'<span>'+c+'</span>').join('')}</span>`;
-    const cols=[...el.querySelectorAll('.c>span')],n=cols.length;
-    let k=0;const rev=ch.slice().reverse();let oi=0;const starts=[];
-    for(const c of rev){if(/\d/.test(c)){let od=old[oi];starts.push(/\d/.test(od||'')?+od:0)}oi++}
-    starts.reverse();
-    cols.forEach((s,i)=>{s.style.transition='none';s.style.transform=`translateY(${-starts[i]}em)`});
-    void el.offsetWidth;
-    ch.filter(c=>/\d/.test(c)).forEach((d,i)=>{const s=cols[i];s.style.transition=`transform ${SP.gentle.dur+300}ms ${SP.gentle.ease}`;s.style.transitionDelay=(n-1-i)*70+'ms';s.style.transform=`translateY(${-d}em)`});
-  }
-  const bump=el=>{el.classList.remove('rs-bump');void el.offsetWidth;el.classList.add('rs-bump')};
-
-  const ROLL='.fz-tm .fz-n, .sx-n, .me5-st b';
-  const BUMP='.t2-tm>b, .fz-pj';
-  function sweep(){
-    const v=location.hash||'#';
-    if(v!==view){view=v;fresh=true;enter()}
-    const anim=!fresh&&!RM.matches;
-    /* scores */
-    main.querySelectorAll(ROLL).forEach((el,i)=>{const k=v+'|r|'+i,t=valOf(el),o=last.get(k);
-      if(anim&&o!=null&&o!==t&&!isNaN(num(o))&&!isNaN(num(t)))roll(el,o,t);last.set(k,t)});
-    main.querySelectorAll(BUMP).forEach((el,i)=>{const row=el.closest('.fz-row,.t2-gm'),id=row&&(row.dataset.id||row.textContent.slice(0,24));
-      const k=v+'|b|'+(id||i),t=num(el.firstChild?el.firstChild.textContent:el.textContent),o=last.get(k);
-      if(anim&&o!=null&&!isNaN(t)&&t!==o){bump(el);
-        if(t>o&&el.classList.contains('fz-pj')&&row){row.classList.remove('rs-flash');void row.offsetWidth;row.classList.add('rs-flash');
-          const c=document.createElement('span');c.className='rs-chip';c.textContent='+'+(Math.round((t-o)*10)/10).toFixed(1);row.appendChild(c);setTimeout(()=>c.remove(),1300)}}
-      if(!isNaN(t))last.set(k,t)});
-    /* projected bar glides from where it was */
-    main.querySelectorAll('.fz-pb i').forEach((el,i)=>{const k=v+'|pb|'+i,t=el.style.width,o=last.get(k);
-      if(anim&&o&&o!==t)el.animate([{width:o},{width:t}],{duration:SP.soft.dur,easing:SP.soft.ease});last.set(k,t)});
-    /* live games get a breathing dot */
-    main.querySelectorAll('.t2-mt b.up').forEach(b=>{if(/^(Q[1-4]|OT|Half|Live|\d+(st|nd|rd|th))/i.test(b.textContent.trim()))b.classList.add('rs-live')});
-    segs(anim);
-    fresh=false;
-  }
-
-  /* segmented controls: one thumb that slides from the last selected option */
-  const SEG='.t2-tabs,.t2-pos,.t2-wks,.pksc,.lk-seg,.wks';
-  const isOn=b=>b.getAttribute('aria-pressed')==='true'||b.getAttribute('aria-selected')==='true'||b.classList.contains('on');
-  function segs(anim){
-    document.querySelectorAll(SEG).forEach((box,i)=>{
-      const on=[...box.children].find(b=>b.tagName==='BUTTON'&&isOn(b));if(!on)return;
-      box.classList.add('rs-seg');
-      let th=box.querySelector(':scope>.rs-th');if(!th){th=document.createElement('i');th.className='rs-th';th.setAttribute('aria-hidden','true');box.prepend(th)}
-      const p={x:on.offsetLeft,y:on.offsetTop,w:on.offsetWidth,h:on.offsetHeight},k=location.hash+'|s|'+(box.className.split(' ')[0])+'|'+i,o=segPos.get(k);
-      const set=q=>{th.style.width=q.w+'px';th.style.height=q.h+'px';th.style.transform=`translate(${q.x}px,${q.y}px)`};
-      if(anim&&o&&(o.x!==p.x||o.w!==p.w)){th.style.transition='none';set(o);void th.offsetWidth;th.style.transition='';set(p)}
-      else{th.style.transition='none';set(p);void th.offsetWidth;th.style.transition=''}
-      segPos.set(k,p);
-    });
-  }
-
-  /* tab change: headline sharpens in, cards rise in */
-  function enter(){
-    if(RM.matches)return;
-    const t=document.querySelector('.mast-ttl');if(t)requestAnimationFrame(()=>blurIn(t));
-    main.classList.remove('rs-rise');void main.offsetWidth;main.classList.add('rs-rise');
-    clearTimeout(enter.h);enter.h=setTimeout(()=>main.classList.remove('rs-rise'),700);
-    tabbar();
-  }
-
-  /* bottom tab bar: a highlight that slides to the current tab */
-  function tabbar(){
-    const nav=document.querySelector('nav.tabs');if(!nav)return;
-    const cur=nav.querySelector('a[aria-current="page"]');
-    let tp=nav.querySelector(':scope>.rs-tp');
-    if(!tp){tp=document.createElement('span');tp.className='rs-tp';tp.setAttribute('aria-hidden','true');nav.prepend(tp);nav.classList.add('rs-tb');tp.style.transition='none'}
-    if(!cur||cur.classList.contains('tab-play')||getComputedStyle(nav).position!=='fixed'){tp.style.opacity=0;return}
-    tp.style.opacity=1;tp.style.width=(cur.offsetWidth-8)+'px';tp.style.left='4px';tp.style.transform=`translateX(${cur.offsetLeft}px)`;
-    requestAnimationFrame(()=>{tp.style.transition=''});
-  }
-
-  let q=0;const later=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{sweep()}catch(_){}})};
-  new MutationObserver(later).observe(main,{childList:true,subtree:true,characterData:true});
-  const nav=document.querySelector('nav.tabs');
-  if(nav)new MutationObserver(()=>requestAnimationFrame(tabbar)).observe(nav,{attributes:true,subtree:true,attributeFilter:['aria-current','class']});
-  addEventListener('resize',()=>{segs(false);tabbar()});
-  later();setTimeout(tabbar,400);
-  window.rsSkeleton=(el,n=4)=>{if(el)el.innerHTML='<span class="rs-sk"></span>'.repeat(n)};   /* utility for loading states */
 })();
 </script>
 </body></html>

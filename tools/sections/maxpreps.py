@@ -20,6 +20,14 @@ import collections, datetime, hashlib, json, os, random, re, time, urllib.error,
 BASE = 'https://www.maxpreps.com'
 UA = 'VARSITY-collector/1.0 (+%s)' % os.environ.get('VARSITY_CONTACT', 'https://github.com/ariborkar-bot/varsity')
 NEXT_RE = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
+class _Redirect308(urllib.request.HTTPRedirectHandler):
+    """Python 3.9's urllib follows 301/302/303/307 but not 308 (Permanent Redirect), which MaxPreps now sends for some moved pages."""
+    def http_error_308(self, req, fp, code, msg, headers):
+        return self.http_error_301(req, fp, 301, msg, headers)
+
+
+urllib.request.install_opener(urllib.request.build_opener(_Redirect308))
+
 TEAM_URL_RE = re.compile(r'^https://www\.maxpreps\.com/[a-z]{2}/[a-z0-9-]+/[a-z0-9-]+/(football|basketball)/$')
 UUID_RE = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
 

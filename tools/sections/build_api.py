@@ -98,7 +98,7 @@ def build_sport(sec, sport, out):
 
 def build_players(sec_id, sport, src, out, rosters=None, schools=None):
     """players.json: every player by fantasy points (all of them when TOP is None), as arrays [name, school, pos, games, fp, v1, v2 ...] in `keys` order (smaller than objects).
-    Basketball (v494) also lists every rostered player with no box-score line yet (0 games), so every team has its roster from day one,
+    Both sports also list every rostered player with no box-score line yet (0 games), so every team has its roster from day one;
     with PG/SG/SF/PF/C from the roster (rosters.basketball_team_pos, the San Diego rule)."""
     p = os.path.join(src, '%s.%s.json' % (sec_id, sport))
     pl = json.load(open(p, encoding='utf-8'))['players'] if os.path.exists(p) else {}
@@ -106,11 +106,12 @@ def build_players(sec_id, sport, src, out, rosters=None, schools=None):
     # rosters (rosters.py): real positions, class year and the full name. Without one the position is guessed from the stats, as before.
     rp = os.path.join(rosters or '', '%s.%s.json' % (sec_id, sport))
     R = json.load(open(rp, encoding='utf-8'))['players'] if rosters and os.path.exists(rp) else {}
-    if sport == 'bb':
-        names = schools or {}
-        for cid, r in R.items():
-            if cid not in pl and names.get(r[3]) and not is_fake(r[0], names[r[3]]):
-                pl[cid] = {'n': r[0], 's': names[r[3]], 'i': r[3], 'g': 0, 't': {}, 'gl': {}}
+    # every rostered player with no box-score line yet (0 games) is listed too: basketball since v494, football since Dec 12 (owner: every
+    # rostered player gets a card; the overall engine gives an 11-man one 45 until he has stats)
+    names = schools or {}
+    for cid, r in R.items():
+        if cid not in pl and names.get(r[3]) and not is_fake(r[0], names[r[3]]):
+            pl[cid] = {'n': r[0], 's': names[r[3]], 'i': r[3], 'g': 0, 't': {}, 'gl': {}}
     # fake rows ('null Player #0', '_ TEAM', 'Team Stats') are never players in the app (owner Dec 7). The roster's full name wins as before (a
     # real roster name rescues a 'Player #21' box line); a fake roster name decides even when the box shows it shortened ('T. Stats').
     # Their numbers are real team numbers (team rushing, a tackle by an unnamed player), so they go to teamx: school -> season totals,
@@ -171,9 +172,7 @@ def build_weekly(sec_id, sport, rows, keys, base, teamx=None, alias=None):
     ki = {k: i for i, k in enumerate(keys)}
     out = []
     for fp, e, t, cid in rows:
-        gl = e.get('gl') or {}
-        if not gl and sport != 'bb':
-            continue
+        gl = e.get('gl') or {}   # a rostered player with no games yet is listed with an empty game log
         games = []
         for gid in sorted(gl, key=lambda x: (gl[x][0], x)):
             d, opp, st = gl[gid]

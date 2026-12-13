@@ -108,7 +108,7 @@ for f in glob.glob('api/v1/sections/*/fb/teams.json') + glob.glob('data/sections
     if f.endswith('index.json'): continue
     sec_ = f.split('/')[3] if f.startswith('api') else os.path.basename(f)[:-5]
     for t in json.load(open(f)).get('teams' if f.startswith('api') else 'schools') or []:
-        if _NM.search('%s | %s' % (t.get('division') or '', t.get('league') or '')): NON11.add(t['id']); NON11_NAME[sec_].add(low(t['name']))
+        if _NM.search('%s | %s' % (t.get('division') or '', t.get('league') or '')) or t.get('size') in (6, 8, 9): NON11.add(t['id']); NON11_NAME[sec_].add(low(t['name']))
 def pctiles(v):
     v = np.asarray(v, float); s = np.sort(v)
     return (np.searchsorted(s, v, 'left') + np.searchsorted(s, v, 'right')) / 2 / len(v)
@@ -286,6 +286,10 @@ for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
             if new[k][0] == 99 and k not in top: new[k][0] = 98   # owner Dec 6: no unearned 99s left over from players without a target
         OVR['fb'] = new; final = {k: v[0] for k, v in new.items()}
     else:
+        # owner Dec 12: a rostered 11-man player with no box-score stats (his school entered none) still gets a card, at the lowest overall (45)
+        nostat = [p['key'] for p in d['players'] if not p['g'] and p['key'] not in final]
+        final.update({k: 45 for k in nostat})
+        if nostat: print(sec, 'rostered players with no stats, set to 45:', len(nostat), flush=True)
         json.dump({'ovr': final, 'end': end}, open('ovr/%s.json' % sec, 'w'), separators=(',', ':'))
     ch = [final[k] - live[k] for k in final if live.get(k)]
     RUN['sections'][sec] = CL.section_report(final, prev, d, MAX99(len(final)), latest)

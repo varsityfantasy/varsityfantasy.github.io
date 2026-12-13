@@ -4418,7 +4418,7 @@ body.t2-lock{overflow:hidden}
 .pwk-r.top .pwk-n,.pwk-r.top .pwk-p b{color:var(--accent)}
 .pwk-r.top .pwk-p b{font-size:26px}
 .pwk-r:focus-visible{outline:2px solid var(--bar);outline-offset:-2px;border-radius:8px}
-/* Dec 13 (owner): Players tab look. The tall italic title glows; the top 3 are signed trading cards; the rows start at #4 with big white ranks, no avatar. */
+/* Dec 13 (owner): Players tab look. The tall italic title glows; the top 4 are signed trading cards; the list below still starts at #1 with big white ranks, no avatar. */
 .head:has(+.t2-pl) h2{font:900 italic 52px/.86 var(--f-display);text-transform:uppercase;color:var(--ink);text-shadow:0 0 22px rgba(61,123,255,.7),0 0 3px rgba(200,225,255,.6)}
 .head:has(+.t2-pl) h2::after{display:none}
 .t2c-row{display:flex;gap:12px;margin:6px 0 4px;padding:4px 0 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -4427,6 +4427,7 @@ body.t2-lock{overflow:hidden}
 .t2c.g{--fr:linear-gradient(150deg,#FFF1B8,#FFC23D 30%,#9C6B00 60%,#FFE07A 85%);--fg:rgba(255,194,61,.42)}
 .t2c.s{--fr:linear-gradient(150deg,#FFFFFF,#AEB9CC 35%,#5D687C 65%,#E5EBF5);--fg:rgba(190,205,230,.2)}
 .t2c.b{--fr:linear-gradient(150deg,#FFD2A8,#C9733A 35%,#6B3412 65%,#F0A56A);--fg:rgba(217,137,75,.22)}
+.t2c.p{--fr:linear-gradient(150deg,#D6E6FF,#5A86D6 35%,#1E3566 65%,#AFC9F5);--fg:rgba(61,123,255,.2)}
 .t2c-in{position:relative;display:block;width:100%;height:100%;border-radius:10px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--c1) 85%,#fff 8%) 0%,color-mix(in srgb,var(--c1) 45%,#05070D) 55%,#05070D 100%)}
 .t2c-in::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px)}
 .t2c.g .t2c-in::after{content:"";position:absolute;inset:0;background:conic-gradient(from 210deg at 75% 20%,transparent,rgba(91,228,228,.22),rgba(176,124,255,.2),rgba(255,194,61,.24),transparent);mix-blend-mode:screen;pointer-events:none}
@@ -4437,7 +4438,7 @@ body.t2-lock{overflow:hidden}
 .t2c-ov small{display:block;margin-top:2px;font:600 10px/1 var(--f-body);letter-spacing:.08em;color:rgba(255,255,255,.75)}
 .t2c-ov i{display:block;margin-top:6px;padding-top:3px;border-top:1px solid rgba(255,255,255,.25);font:600 11px/1.2 var(--f-body);font-style:normal}
 .t2c-st{position:absolute;right:-2px;top:2px;width:74px;height:74px;transform:rotate(-10deg)}
-.t2c.s .t2c-st{transform:rotate(9deg)}.t2c.b .t2c-st{transform:rotate(-6deg)}
+.t2c.s .t2c-st{transform:rotate(9deg)}.t2c.b .t2c-st{transform:rotate(-6deg)}.t2c.p .t2c-st{transform:rotate(7deg)}
 .t2c-st svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:3;opacity:.95}
 .t2c-st svg .t{stroke-width:1}.t2c-st svg .m{stroke-width:1.6}
 .t2c-st svg text{fill:var(--ink);stroke:none;font:900 italic 11.5px var(--f-display);letter-spacing:1.6px}
@@ -4445,12 +4446,13 @@ body.t2-lock{overflow:hidden}
 .t2c-st i.on{opacity:1}
 .t2c-st i.raw{opacity:.9;background:no-repeat center/contain;filter:grayscale(1) brightness(1.6);border-radius:50%}
 .t2c-sig{position:absolute;left:10px;top:88px;max-width:146px;transform:rotate(-7deg);transform-origin:left center;font:400 25px/1 'Mr Dafoe',cursive;color:#F2F5FB;white-space:nowrap;overflow:hidden;text-shadow:0 0 1px rgba(0,0,0,.5)}
-.t2c.g .t2c-sig{color:#FFE6A0;text-shadow:0 0 12px rgba(255,194,61,.55)}.t2c.b .t2c-sig{color:#F6D2B4}
-.t2c-bd{position:absolute;right:12px;top:118px;z-index:2;display:flex;align-items:center;gap:3px;padding:3px 7px 2px;border-radius:3px;font:900 italic 15px/1 var(--f-display);font-style:italic;box-shadow:0 0 0 1.5px rgba(5,7,13,.6),0 4px 10px rgba(0,0,0,.5)}
+.t2c.g .t2c-sig{color:#FFE6A0;text-shadow:0 0 12px rgba(255,194,61,.55)}.t2c.b .t2c-sig{color:#F6D2B4}.t2c.p .t2c-sig{color:#CFE0FF}
+.t2c-bd{position:absolute;right:10px;top:112px;white-space:nowrap;z-index:2;display:flex;align-items:center;gap:3px;padding:3px 7px 2px;border-radius:3px;font:900 italic 13px/1 var(--f-display);font-style:italic;box-shadow:0 0 0 1.5px rgba(5,7,13,.6),0 4px 10px rgba(0,0,0,.5)}
 .t2c-bd svg{width:12px;height:12px}
 .t2c.g .t2c-bd{color:var(--accent-ink);background:linear-gradient(120deg,#FFF1B8,#FFC23D 45%,#E0A100 70%,#FFE48A)}
 .t2c.s .t2c-bd{color:#151A24;background:linear-gradient(120deg,#fff,#B9C3D4 50%,#EEF2F8)}
 .t2c.b .t2c-bd{color:#2A1406;background:linear-gradient(120deg,#FFD9B5,#D9894B 50%,#F3B27E)}
+.t2c.p .t2c-bd{color:#0B1A38;background:linear-gradient(120deg,#E3EEFF,#7FA6EA 50%,#C9DBFA)}
 .t2c-pl{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;background:linear-gradient(180deg,rgba(5,7,13,0),rgba(5,7,13,.9) 28%)}
 .t2c-nm{display:block;font:900 italic 25px/.86 var(--f-display);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t2c.g .t2c-nm{text-shadow:0 0 18px rgba(61,123,255,.7),0 0 3px rgba(200,225,255,.6)}
@@ -5490,7 +5492,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1077 · Dec 13';</script>
+<script>const APP_BUILD='v1078 · Dec 13';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -12638,7 +12640,7 @@ function listHTML(){
   if(!rows.length&&UI.psec!=='ALL'&&!(UI.psec==='ALL'?allPl():vpl()).some(p=>secOfPlayer(p)===UI.psec))return `<p class="empty">Players for the ${esc(SECTIONS[UI.psec].full)} are coming soon. Pick All of ${esc(STATES[secSt(UI.psec)])} to see everyone.</p>`;
   if(!rows.length)return `<p class="empty">No players match these filters yet. Players appear here after they join and their games are reported.</p>`;
   const shown=UI.more?Math.max(8,+UI.more||8):8,vis=rows.slice(0,shown),q=UI.q.trim();
-  const hero=!q&&vis.length?vis.slice(0,3):null,rest=hero?vis.slice(3):vis;   /* Dec 13 (owner): the top 3 are trading cards, the rows start at #4 */
+  const hero=!q&&vis.length?vis.slice(0,4):null,rest=vis;   /* Dec 13 (owner): the top 4 are trading cards on top; the list still starts at #1 */
   const left=rows.length-shown,more=rows.length>8?`<div class="t2-more">${left>0?`<button class="btn ghost sm" data-act="more">Show ${Math.min(10,left)} more (${fmtK(left)} left)</button>`:''}${shown>8?`<button class="btn ghost sm" data-act="less">Show less</button>`:''}</div>`:'';
   return (hero?t2Hero(hero):'')+`<div class="t2-sh"><h2>${q?'Search results':UI.pos==='ALL'?'Top overall':'Top '+esc(FLABEL[UI.pos]||UI.pos)}</h2>${t2Sort()}</div>`+(rest.length?`<ol class="t2-pr">${rest.map(t2Row).join('')}</ol>`:'')+more;
 }
@@ -12791,8 +12793,10 @@ const t2Pw=p=>{const r=potwRank(p);return r?`<em class="t2-potw${r===1?' g':''}"
 let _t2R=null;
 const t2Up=p=>{if(UI.scope!=='season'||UI.rank==='ovr'||secTot(vsec()))return '';const D=sxData();if(!_t2R||_t2R.d!==D)_t2R={d:D,s:new Set([...D.form].sort((a,b)=>b.d-a.d).filter(x=>x.d>0).slice(0,5).map(x=>x.p.key))};
   return _t2R.s.has(p.key)?'<i class="t2-up" role="img" aria-label="On the rise" title="On the rise: last 3 games above his earlier average"><svg viewBox="0 0 12 12"><path d="M6 2.2l4.2 6.3H1.8z"/></svg></i>':''};
-/* Dec 13 (owner): the top 3 are signed trading cards (gold, silver, bronze frame): overall, signature, school stamp, the latest opponent, trend, fantasy pts + the 2 biggest season stats, and a POTW / 1-of badge. The list below starts at #4. */
-const T2SAB={passYd:'P YDS',passTD:'P TD',rushYd:'R YDS',rushTD:'R TD',rec:'REC',recYd:'YDS',recTD:'TD',tkl:'TKL',sack:'SACK',dInt:'INT',tfl:'TFL',pbu:'PBU',fgm:'FG',xpm:'XP',reb:'REB',ast:'AST',stl:'STL',blk:'BLK',tpm:'3PM'},T2MT=['g','s','b'],T2INK=['#FFC23D','#E6ECF6','#E89A5E'];
+/* Dec 13 (owner): the top 4 are signed trading cards (gold, silver, bronze frame): overall, signature, school stamp, the latest opponent, trend, fantasy pts + the 2 biggest season stats, and a POTW / found badge (card #N has N copies in packs). The list below still starts at #1. */
+const T2SAB={passYd:'P YDS',passTD:'P TD',rushYd:'R YDS',rushTD:'R TD',rec:'REC',recYd:'YDS',recTD:'TD',tkl:'TKL',sack:'SACK',dInt:'INT',tfl:'TFL',pbu:'PBU',fgm:'FG',xpm:'XP',reb:'REB',ast:'AST',stl:'STL',blk:'BLK',tpm:'3PM'},T2MT=['g','s','b','p'],T2INK=['#FFC23D','#E6ECF6','#E89A5E','#9FC2FF'];
+/* owner Dec 13: card #N has N copies in packs across the whole app; the badge counts how many have been pulled. Pull counts aren't tracked yet, so 0 until packs drop them. */
+const t2Found=(p,i)=>Math.min(i+1,+((window.T2FOUND||{})[p.key])||0);
 function t2Opp(sc){try{const gs=((GAMES&&GAMES.games)||[]).filter(g=>g.h===sc||g.a===sc).sort((a,b)=>a.d<b.d?-1:1),d=gs.filter(gDone),g=d[d.length-1]||gs[0];return g?String(g.h===sc?g.a:g.h).replace(/\s+High( School)?$/i,''):''}catch(_){return''}}
 function t2Stk(im){const s=im.getAttribute('src'),d=im.nextElementSibling;if(!d)return;let R=VBCUT[s];if(R===undefined){try{R=vbCutPx(im)}catch(_){R=null}VBCUT[s]=R}
   if(R&&R.u){d.style.webkitMaskImage=d.style.maskImage='url('+R.u+')';d.classList.add('on')}else{d.style.backgroundImage='url('+s+')';d.classList.add('raw')}}
@@ -12800,7 +12804,7 @@ const t2Card=(x,i)=>{const p=x.p,G=(p.games||[]).filter(g=>g&&g.stat),S={},o=ovr
   G.forEach(g=>{for(const q in g.stat)if(T2SAB[q])S[q]=(S[q]||0)+(+g.stat[q]||0)});
   const top=Object.keys(S).filter(q=>S[q]>0).sort((a,b)=>Math.abs(S[b]*(PTS[b]||1))-Math.abs(S[a]*(PTS[a]||1))).slice(0,2);
   const v=G.map(g=>pts(g.stat)),dl=v.length>1?v[v.length-1]-v.slice(0,-1).reduce((a,b)=>a+b,0)/(v.length-1):0,ink=T2INK[i];
-  const bd=i===0&&potwRank(p)===1?`<em class="t2c-bd potw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v3a4 4 0 0 1-8 0zM7 9.5h2v2.5H7zM5 13.5h6V15H5zM4 3H1.5a2.5 2.5 0 0 0 2.5 3M12 3h2.5A2.5 2.5 0 0 1 12 6" fill="currentColor"/></svg>POTW</em>`:`<em class="t2c-bd">1/${i+1}</em>`;
+  const fd=t2Found(p,i),bd=i===0&&potwRank(p)===1?`<em class="t2c-bd potw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v3a4 4 0 0 1-8 0zM7 9.5h2v2.5H7zM5 13.5h6V15H5zM4 3H1.5a2.5 2.5 0 0 0 2.5 3M12 3h2.5A2.5 2.5 0 0 1 12 6" fill="currentColor"/></svg>POTW</em>`:`<em class="t2c-bd" title="${i+1} of this card exist in packs across Varsity">${fd}/${i+1} found</em>`;
   const stamp=u?`<span class="t2c-st" aria-hidden="true" style="--ink:${ink}"><svg viewBox="0 0 100 100"><defs><path id="t2rp${i}" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="43.5" class="t"/><circle cx="50" cy="50" r="29" class="m"/><text><textPath href="#t2rp${i}">${esc(String(p.school).toUpperCase())} ★ VARSITY ★ WEEK ${CURW()} ★</textPath></text></svg><img src="${u}" alt="" hidden onload="t2Stk(this)"><i></i></span>`:'';
   return `<button type="button" class="t2c ${T2MT[i]}" style="--c1:${esc(c[0])}" data-act="player" data-id="${esc(p.key)}" aria-label="#${x.rank} ${esc(n)}, ${esc(p.school||'')}, ${t2V(x)} ${t2Lab()}"><span class="t2c-in">
     <span class="t2c-jn" aria-hidden="true">${x.rank}</span>${stamp}
@@ -12809,7 +12813,7 @@ const t2Card=(x,i)=>{const p=x.p,G=(p.games||[]).filter(g=>g&&g.stat),S={},o=ovr
     <span class="t2c-pl"><b class="t2c-nm">${esc(k>0?n.slice(0,k):n)}${k>0?'<br>'+esc(n.slice(k+1)):''}</b>
       <span class="t2c-sc">${VCK(p.name,p.school)}<span class="h">${esc(p.school||'')}</span>${op?`<span class="vs">vs ${esc(op)}${dl>0.05?`<em class="up">▲ ${f1(dl)}</em>`:''}</span>`:''}</span>
       <span class="t2c-sr"><span><b>${t2V(x)}</b><small>${UI.rank==='ovr'?'OVR':'FPTS'}</small></span>${top.map(q=>`<span><b>${S[q]>=1000?(Math.round(S[q]/100)/10)+'K':Math.round(S[q]*10)/10}</b><small>${T2SAB[q]}</small></span>`).join('')}</span></span></span></button>`};
-const t2Hero=L=>`<div class="t2c-row">${L.slice(0,3).map(t2Card).join('')}</div>`;
+const t2Hero=L=>`<div class="t2c-row">${L.slice(0,4).map(t2Card).join('')}</div>`;
 const t2Row=x=>{const p=x.p,on=UI.cmp.includes(p.key);return `<li class="t2-r"><button type="button" class="t2-rm" data-act="player" data-id="${esc(p.key)}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span><span class="t2-nm"><b><span>${esc(p.name)}</span>${VCK(p.name,p.school)}${CHRING(p)}${t2Pw(p)}</b><small>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</small></span><span class="t2-pt"><span class="v">${t2Up(p)}${t2V(x)}</span><small>${t2Lab()}</small></span></button><button type="button" class="t2-cmp" data-act="t2cmp" data-id="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take '+esc(p.name)+' out of compare':'Compare '+esc(p.name)}"><i>${t2ic(on?'check':'plus',2.4)}</i></button></li>`};
 const t2Sort=()=>{const o=[['total','Total pts'],...(GAME_L==='Game'?[['pg','Per game']]:[]),['prev',GAME_L==='Game'?'Last game':'Last week'],['ovr','Overall']].filter(x=>x[0]!=='prev'||!secTot(vsec()));
   return `<label class="t2-sort"><select data-act="t2rank" aria-label="Rank by">${o.map(([v,l])=>`<option value="${v}"${UI.rank===v?' selected':''}>${l}</option>`).join('')}</select>${t2ic('caret',2.4)}</label>`};

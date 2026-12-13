@@ -278,3 +278,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1075: Sleeper-style restyle: dark night header with big italic titles, neon glass panels, 3D field floors, glowing tab bar and segment thumbs, rolling scores, live scoring flash, win-odds bar, press feedback; real logos for out-of-section opponents (cards unchanged)
 - v1076: Undo v1075 restyle (owner): back to the turf header and previous look
 - v1077: Players tab: top 3 are signed trading cards (gold/silver/bronze frame, OVR, signature, school stamp, opponent, trend, POTW and 1/2 1/3 badges); rows start at #4 with big white ranks and no avatar
+- v1078: Players tab: top 4 are trading cards (4th steel-blue); badges show POTW or N/N found (card #N has N copies in packs, count 0 until packs drop them); list below starts at #1 again

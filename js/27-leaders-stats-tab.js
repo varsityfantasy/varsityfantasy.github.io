@@ -90,7 +90,7 @@ function listHTML(){
   if(!rows.length&&UI.psec!=='ALL'&&!(UI.psec==='ALL'?allPl():vpl()).some(p=>secOfPlayer(p)===UI.psec))return `<p class="empty">Players for the ${esc(SECTIONS[UI.psec].full)} are coming soon. Pick All of ${esc(STATES[secSt(UI.psec)])} to see everyone.</p>`;
   if(!rows.length)return `<p class="empty">No players match these filters yet. Players appear here after they join and their games are reported.</p>`;
   const shown=UI.more?Math.max(8,+UI.more||8):8,vis=rows.slice(0,shown),q=UI.q.trim();
-  const hero=!q&&vis.length?vis.slice(0,3):null,rest=hero?vis.slice(3):vis;   /* Dec 13 (owner): the top 3 are trading cards, the rows start at #4 */
+  const hero=!q&&vis.length?vis.slice(0,4):null,rest=vis;   /* Dec 13 (owner): the top 4 are trading cards on top; the list still starts at #1 */
   const left=rows.length-shown,more=rows.length>8?`<div class="t2-more">${left>0?`<button class="btn ghost sm" data-act="more">Show ${Math.min(10,left)} more (${fmtK(left)} left)</button>`:''}${shown>8?`<button class="btn ghost sm" data-act="less">Show less</button>`:''}</div>`:'';
   return (hero?t2Hero(hero):'')+`<div class="t2-sh"><h2>${q?'Search results':UI.pos==='ALL'?'Top overall':'Top '+esc(FLABEL[UI.pos]||UI.pos)}</h2>${t2Sort()}</div>`+(rest.length?`<ol class="t2-pr">${rest.map(t2Row).join('')}</ol>`:'')+more;
 }

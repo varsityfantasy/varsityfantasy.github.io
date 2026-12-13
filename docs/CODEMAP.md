@@ -60,15 +60,15 @@ classes: .t2* (257), .pwk* (20), .hb* (15), .lg* (11), .ou* (10), .tkp* (10), .f
 ## css/18-me-tab.css (48 KB)
 classes: .me5* (118), .lg5* (80), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), .lad* (23), .bxs* (21), .btn* (20), .chip* (17), .mdc* (17), .card* (15), .me* (14), .tm* (14)
 
-## css/19-minigames-shop-polish.css (19 KB)
-classes: .mg* (124), .bt* (44), .pw* (31), .rc* (27), .mk* (21), .me* (17), .sim* (15), .row* (15), .chip* (14), .cmp* (13), .pr* (12), .btn* (11), .fg* (10), .fc* (10)
+## css/19-minigames-shop-polish.css (24 KB)
+classes: .mg* (124), .bt* (44), .pw* (31), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .sim* (15), .row* (15), .chip* (14), .cmp* (13), .pr* (12)
 
 ## js/94-opening-animation.js (13 KB)
 _alpha map of the logo, used to keep only the triangles that touch the diamond_
 __introScene
 
-## js/01-core-logos-sections.js (30 KB)
-$, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
+## js/01-core-logos-sections.js (31 KB)
+$, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, secCol, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
 
 ## js/02-section-map-schools.js (30 KB)
 _every player in the country: San Diego plus each section loaded so far_
@@ -98,8 +98,8 @@ fcLock, fcRedraw, fcViewSheet, fcAutoLock, fcClosedHTML, fcHTML, myPKL, pklOf, p
 ## js/09-cosmetics-catalog.js (31 KB)
 METALS, SOLID_NC, THEMES, COINS, ICONS, WALKUPS, LINEUPS, SIM_SKINS, SHARE, CREST_SHAPES, BH_K, ITEM, COS_K, PACKS, _lkN, lkArt
 
-## js/10-cosmetics-cards.js (30 KB)
-invOf, invHas, cosOwnCount, _cosT, SET_IDS, cosEarned, ncLift, ncLiftAll, cosStyle, cbCls, bdgHTML, titleOf, itemSp, cosApplyRoot, coinIc, crestHTML, crestOr, lineupCls, simSkin, jerseyStyle, shCss, shareDraw, walkupOf, walkupFx, isCos, invLeft, invBonus, giftPacks, streakPacks, freePacks, rollRarity, CARD_PCT, BOOST_N, cardRoll, PCT_NOTE, _pnSess, _cp, cardPools, secSchoolPl, OVR_BANDS, ovrR, pcBand, bandGrp, bandPick, cardPut, _cof, cardsOf, specCap, cardVers, duoRar, pcSync, cardR, cardPct, SPC_R, SPEC, ARC_OLD, SPC_PACK, specRaw, specProp, specTeam, arcBonus, spcLine, _sp25, specPool, specRoll
+## js/10-cosmetics-cards.js (33 KB)
+invOf, invHas, cosOwnCount, _cosT, SET_IDS, cosEarned, ncLift, ncLiftAll, cosStyle, cbCls, bdgHTML, titleOf, itemSp, cosApplyRoot, coinIc, crestHTML, crestOr, lineupCls, simSkin, jerseyStyle, shCss, shareDraw, walkupOf, walkupFx, isCos, invLeft, invBonus, giftPacks, streakPacks, freePacks, rollRarity, CARD_PCT, BOOST_N, cardRoll, PCT_NOTE, _pnSess, _cp, cardPools, CIDX, cidxLoad, cidxSec, cidxByKey, PK_SC, pkScope, _pp, packPools, cidxOwned, pkScopeName, secSchoolPl, OVR_BANDS, ovrR, pcBand, bandGrp, _bpC, bandPick, cardPut, _cof, cardsOf, specCap, cardVers, duoRar, pcSync, cardR, cardPct, SPC_R, SPEC, ARC_OLD, SPC_PACK, specRaw, specProp, specTeam, arcBonus, spcLine, _sp25, specPool, specRoll
 
 ## js/11-duos-parlays-achievements.js (30 KB)
 rollSpec, BND_N, bndOf, bnd2Of, bndBoost, bndBonus, _bs, bndSet, bndHave, bndSchools, bndDone, bndClaim, _bndBusy, bndGo, bndHTML, _du, duoSets, duoKeys, rollDuoTeam, dgCan, rollDuo, duoInfo, lastN, duoArt, turnCard, duoFlip, duoBuzz, parlOf, parlLegs, parlResult, parlEff, parlWin, DUO_BOOST, duoPct, parlHTML, parlGo, rollTeamCard, INFO, ii, infoSheet, PT, ptSheet, ptLabel, rollCard, ACH, ACH_CHANCE, _ac, achData, achParse, rollAch, achBest, achInfo, achArt, achOwned, cardInfo, pcBack
@@ -108,11 +108,11 @@ rollSpec, BND_N, bndOf, bnd2Of, bndBoost, bndBonus, _bs, bndSet, bndHave, bndSch
 _owner Nov 29: special cards use the Editorial layout plus their own theme (art in edSpec)._
 ED_FR, ED_FOIL, ED_GLOW, edHex, edMix, edLum, edA, eu, edDiv, ED_SANS, edImg, edShell, edBand, edBar, edCols, _edN, edCr, edStar, edSpec, edFront, edTeam, _edRk, edRank, ED_TEX, edBack
 
-## js/13-card-ovr-trade-portal.js (32 KB)
+## js/13-card-ovr-trade-portal.js (33 KB)
 cardArt, PC_KEYS, pcStats, _cut, cutLogo, SDHI, trimCv, sdHi, cutImg, ovrOf, _ninv, _pctl, OVR_KEYS, secOvr, secOvrOf, ovrTag, ovrParts, SCH_COL, schCol, _pod, poDiv, poShort, pcSerial, openCard, closeCard, SELL, TP, TRX, tpPre, TP_FEE, tpMin, tpEnd, tpLeft, tpLoad, TP_BONUS, tpBonusCheck, tpCall, tpCardRow, viewPortal
 
-## js/14-portal-packs-locker.js (37 KB)
-tpListSheet, tpBidSheet, trMini, trPick, trOfferHTML, trHTML, cardTag, rollGear, rollItem, pkTrack, packOpen, posOf, pkpOf, lkPacksWaiting, lkBetKeys, lkSeenKey, lkSeen, lkUnseen, lkMarkSeen, lkCount, lkNote, ownN, ownHow, ownDec, ownPacks, _pkGetBusy, pkGet, adPackReady, lkPackSrc, lkOpenType, lkShelf, pkpRoll, pkStat, _pkBusy, pkpBuy, pkpTake, pkpShopCard, pkBuyBtn, WKS, pkWalkout, pkpShow
+## js/14-portal-packs-locker.js (38 KB)
+tpListSheet, tpBidSheet, trMini, trPick, trOfferHTML, trHTML, cardTag, rollGear, rollItem, pkTrack, packOpen, posOf, pkpOf, lkPacksWaiting, lkBetKeys, lkSeenKey, lkSeen, lkUnseen, lkMarkSeen, lkCount, lkNote, ownN, ownHow, ownDec, ownPacks, _pkGetBusy, pkGet, adPackReady, lkPackSrc, lkOpenType, pkScopeHTML, lkShelf, pkpRoll, pkStat, _pkBusy, pkpBuy, pkpTake, pkpShopCard, pkBuyBtn, WKS, pkWalkout, pkpShow
 
 ## js/15-pack-reveal-bobbleheads.js (31 KB)
 _the opening (v256): the sealed pack shakes and rips open, the cards deal out face down. Tap one to flip it, or Flip all._

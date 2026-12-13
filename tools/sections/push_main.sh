@@ -7,13 +7,17 @@ for try in 1 2 3; do
   git fetch -q origin main || { sleep 20; continue; }
   if ! git rebase -q --autostash origin/main >/dev/null 2>&1; then
     n=0
-    while [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; do
+    # a worktree keeps its rebase state under .git/worktrees/<name>/, so ask git where it is
+    while [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; do
       n=$((n+1))
       if [ $n -gt 20 ] || ! python3 "$R"; then git rebase --abort; echo "push_main: conflict it cannot settle"; exit 1; fi
       GIT_EDITOR=true git rebase --continue >/dev/null 2>&1
     done
   fi
-  git push -q origin HEAD:main && exit 0
+  if [ -n "$(git diff --name-only --diff-filter=U)" ] || [ -d "$(git rev-parse --git-path rebase-merge)" ]; then
+    git rebase --abort 2>/dev/null; echo "push_main: the rebase did not finish"; exit 1
+  fi
+  if git push -q origin HEAD:main && git fetch -q origin main && git merge-base --is-ancestor HEAD origin/main; then exit 0; fi
   sleep 20
 done
 echo "push_main: push failed 3 times"; exit 1

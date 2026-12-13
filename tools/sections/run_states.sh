@@ -12,6 +12,7 @@ STATES="${*:-OR WA ID NM CO MT WY HI AK NE SD ND KS MN IA MO AR MS WI IN KY SC W
 say() { echo "$(date '+%m-%d %H:%M') $*"; }
 for st in $STATES; do
   say "$st: crawling"
+  before=$(git diff --name-only)   # files someone was already editing here: never reset those
   if ! python3 -u tools/sections/crawl_state.py "$st" $CRAWL_ARGS > "$L/$st.log" 2>&1; then
     say "$st: CRAWL FAILED: $(grep -E 'STOPPED|Error|Traceback' "$L/$st.log" | tail -1)"; continue
   fi
@@ -33,17 +34,20 @@ for st in $STATES; do
   done
   git add -- $paths
   git checkout -q -- api ovr ovr.js tools/data 2>/dev/null
+  for f in $(git diff --name-only); do   # anything else the builds touched (app.html, docs maps) goes back too
+    echo "$before" | grep -qxF "$f" || git checkout -q -- "$f"
+  done
   git clean -fdq -- api 2>/dev/null
   n=$(python3 -c "
-import json;t=0;o=0
-for i in '$ids'.split(','):
-  try: o+=len(json.load(open('ovr/%s.json'%i))['ovr'])
-  except Exception: pass
-  for sp in ('fb','bb'):
-    try: t+=len(json.load(open('data/players/%s.%s.json'%(i,sp)))['players'])
-    except Exception: pass
-print(t,o)")
+import json
+def c(p,k):
+  try: return len(json.load(open(p))[k])
+  except Exception: return 0
+ids='$ids'.split(',')
+fs=sum(c('data/players/%s.fb.json'%i,'players') for i in ids); fo=sum(c('ovr/%s.json'%i,'ovr') for i in ids)
+bs=sum(c('data/players/%s.bb.json'%i,'players') for i in ids); bo=sum(c('ovr/bb-%s.json'%i,'ovr') for i in ids)
+print('football: %d with stats, %d overalls; basketball: %d with stats, %d overalls' % (fs,fo,bs,bo))")
   git commit -q -m "New state: $st ($ids): schools, games, box scores, rosters with jersey numbers, overalls (crawl_state.py)" -- $paths || { say "$st: nothing to commit"; continue; }
-  if tools/sections/push_main.sh >> "$L/$st.log" 2>&1; then say "$st: LIVE (players, football overalls: $n)"; else say "$st: PUSH FAILED (committed locally; see $L/$st.log)"; fi
+  if tools/sections/push_main.sh >> "$L/$st.log" 2>&1; then say "$st: LIVE ($n)"; else say "$st: PUSH FAILED (committed locally; see $L/$st.log)"; fi
 done
 say "all done"

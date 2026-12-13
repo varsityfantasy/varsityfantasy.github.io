@@ -20,11 +20,11 @@ for st in $STATES; do
   say "$st: sections $ids; building API and overalls"
   python3 tools/sections/build_api.py > /dev/null 2>> "$L/$st.log" || { say "$st: BUILD_API FAILED"; continue; }
   for sp in fb bb; do
-    rm -rf "$L/dump-$sp"
-    ONLY="$ids" $PY tools/ovr/dump_all.py "$L/dump-$sp" $sp >> "$L/$st.log" 2>&1 || say "$st: $sp dump failed"
+    rm -rf "$L/dump-$st-$sp"
+    ONLY="$ids" $PY tools/ovr/dump_all.py "$L/dump-$st-$sp" $sp >> "$L/$st.log" 2>&1 || say "$st: $sp dump failed"
   done
-  $PY tools/ovr/update_ovr.py "$L/dump-fb" >> "$L/$st.log" 2>&1 || say "$st: FOOTBALL OVERALLS FAILED"
-  $PY tools/ovr/update_ovr_bb.py "$L/dump-bb" >> "$L/$st.log" 2>&1 || say "$st: BASKETBALL OVERALLS FAILED"
+  $PY tools/ovr/update_ovr.py "$L/dump-$st-fb" >> "$L/$st.log" 2>&1 || say "$st: FOOTBALL OVERALLS FAILED"
+  $PY tools/ovr/update_ovr_bb.py "$L/dump-$st-bb" >> "$L/$st.log" 2>&1 || say "$st: BASKETBALL OVERALLS FAILED"
   # publish this state's files only; everything else the builds touched goes back to what main has
   paths="data/sections/index.json api/v1/index.json"
   for id in ${ids//,/ }; do

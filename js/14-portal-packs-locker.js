@@ -91,9 +91,15 @@ async function packOpen(type,how,day,team){
   if(how==='fclb'){patch.fr=Object.assign({},v.fr,{fc:Object.assign({},(v.fr||{}).fc,{[day]:1})})}
   const prevPk=S.picks[ME.uid];   /* a failed save puts everything back (tokens, cards, free-pack flags) */
   S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
-  try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=prevPk;say('That did not save. Try again.');try{render()}catch(_){}return}
+  /* owner Dec 12: the reveal used to wait for the save, which can take many seconds when the server is busy, so a tap looked dead.
+     It opens at once now; the save runs behind it (pkSave). */
   packShow(P,got);
+  pkSave(patch,()=>{if(+((S.picks[ME.uid]||{}).inv||{}).n===(+v.n||0)+1)S.picks[ME.uid]=prevPk});   /* no undo if another pack was opened on top of this one since */
 }
+/* save an opened pack behind its reveal: one retry, then undo() and say so */
+async function pkSave(patch,undo){
+  for(let i=0;i<2;i++){try{await upsert('picks/'+ME.uid,{inv:patch});return true}catch(_){if(!i)await new Promise(r=>setTimeout(r,2500))}}
+  try{undo()}catch(_){}say('That pack did not save, so it is back in your Locker. Try again.');try{render()}catch(_){}return false}
 /* ---------- Pick 1 of 5 pack (v366, owner) ----------
    Buy it in the Shop: you get 5 players and keep 1. One is a Top 10 Immortal card (+400%; it prefers one you don't own yet), the other
    four are Rare or better player cards. The offer is saved the moment you pay, in inv.pkp = {o:['<card id>|<rarity>',...], g:<index of the

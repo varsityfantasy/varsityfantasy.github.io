@@ -144,8 +144,11 @@ function dgPut(g,o){const u=ME.uid,all=Object.assign({},(S.picks[u]||{}).dg,{[g]
 async function dgBegin(g){
   if(!dgOk()){say('Log in to play the daily challenge');return false}
   if(!dgLeft(g)){say('You’ve used today’s tries. A new draw tomorrow.');return false}
+  /* owner Dec 12: a try is used only when the game can really start (players loaded), and the game no longer waits for the save:
+     on a busy server that wait made Play look dead and every extra tap queued another try. dgPut updates your copy at once; later saves carry it. */
+  if(!(g==='sim'?SIM_SLOTS.every(sl=>simPool(sl,new Set()).length):rcSchools().length)){say('Players are still loading. Try again in a second.');return false}
   const r=dgRec(ME.uid,g),t=TODAY(),c=r.d===t?r:{d:t,tries:0,x:0,adt:0,best:0,at:0};
-  try{await dgPut(g,{...c,d:t,tries:(+c.tries||0)+1,h:r.h||{}})}catch(_){say('That did not save. Try again.');return false}
+  dgPut(g,{...c,d:t,tries:(+c.tries||0)+1,h:r.h||{}}).catch(()=>{});
   try{playMark()}catch(_){}return true}
 async function dgScore(g,v){
   if(!dgOk())return;const r=dgRec(ME.uid,g),t=TODAY();if(r.d!==t)return;v=Math.round(v*10)/10;if(!(v>(+r.best||0)))return;

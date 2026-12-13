@@ -76,17 +76,23 @@ function supaDb(sb){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping(null)});
   const watch=(c,fn)=>{ensure();let t=null;const deb=()=>{clearTimeout(t);t=setTimeout(fn,150)};if(!ls.has(c))ls.set(c,new Set());ls.get(c).add(deb);fn();return()=>ls.get(c).delete(deb)};
   const after=c=>setTimeout(()=>ping(c),60);   /* show your own write at once, without waiting for Realtime */
+  /* owner Dec 12 (pack came back, daily tries spent with nothing on screen): a collection read that was in flight while one of your own writes to that
+     collection was running can carry the old copy and would overwrite the change you just made (the 20 s backstop re-reads whole collections).
+     Such reads are dropped; the write pings a fresh read when it ends (after), so the newest copy still arrives. */
+  const wv=new Map(),wver=c=>{const w=wv.get(c);return w?w.v:0},
+    wrt=async(c,fn)=>{const w=wv.get(c)||{n:0,v:0};wv.set(c,w);w.n++;w.v++;try{return await fn()}finally{w.n--;w.v++;after(c)}},
+    fresh=(c,v0)=>{const w=wv.get(c);return !w||(!w.n&&w.v===v0)};
   function doc(p){const {c,id}=split(p);return{id,path:p,
     get:async()=>{const {data,error}=await sb.from('docs').select('data').eq('coll',c).eq('id',id).maybeSingle();if(error)throw fail(error);return mk(id,data?data.data:null)},
-    set:async d=>{const {error}=await sb.from('docs').upsert({coll:c,id,data:d,updated_at:new Date().toISOString()});if(error)throw fail(error);after(c)},
-    update:async d=>{const {error}=await sb.rpc('merge_doc',{p_coll:c,p_id:id,p_patch:d});if(error)throw fail(error);after(c)},
-    delete:async()=>{const {error}=await sb.from('docs').delete().eq('coll',c).eq('id',id);if(error)throw fail(error);after(c)},
-    onSnapshot:(fn,onErr)=>watch(c,()=>doc(p).get().then(fn,e=>onErr&&onErr(e))),
+    set:d=>wrt(c,async()=>{const {error}=await sb.from('docs').upsert({coll:c,id,data:d,updated_at:new Date().toISOString()});if(error)throw fail(error)}),
+    update:d=>wrt(c,async()=>{const {error}=await sb.rpc('merge_doc',{p_coll:c,p_id:id,p_patch:d});if(error)throw fail(error)}),
+    delete:()=>wrt(c,async()=>{const {error}=await sb.from('docs').delete().eq('coll',c).eq('id',id);if(error)throw fail(error)}),
+    onSnapshot:(fn,onErr)=>watch(c,()=>{const v0=wver(c);doc(p).get().then(r=>{if(fresh(c,v0))fn(r)},e=>onErr&&onErr(e))}),
     collection:x=>col(p+'/'+x)}}
   function query(c,fl){return{
     where:(f,op,v)=>query(c,[...fl,[f,v]]),
     get:async()=>{let q=sb.from('docs').select('id,data').eq('coll',c);for(const [f,v] of fl)q=q.eq('data->>'+f,String(v));const {data,error}=await q.limit(5000);if(error)throw fail(error);const docs=data.map(r=>mk(r.id,r.data));return{docs,size:docs.length,empty:!docs.length,metadata:meta}},
-    onSnapshot:(fn,onErr)=>watch(c,()=>query(c,fl).get().then(fn,e=>onErr&&onErr(e)))}}
+    onSnapshot:(fn,onErr)=>watch(c,()=>{const v0=wver(c);query(c,fl).get().then(r=>{if(fresh(c,v0))fn(r)},e=>onErr&&onErr(e))})}}
   const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
   function col(c){return Object.assign({path:c,doc:id=>doc(c+'/'+(id||uid())),add:async d=>{const r=doc(c+'/'+uid());await r.set(d);return r}},query(c,[]))}
   return{doc,collection:col};

@@ -5434,7 +5434,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1071 · Dec 12';</script>
+<script>const APP_BUILD='v1072 · Dec 12';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -5938,17 +5938,23 @@ function supaDb(sb){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping(null)});
   const watch=(c,fn)=>{ensure();let t=null;const deb=()=>{clearTimeout(t);t=setTimeout(fn,150)};if(!ls.has(c))ls.set(c,new Set());ls.get(c).add(deb);fn();return()=>ls.get(c).delete(deb)};
   const after=c=>setTimeout(()=>ping(c),60);   /* show your own write at once, without waiting for Realtime */
+  /* owner Dec 12 (pack came back, daily tries spent with nothing on screen): a collection read that was in flight while one of your own writes to that
+     collection was running can carry the old copy and would overwrite the change you just made (the 20 s backstop re-reads whole collections).
+     Such reads are dropped; the write pings a fresh read when it ends (after), so the newest copy still arrives. */
+  const wv=new Map(),wver=c=>{const w=wv.get(c);return w?w.v:0},
+    wrt=async(c,fn)=>{const w=wv.get(c)||{n:0,v:0};wv.set(c,w);w.n++;w.v++;try{return await fn()}finally{w.n--;w.v++;after(c)}},
+    fresh=(c,v0)=>{const w=wv.get(c);return !w||(!w.n&&w.v===v0)};
   function doc(p){const {c,id}=split(p);return{id,path:p,
     get:async()=>{const {data,error}=await sb.from('docs').select('data').eq('coll',c).eq('id',id).maybeSingle();if(error)throw fail(error);return mk(id,data?data.data:null)},
-    set:async d=>{const {error}=await sb.from('docs').upsert({coll:c,id,data:d,updated_at:new Date().toISOString()});if(error)throw fail(error);after(c)},
-    update:async d=>{const {error}=await sb.rpc('merge_doc',{p_coll:c,p_id:id,p_patch:d});if(error)throw fail(error);after(c)},
-    delete:async()=>{const {error}=await sb.from('docs').delete().eq('coll',c).eq('id',id);if(error)throw fail(error);after(c)},
-    onSnapshot:(fn,onErr)=>watch(c,()=>doc(p).get().then(fn,e=>onErr&&onErr(e))),
+    set:d=>wrt(c,async()=>{const {error}=await sb.from('docs').upsert({coll:c,id,data:d,updated_at:new Date().toISOString()});if(error)throw fail(error)}),
+    update:d=>wrt(c,async()=>{const {error}=await sb.rpc('merge_doc',{p_coll:c,p_id:id,p_patch:d});if(error)throw fail(error)}),
+    delete:()=>wrt(c,async()=>{const {error}=await sb.from('docs').delete().eq('coll',c).eq('id',id);if(error)throw fail(error)}),
+    onSnapshot:(fn,onErr)=>watch(c,()=>{const v0=wver(c);doc(p).get().then(r=>{if(fresh(c,v0))fn(r)},e=>onErr&&onErr(e))}),
     collection:x=>col(p+'/'+x)}}
   function query(c,fl){return{
     where:(f,op,v)=>query(c,[...fl,[f,v]]),
     get:async()=>{let q=sb.from('docs').select('id,data').eq('coll',c);for(const [f,v] of fl)q=q.eq('data->>'+f,String(v));const {data,error}=await q.limit(5000);if(error)throw fail(error);const docs=data.map(r=>mk(r.id,r.data));return{docs,size:docs.length,empty:!docs.length,metadata:meta}},
-    onSnapshot:(fn,onErr)=>watch(c,()=>query(c,fl).get().then(fn,e=>onErr&&onErr(e)))}}
+    onSnapshot:(fn,onErr)=>watch(c,()=>{const v0=wver(c);query(c,fl).get().then(r=>{if(fresh(c,v0))fn(r)},e=>onErr&&onErr(e))})}}
   const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
   function col(c){return Object.assign({path:c,doc:id=>doc(c+'/'+(id||uid())),add:async d=>{const r=doc(c+'/'+uid());await r.set(d);return r}},query(c,[]))}
   return{doc,collection:col};
@@ -9024,9 +9030,15 @@ async function packOpen(type,how,day,team){
   if(how==='fclb'){patch.fr=Object.assign({},v.fr,{fc:Object.assign({},(v.fr||{}).fc,{[day]:1})})}
   const prevPk=S.picks[ME.uid];   /* a failed save puts everything back (tokens, cards, free-pack flags) */
   S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
-  try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=prevPk;say('That did not save. Try again.');try{render()}catch(_){}return}
+  /* owner Dec 12: the reveal used to wait for the save, which can take many seconds when the server is busy, so a tap looked dead.
+     It opens at once now; the save runs behind it (pkSave). */
   packShow(P,got);
+  pkSave(patch,()=>{if(+((S.picks[ME.uid]||{}).inv||{}).n===(+v.n||0)+1)S.picks[ME.uid]=prevPk});   /* no undo if another pack was opened on top of this one since */
 }
+/* save an opened pack behind its reveal: one retry, then undo() and say so */
+async function pkSave(patch,undo){
+  for(let i=0;i<2;i++){try{await upsert('picks/'+ME.uid,{inv:patch});return true}catch(_){if(!i)await new Promise(r=>setTimeout(r,2500))}}
+  try{undo()}catch(_){}say('That pack did not save, so it is back in your Locker. Try again.');try{render()}catch(_){}return false}
 /* ---------- Pick 1 of 5 pack (v366, owner) ----------
    Buy it in the Shop: you get 5 players and keep 1. One is a Top 10 Immortal card (+400%; it prefers one you don't own yet), the other
    four are Rare or better player cards. The offer is saved the moment you pay, in inv.pkp = {o:['<card id>|<rarity>',...], g:<index of the
@@ -9583,15 +9595,15 @@ async function spGo(){if(_spBusy||!spCan()||!PT.t)return;_spBusy=true;const team
     for(let i=0;i<P.c;i++){const rr=rollRarity(P.odds);let cid=rollCard(rr);for(let k=0;!cid&&k<5;k++)cid=rollCard(rr);if(cid){const z=add(cid,rr);got.push({card:cid,r:z.r,dup:z.dup})}}
     const patch={sp2:NOW(),spc:'pc:'+p.key+':'+r,cards,n:(+v.n||0)+1};if(dup)patch.dup=(+v.dup||0)+dup;
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
-    try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v});say('That did not save. Try again.');return}
-    packShow(P,got,{p,r,dup:wdup,k:'Welcome pack',btn:'Open 10 more cards'})}finally{_spBusy=false}}
+    packShow(P,got,{p,r,dup:wdup,k:'Welcome pack',btn:'Open 10 more cards'});   /* owner Dec 12: open at once, save behind it (pkSave) */
+    pkSave(patch,()=>{if(invOf(ME.uid).sp2===patch.sp2)S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v})})}finally{_spBusy=false}}
 async function wpOpen(){if(_wpBusy||!wpCan())return;_wpBusy=true;try{closeConfirm()}catch(_){}
   try{const R=wpRoll();if(!R){say('No players to pull yet. Try again soon.');return}
     const v=invOf(ME.uid),cards=Object.assign({},v.cards),cid=R.ach||'pc:'+R.key,cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),dup=!!cur[R.r];
     const patch={wp:NOW(),wpv:3,wpc:cid+':'+R.r};if(dup)patch.dup=(+v.dup||0)+RAR[R.r].dup;else{cur[R.r]=1;cards[cid]=cur;patch.cards=cards}
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
-    try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v});say('That did not save. Try again.');return}
-    wpShow(R,dup)}finally{_wpBusy=false}}
+    wpShow(R,dup);   /* owner Dec 12: open at once, save behind it (pkSave) */
+    pkSave(patch,()=>{if(invOf(ME.uid).wp===patch.wp)S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v})})}finally{_wpBusy=false}}
 const wpEase=p=>1-Math.pow(1-Math.max(0,Math.min(1,p)),4);
 function wpShow(R,dup){
   const o=document.createElement('div');o.className='wpk r-'+R.r;o.style.setProperty('--rc',RAR[R.r].c);o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Welcome pack');
@@ -10864,8 +10876,11 @@ function dgPut(g,o){const u=ME.uid,all=Object.assign({},(S.picks[u]||{}).dg,{[g]
 async function dgBegin(g){
   if(!dgOk()){say('Log in to play the daily challenge');return false}
   if(!dgLeft(g)){say('You’ve used today’s tries. A new draw tomorrow.');return false}
+  /* owner Dec 12: a try is used only when the game can really start (players loaded), and the game no longer waits for the save:
+     on a busy server that wait made Play look dead and every extra tap queued another try. dgPut updates your copy at once; later saves carry it. */
+  if(!(g==='sim'?SIM_SLOTS.every(sl=>simPool(sl,new Set()).length):rcSchools().length)){say('Players are still loading. Try again in a second.');return false}
   const r=dgRec(ME.uid,g),t=TODAY(),c=r.d===t?r:{d:t,tries:0,x:0,adt:0,best:0,at:0};
-  try{await dgPut(g,{...c,d:t,tries:(+c.tries||0)+1,h:r.h||{}})}catch(_){say('That did not save. Try again.');return false}
+  dgPut(g,{...c,d:t,tries:(+c.tries||0)+1,h:r.h||{}}).catch(()=>{});
   try{playMark()}catch(_){}return true}
 async function dgScore(g,v){
   if(!dgOk())return;const r=dgRec(ME.uid,g),t=TODAY();if(r.d!==t)return;v=Math.round(v*10)/10;if(!(v>(+r.best||0)))return;

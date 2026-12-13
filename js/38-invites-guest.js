@@ -101,7 +101,7 @@ document.addEventListener('click',async e=>{
   else if(a==='pos'){const Q='.t2-pos,.tools .chips[aria-label="Position"]',bar=document.querySelector(Q),sx=bar?bar.scrollLeft:0;UI.pos=t.dataset.v;UI.more=false;render();const nb=document.querySelector(Q);if(nb)nb.scrollLeft=sx}
   else if(a==='avshare'){try{const ti=UI.avt|0,blob=await avCardBlob(t.dataset.sc||HOME_SEC,t.dataset.nat==='1',ti);if(!blob)throw new Error('no image');cardPreview(blob,'varsity-'+['first','second','third'][ti]+'-team.png',AV_T[ti]+' Team')}catch(err){say('Could not make the card. Try again.')}}
   else if(a==='avt'){UI.avt=+t.dataset.v||0;render()}
-  else if(a==='more'){UI.more=(+UI.more||5)+10;$('#lb-list').innerHTML=listHTML()}
+  else if(a==='more'){UI.more=(+UI.more||8)+10;$('#lb-list').innerHTML=listHTML()}
   else if(a==='less'){UI.more=false;$('#lb-list').innerHTML=listHTML()}
   else if(a==='toGroups')location.hash='#groups';
   else if(a==='rank'){UI.rank=t.dataset.v;render()}

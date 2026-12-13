@@ -271,3 +271,57 @@ body.t2-lock{overflow:hidden}
 .pwk-r.top .pwk-n,.pwk-r.top .pwk-p b{color:var(--accent)}
 .pwk-r.top .pwk-p b{font-size:26px}
 .pwk-r:focus-visible{outline:2px solid var(--bar);outline-offset:-2px;border-radius:8px}
+/* Dec 13 (owner): Players tab look. The tall italic title glows; the top 3 are signed trading cards; the rows start at #4 with big white ranks, no avatar. */
+.head:has(+.t2-pl) h2{font:900 italic 52px/.86 var(--f-display);text-transform:uppercase;color:var(--ink);text-shadow:0 0 22px rgba(61,123,255,.7),0 0 3px rgba(200,225,255,.6)}
+.head:has(+.t2-pl) h2::after{display:none}
+.t2c-row{display:flex;gap:12px;margin:6px 0 4px;padding:4px 0 10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.t2c-row::-webkit-scrollbar{display:none}
+.t2c{flex:none;width:164px;height:252px;padding:2px;border:0;border-radius:12px;scroll-snap-align:start;cursor:pointer;color:var(--ink);text-align:left;font:inherit;background:var(--fr);box-shadow:0 0 18px var(--fg),0 10px 22px rgba(0,0,0,.5)}
+.t2c.g{--fr:linear-gradient(150deg,#FFF1B8,#FFC23D 30%,#9C6B00 60%,#FFE07A 85%);--fg:rgba(255,194,61,.42)}
+.t2c.s{--fr:linear-gradient(150deg,#FFFFFF,#AEB9CC 35%,#5D687C 65%,#E5EBF5);--fg:rgba(190,205,230,.2)}
+.t2c.b{--fr:linear-gradient(150deg,#FFD2A8,#C9733A 35%,#6B3412 65%,#F0A56A);--fg:rgba(217,137,75,.22)}
+.t2c-in{position:relative;display:block;width:100%;height:100%;border-radius:10px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--c1) 85%,#fff 8%) 0%,color-mix(in srgb,var(--c1) 45%,#05070D) 55%,#05070D 100%)}
+.t2c-in::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(125deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px)}
+.t2c.g .t2c-in::after{content:"";position:absolute;inset:0;background:conic-gradient(from 210deg at 75% 20%,transparent,rgba(91,228,228,.22),rgba(176,124,255,.2),rgba(255,194,61,.24),transparent);mix-blend-mode:screen;pointer-events:none}
+.t2c-jn{position:absolute;right:-6px;top:4px;font:900 italic 150px/.8 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.26)}
+.t2c-ov{position:absolute;left:12px;top:10px;text-align:center;z-index:1}
+.t2c-ov b{display:block;font:900 italic 40px/.85 var(--f-display)}
+.t2c.g .t2c-ov b{color:var(--accent);text-shadow:0 0 18px rgba(255,194,61,.7)}
+.t2c-ov small{display:block;margin-top:2px;font:600 10px/1 var(--f-body);letter-spacing:.08em;color:rgba(255,255,255,.75)}
+.t2c-ov i{display:block;margin-top:6px;padding-top:3px;border-top:1px solid rgba(255,255,255,.25);font:600 11px/1.2 var(--f-body);font-style:normal}
+.t2c-st{position:absolute;right:-2px;top:2px;width:74px;height:74px;transform:rotate(-10deg)}
+.t2c.s .t2c-st{transform:rotate(9deg)}.t2c.b .t2c-st{transform:rotate(-6deg)}
+.t2c-st svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:3;opacity:.95}
+.t2c-st svg .t{stroke-width:1}.t2c-st svg .m{stroke-width:1.6}
+.t2c-st svg text{fill:var(--ink);stroke:none;font:900 italic 11.5px var(--f-display);letter-spacing:1.6px}
+.t2c-st i{position:absolute;left:27%;top:27%;width:46%;height:46%;background:var(--ink);-webkit-mask:no-repeat center/contain;mask:no-repeat center/contain;opacity:0}
+.t2c-st i.on{opacity:1}
+.t2c-st i.raw{opacity:.9;background:no-repeat center/contain;filter:grayscale(1) brightness(1.6);border-radius:50%}
+.t2c-sig{position:absolute;left:10px;top:88px;max-width:146px;transform:rotate(-7deg);transform-origin:left center;font:400 25px/1 'Mr Dafoe',cursive;color:#F2F5FB;white-space:nowrap;overflow:hidden;text-shadow:0 0 1px rgba(0,0,0,.5)}
+.t2c.g .t2c-sig{color:#FFE6A0;text-shadow:0 0 12px rgba(255,194,61,.55)}.t2c.b .t2c-sig{color:#F6D2B4}
+.t2c-bd{position:absolute;right:12px;top:118px;z-index:2;display:flex;align-items:center;gap:3px;padding:3px 7px 2px;border-radius:3px;font:900 italic 15px/1 var(--f-display);font-style:italic;box-shadow:0 0 0 1.5px rgba(5,7,13,.6),0 4px 10px rgba(0,0,0,.5)}
+.t2c-bd svg{width:12px;height:12px}
+.t2c.g .t2c-bd{color:var(--accent-ink);background:linear-gradient(120deg,#FFF1B8,#FFC23D 45%,#E0A100 70%,#FFE48A)}
+.t2c.s .t2c-bd{color:#151A24;background:linear-gradient(120deg,#fff,#B9C3D4 50%,#EEF2F8)}
+.t2c.b .t2c-bd{color:#2A1406;background:linear-gradient(120deg,#FFD9B5,#D9894B 50%,#F3B27E)}
+.t2c-pl{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;background:linear-gradient(180deg,rgba(5,7,13,0),rgba(5,7,13,.9) 28%)}
+.t2c-nm{display:block;font:900 italic 25px/.86 var(--f-display);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t2c.g .t2c-nm{text-shadow:0 0 18px rgba(61,123,255,.7),0 0 3px rgba(200,225,255,.6)}
+.t2c-sc{display:flex;align-items:center;gap:4px;margin-top:4px;font:600 11.5px/1.2 var(--f-body);color:#fff;white-space:nowrap}
+.t2c-sc .h{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.t2c-sc .vs{position:relative;margin-left:auto;flex:none;font-weight:500;color:var(--muted)}
+.t2c-sc .up{position:absolute;right:0;bottom:100%;margin-bottom:2px;font:700 11px/1 var(--f-body);font-style:normal;color:var(--pos);text-shadow:0 0 6px rgba(61,220,151,.6)}
+.t2c-sc .vchk{flex:none}
+.t2c-sr{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:4px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.14)}
+.t2c-sr b{display:block;font:900 italic 19px/.9 var(--f-display);white-space:nowrap}
+.t2c-sr span:first-child b{font-size:23px}
+.t2c.g .t2c-sr span:first-child b{color:var(--accent);text-shadow:0 0 16px rgba(255,194,61,.7)}
+.t2c-sr small{display:block;margin-top:2px;font:600 9px/1 var(--f-body);letter-spacing:.06em;color:var(--muted)}
+.t2-pl .t2-rm{grid-template-columns:36px minmax(0,1fr) auto}
+.t2-pl .t2-rm>.t2-nm{grid-column:2}.t2-pl .t2-rm>.t2-pt{grid-column:3}
+.t2-pl .t2-rm .t2-rk.m1,.t2-pl .t2-rm .t2-rk.m2,.t2-pl .t2-rm .t2-rk.m3{font:900 italic 26px/1 var(--f-display)}.t2-pl .t2-rm .t2-rk.k4{font-size:14px}
+.t2-pl .t2-rm .t2-rk{font:900 italic 26px/1 var(--f-display);color:#fff;text-align:center}
+.t2-pl .t2-rm .t2-nm b{font-weight:600}
+.t2-pl .t2-rm .t2-pt .v{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:900 italic 26px/1 var(--f-display)}
+.t2-pl .t2-ov{font-style:italic}
+@media (prefers-reduced-motion:reduce){.t2c-row{scroll-behavior:auto}}

@@ -140,8 +140,12 @@ check(teams['mp:' + B].get('section') == 'San Diego Section' and teams['mp:' + B
 # stale pages (an old copy served by a cache or another network) stop the crawl
 stale = [json.loads(json.dumps(r)) for r in FIX]
 f4 = Fake({BURL: stale})
-_, _, rep4 = M.crawl([BURL], 'fb', names=names, fetcher=f4, log=lambda *_: None, fresh_after='2027-01-01')
-check(rep4['blocked'] and 'stale' in rep4['blocked'], 'old pages are refused as stale')
+_, g4, rep4 = M.crawl([BURL], 'fb', names=names, fetcher=f4, log=lambda *_: None, fresh_after='2027-01-01')
+check(not rep4['blocked'] and rep4.get('stale') == 1 and not g4, 'one stale team page (no team this season) is skipped, not counted, and the crawl carries on')
+urls = [BURL + '?t=%d' % i for i in range(7)]
+f5 = Fake({u: stale for u in urls})
+_, _, rep5 = M.crawl(urls, 'fb', names=names, fetcher=f5, log=lambda *_: None, fresh_after='2027-01-01')
+check(rep5['blocked'] and 'stale' in rep5['blocked'], 'many stale pages (an old copy of the site) stop the crawl')
 
 # 5. odd rows are dropped one by one: an unscored game against an opponent with no school page (TBD) is skipped, a bad scored row is a reject, and the rest stay
 tbd = row('1111c17-0000-4000-8000-000000000001'.replace('1111c17', '11111111'), '2026-12-05T19:00:00', 'ContestState is Pregame.', '', team(B, '', None, None, "Bishop's", 'La Jolla', 0, BURL), ['x'] * 20)

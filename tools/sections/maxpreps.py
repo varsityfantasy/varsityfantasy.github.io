@@ -322,9 +322,15 @@ def crawl(seeds, sport, names=None, state='CA', max_teams=300, fetcher=None, log
             log('STOPPED: ' + report['blocked'])
             break
         if len(gs) >= 3 and max(g['date'] for g in gs) < fresh_after:
-            report['blocked'] = 'stale pages: newest game on %s is %s (before %s); this network may be served an old copy' % (url, max(g['date'] for g in gs), fresh_after)
-            log('STOPPED: ' + report['blocked'])
-            break
+            # one team whose newest game is last season usually just has no team this year: skip it. Many such pages means this
+            # network is being served old copies, so stop.
+            report['stale'] = report.get('stale', 0) + 1
+            log('  SKIPPED (no games this season, newest %s): %s' % (max(g['date'] for g in gs), url.split('/maxpreps.com')[-1]))
+            if report['stale'] > max(5, report['pages'] * 0.2):
+                report['blocked'] = 'stale pages: %d of %d team pages have no games after %s; this network may be served an old copy' % (report['stale'], report['pages'], fresh_after)
+                log('STOPPED: ' + report['blocked'])
+                break
+            continue
         for g in gs:
             games.setdefault(g['id'], g)
         for sid, t in teams_in(contests).items():

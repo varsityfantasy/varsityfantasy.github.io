@@ -4,7 +4,8 @@
 
 The cloud jobs (Supabase states, player stats) rewrite data/sections/index.json and api/v1/index.json all day, so a state commit often
 meets a newer copy. Both are lists of sections: the result is the other side's copy plus every section this side has that the other does
-not, and for data/sections/index.json this side's 'varsity-crawler' sections win (they are the ones being added). Anything else in
+not, and for data/sections/index.json this side's 'varsity-crawler' sections win (they are the ones being added). A conflict in a
+state's ovr/<id>.json keeps the state commit's copy (built from newer data than the cloud overalls job saw). Anything else in
 conflict is left alone and reported."""
 import json, subprocess, sys
 
@@ -44,7 +45,13 @@ def main():
             json.dump(res, fh, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
         subprocess.run(['git', 'add', f], check=True)
         print('resolved', f)
-    left = [f for f in bad if f not in FILES]
+    for f in [f for f in bad if f.startswith('ovr/') and f.endswith('.json') and '/' not in f[4:]]:
+        # a state's overalls file: the cloud overalls job rebuilt it from the older data on GitHub, while the state commit being
+        # replayed was built by the same code from newer data, so the replayed commit's copy wins
+        subprocess.run(['git', 'checkout', '--theirs', '--', f], check=True)
+        subprocess.run(['git', 'add', f], check=True)
+        print('kept the state run\'s', f)
+    left = [f for f in bad if f not in FILES and not (f.startswith('ovr/') and f.endswith('.json') and '/' not in f[4:])]
     if left:
         print('conflicts not handled:', ' '.join(left))
         return 1

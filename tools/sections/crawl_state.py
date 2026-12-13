@@ -125,7 +125,10 @@ def write_sections(st, schools, games, brackets, partial, dry):
         path = os.path.join(ROOT, 'data', 'sections', sid + '.json')
         merged, ch = L.upsert(L.load(path), part)
         merged.update(synced=now, partial=bool(partial), source=SOURCE)
-        ent = {'name': short, 'full': full, 'state': st, 'state_name': NAMES[st], 'status': 'live', 'source': SOURCE,
+        # a new section stays 'off' (the app hides it) until this state's crawl finishes (go_live), so a half-crawled state that rides
+        # along in another state's commit never shows up empty; a section already live stays live on a re-run
+        was = (idx['sections'].get(sid) or {}).get('status')
+        ent = {'name': short, 'full': full, 'state': st, 'state_name': NAMES[st], 'status': 'live' if was == 'live' else 'off', 'source': SOURCE,
                'schools': len(merged['schools']), 'games': len(merged['games']), 'played': sum(1 for g in merged['games'] if g.get('hs') is not None)}
         print('  %-22s %4d schools %5d games (%d played), %d new' % (sid, ent['schools'], ent['games'], ent['played'], ch['added_games']))
         if not dry:
@@ -142,6 +145,15 @@ def write_sections(st, schools, games, brackets, partial, dry):
         idx['updated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
         json.dump(idx, open(idx_p, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
     return written
+
+
+def go_live(sids):
+    """This state's crawl is done: its sections show in the app (run_states.sh commits index.json right after)."""
+    p = os.path.join(ROOT, 'data', 'sections', 'index.json')
+    idx = json.load(open(p, encoding='utf-8'))
+    for sid in sids:
+        idx['sections'][sid]['status'] = 'live'
+    json.dump(idx, open(p, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
 
 
 def state_sections(st):
@@ -244,6 +256,7 @@ def main(argv=None):
                 GRS.run(SimpleNamespace(sport=sp, data=data, rosters=os.path.join(WORK, st, 'rosters'), delay=a.delay, workers=a.workers, max_minutes=a.max_minutes))
         print('%s: copied %d roster and %d player files into data/ (%.0f min)' % (
             st, publish(st, sids, 'rosters'), publish(st, sids, 'players'), (time.time() - t0) / 60))
+        go_live(sids)
     return 0
 
 

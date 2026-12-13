@@ -274,3 +274,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1069: Card logos: any logo whose background cuts out now shows (logos drawn to the image edge like Mansfield's M were wrongly hidden); overalls for AL IL LA MI NC NY OK TN now live (site copy, app falls back to it until Storage has them)
 - v1071: Daily scores: basketball finals (Dec 9, 11, 12), football state regionals and title games (Dec 4, 11, 12), new SD basketball box scores
 - v1072: Daily games and packs open at once when the server is slow; a daily try is used only when a game starts; an opened pack no longer vanishes and comes back
+- v1074: New states stay hidden until their crawl finishes (New Mexico was listed with no data); crawler marks a state live only when done

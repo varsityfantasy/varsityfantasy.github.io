@@ -137,6 +137,28 @@ def football_lines(o):
     return out
 
 
+RET_COLS = ('KickoffReturnNum', 'KickoffReturnYards', 'KickoffReturnLong', 'PuntReturnNum', 'PuntReturnYards', 'PuntReturnLong')
+
+
+def football_returns(o):
+    """-> [(team label, {careerid: {'n': name, 'r': [kick returns, yards, long, punt returns, yards, long]}})] from one box score.
+    Kept apart from the stats (owner Dec 13: collected for the Varsity Bowl, not part of fantasy points or overalls yet)."""
+    out = []
+    for tm in o.get('teams') or []:
+        S = (o.get('statsByTeamId') or {}).get(tm['id'])
+        P = {}
+        for grp in (S or {}).get('groups') or []:
+            for sg in grp.get('subgroups') or []:
+                if sg.get('name') != 'Kickoff and Punt Returns':
+                    continue
+                for cid, name, N, C in _rows(sg):
+                    r = [_num(C[N.index(n)]['value']) if n in N else 0.0 for n in RET_COLS]
+                    if any(r):
+                        P[cid] = {'n': name, 'r': r}
+        out.append((tm.get('label') or '', P))
+    return out
+
+
 def basketball_lines(o, unknown=None):
     out = []
     for tm in o.get('teams') or []:
@@ -251,11 +273,12 @@ def run(a, log=print, fetcher=None):
     dj = json.load(open(done_path)) if os.path.exists(done_path) else None
     fresh = not (isinstance(dj, dict) and dj.get('fmt') == FMT)
     done = set() if fresh else set(dj.get('games') or [])
-    store = {}   # section -> {pid: player}
+    store, rets = {}, {}   # section -> {pid: player}; section -> {pid: kick and punt returns} (football)
     for sid in secs:
         p = os.path.join(a.out, '%s.%s.json' % (sid, sport))
         old = json.load(open(p, encoding='utf-8')) if os.path.exists(p) and not fresh else {}
         store[sid] = old.get('players', {}) if old.get('fmt') == FMT else {}
+        rets[sid] = old.get('returns', {}) if old.get('fmt') == FMT else {}
     if fresh and dj is not None:
         log('%s: older totals-only files found; reading every box score again to keep each game\'s line' % sport)
     todo = sorted((g for g in games.values() if g['id'] not in done and box_url(g)), key=lambda g: (g.get('date') or '', g['id']))
@@ -270,9 +293,12 @@ def run(a, log=print, fetcher=None):
     def save():
         now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
         for sid, pl in store.items():
-            if pl:
+            if pl or rets.get(sid):
                 tmp = os.path.join(a.out, '%s.%s.json.tmp' % (sid, sport))
-                json.dump({'section': sid, 'sport': sport, 'fmt': FMT, 'synced': now, 'players': pl}, open(tmp, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+                body = {'section': sid, 'sport': sport, 'fmt': FMT, 'synced': now, 'players': pl}
+                if rets.get(sid):
+                    body['returns'] = rets[sid]   # kick and punt returns per game: not read by the API or overalls
+                json.dump(body, open(tmp, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
                 os.replace(tmp, os.path.join(a.out, '%s.%s.json' % (sid, sport)))
         json.dump({'fmt': FMT, 'games': sorted(done)}, open(done_path + '.tmp', 'w'), separators=(',', ':'))
         os.replace(done_path + '.tmp', done_path)
@@ -348,6 +374,16 @@ def run(a, log=print, fetcher=None):
                     e['gl'][g['id']] = [g.get('date') or '', opp, {k: round(v, 2) for k, v in p['k'].items() if v}]
                     for k, v in p['k'].items():
                         e['t'][k] = round(e['t'].get(k, 0) + v, 2)
+            if sport == 'fb':
+                for label, R in football_returns(o):
+                    side = team_school(label, g)
+                    sid = sec_of.get(g.get(side + '_id')) if side else None
+                    if not sid:
+                        continue
+                    opp = g['away' if side == 'home' else 'home']
+                    for cid, x in R.items():
+                        e = rets[sid].setdefault(cid, {'n': x['n'], 's': g[side], 'i': g[side + '_id'], 'gl': {}})
+                        e['gl'][g['id']] = [g.get('date') or '', opp, x['r']]   # keyed by game: a re-read replaces, never doubles
             if not (empty and recent(g)):   # one team has not posted yet: read again (players already logged for this game are skipped)
                 done.add(g['id'])
         if stat['fetched'] // 200 != done_n // 200:

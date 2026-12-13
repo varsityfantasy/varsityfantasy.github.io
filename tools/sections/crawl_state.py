@@ -211,7 +211,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('states', nargs='*', help='two-letter states (default: every missing state, closest to California first)')
     ap.add_argument('--sport', default='both', choices=['fb', 'bb', 'both'])
-    ap.add_argument('--steps', default='games,rosters,players,gamerosters')
+    ap.add_argument('--steps', default='games,coaches,rosters,players,gamerosters')
+    ap.add_argument('--returns', action='store_true', help='players step: read every football box score again for kick and punt returns (only adds those, plus jersey / class)')
     ap.add_argument('--reread', action='store_true', help='players step: read again the box scores of games whose players still lack a jersey or class (only adds those)')
     ap.add_argument('--delay', type=float, default=1.5)
     ap.add_argument('--workers', type=int, default=3)
@@ -239,6 +240,9 @@ def main(argv=None):
         sids = state_sections(st)
         if not sids:
             continue
+        if 'coaches' in steps:
+            import coaches as CO
+            CO.run(sids, delay=a.delay)
         data = stage(st, sids)
         for sp in sports:
             if 'rosters' in steps:
@@ -247,6 +251,13 @@ def main(argv=None):
                                        max_teams=0, max_minutes=a.max_minutes, max_age_days=6, last_season='25-26' if sp == 'bb' else None, crawler=True))
             if 'players' in steps and a.reread:
                 reread(st, sids, sp)
+            if 'players' in steps and a.returns and sp == 'fb':
+                dp = os.path.join(WORK, st, 'players', 'fb.done.json')
+                if os.path.exists(dp):
+                    dn = json.load(open(dp))
+                    print('%s fb: reading all %d box scores again for kick and punt returns' % (st, len(dn['games'])))
+                    dn['games'] = []
+                    json.dump(dn, open(dp, 'w'))
             if 'players' in steps:
                 import players as PL
                 PL.run(SimpleNamespace(sport=sp, data=data, out=os.path.join(WORK, st, 'players'), delay=a.delay, workers=a.workers,

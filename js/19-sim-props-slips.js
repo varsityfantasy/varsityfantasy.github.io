@@ -227,18 +227,18 @@ function slipHTML(bal){
   const c=slipCalc(legs),max=Math.floor(bal),stake=Math.max(0,Math.min(Math.floor(UI.sl.stake||0),max)),ok=stake>=1,one=legs.length===1,N=legs.length+(one?' pick':' picks');
   const jer=(l,cls)=>ppJerImg(l.x.school,(pByKey(l.x.k)||{}).jn,cls);
   if(!UI.slOpen)return `<button type="button" class="slb" data-act="slOpen" aria-label="Open your ${one?'pick':'parlay'}: ${N}"><span class="slb-av">${legs.slice(0,3).map(l=>`<i>${jer(l,'slb-j')}</i>`).join('')}</span><span class="slb-t"><b>${N}</b><small>${ok?`${stake.toLocaleString()} tokens to win <em>${Math.round(c.win(stake)).toLocaleString()}</em>`:`${c.odds.toFixed(2)}x payout`}</small></span><span class="slb-v">View</span></button>`;
-  const arrow=(l,sd)=>`<button class="slf-a${l.s===sd?' on':''}" data-act="slLeg" data-id="${esc(l.x.id)}" data-s="${sd}" aria-pressed="${l.s===sd}" aria-label="${sd==='o'?'Over':'Under'} ${fmtN(l.x.line)}${l.s===sd?' (tap to remove)':''}">${ppArr(sd==='o'?PP_UP:PP_DN)}</button>`;
-  const row=l=>`<div class="slf-leg"><span class="slf-av">${jer(l,'slf-j')}<em>${esc(l.x.pos)}</em></span><div class="slf-nm"><b>${esc(slNm(l.x.name))}</b><small>${esc(abbr(l.x.school))} vs ${esc(abbr(l.x.opp))}</small>${slMoved(l)?`<small class="pp-mv">Line moved from ${fmtN(UI.sl.ln[l.x.id])} to ${fmtN(l.x.line)}</small>`:''}</div>${arrow(l,'o')}<div class="slf-ln"><b>${fmtN(l.x.line)}</b><small>${esc(slShort(l.x.m))}</small></div>${arrow(l,'u')}</div>`;
+  const seg=(l,sd)=>`<button class="slf-o${l.s===sd?' on':''}" data-act="slLeg" data-id="${esc(l.x.id)}" data-s="${sd}" aria-pressed="${l.s===sd}" aria-label="${sd==='o'?'Over':'Under'} ${fmtN(l.x.line)}${l.s===sd?' (tap to remove)':''}">${ppArr(sd==='o'?PP_UP:PP_DN)}${sd==='o'?'Over':'Under'}</button>`;
+  const row=l=>`<div class="slf-leg"><span class="slf-av">${jer(l,'slf-j')}</span><div class="slf-nm"><b>${esc(slNm(l.x.name))}</b><small><em>${esc(l.x.pos)}</em> · ${ppMu(l.x)}</small>${slMoved(l)?`<small class="pp-mv">Line moved from ${fmtN(UI.sl.ln[l.x.id])} to ${fmtN(l.x.line)}</small>`:''}</div><div class="slf-r"><div class="slf-ln"><b>${fmtN(l.x.line)}</b> ${esc(slShort(l.x.m))}</div><div class="slf-seg">${seg(l,'o')}${seg(l,'u')}</div></div></div>`;
   const chips=[5,10,25,100].filter(v=>v<=max);
   return `<div class="slf sl-bar" role="dialog" aria-modal="true" aria-label="Your ${one?'pick':'parlay'}"><div class="slf-c">
    <button type="button" class="slf-grab" data-act="slOpen" aria-label="Close"><i></i></button>
    <div class="slf-h"><h3>${one?'Your pick':'Your parlay'}</h3><button type="button" class="slf-clr" data-act="slClear">Clear</button></div>
-   <div class="slf-s">Players <span>${one?'single pick':'all must hit'}</span></div>${legs.map(row).join('')}
+   <div class="slf-s">Picks <span>${one?'single pick':'all must hit'}</span></div>${legs.map(row).join('')}
    ${c.duos&&c.duos.length?`<p class="sl-duo">${c.duos.map(id=>duoArt(id,cardR(ME.uid,id),40)).join('')}<span><b>Duo boost +${c.dp}%</b><small class="muted">${c.duos.map(id=>esc(duoInfo(id).name)).join(', ')}</small></span></p>`:''}
    ${one?`<p class="slf-tip">Add another player to make it a parlay: ${Math.round(SL_BONUS*100)}% better odds for each extra pick.</p>`:legs.length>=SL_MAX?`<p class="slf-tip">That is the most picks in one parlay (${SL_MAX}).</p>`:''}
    <div class="slf-s">Wager <span>you have <b>${max.toLocaleString()}</b> tokens</span></div>
    <div class="slf-w">${chips.map(v=>`<button class="slf-chip chip" data-act="slStake" data-v="${v}" aria-pressed="${stake===v}">${v}</button>`).join('')}<label class="slf-amt"><input class="sl-amt" type="number" min="1" max="${max}" step="1" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" placeholder="0" value="${stake||''}" data-room="${max}" aria-label="Wager in tokens"><span>tokens</span></label>${max>=1?`<button class="slf-chip chip allin" data-act="slStake" data-v="${max}" aria-pressed="${stake===max}">All in</button>`:''}</div>
-   <div class="slf-p"><span>Payout</span><span>${c.odds.toFixed(2)}x · <b id="sl-win">${tk(c.win(stake))}</b></span></div>
+   <div class="slf-p"><span class="slf-pl">To win<small>${c.odds.toFixed(2)}x payout</small></span><b id="sl-win">${tk(c.win(stake))}</b></div>
    ${c.bonus||c.pct?`<p class="slf-tip">${c.bonus?`Includes a +${c.bonus}% parlay bonus. `:''}${c.pct?`Your cards add +${c.pct}% to the winnings.`:''}</p>`:''}
    <div class="slf-go"><button class="btn slf-lock" data-act="slGo"${ok?'':' disabled'}>${one?'Lock in pick':'Lock in parlay'}</button></div></div></div>`;
 }

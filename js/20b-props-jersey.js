@@ -65,12 +65,15 @@ function ppNote(x){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id];
   if(!ME.uid||ME.mode==='guest')return'';if(b)return`<p class="pp-nt">${started(x.game)?'Locked in':'Your pick'}: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)}</p>`;
   if(started(x.game))return'<p class="pp-nt">Closed for this game</p>';if(side)return'<p class="pp-nt on">In your slip</p>';return''}
 /* faint team letters behind the name: initials of a two-word school (LC), else its first three letters (BIS) */
+/* owner Dec 13: show both teams like 'CHS @ HHS' (away @ home), the player's own team brighter */
+const ppTm=n=>{const w=String(n||'').replace(/['’.]/g,'').replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(v=>v&&!/^(high|school|hs|the|of|senior|sr)$/i.test(v));if(!w.length)return 'TBD';const i=w.map(v=>v[0].toUpperCase()).join('');return w.length<=2?i+'HS':i.slice(0,4)};
+const ppMu=x=>{const g=x.game||{},t=s=>s===x.school?`<b class="pp-me">${esc(ppTm(s))}</b>`:esc(ppTm(s));return g.a&&g.h?t(g.a)+' @ '+t(g.h):t(x.school)+' vs '+esc(ppTm(x.opp))};
 const ppWm=s=>{const w=String(s||'').replace(/[^A-Za-z ]/g,'').trim().split(/\s+/).filter(Boolean);return(w.length>1?w.map(v=>v[0]).join('').slice(0,3):(w[0]||'').slice(0,3)).toUpperCase()};
 function ppTile(x,grp){const p=pByKey(x.k)||{},col=schCol(x.school)||['#2a3550'],nm=String(x.name||'').trim().split(/\s+/),first=nm.length>1?nm.slice(0,-1).join(' '):'',last=nm[nm.length-1]||'';
   const h=ppHist(x);
   return `<article class="ppt" style="--c:${col[0]}"><button class="ppt-hit" type="button" data-act="ppFull" data-k="${esc(x.k)}" data-id="${esc(x.id)}" aria-label="${esc(x.name)}: all ${grp.length} lines"></button>
   <div class="ppt-top"><span class="ppt-wm" aria-hidden="true">${esc(ppWm(x.school))}</span>${ppJerImg(x.school,p.jn)}
-   <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln">${esc(last)}</div><div class="mt"><div><em>${esc(x.pos)}</em> • vs ${esc(abbr(x.opp))}</div><div>${esc(ppGT(x.game))}</div></div></div></div>
+   <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln">${esc(last)}</div><div class="mt"><div>${ppMu(x)}</div><div><em>${esc(x.pos)}</em> • ${esc(ppGT(x.game))}</div></div></div></div>
   <div class="ppt-mid">${ppSpark(h,x.line)}<div class="ppt-v">${fmtN(x.line)}</div><div class="ppt-m">${esc(PP_MK[x.m].l)}</div></div>
   ${ppOU(x)}${ppNote(x)}</article>`}
 function ppDetail(x,h){const ln=x.line,top=Math.max(ln,...h.map(y=>y.v))*1.22||1,y=v=>(v/top*100).toFixed(1),f=v=>fmtN(v),n=h.length+1;
@@ -86,5 +89,5 @@ function ppFullHTML(k){const pm=propMap(),L=Object.values(pm).filter(x=>x.k===k)
      <div class="ppr-m"><b>${fmtN(x.line)}</b><span>${esc(PP_MK[x.m].l)}</span></div>${ppOU(x,1)}</div>${ppNote(x)}${b&&!started(x.game)?bxChips('pp',x.id,b):b&&b.bx?`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`:''}${open?ppDetail(x,h):''}</div>`}).join('');
   return `<div class="ppf" role="dialog" aria-modal="true" aria-label="${esc(x0.name)} lines"><div class="ppf-c" style="--c:${col[0]}">
    <button class="ppf-x" type="button" data-act="ppFull" data-k="" aria-label="Close"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
-   <button class="ppf-hd" type="button" data-act="player" data-id="${esc(k)}" aria-label="${esc(x0.name)}, open player profile">${ppJerImg(x0.school,p.jn,'ppf-j')}<b>${esc(x0.name)}</b><span><em>${esc(x0.pos)}</em> · vs ${esc(x0.opp)} · ${esc(ppGT(x0.game))}</span></button>
+   <button class="ppf-hd" type="button" data-act="player" data-id="${esc(k)}" aria-label="${esc(x0.name)}, open player profile">${ppJerImg(x0.school,p.jn,'ppf-j')}<b>${esc(x0.name)}</b><span><em>${esc(x0.pos)}</em> · ${ppMu(x0)} · ${esc(ppGT(x0.game))}</span></button>
    <div class="ppf-b">${rows}</div></div></div>`}

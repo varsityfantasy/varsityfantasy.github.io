@@ -201,7 +201,62 @@ def stage(st, sids):
     os.makedirs(d)
     for sid in sids:
         shutil.copy(os.path.join(ROOT, 'data', 'sections', sid + '.json'), d)
+    adopt_published(st, sids)
     return d
+
+
+def adopt_published(st, sids):
+    """Fold the published player files (data/players/) into the work folder's copies before a re-run. Other jobs add games to the
+    published files after a crawl (the daily basketball stats update), and a re-run republishes the work copy, so without this a
+    backfill would put a state back to the games it had when first crawled (Missouri basketball lost 172 players on Dec 14)."""
+    w = os.path.join(WORK, st, 'players')
+    for sid in sids:
+        for sp in ('fb', 'bb'):
+            pub, mine = os.path.join(ROOT, 'data', 'players', '%s.%s.json' % (sid, sp)), os.path.join(w, '%s.%s.json' % (sid, sp))
+            if not os.path.exists(pub):
+                continue
+            if not os.path.exists(mine):
+                os.makedirs(w, exist_ok=True)
+                shutil.copy(pub, mine)
+                continue
+            P, M = json.load(open(pub, encoding='utf-8')), json.load(open(mine, encoding='utf-8'))
+            added = merge_players(M, P)
+            if added:
+                json.dump(M, open(mine + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+                os.replace(mine + '.tmp', mine)
+                print('%s %s: %d game lines from the published file folded into the work copy' % (sid, sp, added))
+
+
+def merge_players(M, P):
+    """Union of two player files into M: players, each player's game lines, and return lines. Returns how many game lines were added."""
+    added = 0
+    mp = M.setdefault('players', {})
+    for cid, e in (P.get('players') or {}).items():
+        if cid not in mp:
+            mp[cid] = e
+            added += len(e.get('gl') or {})
+            continue
+        m = mp[cid]
+        for k, v in e.items():
+            if k != 'gl' and not m.get(k) and v:
+                m[k] = v
+        gl, t = m.setdefault('gl', {}), m.setdefault('t', {})
+        for gid, line in (e.get('gl') or {}).items():
+            if gid not in gl:
+                gl[gid] = line
+                added += 1
+                for k, v in (line[2] if len(line) > 2 and isinstance(line[2], dict) else {}).items():
+                    t[k] = round(t.get(k, 0) + v, 2)   # season totals follow the game lines, as players.py keeps them
+        m['g'] = len(gl)
+    for key in ('returns', 'alias'):
+        if P.get(key):
+            dst = M.setdefault(key, {})
+            for cid, v in P[key].items():
+                if cid not in dst:
+                    dst[cid] = v
+                elif isinstance(v, dict) and isinstance(dst[cid], dict) and isinstance(v.get('gl'), dict):
+                    dst[cid].setdefault('gl', {}).update({g: x for g, x in v['gl'].items() if g not in dst[cid].get('gl', {})})
+    return added
 
 
 def publish(st, sids, kind):

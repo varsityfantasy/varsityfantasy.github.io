@@ -12,6 +12,16 @@ import json, subprocess, sys
 FILES = ('data/sections/index.json', 'api/v1/index.json')
 
 
+
+def mine(f):
+    """A state's own file (its overalls, its API folder, its section/player/roster data): when a state is re-crawled, main holds
+    the first crawl's copy and the replayed commit holds the newer one, so the replayed commit wins."""
+    if f.startswith('ovr/') and f.endswith('.json') and '/' not in f[4:]:
+        return True
+    if f.startswith('api/v1/sections/'):
+        return True
+    return f.endswith('.json') and f.count('/') == 2 and f.split('/')[0] == 'data' and f.split('/')[1] in ('sections', 'players', 'rosters') and not f.endswith('/index.json')
+
 def show(stage, path):
     r = subprocess.run(['git', 'show', ':%d:%s' % (stage, path)], capture_output=True, text=True)
     return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
@@ -60,13 +70,13 @@ def main():
             json.dump(res, fh, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
         subprocess.run(['git', 'add', f], check=True)
         print('resolved', f)
-    for f in [f for f in bad if f.startswith('ovr/') and f.endswith('.json') and '/' not in f[4:]]:
+    for f in [f for f in bad if mine(f)]:
         # a state's overalls file: the cloud overalls job rebuilt it from the older data on GitHub, while the state commit being
         # replayed was built by the same code from newer data, so the replayed commit's copy wins
         subprocess.run(['git', 'checkout', '--theirs', '--', f], check=True)
         subprocess.run(['git', 'add', f], check=True)
         print('kept the state run\'s', f)
-    left = [f for f in bad if f not in FILES and not (f.startswith('ovr/') and f.endswith('.json') and '/' not in f[4:])]
+    left = [f for f in bad if f not in FILES and not mine(f)]
     if left:
         print('conflicts not handled:', ' '.join(left))
         return 1

@@ -228,7 +228,8 @@ document.addEventListener('click',async e=>{
   else if(a==='apMore'){UI.apOpen=!UI.apOpen;render(true)}
   else if(a==='tcMore'){const n=UI.tcN||3,t=topCardsList().length;UI.tcN=n>=t?3:Math.min(t,n+5);render(true)}
   else if(a==='slStake'){UI.sl.stake=+t.dataset.v;render(true)}
-  else if(a==='slClear'){UI.sl.legs={};render(true)}
+  else if(a==='slClear'){UI.sl.legs={};UI.slOpen=false;render(true)}
+  else if(a==='slOpen'){UI.slOpen=!UI.slOpen;render(true)}
   else if(a==='slGo'){if(needJoin('make a parlay'))return;await slipGo()}
   else if(a==='mkSet'){const f=t.dataset.f;UI.mk.set[f]=f==='level'?t.dataset.v:+t.dataset.v;render()}
   else if(a==='mkSolo'||a==='mkAgain'){const S0=a==='mkAgain'?UI.mk.loc:UI.mk.set,n=S0.size,teams=[mkMe(),...Array.from({length:n-1},(_,i)=>'ai'+(i+1))];

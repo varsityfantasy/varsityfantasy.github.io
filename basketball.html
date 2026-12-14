@@ -3544,10 +3544,7 @@ section.card.sh-top{gap:0;padding:16px 16px 14px;border:0;border-radius:16px;bac
 .parl-c{border:1px solid color-mix(in srgb,var(--rc) 55%,transparent)}.parl-h{display:flex;gap:10px;align-items:center;margin-bottom:8px}.parl-h small{display:block}
 .parl-leg{display:flex;flex-direction:column;gap:6px}.parl-who{display:flex;gap:8px;align-items:center}.parl-plus{text-align:center;font:900 1.1rem/1 var(--f-display,inherit);color:var(--rc);margin:4px 0}
 /* v555 (owner): the parlay amount box reads as a field you type in, not another chip */
-.sl-type{flex:1 1 100%;display:flex;align-items:center;gap:10px;margin-top:2px;padding:8px 12px;border-radius:14px;border:1.5px dashed rgba(242,194,48,.55);background:rgba(242,194,48,.07)}
-.sl-type span{font-weight:700;font-size:.85rem;white-space:nowrap}.sl-type i{font-style:normal;font-size:.78rem;opacity:.7;white-space:nowrap}
-.sl-type .sl-amt{flex:1;min-width:70px;width:auto;border-radius:10px;border:1.5px solid var(--gold,#F2C230);background:var(--surface,#0B1730);font:800 1.1rem var(--f-display,inherit);padding:8px 10px}
-.sl-leg{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.08)}.sl-leg>span:first-child{flex:1;min-width:0}.sl-leg small{display:block}.sl-o{font:800 .9rem/1 var(--f-display,inherit)}.sl-bar .bt-go{flex-wrap:wrap;gap:8px}.sl-bar{padding:10px 12px!important}.sl-bar .qh{margin:0 0 2px!important}.sl-bar p{margin:2px 0}.sl-leg{padding:3px 0!important}.sl-leg .btn{padding:0 10px;min-height:28px}.sl-bar .bt-stk{margin:6px 0 4px;flex-wrap:wrap;gap:6px}.sl-bar .bt-stk .chip{padding:5px 11px;min-height:0}.sl-bar .bt-amt{width:76px;flex:none}.sl-bar{position:fixed;left:8px;right:8px;bottom:76px;z-index:40;max-width:560px;margin:0 auto;max-height:56vh;overflow:auto;box-shadow:0 -6px 24px rgba(0,0,0,.55);border:1px solid var(--gold,#FFB800)}.sl-sp{height:56vh}.parl-won{color:#3DDC84}.parl-lost{color:#FF4F6D}
+.sl-sp{height:90px}.parl-won{color:#3DDC84}.parl-lost{color:#FF4F6D}
 .sl-duo{display:flex;gap:10px;align-items:center;margin:8px 0}.sl-duo small{display:block}.wko-pos.sm{font-size:clamp(2.6rem,15vw,5rem)}
 .wko-door{position:absolute;top:0;bottom:0;width:50.5%;z-index:4;background:linear-gradient(90deg,#0b1220,#1a2640 48%,#0b1220),repeating-linear-gradient(0deg,transparent 0 46px,rgba(255,255,255,.05) 46px 48px);box-shadow:inset 0 0 60px #000;pointer-events:none;animation:wkoDoorL 1s .15s cubic-bezier(.7,0,.3,1) forwards}
 .wko-door.l{left:0;border-right:3px solid var(--rc)}.wko-door.r{right:0;border-left:3px solid var(--rc);animation-name:wkoDoorR}
@@ -3602,6 +3599,40 @@ section.card.sh-top{gap:0;padding:16px 16px 14px;border:0;border-radius:16px;bac
 
 /* a player card pull shows the real card itself, big, with no frame around it (owner, Dec 13) */
 .wko-card.wko-real{width:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:0}.wko.wk-big .wko-card.wko-real{box-shadow:none}.wko-real>.tcard{filter:drop-shadow(0 0 26px var(--rc))}
+/* owner Dec 13: slip = small bar above the nav while you build it; tap for the full-screen entry sheet */
+.slb{position:fixed;left:10px;right:10px;bottom:80px;z-index:40;max-width:540px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 10px;border:0;border-radius:999px;background:#2fe0bf;color:#04212a;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.25) inset;cursor:pointer;text-align:left}
+.slb-av{display:flex;flex:none}.slb-av i{width:44px;height:44px;border-radius:50%;background:#0b1733;border:2px solid #2fe0bf;overflow:hidden;display:grid;place-items:center}.slb-av i+i{margin-left:-14px}
+.slb-j{width:56px;height:56px;margin-top:14px}
+.slb-t{flex:1;min-width:0}.slb-t b{display:block;font:700 18px/1.05 var(--f-display,inherit);letter-spacing:.06em;text-transform:uppercase}
+.slb-t small{display:block;margin-top:2px;font:500 13px/1.2 Jost,sans-serif;color:#0b3b44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slb-t em{font-style:normal;font-weight:700;color:#04212a}
+.slb-v{flex:none;padding:12px 22px;border-radius:999px;background:#0b1733;color:#2fe0bf;font:700 15px/1 var(--f-display,inherit);letter-spacing:.08em;text-transform:uppercase}
+.slf{position:fixed;inset:0;z-index:950;background:rgba(3,8,18,.7);display:flex;align-items:flex-end}
+.slf-c{position:relative;width:100%;max-width:560px;margin:0 auto;height:calc(100% - env(safe-area-inset-top) - 18px);overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;background:linear-gradient(180deg,#14244a 0,#0b1733 220px,#070f22 100%);border:1px solid rgba(120,150,220,.2);border-bottom:0;padding:0 16px calc(env(safe-area-inset-bottom) + 96px)}
+.slf-grab{display:block;width:100%;height:28px;background:none;border:0;cursor:pointer}.slf-grab i{display:block;width:46px;height:5px;margin:10px auto 0;border-radius:3px;background:rgba(200,215,245,.45)}
+.slf-h{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}.slf-h h3{margin:0;font:600 26px/1.1 Jost,sans-serif;color:#fff}
+.slf-clr{background:none;border:0;color:#9fb0d3;font:500 15px Jost,sans-serif;padding:8px 4px;cursor:pointer}
+.slf-s{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 6px;font:600 17px Jost,sans-serif;color:#fff}.slf-s span{font:400 13.5px Jost,sans-serif;color:#9fb0d3}.slf-s b{color:#fff}
+.slf-leg{display:grid;grid-template-columns:62px 1fr 48px 66px 48px;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid rgba(120,150,220,.12)}
+.slf-av{position:relative;width:58px;height:58px;border-radius:14px;background:#0f1d3d;overflow:hidden}.slf-j{position:absolute;left:-8px;top:2px;width:74px;height:74px}
+.slf-av em{position:absolute;left:3px;bottom:3px;padding:1px 6px;border-radius:8px;background:rgba(5,12,26,.85);font:600 10.5px Jost,sans-serif;font-style:normal;color:#ffb35c}
+.slf-nm{min-width:0}.slf-nm b{display:block;font:600 16.5px/1.15 Jost,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slf-nm small{display:block;margin-top:2px;font:400 13px Jost,sans-serif;color:#9fb0d3}
+.slf-a{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(150,170,220,.35);background:#0f1d3d;color:#dfe7f8;display:grid;place-items:center;cursor:pointer}.slf-a svg{width:18px;height:18px}
+.slf-a.on{background:#2fe0bf;border-color:#2fe0bf;color:#04212a}
+.slf-ln{text-align:center}.slf-ln b{display:block;font:600 20px/1 Jost,sans-serif;color:#fff}.slf-ln small{display:block;margin-top:3px;font:500 11px Jost,sans-serif;letter-spacing:.3px;color:#c3cfe8}
+.slf-tip{margin:10px 0 0;font:400 13px/1.35 Jost,sans-serif;color:#9fb0d3}
+.slf-w{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slf .slf-chip{min-width:52px;height:46px;padding:0 12px;border-radius:999px;border:1.5px solid rgba(150,170,220,.3);background:#13234a;color:#fff;font:600 16px Jost,sans-serif}
+.slf .slf-chip[aria-pressed=true]{border-color:#2fe0bf;color:#2fe0bf}
+.slf-amt{flex:1 1 120px;display:flex;align-items:center;gap:6px;height:46px;padding:0 14px;border-radius:999px;border:1.5px solid #2fe0bf;background:#0b1733}
+.slf-amt input{flex:1;min-width:0;width:100%;border:0;background:none;color:#fff;font:600 20px Jost,sans-serif;outline:none}.slf-amt span{font:400 13px Jost,sans-serif;color:#9fb0d3}
+.slf-p{display:flex;justify-content:space-between;align-items:baseline;margin-top:20px;font:600 17px Jost,sans-serif;color:#fff}.slf-p span:last-child{font:400 15px Jost,sans-serif;color:#9fb0d3}.slf-p b{font:700 20px Jost,sans-serif;color:#2fe0bf}
+.slf-go{position:fixed;left:0;right:0;bottom:0;z-index:2;max-width:560px;margin:0 auto;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,#070f22 30%)}
+.slf-lock{width:100%;min-height:56px;border-radius:999px;font-size:17px}
+.slf .sl-duo{margin:12px 0 0}
+.slf-h h3{text-transform:none;letter-spacing:0}
+.slf-w{flex-wrap:nowrap;gap:6px}.slf .slf-chip{min-width:0;flex:none;padding:0 11px;height:44px;font-size:15px}.slf .slf-chip.allin{padding:0 12px;box-shadow:none}
+.slf-amt{flex:1 1 0;min-width:72px;height:44px;padding:0 10px 0 12px}.slf-amt input{-moz-appearance:textfield;font-size:18px}.slf-amt input::-webkit-inner-spin-button,.slf-amt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.slf-j{left:-1px;top:-8px;width:60px;height:60px}.slf-av em{left:auto;right:3px;bottom:3px;font-size:9.5px}
 .wks-fnl .wko-sc2{background:radial-gradient(circle,#fff 0 3px,transparent 4px) 0 0/34px 40px;-webkit-mask:linear-gradient(#000 0 14%,transparent 18%);opacity:.9}.wks-fnl .wko-lamps{opacity:1}
 .wks-captain .wko-bg{background:radial-gradient(circle at 50% 40%,#0f3b36,#02060a 75%)}.wks-hometurf .wko-bg{background:repeating-linear-gradient(180deg,#2f7a35 0 40px,#276a2d 40px 80px)}
 .wks-headline .wko-bg{background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 6px,transparent 6px 18px),#d8d3c2}.wks-headline .wko-k,.wks-headline .wko-sch,.wks-headline .wko-lb,.wks-headline .wko-sub{color:#14110a;text-shadow:none}.wks-headline .wko-pos,.wks-headline .wko-num{color:#14110a;text-shadow:none;-webkit-text-fill-color:#14110a}
@@ -5520,7 +5551,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1089 · Dec 13';</script>
+<script>const APP_BUILD='v1090 · Dec 13';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -10583,16 +10614,30 @@ function slipCalc(legs){
   return {odds,pct,pb,duos,dp,bonus:Math.round(SL_BONUS*(legs.length-1)*100),win:st=>st+(st*odds-st)*(1+pct/100)};
 }
 const slMoved=l=>BBPP&&UI.sl.ln&&UI.sl.ln[l.x.id]!=null&&UI.sl.ln[l.x.id]!==l.x.line;
+/* owner Dec 13: the slip is a small bar at the bottom while you build it; tap it and it takes the whole screen:
+   each pick with Over / Under arrows, the wager, what it pays, and the lock-in button (Sleeper/PrizePicks-style entry screen, in tokens) */
+const SL_SHORT={Points:'PTS',Rebounds:'REB',Assists:'AST',Steals:'STL',Blocks:'BLK','Points + rebounds + assists':'P+R+A','3-pointers made':'3PM','Passing yards':'PASS YDS','Passing TDs':'PASS TD','Interceptions thrown':'INT','Rushing yards':'RUSH YDS',Receptions:'REC','Receiving yards':'REC YDS','Rushing + receiving TDs':'RUSH+REC TD'};
+const slShort=m=>{const l=(PP_MK[m]||{l:m}).l;return SL_SHORT[l]||String(l).toUpperCase()};
+const slNm=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):w[0]||''};
 function slipHTML(bal){
-  const legs=slipLegs();if(!legs.length)return '';
-  const c=slipCalc(legs),max=Math.floor(bal),stake=Math.max(0,Math.min(Math.floor(UI.sl.stake||0),max)),ok=legs.length>=1&&stake>=1,one=legs.length===1;
-  const row=l=>`<div class="sl-leg"><span><b>${esc(lastN(l.x.name))} ${l.s==='o'?'Over':'Under'} ${fmtN(l.x.line)}</b><small class="muted">${esc(PP_MK[l.x.m].l)} · ${esc(abbr(l.x.game.a))} at ${esc(abbr(l.x.game.h))}</small>${slMoved(l)?`<small class="pp-mv">Line moved from ${fmtN(UI.sl.ln[l.x.id])} to ${fmtN(l.x.line)}. The slip uses the new line.</small>`:''}</span><span class="sl-o">${(l.s==='o'?l.x.over:l.x.under).toFixed(2)}x</span><button class="btn sm ghost" data-act="slLeg" data-id="${esc(l.x.id)}" data-s="${l.s}" aria-label="Remove this pick">×</button></div>`;
-  const chips=[5,10,25,50,100].filter(v=>v<=max);
-  return `<section class="card bt-all sl-bar"><div class="qh"><h3>${one?'Your pick':'Your parlay'}</h3><span class="muted">${one?'single pick':legs.length+' picks · all must hit'}</span></div>${legs.map(row).join('')}
-    ${c.duos&&c.duos.length?`<p class="sl-duo">${c.duos.map(id=>duoArt(id,cardR(ME.uid,id),44)).join('')}<span><b>Duo boost +${c.dp}%</b><small class="muted">${c.duos.map(id=>esc(duoInfo(id).name)).join(', ')} · both players are in this parlay</small></span></p>`:''}
-    ${one?`<p class="muted">Add another player to make it a parlay: ${Math.round(SL_BONUS*100)}% better odds for each extra pick.</p>`:legs.length>=SL_MAX?`<p class="muted">That is the most picks in one parlay (${SL_MAX}).</p>`:''}
-    <div class="bt-stk"><span class="muted">One wager</span>${chips.map(v=>`<button class="chip" data-act="slStake" data-v="${v}" aria-pressed="${stake===v}">${v}</button>`).join('')}${max>=1?`<button class="chip allin" data-act="slStake" data-v="${max}" aria-pressed="${stake===max}">All in</button>`:''}<label class="sl-type"><span>Type any amount</span><input class="bt-amt sl-amt" type="number" min="1" max="${max}" step="1" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" placeholder="0" value="${stake||''}" data-room="${max}" aria-label="Parlay wager in tokens"><i>of ${max.toLocaleString()} tokens</i></label></div>
-    <div class="bt-go"><span>${c.odds.toFixed(2)}x${c.bonus?` (incl. +${c.bonus}% parlay bonus)`:''} · win <b id="sl-win">${tk(c.win(stake))}</b>${c.pct?` with +${c.pct}% card boost`:''}</span><button class="btn" data-act="slGo" ${ok?'':'disabled'}>${one?'Lock in pick':'Lock in parlay'}</button><button class="btn ghost" data-act="slClear">Clear</button></div></section>`;
+  const legs=slipLegs();if(!legs.length){UI.slOpen=false;return ''}
+  const c=slipCalc(legs),max=Math.floor(bal),stake=Math.max(0,Math.min(Math.floor(UI.sl.stake||0),max)),ok=stake>=1,one=legs.length===1,N=legs.length+(one?' pick':' picks');
+  const jer=(l,cls)=>ppJerImg(l.x.school,(pByKey(l.x.k)||{}).jn,cls);
+  if(!UI.slOpen)return `<button type="button" class="slb" data-act="slOpen" aria-label="Open your ${one?'pick':'parlay'}: ${N}"><span class="slb-av">${legs.slice(0,3).map(l=>`<i>${jer(l,'slb-j')}</i>`).join('')}</span><span class="slb-t"><b>${N}</b><small>${ok?`${stake.toLocaleString()} tokens to win <em>${Math.round(c.win(stake)).toLocaleString()}</em>`:`${c.odds.toFixed(2)}x payout`}</small></span><span class="slb-v">View</span></button>`;
+  const arrow=(l,sd)=>`<button class="slf-a${l.s===sd?' on':''}" data-act="slLeg" data-id="${esc(l.x.id)}" data-s="${sd}" aria-pressed="${l.s===sd}" aria-label="${sd==='o'?'Over':'Under'} ${fmtN(l.x.line)}${l.s===sd?' (tap to remove)':''}">${ppArr(sd==='o'?PP_UP:PP_DN)}</button>`;
+  const row=l=>`<div class="slf-leg"><span class="slf-av">${jer(l,'slf-j')}<em>${esc(l.x.pos)}</em></span><div class="slf-nm"><b>${esc(slNm(l.x.name))}</b><small>${esc(abbr(l.x.school))} vs ${esc(abbr(l.x.opp))}</small>${slMoved(l)?`<small class="pp-mv">Line moved from ${fmtN(UI.sl.ln[l.x.id])} to ${fmtN(l.x.line)}</small>`:''}</div>${arrow(l,'o')}<div class="slf-ln"><b>${fmtN(l.x.line)}</b><small>${esc(slShort(l.x.m))}</small></div>${arrow(l,'u')}</div>`;
+  const chips=[5,10,25,100].filter(v=>v<=max);
+  return `<div class="slf sl-bar" role="dialog" aria-modal="true" aria-label="Your ${one?'pick':'parlay'}"><div class="slf-c">
+   <button type="button" class="slf-grab" data-act="slOpen" aria-label="Close"><i></i></button>
+   <div class="slf-h"><h3>${one?'Your pick':'Your parlay'}</h3><button type="button" class="slf-clr" data-act="slClear">Clear</button></div>
+   <div class="slf-s">Players <span>${one?'single pick':'all must hit'}</span></div>${legs.map(row).join('')}
+   ${c.duos&&c.duos.length?`<p class="sl-duo">${c.duos.map(id=>duoArt(id,cardR(ME.uid,id),40)).join('')}<span><b>Duo boost +${c.dp}%</b><small class="muted">${c.duos.map(id=>esc(duoInfo(id).name)).join(', ')}</small></span></p>`:''}
+   ${one?`<p class="slf-tip">Add another player to make it a parlay: ${Math.round(SL_BONUS*100)}% better odds for each extra pick.</p>`:legs.length>=SL_MAX?`<p class="slf-tip">That is the most picks in one parlay (${SL_MAX}).</p>`:''}
+   <div class="slf-s">Wager <span>you have <b>${max.toLocaleString()}</b> tokens</span></div>
+   <div class="slf-w">${chips.map(v=>`<button class="slf-chip chip" data-act="slStake" data-v="${v}" aria-pressed="${stake===v}">${v}</button>`).join('')}<label class="slf-amt"><input class="sl-amt" type="number" min="1" max="${max}" step="1" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" placeholder="0" value="${stake||''}" data-room="${max}" aria-label="Wager in tokens"><span>tokens</span></label>${max>=1?`<button class="slf-chip chip allin" data-act="slStake" data-v="${max}" aria-pressed="${stake===max}">All in</button>`:''}</div>
+   <div class="slf-p"><span>Payout</span><span>${c.odds.toFixed(2)}x · <b id="sl-win">${tk(c.win(stake))}</b></span></div>
+   ${c.bonus||c.pct?`<p class="slf-tip">${c.bonus?`Includes a +${c.bonus}% parlay bonus. `:''}${c.pct?`Your cards add +${c.pct}% to the winnings.`:''}</p>`:''}
+   <div class="slf-go"><button class="btn slf-lock" data-act="slGo"${ok?'':' disabled'}>${one?'Lock in pick':'Lock in parlay'}</button></div></div></div>`;
 }
 async function slipGo(){
   const legs=slipLegs();
@@ -15803,13 +15848,13 @@ document.addEventListener('submit',async e=>{
   btn.disabled=false;
 });
 document.addEventListener('input',e=>{if(e.target.id==='sim-q'){UI.simQ=e.target.value;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.sim-sc').forEach(b=>{b.hidden=!!q&&!b.dataset.n.includes(q)})}});
-document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('sl-amt')){const room=+t.dataset.room||0;let v=Math.floor(+t.value);if(!(v>=1))v=0;UI.sl.stake=v;const w=document.getElementById('sl-win');if(w)w.textContent=tk(slipCalc(slipLegs()).win(Math.min(v,room)));t.closest('.sl-bar').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.v===v)));return}
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('sl-amt')){const room=+t.dataset.room||0;let v=Math.floor(+t.value);if(!(v>=1))v=0;UI.sl.stake=v;const w=document.getElementById('sl-win');if(w)w.textContent=tk(slipCalc(slipLegs()).win(Math.min(v,room)));const box=t.closest('.sl-bar');if(box){box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.v===v)));const go=box.querySelector('[data-act="slGo"]');if(go)go.disabled=!(v>=1&&v<=room)}return}
   if(!t.classList||!t.classList.contains('bt-amt')||t.id==='sim-q')return;
   const room=+t.dataset.room||0;let v=Math.floor(+t.value);if(!(v>=1))v=0;const st=Math.min(v,room),B=({at:UI.at,pp:UI.pp})[t.dataset.k]||UI.pk,id=t.dataset.g;
   B[id]=Object.assign({},B[id],{stake:v||undefined});
   const w=t.closest('article').querySelector('.bt-go b');if(w)w.textContent=tk(st*(+t.dataset.o));
   t.closest('.bt-stk').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.v===v)))});
-document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('sl-amt')){const room=+t.dataset.room||0;let v=Math.floor(+t.value);if(!(v>=1))v=1;if(v>room)v=Math.max(1,room);UI.sl.stake=v;render(true);return}
+document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('sl-amt')){const room=+t.dataset.room||0;let v=Math.floor(+t.value);if(!(v>=1))v=1;if(v>room)v=Math.max(1,room);UI.sl.stake=v;t.value=v;const w=document.getElementById('sl-win');if(w)w.textContent=tk(slipCalc(slipLegs()).win(v));const box=t.closest('.sl-bar');if(box){box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.v===v)));const go=box.querySelector('[data-act="slGo"]');if(go)go.disabled=false}else render(true);return}
   if(!t.classList||!t.classList.contains('bt-amt')||t.id==='sim-q')return;   /* the 82-0 school search shares the bt-amt look: its blur used to run this wager handler, which redrew the list under your finger so the tap on a school was lost */
   const room=+t.dataset.room||0,B=({at:UI.at,pp:UI.pp})[t.dataset.k]||UI.pk,id=t.dataset.g;let v=Math.floor(+t.value);if(!(v>=1))v=1;if(v>room)v=Math.max(1,room);
   B[id]=Object.assign({},B[id],{stake:v});render()});
@@ -16199,7 +16244,8 @@ document.addEventListener('click',async e=>{
   else if(a==='apMore'){UI.apOpen=!UI.apOpen;render(true)}
   else if(a==='tcMore'){const n=UI.tcN||3,t=topCardsList().length;UI.tcN=n>=t?3:Math.min(t,n+5);render(true)}
   else if(a==='slStake'){UI.sl.stake=+t.dataset.v;render(true)}
-  else if(a==='slClear'){UI.sl.legs={};render(true)}
+  else if(a==='slClear'){UI.sl.legs={};UI.slOpen=false;render(true)}
+  else if(a==='slOpen'){UI.slOpen=!UI.slOpen;render(true)}
   else if(a==='slGo'){if(needJoin('make a parlay'))return;await slipGo()}
   else if(a==='mkSet'){const f=t.dataset.f;UI.mk.set[f]=f==='level'?t.dataset.v:+t.dataset.v;render()}
   else if(a==='mkSolo'||a==='mkAgain'){const S0=a==='mkAgain'?UI.mk.loc:UI.mk.set,n=S0.size,teams=[mkMe(),...Array.from({length:n-1},(_,i)=>'ai'+(i+1))];

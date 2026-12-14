@@ -82,13 +82,13 @@ document.addEventListener('submit',async e=>{
   btn.disabled=false;
 });
 document.addEventListener('input',e=>{if(e.target.id==='sim-q'){UI.simQ=e.target.value;const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.sim-sc').forEach(b=>{b.hidden=!!q&&!b.dataset.n.includes(q)})}});
-document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('sl-amt')){const room=+t.dataset.room||0;let v=Math.floor(+t.value);if(!(v>=1))v=0;UI.sl.stake=v;const w=document.getElementById('sl-win');if(w)w.textContent=tk(slipCalc(slipLegs()).win(Math.min(v,room)));t.closest('.sl-bar').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.v===v)));return}
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('sl-amt')){const room=+t.dataset.room||0;let v=Math.floor(+t.value);if(!(v>=1))v=0;UI.sl.stake=v;const w=document.getElementById('sl-win');if(w)w.textContent=tk(slipCalc(slipLegs()).win(Math.min(v,room)));const box=t.closest('.sl-bar');if(box){box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.v===v)));const go=box.querySelector('[data-act="slGo"]');if(go)go.disabled=!(v>=1&&v<=room)}return}
   if(!t.classList||!t.classList.contains('bt-amt')||t.id==='sim-q')return;
   const room=+t.dataset.room||0;let v=Math.floor(+t.value);if(!(v>=1))v=0;const st=Math.min(v,room),B=({at:UI.at,pp:UI.pp})[t.dataset.k]||UI.pk,id=t.dataset.g;
   B[id]=Object.assign({},B[id],{stake:v||undefined});
   const w=t.closest('article').querySelector('.bt-go b');if(w)w.textContent=tk(st*(+t.dataset.o));
   t.closest('.bt-stk').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.v===v)))});
-document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('sl-amt')){const room=+t.dataset.room||0;let v=Math.floor(+t.value);if(!(v>=1))v=1;if(v>room)v=Math.max(1,room);UI.sl.stake=v;render(true);return}
+document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('sl-amt')){const room=+t.dataset.room||0;let v=Math.floor(+t.value);if(!(v>=1))v=1;if(v>room)v=Math.max(1,room);UI.sl.stake=v;t.value=v;const w=document.getElementById('sl-win');if(w)w.textContent=tk(slipCalc(slipLegs()).win(v));const box=t.closest('.sl-bar');if(box){box.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.v===v)));const go=box.querySelector('[data-act="slGo"]');if(go)go.disabled=false}else render(true);return}
   if(!t.classList||!t.classList.contains('bt-amt')||t.id==='sim-q')return;   /* the 10-0 school search shares the bt-amt look: its blur used to run this wager handler, which redrew the list under your finger so the tap on a school was lost */
   const room=+t.dataset.room||0,B=({at:UI.at,pp:UI.pp})[t.dataset.k]||UI.pk,id=t.dataset.g;let v=Math.floor(+t.value);if(!(v>=1))v=1;if(v>room)v=Math.max(1,room);
   B[id]=Object.assign({},B[id],{stake:v});render()});

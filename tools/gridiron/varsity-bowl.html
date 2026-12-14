@@ -552,7 +552,7 @@ function ssSim(){if(!ssLk())return;const q=ssSimOne();SBOX={ps:q.ps,score:[q.me,
 /* owner Nov 28: sim the rest of the regular season (stops at the playoffs so you can play them), or the rest of the playoffs */
 function ssSimAll(){if(!ssLk()||SS.done)return;const reg=ssIdx()<SS.reg;let n=0;while(!SS.done&&n++<40&&(!reg||ssIdx()<SS.reg)){ssSimOne();SS.press=null}SS.pmsg=reg&&!SS.done?'SEASON SIMULATED. PLAY THE PLAYOFFS OR SIM THEM':'SIMULATED';ssSave()}
 function simRest(){if(!G||G.vs||G.prac||G.over)return;const left=((4-G.q)*CFG.ql+G.clock)/(4*CFG.ql),d=Math.max(0,Math.round(9*left));const [a,b]=simScore(simMe(),simOppO(G.opp,CFG.lvl),d);G.ps=G.ps||{};simPS(G.ps,a,b,d,G.opp);G.score[0]+=a;G.score[1]+=b;if(G.score[0]===G.score[1]){if(Math.random()<.5)G.score[0]+=3;else G.score[1]+=3}G.q=4;G.clock=0;G.over=true;paused=false;P=null;G.pl=null;toFinal()}
-function ssPlay(){if(!ssLk())return;SS.pmsg='';const i=ssIdx();CFG.lvl=SS.lvl;CFG.ql=150;SCR='game';resetGame({opp:ssOpp(i),bump:i*1.3+(ssRiv(i)?4:0),ssn:true,po:i>=SS.reg,home:SS.sl[i]&&SS.sl[i].h===0?0:1});if(ssRiv(i))fx.push({t:'RIVALRY WEEK!',x:G.los+60,y:60,l:2.2,c:'#ff6b6b'})}
+function ssPlay(){if(!ssLk())return;SS.pmsg='';const i=ssIdx();CFG.lvl=SS.lvl;CFG.ql=150;SCR='game';resetGame({opp:ssOpp(i),bump:i*1.3+(ssRiv(i)?4:0),ssn:true,po:i>=SS.reg,home:SS.sl[i]&&SS.sl[i].h===0?0:1,after:()=>{if(ssRiv(i))fx.push({t:'RIVALRY WEEK!',x:G.los+60,y:60,l:2.2,c:'#ff6b6b'})}})}
 /* the player's result goes into the league world; the rest of that week's games are simulated */
 function wdMyRes(wd,sl0,r){if(sl0.po){const x=brLast(wd.br[wd.myBr])[sl0.gi];if(sl0.h){x[3]=r.me;x[4]=r.op}else{x[3]=r.op;x[4]=r.me}wd.v++}else{const x=wd.g[sl0.gi];if(sl0.h){x[3]=r.me;x[4]=r.op}else{x[3]=r.op;x[4]=r.me}wd.v++}}
 function wdPoNext(wd){const br=wd.br[wd.myBr],me=wdMe(wd);
@@ -575,19 +575,52 @@ function ssAfter(r){const wd=SS.wd,i0=SS.res.length,sl0=SS.sl[i0];SS.res.push(r)
    else{SS.msg='';wdPoNext(wd)}}
   if(SS.done)wdFinish(wd)}catch(e){SS.err=String(e&&e.message||e);if(!SS.done){SS.done=true;SS.msg='SEASON ENDED (ERROR)'}}
  try{ssCareer(r,i0)}catch(_){}ssSave()}
+/* owner Dec 14: before a game you pick each team's uniform from its colours (team colour, white, second colour, black), e.g. a white Bishop's
+   against a light-blue Maranatha. The choice is remembered per school (localStorage 'vs-vb-kit'). Online 1v1 and practice skip it. */
+let KIT=[null,null],KS=null;
+const KIT_N={c:'COLOR',w:'WHITE',a:'ALT',b:'BLACK'};
+function kitOpts(c1,c2){const o=['c','w'];if(Math.abs(lum(c2)-lum(c1))>40&&lum(c2)<225)o.push('a');if(lum(c1)>45&&lum(c2)>45)o.push('b');return o}
+function kitCols(c1,c2,k){const lt=x=>lum(x)>130;
+ if(k==='w')return{j:'#f2f2f2',a:lum(c1)>200?c2:c1,p:lum(c1)>200?c2:c1};
+ if(k==='a')return{j:c2,a:Math.abs(lum(c1)-lum(c2))>55?c1:(lt(c2)?'#111':'#fff'),p:lt(c2)?c1:'#e8e8e8'};
+ if(k==='b')return{j:'#1b1d22',a:c1,p:'#2a2c33'};
+ return{j:c1,a:Math.abs(lum(c1)-lum(c2))>55?c2:(lt(c1)?'#111':'#fff'),p:lt(c2)?c2:'#e8e8e8'}}
+const kitKey=t=>String(t.s||t.n||'');
+function kitOpen(o){const op=o.opp||(CFG.opps.length?pick(CFG.opps):{n:'RIVALS',c1:'#c8102e',c2:'#ffffff'}),T=[CFG.team,op],sv=loadJ('vs-vb-kit');
+ const home=o.home===0?1:0,opts=T.map(t=>kitOpts(t.c1,t.c2)),sel=T.map((t,i)=>{const k=sv[kitKey(t)];return opts[i].includes(k)?k:'c'});
+ const away=1-home;if(!sv[kitKey(T[away])]&&Math.abs(lum(kitCols(T[0].c1,T[0].c2,sel[0]).j)-lum(kitCols(T[1].c1,T[1].c2,sel[1]).j))<55)sel[away]='w';   /* default: the away team wears white when the colours clash */
+ KS={o:Object.assign({},o,{opp:op}),T,opts,sel,home,back:o.ssn?'season':'home'};G=null;SCR='kit'}
+function kitJersey(cx,y,c,num){const R=(x,yy,w,h,col)=>rect(cx+x,y+yy,w,h,col),O='#000';
+ [[-27,5,54,6],[-27,8,12,16],[15,8,12,16],[-17,8,34,32],[-15,39,30,14],[-8,-11,16,14]].forEach(([x,yy,w,h])=>R(x-1,yy-1,w+2,h+2,O));
+ R(-8,-11,16,14,c.h);R(-8,-11,16,3,sh(c.h,.35));R(3,-6,6,5,'#cfd5dc');
+ R(-27,5,54,6,c.j);R(-27,8,12,16,c.j);R(15,8,12,16,c.j);R(-17,8,34,32,c.j);R(-27,17,12,3,c.a);R(15,17,12,3,c.a);R(-5,5,10,3,c.a);
+ R(-17,8,34,2,sh(c.j,.25));txt(num,cx,y+19,c.a,2,'c');
+ R(-15,39,30,14,c.p);R(-15,43,30,2,c.a);R(-1,47,2,6,O)}
+function drawKit(){const K=KS;if(!K){SCR='home';return}bgHero();rect(0,0,W,H,'rgba(0,0,0,.62)');
+ btn(4,4,36,14,'BACK',()=>{KS=null;SCR=K.back},{c:'#4a5a4c',tc:'#fff'});
+ txt('CHOOSE UNIFORMS',W/2,8,'#ffd23f',2,'c');
+ const cols=K.T.map((t,i)=>Object.assign({h:sh(t.c1,-.15)},kitCols(t.c1,t.c2,K.sel[i])));
+ K.T.forEach((t,i)=>{const cx=i?W*3/4:W/4,nm=String(t.n||'').toUpperCase().slice(0,16);lgo(t.s||t.n,cx-tw(nm,1)/2-16,33,12);txt(nm,cx+7,36,'#fff',1,'c');txt(i===K.home?'HOME':'AWAY',cx,48,'#9fb3c8',1,'c');
+  kitJersey(cx,74,cols[i],i?'7':'1');
+  const n=K.opts[i].length,bw=44,gap=4,x0=Math.round(cx-(n*bw+(n-1)*gap)/2);
+  K.opts[i].forEach((k,j)=>{const on=K.sel[i]===k,cc=kitCols(t.c1,t.c2,k);btn(x0+j*(bw+gap),150,bw,16,KIT_N[k],()=>{K.sel[i]=k},{c:on?'#f2c230':'#3a4658',tc:on?'#1a1205':'#fff'});rect(x0+j*(bw+gap)+2,168,bw-4,3,cc.j)})});
+ const d=Math.abs(lum(cols[0].j)-lum(cols[1].j)),hx=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),cd=hx(cols[0].j).reduce((s,v,i)=>s+Math.abs(v-hx(cols[1].j)[i]),0);
+ if(d<40&&cd<160)txt('TOO SIMILAR: PICK DIFFERENT COLORS',W/2,184,'#ff6b6b',1,'c');
+ btn(W/2-50,200,100,24,'PLAY',()=>{const sv=loadJ('vs-vb-kit');K.T.forEach((t,i)=>{sv[kitKey(t)]=K.sel[i]});saveJ('vs-vb-kit',sv);KIT=K.sel.slice();KS=null;SCR='game';resetGame(Object.assign(K.o,{kitOK:1}))},{c:'#7dd87d'})}
 function teamCols(){const me=CFG.team,op=G.opp;let c1=me.c1,c2=me.c2,d1=op.c1,d2=op.c2;if(Math.abs(lum(c1)-lum(d1))<55){d1=lum(d2)>140&&Math.abs(lum(c1)-lum(d2))>55?d2:'#f4f4f4';if(Math.abs(lum(c1)-lum(d1))<55)d1='#1a1a1a'}
- TEAMS[0]={e:me.c1,j:c1,p:lum(c2)>130?c2:'#e8e8e8',h:sh(c1,-.15),a:c2,n:me.n,lg:me.s||me.n};TEAMS[1]={e:op.c1,j:d1,p:lum(d2)>130?d2:'#e8e8e8',h:sh(d1,-.15),a:d2,n:op.n,lg:op.s||op.n}}
+ TEAMS[0]={e:me.c1,j:c1,p:lum(c2)>130?c2:'#e8e8e8',h:sh(c1,-.15),a:c2,n:me.n,lg:me.s||me.n};TEAMS[1]={e:op.c1,j:d1,p:lum(d2)>130?d2:'#e8e8e8',h:sh(d1,-.15),a:d2,n:op.n,lg:op.s||op.n};
+ if(KIT[0]||KIT[1])[me,op].forEach((t,i)=>{if(KIT[i])Object.assign(TEAMS[i],kitCols(t.c1,t.c2,KIT[i]),{h:sh(t.c1,-.15)})})}   /* the uniforms picked before the game */
 const SKIN=['#f1c27d','#c68642','#8d5524','#e0ac69','#6f4a2b'];
 function setQ(p,e){p.ekey=e&&e.key;p.real=!!(e&&e.key&&!String(e.key).startsWith('f:')&&!e.walk);const ks=AT[grp(e.slot||(p.role==='qb'?'QB':'WR'))],q={};ks.forEach(k=>{q[k]=clamp(((e.at&&e.at[k]!=null?e.at[k]:e.o)-AMIN)/(AMAX-AMIN),0,1)});const on=clamp(((e.o||60)-AMIN)/(AMAX-AMIN),0,1);if(q.spd!=null&&q.cat!=null){q.jk=clamp(.6*q.spd+.4*on,0,1);q.jb=clamp(.6*q.cat+.2*q.str+.2*on,0,1);q.tr=clamp(.65*q.str+.35*on,0,1);q.sa=clamp(.6*q.str+.2*q.spd+.2*on,0,1);q.cb=clamp(.5*q.spd+.25*q.sta+.25*on,0,1);q.dl=clamp(.55*q.spd+.45*on,0,1);q.jc=clamp(.5*q.spd+.3*q.sta+.2*on,0,1);q.pt=clamp(.5*q.cat+.3*q.sta+.2*on,0,1)}p.q=q;p.slot=e.slot||'';p.ab=p.side===0&&p.real?abOf(e):null}
 function mkP(role,side,x,y,o,name){return{role,side,x,y,x0:x,y0:y,vx:0,vy:0,o,a:A(o),name:name||'',ph:Math.random()*6,f:side?-1:1,fr:0,rt:[],ri:0,imm:0,slow:0,tk:0,man:null,zone:null,skin:pick(SKIN),spd:60}}
 
-function resetGame(o){o=o||{};if(!o.ssn){try{if(SET.lvl===0||SET.lvl===1||SET.lvl===2)CFG.lvl=SET.lvl}catch(_){}}
+function resetGame(o){o=o||{};if(!o.prac&&!o.nokick&&!o.kitOK&&!o.vs){kitOpen(o);return}if(o.prac||o.nokick||o.vs)KIT=[null,null];if(!o.ssn){try{if(SET.lvl===0||SET.lvl===1||SET.lvl===2)CFG.lvl=SET.lvl}catch(_){}}
  const op=o.opp||(CFG.opps.length?pick(CFG.opps):{n:'RIVALS',c1:'#c8102e',c2:'#ffffff'});
  G={q:1,clock:CFG.ql,to:[3,3],aud:3,gap:0,score:[0,0],los:EZ+25*YD,fd:0,down:1,phase:'select',opp:op,oppO:Math.min(99,LVL[CFG.lvl].o+(o.bump||0)+(op.ov?clamp((op.ov-66)*.45,-6,8):0)),ssn:!!o.ssn,home:o.home===0?0:1,playoff:!!o.po,prac:!!o.prac,ot:0,over:false,msg:null,rt:0,next:null,st:{py:0,ry:0,td:0,pl:0,cmp:0,att:0,it:0,sk:0},hint:true,hintN:0,sel:-1,zn:{},zb:null};
  teamCols();setFD();
  /* owner Nov 25: the game opens with you returning the opening kickoff */
  if(!G.prac&&!o.nokick)startReturn({k:'kick',yl:Math.round(rnd(0,9))});else toSelect();
- giStart()}
+ giStart();if(o.after)o.after()}
 function setFD(){G.fd=Math.min(GOAL,G.los+10*YD);G.down=1}
 function toSelect(){const fourth=G.down===4&&!G.nofourth&&!G.prac;G.nofourth=false;camT=G.los-170;P=null;fx=[];if(fourth){G.phase='fourth';return}choosePlay(G.prac&&PBT?PBT:pbAuto(G.curPlay))}
 
@@ -1813,7 +1846,7 @@ function panel(x,y,w,h,c){rect(x-2,y-2,w+4,h+4,'#000');rect(x-1,y-1,w+2,h+2,'#4b
 function draw(){
  btns=[];
  if(!G&&PBT){PBT=null;if(PD)SCR='pdraw'}
- if(!G){SCR==='intro'?drawIntro():SCR==='qm'?drawQm():SCR==='sbox'&&SBOX?drawSBox():SCR==='offs'&&SS&&SS.wd&&SS.wd.nx?drawOff():SCR==='season'&&SS?(SS.press?drawPress():drawSeason()):SCR==='fac'?drawFac():SCR==='team'?drawTeam():SCR==='lineup'?drawLineup():SCR==='lcmp'?drawLcmp():SCR==='drill'?drawDrill():SCR==='pick'?drawPick():SCR==='home'?drawHome():SCR==='settings'?drawSettings():SCR==='pbook'?drawPBook():SCR==='pdraw'?drawPDraw():SCR==='v1'?drawV1():SCR==='v1host'?drawV1Host():SCR==='v1join'?drawV1Join():drawTitle();return}
+ if(!G){SCR==='kit'?drawKit():SCR==='intro'?drawIntro():SCR==='qm'?drawQm():SCR==='sbox'&&SBOX?drawSBox():SCR==='offs'&&SS&&SS.wd&&SS.wd.nx?drawOff():SCR==='season'&&SS?(SS.press?drawPress():drawSeason()):SCR==='fac'?drawFac():SCR==='team'?drawTeam():SCR==='lineup'?drawLineup():SCR==='lcmp'?drawLcmp():SCR==='drill'?drawDrill():SCR==='pick'?drawPick():SCR==='home'?drawHome():SCR==='settings'?drawSettings():SCR==='pbook'?drawPBook():SCR==='pdraw'?drawPDraw():SCR==='v1'?drawV1():SCR==='v1host'?drawV1Host():SCR==='v1join'?drawV1Join():drawTitle();return}
  const ph=G.phase;
  if(RP.on)rpApply();
  camX+=(clamp(camT,0,FL-W)-camX)*.14;camX=clamp(camX,0,FL-W);

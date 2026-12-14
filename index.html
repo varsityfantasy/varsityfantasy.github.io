@@ -5458,7 +5458,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1085 · Dec 13';</script>
+<script>const APP_BUILD='v1086 · Dec 13';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -8129,13 +8129,14 @@ function lkMyName(){try{const n=String((myProfile()||{}).name||'').trim().split(
 function lkArt(k,cnt,lab){
   const W=280,H=416,S=26,u='lk'+(++_lkN),F='style="font-family:var(--f-display,inherit)"';
   /* ---- the scene for each pack (280x416 space) ---- */
-  const cos=k==='locker'||k==='god'||k==='gear';
+  const cos=k==='locker'||k==='god'||k==='gear',BB=lkSport()==='BASKETBALL';
   const T={
   rookie:{foil:'matte',body:'#0F1E3B',name:'ROOKIE',nameFill:'#EEF3FB',rule:'#EEF3FB',small:'#B9C6DC',grain:.1,
    art:()=>{const O=(x,y)=>`<circle cx="${x}" cy="${y}" r="8"/>`,X=(x,y)=>`<path d="M${x-7} ${y-7}l14 14M${x+7} ${y-7}l-14 14"/>`;
+    if(BB)return `<g filter="url(#${u}chalk)" stroke="#E8EEF7" stroke-opacity=".85" stroke-width="2.6" fill="none" stroke-linecap="round"><g stroke-opacity=".4"><path d="M14 92H266"/><path d="M102 92V192H178V92"/><path d="M102 192A38 38 0 0 0 178 192"/><path d="M102 192A38 38 0 0 1 178 192" stroke-dasharray="4 6"/><path d="M36 92V128A104 104 0 0 0 244 128V92"/><path d="M124 104H156"/></g><circle cx="140" cy="114" r="7"/>${O(140,252)}${O(52,152)}${O(228,152)}${O(104,214)}${O(184,206)}${X(140,226)}${X(74,166)}${X(206,166)}${X(116,186)}${X(168,184)}<path d="M140 242Q96 214 62 162"/><path d="M60 172l1-11 9 6"/><path d="M228 162Q232 214 192 214"/><path d="M196 207l-6 7 7 5"/><path d="M104 204Q112 150 132 126"/><path d="M125 128l8-3 1 8"/><path d="M184 196V178"/><path d="M176 178H192"/><circle cx="140" cy="252" r="13" stroke-opacity=".4"/></g><text x="${W-18}" y="${S+26}" text-anchor="end" ${F} font-weight="700" font-size="11" fill="#B9C6DC" letter-spacing="1.2" opacity=".8">HORNS · 21 FLARE</text>`;
     return `<g filter="url(#${u}chalk)" stroke="#E8EEF7" stroke-opacity=".85" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M10 200H270" stroke-dasharray="3 7" stroke-opacity=".4"/>${[70,100,130,160,190].map(x=>O(x,214)).join('')}${O(130,244)}${O(36,214)}${O(248,220)}${[60,108,152,200].map(x=>X(x,180)).join('')}${X(40,150)}${X(236,140)}${X(130,120)}<path d="M36 206C36 150 54 120 96 96"/><path d="M90 92l8 2-4 7"/><path d="M248 212V120Q248 96 214 92"/><path d="M220 86l-8 6 8 5"/><path d="M130 236Q180 200 196 160"/><path d="M190 162l7-4 1 8"/><path d="M160 206L176 170Q184 150 206 150"/><circle cx="70" cy="214" r="13" stroke-opacity=".4"/></g><text x="${W-18}" y="${S+26}" text-anchor="end" ${F} font-weight="700" font-size="11" fill="#B9C6DC" letter-spacing="1.2" opacity=".8">TRIPS RT · 74 Y-CROSS</text>`}},
-  player:{foil:'silver',body:'#0d2a1a',name:'PRO',fs:86,nameFill:'#F4F7FB',rule:'#F4F7FB',small:'#DCE3EC',
-   art:()=>`${[1,3,5,7].map(i=>`<rect x="${i*40-6}" y="0" width="40" height="${H}" fill="#fff" opacity=".025"/>`).join('')}<path d="M0 74H${W}M0 290H${W}" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="${Array.from({length:21},(_,i)=>`M${i*14} 160v12M${i*14} 196v12`).join('')}" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><text transform="translate(66 150) rotate(90)" x="-60" y="0" ${F} font-weight="800" font-size="150" fill="#fff" opacity=".9">40</text>`},
+  player:{foil:'silver',body:BB?'#6b3f1d':'#0d2a1a',name:'PRO',fs:86,nameFill:'#F4F7FB',rule:'#F4F7FB',small:'#DCE3EC',
+   art:()=>BB?`${Array.from({length:14},(_,i)=>`<rect x="${i*20}" y="0" width="20" height="${H}" fill="${['#7a4a22','#6b3f1d','#835129','#70431f'][i%4]}"/><path d="M${i*20} ${(i*97)%H}h20" stroke="#3d220e" stroke-opacity=".45"/>`).join('')}<rect width="${W}" height="${H}" fill="#000" opacity=".12"/><rect x="86" y="0" width="108" height="230" fill="#0F1E3B" opacity=".82"/><g stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none"><path d="M86 0V230H194V0"/><circle cx="140" cy="230" r="54"/><path d="M10 0V96A130 130 0 0 0 270 96V0" stroke-opacity=".45"/></g><text x="140" y="190" text-anchor="middle" ${F} font-weight="800" font-size="120" fill="#fff" opacity=".12">3</text>`:`${[1,3,5,7].map(i=>`<rect x="${i*40-6}" y="0" width="40" height="${H}" fill="#fff" opacity=".025"/>`).join('')}<path d="M0 74H${W}M0 290H${W}" stroke="#fff" stroke-opacity=".55" stroke-width="3"/><path d="${Array.from({length:21},(_,i)=>`M${i*14} 160v12M${i*14} 196v12`).join('')}" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><text transform="translate(66 150) rotate(90)" x="-60" y="0" ${F} font-weight="800" font-size="150" fill="#fff" opacity=".9">40</text>`},
   cards:{foil:'teal',body:'#06283D',name:'PLAYER\n+ TEAM',fs:56,nameFill:'#8CF0DC',rule:'#8CF0DC',small:'#8CF0DC',scrim:.9,
    defs:()=>`<pattern id="${u}mesh" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#0B3A55"/><circle cx="4.5" cy="4.5" r="2.3" fill="#041c2b"/></pattern>`,
    art:()=>{const nm=lkMyName(),nl=nm.length*11.5>140?` textLength="140" lengthAdjust="spacingAndGlyphs"`:'';

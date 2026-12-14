@@ -21,8 +21,6 @@ function advisorHTML(){
 function propsHTML(){
   const gm=gameMap(),today=TODAY(),mine=propsOf(ME.uid||''),can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
   const bal=ME.uid?bank(ME.uid):TOK0,pm=propMap();
-  const staked=Object.values(mine).reduce((a,b)=>a+(propResult(b,gm)==='open'?+b.stake||0:0),0)+Object.values(parlOf(ME.uid||'')).reduce((a,b)=>a+(parlResult(b,gm)==='open'?+b.stake||0:0),0);
-  const bankCard=`<section class="card bt-bank"><div><span class="lbl">Your tokens</span><div class="bt-n">${coinIc(ME.uid)}${Math.round(bal)}</div></div><div class="muted">Same tokens as Pick ’em. Each line is set from a player’s own game-by-game stats: a blend of his season average and his last three games.${BBPP?' Early in the season it leans on last season’s averages.':''} Pick Over or Under on one player, or on 2 or more to build a parlay: every pick has to hit, the odds multiply (plus a parlay bonus), and you wager once on the total. ${staked?`${tk(staked)} riding on open picks. `:''}If a player’s stats never post, that pick is dropped from the parlay.${BBPP?' Only games today and in the next 2 days have lines. Lines can change before tip-off if a player’s status, a roster or the stats change: a picked line stays as it was when you locked it in.':''}</div></section>`;
   const cands=propCands(),none=!cands.length;
   /* owner Dec 3: only a Division filter. Football shows the current/next week that still has lines; basketball is already limited to the next few days. */
   const dvC=cands.filter(x=>ppDvOK(x.game)),wkN=BBPP?0:Math.min(...(dvC.filter(x=>!started(x.game)).length?dvC.filter(x=>!started(x.game)):dvC).map(x=>x.game.w||99));
@@ -53,7 +51,7 @@ function propsHTML(){
     const gbtn=x=>`<button class="pp-gm${x===cur?' on':''}" data-act="ppG" data-v="${esc(x.id)}" aria-pressed="${x===cur}"><span class="pp-gl">${slogo(x.g.a,26)}<i>at</i>${slogo(x.g.h,26)}</span><b>${esc(abbr(x.g.a))} at ${esc(abbr(x.g.h))}</b><small>${esc(fmtDate(x.g.d))} · ${(n=>n+(n===1?' player':' players'))(Object.keys(x.ps).length)}${x.mine?` · <em>${x.mine} picked</em>`:''}</small></button>`;
     const pick=BBPP?[...new Set(gl.map(x=>x.g.d))].map(d=>`<div class="pp-day"><b>${esc(dayLab(d))}</b><span class="muted">${gl.filter(x=>x.g.d===d).length} ${gl.filter(x=>x.g.d===d).length===1?'game':'games'}</span></div><div class="pp-games" role="group" aria-label="Games on ${esc(fmtDate(d))}">${gl.filter(x=>x.g.d===d).map(gbtn).join('')}</div>`).join(''):`<div class="pp-games" role="group" aria-label="Choose a game">${gl.map(gbtn).join('')}</div>`;
     const L=!cur?[]:all.filter(x=>gid(x.game)===cur.id).sort((a,b)=>a.school===b.school?0:a.school===cur.g.a?-1:1);
-    ppPick=`<div class="qh"><h3>Pick a game</h3><span class="muted">${gl.length} ${gl.length===1?'game':'games'} with lines</span></div>${pick}`;
+    ppPick=pick;   /* owner Dec 13: no 'Pick a game' heading */
     /* v273: one card per player (like Sleeper): the main line shows, the player's other lines are chips to switch to */
     const byP=[],pi={};L.forEach(x=>{if(!pi[x.k]){pi[x.k]=[];byP.push(pi[x.k])}pi[x.k].push(x)});
     const cards=byP.map(grp=>{const sel=grp.find(y=>UI.sl.legs[y.id])||grp.find(y=>mine[y.id])||grp[0];return ppTile(sel,grp)});
@@ -61,7 +59,7 @@ function propsHTML(){
   }
   /* owner Dec 8: the record only once a pick has settled; no card boosts while lines are paused */
   const res=Object.values(mine).map(b=>propResult(b,gm)),rec=res.some(r=>r==='won'||r==='lost')?recordCard(res):'';
-  return (UI.ppFull?ppFullHTML(UI.ppFull):'')+(none?'':bfBar(null,{dvOnly:1}))+ppPick+body+activeCard()+rec+(none?'':advisorHTML())+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
+  return (UI.ppFull?ppFullHTML(UI.ppFull):'')+(none||BBPP?'':bfBar(null,{dvOnly:1}))+ppPick+body+activeCard()+rec+(none?'':advisorHTML())+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
 }
 
 /* ---- Mock drafts: practice against AI teams, or join other people's mock draft ---- */

@@ -190,7 +190,7 @@ UI.bf={dv:'',w:'',sc:'',d:''};UI.pp={};UI.ppN=24;UI.sl={legs:{},stake:10};   /* 
 const bfOK=g=>{const f=UI.bf;return(!f.dv||(g.dv||'')===f.dv)&&(!f.w||g.w===+f.w)&&(!f.d||g.d===f.d)&&(!f.sc||g.h===f.sc||g.a===f.sc)};
 /* football props/picks are paused when no games are set: say so, and offer basketball (same link as the header sport switcher) */
 function pausedHTML(bbMsg){const bb=FG_SPORT==='bb';return `<section class="card bt-paused"><p class="empty">${bb?bbMsg:'Football picks are paused until next season, or until new games are set.'}</p>${bb?'':'<a class="btn" href="basketball.html#props">Switch to Basketball</a>'}</section>`}
-const ppDvOK=g=>!UI.bf.dv||(g.dv||'')===UI.bf.dv;   /* Player Props filter by division only */
+const ppDvOK=g=>BBPP||!UI.bf.dv||(g.dv||'')===UI.bf.dv;   /* Player Props filter by division only */
 function bfBar(extra,o){o=o||{};
   const gs=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&bbWin(g)),f=UI.bf;
   const dvs=[...new Set(gs.map(g=>g.dv).filter(Boolean))].sort(),ws=[...new Set(gs.map(g=>g.w))].sort((a,b)=>a-b),scs=[...new Set(gs.flatMap(g=>[g.h,g.a]))].sort();

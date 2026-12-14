@@ -307,3 +307,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1104: Football prop jerseys get the school's chest name above the number, like basketball
 - v1105: Prop jerseys: chest names moved up a little (football and basketball)
 - v1106: Football prop jerseys back to number only (owner: football names don't look good); basketball keeps the chest name
+- v1107: Prop jerseys: exact colors taken from each school's logo (tools/cards/jersey_colors.py), lit so the cloth shows the logo's hex; football numbers bigger

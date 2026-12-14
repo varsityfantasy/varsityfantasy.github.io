@@ -5569,7 +5569,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1106 · Dec 13';</script>
+<script>const APP_BUILD='v1107 · Dec 13';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -10909,6 +10909,8 @@ function viewPrivacy(){
    (body = school colour, collar/stripes = second colour) and the number is drawn flat, then bent through the shirt's folds and lit like it.
    Drawn off the main path: ppJerImg() returns an <img> at once and fills it in when the drawing is done (cached per school + number). */
 const PPJ={},PPJ_Q=[],PPJ_BASE={},PPJ_W=512;
+/* exact jersey colors from each San Diego logo [main, second]: tools/cards/jersey_colors.py writes this line */
+/*JER_COL*/const JER_COL={"Army-Navy":["#929554","#181918"],"Bayfront Charter":["#1f2022","#ffffff"],"Bishop's":["#800000","#d0aa7b"],"Bonita Vista":["#c99a68","#072335"],"Bonsall":["#0f2197","#fefefe"],"Borrego Springs":["#ed3d35","#ffffff"],"Brawley":["#e6be41","#030100"],"Calexico":["#020205","#ffffff"],"Calexico Mission":["#910032","#ffffff"],"Calipatria":["#213898","#cdcbbf"],"Calvin Christian":["#26489a","#27a5da"],"Canyon Crest Academy":["#000000","#ffffff"],"Canyon Hills":["#bc0433","#ffffff"],"Carlsbad":["#402c77","#ffffff"],"Castle Park":["#ea1d26","#ffffff"],"Cathedral Catholic":["#000000","#fecb36"],"Central":["#0154ca","#193b68"],"Christian":["#294980","#d5373b"],"Chula Vista":["#004bad","#f8ffff"],"Clairemont":["#065aa3","#ffffff"],"Classical Academy":["#b02109","#ffffff"],"Coastal Academy":["#154983","#ffffff"],"Coronado":["#1f221e","#ffffff"],"Crawford":["#892832","#ffffff"],"Cristo Rey":["#016699","#f8cd13"],"Del Lago Academy":["#8fb7b5","#020101"],"Del Norte":["#01482e","#02254a"],"Eastlake":["#006599","#0d926f"],"El Camino":["#fdca0c","#352521"],"El Capitan":["#20161b","#ffffff"],"Escondido":["#fd7300","#ffffff"],"Escondido Adventist Academy":["#d9261d","#1f1a19"],"Escondido Charter":["#010000","#ffffff"],"Fallbrook":["#b50027","#010101"],"Foothills Christian":["#472f90","#ffffff"],"Francis Parker":["#320000","#fbcd40"],"Gompers Prep Academy":["#01020a","#fad90a"],"Granite Hills":["#3d96c8","#ffffff"],"Grossmont":["#081182","#f9d308"],"Guajome Park Academy":["#020703","#ffffff"],"Health Sciences":["#6d1d1a","#ffffff"],"Helix":["#030303","#ffffff"],"High Tech CV":["#2a6697","#f8ce41"],"High Tech Mesa":["#13294d","#70bce8"],"High Tech NC":["#1e1b46","#8ba8e5"],"High Tech SD":["#010100","#4990c2"],"Hilltop":["#009965","#000201"],"Holtville":["#fdc648","#f4ebbf"],"Hoover":["#800618","#ffffff"],"Horizon Prep":["#023333","#ffffff"],"Imperial":["#d47b05","#f97856"],"Julian":["#000000","#ffffff"],"Kearny":["#682e44","#ffffff"],"La Costa Canyon":["#066548","#1d3270"],"La Jolla":["#cf2133","#000000"],"La Jolla Country Day":["#000000","#023267"],"Liberty Charter":["#15284a","#fbb328"],"Lincoln":["#2a913b","#ffffff"],"Logan Memorial Education Campus":["#18181c","#efaa16"],"Madison":["#2c333c","#ffffff"],"Mar Vista":["#044100","#d19c34"],"Maranatha Christian":["#5e85bf","#ffffff"],"Mater Dei Catholic":["#013362","#ffffff"],"Mira Mesa":["#001fb8","#eebd3c"],"Mission Bay":["#010100","#ffffff"],"Mission Hills":["#810226","#ffffff"],"Mission Vista":["#187146","#0a1014"],"Monarch":["#000000","#066ca9"],"Monte Vista":["#eab236","#6b1d1f"],"Montgomery":["#113382","#c70104"],"Morse":["#1c3169","#da452a"],"Mount Miguel":["#d92027","#080908"],"Mountain Empire":["#cc412d","#252525"],"Mt. Carmel":["#b01616","#f5ba2d"],"O'Farrell Charter":["#003366","#ffffff"],"Ocean View Christian":["#000000","#ffffff"],"Oceanside":["#020201","#ffffff"],"Olympian":["#321b32","#ffffff"],"Orange Glen":["#3954a6","#ffffff"],"Otay Ranch":["#022f61","#9eb9dc"],"Pacific Ridge":["#231e1f","#87bbe5"],"Palo Verde Valley":["#014a0a","#f8ad33"],"Point Loma":["#640100","#ffcb01"],"Poway":["#11553f","#ffffff"],"Preuss UCSD":["#f4ce7e","#022b5e"],"Ramona":["#000000","#ffffff"],"Rancho Bernardo":["#0241be","#73abfc"],"Rancho Buena Vista":["#673334","#ffffff"],"Rock Academy":["#241f21","#ffffff"],"Sage Creek":["#356533","#c79a39"],"San Diego":["#033495","#ffffff"],"San Diego Academy":["#000000","#ffffff"],"San Diego Jewish Academy":["#192654","#ffffff"],"San Dieguito Academy":["#2c356f","#ffffff"],"San Marcos":["#013965","#ffffff"],"San Pasqual":["#013c97","#fecc33"],"San Pasqual Academy":["#50599c","#fdfdfd"],"San Ysidro":["#5096b4","#c19c70"],"Santa Fe Christian":["#a22433","#ffffff"],"Santana":["#fecc9a","#5c3085"],"School for Entrepreneurship & Technology":["#010101","#892042"],"Scripps Ranch":["#37142a","#ffffff"],"Southern California Yeshiva":["#0099cb","#000000"],"Southwest EC":["#000000","#2c0430"],"Southwest SD":["#070000","#ffc810"],"St. Augustine":["#353398","#ffffff"],"St. Joseph Academy":["#d9a938","#08284a"],"Steele Canyon":["#caab7f","#0c3a7b"],"Sweetwater":["#020202","#ffffff"],"The Cambridge School":["#202b49","#fdfdfd"],"Torrey Pines":["#661918","#f7c305"],"Tri-City Christian":["#013432","#ffffff"],"University City":["#21346b","#6ba1e1"],"Valhalla":["#112647","#ed6728"],"Valley Center":["#020201","#ffffff"],"Victory Christian Academy":["#000000","#cec79a"],"Vincent Memorial":["#01012f","#ffffff"],"Vista":["#c62126","#221e1f"],"Warner":["#006500","#000100"],"West Hills":["#010101","#ffffff"],"West Shores":["#2c61ae","#f9cd07"],"Westview":["#000000","#ffffff"]};/*/JER_COL*/
 /* owner Dec 13: home/away kits like real high school games. Football: home team colored, away team white.
    Basketball: home team white, away team colored. Basketball jerseys carry the school name across the chest and side panels. */
 const PPJ_WHT='#f4f3ee';
@@ -10926,7 +10928,7 @@ function ppChest(n){n=String(n||'');if(PPJ_SHORT[n])return PPJ_SHORT[n];
   if(!w)w=n.toUpperCase();if(w.length<=13)return w;return w.split(/[\s-]+/).filter(Boolean).map(v=>v[0]).join('').slice(0,4)}
 const ppJerKey=(sp,kit,c,c2,num,nm)=>[sp,kit,c,c2,num,nm].join('|');
 function ppJerImg(school,num,cls,g){
-  const col=schCol(school)||['#2a3550','#c9d2e6'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,ppKit(school,g,col[0]),col[0],col[1],n,(sp==='bb'?ppChest(school):''));
+  const col=JER_COL[school]||JER_COL[LOGO_ALIAS[school]]||schCol(school)||['#2a3550','#c9d2e6'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,ppKit(school,g,col[0]),col[0],col[1],n,(sp==='bb'?ppChest(school):''));
   if(!PPJ[k]&&!PPJ_Q.includes(k)){PPJ_Q.push(k);ppJerRun()}
   return `<img class="${cls||'ppj'}" data-jk="${esc(k)}" alt="" aria-hidden="true"${PPJ[k]?` src="${PPJ[k]}"`:''}>`}
 function ppJerBase(sp){if(PPJ_BASE[sp])return PPJ_BASE[sp];
@@ -10941,19 +10943,15 @@ function ppJerRun(){if(_ppjBusy||!PPJ_Q.length)return;_ppjBusy=1;
 function ppJerDraw(BASE,key){
   let [sp,kit,c,c2,num,name]=key.split('|'),FB=sp==='fb',W=PPJ_W,s=W/1024,sc=W/512;
   const hx=h=>{h=String(h||'#888').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)};
-  /* owner Dec 13 ("the maroon is darker"): a dark pure red from the logo is really maroon, so it gets a touch of blue and less brightness */
-  const mar=v=>{const q=hx(v),mx=Math.max(...q),mn=Math.min(...q);if(q[0]!==mx||mx>150||mx-mn<60||q[1]>q[0]*.35||q[2]>q[0]*.5)return v;
-    return '#'+[q[0]*.86,q[0]*.07,q[0]*.2].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')};
-  c=mar(c);c2=mar(c2);
   const lum=v=>{const q=hx(v);return(q[0]*.3+q[1]*.59+q[2]*.11)/255},rgb=q=>'#'+q.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
   /* colors per kit: colored = school color body, second color trim/panels, white letters; white = white body, school color trim, panels and letters.
      A very light school color (white/gold) on a white kit swaps to the darker of the two. */
   const acc=lum(c)>.72&&lum(c2)<lum(c)?c2:c,sec=acc===c?c2:c,lightSec=lum(sec)>.85;
   /* black kit: trim in whichever school color shows on black (a dark school color like maroon or navy hands over to the second color) */
   const onBlk=lum(c)>=.3||lum(c2)<.3?c:c2,othB=onBlk===c?c2:c;
-  const K=kit==='b'?{body:'#16181d',trim:onBlk,panel:onBlk,pipe:othB,ink:onBlk,edge:PPJ_WHT,dark:lum(othB)<.5?othB:'#07080a',ex:1}
-         :kit==='w'?{body:PPJ_WHT,trim:acc,panel:acc,pipe:lightSec?acc:sec,ink:acc,edge:lightSec?'#cfd3dc':sec,dark:rgb(hx(acc).map(v=>v*.42)),ex:1}
-                   :{body:c,trim:c2,panel:c2,pipe:lum(c2)>.85?rgb(hx(c).map(v=>v*.6)):PPJ_WHT,ink:c2,edge:lum(c2)>.85?rgb(hx(c).map(v=>v*.55)):PPJ_WHT,dark:rgb(hx(c).map(v=>v*.42)),ex:.55};
+  const K=kit==='b'?{body:'#16181d',trim:onBlk,panel:onBlk,pipe:othB,ink:onBlk,edge:PPJ_WHT,dark:lum(othB)<.5?othB:'#07080a'}
+         :kit==='w'?{body:PPJ_WHT,trim:acc,panel:acc,pipe:lightSec?acc:sec,ink:acc,edge:lightSec?'#cfd3dc':sec,dark:rgb(hx(acc).map(v=>v*.42))}
+                   :{body:c,trim:c2,panel:c2,pipe:lum(c2)>.85?rgb(hx(c).map(v=>v*.6)):PPJ_WHT,ink:c2,edge:lum(c2)>.85?rgb(hx(c).map(v=>v*.55)):PPJ_WHT,dark:rgb(hx(c).map(v=>v*.42))};
   const cv=document.createElement('canvas');cv.width=cv.height=W;const x=cv.getContext('2d');x.drawImage(BASE,0,0,W,W);
   const im=x.getImageData(0,0,W,W),d=im.data,C=hx(K.body),C2=hx(K.trim),CP=hx(K.panel),PP=hx(K.pipe),L=new Float32Array(W*W),TR=new Float32Array(W*W),BL=FB?171:172,TG=FB?154:157;
   for(let i=0,p=0;i<d.length;i+=4,p++){const r=d[i],g=d[i+1],b=d[i+2],t=g>r*1.25&&g>b*1.25?Math.min(1,(g-Math.max(r,b))/(g*.55)):0;TR[p]=t;L[p]=t?(g/BL)*(1-t)+(g/TG)*t:(r*.3+g*.59+b*.11)/BL}
@@ -10964,7 +10962,7 @@ function ppJerDraw(BASE,key){
     if(tw>mw){const k=mw/tw;fs*=k;nx.font=`${fs*s}px Anton`;ws.forEach((v,i)=>ws[i]=v*k);tw=mw}
     const R=1500*s,cx=(FB?508:512)*s,cy=(FB?326:382)*s+R;
     txt(st=>{let a=-tw/2/R;[...name].forEach((ch,i)=>{const aa=a+ws[i]/2/R;nx.save();nx.translate(cx+R*Math.sin(aa),cy-R*Math.cos(aa));nx.rotate(aa);nx.textAlign='center';nx.textBaseline='middle';nx.scale(.9,1);st?nx.strokeText(ch,0,0):nx.fillText(ch,0,0);nx.restore();a+=ws[i]/R})},10)}
-  if(num){const two=num.length>1,fs=FB?(name?(two?235:270):(two?270:330)):name?(two?225:260):(two?290:340),ny=FB?(name?(two?545:535):(two?500:482)):name?628:(two?505:498);
+  if(num){const two=num.length>1,fs=FB?(name?(two?235:270):(two?295:360)):name?(two?225:260):(two?290:340),ny=FB?(name?(two?545:535):(two?500:482)):name?628:(two?505:498);
     nx.font=fs*s+'px Anton';nx.textAlign='center';nx.textBaseline='middle';
     /* owner Dec 13: digits may sit close but their outlines never touch: place each digit by its ink box with a gap wider than the outline */
     nx.textAlign='left';const ds=[...num],mm=ds.map(q=>nx.measureText(q)),gap=(19*1.6*s+7*s)/.86,ww=mm.map(q=>q.actualBoundingBoxLeft+q.actualBoundingBoxRight),tot=ww.reduce((a2,b2)=>a2+b2,0)+gap*(ds.length-1);
@@ -10981,6 +10979,9 @@ function ppJerDraw(BASE,key){
   /* basketball side panels follow the body edge from just under the armholes */
   const le=new Int32Array(W).fill(-1),re=new Int32Array(W);if(!FB)for(let y=0;y<W;y++){for(let xx=0;xx<W;xx++)if(AL[y*W+xx]){le[y]=xx;break}for(let xx=W-1;xx>=0;xx--)if(AL[y*W+xx]){re[y]=xx;break}}
   const py0=395*s,pw=62*s,pip=7*s;
+  /* owner Dec 13 ("as exact as possible"): exposure set so the typical lit cloth shows the logo's exact hex; folds go darker and lighter around it */
+  let zs=[],ns=[];for(let p=W*2;p<W*(W-2);p+=13){if(d[p*4+3]<200)continue;const ao=.72+.28*Math.min(1,AO[p]*1.15);zs.push(Math.pow(Math.max(.05,L[p]),2.1)*1.08*ao);ns.push(Math.pow(Math.max(.05,LB[p]),1.8)*ao)}
+  const med=q=>q.sort((a2,b2)=>a2-b2)[q.length>>1]||1,zN=kit==="w"?1:1/med(zs),nN=1/med(ns);
   const lit=(cl,z,sp2)=>[0,1,2].map(j=>out(LIN[cl[j]|0]*z+sp2));
   for(let y=2;y<W-2;y++)for(let xx=2;xx<W-2;xx++){const p=y*W+xx,i=p*4;if(d[i+3]<8)continue;const l=L[p],det=l-LB[p];
     let base=C;if(!FB&&y>py0&&le[y]>=0){const dd=Math.min(xx-le[y],re[y]-xx),f=Math.min(1,(y-py0)/(25*s));if(dd<pw*f)base=CP;else if(dd<pw*f+pip)base=PP}
@@ -10988,9 +10989,9 @@ function ppJerDraw(BASE,key){
     const sx=Math.round(xx+(LBB[p+2]-LBB[p-2])*m),sy=Math.round(y+(LBB[p+2*W]-LBB[p-2*W])*m);
     let a=0,nr=0,ng=0,nb=0;if(sx>=0&&sy>=0&&sx<W&&sy<W){const q=(sy*W+sx)*4;a=nd[q+3]/255;nr=nd[q];ng=nd[q+1];nb=nd[q+2]}
     const ao=.72+.28*Math.min(1,AO[p]*1.15),sh=NS[Math.max(0,p-so)]*(1-a);
-    const z=Math.pow(Math.max(.05,l),2.1)*1.08*K.ex*ao*(1-sh*.45),spec=Math.max(0,l-1.04)*.22;
+    const z=Math.pow(Math.max(.05,l),2.1)*1.08*zN*ao*(1-sh*.45),spec=Math.max(0,l-1.04)*.22;
     let [R,G,B]=lit([r,g,b],z,spec);
-    if(a>0){const zn=Math.pow(Math.max(.05,LB[p]),1.8)*(1+det*1.4)*ao,[nR,nG,nB]=lit([nr,ng,nb],zn*.95,spec*.6);R=R*(1-a)+nR*a;G=G*(1-a)+nG*a;B=B*(1-a)+nB*a}
+    if(a>0){const zn=Math.pow(Math.max(.05,LB[p]),1.8)*(1+det*1.4)*ao*nN,[nR,nG,nB]=lit([nr,ng,nb],zn*.95,spec*.6);R=R*(1-a)+nR*a;G=G*(1-a)+nG*a;B=B*(1-a)+nB*a}
     d[i]=R;d[i+1]=G;d[i+2]=B}
   x.putImageData(im,0,0);return cv.toDataURL('image/webp',.9)}
 

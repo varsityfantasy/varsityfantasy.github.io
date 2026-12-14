@@ -105,7 +105,8 @@ def build_players(sec_id, sport, src, out, rosters=None, schools=None):
     keys = PL.KEYS[sport]
     # rosters (rosters.py): real positions, class year and the full name. Without one the position is guessed from the stats, as before.
     rp = os.path.join(rosters or '', '%s.%s.json' % (sec_id, sport))
-    R = json.load(open(rp, encoding='utf-8'))['players'] if rosters and os.path.exists(rp) else {}
+    RJ = json.load(open(rp, encoding='utf-8')) if rosters and os.path.exists(rp) else {}
+    R, RI = RJ.get('players') or {}, RJ.get('info') or {}   # info: {career id: [jersey, height, weight]}
     # every rostered player with no box-score line yet (0 games) is listed too: basketball since v494, football since Dec 12 (owner: every
     # rostered player gets a card; the overall engine gives an 11-man one 45 until he has stats)
     names = schools or {}
@@ -149,7 +150,8 @@ def build_players(sec_id, sport, src, out, rosters=None, schools=None):
         else:
             pos, est = BBP.get(cid) or (None, 0)
             sub, alt = pos or '', ''
-        e = dict(e, _pos=pos, _sub=sub, _alt=alt, _gr=RO.grade(r[1] if r and r[1] else e.get('c') or ''), _est=est)   # class: roster, else the box score's '(Jr)'
+        e = dict(e, _pos=pos, _sub=sub, _alt=alt, _gr=RO.grade(r[1] if r and r[1] else e.get('c') or ''), _est=est,
+                 _jn=str((RI.get(cid) or [''])[0] or e.get('j') or '').strip())   # jersey: roster, else the box score's Jersey column   # class: roster, else the box score's '(Jr)'
         rows.append((PL.fantasy(t, sport), e, t, cid))
     rows.sort(key=lambda r: (-r[0], -r[1]['_gr'] if sport == 'bb' else 0, r[1]['n']))   # basketball before its first games: seniors first
     body = [[e['n'], e['s'], e['_pos'], e['g'], fp] + [t.get(k, 0) for k in keys] for fp, e, t, cid in (rows if TOP is None else rows[:TOP])]
@@ -168,7 +170,8 @@ def build_weekly(sec_id, sport, rows, keys, base, teamx=None, alias=None):
     section the same pages San Diego has: Players of the Week, TOP 10, trends, best single games, game logs.
     players: [id, name, school, pos, [[date, opponent, [key index, value, key index, value ...]], ...], sub, grade, alt] in fantasy-points order.
     sub: DL / LB / DB for a defender, grade: 1-4 (0 unknown), alt: his listed position on the other side of the ball for a two-way player's
-    second card, est: 1 when pos/sub is an estimate from his dominant stats because his roster lists none for that side (owner Dec 6)."""
+    second card, est: 1 when pos/sub is an estimate from his dominant stats because his roster lists none for that side (owner Dec 6),
+    jn: jersey number ('' unknown; props cards print it)."""
     ki = {k: i for i, k in enumerate(keys)}
     out = []
     for fp, e, t, cid in rows:
@@ -182,11 +185,11 @@ def build_weekly(sec_id, sport, rows, keys, base, teamx=None, alias=None):
                 if v:
                     flat += [ki[k], int(v) if float(v).is_integer() else v]
             games.append([d, opp, flat])
-        out.append([cid, e['n'], e['s'], e['_pos'], games, e['_sub'], e['_gr'], e['_alt'], e.get('_est', 0)])
+        out.append([cid, e['n'], e['s'], e['_pos'], games, e['_sub'], e['_gr'], e['_alt'], e.get('_est', 0), e.get('_jn', '')])
     if not out:
         return 0
     with open(os.path.join(base, 'weekly.json'), 'w', encoding='utf-8') as f:
-        json.dump({'section': sec_id, 'sport': sport, 'keys': keys, 'columns': ['id', 'name', 'school', 'pos', 'games', 'sub', 'grade', 'alt', 'est'], 'players': out,
+        json.dump({'section': sec_id, 'sport': sport, 'keys': keys, 'columns': ['id', 'name', 'school', 'pos', 'games', 'sub', 'grade', 'alt', 'est', 'jn'], 'players': out,
                    **({'teamx': teamx} if teamx else {}), **({'alias': alias} if alias else {})},
                   f, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
     return len(out)

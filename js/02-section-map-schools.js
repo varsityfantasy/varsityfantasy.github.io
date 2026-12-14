@@ -163,6 +163,9 @@ function mpTwoWay(mpP){const by=new Map(mpP.map(p=>[p.key,p])),done=new Set();
   p.twin=d.key;d.twin=p.key;done.add(p.key);done.add(d.key);
   for(const x of [p,d]){const ks=x.pos==='DEF'?DEFK:OFFK;x.games=x.games.map(g=>g&&{...g,stat:keepOnly(g.stat,ks)})}
   for(let i=0;i<p.games.length;i++){const a=p.games[i],b=d.games[i],sd=side[p.school+'|'+i]||{},need=x=>x.pos==='DEF'?sd.d:sd.o;if(a&&!b&&need(d))d.games[i]={stat:zeroStat(),ver:'maxpreps',zero:1};else if(b&&!a&&need(p))p.games[i]={stat:zeroStat(),ver:'maxpreps',zero:1}}}}mpTwoWay(mpP);
+/* jersey numbers (props cards print them): jerseys.js = {fb|bb: {'name|school' lower-case: '8'}} from the San Diego MaxPreps rosters (tools/sections/sd_jerseys.py) */
+(()=>{const J=window.JERSEYS&&JERSEYS[FIELDS.QB?'fb':'bb'];if(!J)return;const nk=x=>String(x||'').trim().toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ');
+  for(const p of mpP){const j=J[nk(p.name)+'|'+nk(p.school)];if(j)p.jn=j}})();
 /* ---------- v490 section players: every other section gets the SAME pages San Diego has ----------
    api/v1/sections/<id>/<sport>/weekly.json holds each player's line for every game. It is loaded when you pick that section and turned into
    the same player objects the San Diego code uses (weeks, two-way cards, TOP 10, Players of the Week), so the Players and Stats tabs, the
@@ -182,7 +185,7 @@ function secBuild(j,sec){
     const pos=r[3]&&FIELDS[r[3]]?r[3]:DEFK.some(k=>tot(k))?'DEF':'RB',sub=pos!=='DEF'?pos:/^(DL|LB|DB)$/.test(r[5]||'')?r[5]:defGuess(tot);
     /* r[8] (owner Dec 6): 1 = no listed position for this side, so pos/sub is an estimate from his dominant stats (tools/sections/rosters.py) */
     const est=+r[8]||(r[3]&&FIELDS[r[3]]&&(pos!=='DEF'||/^(DL|LB|DB)$/.test(r[5]||''))?0:1);
-    return{key:'x'+r[0],sec,ext:true,gr:+r[6]||0,alt:r[7]||'',name:r[1],school:r[2],pos,sub,est,mp:true,tw:false,sample:false,games}});
+    const o={key:'x'+r[0],sec,ext:true,gr:+r[6]||0,alt:r[7]||'',name:r[1],school:r[2],pos,sub,est,mp:true,tw:false,sample:false,games};if(r[9])o.jn=String(r[9]);return o});   /* r[9]: jersey number */
   mpSplit(list);mpTwoWay(list);
   const map=Object.fromEntries(list.map(p=>[p.key,p]));for(const o in j.alias||{}){const p=map['x'+j.alias[o]];if(p)map['x'+o]=map['x'+o+'x']=p}   /* merged duplicate ids: saved cards still open */
   return{list,map,W,hasTE:list.some(p=>p.pos==='TE'),hasGr:list.some(p=>p.gr>0),teamx:TX};

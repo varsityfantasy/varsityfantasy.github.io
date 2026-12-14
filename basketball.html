@@ -3787,33 +3787,22 @@ section.card.sh-top{gap:0;padding:16px 16px 14px;border:0;border-radius:16px;bac
 .pc2 .pb-log b{font:800 2.9em/1 var(--f-display,inherit);color:#fff}.pc2 .pb-log i{display:block;width:100%;border-radius:.8em .8em 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 35%,#fff),var(--rc))}.pc2 .pb-log small{font:700 2.3em/1 var(--f-display,inherit);letter-spacing:.08em;color:rgba(255,255,255,.6)}
 @media (prefers-reduced-motion:reduce){.pc2 .pc-pt,.pc2 .pc-in{animation:none!important}}
 
-/* v420 special cards: each style re-skins the shield (frame --fr, face .pc-in, pattern .pc-pt, rays .pc-ry) and adds a name ribbon .sp-tag and a moving layer .sp-fx */
-.pc2 .sp-tag{position:absolute;left:0;right:0;top:0;z-index:6;text-align:center;font:900 4.4em/1 var(--f-display,inherit);letter-spacing:.16em;text-transform:uppercase;padding:2.4em 0 1.6em;color:var(--sk,#fff);background:linear-gradient(180deg,rgba(0,0,0,.72),transparent);text-shadow:0 0 1em var(--sk,#fff);font-style:normal}
-.pc2.pc-s .sp-tag{display:none}.pc2 .sp-fx{position:absolute;inset:0;z-index:2;pointer-events:none}
+/* v420 special cards: each style re-skins the shield (frame --fr, face .pc-in, pattern .pc-pt, rays .pc-ry) and adds a moving layer .sp-fx */
+.pc2 .sp-fx{position:absolute;inset:0;z-index:2;pointer-events:none}
 .pc2.spc{--rc:var(--sk)}
 .pc2.spc .pc-o{top:11em}.pc2.spc.pc-xl .pc-a{top:10em}.pc2.spc:not(.pc-xl):not(.pc-s) .pc-a{top:12em}
-.pc2.sp-prizm{--fr:conic-gradient(from 0deg,#ff6bd6,#7cf3ff,#7dffb0,#fff27a,#ff9a6b,#ff6bd6)}.pc2.sp-prizm .pc-f{animation:spSpin 6s linear infinite}.pc2.sp-prizm .pc-in{background:linear-gradient(135deg,#1a1038,#0a1a3a 55%,#06281f)}
-.pc2.sp-prizm .sp-fx{background:conic-gradient(from 0deg at 30% 20%,rgba(255,107,214,.32),rgba(124,243,255,.32),rgba(125,255,176,.32),rgba(255,242,122,.32),rgba(255,107,214,.32));mix-blend-mode:screen;animation:spHue 5s linear infinite}
 @keyframes spSpin{to{filter:hue-rotate(360deg)}}@keyframes spHue{to{filter:hue-rotate(360deg)}}
-.pc2.sp-ticket{--fr:linear-gradient(150deg,#fff1d6,#ff5a4f 40%,#8a1f18 75%,#fff1d6)}.pc2.sp-ticket .pc-in{background:repeating-linear-gradient(90deg,#2a0d0b 0 7em,#3a1411 7em 14em),#2a0d0b}
-.pc2.sp-ticket .sp-fx{background:radial-gradient(circle at 0 50%,#000 0 3.6em,transparent 3.8em),radial-gradient(circle at 100% 50%,#000 0 3.6em,transparent 3.8em),repeating-linear-gradient(90deg,transparent 0 3em,rgba(255,241,214,.5) 3em 4em) 0 0/100% 1.2em no-repeat;background-position:0 0,0 0,0 92%}
-.pc2.sp-streak{--fr:linear-gradient(180deg,#fff2a8,#ff8a1f 40%,#b8260a 80%)}.pc2.sp-streak .pc-in{background:radial-gradient(90% 55% at 50% 105%,rgba(255,138,31,.85),transparent 70%),linear-gradient(180deg,#2a0b05,#120402)}
-.pc2.sp-streak .sp-fx{background:radial-gradient(circle at 20% 90%,#ffd36b 0 .5em,transparent .7em),radial-gradient(circle at 70% 95%,#ff8a1f 0 .6em,transparent .8em),radial-gradient(circle at 45% 100%,#fff 0 .4em,transparent .6em),radial-gradient(circle at 85% 100%,#ffd36b 0 .5em,transparent .7em);background-size:100% 100%;animation:spEmber 1.6s ease-in infinite}
 @keyframes spEmber{0%{transform:translateY(8%);opacity:0}30%{opacity:1}100%{transform:translateY(-70%);opacity:0}}
 .pc2.sp-playbook{--fr:linear-gradient(150deg,#d7e6ff,#4c8dff 40%,#1c3d86 75%,#d7e6ff)}.pc2.sp-playbook .pc-in{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/6em 6em,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/6em 6em,linear-gradient(180deg,#0d2a66,#071634)}
 .pc2.sp-playbook .sp-fx{background:radial-gradient(circle at 22% 24%,transparent 0 2.2em,rgba(255,255,255,.75) 2.3em 2.9em,transparent 3em),linear-gradient(135deg,transparent 46%,rgba(255,255,255,.7) 47% 49%,transparent 50%) 62% 20%/9em 9em no-repeat,linear-gradient(45deg,transparent 46%,rgba(255,255,255,.7) 47% 49%,transparent 50%) 62% 20%/9em 9em no-repeat,radial-gradient(circle at 80% 60%,transparent 0 2.2em,rgba(255,255,255,.75) 2.3em 2.9em,transparent 3em);opacity:.55}
 .pc2.sp-signature{--fr:linear-gradient(130deg,#fff6cf,#ffc23d 25%,#8a5a12 50%,#ffd86b 75%,#fff6cf)}.pc2.sp-signature .pc-in{background:radial-gradient(110% 60% at 60% 30%,#c79220,transparent 72%),linear-gradient(180deg,#5c410d,#150e03)}
 .pc2.sp-signature .sp-fx{background:linear-gradient(115deg,transparent 40%,rgba(255,246,207,.5) 50%,transparent 60%) 0 0/300% 100%;animation:spFoil 3s linear infinite}.pc2.sp-signature .sp-fx::after{content:"Signed";position:absolute;left:8%;right:8%;font:italic 700 13em/1 "Brush Script MT","Segoe Script",cursive;color:rgba(255,246,207,.9);transform:rotate(-9deg);text-shadow:0 0 .3em rgba(0,0,0,.5);text-align:center}
 @keyframes spFoil{to{background-position:-300% 0}}
-.pc2.sp-fnl{--fr:linear-gradient(180deg,#fffbe0,#ffe27a 40%,#8a7416 85%)}.pc2.sp-fnl .pc-in{background:linear-gradient(180deg,#040a1c,#0a1738 70%,#0d2a1c)}
-.pc2.sp-fnl .sp-fx{background:conic-gradient(from 160deg at 18% -6%,transparent 0 6deg,rgba(255,244,190,.55) 8deg,transparent 16deg),conic-gradient(from 160deg at 82% -6%,transparent 0 6deg,rgba(255,244,190,.55) 8deg,transparent 16deg),conic-gradient(from 200deg at 50% -10%,transparent 0 6deg,rgba(255,244,190,.4) 8deg,transparent 16deg);animation:spLamp 3s ease-in-out infinite alternate}
 @keyframes spLamp{from{opacity:.55}to{opacity:1}}
 .pc2.sp-headline{--fr:linear-gradient(150deg,#ffffff,#c9c5b8 40%,#6b675a 75%,#ffffff)}.pc2.sp-headline .pc-in{background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 .6em,transparent .6em 1.8em),#ece8da}
-.pc2.sp-headline .pc-nm,.pc2.sp-headline .pc-n,.pc2.sp-headline .pc-r{color:#14110a!important;background:none!important;-webkit-text-fill-color:#14110a!important;text-shadow:none!important}.pc2.sp-headline .pc-b{background:linear-gradient(180deg,transparent,rgba(236,232,218,.95) 28%)}.pc2.sp-headline .pc-p{color:#14110a;border-color:#14110a}.pc2.sp-headline .pc-g,.pc2.sp-headline .pc-sc{color:#14110a}.pc2.sp-headline .sp-tag{background:#d3202e;color:#fff;text-shadow:none;padding:1.2em 0 1em}.pc2.sp-headline .pc-st b{color:#14110a}.pc2.sp-headline .pc-st i{color:#4a463a}.pc2.sp-headline .pc-st span{background:rgba(20,17,10,.08);border-color:rgba(20,17,10,.35)}
+.pc2.sp-headline .pc-nm,.pc2.sp-headline .pc-n,.pc2.sp-headline .pc-r{color:#14110a!important;background:none!important;-webkit-text-fill-color:#14110a!important;text-shadow:none!important}.pc2.sp-headline .pc-b{background:linear-gradient(180deg,transparent,rgba(236,232,218,.95) 28%)}.pc2.sp-headline .pc-p{color:#14110a;border-color:#14110a}.pc2.sp-headline .pc-g,.pc2.sp-headline .pc-sc{color:#14110a}.pc2.sp-headline .pc-st b{color:#14110a}.pc2.sp-headline .pc-st i{color:#4a463a}.pc2.sp-headline .pc-st span{background:rgba(20,17,10,.08);border-color:rgba(20,17,10,.35)}
 .pc2.sp-rivalry{--fr:linear-gradient(110deg,#ff2e88 0 49%,#4c8dff 51%)}.pc2.sp-rivalry .pc-in{background:linear-gradient(110deg,#4a0a26 0 49.5%,#0a1d4a 50.5%)}
 .pc2.sp-rivalry .sp-fx{background:linear-gradient(110deg,transparent 47%,#fff 49% 51%,transparent 53%);filter:drop-shadow(0 0 1.4em #fff);animation:spBolt 1.8s steps(2,end) infinite}@keyframes spBolt{0%,70%{opacity:1}80%{opacity:.2}90%{opacity:1}}
-.pc2.sp-arcade{--fr:linear-gradient(120deg,#ff3df2,#38f5ff,#ff3df2)}.pc2.sp-arcade .pc-f{background-size:300% 100%;animation:pc2Fr 2.4s linear infinite}.pc2.sp-arcade .pc-in{background:linear-gradient(rgba(56,245,255,.18) 1px,transparent 1px) 0 100%/6em 6em,linear-gradient(90deg,rgba(255,61,242,.18) 1px,transparent 1px) 0 0/6em 6em,linear-gradient(180deg,#1a0640,#06021a)}
-.pc2.sp-arcade .sp-fx{background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 .35em,transparent .35em .8em)}.pc2.sp-arcade .sp-tag{font-family:"Courier New",monospace;text-shadow:0 0 .8em #38f5ff}
 /* v426: special cards keep their tag strip above the art window, nothing overlaps */
 .tcard.pc2.spc:not(.pc-s) .pc-ph{top:11em;height:49em}
 .tcard.pc2.spc:not(.pc-s) .pc-a{top:11em;height:49em;padding-bottom:5em}
@@ -3821,7 +3810,6 @@ section.card.sh-top{gap:0;padding:16px 16px 14px;border:0;border-radius:16px;bac
 .tcard.pc2.spc:not(.pc-s) .pc-ch{top:13.5em}
 .tcard.pc2.spc .pc-n{font-size:17em}
 .tcard.pc2.spc .pc-mono{font-size:22em}
-.tcard.pc2.spc .sp-tag{padding:.7em 0 .9em;font-size:4.2em}
 .pc2.sp-signature .sp-fx::after{top:46%!important;font-size:9em!important}.pc2.sp-signature .pc-mono{opacity:.6}
 
 .cv-back{display:flex;flex-direction:column;gap:6px;margin:6px 0;padding:12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--rc);text-align:left}.cv-back b{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--rc)}.cv-back small{font-size:13px;line-height:1.35}
@@ -5571,7 +5559,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1127 · Dec 14';</script>
+<script>const APP_BUILD='v1128 · Dec 14';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -8917,10 +8905,9 @@ function edBack(id,r,s){
       const t=[[rk?'#'+rk:'–',(ps||'POS')+' RANK'],[gr||'–','CLASS'],ser?[ser.replace('No. ',''),'CARD NO.']:[dv?edDiv(dv):'SD','DIVISION']];
       return `<span style="position:absolute;left:${eu(68)};right:${eu(12)};bottom:${eu(10)};display:flex;gap:${eu(5)}">${t.map(([v,l])=>`<span style="flex:1;min-width:0;padding:${eu(6)} 0 ${eu(5)};border-radius:${eu(6)};background:rgba(255,255,255,.07);border:1px solid ${line};text-align:center"><span style="display:block;font:400 ${eu(15)}/1 ${ED_DISP};color:#fff;white-space:nowrap">${esc(String(v))}</span><span style="display:block;font:700 ${eu(6.5)}/1 ${ED_SANS};letter-spacing:.14em;color:${sub};margin-top:${eu(3)};white-space:nowrap">${esc(l)}</span></span>`).join('')}</span>`})();
   return edShell(r,s,sp?'pc-bk ped-b spc sp-'+sp:'pc-bk ped-b',inner)}
-function cardArt(id,r,s=54,old){if(id.startsWith('dc:'))return duoArt(id,r,s);if(id.startsWith('sc:')&&SPEC[id.split(':')[1]])return edFront(id,r,s);if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st]||SPEC.signature,h=cardArt('pc:'+id.split(':')[2],r,s,1);return h.replace('class="tcard pc2 ',`class="tcard pc2 spc sp-${st} `).replace('style="--rc:',`style="--sk:${S.c};--rc:`).replace('<span class="pc-fx">',`<i class="sp-tag">${esc(S.n)}</i><span class="sp-fx"></span><span class="pc-fx">`)}if(id.startsWith('ac:'))return achArt(id,s);const c=cardInfo(id),R=RAR[r]||RAR.c;
-  if(c.team&&!old)return edTeam(id,r,s);
-  if(c.team)return `<span class="tcard ${r==='m'?'tc-m':''}" style="--rc:${R.c};width:${Math.round(s*.72)}px;height:${s}px">${cutImg(c.school,Math.round(s*.56))||slogo(c.school,Math.round(s*.5))}<i>TEAM</i></span>`;
-  if(!old&&c.key)return edFront(id,r,s);
+function cardArt(id,r,s=54){if(id.startsWith('dc:'))return duoArt(id,r,s);if(id.startsWith('sc:')&&SPEC[id.split(':')[1]])return edFront(id,r,s);if(id.startsWith('sc:'))return cardArt('pc:'+id.split(':').pop(),r,s); /* retired special styles (Arcade, Prizm, ...) show as the normal card */if(id.startsWith('ac:'))return achArt(id,s);const c=cardInfo(id),R=RAR[r]||RAR.c;
+  if(c.team)return edTeam(id,r,s);
+  if(c.key)return edFront(id,r,s);
   /* v415 player card (shield): OVR (ovr.js, from the OVR sheets), position and class top-left, school crest, last name, and on full-size cards the school and
      this season's key stats. Under 80 px tall only the OVR and the crest fit. */
   const q=c.key?pByKey(c.key):null,o=ovrOf(c.key),sm=s<80,xl=s>=200,ps=q?(q.pos==='DEF'?(q.sub||'DEF'):q.pos):'',gr=q?(['','FR','SO','JR','SR'][q.gr]||''):'',lg=logoFor(c.school),st=xl?pcStats(q):[],full=xl&&st.length>0,hz=Math.round(s*(sm?.34:full?.41:.47));

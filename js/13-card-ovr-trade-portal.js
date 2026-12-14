@@ -1,7 +1,6 @@
-function cardArt(id,r,s=54,old){if(id.startsWith('dc:'))return duoArt(id,r,s);if(id.startsWith('sc:')&&SPEC[id.split(':')[1]])return edFront(id,r,s);if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st]||SPEC.signature,h=cardArt('pc:'+id.split(':')[2],r,s,1);return h.replace('class="tcard pc2 ',`class="tcard pc2 spc sp-${st} `).replace('style="--rc:',`style="--sk:${S.c};--rc:`).replace('<span class="pc-fx">',`<i class="sp-tag">${esc(S.n)}</i><span class="sp-fx"></span><span class="pc-fx">`)}if(id.startsWith('ac:'))return achArt(id,s);const c=cardInfo(id),R=RAR[r]||RAR.c;
-  if(c.team&&!old)return edTeam(id,r,s);
-  if(c.team)return `<span class="tcard ${r==='m'?'tc-m':''}" style="--rc:${R.c};width:${Math.round(s*.72)}px;height:${s}px">${cutImg(c.school,Math.round(s*.56))||slogo(c.school,Math.round(s*.5))}<i>TEAM</i></span>`;
-  if(!old&&c.key)return edFront(id,r,s);
+function cardArt(id,r,s=54){if(id.startsWith('dc:'))return duoArt(id,r,s);if(id.startsWith('sc:')&&SPEC[id.split(':')[1]])return edFront(id,r,s);if(id.startsWith('sc:'))return cardArt('pc:'+id.split(':').pop(),r,s); /* retired special styles (Arcade, Prizm, ...) show as the normal card */if(id.startsWith('ac:'))return achArt(id,s);const c=cardInfo(id),R=RAR[r]||RAR.c;
+  if(c.team)return edTeam(id,r,s);
+  if(c.key)return edFront(id,r,s);
   /* v415 player card (shield): OVR (ovr.js, from the OVR sheets), position and class top-left, school crest, last name, and on full-size cards the school and
      this season's key stats. Under 80 px tall only the OVR and the crest fit. */
   const q=c.key?pByKey(c.key):null,o=ovrOf(c.key),sm=s<80,xl=s>=200,ps=q?(q.pos==='DEF'?(q.sub||'DEF'):q.pos):'',gr=q?(['','FR','SO','JR','SR'][q.gr]||''):'',lg=logoFor(c.school),st=xl?pcStats(q):[],full=xl&&st.length>0,hz=Math.round(s*(sm?.34:full?.41:.47));

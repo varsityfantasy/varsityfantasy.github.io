@@ -24,7 +24,7 @@ const ppJerKey=(sp,kit,c,c2,num,nm)=>[sp,kit,c,c2,num,nm].join('|');
 function ppJerImg(school,num,cls,g){
   const col=JER_COL[school]||JER_COL[LOGO_ALIAS[school]]||schCol(school)||['#2a3550','#c9d2e6'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,ppKit(school,g,col[0]),col[0],col[1],n,(sp==='bb'?ppChest(school):''));
   if(!PPJ[k]&&!PPJ_Q.includes(k)){PPJ_Q.push(k);ppJerRun()}
-  return `<img class="${cls||'ppj'}" data-jk="${esc(k)}" alt="" aria-hidden="true"${PPJ[k]?` src="${PPJ[k]}"`:''}>`}
+  return `<img class="${cls||'ppj'} pj-${sp}" data-jk="${esc(k)}" alt="" aria-hidden="true"${PPJ[k]?` src="${PPJ[k]}"`:''}>`}
 function ppJerBase(sp){if(PPJ_BASE[sp])return PPJ_BASE[sp];
   return PPJ_BASE[sp]=new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src='art/jersey-'+sp+'.webp'})}
 let _ppjBusy=0;
@@ -59,7 +59,7 @@ function ppJerDraw(BASE,key){
     if(tw>mw){const k=mw/tw;fs*=k;nx.font=`${fs*s}px Anton`;ws.forEach((v,i)=>ws[i]=v*k);tw=mw}
     const R=1500*s,cx=(FB?508:512)*s,cy=(FB?326:382)*s+R;
     txt(st=>{let a=-tw/2/R;[...name].forEach((ch,i)=>{const aa=a+ws[i]/2/R;nx.save();nx.translate(cx+R*Math.sin(aa),cy-R*Math.cos(aa));nx.rotate(aa);nx.textAlign='center';nx.textBaseline='middle';nx.scale(.9,1);st?nx.strokeText(ch,0,0):nx.fillText(ch,0,0);nx.restore();a+=ws[i]/R})},10)}
-  if(num){const two=num.length>1,fs=FB?(name?(two?235:270):(two?295:360)):name?(two?225:260):(two?290:340),ny=FB?(name?(two?545:535):(two?500:482)):name?628:(two?505:498);
+  if(num){const two=num.length>1,fs=FB?(name?(two?235:270):(two?295:360)):name?(two?225:260):(two?290:340),ny=FB?(name?(two?545:535):(two?500:482)):name?600:(two?505:498);
     nx.font=fs*s+'px Anton';nx.textAlign='center';nx.textBaseline='middle';
     /* owner Dec 13: digits may sit close but their outlines never touch: place each digit by its ink box with a gap wider than the outline */
     nx.textAlign='left';const ds=[...num],mm=ds.map(q=>nx.measureText(q)),gap=(19*1.6*s+7*s)/.86,ww=mm.map(q=>q.actualBoundingBoxLeft+q.actualBoundingBoxRight),tot=ww.reduce((a2,b2)=>a2+b2,0)+gap*(ds.length-1);
@@ -113,13 +113,14 @@ function ppNote(x){const b=propsOf(ME.uid||'')[x.id];
 /* faint team letters behind the name: initials of a two-word school (LC), else its first three letters (BIS) */
 /* owner Dec 13: show both teams like 'CHS @ HHS' (away @ home), the player's own team brighter */
 const ppTm=n=>{const w=String(n||'').replace(/['’.]/g,'').replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(v=>v&&!/^(high|school|hs|the|of|senior|sr)$/i.test(v));if(!w.length)return 'TBD';const i=w.map(v=>v[0].toUpperCase()).join('');return w.length<=2?i+'HS':i.slice(0,4)};
-const ppMu=x=>{const g=x.game||{},t=s=>s===x.school?`<b class="pp-me">${esc(ppTm(s))}</b>`:esc(ppTm(s));return g.a&&g.h?t(g.a)+' @ '+t(g.h):t(x.school)+' vs '+esc(ppTm(x.opp))};
+/* owner Dec 13: the player's team first: home = TEAM vs OPP, away = TEAM @ OPP */
+const ppMu=x=>{const g=x.game||{},me=`<b class="pp-me">${esc(ppTm(x.school))}</b>`,op=esc(ppTm(g.h&&g.a?(g.h===x.school?g.a:g.h):x.opp));return me+(g.h&&g.h!==x.school?' @ ':' vs ')+op};
 const ppWm=s=>{const w=String(s||'').replace(/[^A-Za-z ]/g,'').trim().split(/\s+/).filter(Boolean);return(w.length>1?w.map(v=>v[0]).join('').slice(0,3):(w[0]||'').slice(0,3)).toUpperCase()};
 function ppTile(x,grp){const p=pByKey(x.k)||{},col=schCol(x.school)||['#2a3550'],nm=String(x.name||'').trim().split(/\s+/),first=nm.length>1?nm.slice(0,-1).join(' '):'',last=nm[nm.length-1]||'';
   const h=ppHist(x);
   return `<article class="ppt" style="--c:${col[0]}"><button class="ppt-hit" type="button" data-act="ppFull" data-k="${esc(x.k)}" data-id="${esc(x.id)}" aria-label="${esc(x.name)}: all ${grp.length} lines"></button>
   <div class="ppt-top"><span class="ppt-wm" aria-hidden="true">${esc(ppWm(x.school))}</span>${ppJerImg(x.school,p.jn,'',x.game)}
-   <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln">${esc(last)}</div><div class="mt"><div>${ppMu(x)}</div><div><em>${esc(x.pos)}</em> • ${esc(ppGT(x.game))}</div></div></div></div>
+   <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln"${last.length>11?' style="font-size:13px"':last.length>8?' style="font-size:15px"':''}>${esc(last)}</div><div class="mt"><div>${ppMu(x)}</div><div><em>${esc(x.pos)}</em> • ${esc(ppGT(x.game))}</div></div></div></div>
   <div class="ppt-mid">${ppSpark(h,x.line)}<div class="ppt-v">${fmtN(x.line)}</div><div class="ppt-m">${esc(PP_MK[x.m].l)}</div></div>
   ${ppOU(x)}${ppNote(x)}</article>`}
 function ppDetail(x,h){const ln=x.line,top=Math.max(ln,...h.map(y=>y.v))*1.22||1,y=v=>(v/top*100).toFixed(1),f=v=>fmtN(v),n=h.length+1;

@@ -20,7 +20,7 @@ function ppChest(n){n=String(n||'');if(PPJ_SHORT[n])return PPJ_SHORT[n];
   if(!w)w=n.toUpperCase();if(w.length<=13)return w;return w.split(/[\s-]+/).filter(Boolean).map(v=>v[0]).join('').slice(0,4)}
 const ppJerKey=(sp,kit,c,c2,num,nm)=>[sp,kit,c,c2,num,nm].join('|');
 function ppJerImg(school,num,cls,g){
-  const col=schCol(school)||['#2a3550','#c9d2e6'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,ppKit(school,g,col[0]),col[0],col[1],n,ppChest(school));
+  const col=schCol(school)||['#2a3550','#c9d2e6'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,ppKit(school,g,col[0]),col[0],col[1],n,(sp==='bb'?ppChest(school):''));
   if(!PPJ[k]&&!PPJ_Q.includes(k)){PPJ_Q.push(k);ppJerRun()}
   return `<img class="${cls||'ppj'}" data-jk="${esc(k)}" alt="" aria-hidden="true"${PPJ[k]?` src="${PPJ[k]}"`:''}>`}
 function ppJerBase(sp){if(PPJ_BASE[sp])return PPJ_BASE[sp];

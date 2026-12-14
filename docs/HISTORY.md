@@ -306,3 +306,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1103: Prop jerseys: digits (and chest-name letters) spaced so their outlines never touch; chest name kept inside the side panels
 - v1104: Football prop jerseys get the school's chest name above the number, like basketball
 - v1105: Prop jerseys: chest names moved up a little (football and basketball)
+- v1106: Football prop jerseys back to number only (owner: football names don't look good); basketball keeps the chest name

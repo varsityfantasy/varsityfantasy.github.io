@@ -2,10 +2,25 @@
    One rendered blank jersey per sport (art/jersey-fb.webp, art/jersey-bb.webp: grey body, pure-green trim) is recoloured per school
    (body = school colour, collar/stripes = second colour) and the number is drawn flat, then bent through the shirt's folds and lit like it.
    Drawn off the main path: ppJerImg() returns an <img> at once and fills it in when the drawing is done (cached per school + number). */
-const PPJ={},PPJ_Q=[],PPJ_BASE={},PPJ_W=360;
-const ppJerKey=(sp,c,c2,num)=>[sp,c,c2,num].join('|');
-function ppJerImg(school,num,cls){
-  const col=schCol(school)||['#2a3550','#c9d2e6'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,col[0],col[1],n);
+const PPJ={},PPJ_Q=[],PPJ_BASE={},PPJ_W=512;
+/* owner Dec 13: home/away kits like real high school games. Football: home team colored, away team white.
+   Basketball: home team white, away team colored. Basketball jerseys carry the school name across the chest and side panels. */
+const PPJ_WHT='#f4f3ee';
+const ppIsHome=(school,g)=>!!g&&g.h===school;
+/* black instead of colored (owner Dec 13: "your judgement"): school colors that look muddy or washed out as a whole jersey,
+   i.e. greyish, very light or very dark, and the gold / orange / brown / olive family */
+function ppBlk(c){const h=String(c||'').replace('#','');if(h.length<6)return false;const [r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
+  let H=0;const S=d?d/(1-Math.abs(2*l-1)):0;if(d){H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H=(H*60+360)%360}
+  return S<.28||l>.72||l<.1||(H>=22&&H<=75&&l<.5)}
+const ppKit=(school,g,c)=>{const k=!g?'c':(BBPP?(ppIsHome(school,g)?'w':'c'):(ppIsHome(school,g)?'c':'w'));return k==='c'&&ppBlk(c)?'b':k};
+/* chest name (owner Dec 13): drop filler words; long names get a hand-picked short form; still over 13 letters: initials */
+const PPJ_SHORT={'University City':'UNI CITY','Rancho Bernardo':'RB','Rancho Buena Vista':'RBV','La Costa Canyon':'LCC','La Jolla Country Day':'COUNTRY DAY','El Cajon Valley':'EC VALLEY','Palo Verde Valley':'PALO VERDE','San Diego Jewish Academy':'SDJA','Southern California Yeshiva':'SC YESHIVA','School for Entrepreneurship & Technology':'SET','Logan Memorial Education Campus':'LOGAN','Escondido Adventist Academy':'ESCONDIDO ADV'};
+function ppChest(n){n=String(n||'');if(PPJ_SHORT[n])return PPJ_SHORT[n];
+  let w=n.replace(/\b(High|School|HS|Academy|Christian|Catholic|Charter|Prep|Preparatory|Memorial|The|for|of)\b/gi,' ').replace(/\s+/g,' ').trim().toUpperCase();
+  if(!w)w=n.toUpperCase();if(w.length<=13)return w;return w.split(/[\s-]+/).filter(Boolean).map(v=>v[0]).join('').slice(0,4)}
+const ppJerKey=(sp,kit,c,c2,num,nm)=>[sp,kit,c,c2,num,nm].join('|');
+function ppJerImg(school,num,cls,g){
+  const col=schCol(school)||['#2a3550','#c9d2e6'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,ppKit(school,g,col[0]),col[0],col[1],n,sp==='bb'?ppChest(school):'');
   if(!PPJ[k]&&!PPJ_Q.includes(k)){PPJ_Q.push(k);ppJerRun()}
   return `<img class="${cls||'ppj'}" data-jk="${esc(k)}" alt="" aria-hidden="true"${PPJ[k]?` src="${PPJ[k]}"`:''}>`}
 function ppJerBase(sp){if(PPJ_BASE[sp])return PPJ_BASE[sp];
@@ -18,32 +33,47 @@ function ppJerRun(){if(_ppjBusy||!PPJ_Q.length)return;_ppjBusy=1;
       if(PPJ[k])document.querySelectorAll('img[data-jk]').forEach(e=>{if(e.dataset.jk===k)e.src=PPJ[k]});ppJerRun()};
     (window.requestIdleCallback||setTimeout)(go)})}
 function ppJerDraw(BASE,key){
-  const [sp,c,c2,num]=key.split('|'),W=PPJ_W,s=W/1024,hx=h=>{h=String(h||'#888').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)};
+  const [sp,kit,c,c2,num,name]=key.split('|'),FB=sp==='fb',W=PPJ_W,s=W/1024,sc=W/512;
+  const hx=h=>{h=String(h||'#888').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)};
+  const lum=v=>{const q=hx(v);return(q[0]*.3+q[1]*.59+q[2]*.11)/255},rgb=q=>'#'+q.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
+  /* colors per kit: colored = school color body, second color trim/panels, white letters; white = white body, school color trim, panels and letters.
+     A very light school color (white/gold) on a white kit swaps to the darker of the two. */
+  const acc=lum(c)>.72&&lum(c2)<lum(c)?c2:c,sec=acc===c?c2:c,lightSec=lum(sec)>.85;
+  /* black kit: trim in whichever school color shows on black (a dark school color like maroon or navy hands over to the second color) */
+  const onBlk=lum(c)>=.3||lum(c2)<.3?c:c2,othB=onBlk===c?c2:c;
+  const K=kit==='b'?{body:'#16181d',trim:onBlk,panel:onBlk,pipe:othB,ink:PPJ_WHT,edge:onBlk,dark:lum(othB)<.5?othB:'#07080a'}
+         :kit==='w'?{body:PPJ_WHT,trim:acc,panel:acc,pipe:lightSec?acc:sec,ink:acc,edge:lightSec?'#cfd3dc':sec,dark:rgb(hx(acc).map(v=>v*.42))}
+                   :{body:c,trim:c2,panel:c2,pipe:lum(c2)>.85?rgb(hx(c).map(v=>v*.6)):PPJ_WHT,ink:PPJ_WHT,edge:c2,dark:rgb(hx(c).map(v=>v*.42))};
   const cv=document.createElement('canvas');cv.width=cv.height=W;const x=cv.getContext('2d');x.drawImage(BASE,0,0,W,W);
-  const im=x.getImageData(0,0,W,W),d=im.data,C=hx(c),C2=hx(c2),L=new Float32Array(W*W),TR=new Float32Array(W*W);
-  const BL=sp==='bb'?172:171,TG=sp==='bb'?157:154;
+  const im=x.getImageData(0,0,W,W),d=im.data,C=hx(K.body),C2=hx(K.trim),CP=hx(K.panel),PP=hx(K.pipe),L=new Float32Array(W*W),TR=new Float32Array(W*W),BL=FB?171:172,TG=FB?154:157;
   for(let i=0,p=0;i<d.length;i+=4,p++){const r=d[i],g=d[i+1],b=d[i+2],t=g>r*1.25&&g>b*1.25?Math.min(1,(g-Math.max(r,b))/(g*.55)):0;TR[p]=t;L[p]=t?(g/BL)*(1-t)+(g/TG)*t:(r*.3+g*.59+b*.11)/BL}
-  /* the number, flat */
+  /* letters: chest name on a gentle arc (basketball) and the number, outlined twice, drawn flat then bent with the folds */
   const nc=document.createElement('canvas');nc.width=nc.height=W;const nx=nc.getContext('2d');
-  if(num){const two=num.length>1;
-    nx.translate((sp==='bb'?512:508)*s,(sp==='bb'?(two?505:498):two?500:482)*s);nx.scale(.86,1);
-    nx.font=((sp==='bb'?(two?290:340):(two?270:330))*s)+'px Anton';nx.textAlign='center';nx.textBaseline='middle';nx.lineJoin='miter';nx.miterLimit=2;
-    nx.lineWidth=30*s;nx.strokeStyle=`rgb(${C.map(v=>v*.45|0)})`;nx.strokeText(num,0,0);
-    nx.lineWidth=19*s;nx.strokeStyle=c2;nx.strokeText(num,0,0);nx.fillStyle='#F1F0EA';nx.fillText(num,0,0)}
+  const txt=(draw,lw)=>{nx.lineJoin='miter';nx.miterLimit=2;nx.lineWidth=lw*1.6*s;nx.strokeStyle=K.dark;draw(1);nx.lineWidth=lw*s;nx.strokeStyle=K.edge;draw(1);nx.fillStyle=K.ink;draw(0)};
+  if(!FB&&name){let fs=96,tw;nx.font=`${fs*s}px Anton`;const ws=[...name].map(ch=>nx.measureText(ch).width+8*s);tw=ws.reduce((a,b)=>a+b,0);const mw=420*s;
+    if(tw>mw){const k=mw/tw;fs*=k;nx.font=`${fs*s}px Anton`;ws.forEach((v,i)=>ws[i]=v*k);tw=mw}
+    const R=1500*s,cx=512*s,cy=405*s+R;
+    txt(st=>{let a=-tw/2/R;[...name].forEach((ch,i)=>{const aa=a+ws[i]/2/R;nx.save();nx.translate(cx+R*Math.sin(aa),cy-R*Math.cos(aa));nx.rotate(aa);nx.textAlign='center';nx.textBaseline='middle';nx.scale(.9,1);st?nx.strokeText(ch,0,0):nx.fillText(ch,0,0);nx.restore();a+=ws[i]/R})},10)}
+  if(num){const two=num.length>1,fs=FB?(two?270:330):name?(two?225:260):(two?290:340),ny=FB?(two?500:482):name?628:(two?505:498);
+    nx.font=fs*s+'px Anton';nx.textAlign='center';nx.textBaseline='middle';
+    txt(st=>{nx.save();nx.translate((FB?508:512)*s,ny*s);nx.scale(.86,1);st?nx.strokeText(num,0,0):nx.fillText(num,0,0);nx.restore()},19)}
   const nd=nx.getImageData(0,0,W,W).data;
-  /* owner Dec 13 ("colours look shitty"): light the cloth in linear light so school colours keep their saturation in the folds,
-     soft occlusion toward the edges for a rounder body, a faint sheen on the high folds; the number takes the same light */
+  /* cloth lit in linear light so colors keep their saturation; soft occlusion at the edges; faint sheen on high folds */
   const LIN=new Float32Array(256);for(let v=0;v<256;v++)LIN[v]=Math.pow(v/255,2.2);
   const out=v=>255*Math.pow(Math.max(0,Math.min(1,v)),1/2.2);
   const blur=(src,r)=>{const t=new Float32Array(W*W),o=new Float32Array(W*W),q=2*r+1;
     for(let y=0;y<W;y++){let a=0;for(let j=-r;j<=r;j++)a+=src[y*W+Math.min(W-1,Math.max(0,j))];for(let xx=0;xx<W;xx++){t[y*W+xx]=a/q;a+=src[y*W+Math.min(W-1,xx+r+1)]-src[y*W+Math.max(0,xx-r)]}}
     for(let xx=0;xx<W;xx++){let a=0;for(let j=-r;j<=r;j++)a+=t[Math.min(W-1,Math.max(0,j))*W+xx];for(let y=0;y<W;y++){o[y*W+xx]=a/q;a+=t[Math.min(W-1,y+r+1)*W+xx]-t[Math.max(0,y-r)*W+xx]}}return o};
   const AL=new Float32Array(W*W);for(let p=0;p<W*W;p++)AL[p]=d[p*4+3]>8?1:0;
-  const LB=blur(L,2),LBB=blur(L,6),AO=blur(AL,9),NA=new Float32Array(W*W);for(let p=0;p<W*W;p++)NA[p]=nd[p*4+3]/255;const NS=blur(NA,2),so=2*W+2;
+  const r2=Math.round(2*sc),LB=blur(L,r2),LBB=blur(L,Math.round(6*sc)),AO=blur(AL,Math.round(9*sc)),NA=new Float32Array(W*W);for(let p=0;p<W*W;p++)NA[p]=nd[p*4+3]/255;const NS=blur(NA,r2),so=r2*W+r2,m=Math.round(28*sc);
+  /* basketball side panels follow the body edge from just under the armholes */
+  const le=new Int32Array(W).fill(-1),re=new Int32Array(W);if(!FB)for(let y=0;y<W;y++){for(let xx=0;xx<W;xx++)if(AL[y*W+xx]){le[y]=xx;break}for(let xx=W-1;xx>=0;xx--)if(AL[y*W+xx]){re[y]=xx;break}}
+  const py0=395*s,pw=62*s,pip=7*s;
   const lit=(cl,z,sp2)=>[0,1,2].map(j=>out(LIN[cl[j]|0]*z+sp2));
   for(let y=2;y<W-2;y++)for(let xx=2;xx<W-2;xx++){const p=y*W+xx,i=p*4;if(d[i+3]<8)continue;const l=L[p],det=l-LB[p];
-    let r=C[0],g=C[1],b=C[2];const k=TR[p];if(k>0){r=r*(1-k)+C2[0]*k;g=g*(1-k)+C2[1]*k;b=b*(1-k)+C2[2]*k}
-    const sx=Math.round(xx+(LBB[p+2]-LBB[p-2])*40),sy=Math.round(y+(LBB[p+2*W]-LBB[p-2*W])*40);
+    let base=C;if(!FB&&y>py0&&le[y]>=0){const dd=Math.min(xx-le[y],re[y]-xx),f=Math.min(1,(y-py0)/(25*s));if(dd<pw*f)base=CP;else if(dd<pw*f+pip)base=PP}
+    let r=base[0],g=base[1],b=base[2];const k=TR[p];if(k>0){r=r*(1-k)+C2[0]*k;g=g*(1-k)+C2[1]*k;b=b*(1-k)+C2[2]*k}
+    const sx=Math.round(xx+(LBB[p+2]-LBB[p-2])*m),sy=Math.round(y+(LBB[p+2*W]-LBB[p-2*W])*m);
     let a=0,nr=0,ng=0,nb=0;if(sx>=0&&sy>=0&&sx<W&&sy<W){const q=(sy*W+sx)*4;a=nd[q+3]/255;nr=nd[q];ng=nd[q+1];nb=nd[q+2]}
     const ao=.72+.28*Math.min(1,AO[p]*1.15),sh=NS[Math.max(0,p-so)]*(1-a);
     const z=Math.pow(Math.max(.05,l),2.1)*1.08*ao*(1-sh*.45),spec=Math.max(0,l-1.04)*.22;
@@ -78,7 +108,7 @@ const ppWm=s=>{const w=String(s||'').replace(/[^A-Za-z ]/g,'').trim().split(/\s+
 function ppTile(x,grp){const p=pByKey(x.k)||{},col=schCol(x.school)||['#2a3550'],nm=String(x.name||'').trim().split(/\s+/),first=nm.length>1?nm.slice(0,-1).join(' '):'',last=nm[nm.length-1]||'';
   const h=ppHist(x);
   return `<article class="ppt" style="--c:${col[0]}"><button class="ppt-hit" type="button" data-act="ppFull" data-k="${esc(x.k)}" data-id="${esc(x.id)}" aria-label="${esc(x.name)}: all ${grp.length} lines"></button>
-  <div class="ppt-top"><span class="ppt-wm" aria-hidden="true">${esc(ppWm(x.school))}</span>${ppJerImg(x.school,p.jn)}
+  <div class="ppt-top"><span class="ppt-wm" aria-hidden="true">${esc(ppWm(x.school))}</span>${ppJerImg(x.school,p.jn,'',x.game)}
    <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln">${esc(last)}</div><div class="mt"><div>${ppMu(x)}</div><div><em>${esc(x.pos)}</em> • ${esc(ppGT(x.game))}</div></div></div></div>
   <div class="ppt-mid">${ppSpark(h,x.line)}<div class="ppt-v">${fmtN(x.line)}</div><div class="ppt-m">${esc(PP_MK[x.m].l)}</div></div>
   ${ppOU(x)}${ppNote(x)}</article>`}
@@ -95,5 +125,5 @@ function ppFullHTML(k){const pm=propMap(),L=Object.values(pm).filter(x=>x.k===k)
      <div class="ppr-m"><b>${fmtN(x.line)}</b><span>${esc(PP_MK[x.m].l)}</span></div>${ppOU(x,1)}</div>${ppNote(x)}${b&&!started(x.game)?bxChips('pp',x.id,b):b&&b.bx?`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`:''}${open?ppDetail(x,h):''}</div>`}).join('');
   return `<div class="ppf" role="dialog" aria-modal="true" aria-label="${esc(x0.name)} lines"><div class="ppf-c" style="--c:${col[0]}">
    <button class="ppf-x" type="button" data-act="ppFull" data-k="" aria-label="Close"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
-   <button class="ppf-hd" type="button" data-act="player" data-id="${esc(k)}" aria-label="${esc(x0.name)}, open player profile">${ppJerImg(x0.school,p.jn,'ppf-j')}<b>${esc(x0.name)}</b><span><em>${esc(x0.pos)}</em> · ${ppMu(x0)} · ${esc(ppGT(x0.game))}</span></button>
+   <button class="ppf-hd" type="button" data-act="player" data-id="${esc(k)}" aria-label="${esc(x0.name)}, open player profile">${ppJerImg(x0.school,p.jn,'ppf-j',x0.game)}<b>${esc(x0.name)}</b><span><em>${esc(x0.pos)}</em> · ${ppMu(x0)} · ${esc(ppGT(x0.game))}</span></button>
    <div class="ppf-b">${rows}</div></div></div>`}

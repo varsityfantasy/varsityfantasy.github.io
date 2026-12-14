@@ -225,7 +225,7 @@ const slNm=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>1?w[0][
 function slipHTML(bal){
   const legs=slipLegs();if(!legs.length){UI.slOpen=false;return ''}
   const c=slipCalc(legs),max=Math.floor(bal),stake=Math.max(0,Math.min(Math.floor(UI.sl.stake||0),max)),ok=stake>=1,one=legs.length===1,N=legs.length+(one?' pick':' picks');
-  const jer=(l,cls)=>ppJerImg(l.x.school,(pByKey(l.x.k)||{}).jn,cls);
+  const jer=(l,cls)=>ppJerImg(l.x.school,(pByKey(l.x.k)||{}).jn,cls,l.x.game);
   if(!UI.slOpen)return `<button type="button" class="slb" data-act="slOpen" aria-label="Open your ${one?'pick':'parlay'}: ${N}"><span class="slb-av">${legs.slice(0,3).map(l=>`<i>${jer(l,'slb-j')}</i>`).join('')}</span><span class="slb-t"><b>${N}</b><small>${ok?`${stake.toLocaleString()} tokens to win <em>${Math.round(c.win(stake)).toLocaleString()}</em>`:`${c.odds.toFixed(2)}x payout`}</small></span><span class="slb-v">View</span></button>`;
   const seg=(l,sd)=>`<button class="slf-o${l.s===sd?' on':''}" data-act="slLeg" data-id="${esc(l.x.id)}" data-s="${sd}" aria-pressed="${l.s===sd}" aria-label="${sd==='o'?'Over':'Under'} ${fmtN(l.x.line)}${l.s===sd?' (tap to remove)':''}">${ppArr(sd==='o'?PP_UP:PP_DN)}${sd==='o'?'Over':'Under'}</button>`;
   const row=l=>`<div class="slf-leg"><span class="slf-av">${jer(l,'slf-j')}</span><div class="slf-nm"><b>${esc(slNm(l.x.name))}</b><small><em>${esc(l.x.pos)}</em> · ${ppMu(l.x)}</small>${slMoved(l)?`<small class="pp-mv">Line moved from ${fmtN(UI.sl.ln[l.x.id])} to ${fmtN(l.x.line)}</small>`:''}</div><div class="slf-r"><div class="slf-ln"><b>${fmtN(l.x.line)}</b> ${esc(slShort(l.x.m))}</div><div class="slf-seg">${seg(l,'o')}${seg(l,'u')}</div></div></div>`;

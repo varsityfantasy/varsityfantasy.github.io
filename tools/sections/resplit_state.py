@@ -1,0 +1,164 @@
+"""Re-split a crawler state that is already published into its county regions (tools/sections/regions.json), with no new crawl.
+
+    python3 tools/sections/resplit_state.py ST [ST ...] [--work]      then: python3 tools/sections/build_api.py
+
+Reads the state's current section files (data/sections/<id>.json, data/players/<id>.<sport>.json, data/rosters/<id>.<sport>.json,
+ovr/<id>.json, ovr/bb-<id>.json), gives every school its region (regions_lib.split, the same rule crawl_state.py now uses), and writes one
+set of files per region: schools, games with a school of the region (a game between two regions is in both, like other states), players
+and roster entries by their school, overalls by their player. The old files and index.json entries go. A state already split this way
+is left alone. --work does the same in the crawler's work folder (~/.varsity-cache/states/<ST>/players and rosters) so the next crawl
+adds to the region files instead of starting them empty (crawl_state.py calls split_work itself after a re-split).
+"""
+import argparse, collections, json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import regions_lib as RL  # noqa: E402
+
+SOURCE = 'varsity-crawler'
+WORK = os.path.expanduser('~/.varsity-cache/states')
+
+
+def jload(p):
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else None
+
+
+def jsave(p, o):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(o, f, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+    os.replace(p + '.tmp', p)
+
+
+def pid(k):
+    """overall key ('x<id>', 'x<id>x' for a two-way player's other side) -> player id"""
+    k = k[1:] if k.startswith('x') else k
+    return k[:-1] if k.endswith('x') else k
+
+
+def split_people(d, olds, of, sids, kind):
+    """players / rosters files of the old sections in folder d -> one file per region (by each player's school). Returns files written."""
+    n = 0
+    for sp in ('fb', 'bb'):
+        src = [(s, jload(os.path.join(d, '%s.%s.json' % (s, sp)))) for s in olds]
+        src = [(s, o) for s, o in src if o]
+        if not src:
+            continue
+        out = {sid: (jload(os.path.join(d, '%s.%s.json' % (sid, sp))) if sid not in olds else None) for sid in sids}   # a region file already there keeps its players
+        for s, o in src:
+            for cid, e in (o.get('players') or {}).items():
+                school = e.get('i') if kind == 'players' else (e[3] if len(e) > 3 else None)
+                sid = of.get(school)
+                if not sid:
+                    continue
+                if out[sid] is None:
+                    out[sid] = {k: v for k, v in o.items() if k not in ('players', 'info')}
+                    out[sid].update(section=sid, players={})
+                    if kind == 'rosters':
+                        out[sid]['info'] = {}
+                out[sid]['players'][cid] = e
+                if kind == 'rosters' and cid in (o.get('info') or {}):
+                    out[sid]['info'][cid] = o['info'][cid]
+        for s, _ in src:
+            if s not in sids:
+                os.remove(os.path.join(d, '%s.%s.json' % (s, sp)))
+        for sid, o in out.items():
+            if o:
+                jsave(os.path.join(d, '%s.%s.json' % (sid, sp)), o)
+                n += 1
+    return n
+
+
+def split_work(st, olds, of, sids):
+    w = os.path.join(WORK, st)
+    return sum(split_people(os.path.join(w, k), olds, of, sids, k) for k in ('players', 'rosters') if os.path.isdir(os.path.join(w, k)))
+
+
+def resplit(st, work=False):
+    ip = os.path.join(ROOT, 'data', 'sections', 'index.json')
+    idx = json.load(open(ip, encoding='utf-8'))
+    olds = sorted(k for k, v in idx['sections'].items() if isinstance(v, dict) and v.get('state') == st and v.get('source') == SOURCE)
+    if not olds or st not in RL.regions():
+        print('%s: no crawler sections or no regions, skipped' % st)
+        return False
+    secs = {s: jload(os.path.join(ROOT, 'data', 'sections', s + '.json')) for s in olds}
+    schools, games, brackets = {}, {}, {}
+    for o in secs.values():
+        for sc in o.get('schools') or []:
+            schools[sc['id']] = sc
+        for g in o.get('games') or []:
+            games[g['id']] = g
+        brackets.update(o.get('brackets') or {})
+    of, names = RL.split(st, list(schools.values()), list(games.values()))
+    sids = sorted(set(of.values()))
+    if sids == olds:
+        print('%s: already split (%s)' % (st, ' '.join(olds)))
+        return False
+    sn = idx['sections'][olds[0]].get('state_name') or st
+    live = any(idx['sections'][s].get('status') == 'live' for s in olds)
+    base = secs[olds[0]]
+    for sid in sids:
+        mine = {i for i, s in of.items() if s == sid}
+        full = '%s %s' % (sn, names[sid])
+        gs = sorted((g for g in games.values() if g.get('home_id') in mine or g.get('away_id') in mine), key=lambda g: (g.get('date') or '', g['id']))
+        used = {g.get('bracket') for g in gs if g.get('bracket')}
+        part = {'section': sid, 'source': SOURCE, 'players': [], 'lines': [], 'synced': base.get('synced'), 'partial': any(o.get('partial') for o in secs.values()),
+                'schools': sorted((dict(schools[i], section=full) for i in mine), key=lambda s: s['id']), 'games': gs,
+                'brackets': {k: v for k, v in brackets.items() if k in used}}
+        jsave(os.path.join(ROOT, 'data', 'sections', sid + '.json'), part)
+        idx['sections'][sid] = {'name': names[sid], 'full': full, 'state': st, 'state_name': sn, 'status': 'live' if live else 'off', 'source': SOURCE,
+                                'schools': len(part['schools']), 'games': len(gs), 'played': sum(1 for g in gs if g.get('hs') is not None)}
+    # players and rosters (by school), then overalls (by player, and 'end' by school name)
+    np_ = split_people(os.path.join(ROOT, 'data', 'players'), olds, of, sids, 'players')
+    nr = split_people(os.path.join(ROOT, 'data', 'rosters'), olds, of, sids, 'rosters')
+    who = {}
+    for sid in sids:
+        for sp in ('fb', 'bb'):
+            for d in ('rosters', 'players'):   # overalls also rate roster players with no stats yet
+                o = jload(os.path.join(ROOT, 'data', d, '%s.%s.json' % (sid, sp))) or {}
+                for cid in o.get('players') or {}:
+                    who[(sp, cid)] = sid
+    by_name = collections.defaultdict(set)
+    for i, s in of.items():
+        by_name[schools[i].get('name')].add(s)
+    for sp, pre in (('fb', ''), ('bb', 'bb-')):
+        src = [jload(os.path.join(ROOT, 'ovr', '%s%s.json' % (pre, s))) for s in olds]
+        src = [o for o in src if o]
+        if not src:
+            continue
+        out = {sid: {} for sid in sids}
+        for o in src:
+            for k, v in (o.get('ovr') or {}).items():
+                sid = who.get((sp, pid(k)))
+                if sid:
+                    out[sid].setdefault('ovr', {})[k] = v
+            for nm, v in (o.get('end') or {}).items():
+                for sid in by_name.get(nm, ()):
+                    out[sid].setdefault('end', {})[nm] = v
+        for s in olds:
+            if s not in sids and os.path.exists(os.path.join(ROOT, 'ovr', '%s%s.json' % (pre, s))):
+                os.remove(os.path.join(ROOT, 'ovr', '%s%s.json' % (pre, s)))
+        for sid, o in out.items():
+            if o.get('ovr'):
+                jsave(os.path.join(ROOT, 'ovr', '%s%s.json' % (pre, sid)), o)
+    for s in olds:
+        if s not in sids:
+            del idx['sections'][s]
+            p = os.path.join(ROOT, 'data', 'sections', s + '.json')
+            if os.path.exists(p):
+                os.remove(p)
+    jsave(ip, idx)
+    if work:
+        split_work(st, olds, of, sids)
+    print('%s: %s -> %s (%d player files, %d roster files)' % (st, ' '.join(olds), ', '.join('%s %d' % (s, idx['sections'][s]['schools']) for s in sids), np_, nr))
+    return True
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('states', nargs='+')
+    ap.add_argument('--work', action='store_true', help="also split the crawler's work folder (on the computer that runs crawl_state.py)")
+    a = ap.parse_args()
+    for st in a.states:
+        resplit(st.upper(), a.work)

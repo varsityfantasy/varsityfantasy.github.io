@@ -21,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import maxpreps as M  # noqa: E402
 import sections_lib as L  # noqa: E402
+import regions_lib as RL  # noqa: E402
 
 SOURCE = 'varsity-crawler'
 MIN_SEC = 40
@@ -74,9 +75,13 @@ def rank_seeds(st, delay=1.5):
     return out
 
 
-def section_ids(st, schools):
-    """{school id: section id} and {section id: (short name, full name)}."""
+def section_ids(st, schools, games=()):
+    """{school id: section id} and {section id: (short name, full name)}. A state in regions.json is split by county (regions_lib)."""
     sn = NAMES[st]
+    rg = RL.split(st, schools, games)
+    if rg:
+        of, rn = rg
+        return of, {sid: (rn[sid], '%s %s' % (sn, rn[sid])) for sid in set(of.values())}
     by = {}
     for sc in schools:
         by.setdefault((sc.get('section') or '').strip(), []).append(sc['id'])
@@ -133,7 +138,7 @@ def crawl_games(st, sports, a):
 
 
 def write_sections(st, schools, games, brackets, partial, dry):
-    of, names = section_ids(st, schools)
+    of, names = section_ids(st, schools, games)
     idx_p = os.path.join(ROOT, 'data', 'sections', 'index.json')
     idx = json.load(open(idx_p, encoding='utf-8'))
     now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
@@ -167,6 +172,9 @@ def write_sections(st, schools, games, brackets, partial, dry):
                 if os.path.exists(f):
                     os.remove(f)
             print('  %s: no longer used, removed' % k)
+        if old:   # re-split (regions.json): the work folder's player / roster files move to the new sections, so the next steps add to them
+            import resplit_state
+            resplit_state.split_work(st, old, of, written)
         idx['updated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
         json.dump(idx, open(idx_p, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
     return written

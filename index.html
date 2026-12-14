@@ -5458,7 +5458,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1083 · Dec 13';</script>
+<script>const APP_BUILD='v1084 · Dec 13';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -5676,7 +5676,7 @@ const secMapHTML=(act,st,L,cur)=>{secMapLoad();const SM=window.SEC_MAP&&SEC_MAP[
   const bb=M[2],pad=Math.max(bb[2],bb[3])*.05,vb=(SM._v||[bb[0]-pad,bb[1]-pad,bb[2]+2*pad,bb[3]+2*pad]).map(v=>+v.toFixed(1)).join(' '),anim=window.__smSt!==st;window.__smSt=st;
   const ids=L.map(x=>x[0]).filter(v=>SM[v]),tt=id=>esc(SECTIONS[id].full)+(secLive(id)?'':' · coming soon'),cls=id=>(secLive(id)?' live':'')+(cur===id?' sel':'');let n=0;
   const regs=ids.filter(id=>SM[id].d).map(id=>`<path d="${SM[id].d}" style="--i:${n++}" class="${cls(id).trim()}" data-secpick="${id}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(SECTIONS[id].name)}"><title>${tt(id)}</title></path>`).join('');
-  const labs=ids.filter(id=>SM[id].d&&SM[id].c&&!SM[id].co).map(id=>`<text x="${SM[id].c[0]}" y="${SM[id].c[1]}"${SM._f?` style="font-size:${SM._f}px"`:''}>${esc(SECTIONS[id].name)}</text>`).join('');
+  const labs=ids.filter(id=>SM[id].d&&SM[id].c&&!SM[id].co).map(id=>`<text x="${SM[id].c[0]}" y="${SM[id].c[1]}"${SM[id].f||SM._f?` style="font-size:${SM[id].f||SM._f}px"`:''}>${esc(SECTIONS[id].name)}</text>`).join('');
   /* small or narrow sections (city sections, coastal strips) get a big tappable label in the open space beside the state, joined to their spot by a thin line */
   const cos=ids.filter(id=>SM[id].co&&(SM[id].a||SM[id].pin||SM[id].c)).map(id=>{const o=SM[id],nm=SECTIONS[id].name,w=Math.round(nm.length*4.3+14),x=o.co[0]-w,y=o.co[1],a=o.a||o.pin||o.c;return `<g class="co${cls(id)}" style="--i:${n++}" data-secpick="${id}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(nm)}"><title>${tt(id)}</title><line x1="${o.co[0]}" y1="${y}" x2="${a[0]}" y2="${a[1]}"/><circle class="ring" cx="${a[0]}" cy="${a[1]}" r="${o.d?2.4:(o.r||(id==='la-city'?7:3.2))}"/><circle class="dot${o.d?'':' zone'}" cx="${a[0]}" cy="${a[1]}" r="${o.d?2.3:(o.r||(id==='la-city'?7:3.2))}"/><rect x="${x}" y="${y-8}" width="${w}" height="16" rx="8"/><text x="${x+w/2}" y="${y+2.6}">${esc(nm)}</text></g>`}).join('');
   const all=L.filter(x=>x[0]==='ALL').map(([v,l])=>`<button class="btn sm${cur===v?'':' ghost'}" data-secpick="${v}" data-sa="${act}">${esc(l)}</button>`).join('');

@@ -41,8 +41,7 @@ function ppJerDraw(BASE,key){
   /* colors per kit: colored = school color body, second color trim/panels, white letters; white = white body, school color trim, panels and letters.
      A very light school color (white/gold) on a white kit swaps to the darker of the two. */
   const acc=lum(c)>.72&&lum(c2)<lum(c)?c2:c,sec=acc===c?c2:c,lightSec=lum(sec)>.85;
-  /* black kit: trim in whichever school color shows on black (a dark school color like maroon or navy hands over to the second color) */
-  const onBlk=lum(c)>=.3||lum(c2)<.3?c:c2,othB=onBlk===c?c2:c;
+  const onBlk=lum(c)>=.12?c:c2,othB=onBlk===c?c2:c;   /* owner Dec 13: black kit pairs with the logo's main color (Bishop's: maroon); only a black main color hands over to the second */
   const K=kit==='b'?{body:'#16181d',trim:onBlk,panel:onBlk,pipe:othB,ink:onBlk,edge:PPJ_WHT,dark:lum(othB)<.5?othB:'#07080a'}
          :kit==='w'?{body:PPJ_WHT,trim:acc,panel:acc,pipe:lightSec?acc:sec,ink:acc,edge:lightSec?'#cfd3dc':sec,dark:rgb(hx(acc).map(v=>v*.42))}
                    :{body:c,trim:c2,panel:c2,pipe:lum(c2)>.85?rgb(hx(c).map(v=>v*.6)):PPJ_WHT,ink:c2,edge:lum(c2)>.85?rgb(hx(c).map(v=>v*.55)):PPJ_WHT,dark:rgb(hx(c).map(v=>v*.42))};

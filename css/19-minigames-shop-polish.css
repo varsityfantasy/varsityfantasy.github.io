@@ -251,3 +251,11 @@
 .bnd-pp u{height:6px;border-radius:2px;background:rgba(255,255,255,.1)}
 .bnd-pp u.on{background:#3D7BFF}
 .bnd-s.dn .bnd-pp u{background:var(--accent)}
+/* owner Dec 13: Player props / Pick 'em had too much vertical space between everything */
+.mg-v2:has(>.pr-hd){gap:8px}
+.mg-v2>.pr-hd{margin:0;padding:10px 12px 12px}
+.mg-v2>.pr-hd h2{margin:10px 0 0;font-size:32px!important}
+.mg-v2>.pr-hd p{margin-top:4px}
+.mg-v2 .pp-day{margin:6px 2px 0}
+.mg-v2 .pp-games{padding:2px 2px 4px}
+.mg-v2 .pp-gh{margin-top:4px}

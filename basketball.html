@@ -5294,6 +5294,14 @@ p.empty{border:0}
 .bnd-pp u{height:6px;border-radius:2px;background:rgba(255,255,255,.1)}
 .bnd-pp u.on{background:#3D7BFF}
 .bnd-s.dn .bnd-pp u{background:var(--accent)}
+/* owner Dec 13: Player props / Pick 'em had too much vertical space between everything */
+.mg-v2:has(>.pr-hd){gap:8px}
+.mg-v2>.pr-hd{margin:0;padding:10px 12px 12px}
+.mg-v2>.pr-hd h2{margin:10px 0 0;font-size:32px!important}
+.mg-v2>.pr-hd p{margin-top:4px}
+.mg-v2 .pp-day{margin:6px 2px 0}
+.mg-v2 .pp-games{padding:2px 2px 4px}
+.mg-v2 .pp-gh{margin-top:4px}
 </style><style id="bb-theme">
 .bb-pre{display:flex;flex-direction:column;gap:4px;margin:12px 0;border-color:rgba(255,194,61,.45);background:radial-gradient(120% 100% at 0 0,rgba(255,194,61,.14),transparent 60%),var(--card,#132235)}
 .bb-pre b{font:800 1.15rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#FFC23D}.bb-pre span{opacity:.8}
@@ -5557,7 +5565,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1098 · Dec 13';</script>
+<script>const APP_BUILD='v1099 · Dec 13';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);

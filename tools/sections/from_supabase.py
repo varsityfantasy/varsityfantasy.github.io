@@ -22,6 +22,8 @@ FULL = {  # nicer full names where we know them; anything else is '<state name> 
     'fl-gulf': 'Florida Gulf Coast (Tampa Bay, Polk, Southwest)', 'fl-south': 'Florida South (Miami-Dade, Broward, Palm Beach, Keys)',
 }
 
+ST_NAMES = {'MI': 'Michigan', 'OK': 'Oklahoma', 'TN': 'Tennessee'}
+
 
 def rpc(fn, **args):
     req = urllib.request.Request(URL + fn, data=json.dumps(args).encode(), method='POST',
@@ -61,6 +63,7 @@ def main(argv=None):
             print('%s: no longer in Supabase, removed' % sid)
     for e in secs:
         sid, name, st, st_name = e['section'], e['name'], e['state'], e['state_name']
+        st_name = ST_NAMES.get(st_name, st_name)   # Supabase gives some states only their code ('MI')
         full = FULL.get(sid) or '%s %s' % (st_name, name)
         if not e.get('built'):
             print('%s: not built yet, skipped' % sid)

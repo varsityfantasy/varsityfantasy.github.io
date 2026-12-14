@@ -32,7 +32,22 @@ def merge(base, mine):
         elif isinstance(v, list) and isinstance(out[k], list):   # api index: a list of section entries
             ids = {(x.get('section') or x.get('id')) for x in out[k] if isinstance(x, dict)}
             out[k] = out[k] + [x for x in v if isinstance(x, dict) and (x.get('section') or x.get('id')) not in ids]
-    return out
+    return drop_resplit(out)
+
+
+def drop_resplit(idx):
+    """A state split into county regions (tools/sections/regions.json) keeps only its region sections: an old whole-state entry
+    that a commit made before the split still carries must not come back through the merge above."""
+    try:
+        R = json.load(open('tools/sections/regions.json', encoding='utf-8'))
+    except Exception:
+        return idx
+    secs = idx.get('sections') if isinstance(idx, dict) else None
+    if isinstance(secs, dict):
+        for sid in [s for s, e in secs.items() if isinstance(e, dict) and e.get('source') == 'varsity-crawler' and e.get('state') in R
+                    and s not in {r['id'] for r in R[e['state']]['regions']}]:
+            del secs[sid]
+    return idx
 
 
 def main():

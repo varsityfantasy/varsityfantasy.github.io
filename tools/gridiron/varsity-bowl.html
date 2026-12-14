@@ -3664,7 +3664,51 @@ function giBG(){const F=GI_F,OX=F.x-5400,OY=F.y-4600,BW=F.w+10800,BH=F.h+9200,BS
  c.strokeStyle='#171d28';c.lineWidth=80;giRR(c,F.x-640,F.y-640,F.w+1280,F.h+1280,620);c.stroke();
  c.strokeStyle='#4b4a33';c.lineWidth=5;c.setLineDash([46,54]);giRR(c,F.x-640,F.y-640,F.w+1280,F.h+1280,620);c.stroke();c.setLineDash([]);
  return{cv:cv2,OX,OY,BW,BH}}
+/* owner Dec 14: the Higgsfield stadium video plays before every game (intro/stadium-intro.mp4), with the home team's colour and name painted in both
+   end zones and its logo at midfield, tracked frame by frame (intro/intro-data.json). No logo = the stadium's own green end zones and the Varsity logo.
+   Tap to skip. The drawn intro (giStart) stays as the fallback while the video is still loading or can't play. */
+const VI={v:null,d:null,el:null,b:/^https?:/.test(location.protocol)?'intro/':'https://varsityfantasy.com/tools/gridiron/intro/'};   /* iOS app: the video stays on the site, not in the app bundle */
+function viPrep(){if(VI.v)return;try{const v=VI.v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.muted=true;v.src=VI.b+'stadium-intro.mp4';v.load();
+ fetch(VI.b+'intro-data.json').then(r=>r.ok?r.json():null).then(d=>{VI.d=d}).catch(()=>{})}catch(_){}}
+function viRdy(){const v=VI.v;return!!(VI.d&&v&&!v.error&&v.readyState>=3)}
+const viMul=(A,B)=>{const C=[0,0,0,0,0,0,0,0,0];for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++)C[i*3+j]+=A[i*3+k]*B[k*3+j];return C},
+ viM3=h=>`matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,${h[8]})`;
+function viFrame(n){const D=VI.d,el=VI.el;if(!el)return;n=Math.max(0,Math.min(D.n-1,n));const Hn=D.H[n];
+ el.ez[0].style.transform=viM3(viMul(Hn,D.ez1));el.ez[1].style.transform=viM3(viMul(Hn,D.ez2));el.lg.style.transform=viM3(viMul(Hn,D.logo));
+ el.pt.style.filter=`brightness(${D.b[n]})`;el.pt.style.opacity=D.a[n]}
+const viNm=T=>String(T.lg||T.n).replace(/\s+High( School)?$/i,'').toUpperCase();   /* full school name (T.n is the short scoreboard name) */
+function viPaint(T,logo,ez,lg){
+ if(!logo)ez.forEach(c=>c.style.display='none');
+ else ez.forEach((c,i)=>{const x=c.getContext('2d'),w=c.width,h=c.height,name=viNm(T);x.globalAlpha=.95;x.fillStyle=T.e;x.fillRect(0,0,w,h);x.globalAlpha=1;
+  let s=215;do{x.font=`italic 900 ${s}px Impact,'Arial Black',sans-serif`;if(x.measureText(name).width<=h*.84)break;s-=4}while(s>40);
+  x.save();x.translate(w/2,h/2);x.rotate(i===0?-Math.PI/2:Math.PI/2);x.fillStyle=lum(T.e)>140?'#1e1400':'#eef3fb';x.textAlign='center';x.textBaseline='middle';x.fillText(name,0,s*.04);x.restore()});
+ const im=new Image();im.onload=()=>{const x=lg.getContext('2d');x.save();if(logo){x.beginPath();x.arc(128,128,126,0,Math.PI*2);x.clip()}x.globalAlpha=.9;x.filter='brightness(.93)';x.drawImage(im,0,0,256,256);x.restore()};im.src=logo||VI.b+'varsity-logo.png'}
+function viStart(){const D=VI.d,v=VI.v,HI=G.home===0?1:0,T=TEAMS[HI],A=TEAMS[1-HI],k=lgKey(T.lg),logo=k&&VBD&&VBD.logos[k];
+ const wrap=document.createElement('div');wrap.style.cssText='position:fixed;inset:0;background:#000;z-index:50;overflow:hidden;touch-action:none';
+ const st=document.createElement('div');st.style.cssText=`position:absolute;left:50%;top:50%;width:${D.w}px;height:${D.h}px;overflow:hidden;transform-origin:center`;
+ const fit=()=>{st.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/D.w,innerHeight/D.h)})`};fit();wrap.fit=fit;addEventListener('resize',fit);
+ v.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';
+ const pt=document.createElement('div');pt.style.cssText=`position:absolute;left:0;top:0;width:${D.w}px;height:${D.h}px;pointer-events:none`;
+ const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0';pt.appendChild(c);return c};
+ const ez=[cv(D.ezw,D.ezh),cv(D.ezw,D.ezh)],lg=cv(256,256);viPaint(T,logo,ez,lg);
+ const hint=document.createElement('div');hint.textContent='Tap to skip';hint.style.cssText="position:absolute;right:22px;bottom:16px;font:600 20px system-ui,sans-serif;color:rgba(255,255,255,.7)";
+ const mc=document.createElement('div');mc.style.cssText="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:26px 0;text-align:center;opacity:0;background:linear-gradient(transparent,rgba(0,0,0,.5) 30%,rgba(0,0,0,.5) 70%,transparent);font:italic 900 58px/1.05 Impact,'Arial Black',sans-serif;letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.6)";
+ const e=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+ mc.innerHTML=`<div style="color:#fff">${e(viNm(A))}</div><div style="font-size:26px;color:#c7d0e0;margin:6px 0">AT</div><div style="color:#FFC23D;font-size:70px">${e(viNm(T))}</div>`;
+ st.append(v,pt,hint,mc);wrap.appendChild(st);document.body.appendChild(wrap);
+ VI.el={wrap,ez,lg,pt,mc};GI={vid:1,t:0};viFrame(0);
+ v.currentTime=0;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{GI=null})});
+ if(v.requestVideoFrameCallback){const tk=(_,m)=>{if(!GI||!GI.vid)return;viFrame(Math.round(m.mediaTime*D.fps));v.requestVideoFrameCallback(tk)};v.requestVideoFrameCallback(tk)}
+ v.onended=()=>{if(GI&&GI.vid)GI=null}}
+function viTick(dt){const v=VI.v,el=VI.el;GI.t+=dt;if(!el){GI=null;return}
+ if(!v.requestVideoFrameCallback)viFrame(Math.round(v.currentTime*VI.d.fps));
+ const t=v.currentTime,a=Math.min(1,Math.max(0,(t-2)/.3))*(1-Math.min(1,Math.max(0,(t-4.4)/.35)));el.mc.style.opacity=a;
+ if(GI.t>20)GI=null}
+function viEnd(){const el=VI.el;VI.el=null;if(!el)return;try{VI.v.pause()}catch(_){}removeEventListener('resize',el.wrap.fit);
+ el.wrap.style.transition='opacity .5s';el.wrap.style.opacity=0;setTimeout(()=>el.wrap.remove(),550)}
+try{viPrep()}catch(_){}
 function giStart(){if(!G||G.prac||G.vs)return;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(_){}
+ if(viRdy()){viStart();return}
  const fin=clamp(camT,0,FL-W),mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},oc=mk(FL,H);giSnap(oc,fin);
  const HI=G.home===0?1:0,hc=TEAMS[HI].e,hl=lum(hc)<80?sh(hc,.45):hc,ic=mk(W,H),cr=mk(48,48),x=cr.getContext('2d');
  /* the crowd tile: mostly home colours, some away, some skin and dark seats */
@@ -3765,7 +3809,7 @@ function giDraw(dt){GI.t+=dt;const t=GI.t;if(++GI.f%20===0)giSnap(GI.oc,GI.cam);
 addEventListener('pointerdown',e=>{if(GI){GI=null;e.stopImmediatePropagation();e.preventDefault()}},true);
 addEventListener('keydown',e=>{if(GI){GI=null;e.stopImmediatePropagation();e.preventDefault()}},true);
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow=now/1000;
- try{if(GI&&G&&!paused){try{giDraw(dt)}catch(e){console.error(e);GI=null}}else{const sl=G&&G.phase==='play'&&G.slow?G.slow:1;update(dt*sl);if(!paused)jbStep(dt);draw()}}catch(err){console.error(err);try{g.fillStyle='#f66';g.fillRect(0,0,4,4)}catch(_){}}
+ try{if(GI&&G&&!paused){try{GI.vid?viTick(dt):giDraw(dt)}catch(e){console.error(e);GI=null}}else{if(VI.el)viEnd();const sl=G&&G.phase==='play'&&G.slow?G.slow:1;update(dt*sl);if(!paused)jbStep(dt);draw()}}catch(err){console.error(err);try{g.fillStyle='#f66';g.fillRect(0,0,4,4)}catch(_){}}
  requestAnimationFrame(frame)}
 function stepDef2(dt){/* after the whistle, nobody moves */ if(P)P.all.forEach(p=>{p.vx*=.7;p.vy*=.7})}
 /* tap while the field-goal meter runs */

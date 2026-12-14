@@ -5556,7 +5556,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1094 · Dec 13';</script>
+<script>const APP_BUILD='v1095 · Dec 13';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -10706,13 +10706,13 @@ function propsHTML(){
   else if(!all.length)body='<p class="empty">No lines match that division. Try clearing the filter.</p>';
   else{
     /* v270: pick a game, then see that game's player lines (no long scroll through every line) */
-    const gl=[],seen={};all.forEach(x=>{const id=gid(x.game);if(!seen[id]){seen[id]={id,g:x.game,n:0,mine:0};gl.push(seen[id])}seen[id].n++;if(mine[x.id]||UI.sl.legs[x.id])seen[id].mine++});
+    const gl=[],seen={};all.forEach(x=>{const id=gid(x.game);if(!seen[id]){seen[id]={id,g:x.game,n:0,ps:{},mine:0};gl.push(seen[id])}seen[id].n++;seen[id].ps[x.k]=1;if(mine[x.id]||UI.sl.legs[x.id])seen[id].mine++});
     gl.sort((a,b)=>(a.g.d+(a.g.t||KICK))<(b.g.d+(b.g.t||KICK))?-1:1);
     const glOpen=gl.filter(x=>!started(x.g)||x.mine),glAll=gl.slice();gl.length=0;gl.push(...(glOpen.length?glOpen:glAll));   /* v701: the fallback copy was taken after gl was emptied, so with every game started cur was undefined (crash on 'cur.id') */
     const myS=(myProfile()||{}).school,mine1=myS&&gl.find(x=>!started(x.g)&&(x.g.h===myS||x.g.a===myS));
     if(mine1&&!BBPP){const i=gl.indexOf(mine1);gl.splice(i,1);gl.unshift(mine1)}   /* v287: your own school's game comes first */
     const cur=gl.find(x=>x.id===UI.ppG)||(BBPP?null:mine1)||gl.find(x=>!started(x.g))||gl[0];
-    const gbtn=x=>`<button class="pp-gm${x===cur?' on':''}" data-act="ppG" data-v="${esc(x.id)}" aria-pressed="${x===cur}"><span class="pp-gl">${slogo(x.g.a,26)}<i>at</i>${slogo(x.g.h,26)}</span><b>${esc(abbr(x.g.a))} at ${esc(abbr(x.g.h))}</b><small>${esc(fmtDate(x.g.d))} · ${x.n} ${x.n===1?'line':'lines'}${x.mine?` · <em>${x.mine} picked</em>`:''}</small></button>`;
+    const gbtn=x=>`<button class="pp-gm${x===cur?' on':''}" data-act="ppG" data-v="${esc(x.id)}" aria-pressed="${x===cur}"><span class="pp-gl">${slogo(x.g.a,26)}<i>at</i>${slogo(x.g.h,26)}</span><b>${esc(abbr(x.g.a))} at ${esc(abbr(x.g.h))}</b><small>${esc(fmtDate(x.g.d))} · ${(n=>n+(n===1?' player':' players'))(Object.keys(x.ps).length)}${x.mine?` · <em>${x.mine} picked</em>`:''}</small></button>`;
     const pick=BBPP?[...new Set(gl.map(x=>x.g.d))].map(d=>`<div class="pp-day"><b>${esc(dayLab(d))}</b><span class="muted">${gl.filter(x=>x.g.d===d).length} ${gl.filter(x=>x.g.d===d).length===1?'game':'games'}</span></div><div class="pp-games" role="group" aria-label="Games on ${esc(fmtDate(d))}">${gl.filter(x=>x.g.d===d).map(gbtn).join('')}</div>`).join(''):`<div class="pp-games" role="group" aria-label="Choose a game">${gl.map(gbtn).join('')}</div>`;
     const L=!cur?[]:all.filter(x=>gid(x.game)===cur.id).sort((a,b)=>a.school===b.school?0:a.school===cur.g.a?-1:1);
     ppPick=`<div class="qh"><h3>Pick a game</h3><span class="muted">${gl.length} ${gl.length===1?'game':'games'} with lines</span></div>${pick}`;

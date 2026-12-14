@@ -295,3 +295,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1092: Basketball prop jerseys: richer colour lighting (no muddy darkening, deeper folds, rounder edges, light sheen), number moved up; jerseys centered in the parlay bar and bet sheet. Football jerseys unchanged
 - v1093: Football prop jerseys get the same richer lighting as basketball (owner liked it)
 - v1094: Props: removed the 'In your slip' note under a picked line; 'Switch to Basketball' on paused football props now opens basketball Player props (#props link)
+- v1095: Props game buttons count players with lines (e.g. Tomorrow · 5 players) instead of lines

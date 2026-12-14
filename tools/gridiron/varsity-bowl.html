@@ -3710,12 +3710,24 @@ function viFrame(n){const D=VI.d,el=VI.el;if(!el)return;n=Math.max(0,Math.min(D.
  el.ez[0].style.transform=viM3(viMul(Hn,D.ez1));el.ez[1].style.transform=viM3(viMul(Hn,D.ez2));el.lg.style.transform=viM3(viMul(Hn,D.logo));
  el.pt.style.filter=`brightness(${Math.min(1,D.b[n]*1.4+.05).toFixed(3)})`}   /* always solid: a see-through end zone let the stadium's stripes show through (owner Dec 14) */
 const viNm=T=>String(T.lg||T.n).replace(/\s+High( School)?$/i,'').toUpperCase();   /* full school name (T.n is the short scoreboard name) */
+/* end zones: team colour, a thin second-colour border, the school name in big block letters with an outline (like a painted end zone).
+   midfield: the logo cut out of its white box (no disk behind it). */
+function viCut(im,S){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),r=Math.min(S/im.width,S/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(S-w)/2,(S-h)/2,w,h);
+ try{const d=x.getImageData(0,0,S,S),p=d.data,seen=new Uint8Array(S*S),q=[];const bg=i=>p[i*4+3]<20||(p[i*4]>226&&p[i*4+1]>226&&p[i*4+2]>226);
+  for(let i=0;i<S;i++){q.push(i,S*(S-1)+i,i*S,i*S+S-1)}
+  while(q.length){const i=q.pop();if(seen[i]||!bg(i))continue;seen[i]=1;p[i*4+3]=0;const X=i%S,Y=(i/S)|0;if(X>0)q.push(i-1);if(X<S-1)q.push(i+1);if(Y>0)q.push(i-S);if(Y<S-1)q.push(i+S)}
+  x.putImageData(d,0,0)}catch(_){}return c}
 function viPaint(T,logo,ez,lg){
+ const ink=lum(T.e)>150?'#14181f':'#ffffff',acc=(()=>{const a=T.a||'#ffffff';return Math.abs(lum(a)-lum(T.e))>60&&Math.abs(lum(a)-lum(ink))>40?a:(lum(T.e)>150?'#ffffff':'#0b0f16')})();
+ const draw=()=>ez.forEach((c,i)=>{const x=c.getContext('2d'),w=c.width,h=c.height,name=viNm(T);x.clearRect(0,0,w,h);x.fillStyle=T.e;x.fillRect(0,0,w,h);
+  const b=Math.round(w*.05);x.strokeStyle=acc;x.lineWidth=b*.55;x.strokeRect(b,b,w-2*b,h-2*b);
+  const F="'Barlow Condensed',Impact,'Arial Black',sans-serif";let s=Math.round(w*.62);try{x.letterSpacing=Math.round(s*.06)+'px'}catch(_){}
+  do{x.font=`italic 900 ${s}px ${F}`;if(x.measureText(name).width<=h*.8)break;s-=3}while(s>36);
+  x.save();x.translate(w/2,h/2);x.rotate(i===0?-Math.PI/2:Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+  x.lineWidth=Math.max(4,s*.12);x.strokeStyle=acc;x.strokeText(name,0,s*.03);x.fillStyle=ink;x.fillText(name,0,s*.03);x.restore()});
  if(!logo)ez.forEach(c=>c.style.display='none');
- else ez.forEach((c,i)=>{const x=c.getContext('2d'),w=c.width,h=c.height,name=viNm(T);x.fillStyle=T.e;x.fillRect(0,0,w,h);
-  let s=215;do{x.font=`italic 900 ${s}px Impact,'Arial Black',sans-serif`;if(x.measureText(name).width<=h*.84)break;s-=4}while(s>40);
-  x.save();x.translate(w/2,h/2);x.rotate(i===0?-Math.PI/2:Math.PI/2);x.fillStyle=lum(T.e)>140?'#1e1400':'#eef3fb';x.textAlign='center';x.textBaseline='middle';x.fillText(name,0,s*.04);x.restore()});
- const im=new Image();im.onload=()=>{const x=lg.getContext('2d');x.save();if(logo){x.beginPath();x.arc(128,128,126,0,Math.PI*2);x.clip()}x.globalAlpha=.9;x.filter='brightness(.93)';x.drawImage(im,0,0,256,256);x.restore()};im.src=logo||VI.b+'varsity-logo.png'}
+ else{draw();try{document.fonts.load("italic 900 80px 'Barlow Condensed'").then(draw,()=>{})}catch(_){}}   /* again once the display font is ready */
+ const im=new Image();im.onload=()=>{const x=lg.getContext('2d');x.clearRect(0,0,256,256);x.globalAlpha=.88;x.drawImage(logo?viCut(im,256):im,10,10,236,236)};im.src=logo||VI.b+'varsity-logo.png'}
 /* after the video: the matchup screen (week, TEAM OVR crests, each team's 3 best player cards, name slabs, VS), then Tap to play -> the game */
 const VI_CSS=`#vi-pv{position:absolute;left:0;top:0;width:1280px;height:716px;display:none;font-family:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;color:#eef3fb}
 #vi-pv *{box-sizing:border-box}#vi-dim{position:absolute;inset:0;background:rgba(5,12,26,.5);opacity:0;transition:opacity .35s}#vi-pv.go #vi-dim{opacity:1}
@@ -3737,25 +3749,27 @@ const VI_CSS=`#vi-pv{position:absolute;left:0;top:0;width:1280px;height:716px;di
 #vi-vs{position:absolute;left:600px;top:533px;width:80px;height:80px;border-radius:50%;background:#0b1424;border:3px solid #eef3fb;display:flex;align-items:center;justify-content:center;font:italic 900 44px/1 'Barlow Condensed',Impact,sans-serif;opacity:0}`;
 const viHx=h=>{h=String(h||'#1c2335');return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)||0)},viMix=(a,b,t)=>{const A=viHx(a),B=viHx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 function viCrest(c,logo,ovr,id){const lt=lum(c)>140,top=lt?viMix(c,'#000000',.12):viMix(c,'#ffffff',.1),mid=viMix(c,'#000000',lt?.48:.3),bot=viMix(c,'#000000',lt?.72:.62);
- const wm=logo?`<image href="${logo}" x="40" y="60" width="140" height="140" opacity=".16" clip-path="url(#vlc${id})" style="filter:grayscale(1) contrast(1.2)"/>`:'';
+ const wm='';
  return `<svg viewBox="0 0 220 250" width="150" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vrim${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff5cf"/><stop offset=".22" stop-color="#e9b43c"/><stop offset=".40" stop-color="#8c5c0c"/><stop offset=".55" stop-color="#ffe596"/><stop offset=".72" stop-color="#c98e1c"/><stop offset=".88" stop-color="#fff2bf"/><stop offset="1" stop-color="#a8730f"/></linearGradient>
 <linearGradient id="vfld${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${bot}"/></linearGradient><linearGradient id="vnum${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf4"/><stop offset=".55" stop-color="#fff1c4"/><stop offset="1" stop-color="#f2c14e"/></linearGradient>
 <clipPath id="vlc${id}"><circle cx="110" cy="130" r="68"/></clipPath><filter id="vds${id}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity=".55"/></filter><filter id="vts${id}"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#000" flood-opacity=".6"/></filter></defs>
 <g filter="url(#vds${id})"><path d="M12 12 H208 V128 C208 186 160 218 110 238 C60 218 12 186 12 128 Z" fill="#0b0b0b"/><path d="M15 15 H205 V128 C205 184 158 215 110 234 C62 215 15 184 15 128 Z" fill="url(#vrim${id})"/></g>
 <path d="M24 24 H196 V128 C196 178 154 206 110 224 C66 206 24 178 24 128 Z" fill="url(#vfld${id})" stroke="#000" stroke-opacity=".5" stroke-width="2"/>${wm}<path d="M31 31 H189 V128 C189 173 150 199 110 216 C70 199 31 173 31 128 Z" fill="none" stroke="url(#vrim${id})" stroke-width="1.6" opacity=".9"/>
 <text x="110" y="62" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-weight="700" font-size="22" fill="#ffe596" filter="url(#vts${id})">TEAM OVR</text>
-<text x="108" y="166" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-style="italic" font-weight="900" font-size="104" fill="url(#vnum${id})" stroke="#1a1205" stroke-width="2.5" paint-order="stroke" filter="url(#vts${id})">${ovr}</text></svg>`}
+<text x="110" y="162" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif" font-style="italic" font-weight="900" font-size="86" textLength="${String(ovr).length>2?150:112}" lengthAdjust="spacingAndGlyphs" fill="url(#vnum${id})" stroke="#1a1205" stroke-width="2.5" paint-order="stroke" filter="url(#vts${id})">${ovr}</text></svg>`}
 /* inside the app (Minigames iframe) the cards are the app's own player cards (cardArt), drawn in a shadow root with the app's styles; on their own (direct link, iOS) a plain card */
 function viApp(){try{const p=parent;if(p!==window&&typeof p.cardArt==='function'&&typeof p.players==='function')return p}catch(_){}return null}
 let VIK=null,VIS=null;
-function viKey(p){const k=String(p.key||'');if(k&&!/^(s|f):/.test(k))return k;const A=viApp();if(!A)return null;
+/* viKey: the app player key. My Team cards arrive as card ids ('pc:<key>', 'sc:<style>:<key>'); School mode as 's:...' (looked up by name|school) */
+const viCid=p=>{const k=String(p.key||'');return/^(pc|sc):/.test(k)?k:null};
+function viKey(p){const k=String(p.key||'');if(/^(pc|sc):/.test(k))return k.split(':').pop();if(k&&!/^(s|f):/.test(k))return k;const A=viApp();if(!A)return null;
  if(!VIK){VIK={};try{A.players().forEach(x=>{if(x&&x.key&&x.name)VIK[(x.name+'|'+x.school).toLowerCase()]=x.key})}catch(_){}}return VIK[(p.n+'|'+p.sc).toLowerCase()]||null}
 function viAppCss(A){if(VIS!=null)return VIS;let css='',ff='';try{for(const sh of A.document.styleSheets){let R;try{R=sh.cssRules}catch(_){continue}for(const r of R){if(r.type===5)ff+=r.cssText+'\n';else if(r.type!==3)css+=r.cssText+'\n'}}}catch(_){}
  if(ff){const st=document.createElement('style');st.textContent=ff;document.head.appendChild(st)}
  try{VIS=new CSSStyleSheet();VIS.replaceSync(css+':host{display:block}')}catch(_){VIS=css}return VIS}   /* one shared sheet for all six cards */
 const viRar=o=>o>=99?'x':o>=94?'m':o>=87?'l':o>=80?'e':o>=73?'r':o>=65?'u':'c';
 function viCard(el,p,c){const A=viApp(),k=A&&viKey(p);let h='';
- if(k){try{let o=p.o;try{o=A.eval('ovrOf')(k)||p.o}catch(_){}h=A.cardArt('pc:'+k,viRar(o),233);h=h.replace(/(src|href)="(?!data:|https?:|blob:|#)([^"]*)"/g,(m,a,u)=>a+'="'+new URL(u,A.location.href).href+'"')}catch(_){h=''}}
+ if(k){try{let o=p.o;try{o=A.eval('ovrOf')(k)||p.o}catch(_){}const id=viCid(p)||'pc:'+k;let r=viRar(o);try{const R=A.eval('typeof cardR=="function"&&typeof ME!=="undefined"&&ME.uid?cardR(ME.uid,'+JSON.stringify(id)+'):null');if(R)r=R}catch(_){}h=A.cardArt(id,r,233);h=h.replace(/(src|href)="(?!data:|https?:|blob:|#)([^"]*)"/g,(m,a,u)=>a+'="'+new URL(u,A.location.href).href+'"')}catch(_){h=''}}
  if(h){const sr=el.attachShadow({mode:'open'}),cs=viAppCss(A);if(typeof cs==='string')h=`<style>${cs}:host{display:block}</style>`+h;else sr.adoptedStyleSheets=[cs];sr.innerHTML=`<div style="width:168px;height:233px;display:flex;justify-content:center">`+h+'</div>';return}
  const e=s=>String(s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[x]),ink=lum(c)>140?'#1e1400':'#eef3fb';
  el.innerHTML=`<div class="vi-fc" style="background:linear-gradient(160deg,${viMix(c,'#ffffff',.12)},${viMix(c,'#000000',.55)});color:${ink}"><b>${Math.round(p.o)}</b><i>${e(p.slot)}</i><u>${e(p.n)}</u></div>`}

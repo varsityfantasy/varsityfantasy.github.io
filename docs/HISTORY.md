@@ -325,3 +325,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1124: Player cards (and every other school colour in the app) use the team colours found for the prop jerseys first: Cathedral red, El Capitan gold, Helix green
 - v1125: Varsity Bowl uniforms, scoreboard and School mode use the same team colours as the jerseys and cards (88 of 92 schools changed, e.g. Cathedral red, El Capitan gold)
 - v1126: Varsity Bowl: choose both teams' uniforms before every game (team colour, white, second colour or black, e.g. white Bishop's vs light-blue Maranatha); remembered per school, away team defaults to white when colours clash
+- v1127: Bowl intro: My Team cards show (were blank), crest number fits, cleaner end zone lettering, midfield logo without a disk, end zones re-tracked so they stay centered without shaking

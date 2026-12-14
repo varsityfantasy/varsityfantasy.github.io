@@ -5567,7 +5567,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1102 · Dec 13';</script>
+<script>const APP_BUILD='v1103 · Dec 13';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -11035,13 +11035,15 @@ function ppJerDraw(BASE,key){
   /* letters: chest name on a gentle arc (basketball) and the number, outlined twice, drawn flat then bent with the folds */
   const nc=document.createElement('canvas');nc.width=nc.height=W;const nx=nc.getContext('2d');
   const txt=(draw,lw)=>{nx.lineJoin='miter';nx.miterLimit=2;nx.lineWidth=lw*1.6*s;nx.strokeStyle=K.dark;draw(1);nx.lineWidth=lw*s;nx.strokeStyle=K.edge;draw(1);nx.fillStyle=K.ink;draw(0)};
-  if(!FB&&name){let fs=96,tw;nx.font=`${fs*s}px Anton`;const ws=[...name].map(ch=>nx.measureText(ch).width+8*s);tw=ws.reduce((a,b)=>a+b,0);const mw=420*s;
+  if(!FB&&name){let fs=96,tw;nx.font=`${fs*s}px Anton`;const ws=[...name].map(ch=>nx.measureText(ch).width+18*s);tw=ws.reduce((a,b)=>a+b,0);const mw=370*s;
     if(tw>mw){const k=mw/tw;fs*=k;nx.font=`${fs*s}px Anton`;ws.forEach((v,i)=>ws[i]=v*k);tw=mw}
     const R=1500*s,cx=512*s,cy=405*s+R;
     txt(st=>{let a=-tw/2/R;[...name].forEach((ch,i)=>{const aa=a+ws[i]/2/R;nx.save();nx.translate(cx+R*Math.sin(aa),cy-R*Math.cos(aa));nx.rotate(aa);nx.textAlign='center';nx.textBaseline='middle';nx.scale(.9,1);st?nx.strokeText(ch,0,0):nx.fillText(ch,0,0);nx.restore();a+=ws[i]/R})},10)}
   if(num){const two=num.length>1,fs=FB?(two?270:330):name?(two?225:260):(two?290:340),ny=FB?(two?500:482):name?628:(two?505:498);
     nx.font=fs*s+'px Anton';nx.textAlign='center';nx.textBaseline='middle';
-    txt(st=>{nx.save();nx.translate((FB?508:512)*s,ny*s);nx.scale(.86,1);st?nx.strokeText(num,0,0):nx.fillText(num,0,0);nx.restore()},19)}
+    /* owner Dec 13: digits may sit close but their outlines never touch: place each digit by its ink box with a gap wider than the outline */
+    nx.textAlign='left';const ds=[...num],mm=ds.map(q=>nx.measureText(q)),gap=(19*1.6*s+7*s)/.86,ww=mm.map(q=>q.actualBoundingBoxLeft+q.actualBoundingBoxRight),tot=ww.reduce((a2,b2)=>a2+b2,0)+gap*(ds.length-1);
+    txt(st=>{nx.save();nx.translate((FB?508:512)*s,ny*s);nx.scale(.86,1);let x0=-tot/2;ds.forEach((q,i)=>{const px=x0+mm[i].actualBoundingBoxLeft;st?nx.strokeText(q,px,0):nx.fillText(q,px,0);x0+=ww[i]+gap});nx.restore()},19)}
   const nd=nx.getImageData(0,0,W,W).data;
   /* cloth lit in linear light so colors keep their saturation; soft occlusion at the edges; faint sheen on high folds */
   const LIN=new Float32Array(256);for(let v=0;v<256;v++)LIN[v]=Math.pow(v/255,2.2);

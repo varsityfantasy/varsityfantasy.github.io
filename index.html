@@ -5567,7 +5567,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1108 · Dec 13';</script>
+<script>const APP_BUILD='v1109 · Dec 13';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -11018,6 +11018,10 @@ function ppJerRun(){if(_ppjBusy||!PPJ_Q.length)return;_ppjBusy=1;
 function ppJerDraw(BASE,key){
   let [sp,kit,c,c2,num,name]=key.split('|'),FB=sp==='fb',W=PPJ_W,s=W/1024,sc=W/512;
   const hx=h=>{h=String(h||'#888').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)};
+  /* owner Dec 13: a dark pure red from a logo (Bishop's #800000) is maroon, but on lit cloth a red with no blue reads red: deepen it and add a touch of blue */
+  const mar=v=>{const q=hx(v),mx=Math.max(...q),mn=Math.min(...q);if(q[0]!==mx||mx>150||mx-mn<60||q[1]>q[0]*.35||q[2]>q[0]*.5)return v;
+    return '#'+[q[0]*.86,q[0]*.07,q[0]*.2].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')};
+  c=mar(c);c2=mar(c2);
   const lum=v=>{const q=hx(v);return(q[0]*.3+q[1]*.59+q[2]*.11)/255},rgb=q=>'#'+q.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
   /* colors per kit: colored = school color body, second color trim/panels, white letters; white = white body, school color trim, panels and letters.
      A very light school color (white/gold) on a white kit swaps to the darker of the two. */

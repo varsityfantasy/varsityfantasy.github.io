@@ -309,3 +309,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1106: Football prop jerseys back to number only (owner: football names don't look good); basketball keeps the chest name
 - v1107: Prop jerseys: exact colors taken from each school's logo (tools/cards/jersey_colors.py), lit so the cloth shows the logo's hex; football numbers bigger
 - v1108: Prop jerseys: black kits use the logo's main color for numbers and trim (Bishop's black = maroon)
+- v1109: Prop jerseys: Bishop's (and other dark pure-red logos) render true maroon again, never brighter than the logo

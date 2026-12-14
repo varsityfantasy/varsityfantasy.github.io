@@ -294,3 +294,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1091: Props show both teams as school codes, away @ home with the player's team bold (e.g. CHS @ HHS) on cards, the player view and the slip. Parlay bar and bet sheet restyled in the app's night theme: Over/Under switch per pick, scoreboard-style gold To win number, gold View and Lock in
 - v1092: Basketball prop jerseys: richer colour lighting (no muddy darkening, deeper folds, rounder edges, light sheen), number moved up; jerseys centered in the parlay bar and bet sheet. Football jerseys unchanged
 - v1093: Football prop jerseys get the same richer lighting as basketball (owner liked it)
+- v1094: Props: removed the 'In your slip' note under a picked line; 'Switch to Basketball' on paused football props now opens basketball Player props (#props link)

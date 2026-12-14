@@ -189,7 +189,7 @@ const fmtN=v=>Math.abs(v-Math.round(v))<.05?String(Math.round(v)):(Math.round(v*
 UI.bf={dv:'',w:'',sc:'',d:''};UI.pp={};UI.ppN=24;UI.sl={legs:{},stake:10};   /* v405: the prop slip: legs {lineId:'o'|'u'} and ONE stake for the whole parlay */
 const bfOK=g=>{const f=UI.bf;return(!f.dv||(g.dv||'')===f.dv)&&(!f.w||g.w===+f.w)&&(!f.d||g.d===f.d)&&(!f.sc||g.h===f.sc||g.a===f.sc)};
 /* football props/picks are paused when no games are set: say so, and offer basketball (same link as the header sport switcher) */
-function pausedHTML(bbMsg){const bb=FG_SPORT==='bb';return `<section class="card bt-paused"><p class="empty">${bb?bbMsg:'Football picks are paused until next season, or until new games are set.'}</p>${bb?'':'<a class="btn" href="basketball.html">Switch to Basketball</a>'}</section>`}
+function pausedHTML(bbMsg){const bb=FG_SPORT==='bb';return `<section class="card bt-paused"><p class="empty">${bb?bbMsg:'Football picks are paused until next season, or until new games are set.'}</p>${bb?'':'<a class="btn" href="basketball.html#props">Switch to Basketball</a>'}</section>`}
 const ppDvOK=g=>!UI.bf.dv||(g.dv||'')===UI.bf.dv;   /* Player Props filter by division only */
 function bfBar(extra,o){o=o||{};
   const gs=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&bbWin(g)),f=UI.bf;

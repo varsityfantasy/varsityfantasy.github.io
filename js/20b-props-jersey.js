@@ -67,9 +67,9 @@ const ppAvg=h=>h.length?fmtN(h.reduce((a,y)=>a+y.v,0)/h.length):'–';
 function ppOU(x,big){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id]||(b&&b.s)||'',can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',off=started(x.game)||!!b||!can;
   const bt=(sd,t,od)=>`<button class="pp-ou${side===sd?' on':''}${b&&b.s===sd?' saved':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}"${off?' disabled':''} aria-label="${t} ${fmtN(x.line)}, ${od.toFixed(2)} times"><i>${ppArr(sd==='o'?PP_UP:PP_DN)}</i><b>${t}</b><span>${od.toFixed(2)}x</span></button>`;
   return `<div class="pp-ous${big?' big':''}">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>`}
-function ppNote(x){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id];
+function ppNote(x){const b=propsOf(ME.uid||'')[x.id];
   if(!ME.uid||ME.mode==='guest')return'';if(b)return`<p class="pp-nt">${started(x.game)?'Locked in':'Your pick'}: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)}</p>`;
-  if(started(x.game))return'<p class="pp-nt">Closed for this game</p>';if(side)return'<p class="pp-nt on">In your slip</p>';return''}
+  if(started(x.game))return'<p class="pp-nt">Closed for this game</p>';return''}
 /* faint team letters behind the name: initials of a two-word school (LC), else its first three letters (BIS) */
 /* owner Dec 13: show both teams like 'CHS @ HHS' (away @ home), the player's own team brighter */
 const ppTm=n=>{const w=String(n||'').replace(/['’.]/g,'').replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(v=>v&&!/^(high|school|hs|the|of|senior|sr)$/i.test(v));if(!w.length)return 'TBD';const i=w.map(v=>v[0].toUpperCase()).join('');return w.length<=2?i+'HS':i.slice(0,4)};

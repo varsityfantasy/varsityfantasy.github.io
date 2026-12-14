@@ -246,6 +246,7 @@ function route(){
   {const al=TAB_ALIAS[v];if(al){v=al;try{history.replaceState(null,'','#'+al)}catch(_){}}}
   if(UI.view==='admin'&&ME.admin&&v!=='admin'&&v!=='desk'&&v!=='controls'&&!ADM_LEAVE){try{history.pushState(null,'','#admin')}catch(_){location.hash='admin'}return}
   ADM_LEAVE=false;
+  if(v==='props'){UI.mtab='props';v='minigames';try{history.replaceState(null,'','#minigames')}catch(_){}}   /* 'Switch to Basketball' on paused football props lands on basketball player props */
   if(v.startsWith('join=')){UI.joinCode=decodeURIComponent(v.slice(5)).toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12);v='groups';try{history.replaceState(null,'','#groups')}catch(_){};if(UI.joinCode){try{localStorage.setItem('vs-invite',JSON.stringify({c:UI.joinCode,at:Date.now()}))}catch(_){}if(typeof runInvite==='function')runInvite()}}
   if(v.startsWith('team/')){try{UI.team=decodeURIComponent(v.slice(5))}catch(_){UI.team=''}v='team'}
   UI.view=viewOK(v)?v:'groups';

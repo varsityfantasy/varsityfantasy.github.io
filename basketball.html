@@ -5556,7 +5556,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1093 · Dec 13';</script>
+<script>const APP_BUILD='v1094 · Dec 13';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -10591,7 +10591,7 @@ const fmtN=v=>Math.abs(v-Math.round(v))<.05?String(Math.round(v)):(Math.round(v*
 UI.bf={dv:'',w:'',sc:'',d:''};UI.pp={};UI.ppN=24;UI.sl={legs:{},stake:10};   /* v405: the prop slip: legs {lineId:'o'|'u'} and ONE stake for the whole parlay */
 const bfOK=g=>{const f=UI.bf;return(!f.dv||(g.dv||'')===f.dv)&&(!f.w||g.w===+f.w)&&(!f.d||g.d===f.d)&&(!f.sc||g.h===f.sc||g.a===f.sc)};
 /* football props/picks are paused when no games are set: say so, and offer basketball (same link as the header sport switcher) */
-function pausedHTML(bbMsg){const bb=FG_SPORT==='bb';return `<section class="card bt-paused"><p class="empty">${bb?bbMsg:'Football picks are paused until next season, or until new games are set.'}</p>${bb?'':'<a class="btn" href="basketball.html">Switch to Basketball</a>'}</section>`}
+function pausedHTML(bbMsg){const bb=FG_SPORT==='bb';return `<section class="card bt-paused"><p class="empty">${bb?bbMsg:'Football picks are paused until next season, or until new games are set.'}</p>${bb?'':'<a class="btn" href="basketball.html#props">Switch to Basketball</a>'}</section>`}
 const ppDvOK=g=>!UI.bf.dv||(g.dv||'')===UI.bf.dv;   /* Player Props filter by division only */
 function bfBar(extra,o){o=o||{};
   const gs=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&bbWin(g)),f=UI.bf;
@@ -10947,9 +10947,9 @@ const ppAvg=h=>h.length?fmtN(h.reduce((a,y)=>a+y.v,0)/h.length):'–';
 function ppOU(x,big){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id]||(b&&b.s)||'',can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',off=started(x.game)||!!b||!can;
   const bt=(sd,t,od)=>`<button class="pp-ou${side===sd?' on':''}${b&&b.s===sd?' saved':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}"${off?' disabled':''} aria-label="${t} ${fmtN(x.line)}, ${od.toFixed(2)} times"><i>${ppArr(sd==='o'?PP_UP:PP_DN)}</i><b>${t}</b><span>${od.toFixed(2)}x</span></button>`;
   return `<div class="pp-ous${big?' big':''}">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>`}
-function ppNote(x){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id];
+function ppNote(x){const b=propsOf(ME.uid||'')[x.id];
   if(!ME.uid||ME.mode==='guest')return'';if(b)return`<p class="pp-nt">${started(x.game)?'Locked in':'Your pick'}: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)}</p>`;
-  if(started(x.game))return'<p class="pp-nt">Closed for this game</p>';if(side)return'<p class="pp-nt on">In your slip</p>';return''}
+  if(started(x.game))return'<p class="pp-nt">Closed for this game</p>';return''}
 /* faint team letters behind the name: initials of a two-word school (LC), else its first three letters (BIS) */
 /* owner Dec 13: show both teams like 'CHS @ HHS' (away @ home), the player's own team brighter */
 const ppTm=n=>{const w=String(n||'').replace(/['’.]/g,'').replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(v=>v&&!/^(high|school|hs|the|of|senior|sr)$/i.test(v));if(!w.length)return 'TBD';const i=w.map(v=>v[0].toUpperCase()).join('');return w.length<=2?i+'HS':i.slice(0,4)};
@@ -16022,6 +16022,7 @@ function route(){
   {const al=TAB_ALIAS[v];if(al){v=al;try{history.replaceState(null,'','#'+al)}catch(_){}}}
   if(UI.view==='admin'&&ME.admin&&v!=='admin'&&v!=='desk'&&v!=='controls'&&!ADM_LEAVE){try{history.pushState(null,'','#admin')}catch(_){location.hash='admin'}return}
   ADM_LEAVE=false;
+  if(v==='props'){UI.mtab='props';v='minigames';try{history.replaceState(null,'','#minigames')}catch(_){}}   /* 'Switch to Basketball' on paused football props lands on basketball player props */
   if(v.startsWith('join=')){UI.joinCode=decodeURIComponent(v.slice(5)).toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12);v='groups';try{history.replaceState(null,'','#groups')}catch(_){};if(UI.joinCode){try{localStorage.setItem('vs-invite',JSON.stringify({c:UI.joinCode,at:Date.now()}))}catch(_){}if(typeof runInvite==='function')runInvite()}}
   if(v.startsWith('team/')){try{UI.team=decodeURIComponent(v.slice(5))}catch(_){UI.team=''}v='team'}
   UI.view=viewOK(v)?v:'groups';

@@ -40,7 +40,7 @@ classes: .adm* (85), .sx* (73), .rc* (57), .rco* (37), .rk* (35), .lg* (23), .co
 classes: .lk* (157), .pko* (43), .sh* (42), .tok* (39), .pp* (21), .cpx* (21), .sx* (21), .champ* (13), .ia* (12), .btn* (10), .rank* (9), .rk* (8), .adr* (7), .rw* (6)
 
 ## css/12-walkout-duos-parlays.css (34 KB)
-classes: .wko* (91), .tc* (39), .duo* (34), .lk* (33), .wv* (33), .mg* (24), .pkp* (23), .wks* (23), .sl* (22), .mast* (16), .pr* (11), .hdr* (9), .parl* (8), .bt* (6)
+classes: .wko* (95), .tc* (39), .duo* (34), .lk* (33), .wv* (33), .mg* (24), .pkp* (23), .wks* (23), .sl* (22), .mast* (16), .pr* (11), .hdr* (9), .parl* (8), .bt* (6)
 
 ## css/13-card-reveal.css (33 KB)
 classes: .pc2* (152), .pc* (126), .wko* (35), .pb* (35), .wks* (23), .pko* (23), .adv* (21), .tcard* (18), .sp* (17), .tr* (15), .tp* (15), .cv* (5), .pv* (1)

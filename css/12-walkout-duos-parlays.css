@@ -219,3 +219,6 @@
 .wv-o span{display:flex;flex-direction:column}.wv-o small{color:var(--muted);font-size:12px}.wv-o.off{opacity:.45;cursor:default}
 .wv-bg .pk-sum{padding:0 16px;font-size:13px;color:var(--muted)}.wv-bg .pk-sum .wv-tag{display:block;margin-bottom:4px}
 .wv-ft{padding:12px 16px 16px}.wv-ft .btn{width:100%}
+
+/* a player card pull shows the real card itself, big, with no frame around it (owner, Dec 13) */
+.wko-card.wko-real{width:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:0}.wko.wk-big .wko-card.wko-real{box-shadow:none}.wko-real>.tcard{filter:drop-shadow(0 0 26px var(--rc))}

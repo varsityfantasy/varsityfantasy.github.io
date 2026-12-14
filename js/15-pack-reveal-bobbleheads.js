@@ -38,7 +38,7 @@ function packShow1(P,got,first){
     if(g.card.startsWith('dc:')){const c=duoInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.full,school:c.school,pos:[c.a,c.b].map(q=>q.key?posOf(q):'').filter(Boolean).join(' + ')||'DUO',k1:'Duo',kind:'duo',on:'on parlays',art:duoArt(g.card,g.r,170),duo:[c.a,c.b]},pct:cardRoll(g.card,g.r)});continue}
     if(g.card.startsWith('sc:')){const c=cardInfo(g.card),S=SPEC[c.spc];wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school,pos:S.n.toUpperCase(),k1:S.n,kind:'special',st:c.spc,on:S.w.toLowerCase(),art:cardArt(g.card,g.r,170)},pct:S.pc[g.r]});continue}
     if(g.card.startsWith('tc:')){const c=cardInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school||c.name,pos:'TEAM',k1:'Card',kind:'team',on:'on Pick ’em picks',art:cardArt(g.card,g.r,124)},pct:cardRoll(g.card,g.r)});continue}
-    const p=key&&pByKey(key);if(p)wk.push({gi,p,r:g.r,dup:g.dup,pct,k:P.n})}
+    const p=key&&pByKey(key);if(p)wk.push({gi,p,r:g.r,dup:g.dup,pct,k:P.n,card:g.card})}
   /* v422 (owner): every Legendary or better card plays its walkout automatically, one after another, lowest first, even when there are several in the pack.
      With none of those, the best Epic card gets one walkout that can be skipped. */
   wk.sort((a,b)=>OR.indexOf(a.r)-OR.indexOf(b.r));

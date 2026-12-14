@@ -282,3 +282,5 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1079: Players tab: every section looks exactly like California (backup list for sections still loading now uses the same 4 cards, filter bar, Top overall + Rank by and rows from #1); removed the old podium, First Team strip and their unused CSS
 - v1080: New packs: Backfield, Air Raid, Trenches, Senior Night, Locker Room; all packs redesigned (draft 2); card packs give no cosmetics (Locker Room does); pack footer follows section/state/national and sport
 - v1081: New packs: Backfield, Air Raid, Trenches, Senior Night, Locker Room; all packs redesigned (draft 2); card packs give no cosmetics (Locker Room does); pack footer follows section/state/national and sport
+- v1082: Big-pull reveal (Epic and up) shows the player's real card, large, instead of a letter avatar
+- v1083: Big-pull reveal (Epic and up) shows the player's real card, large, instead of a letter avatar

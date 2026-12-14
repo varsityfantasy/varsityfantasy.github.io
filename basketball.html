@@ -3540,6 +3540,9 @@ section.card.sh-top{gap:0;padding:16px 16px 14px;border:0;border-radius:16px;bac
 .wv-o span{display:flex;flex-direction:column}.wv-o small{color:var(--muted);font-size:12px}.wv-o.off{opacity:.45;cursor:default}
 .wv-bg .pk-sum{padding:0 16px;font-size:13px;color:var(--muted)}.wv-bg .pk-sum .wv-tag{display:block;margin-bottom:4px}
 .wv-ft{padding:12px 16px 16px}.wv-ft .btn{width:100%}
+
+/* a player card pull shows the real card itself, big, with no frame around it (owner, Dec 13) */
+.wko-card.wko-real{width:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:0}.wko.wk-big .wko-card.wko-real{box-shadow:none}.wko-real>.tcard{filter:drop-shadow(0 0 26px var(--rc))}
 .wks-fnl .wko-sc2{background:radial-gradient(circle,#fff 0 3px,transparent 4px) 0 0/34px 40px;-webkit-mask:linear-gradient(#000 0 14%,transparent 18%);opacity:.9}.wks-fnl .wko-lamps{opacity:1}
 .wks-captain .wko-bg{background:radial-gradient(circle at 50% 40%,#0f3b36,#02060a 75%)}.wks-hometurf .wko-bg{background:repeating-linear-gradient(180deg,#2f7a35 0 40px,#276a2d 40px 80px)}
 .wks-headline .wko-bg{background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 6px,transparent 6px 18px),#d8d3c2}.wks-headline .wko-k,.wks-headline .wko-sch,.wks-headline .wko-lb,.wks-headline .wko-sub{color:#14110a;text-shadow:none}.wks-headline .wko-pos,.wks-headline .wko-num{color:#14110a;text-shadow:none;-webkit-text-fill-color:#14110a}
@@ -5457,7 +5460,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1081 · Dec 13';</script>
+<script>const APP_BUILD='v1083 · Dec 13';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -9256,7 +9259,7 @@ function pkWalkout(R,done,X){
     <div class="wko-st wko-s2"><b class="wko-k">Team</b><div class="wko-logo">${logoFor(p.school)?slogo(p.school,150):`<span class="wko-ini">${esc(ini)}</span>`}</div><div class="wko-sch">${esc(p.school)}</div></div>
     <div class="wko-st wko-s3"><b class="wko-k">${C?'Boost':st.big?'Rank':'Season best stat'}</b><div class="wko-num">${st.big?esc(st.big):'0'}</div><div class="wko-lb">${esc(st.l)}</div><small class="wko-sub">${esc(st.sub)}</small></div>
     <div class="wko-st wko-s4"><i class="wko-rays"></i><div class="wko-ttl">${SC?esc(SC.t):X?esc(RAR[X.r].n.toUpperCase())+'!':'IMMORTAL!'}</div>
-      <div class="wko-card"><div class="wko-ct"><span>${X?esc(RAR[X.r].n)+' '+(C?C.kind:'player')+' card':'TOP 10 · #'+ai.rank}</span><span>+${ai.pct}%</span></div>${C?C.art:av(p.name,p.school,124)}<h3>${esc(p.name)}</h3><p>${esc(pos)} · ${slogo(p.school,18)} ${esc(p.school)}</p><em>${esc(st.big?st.l:st.n.toLocaleString()+' '+st.l)}</em><i class="wko-shine"></i></div>${pn?`<p class="wko-pn">${PCT_NOTE}</p>`:''}<i class="wko-pts"></i>
+      ${X&&X.card&&!C?`<div class="wko-card wko-real">${cardArt(X.card,X.r,300)}<i class="wko-shine"></i></div>`:`<div class="wko-card"><div class="wko-ct"><span>${X?esc(RAR[X.r].n)+' '+(C?C.kind:'player')+' card':'TOP 10 · #'+ai.rank}</span><span>+${ai.pct}%</span></div>${C?C.art:av(p.name,p.school,124)}<h3>${esc(p.name)}</h3><p>${esc(pos)} · ${slogo(p.school,18)} ${esc(p.school)}</p><em>${esc(st.big?st.l:st.n.toLocaleString()+' '+st.l)}</em><i class="wko-shine"></i></div>`}${pn?`<p class="wko-pn">${PCT_NOTE}</p>`:''}<i class="wko-pts"></i>
       <button class="btn wko-go" type="button">${X?esc(X.btn||'Next'):'Pick your player'}</button></div>
     ${lock?'':'<button class="wko-skip" type="button">Skip</button>'}<button class="wko-snd" type="button" aria-pressed="${SFX.on()}" aria-label="Sound">${SFX.on()?'Sound on':'Sound off'}</button>`;
   if(pn)pctMark();document.body.appendChild(o);document.documentElement.style.overflow='hidden';
@@ -9340,7 +9343,7 @@ function packShow1(P,got,first){
     if(g.card.startsWith('dc:')){const c=duoInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.full,school:c.school,pos:[c.a,c.b].map(q=>q.key?posOf(q):'').filter(Boolean).join(' + ')||'DUO',k1:'Duo',kind:'duo',on:'on parlays',art:duoArt(g.card,g.r,170),duo:[c.a,c.b]},pct:cardRoll(g.card,g.r)});continue}
     if(g.card.startsWith('sc:')){const c=cardInfo(g.card),S=SPEC[c.spc];wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school,pos:S.n.toUpperCase(),k1:S.n,kind:'special',st:c.spc,on:S.w.toLowerCase(),art:cardArt(g.card,g.r,170)},pct:S.pc[g.r]});continue}
     if(g.card.startsWith('tc:')){const c=cardInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school||c.name,pos:'TEAM',k1:'Card',kind:'team',on:'on Pick ’em picks',art:cardArt(g.card,g.r,124)},pct:cardRoll(g.card,g.r)});continue}
-    const p=key&&pByKey(key);if(p)wk.push({gi,p,r:g.r,dup:g.dup,pct,k:P.n})}
+    const p=key&&pByKey(key);if(p)wk.push({gi,p,r:g.r,dup:g.dup,pct,k:P.n,card:g.card})}
   /* v422 (owner): every Legendary or better card plays its walkout automatically, one after another, lowest first, even when there are several in the pack.
      With none of those, the best Epic card gets one walkout that can be skipped. */
   wk.sort((a,b)=>OR.indexOf(a.r)-OR.indexOf(b.r));

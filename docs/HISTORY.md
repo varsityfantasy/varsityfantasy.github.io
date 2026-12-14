@@ -320,3 +320,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1118: 34 states split by MaxPreps metro (metros under 60 schools merged into the nearest, named 'A & B'): AR CO IA ID IN KS KY MA MD MO MS MT NE OR SC VA WA WI WV re-split (MN, NJ and 13 small states stay whole); tools/sections/metro_regions.py + tools/data/school_metro.json; map callouts fit long names
 - v1119: Metro minimum lowered to 50 schools (owner): IN, ME, MS, MT, ND, SC, VA, WI re-split into more metros
 - v1121: Varsity Bowl: the Higgsfield stadium video intro plays before every game with the home team's colour and name in both end zones and its logo at midfield (no logo: green end zones + Varsity logo); tap to skip; drawn intro stays as fallback
+- v1122: Bowl intro: no title over the video; after it, the matchup screen (week, TEAM OVR crests, each team's 3 best player cards, name slabs, VS) and Tap to play before kickoff, like the approved prototype

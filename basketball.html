@@ -2475,21 +2475,24 @@ html,body{overflow-x:clip;max-width:100%}
 /* owner Dec 8: no Active picks box until there is an open pick (js/18 activeCard marks the empty box act-0) */
 /* owner Dec 13: prop tiles (school jersey with the player's number, last 5 games, Over / Under) and the full-screen player view */
 .ppt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ppt{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#0d1a38,#0a1530);border:1px solid rgba(120,150,220,.16);box-shadow:0 8px 20px rgba(0,0,0,.35);display:flex;flex-direction:column}
+/* owner Dec 13: tiles copy the reference prop card (dark navy, faint team letters, flush picture top right, small last-5 bars, glowing line, split More/Less bar); the jersey stands where the face would be */
+.ppt{--pc:#5fe3ee;position:relative;overflow:hidden;border-radius:18px;background:#0c1226;border:1px solid #232a45;display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
 .ppt-hit{position:absolute;inset:0;z-index:1;background:none;border:0;cursor:pointer;border-radius:inherit}
-.ppt-top{position:relative;height:126px;overflow:hidden}
-.ppt-wm{position:absolute;left:-6px;top:30px;font:400 76px/.8 Anton,var(--f-display);color:var(--c);opacity:.14;letter-spacing:-1px;white-space:nowrap;pointer-events:none}
-.ppt .ppj{position:absolute;right:-26px;top:6px;width:134px;height:134px;-webkit-mask-image:linear-gradient(#000 70%,transparent 86%);mask-image:linear-gradient(#000 70%,transparent 86%);pointer-events:none}
-.ppt-tx{position:absolute;left:12px;top:24px;right:58px;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none}
-.ppt-tx .fn{font:400 14px/1.05 Jost,sans-serif;color:#EEF3FB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ppt-tx .ln{font:600 21px/1.05 Jost,sans-serif;color:#fff;letter-spacing:-.2px;white-space:nowrap;overflow:visible}
-.ppt-tx .mt{margin-top:5px;font:400 12.5px/1.35 Jost,sans-serif;color:#b9c6e2}.ppt-tx .mt div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ppt-tx .mt em,.ppf-hd em{font-style:normal;color:#7fb2ff}
-.ppt-mid{text-align:center;padding:4px 8px 10px;pointer-events:none}
+.ppt-top{position:relative;height:118px;overflow:hidden}
+.ppt-wm{position:absolute;left:-3px;top:2px;font:italic 900 62px/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:#17213f;letter-spacing:-3px;white-space:nowrap;pointer-events:none}
+.ppt .ppj{position:absolute;right:-26px;top:4px;width:142px;height:142px;pointer-events:none}
+.ppt-tx{position:absolute;left:14px;top:22px;right:70px;pointer-events:none}
+.ppt-tx .fn{font-size:13.5px;font-weight:400;line-height:1.15;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppt-tx .ln{font-size:18px;font-weight:700;line-height:1.15;color:#fff;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppt-tx .mt{margin-top:5px;font-size:12px;line-height:1.4;color:#c4cadf}.ppt-tx .mt div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ppt-tx .mt div+div{color:#8a94b6}.ppt-tx .mt em{font-style:normal;color:#f08a3c}.ppf-hd em{font-style:normal;color:#7fb2ff}
+.ppt-mid{text-align:center;padding:10px 8px 14px;pointer-events:none}
 .pp-sk{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:3px;height:38px;width:86px;margin:0 auto 6px}
 .pp-sk b{width:5px;border-radius:2px;background:#2fe0bf;position:relative;z-index:1}.pp-sk b.lo{background:#2f4a86}
 .pp-sl{position:absolute;left:0;right:0;border-top:1px dotted rgba(140,160,200,.55)}
-.ppt-v{font:700 34px/1 Jost,sans-serif;letter-spacing:-.6px;color:#2fe0bf}
-.ppt-m{margin-top:6px;font:500 12px/1.2 Jost,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#e9eef9}
+.ppt .pp-sk{height:20px;width:30px;gap:2.5px;margin-bottom:8px}.ppt .pp-sk b{width:3px;border-radius:1.5px;background:var(--pc)}.ppt .pp-sk b.lo{background:#8e97c2}
+.ppt .pp-sl{left:-14px;right:-14px;border-top:1.5px dotted #5d6788}
+.ppt-v{font-size:25px;font-weight:700;line-height:1;letter-spacing:-.3px;color:#fff;text-shadow:0 0 10px rgba(95,227,238,.75),0 0 2px rgba(95,227,238,.9)}
+.ppt-m{margin-top:7px;font-size:11px;line-height:1.2;letter-spacing:.2px;text-transform:uppercase;color:#fff}
 .pp-ous{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 10px 10px 18px;margin-top:auto}
 .pp-ou{position:relative;border:0;border-radius:12px;background:#1a2950;padding:8px 0 8px 8px;text-align:center;color:#e8eef9;cursor:pointer;min-height:44px}
 .pp-ou>i{position:absolute;left:-11px;top:50%;margin-top:-11px;width:22px;height:22px;border-radius:50%;background:#0a1330;border:1px solid rgba(150,170,220,.3);display:grid;place-items:center;color:#dfe7f8}
@@ -2499,6 +2502,13 @@ html,body{overflow-x:clip;max-width:100%}
 .pp-ou.on,.pp-ou.saved{background:#0d6670;box-shadow:inset 0 0 0 1.5px #2fe0bf}.pp-ou.on b,.pp-ou.saved b{color:#d6fff6}.pp-ou.on>i,.pp-ou.saved>i{border-color:#2fe0bf;color:#2fe0bf}
 .pp-ou:disabled{cursor:default}.pp-ou:disabled:not(.saved){opacity:.55}
 .pp-nt{position:relative;z-index:2;margin:-4px 12px 10px;font:400 12px/1.3 Jost,sans-serif;color:#93a3c6;text-align:center}.pp-nt.on{color:#2fe0bf}
+.ppt .pp-ous{gap:0;padding:0;margin-top:auto;border-top:1px solid #232a45;background:#141a31}
+.ppt .pp-ou{border-radius:0;background:none;padding:11px 4px 12px;min-height:56px;font-family:inherit}.ppt .pp-ou+.pp-ou{border-left:1px solid #232a45}
+.ppt .pp-ou>i{position:static;display:inline-flex;width:auto;height:auto;margin:0 3px 0 0;border:0;background:none;vertical-align:-1px;color:#fff}.ppt .pp-ou>i svg{width:12px;height:12px;stroke-width:2.2}
+.ppt .pp-ous .pp-ou b{display:inline;font-size:14px;font-weight:700;letter-spacing:.3px;color:#fff}
+.ppt .pp-ous .pp-ou span{margin-top:3px;font-size:12.5px;font-weight:400;color:var(--pc)}
+.ppt .pp-ou.on,.ppt .pp-ou.saved{background:rgba(95,227,238,.13);box-shadow:inset 0 0 0 1.5px var(--pc)}.ppt .pp-ou.on b,.ppt .pp-ou.saved b,.ppt .pp-ou.on>i,.ppt .pp-ou.saved>i{color:#fff}
+.ppt .pp-nt{margin:0;padding:6px 10px 8px;background:#141a31;font-family:inherit}.ppt .pp-nt.on{color:var(--pc)}
 html.ppf-on{overflow:hidden}
 .ppf{position:fixed;inset:0;z-index:900;background:rgba(3,8,18,.8);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);padding:calc(env(safe-area-inset-top) + 26px) 8px 0}
 .ppf-c{position:relative;height:100%;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;border:1px solid rgba(120,150,220,.2);border-bottom:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,#0b1733) 0,#0b1733 150px,#070f22 100%) #070f22;max-width:560px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom) + 90px)}
@@ -2529,7 +2539,7 @@ html.ppf-on{overflow:hidden}
 .ppd-x{display:grid;margin:6px 0 0 30px;text-align:center}
 .ppd-x div{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 11.5px Jost,sans-serif;color:#93a3c6}.ppd-x .n{color:#fff}
 .ppd-x .slogo{border-radius:50%;background:#fff;padding:1px;box-sizing:border-box}
-@media (max-width:380px){.ppr-r{grid-template-columns:84px 1fr 140px;gap:6px;padding:12px 8px}.ppt-tx .ln{font-size:19px}}
+@media (max-width:380px){.ppr-r{grid-template-columns:84px 1fr 140px;gap:6px;padding:12px 8px}.ppt-tx .ln{font-size:17px}}
 .adm-alert svg{width:18px;height:18px;flex:none}.adm-alert span{flex:1}.adm-alert b{font-weight:700;white-space:nowrap}
 .adm-fun{display:grid;gap:12px}.adm-fun-h{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}.adm-fun small{display:block;color:#8A90A6;font-size:11.5px;margin-top:3px}.adm-fun .adm-hbt{height:12px;display:block}
 .adm-heat{display:grid;gap:3px;overflow-x:auto}.adm-hrow{display:grid;grid-template-columns:34px repeat(24,minmax(12px,1fr));gap:3px;align-items:center}.adm-hrow span{font-size:11px;color:#8A90A6}.adm-hrow b{height:18px;border-radius:4px;display:block}.adm-hh i{font-size:10px;color:#9AA0B4;font-style:normal;white-space:nowrap}
@@ -5510,7 +5520,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1088 · Dec 13';</script>
+<script>const APP_BUILD='v1089 · Dec 13';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -10884,11 +10894,13 @@ function ppOU(x,big){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id]||(b
 function ppNote(x){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id];
   if(!ME.uid||ME.mode==='guest')return'';if(b)return`<p class="pp-nt">${started(x.game)?'Locked in':'Your pick'}: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)}</p>`;
   if(started(x.game))return'<p class="pp-nt">Closed for this game</p>';if(side)return'<p class="pp-nt on">In your slip</p>';return''}
+/* faint team letters behind the name: initials of a two-word school (LC), else its first three letters (BIS) */
+const ppWm=s=>{const w=String(s||'').replace(/[^A-Za-z ]/g,'').trim().split(/\s+/).filter(Boolean);return(w.length>1?w.map(v=>v[0]).join('').slice(0,3):(w[0]||'').slice(0,3)).toUpperCase()};
 function ppTile(x,grp){const p=pByKey(x.k)||{},col=schCol(x.school)||['#2a3550'],nm=String(x.name||'').trim().split(/\s+/),first=nm.length>1?nm.slice(0,-1).join(' '):'',last=nm[nm.length-1]||'';
   const h=ppHist(x);
   return `<article class="ppt" style="--c:${col[0]}"><button class="ppt-hit" type="button" data-act="ppFull" data-k="${esc(x.k)}" data-id="${esc(x.id)}" aria-label="${esc(x.name)}: all ${grp.length} lines"></button>
-  <div class="ppt-top"><span class="ppt-wm" aria-hidden="true">${esc(abbr(x.school).slice(0,4))}</span>${ppJerImg(x.school,p.jn)}
-   <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln">${esc(last)}</div><div class="mt"><div><em>${esc(x.pos)}</em> · vs ${esc(abbr(x.opp))}</div><div>${esc(ppGT(x.game))}</div></div></div></div>
+  <div class="ppt-top"><span class="ppt-wm" aria-hidden="true">${esc(ppWm(x.school))}</span>${ppJerImg(x.school,p.jn)}
+   <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln">${esc(last)}</div><div class="mt"><div><em>${esc(x.pos)}</em> • vs ${esc(abbr(x.opp))}</div><div>${esc(ppGT(x.game))}</div></div></div></div>
   <div class="ppt-mid">${ppSpark(h,x.line)}<div class="ppt-v">${fmtN(x.line)}</div><div class="ppt-m">${esc(PP_MK[x.m].l)}</div></div>
   ${ppOU(x)}${ppNote(x)}</article>`}
 function ppDetail(x,h){const ln=x.line,top=Math.max(ln,...h.map(y=>y.v))*1.22||1,y=v=>(v/top*100).toFixed(1),f=v=>fmtN(v),n=h.length+1;

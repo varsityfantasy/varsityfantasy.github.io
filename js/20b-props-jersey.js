@@ -64,11 +64,13 @@ function ppOU(x,big){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id]||(b
 function ppNote(x){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id];
   if(!ME.uid||ME.mode==='guest')return'';if(b)return`<p class="pp-nt">${started(x.game)?'Locked in':'Your pick'}: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)}</p>`;
   if(started(x.game))return'<p class="pp-nt">Closed for this game</p>';if(side)return'<p class="pp-nt on">In your slip</p>';return''}
+/* faint team letters behind the name: initials of a two-word school (LC), else its first three letters (BIS) */
+const ppWm=s=>{const w=String(s||'').replace(/[^A-Za-z ]/g,'').trim().split(/\s+/).filter(Boolean);return(w.length>1?w.map(v=>v[0]).join('').slice(0,3):(w[0]||'').slice(0,3)).toUpperCase()};
 function ppTile(x,grp){const p=pByKey(x.k)||{},col=schCol(x.school)||['#2a3550'],nm=String(x.name||'').trim().split(/\s+/),first=nm.length>1?nm.slice(0,-1).join(' '):'',last=nm[nm.length-1]||'';
   const h=ppHist(x);
   return `<article class="ppt" style="--c:${col[0]}"><button class="ppt-hit" type="button" data-act="ppFull" data-k="${esc(x.k)}" data-id="${esc(x.id)}" aria-label="${esc(x.name)}: all ${grp.length} lines"></button>
-  <div class="ppt-top"><span class="ppt-wm" aria-hidden="true">${esc(abbr(x.school).slice(0,4))}</span>${ppJerImg(x.school,p.jn)}
-   <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln">${esc(last)}</div><div class="mt"><div><em>${esc(x.pos)}</em> · vs ${esc(abbr(x.opp))}</div><div>${esc(ppGT(x.game))}</div></div></div></div>
+  <div class="ppt-top"><span class="ppt-wm" aria-hidden="true">${esc(ppWm(x.school))}</span>${ppJerImg(x.school,p.jn)}
+   <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln">${esc(last)}</div><div class="mt"><div><em>${esc(x.pos)}</em> • vs ${esc(abbr(x.opp))}</div><div>${esc(ppGT(x.game))}</div></div></div></div>
   <div class="ppt-mid">${ppSpark(h,x.line)}<div class="ppt-v">${fmtN(x.line)}</div><div class="ppt-m">${esc(PP_MK[x.m].l)}</div></div>
   ${ppOU(x)}${ppNote(x)}</article>`}
 function ppDetail(x,h){const ln=x.line,top=Math.max(ln,...h.map(y=>y.v))*1.22||1,y=v=>(v/top*100).toFixed(1),f=v=>fmtN(v),n=h.length+1;

@@ -214,7 +214,8 @@ document.addEventListener('click',async e=>{
   else if(a==='bfClear'){UI.bf={dv:'',w:'',sc:'',d:''};UI.ppN=24;render()}
   else if(a==='ppFull'){UI.ppFull=t.dataset.k||'';UI.ppFullId=t.dataset.id||'';UI.ppDet={};document.documentElement.classList.toggle('ppf-on',!!UI.ppFull);render(true)}
   else if(a==='ppDet'){const y=(document.querySelector('.ppf-c')||{}).scrollTop;UI.ppDet=Object.assign({},UI.ppDet,{[t.dataset.id]:!(UI.ppDet||{})[t.dataset.id]});render(true);const c=document.querySelector('.ppf-c');if(c&&y)c.scrollTop=y}
-  else if(a==='ppG'){UI.ppG=t.dataset.v;render();const h=document.querySelector('.pp-gh');if(h&&h.getBoundingClientRect().top>innerHeight*.6)h.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='ppG'){UI.ppG=t.dataset.v;const sl=[...document.querySelectorAll('.pp-games')].map(e=>e.scrollLeft);render();document.querySelectorAll('.pp-games').forEach((e,i)=>{if(sl[i])e.scrollLeft=sl[i]});   /* owner Dec 13: tapping a game keeps each row where you scrolled it */
+   const h=document.querySelector('.pp-gh');if(h&&h.getBoundingClientRect().top>innerHeight*.6)h.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='plLine'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{};u['l'+t.dataset.i]={id:t.dataset.id,s:''};render(true)}
   else if(a==='plSide'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{},k='l'+t.dataset.i;u[k]=(u[k]&&u[k].id===t.dataset.id&&u[k].s===t.dataset.s)?{id:t.dataset.id,s:''}:{id:t.dataset.id,s:t.dataset.s};render(true)}
   else if(a==='plStake'){const d=t.dataset.d;UI.pl[d]=Object.assign({},UI.pl[d],{stake:+t.dataset.v});render(true)}

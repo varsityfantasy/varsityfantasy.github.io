@@ -2550,6 +2550,10 @@ html.ppf-on{overflow:hidden}
 .ppd-x .slogo{border-radius:50%;background:#fff;padding:1px;box-sizing:border-box}
 @media (max-width:380px){.ppr-r{grid-template-columns:84px 1fr 140px;gap:6px;padding:12px 8px}.ppt-tx .ln{font-size:17px}}
 .pp-me,.ppt-tx .mt .pp-me,.ppf-hd span .pp-me{display:inline;width:auto;font:inherit;font-weight:600;color:#fff}
+/* owner Dec 13: one column per team when both teams have lines */
+.ppt-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.ppt-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ppt-ch{display:flex;align-items:center;gap:7px;padding:2px 4px;font:400 12px Jost,sans-serif;color:#8E9BB5}.ppt-ch b{font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.05em;color:#fff}.ppt-ch span{margin-left:auto}
 /*@file css/09-admin.css*/
 .adm-alert svg{width:18px;height:18px;flex:none}.adm-alert span{flex:1}.adm-alert b{font-weight:700;white-space:nowrap}
 .adm-fun{display:grid;gap:12px}.adm-fun-h{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}.adm-fun small{display:block;color:#8A90A6;font-size:11.5px;margin-top:3px}.adm-fun .adm-hbt{height:12px;display:block}
@@ -5563,7 +5567,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1099 · Dec 13';</script>
+<script>const APP_BUILD='v1100 · Dec 13';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -10810,8 +10814,12 @@ function propsHTML(){
     ppPick=pick;   /* owner Dec 13: no 'Pick a game' heading */
     /* v273: one card per player (like Sleeper): the main line shows, the player's other lines are chips to switch to */
     const byP=[],pi={};L.forEach(x=>{if(!pi[x.k]){pi[x.k]=[];byP.push(pi[x.k])}pi[x.k].push(x)});
-    const cards=byP.map(grp=>{const sel=grp.find(y=>UI.sl.legs[y.id])||grp.find(y=>mine[y.id])||grp[0];return ppTile(sel,grp)});
-    body=`<div class="qh pp-gh"><h3>${esc(cur.g.a)} at ${esc(cur.g.h)}</h3><span class="muted">${esc(fmtDate(cur.g.d))}${cur.g.time?' · '+esc(cur.g.time):''} · ${byP.length} players · ${L.length} lines</span></div>${parlHTML(cur,L)}<div class="ppt-grid">${cards.join('')}</div>`;
+    const tile=grp=>{const sel=grp.find(y=>UI.sl.legs[y.id])||grp.find(y=>mine[y.id])||grp[0];return ppTile(sel,grp)};
+    /* owner Dec 13: when both teams have lines, the left column is the away team and the right column the home team */
+    const side=t=>byP.filter(grp=>grp[0].school===t),A=side(cur.g.a),H=side(cur.g.h),two=A.length&&H.length&&A.length+H.length===byP.length;
+    const col=(t,G)=>`<div class="ppt-col"><div class="ppt-ch">${slogo(t,22)}<b>${esc(ppTm(t))}</b><span>${G.length} ${G.length===1?'player':'players'}</span></div>${G.map(tile).join('')}</div>`;
+    const cards=two?[col(cur.g.a,A),col(cur.g.h,H)]:byP.map(tile);
+    body=`<div class="qh pp-gh"><h3>${esc(cur.g.a)} at ${esc(cur.g.h)}</h3><span class="muted">${esc(fmtDate(cur.g.d))}${cur.g.time?' · '+esc(cur.g.time):''} · ${byP.length} players · ${L.length} lines</span></div>${parlHTML(cur,L)}<div class="${two?'ppt-cols':'ppt-grid'}">${cards.join('')}</div>`;
   }
   /* owner Dec 8: the record only once a pick has settled; no card boosts while lines are paused */
   const res=Object.values(mine).map(b=>propResult(b,gm)),rec=res.some(r=>r==='won'||r==='lost')?recordCard(res):'';
@@ -16361,7 +16369,8 @@ document.addEventListener('click',async e=>{
   else if(a==='bfClear'){UI.bf={dv:'',w:'',sc:'',d:''};UI.ppN=24;render()}
   else if(a==='ppFull'){UI.ppFull=t.dataset.k||'';UI.ppFullId=t.dataset.id||'';UI.ppDet={};document.documentElement.classList.toggle('ppf-on',!!UI.ppFull);render(true)}
   else if(a==='ppDet'){const y=(document.querySelector('.ppf-c')||{}).scrollTop;UI.ppDet=Object.assign({},UI.ppDet,{[t.dataset.id]:!(UI.ppDet||{})[t.dataset.id]});render(true);const c=document.querySelector('.ppf-c');if(c&&y)c.scrollTop=y}
-  else if(a==='ppG'){UI.ppG=t.dataset.v;render();const h=document.querySelector('.pp-gh');if(h&&h.getBoundingClientRect().top>innerHeight*.6)h.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='ppG'){UI.ppG=t.dataset.v;const sl=[...document.querySelectorAll('.pp-games')].map(e=>e.scrollLeft);render();document.querySelectorAll('.pp-games').forEach((e,i)=>{if(sl[i])e.scrollLeft=sl[i]});   /* owner Dec 13: tapping a game keeps each row where you scrolled it */
+   const h=document.querySelector('.pp-gh');if(h&&h.getBoundingClientRect().top>innerHeight*.6)h.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='plLine'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{};u['l'+t.dataset.i]={id:t.dataset.id,s:''};render(true)}
   else if(a==='plSide'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{},k='l'+t.dataset.i;u[k]=(u[k]&&u[k].id===t.dataset.id&&u[k].s===t.dataset.s)?{id:t.dataset.id,s:''}:{id:t.dataset.id,s:t.dataset.s};render(true)}
   else if(a==='plStake'){const d=t.dataset.d;UI.pl[d]=Object.assign({},UI.pl[d],{stake:+t.dataset.v});render(true)}

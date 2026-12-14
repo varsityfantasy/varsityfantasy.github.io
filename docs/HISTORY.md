@@ -300,3 +300,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1097: Top Player Card Boosts: tap a card to jump to that player's game with his lines open (team card: its game; duo: first player with a line); a card with no line says so
 - v1098: Player props: removed the explanation under the heading, the 'Pick a game' heading, and the division filter in basketball; deleted the unused props tokens card
 - v1099: Player props / Pick 'em: tighter vertical spacing (smaller header card, day labels and game rows closer together)
+- v1100: Player props: tapping a game no longer scrolls its row back to the start; games with lines for both teams show one column per team (away left, home right) with a small team header

@@ -353,3 +353,7 @@ html.ppf-on{overflow:hidden}
 .ppd-x .slogo{border-radius:50%;background:#fff;padding:1px;box-sizing:border-box}
 @media (max-width:380px){.ppr-r{grid-template-columns:84px 1fr 140px;gap:6px;padding:12px 8px}.ppt-tx .ln{font-size:17px}}
 .pp-me,.ppt-tx .mt .pp-me,.ppf-hd span .pp-me{display:inline;width:auto;font:inherit;font-weight:600;color:#fff}
+/* owner Dec 13: one column per team when both teams have lines */
+.ppt-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.ppt-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ppt-ch{display:flex;align-items:center;gap:7px;padding:2px 4px;font:400 12px Jost,sans-serif;color:#8E9BB5}.ppt-ch b{font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.05em;color:#fff}.ppt-ch span{margin-left:auto}

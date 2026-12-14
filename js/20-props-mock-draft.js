@@ -54,8 +54,12 @@ function propsHTML(){
     ppPick=pick;   /* owner Dec 13: no 'Pick a game' heading */
     /* v273: one card per player (like Sleeper): the main line shows, the player's other lines are chips to switch to */
     const byP=[],pi={};L.forEach(x=>{if(!pi[x.k]){pi[x.k]=[];byP.push(pi[x.k])}pi[x.k].push(x)});
-    const cards=byP.map(grp=>{const sel=grp.find(y=>UI.sl.legs[y.id])||grp.find(y=>mine[y.id])||grp[0];return ppTile(sel,grp)});
-    body=`<div class="qh pp-gh"><h3>${esc(cur.g.a)} at ${esc(cur.g.h)}</h3><span class="muted">${esc(fmtDate(cur.g.d))}${cur.g.time?' · '+esc(cur.g.time):''} · ${byP.length} players · ${L.length} lines</span></div>${parlHTML(cur,L)}<div class="ppt-grid">${cards.join('')}</div>`;
+    const tile=grp=>{const sel=grp.find(y=>UI.sl.legs[y.id])||grp.find(y=>mine[y.id])||grp[0];return ppTile(sel,grp)};
+    /* owner Dec 13: when both teams have lines, the left column is the away team and the right column the home team */
+    const side=t=>byP.filter(grp=>grp[0].school===t),A=side(cur.g.a),H=side(cur.g.h),two=A.length&&H.length&&A.length+H.length===byP.length;
+    const col=(t,G)=>`<div class="ppt-col"><div class="ppt-ch">${slogo(t,22)}<b>${esc(ppTm(t))}</b><span>${G.length} ${G.length===1?'player':'players'}</span></div>${G.map(tile).join('')}</div>`;
+    const cards=two?[col(cur.g.a,A),col(cur.g.h,H)]:byP.map(tile);
+    body=`<div class="qh pp-gh"><h3>${esc(cur.g.a)} at ${esc(cur.g.h)}</h3><span class="muted">${esc(fmtDate(cur.g.d))}${cur.g.time?' · '+esc(cur.g.time):''} · ${byP.length} players · ${L.length} lines</span></div>${parlHTML(cur,L)}<div class="${two?'ppt-cols':'ppt-grid'}">${cards.join('')}</div>`;
   }
   /* owner Dec 8: the record only once a pick has settled; no card boosts while lines are paused */
   const res=Object.values(mine).map(b=>propResult(b,gm)),rec=res.some(r=>r==='won'||r==='lost')?recordCard(res):'';

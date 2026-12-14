@@ -3649,6 +3649,8 @@ section.card.sh-top{gap:0;padding:16px 16px 14px;border:0;border-radius:16px;bac
 .slf .sl-duo{margin:10px 0 0}
 .slf-nm small b.pp-me{display:inline;font:600 12.5px Jost,sans-serif;color:#fff}
 .slf .slf-chip.allin{background-image:none;animation:none}
+.slb-av i{position:relative;display:block}.slb-j{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:0;transform:translate(-50%,-50%)}
+.slf-j{left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%)}
 /*@file css/13-card-reveal.css*/
 .wks-fnl .wko-sc2{background:radial-gradient(circle,#fff 0 3px,transparent 4px) 0 0/34px 40px;-webkit-mask:linear-gradient(#000 0 14%,transparent 18%);opacity:.9}.wks-fnl .wko-lamps{opacity:1}
 .wks-captain .wko-bg{background:radial-gradient(circle at 50% 40%,#0f3b36,#02060a 75%)}.wks-hometurf .wko-bg{background:repeating-linear-gradient(180deg,#2f7a35 0 40px,#276a2d 40px 80px)}
@@ -5552,7 +5554,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1091 · Dec 13';</script>
+<script>const APP_BUILD='v1092 · Dec 13';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -10979,23 +10981,33 @@ function ppJerDraw(BASE,key){
   /* the number, flat */
   const nc=document.createElement('canvas');nc.width=nc.height=W;const nx=nc.getContext('2d');
   if(num){const two=num.length>1;
-    nx.translate((sp==='bb'?512:508)*s,(sp==='bb'?540:two?500:482)*s);nx.scale(.86,1);
+    nx.translate((sp==='bb'?512:508)*s,(sp==='bb'?(two?505:498):two?500:482)*s);nx.scale(.86,1);
     nx.font=((sp==='bb'?(two?290:340):(two?270:330))*s)+'px Anton';nx.textAlign='center';nx.textBaseline='middle';nx.lineJoin='miter';nx.miterLimit=2;
     nx.lineWidth=30*s;nx.strokeStyle=`rgb(${C.map(v=>v*.45|0)})`;nx.strokeText(num,0,0);
     nx.lineWidth=19*s;nx.strokeStyle=c2;nx.strokeText(num,0,0);nx.fillStyle='#F1F0EA';nx.fillText(num,0,0)}
   const nd=nx.getImageData(0,0,W,W).data,tint=(v,z)=>z<=1?v*z:v+(255-v)*Math.min(1,(z-1)*1.4);
+  /* owner Dec 13 ("colours look shitty"): basketball: light the cloth in linear light so school colours keep their saturation in the folds,
+     soft occlusion toward the edges for a rounder body, a faint sheen on the high folds; the number takes the same light */
+  const LIN=new Float32Array(256);for(let v=0;v<256;v++)LIN[v]=Math.pow(v/255,2.2);
+  const out=v=>255*Math.pow(Math.max(0,Math.min(1,v)),1/2.2);
   const blur=(src,r)=>{const t=new Float32Array(W*W),o=new Float32Array(W*W),q=2*r+1;
     for(let y=0;y<W;y++){let a=0;for(let j=-r;j<=r;j++)a+=src[y*W+Math.min(W-1,Math.max(0,j))];for(let xx=0;xx<W;xx++){t[y*W+xx]=a/q;a+=src[y*W+Math.min(W-1,xx+r+1)]-src[y*W+Math.max(0,xx-r)]}}
     for(let xx=0;xx<W;xx++){let a=0;for(let j=-r;j<=r;j++)a+=t[Math.min(W-1,Math.max(0,j))*W+xx];for(let y=0;y<W;y++){o[y*W+xx]=a/q;a+=t[Math.min(W-1,y+r+1)*W+xx]-t[Math.max(0,y-r)*W+xx]}}return o};
-  const LB=blur(L,2),LBB=blur(L,6),NA=new Float32Array(W*W);for(let p=0;p<W*W;p++)NA[p]=nd[p*4+3]/255;const NS=blur(NA,2),so=2*W+2;
+  const AL=new Float32Array(W*W);for(let p=0;p<W*W;p++)AL[p]=d[p*4+3]>8?1:0;
+  const LB=blur(L,2),LBB=blur(L,6),AO=blur(AL,9),NA=new Float32Array(W*W);for(let p=0;p<W*W;p++)NA[p]=nd[p*4+3]/255;const NS=blur(NA,2),so=2*W+2;
+  const lit=(cl,z,sp2)=>[0,1,2].map(j=>out(LIN[cl[j]|0]*z+sp2));
   for(let y=2;y<W-2;y++)for(let xx=2;xx<W-2;xx++){const p=y*W+xx,i=p*4;if(d[i+3]<8)continue;const l=L[p],det=l-LB[p];
     let r=C[0],g=C[1],b=C[2];const k=TR[p];if(k>0){r=r*(1-k)+C2[0]*k;g=g*(1-k)+C2[1]*k;b=b*(1-k)+C2[2]*k}
-    /* the number bends with the big folds, takes the same light, lets the mesh show through and throws a soft edge shadow */
     const sx=Math.round(xx+(LBB[p+2]-LBB[p-2])*40),sy=Math.round(y+(LBB[p+2*W]-LBB[p-2*W])*40);
     let a=0,nr=0,ng=0,nb=0;if(sx>=0&&sy>=0&&sx<W&&sy<W){const q=(sy*W+sx)*4;a=nd[q+3]/255;nr=nd[q];ng=nd[q+1];nb=nd[q+2]}
-    const sh=NS[Math.max(0,p-so)]*(1-a),z=(1+(l-1)*.7)*.86*(1-sh*.35);
-    let R=tint(r,z),G=tint(g,z),B=tint(b,z);
-    if(a>0){const zn=(1+(LB[p]-1)*.9)*(1+det*1.6)*.97;R=R*(1-a)+tint(nr,zn)*a;G=G*(1-a)+tint(ng,zn)*a;B=B*(1-a)+tint(nb,zn)*a}
+    if(sp==='fb'){/* football keeps its original lighting (owner: change basketball only) */
+      const sh=NS[Math.max(0,p-so)]*(1-a),z=(1+(l-1)*.7)*.86*(1-sh*.35);let R=tint(r,z),G=tint(g,z),B=tint(b,z);
+      if(a>0){const zn=(1+(LB[p]-1)*.9)*(1+det*1.6)*.97;R=R*(1-a)+tint(nr,zn)*a;G=G*(1-a)+tint(ng,zn)*a;B=B*(1-a)+tint(nb,zn)*a}
+      d[i]=R;d[i+1]=G;d[i+2]=B;continue}
+    const ao=.72+.28*Math.min(1,AO[p]*1.15),sh=NS[Math.max(0,p-so)]*(1-a);
+    const z=Math.pow(Math.max(.05,l),2.1)*1.08*ao*(1-sh*.45),spec=Math.max(0,l-1.04)*.22;
+    let [R,G,B]=lit([r,g,b],z,spec);
+    if(a>0){const zn=Math.pow(Math.max(.05,LB[p]),1.8)*(1+det*1.4)*ao,[nR,nG,nB]=lit([nr,ng,nb],zn*.95,spec*.6);R=R*(1-a)+nR*a;G=G*(1-a)+nG*a;B=B*(1-a)+nB*a}
     d[i]=R;d[i+1]=G;d[i+2]=B}
   x.putImageData(im,0,0);return cv.toDataURL('image/webp',.9)}
 

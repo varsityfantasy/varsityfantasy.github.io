@@ -3860,6 +3860,7 @@ section.card.sh-top{gap:0;padding:16px 16px 14px;border:0;border-radius:16px;bac
 /* v507 pack tear: foil shimmer, light leaking from the tear as you drag, then the lid flies off a jagged edge, a flash, sparks in the best card's colour and the body blows out */
 .pko-wrap{position:relative;width:170px;height:240px}
 .pko-wrap .pko-pk{position:absolute;inset:0;width:auto;height:auto}
+.adv-go{cursor:pointer}.adv-go:active{background:var(--tint,#142748)}
 /*@file css/14-packs-banners.css*/
 .pko-leak{position:absolute;left:8px;right:8px;top:16px;height:0;z-index:2;border-radius:50%;pointer-events:none;opacity:calc(var(--tp,0)*1.2);box-shadow:0 0 18px 6px #fff,0 0 50px 18px #FFC23D,0 0 90px 30px rgba(255,194,61,.5)}
 .pko-wrap .pko-lid{z-index:3;height:16px!important;bottom:auto!important;border-radius:16px 16px 0 0;box-shadow:none;animation:none!important;overflow:visible;display:block;transform:translateY(calc(var(--tp,0)*-5px)) rotate(calc(var(--tp,0)*-3deg));transform-origin:0 100%;clip-path:polygon(0 0,100% 0,100% 100%,92% 85%,85% 100%,78% 82%,70% 100%,62% 88%,55% 100%,47% 84%,40% 100%,32% 86%,25% 100%,17% 84%,10% 100%,4% 88%,0 100%)}
@@ -5554,7 +5555,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1096 · Dec 13';</script>
+<script>const APP_BUILD='v1097 · Dec 13';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -10745,11 +10746,22 @@ function topCardsList(){const u=ME.uid,m=cardsOf(u),out=[],ro={x:-1,m:0,l:1,e:2,
     else if(id.startsWith('pc:'))out.push({id,r,v:cardRoll(id,r,u)||0,t:'+'+(cardRoll(id,r,u)||0)+'%',w:'on his props'})});
   return out.sort((a,b)=>b.v-a.v||(ro[a.r]??-1)-(ro[b.r]??-1)||cardInfo(a.id).name.localeCompare(cardInfo(b.id).name))}
 /*@file js/20-props-mock-draft.js*/
+/* owner Dec 13: tapping a card under Top Player Card Boosts goes to that player's game and opens his lines
+   (team card: his team's game; duo: the first of the two players with a line; special card: its player) */
+function tcGo(id){const pm=Object.values(propMap()),c=cardInfo(id)||{};
+  const ks=id.startsWith('dc:')?duoKeys(id):id.startsWith('sc:')?[id.split(':')[2]]:id.startsWith('pc:')?[id.slice(3)]:[];
+  const open=L=>L.find(x=>!started(x.game))||L[0];
+  let x=null;for(const k of ks){x=open(pm.filter(y=>y.k===k));if(x)break}
+  if(!x&&id.startsWith('tc:')&&c.school)x=open(pm.filter(y=>y.game.h===c.school||y.game.a===c.school));
+  if(!x){say((c.name||'That card')+(id.startsWith('tc:')?' has no player lines right now.':' has no line right now.'));return}
+  if(!ppDvOK(x.game))UI.bf.dv='';UI.ppG=gid(x.game);
+  if(!id.startsWith('tc:')){UI.ppFull=x.k;UI.ppFullId=x.id;UI.ppDet={};document.documentElement.classList.add('ppf-on')}
+  render(true);if(id.startsWith('tc:')){const h=document.querySelector('.pp-gh');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}}
 function advisorHTML(){
   if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly')return '';
   const L=topCardsList(),N=Math.min(L.length,UI.tcN||3),more=L.length-N;
   const row=(x,i)=>{const c=cardInfo(x.id),R=RAR[x.r]||RAR.c;
-    return `<li class="adv-r" style="--rc:${R.c}"><span class="adv-k">${i+1}</span><span class="adv-a">${x.id.startsWith('ac:')?achArt(x.id,58):cardArt(x.id,x.r,c.duo?72:58)}</span><div class="adv-i"><b>${esc(c.name)}</b><small style="color:${R.c}">${x.r==='x'?'Immortal':R.n}${c.spc?' · '+esc(SPEC[c.spc].n):c.duo?' Duo':c.team?' team card':''}</small><span class="adv-m">${esc(x.w)}</span></div><div class="adv-p"><b>${esc(x.t)}</b></div></li>`};
+    return `<li class="adv-r adv-go" style="--rc:${R.c}" data-act="tcGo" data-id="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(c.name)}: go to the game"><span class="adv-k">${i+1}</span><span class="adv-a">${x.id.startsWith('ac:')?achArt(x.id,58):cardArt(x.id,x.r,c.duo?72:58)}</span><div class="adv-i"><b>${esc(c.name)}</b><small style="color:${R.c}">${x.r==='x'?'Immortal':R.n}${c.spc?' · '+esc(SPEC[c.spc].n):c.duo?' Duo':c.team?' team card':''}</small><span class="adv-m">${esc(x.w)}</span></div><div class="adv-p"><b>${esc(x.t)}</b></div></li>`};
   const open=!!UI.tcOpen;   /* v580 (owner): Top Cards is a dropdown, closed until tapped */
   return `<section class="card adv"><button type="button" class="adv-dd adv-top" data-act="tcOpen" aria-expanded="${open}"><span><b>Top Player Card Boosts</b></span><i aria-hidden="true">${open?'▴':'▾'}</i></button>
     ${!open?'':L.length?`<ol class="adv-l">${L.slice(0,N).map(row).join('')}</ol>${L.length>3?`<button type="button" class="adv-dd" data-act="tcMore" aria-expanded="${more<=0}"><span>${more>0?'Show '+Math.min(5,more)+' more':'Hide the rest'}</span><i aria-hidden="true">${more>0?'▾':'▴'}</i></button>`:''}`:'<p class="muted">You have no cards yet. Open packs in the Shop to get some.</p>'}
@@ -16353,6 +16365,7 @@ document.addEventListener('click',async e=>{
     else{if(!x)return;if(!L[id]&&Object.keys(L).length>=SL_MAX){say('A parlay can have up to '+SL_MAX+' picks.');return}
       Object.keys(L).forEach(o=>{if(o!==id&&pm[o]&&pm[o].k===x.k)delete L[o]});L[id]=t.dataset.s;(UI.sl.ln=UI.sl.ln||{})[id]=x.line}
     render(true);const fc=document.querySelector('.ppf-c');if(fc&&fy)fc.scrollTop=fy}
+  else if(a==='tcGo'){tcGo(t.dataset.id)}
   else if(a==='tcOpen'){UI.tcOpen=!UI.tcOpen;render(true)}
   else if(a==='apMore'){UI.apOpen=!UI.apOpen;render(true)}
   else if(a==='tcMore'){const n=UI.tcN||3,t=topCardsList().length;UI.tcN=n>=t?3:Math.min(t,n+5);render(true)}

@@ -297,3 +297,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1094: Props: removed the 'In your slip' note under a picked line; 'Switch to Basketball' on paused football props now opens basketball Player props (#props link)
 - v1095: Props game buttons count players with lines (e.g. Tomorrow · 5 players) instead of lines
 - v1096: Props: the Duo parlays box only shows for a game where one of your Duo cards plays (no more 'None of your Duo cards play' message)
+- v1097: Top Player Card Boosts: tap a card to jump to that player's game with his lines open (team card: its game; duo: first player with a line); a card with no line says so

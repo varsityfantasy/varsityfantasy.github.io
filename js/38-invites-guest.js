@@ -224,6 +224,7 @@ document.addEventListener('click',async e=>{
     else{if(!x)return;if(!L[id]&&Object.keys(L).length>=SL_MAX){say('A parlay can have up to '+SL_MAX+' picks.');return}
       Object.keys(L).forEach(o=>{if(o!==id&&pm[o]&&pm[o].k===x.k)delete L[o]});L[id]=t.dataset.s;(UI.sl.ln=UI.sl.ln||{})[id]=x.line}
     render(true);const fc=document.querySelector('.ppf-c');if(fc&&fy)fc.scrollTop=fy}
+  else if(a==='tcGo'){tcGo(t.dataset.id)}
   else if(a==='tcOpen'){UI.tcOpen=!UI.tcOpen;render(true)}
   else if(a==='apMore'){UI.apOpen=!UI.apOpen;render(true)}
   else if(a==='tcMore'){const n=UI.tcN||3,t=topCardsList().length;UI.tcN=n>=t?3:Math.min(t,n+5);render(true)}

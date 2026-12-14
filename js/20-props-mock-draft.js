@@ -1,8 +1,19 @@
+/* owner Dec 13: tapping a card under Top Player Card Boosts goes to that player's game and opens his lines
+   (team card: his team's game; duo: the first of the two players with a line; special card: its player) */
+function tcGo(id){const pm=Object.values(propMap()),c=cardInfo(id)||{};
+  const ks=id.startsWith('dc:')?duoKeys(id):id.startsWith('sc:')?[id.split(':')[2]]:id.startsWith('pc:')?[id.slice(3)]:[];
+  const open=L=>L.find(x=>!started(x.game))||L[0];
+  let x=null;for(const k of ks){x=open(pm.filter(y=>y.k===k));if(x)break}
+  if(!x&&id.startsWith('tc:')&&c.school)x=open(pm.filter(y=>y.game.h===c.school||y.game.a===c.school));
+  if(!x){say((c.name||'That card')+(id.startsWith('tc:')?' has no player lines right now.':' has no line right now.'));return}
+  if(!ppDvOK(x.game))UI.bf.dv='';UI.ppG=gid(x.game);
+  if(!id.startsWith('tc:')){UI.ppFull=x.k;UI.ppFullId=x.id;UI.ppDet={};document.documentElement.classList.add('ppf-on')}
+  render(true);if(id.startsWith('tc:')){const h=document.querySelector('.pp-gh');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}}
 function advisorHTML(){
   if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly')return '';
   const L=topCardsList(),N=Math.min(L.length,UI.tcN||3),more=L.length-N;
   const row=(x,i)=>{const c=cardInfo(x.id),R=RAR[x.r]||RAR.c;
-    return `<li class="adv-r" style="--rc:${R.c}"><span class="adv-k">${i+1}</span><span class="adv-a">${x.id.startsWith('ac:')?achArt(x.id,58):cardArt(x.id,x.r,c.duo?72:58)}</span><div class="adv-i"><b>${esc(c.name)}</b><small style="color:${R.c}">${x.r==='x'?'Immortal':R.n}${c.spc?' · '+esc(SPEC[c.spc].n):c.duo?' Duo':c.team?' team card':''}</small><span class="adv-m">${esc(x.w)}</span></div><div class="adv-p"><b>${esc(x.t)}</b></div></li>`};
+    return `<li class="adv-r adv-go" style="--rc:${R.c}" data-act="tcGo" data-id="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(c.name)}: go to the game"><span class="adv-k">${i+1}</span><span class="adv-a">${x.id.startsWith('ac:')?achArt(x.id,58):cardArt(x.id,x.r,c.duo?72:58)}</span><div class="adv-i"><b>${esc(c.name)}</b><small style="color:${R.c}">${x.r==='x'?'Immortal':R.n}${c.spc?' · '+esc(SPEC[c.spc].n):c.duo?' Duo':c.team?' team card':''}</small><span class="adv-m">${esc(x.w)}</span></div><div class="adv-p"><b>${esc(x.t)}</b></div></li>`};
   const open=!!UI.tcOpen;   /* v580 (owner): Top Cards is a dropdown, closed until tapped */
   return `<section class="card adv"><button type="button" class="adv-dd adv-top" data-act="tcOpen" aria-expanded="${open}"><span><b>Top Player Card Boosts</b></span><i aria-hidden="true">${open?'▴':'▾'}</i></button>
     ${!open?'':L.length?`<ol class="adv-l">${L.slice(0,N).map(row).join('')}</ol>${L.length>3?`<button type="button" class="adv-dd" data-act="tcMore" aria-expanded="${more<=0}"><span>${more>0?'Show '+Math.min(5,more)+' more':'Hide the rest'}</span><i aria-hidden="true">${more>0?'▾':'▴'}</i></button>`:''}`:'<p class="muted">You have no cards yet. Open packs in the Shop to get some.</p>'}

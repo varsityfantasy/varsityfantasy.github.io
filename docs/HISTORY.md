@@ -296,3 +296,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1093: Football prop jerseys get the same richer lighting as basketball (owner liked it)
 - v1094: Props: removed the 'In your slip' note under a picked line; 'Switch to Basketball' on paused football props now opens basketball Player props (#props link)
 - v1095: Props game buttons count players with lines (e.g. Tomorrow · 5 players) instead of lines
+- v1096: Props: the Duo parlays box only shows for a game where one of your Duo cards plays (no more 'None of your Duo cards play' message)

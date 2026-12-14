@@ -115,7 +115,7 @@ function parlHTML(cur,L){
   const by={};L.forEach(x=>{(by[x.k]=by[x.k]||[]).push(x)});
   const ok=own.filter(id=>duoKeys(id).every(k=>by[k]));
   const head=`<div class="qh"><h3>Duo parlays</h3><span class="muted">${ok.length} for this game</span></div>`;
-  if(!ok.length)return `<section class="card parl"><div>${head}<p class="muted">${own.length?'None of your Duo cards play in this game.':'Own a Duo card to parlay its two players: pick a line for each, the odds multiply, and both have to hit.'} Duo cards come from the <a href="#shop"><b>Duo pack</b></a>.</p></div></section>`;
+  if(!ok.length)return '';   /* owner Dec 13: the Duo parlays box only shows for a game where one of your Duo cards plays */
   const one=id=>{const key=cur.g.w+'|'+id,b=mine[key],ks=duoKeys(id),u=UI.pl[id]=UI.pl[id]||{},r=cardR(ME.uid,id),R=RAR[r],c=duoInfo(id),locked=started(cur.g);
     const legRow=(k,i)=>{const grp=by[k],sel=(u['l'+i]&&grp.find(y=>y.id===u['l'+i].id))||grp[0],s=u['l'+i]&&u['l'+i].s,p=pByKey(k)||{};
       return `<div class="parl-leg"><div class="parl-who">${av(p.name,p.school,26)}<b>${esc(p.name||'')}</b><small class="muted">${esc(p.pos||'')}</small></div>

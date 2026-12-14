@@ -302,3 +302,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1099: Player props / Pick 'em: tighter vertical spacing (smaller header card, day labels and game rows closer together)
 - v1100: Player props: tapping a game no longer scrolls its row back to the start; games with lines for both teams show one column per team (away left, home right) with a small team header
 - v1101: Prop jerseys: home/away kits (football home colored, away white; basketball home white, away colored), black kit instead of colored for schools whose color looks muddy as a jersey; basketball gets the school name across the chest and side panels; sharper 512px drawing from 768px bases
+- v1102: Prop jerseys: numbers and chest name in the school's second color on colored and black kits (Bishop's: gold), darker colored jerseys, dark pure reds drawn as true maroon

@@ -203,6 +203,7 @@ def attach(sids, schools, games):
     """--fill: put the MaxPreps team addresses (schools) and box-score addresses (games) this crawl found into the collaborator's section
     files, matched by MaxPreps id. Nothing else in them changes."""
     gm = {g['id']: g for g in (games.values() if isinstance(games, dict) else games) if g.get('id')}
+    schools = {x['id']: x for x in (schools.values() if isinstance(schools, dict) else schools)}
     for sid in sids:
         path = os.path.join(ROOT, 'data', 'sections', sid + '.json')
         d = json.load(open(path, encoding='utf-8'))
@@ -354,6 +355,11 @@ def fill(st, a):
         RO.run(SimpleNamespace(sport=sp, data=data, out=os.path.join(WORK, st, 'rosters'), cache=CACHE, delay=a.delay, workers=a.workers,
                                max_teams=0, max_minutes=a.max_minutes, max_age_days=6, last_season='25-26' if sp == 'bb' else None, crawler=True))
     # football box scores: kick and punt returns, jersey and class (games already in a player's log keep their stats)
+    # with no done list players.py starts from nothing and drops the published lines; an empty one makes it build on them
+    dp = os.path.join(WORK, st, 'players', 'fb.done.json')
+    if not os.path.exists(dp):
+        os.makedirs(os.path.dirname(dp), exist_ok=True)
+        json.dump({'fmt': PL.FMT, 'games': []}, open(dp, 'w'))
     PL.run(SimpleNamespace(sport='fb', data=data, out=os.path.join(WORK, st, 'players'), delay=a.delay, workers=a.workers,
                            max_games=0, max_minutes=a.max_minutes, crawler=True))
     print('%s: copied %d roster and %d player files into data/ (%.0f min)' % (

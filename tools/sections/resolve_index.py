@@ -13,7 +13,7 @@ FILES = ('data/sections/index.json', 'api/v1/index.json')
 
 
 
-def mine(f):
+def state_file(f):
     """A state's own file (its overalls, its API folder, its section/player/roster data): when a state is re-crawled, main holds
     the first crawl's copy and the replayed commit holds the newer one, so the replayed commit wins."""
     if f.startswith('ovr/') and f.endswith('.json') and '/' not in f[4:]:
@@ -70,13 +70,13 @@ def main():
             json.dump(res, fh, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
         subprocess.run(['git', 'add', f], check=True)
         print('resolved', f)
-    for f in [f for f in bad if mine(f)]:
+    for f in [f for f in bad if state_file(f)]:
         # a state's overalls file: the cloud overalls job rebuilt it from the older data on GitHub, while the state commit being
         # replayed was built by the same code from newer data, so the replayed commit's copy wins
         subprocess.run(['git', 'checkout', '--theirs', '--', f], check=True)
         subprocess.run(['git', 'add', f], check=True)
         print('kept the state run\'s', f)
-    left = [f for f in bad if f not in FILES and not mine(f)]
+    left = [f for f in bad if f not in FILES and not state_file(f)]
     if left:
         print('conflicts not handled:', ' '.join(left))
         return 1

@@ -314,3 +314,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1111: Prop jerseys: black kit only for schools whose logo color is black; everyone else wears their color at home
 - v1112: Prop jerseys: black kits trim in the first school color that isn't black, else white (no black-on-black for Bayfront, Coronado, Pacific Ridge, Rock Academy)
 - v1113: Prop jerseys: logo backgrounds ignored when picking colors; black kit only when true black is most of the logo (11 schools); Helix green and Cathedral red pinned (owner); pale tints never a main color
+- v1114: Prop jerseys: a black/grey main color from a black line-art logo gives way to the school's MaxPreps color (owner: El Capitan is majority yellow); also Ramona blue, Warner green, Westview gold, Canyon Crest maroon, Rock Academy purple, High Tech SD and Pacific Ridge blue, Victory Christian gold

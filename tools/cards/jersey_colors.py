@@ -2,6 +2,7 @@
 For each San Diego logo (logos/*.webp via logos.js): drops transparent and anti-aliased edge pixels, groups the flat
 pixels into colours (Lab k-means), and takes the exact median colour of the biggest groups.
 main = the biggest coloured (non white/black/grey) group; black only when true black is over half of the logo itself (background removed).
+A black / grey main from a line-art logo gives way to the school's MaxPreps colour (SCH_COL) when that is a real colour (El Capitan gold).
 second = the next clearly different colour (coloured first, then white or black).
 Writes the JER_COL line between the markers in js/20b-props-jersey.js and a swatch sheet to check by eye:
   python3 tools/cards/jersey_colors.py [--sheet out.png]"""
@@ -93,7 +94,13 @@ def pick(G, bshare=0):
     sec = next((g for g in rest if g['kind'] == 'c'), None) or next((g for g in rest if g['n'] > 0), None)
     return [hexc(main['rgb']), hexc(sec['rgb']) if sec else '#ffffff']
 
+def dark_plain(h):
+    """black or grey: no real colour (low saturation) or almost no light"""
+    _, sat, v = colorsys.rgb_to_hsv(*[int(h.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4)])
+    return sat < .25 or v < .12
+
 def main():
+    MP = json.loads(re.search(r'const SCH_COL=(\{.*?\});', open(os.path.join(ROOT, 'js', '13-card-ovr-trade-portal.js')).read()).group(1))
     s = open(os.path.join(ROOT, 'logos.js')).read()
     logos = dict(re.findall(r'"([^"]+)":"(logos/[^"]+)"', s))
     res, sheet = {}, []
@@ -105,6 +112,14 @@ def main():
             lo, hi = OWNER_MAIN[name]
             hit = [g for g in G if g['kind'] == 'c' and (lambda h: lo <= h <= hi or (lo > hi and (h >= lo or h <= hi)))(colorsys.rgb_to_hsv(*(g['rgb'] / 255))[0] * 360)]
             if hit: m = hexc(hit[0]['rgb']); c = [m, c[0] if c and c[0] != m and not c[0].startswith('#0') else (c[1] if c and c[1] != m else '#ffffff')]
+        elif c and name in MP and dark_plain(c[0]) and not dark_plain(MP[name][0]):
+            # owner Dec 13 ("El Capitan is a majority yellow school"): a black / grey result from a black line-art logo is ink, not the
+            # school colour, so the school's MaxPreps colour (SCH_COL in js/13) is the main one; trim stays the logo's, never black on it
+            L1 = lambda h: lab(np.array([[int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4)]], float))[0]
+            m0, t = MP[name][0], c[1]
+            if colorsys.rgb_to_hsv(*[int(t[i:i + 2], 16) / 255 for i in (1, 3, 5)])[2] < .2 or np.linalg.norm(L1(t) - L1(m0)) < 28:   # trim too close to the new main: the logo's black if it had one, else white
+                t = c[0] if colorsys.rgb_to_hsv(*[int(c[0][i:i + 2], 16) / 255 for i in (1, 3, 5)])[2] < .2 else '#ffffff'
+            c = [m0, t]
         if c: res[name] = c; sheet.append((name, fp, c))
     js = os.path.join(ROOT, 'js', '20b-props-jersey.js')
     t = open(js).read()

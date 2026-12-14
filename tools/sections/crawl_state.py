@@ -32,6 +32,11 @@ NAMES = {'AK': 'Alaska', 'AR': 'Arkansas', 'CO': 'Colorado', 'CT': 'Connecticut'
          'MN': 'Minnesota', 'MO': 'Missouri', 'MS': 'Mississippi', 'MT': 'Montana', 'ND': 'North Dakota', 'NE': 'Nebraska', 'NH': 'New Hampshire',
          'NJ': 'New Jersey', 'NM': 'New Mexico', 'OR': 'Oregon', 'RI': 'Rhode Island', 'SC': 'South Carolina', 'SD': 'South Dakota',
          'VA': 'Virginia', 'VT': 'Vermont', 'WA': 'Washington', 'WI': 'Wisconsin', 'WV': 'West Virginia', 'WY': 'Wyoming'}
+# --fill: the collaborator's Supabase states. Their sections keep their games; the crawler only adds what the Supabase crawl never
+# collected: MaxPreps team / game addresses, football head coaches, roster jersey / height / weight, football kick and punt returns.
+FILL_NAMES = {'AL': 'Alabama', 'AZ': 'Arizona', 'FL': 'Florida', 'GA': 'Georgia', 'IL': 'Illinois', 'LA': 'Louisiana', 'MI': 'Michigan',
+              'NC': 'North Carolina', 'NV': 'Nevada', 'NY': 'New York', 'OH': 'Ohio', 'OK': 'Oklahoma', 'PA': 'Pennsylvania', 'TN': 'Tennessee',
+              'TX': 'Texas', 'UT': 'Utah'}
 # closest to California first (the owner's order)
 ORDER = ['OR', 'WA', 'ID', 'NM', 'CO', 'MT', 'WY', 'HI', 'AK', 'NE', 'SD', 'ND', 'KS', 'MN', 'IA', 'MO', 'AR', 'MS', 'WI', 'IN', 'KY',
          'SC', 'WV', 'VA', 'MD', 'DC', 'DE', 'NJ', 'CT', 'RI', 'MA', 'VT', 'NH', 'ME']
@@ -189,9 +194,45 @@ def go_live(sids):
     json.dump(idx, open(p, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
 
 
-def state_sections(st):
+def state_sections(st, fill=False):
     idx = json.load(open(os.path.join(ROOT, 'data', 'sections', 'index.json'), encoding='utf-8'))['sections']
-    return [k for k, v in idx.items() if isinstance(v, dict) and v.get('state') == st and v.get('source') == SOURCE]
+    return [k for k, v in idx.items() if isinstance(v, dict) and v.get('state') == st and (v.get('source') != SOURCE if fill else v.get('source') == SOURCE)]
+
+
+def attach(sids, schools, games):
+    """--fill: put the MaxPreps team addresses (schools) and box-score addresses (games) this crawl found into the collaborator's section
+    files, matched by MaxPreps id. Nothing else in them changes."""
+    gm = {g['id']: g for g in (games.values() if isinstance(games, dict) else games) if g.get('id')}
+    for sid in sids:
+        path = os.path.join(ROOT, 'data', 'sections', sid + '.json')
+        d = json.load(open(path, encoding='utf-8'))
+        ns = ng = 0
+        for sc in d.get('schools', []):
+            u = (schools.get(sc.get('id')) or {}).get('urls')
+            if u and sc.get('urls') != u:
+                sc['urls'] = dict(sc.get('urls') or {}, **u); ns += 1
+        for g in d.get('games', []):
+            x = gm.get(g.get('id')) or {}
+            if x.get('url') and not g.get('url'):
+                g['url'] = x['url']; ng += 1
+            for k in ('hs', 'as'):
+                if g.get(k) is None and x.get(k) is not None:
+                    g[k] = x[k]
+        json.dump(d, open(path + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        os.replace(path + '.tmp', path)
+        print('  %-22s %d of %d schools and %d of %d games matched' % (sid, ns, len(d.get('schools', [])), ng, len(d.get('games', []))))
+
+
+def adopt_rosters(st, sids):
+    """--fill: start the work folder's roster files from the published ones, so rosters.py adds jersey / height / weight to them and keeps
+    every player the Supabase crawl listed."""
+    w = os.path.join(WORK, st, 'rosters')
+    os.makedirs(w, exist_ok=True)
+    for sid in sids:
+        for sp in ('fb', 'bb'):
+            pub, mine = os.path.join(ROOT, 'data', 'rosters', '%s.%s.json' % (sid, sp)), os.path.join(w, '%s.%s.json' % (sid, sp))
+            if os.path.exists(pub) and not os.path.exists(mine):
+                shutil.copy(pub, mine)
 
 
 def stage(st, sids):
@@ -295,12 +336,37 @@ def reread(st, sids, sp):
     print('%s %s: %d of %d box scores to read again for jersey / class' % (st, sp, n0 - len(done['games']), n0))
 
 
+def fill(st, a):
+    t0 = time.time()
+    print('=== %s (%s), filling in' % (FILL_NAMES[st], st))
+    sids = state_sections(st, fill=True)
+    if not sids:
+        print('%s: no sections' % st); return
+    schools, games, _, blocked = crawl_games(st, ['fb', 'bb'], a)
+    if blocked:
+        print('%s: STOPPED (%s)' % (st, blocked)); sys.exit(1)
+    attach(sids, schools, games)
+    import coaches as CO, rosters as RO, players as PL
+    CO.run(sids, delay=a.delay)
+    adopt_rosters(st, sids)
+    data = stage(st, sids)
+    for sp in ('fb', 'bb'):
+        RO.run(SimpleNamespace(sport=sp, data=data, out=os.path.join(WORK, st, 'rosters'), cache=CACHE, delay=a.delay, workers=a.workers,
+                               max_teams=0, max_minutes=a.max_minutes, max_age_days=6, last_season='25-26' if sp == 'bb' else None, crawler=True))
+    # football box scores: kick and punt returns, jersey and class (games already in a player's log keep their stats)
+    PL.run(SimpleNamespace(sport='fb', data=data, out=os.path.join(WORK, st, 'players'), delay=a.delay, workers=a.workers,
+                           max_games=0, max_minutes=a.max_minutes, crawler=True))
+    print('%s: copied %d roster and %d player files into data/ (%.0f min)' % (
+        st, publish(st, sids, 'rosters'), publish(st, sids, 'players'), (time.time() - t0) / 60))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('states', nargs='*', help='two-letter states (default: every missing state, closest to California first)')
     ap.add_argument('--sport', default='both', choices=['fb', 'bb', 'both'])
     ap.add_argument('--steps', default='games,coaches,rosters,players,gamerosters')
     ap.add_argument('--returns', action='store_true', help='players step: read every football box score again for kick and punt returns (only adds those, plus jersey / class)')
+    ap.add_argument('--fill', action='store_true', help="the collaborator's Supabase states (FILL_NAMES): keep their games, add addresses, coaches, jerseys and football returns")
     ap.add_argument('--reread', action='store_true', help='players step: read again the box scores of games whose players still lack a jersey or class (only adds those)')
     ap.add_argument('--delay', type=float, default=1.5)
     ap.add_argument('--workers', type=int, default=3)
@@ -312,6 +378,10 @@ def main(argv=None):
     sports = ['fb', 'bb'] if a.sport == 'both' else [a.sport]
     steps = set(a.steps.split(','))
     for st in [s.upper() for s in a.states] or ORDER:
+        if a.fill:
+            if st not in FILL_NAMES:
+                print('%s: not a Supabase state' % st); continue
+            fill(st, a); continue
         if st not in NAMES:
             print('%s: not a state this crawler handles' % st); continue
         t0 = time.time()

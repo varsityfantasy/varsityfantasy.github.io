@@ -3,6 +3,7 @@
 # crawl_state.py (schools, games, rosters with jersey numbers, box scores) -> build_api.py -> football + basketball overalls for that
 # state only -> commit and push that state's files. Keeps going if one state fails; progress in ~/.varsity-cache/states/run.log.
 #   tools/sections/run_states.sh [ST ...]      (run it under caffeinate so the Mac does not sleep)
+#   CRAWL_ARGS="--fill" tools/sections/run_states.sh TX FL ...   the collaborator's Supabase states: add jerseys, coaches, returns
 #   CRAWL_ARGS="--steps players,gamerosters --reread" tools/sections/run_states.sh OR   fill only what is missing in a state already done
 cd "$(dirname "$0")/../.." || exit 1
 PY=~/.cache/varsity-venv/bin/python      # playwright, numpy, scipy (the overall engine)
@@ -10,6 +11,7 @@ export VARSITY_CONTACT=https://varsityfantasy.com
 L=~/.varsity-cache/states; mkdir -p "$L"
 STATES="${*:-OR WA ID NM CO MT WY HI AK NE SD ND KS MN IA MO AR MS WI IN KY SC WV VA MD DC DE NJ CT RI MA VT NH ME}"
 say() { echo "$(date '+%m-%d %H:%M') $*"; }
+FILL=$(echo " $CRAWL_ARGS " | grep -q -- " --fill " && echo 1)
 for st in $STATES; do
   say "$st: crawling"
   before=$(git diff --name-only)   # files someone was already editing here: never reset those
@@ -20,7 +22,7 @@ for st in $STATES; do
     echo "$before" | grep -qxF data/sections/index.json || git checkout -q -- data/sections/index.json 2>/dev/null
     continue
   fi
-  ids=$(python3 -c "import json;print(','.join(k for k,v in json.load(open('data/sections/index.json'))['sections'].items() if isinstance(v,dict) and v.get('state')=='$st' and v.get('source')=='varsity-crawler'))")
+  ids=$(python3 -c "import json;print(','.join(k for k,v in json.load(open('data/sections/index.json'))['sections'].items() if isinstance(v,dict) and v.get('state')=='$st' and (v.get('source')!='varsity-crawler' if '$FILL' else v.get('source')=='varsity-crawler')))")
   [ -z "$ids" ] && { say "$st: no sections written"; continue; }
   say "$st: sections $ids; building API and overalls"
   python3 tools/sections/build_api.py > /dev/null 2>> "$L/$st.log" || { say "$st: BUILD_API FAILED"; continue; }
@@ -51,7 +53,8 @@ ids='$ids'.split(',')
 fs=sum(c('data/players/%s.fb.json'%i,'players') for i in ids); fo=sum(c('ovr/%s.json'%i,'ovr') for i in ids)
 bs=sum(c('data/players/%s.bb.json'%i,'players') for i in ids); bo=sum(c('ovr/bb-%s.json'%i,'ovr') for i in ids)
 print('football: %d with stats, %d overalls; basketball: %d with stats, %d overalls' % (fs,fo,bs,bo))")
-  git commit -q -m "New state: $st ($ids): schools, games, box scores, rosters with jersey numbers, overalls (crawl_state.py)" -- $paths || { say "$st: nothing to commit"; continue; }
+  msg="New state: $st"; [ -n "$FILL" ] && msg="Filled in $st"
+  git commit -q -m "$msg ($ids): $( [ -n "$FILL" ] && echo 'jersey numbers, head coaches, kick and punt returns' || echo 'schools, games, box scores, rosters with jersey numbers, overalls') (crawl_state.py)" -- $paths || { say "$st: nothing to commit"; continue; }
   if tools/sections/push_main.sh >> "$L/$st.log" 2>&1; then say "$st: LIVE ($n)"; else say "$st: PUSH FAILED (committed locally; see $L/$st.log)"; fi
 done
 say "all done"

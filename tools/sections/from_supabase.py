@@ -43,6 +43,46 @@ def num(v):
     return int(v) if v.is_integer() else round(v, 2)
 
 
+def old(path):
+    try:
+        return json.load(open(path, encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+def keep_filled(path, new, kind):
+    """What crawl_state.py --fill added to a section's files (MaxPreps addresses, head coaches, jersey / height / weight, football
+    kick and punt returns, box-score jersey and class) is not in the Supabase export: carry it over so a refresh never wipes it."""
+    o = old(path)
+    if not o:
+        return new
+    if kind == 'sections':
+        sc = {x.get('id'): x for x in o.get('schools') or []}
+        for x in new['schools']:
+            for k in ('urls', 'coach'):
+                if not x.get(k) and (sc.get(x.get('id')) or {}).get(k):
+                    x[k] = sc[x['id']][k]
+        gm = {g.get('id'): g for g in o.get('games') or []}
+        for g in new['games']:
+            if not g.get('url') and (gm.get(g.get('id')) or {}).get('url'):
+                g['url'] = gm[g['id']]['url']
+    elif kind == 'players':
+        op = o.get('players') or {}
+        for cid, p in new['players'].items():
+            for k in ('j', 'c'):
+                if not p.get(k) and (op.get(cid) or {}).get(k):
+                    p[k] = op[cid][k]
+        for k in ('returns', 'alias'):
+            if o.get(k):
+                new[k] = o[k]
+    elif kind == 'rosters':
+        for cid, v in (o.get('players') or {}).items():
+            new['players'].setdefault(cid, v)
+        if o.get('info'):
+            new['info'] = {k: v for k, v in o['info'].items() if k in new['players']}
+    return new
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', default=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -83,8 +123,8 @@ def main(argv=None):
         for sp in ex:   # a game with no name for one side (MaxPreps 'TBA') is unusable: drop it
             ex[sp]['games'] = [g for g in ex[sp]['games'] if g.get('home') and g.get('away') and g.get('date')]
         games = [g for sp in ('fb', 'bb') if sp in ex for g in ex[sp]['games']]
-        put(D('sections', sid + '.json'), {'section': sid, 'synced': synced, 'source': 'supabase', 'partial': True,
-                                           'schools': schools, 'games': games, 'players': [], 'lines': [], 'brackets': []})
+        put(D('sections', sid + '.json'), keep_filled(D('sections', sid + '.json'), {'section': sid, 'synced': synced, 'source': 'supabase', 'partial': True,
+                                           'schools': schools, 'games': games, 'players': [], 'lines': [], 'brackets': []}, 'sections'))
         counts = {}
         for sp, e in ex.items():
             pl = {}
@@ -92,8 +132,9 @@ def main(argv=None):
                 p['t'] = {k: num(v) for k, v in (p.get('t') or {}).items()}
                 p['gl'] = {g: [x[0], x[1], {k: num(v) for k, v in (x[2] or {}).items()}] for g, x in (p.get('gl') or {}).items()}
                 pl[cid] = p
-            put(D('players', '%s.%s.json' % (sid, sp)), {'fmt': 2, 'section': sid, 'sport': sp, 'synced': synced, 'players': pl})
-            put(D('rosters', '%s.%s.json' % (sid, sp)), {'section': sid, 'sport': sp, 'synced': synced, 'players': e.get('rosters') or {}})
+            pp, rp = D('players', '%s.%s.json' % (sid, sp)), D('rosters', '%s.%s.json' % (sid, sp))
+            put(pp, keep_filled(pp, {'fmt': 2, 'section': sid, 'sport': sp, 'synced': synced, 'players': pl}, 'players'))
+            put(rp, keep_filled(rp, {'section': sid, 'sport': sp, 'synced': synced, 'players': e.get('rosters') or {}}, 'rosters'))
             counts[sp] = (len(e['games']), sum(1 for g in e['games'] if g.get('hs') is not None), len(pl))
         idx['sections'][sid] = {'name': name, 'full': full, 'state': st, 'state_name': st_name, 'status': 'live',   # leagues playable (v936) until section players are draftable
                                 'schools': len(schools), 'games': len(games), 'played': sum(1 for g in games if g.get('hs') is not None)}

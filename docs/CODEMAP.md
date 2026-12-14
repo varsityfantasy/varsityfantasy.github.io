@@ -27,8 +27,8 @@ classes: .tm* (152), .cmp* (88), .brx* (47), .bt* (46), .bd* (46), .sl* (39), .s
 ## css/07-picks-locker-cards.css (37 KB)
 classes: .lk* (70), .pkl* (66), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .sx* (6), .cup* (6)
 
-## css/08-rewards-pickem-admin.css (34 KB)
-classes: .bt* (34), .me* (31), .pw* (30), .fc* (28), .ia* (23), .tok* (17), .nc* (16), .rw* (14), .bn* (13), .pp* (12), .pko* (11), .av* (10), .bu* (9), .cb* (9)
+## css/08-rewards-pickem-admin.css (40 KB)
+classes: .bt* (33), .me* (31), .pw* (30), .fc* (28), .pp* (26), .ia* (23), .ppd* (22), .tok* (17), .nc* (16), .ppt* (16), .rw* (14), .ppr* (14), .bn* (13), .pko* (11)
 
 ## css/09-admin.css (33 KB)
 classes: .adm* (240), .wpk* (81), .gp* (21), .gf* (19), .sh* (14), .btn* (10), .wp* (10), .dtab* (9), .tro* (8), .fc* (6), .ann* (3), .av* (3), .gbtns* (3), .nt* (3)
@@ -70,7 +70,7 @@ __introScene
 ## js/01-core-logos-sections.js (31 KB)
 $, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, secCol, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
 
-## js/02-section-map-schools.js (30 KB)
+## js/02-section-map-schools.js (31 KB)
 _every player in the country: San Diego plus each section loaded so far_
 secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avIds, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad
 
@@ -98,7 +98,7 @@ fcLock, fcRedraw, fcViewSheet, fcAutoLock, fcClosedHTML, fcHTML, myPKL, pklOf, p
 ## js/09-cosmetics-catalog.js (22 KB)
 METALS, SOLID_NC, THEMES, COINS, ICONS, WALKUPS, LINEUPS, SIM_SKINS, SHARE, CREST_SHAPES, BH_K, ITEM, COS_K, PACKS
 
-## js/09b-pack-art.js (25 KB)
+## js/09b-pack-art.js (27 KB)
 _Dec 13 (owner approved draft 2): pack wrappers. One foil-wrapped pack per type: ridged crimp seals in the pack's foil,_
 _lkN, LK_FOIL, lkX, lkSeason, lkScope, lkSport, lkMyName, lkArt
 
@@ -137,8 +137,12 @@ invUse, bxChips, activeCard, mgBoard, n1, resCard, wkOrder, recordCard, pkWeeksH
 _search text and the chosen school live in UI, so a background redraw can't wipe them_
 simChamp, simSeasonHTML, simPickHTML, viewSim, ATS_PAY, atsOf, spreadFor, atsResult, propsOf, BBPP, PP_MK, PP_ALWAYS, PP_TOP, _erf, _phi, _pOver, _dec, _ppC, addDay, dayLab, bbWin, bbHist, bbStat, _ppFirst, propCands, propMap, _mpThrough, propActual, propResult, fmtN, bfOK, pausedHTML, ppDvOK, bfBar, abbr, SL_MAX, slipLegs, SL_BONUS, slipCalc, slMoved, slipHTML, slipGo, topCardsList
 
-## js/20-props-mock-draft.js (31 KB)
+## js/20-props-mock-draft.js (28 KB)
 advisorHTML, propsHTML, AI_NAMES, MK_ST, MK_CLOCK, mkMe, mkBench, mkSlots, mkRounds, mkGet, mkName, mkInfo, mkTaken, mkRoster, mkArea, mkLeft, _mkP, mkPool, _rng, mkChoice, mkWrite, mkTick, mkSetChips, mkHome, mkBoard, mkTeamHTML, mkRoomHTML, mockHTML, meBack, viewPrivacy
+
+## js/20b-props-jersey.js (10 KB)
+_owner Dec 13: player props show the player's school jersey with his number printed into the fabric._
+PPJ, ppJerKey, ppJerImg, ppJerBase, _ppjBusy, ppJerRun, ppJerDraw, ppArr, PP_UP, ppGT, ppHist, ppSpark, ppAvg, ppOU, ppNote, ppTile, ppDetail, ppFullHTML
 
 ## js/21-daily-games-cup.js (32 KB)
 _the description under each page title lives behind a small "i" button_
@@ -202,7 +206,7 @@ AGL_FROM, ctlSave, admPages, dashWeekly
 ## js/37-admin-render-router.js (30 KB)
 dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, viewAdmin, VIEWS, FIT_C, fitTtl, TAB_ALIAS, TAB_TTL, viewOK, bannerHTML, _tickRev, tickLine, updateTicker, updateVA, chrome, HOLD, LAST_HTML, render, typing, rq, browsing, needJoin, touch, FINGER, pdown, ADM_LEAVE, route
 
-## js/38-invites-guest.js (38 KB)
+## js/38-invites-guest.js (39 KB)
 _v311: logged-out visitors only see the login screen (and the privacy policy)_
 guestGate, invText, smsInvite, copyText, DL
 

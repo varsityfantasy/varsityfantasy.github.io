@@ -17,22 +17,6 @@ function propsHTML(){
   const dvC=cands.filter(x=>ppDvOK(x.game)),wkN=BBPP?0:Math.min(...(dvC.filter(x=>!started(x.game)).length?dvC.filter(x=>!started(x.game)):dvC).map(x=>x.game.w||99));
   const all=dvC.filter(x=>BBPP||(x.game.w||99)===wkN||UI.sl.legs[x.id]||mine[x.id]);
   const shown=all.slice(0,UI.ppN);
-  const card=(x,grp)=>{
-    const id=x.id,b=mine[id],M=PP_MK[x.m],locked=started(x.game),side=UI.sl.legs[id]||(b&&b.s)||'';
-    const btn=(sd,t,odd)=>`<button class="bt-t ou ou-${sd} ${side===sd?'on':''} ${b&&b.s===sd?'saved':''}" data-act="slLeg" data-id="${esc(id)}" data-s="${sd}" ${locked||b||!can?'disabled':''}><b>${t} ${fmtN(x.line)}</b><span class="bt-o">${odd.toFixed(2)}x</span><small>${Math.round((sd==='o'?x.po:1-x.po)*100)}% chance</small></button>`;
-    const room=bal+(b?+b.stake:0),od=side==='o'?x.over:side==='u'?x.under:0;let foot='';
-    if(!ME.uid||ME.mode==='guest')foot='<p class="muted">Log in to play.</p>';
-    else if(ME.mode==='readonly')foot=b?`<p class="muted">Picked ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)}.</p>`:'';
-    else if(locked||b)foot=b?`<p class="muted">Locked in: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)} to win ${tk(b.stake*b.odds)}.</p>`:'<p class="muted">Closed for this game.</p>';
-    else if(side)foot='<p class="muted">In your slip below.</p>';
-    else foot=b?`<p class="muted">Your pick: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)}.</p>`:'<p class="muted">Tap Over or Under to pick it.</p>';
-    if(b&&!locked)foot+=bxChips('pp',id,b);else if(b&&b.bx)foot+=`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`;
-    if(b&&b.cb)foot+=`<p class="bx-tag cbx">Card boost +${b.cb}% on winnings</p>`;else if(side&&!b&&!locked&&ME.uid&&cardPct(ME.uid,'pc:'+x.k,{s:side,game:x.game}))foot+=`<p class="bx-tag cbx">Your ${esc(x.name)} card adds +${cardPct(ME.uid,'pc:'+x.k,{s:side,game:x.game})}% to the parlay winnings</p>`;
-    return `<article class="gm bt-g pp"><div class="gm-h"><span>${esc(BBPP?dayLab(x.game.d):fmtDate(x.game.d))} · vs ${esc(x.opp)}</span>${x.game.dv?`<span class="gm-k p">${esc(x.game.dv)}</span>`:''}</div>
-      <button class="pp-who" type="button" data-act="player" data-id="${esc(x.k)}" aria-label="${esc(x.name)}, open player profile">${slogo(x.school,30)}<div><b>${esc(x.name)}</b>${ME.uid?cardTag(ME.uid,'pc:'+x.k):''}<small class="muted">${esc(x.school)} · ${esc(x.pos)}</small></div><span class="pp-go" aria-hidden="true">›</span></button>
-      ${grp&&grp.length>1?`<div class="pp-mk" role="group" aria-label="${esc(x.name)} lines">${grp.map(y=>`<button class="pp-mc${y===x?' on':''}" data-act="ppSel" data-k="${esc(x.k)}" data-id="${esc(y.id)}" aria-pressed="${y===x}"><span>${esc(PP_MK[y.m].l)}</span><b>${fmtN(y.line)}</b>${mine[y.id]||UI.sl.legs[y.id]?'<i aria-label="picked"></i>':''}</button>`).join('')}</div>`:`<div class="pp-m">${esc(M.l)}</div>`}
-      <div class="bt-row">${btn('o','Over',x.over)}${btn('u','Under',x.under)}</div>
-      <div class="pp-stat muted">${x.pr?`Avg <b>${fmtN(x.mean)}</b> (${x.n?x.n+' '+(x.n===1?'game':'games')+' this season plus ':'from '}last season)`:`Avg <b>${fmtN(x.mean)}</b> · last 3 <b>${fmtN(x.rc)}</b> · over ${fmtN(x.line)} in <b>${x.hits}</b> of ${x.n} games`}</div>${x.mv!=null?`<p class="bx-tag pp-mv">Line moved from ${fmtN(x.mv)} to ${fmtN(x.line)}</p>`:''}${foot}</article>`};
   const allBar=can?slipHTML(bal):'';
   const hist=Object.entries(mine).map(([id,b])=>({id,b,res:propResult(b,gm)})).filter(x=>x.res!=='open').sort((a,b)=>b.b.w-a.b.w);
   const more=!!UI.mgRes,HL=more?hist:hist.slice(0,5);
@@ -61,13 +45,12 @@ function propsHTML(){
     ppPick=`<div class="qh"><h3>Pick a game</h3><span class="muted">${gl.length} ${gl.length===1?'game':'games'} with lines</span></div>${pick}`;
     /* v273: one card per player (like Sleeper): the main line shows, the player's other lines are chips to switch to */
     const byP=[],pi={};L.forEach(x=>{if(!pi[x.k]){pi[x.k]=[];byP.push(pi[x.k])}pi[x.k].push(x)});
-    UI.ppSel=UI.ppSel||{};
-    const cards=byP.map(grp=>{const k=grp[0].k,sel=grp.find(y=>y.id===UI.ppSel[k])||grp.find(y=>UI.sl.legs[y.id])||grp.find(y=>mine[y.id])||grp[0];return card(sel,grp)});
-    body=`<div class="qh pp-gh"><h3>${esc(cur.g.a)} at ${esc(cur.g.h)}</h3><span class="muted">${esc(fmtDate(cur.g.d))}${cur.g.time?' · '+esc(cur.g.time):''} · ${byP.length} players · ${L.length} lines</span></div>${parlHTML(cur,L)}<div class="gm-grid">${cards.join('')}</div>`;
+    const cards=byP.map(grp=>{const sel=grp.find(y=>UI.sl.legs[y.id])||grp.find(y=>mine[y.id])||grp[0];return ppTile(sel,grp)});
+    body=`<div class="qh pp-gh"><h3>${esc(cur.g.a)} at ${esc(cur.g.h)}</h3><span class="muted">${esc(fmtDate(cur.g.d))}${cur.g.time?' · '+esc(cur.g.time):''} · ${byP.length} players · ${L.length} lines</span></div>${parlHTML(cur,L)}<div class="ppt-grid">${cards.join('')}</div>`;
   }
   /* owner Dec 8: the record only once a pick has settled; no card boosts while lines are paused */
   const res=Object.values(mine).map(b=>propResult(b,gm)),rec=res.some(r=>r==='won'||r==='lost')?recordCard(res):'';
-  return (none?'':bfBar(null,{dvOnly:1}))+ppPick+body+activeCard()+rec+(none?'':advisorHTML())+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
+  return (UI.ppFull?ppFullHTML(UI.ppFull):'')+(none?'':bfBar(null,{dvOnly:1}))+ppPick+body+activeCard()+rec+(none?'':advisorHTML())+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
 }
 
 /* ---- Mock drafts: practice against AI teams, or join other people's mock draft ---- */

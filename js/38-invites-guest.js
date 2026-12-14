@@ -212,17 +212,18 @@ document.addEventListener('click',async e=>{
   else if(a==='mgMore'){UI.mgN=t.dataset.reset?0:(+UI.mgN||0)+1;render()}
   else if(a==='pkMoreW'){UI.pkWeeks=(UI.pkWeeks||1)+1;render()}
   else if(a==='bfClear'){UI.bf={dv:'',w:'',sc:'',d:''};UI.ppN=24;render()}
-  else if(a==='ppSel'){UI.ppSel=Object.assign({},UI.ppSel,{[t.dataset.k]:t.dataset.id});render(true)}
+  else if(a==='ppFull'){UI.ppFull=t.dataset.k||'';UI.ppFullId=t.dataset.id||'';UI.ppDet={};document.documentElement.classList.toggle('ppf-on',!!UI.ppFull);render(true)}
+  else if(a==='ppDet'){const y=(document.querySelector('.ppf-c')||{}).scrollTop;UI.ppDet=Object.assign({},UI.ppDet,{[t.dataset.id]:!(UI.ppDet||{})[t.dataset.id]});render(true);const c=document.querySelector('.ppf-c');if(c&&y)c.scrollTop=y}
   else if(a==='ppG'){UI.ppG=t.dataset.v;render();const h=document.querySelector('.pp-gh');if(h&&h.getBoundingClientRect().top>innerHeight*.6)h.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='plLine'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{};u['l'+t.dataset.i]={id:t.dataset.id,s:''};render(true)}
   else if(a==='plSide'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{},k='l'+t.dataset.i;u[k]=(u[k]&&u[k].id===t.dataset.id&&u[k].s===t.dataset.s)?{id:t.dataset.id,s:''}:{id:t.dataset.id,s:t.dataset.s};render(true)}
   else if(a==='plStake'){const d=t.dataset.d;UI.pl[d]=Object.assign({},UI.pl[d],{stake:+t.dataset.v});render(true)}
   else if(a==='plGo'){if(needJoin('make a parlay'))return;await parlGo(t.dataset.d)}
-  else if(a==='slLeg'){const id=t.dataset.id,L=UI.sl.legs,pm=propMap(),x=pm[id];
+  else if(a==='slLeg'){const id=t.dataset.id,L=UI.sl.legs,pm=propMap(),x=pm[id],fy=(document.querySelector('.ppf-c')||{}).scrollTop;
     if(L[id]===t.dataset.s)delete L[id];
     else{if(!x)return;if(!L[id]&&Object.keys(L).length>=SL_MAX){say('A parlay can have up to '+SL_MAX+' picks.');return}
       Object.keys(L).forEach(o=>{if(o!==id&&pm[o]&&pm[o].k===x.k)delete L[o]});L[id]=t.dataset.s;(UI.sl.ln=UI.sl.ln||{})[id]=x.line}
-    render(true)}
+    render(true);const fc=document.querySelector('.ppf-c');if(fc&&fy)fc.scrollTop=fy}
   else if(a==='tcOpen'){UI.tcOpen=!UI.tcOpen;render(true)}
   else if(a==='apMore'){UI.apOpen=!UI.apOpen;render(true)}
   else if(a==='tcMore'){const n=UI.tcN||3,t=topCardsList().length;UI.tcN=n>=t?3:Math.min(t,n+5);render(true)}

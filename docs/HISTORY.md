@@ -288,3 +288,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1085: South Carolina (crawled after v1084) split into Upstate / Midlands / Pee Dee / Lowcountry; resolve_index.py keeps a re-split state's old whole-state section from coming back in a merge.
 - v1086: Basketball Rookie and Pro packs get basketball art (chalk court play, hardwood court) instead of football
 - v1087: Jersey numbers on player objects (p.jn) for props cards: San Diego football + basketball from fresh MaxPreps rosters (jerseys.js, tools/sections/sd_jerseys.py), crawled sections via a new weekly.json jn column (build_api.py)
+- v1088: Player props redesign: school-colour jersey tiles with last 5 games, Over/Under buttons; tap a tile for a full-screen view of all the player's lines with a game-by-game chart (X closes)

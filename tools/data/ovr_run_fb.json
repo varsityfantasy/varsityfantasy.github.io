@@ -1,44 +1,232 @@
 {
-"built": "2026-12-13T07:36Z",
+"built": "2026-12-14T07:33Z",
 "sections": {
-"al-alabama": {
-"cap99": 37,
-"estimated": 5206,
-"estimated_pct": 28.4,
-"guards": {
-"same name and school, kept apart (both played the same day)": 4
-},
+"ak-alaska": {
+"cap99": 2,
+"estimated": 182,
+"estimated_pct": 21.1,
+"guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
-"n99": 22,
-"new_players": 7470,
+"n99": 2,
+"new_players": 0,
 "non11_schools": [
-"Clay County Christian Academy",
-"Cornerstone Christian (Columbiana)",
-"East Central HomeSchool",
-"Escambia Academy",
-"Evangel Christian",
-"Evangel Christian Academy",
-"Ezekiel Academy",
-"Jacksonville Christian Academy",
-"Lakeside School",
-"Lighthouse HomeSchool",
-"Macon-East Montgomery Academy",
-"North River Christian",
-"Snook Christian Academy",
-"Southern Christian",
-"Springwood",
-"Tabernacle",
-"Trinity Christian (Opelika)",
-"Tuscaloosa Christian"
+"Kodiak",
+"Monroe Catholic",
+"Nikiski",
+"SWDP Private School",
+"Seward"
 ],
-"pct95": 0.54,
-"players": 18311,
-"unlabeled_non11": [
-"Trinity Christian Homeschool"
+"pct95": 0.58,
+"players": 861,
+"unlabeled_non11": [],
+"week": 10
+},
+"ar-central": {
+"cap99": 6,
+"estimated": 895,
+"estimated_pct": 32.7,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 62,
+"name": "Lawson Brasher",
+"school": "Danville",
+"to": 55
+},
+{
+"from": 61,
+"name": "Andrew Mashburn",
+"school": "Baptist Prep",
+"to": 54
+},
+{
+"from": 88,
+"name": "William Tait",
+"school": "Robinson",
+"to": 94
+},
+{
+"from": 54,
+"name": "Davis Drew",
+"school": "Catholic",
+"to": 49
+},
+{
+"from": 62,
+"name": "Jaxton Sibley",
+"school": "Jessieville",
+"to": 57
+}
 ],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [
+"Abundant Life",
+"Arkansas Christian Academy",
+"Guy-Perkins",
+"South Side"
+],
+"pct95": 0.4,
+"players": 2736,
+"unlabeled_non11": [],
+"week": 17
+},
+"ar-northeast": {
+"cap99": 5,
+"estimated": 572,
+"estimated_pct": 26.0,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 50,
+"name": "Bryson Allen",
+"school": "Searcy",
+"to": 61
+},
+{
+"from": 48,
+"name": "Cash Neal",
+"school": "Southside",
+"to": 59
+},
+{
+"from": 48,
+"name": "Cole New",
+"school": "Harrisburg",
+"to": 58
+},
+{
+"from": 46,
+"name": "Tripp Lemmons",
+"school": "Piggott",
+"to": 56
+},
+{
+"from": 46,
+"name": "Gaige Wilson",
+"school": "Mountain Home",
+"to": 56
+}
+],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [
+"Cave City",
+"Cedar Ridge",
+"Corning",
+"DeSoto",
+"Izard County",
+"Midland",
+"Rose Bud"
+],
+"pct95": 0.5,
+"players": 2201,
+"unlabeled_non11": [],
+"week": 17
+},
+"ar-northwest": {
+"cap99": 5,
+"estimated": 859,
+"estimated_pct": 37.0,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 65,
+"name": "Tim Serice",
+"school": "Subiaco Academy",
+"to": 48
+},
+{
+"from": 64,
+"name": "Abisai Reyes",
+"school": "Green Forest",
+"to": 48
+},
+{
+"from": 59,
+"name": "Huck Broyles",
+"school": "Fayetteville",
+"to": 45
+},
+{
+"from": 56,
+"name": "Korbin Pounds",
+"school": "Alma",
+"to": 45
+},
+{
+"from": 76,
+"name": "Dallas DeLassus",
+"school": "Southside",
+"to": 68
+}
+],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.43,
+"players": 2319,
+"unlabeled_non11": [],
 "week": 16
+},
+"ar-south": {
+"cap99": 4,
+"estimated": 522,
+"estimated_pct": 27.0,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 59,
+"name": "Kyle Young",
+"school": "Dumas",
+"to": 53
+},
+{
+"from": 76,
+"name": "Jackson Camacho",
+"school": "Smackover",
+"to": 71
+},
+{
+"from": 87,
+"name": "Jaxon Rawls",
+"school": "Monticello",
+"to": 82
+},
+{
+"from": 58,
+"name": "Zee Beasley",
+"school": "Nashville",
+"to": 53
+},
+{
+"from": 88,
+"name": "Nemo Caldwell",
+"school": "Junction City",
+"to": 83
+}
+],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [
+"Hermitage",
+"Lafayette County",
+"Woodlawn"
+],
+"pct95": 0.41,
+"players": 1931,
+"unlabeled_non11": [],
+"week": 17
 },
 "az-northern": {
 "cap99": 3,
@@ -47,9 +235,28 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 61,
+"name": "Dustin Tsabetsaye",
+"school": "Holbrook",
+"to": 60
+},
+{
+"from": 67,
+"name": "Maurice Scott",
+"school": "Ganado",
+"to": 66
+},
+{
+"from": 80,
+"name": "Edgar Adams",
+"school": "Alchesay",
+"to": 79
+}
+],
 "n99": 2,
-"new_players": 308,
+"new_players": 0,
 "non11_schools": [
 "Bagdad",
 "Beaver Dam",
@@ -74,38 +281,38 @@
 "min": 45,
 "movers": [
 {
+"from": 58,
+"name": "Max Pflederer",
+"school": "Scottsdale Christian Academy",
+"to": 57
+},
+{
+"from": 73,
+"name": "Xander Ashcraft",
+"school": "Madison Highland Prep",
+"to": 72
+},
+{
 "from": 82,
-"name": "Jordan Davis",
-"school": "Camelback",
+"name": "Jaron Ellison",
+"school": "Heritage Academy Laveen",
 "to": 81
 },
 {
-"from": 59,
-"name": "Aaron Odaniel",
-"school": "Desert Mountain",
-"to": 58
-},
-{
-"from": 84,
-"name": "Isaiah Johnson",
-"school": "Odyssey Institute",
-"to": 83
-},
-{
-"from": 81,
-"name": "Jaron Ellison",
-"school": "Heritage Academy Laveen",
-"to": 82
-},
-{
-"from": 59,
-"name": "Issac De Santiago Torres",
+"from": 72,
+"name": "Dae'ziar Roper",
 "school": "Camelback",
-"to": 60
+"to": 73
+},
+{
+"from": 49,
+"name": "Kashmaree Patterson",
+"school": "North",
+"to": 50
 }
 ],
 "n99": 12,
-"new_players": 1977,
+"new_players": 0,
 "non11_schools": [
 "Cicero Prep Academy",
 "Desert Heights Prep",
@@ -131,14 +338,20 @@
 "min": 45,
 "movers": [
 {
-"from": 64,
+"from": 57,
+"name": "Tyler Walcott",
+"school": "Sabino",
+"to": 56
+},
+{
+"from": 65,
 "name": "Jayce Osborne",
 "school": "Santa Rita",
-"to": 65
+"to": 64
 }
 ],
 "n99": 4,
-"new_players": 585,
+"new_players": 0,
 "non11_schools": [
 "Baboquivari",
 "Berean Academy",
@@ -166,7 +379,7 @@
 "min": 45,
 "movers": [],
 "n99": 9,
-"new_players": 1559,
+"new_players": 0,
 "non11_schools": [
 "Alpaugh",
 "Coast Union",
@@ -202,41 +415,414 @@
 "min": 45,
 "movers": [
 {
-"from": 69,
-"name": "Jayden Crane",
-"school": "Archbishop Riordan",
-"to": 71
+"from": 92,
+"name": "Charlie Walsh",
+"school": "Junipero Serra",
+"to": 93
+},
+{
+"from": 53,
+"name": "Andrew Takapautolo",
+"school": "Junipero Serra",
+"to": 54
+},
+{
+"from": 75,
+"name": "Malakai Taufoou",
+"school": "Junipero Serra",
+"to": 76
 },
 {
 "from": 55,
-"name": "Eddie Langi",
-"school": "Archbishop Riordan",
-"to": 53
+"name": "Kristian Santos",
+"school": "King's Academy",
+"to": 56
 },
 {
-"from": 73,
-"name": "David Eriksson",
-"school": "Archbishop Riordan",
-"to": 72
-},
-{
-"from": 81,
-"name": "Aiden Manu",
-"school": "Archbishop Riordan",
-"to": 80
-},
-{
-"from": 91,
-"name": "Jahaziel Tua",
-"school": "Archbishop Riordan",
-"to": 90
+"from": 67,
+"name": "Ryan Miller",
+"school": "Junipero Serra",
+"to": 68
 }
 ],
 "n99": 6,
-"new_players": 1514,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.51,
 "players": 4510,
+"unlabeled_non11": [],
+"week": 16
+},
+"co-denver": {
+"cap99": 10,
+"estimated": 1263,
+"estimated_pct": 25.4,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 50,
+"name": "Carter Mink",
+"school": "Ralston Valley",
+"to": 55
+},
+{
+"from": 46,
+"name": "Elijah Steinfeldt",
+"school": "Conifer",
+"to": 50
+},
+{
+"from": 52,
+"name": "Brodie Sproveri",
+"school": "Horizon",
+"to": 56
+},
+{
+"from": 50,
+"name": "Jack Barry",
+"school": "Cherry Creek",
+"to": 54
+},
+{
+"from": 50,
+"name": "Lars Jergensen",
+"school": "Ralston Valley",
+"to": 54
+}
+],
+"n99": 8,
+"new_players": 0,
+"non11_schools": [
+"Clear Creek",
+"Deer Trail",
+"Front Range Christian"
+],
+"pct95": 0.64,
+"players": 4979,
+"unlabeled_non11": [],
+"week": 16
+},
+"co-northern": {
+"cap99": 6,
+"estimated": 644,
+"estimated_pct": 24.8,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 60,
+"name": "Nathan Rasmusson",
+"school": "Greeley Central",
+"to": 50
+},
+{
+"from": 58,
+"name": "Tevin Lewis",
+"school": "Frederick",
+"to": 49
+},
+{
+"from": 60,
+"name": "Hunter Ryan",
+"school": "Skyline",
+"to": 53
+},
+{
+"from": 61,
+"name": "Hayden Tabolt",
+"school": "Niwot",
+"to": 54
+},
+{
+"from": 47,
+"name": "Carter Nevarez",
+"school": "University",
+"to": 54
+}
+],
+"n99": 4,
+"new_players": 0,
+"non11_schools": [
+"Akron",
+"Bethune",
+"Briggsdale",
+"Caliche",
+"Estes Park",
+"Flagler",
+"Fleming",
+"Gilpin County",
+"Haxtun",
+"Idalia",
+"Justice",
+"Lyons",
+"Merino",
+"North Park",
+"Otis",
+"Peetz",
+"Prairie",
+"Sedgwick County",
+"Stratton",
+"Weldon Valley"
+],
+"pct95": 0.65,
+"players": 2602,
+"unlabeled_non11": [],
+"week": 16
+},
+"co-southern": {
+"cap99": 5,
+"estimated": 480,
+"estimated_pct": 22.4,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 58,
+"name": "Cole Nauta",
+"school": "Elizabeth",
+"to": 49
+},
+{
+"from": 54,
+"name": "Brayden Glass",
+"school": "Elizabeth",
+"to": 46
+},
+{
+"from": 54,
+"name": "Kenton Tallent",
+"school": "Cheyenne Mountain",
+"to": 47
+},
+{
+"from": 61,
+"name": "Calen Corcoran",
+"school": "Falcon",
+"to": 54
+},
+{
+"from": 63,
+"name": "LaMajai Jones",
+"school": "Fountain-Fort Carson",
+"to": 57
+}
+],
+"n99": 4,
+"new_players": 0,
+"non11_schools": [
+"Branson/Kim",
+"Calhan",
+"Cheraw",
+"Cheyenne Wells",
+"Crowley County",
+"Custer County",
+"Eads",
+"Elbert",
+"Fowler",
+"Genoa-Hugo",
+"Granada",
+"Hanover",
+"Hoehne",
+"Holly",
+"Kiowa",
+"La Veta",
+"Las Animas",
+"Manzanola",
+"McClave",
+"Miami-Yoder",
+"Primero",
+"Rocky Ford",
+"Sierra Grande",
+"Simla",
+"Springfield",
+"St. Mary's",
+"Walsenburg",
+"Walsh",
+"Wiley"
+],
+"pct95": 0.75,
+"players": 2145,
+"unlabeled_non11": [],
+"week": 16
+},
+"co-western": {
+"cap99": 4,
+"estimated": 475,
+"estimated_pct": 25.9,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 51,
+"name": "Eric Pariseau",
+"school": "Montrose",
+"to": 57
+},
+{
+"from": 52,
+"name": "Chase Massey",
+"school": "Canon City",
+"to": 58
+},
+{
+"from": 51,
+"name": "Truman Lee",
+"school": "Ignacio",
+"to": 57
+},
+{
+"from": 53,
+"name": "Hank Connolly",
+"school": "Buena Vista",
+"to": 47
+},
+{
+"from": 94,
+"name": "Harrison Williams",
+"school": "Bayfield",
+"to": 99
+}
+],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [
+"Antonito",
+"Center",
+"Del Norte",
+"Dolores",
+"Hayden",
+"Lake County",
+"Mancos",
+"Mountain Valley",
+"Norwood",
+"Plateau Valley",
+"Rangely",
+"Sanford",
+"Sargent/Sangre de Cristo",
+"Soroco",
+"South Park",
+"Vail Christian",
+"West Grand"
+],
+"pct95": 0.49,
+"players": 1831,
+"unlabeled_non11": [],
+"week": 16
+},
+"ct-connecticut": {
+"cap99": 15,
+"estimated": 1734,
+"estimated_pct": 24.3,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 59,
+"name": "Dylan Buschmann",
+"school": "New Canaan",
+"to": 60
+},
+{
+"from": 64,
+"name": "Nathan Velez",
+"school": "Bristol Eastern",
+"to": 63
+},
+{
+"from": 81,
+"name": "Toby Blackhawk",
+"school": "Hamden Hall Country Day",
+"to": 80
+},
+{
+"from": 66,
+"name": "Jariel Flores",
+"school": "Enfield",
+"to": 65
+},
+{
+"from": 80,
+"name": "Kaiden Tompkins",
+"school": "St. Luke's",
+"to": 79
+}
+],
+"n99": 9,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.48,
+"players": 7130,
+"unlabeled_non11": [],
+"week": 17
+},
+"dc-district-of-columbia": {
+"cap99": 3,
+"estimated": 263,
+"estimated_pct": 25.9,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 68,
+"name": "Darrin Richardson Jr",
+"school": "Friendship Collegiate Academy",
+"to": 71
+},
+{
+"from": 64,
+"name": "Rajah Johnson",
+"school": "Friendship Collegiate Academy",
+"to": 66
+},
+{
+"from": 77,
+"name": "Jedidiah Cook",
+"school": "Friendship Collegiate Academy",
+"to": 79
+},
+{
+"from": 69,
+"name": "Kaden Christian",
+"school": "Jackson-Reed",
+"to": 68
+},
+{
+"from": 80,
+"name": "Robert Coleman",
+"school": "Archbishop Carroll",
+"to": 81
+}
+],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [
+"Model Secondary School for the Deaf"
+],
+"pct95": 0.39,
+"players": 1016,
+"unlabeled_non11": [],
+"week": 16
+},
+"de-delaware": {
+"cap99": 4,
+"estimated": 461,
+"estimated_pct": 29.1,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.63,
+"players": 1585,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -249,14 +835,38 @@
 "min": 45,
 "movers": [
 {
-"from": 60,
-"name": "Michael Ceville-Rogers",
-"school": "Vero Beach",
-"to": 58
+"from": 91,
+"name": "Jayvon Funnye",
+"school": "Lake Howell",
+"to": 92
+},
+{
+"from": 84,
+"name": "KY'MANI FILS-AMIE",
+"school": "The First Academy",
+"to": 83
+},
+{
+"from": 61,
+"name": "Jason Arroyo",
+"school": "Crescent City",
+"to": 62
+},
+{
+"from": 67,
+"name": "Matthew Miele",
+"school": "Olympia",
+"to": 66
+},
+{
+"from": 91,
+"name": "Ta'Mauri Collins",
+"school": "Tavares",
+"to": 90
 }
 ],
 "n99": 10,
-"new_players": 1765,
+"new_players": 0,
 "non11_schools": [
 "Calvary Chapel Academy",
 "City of Life Christian Academy",
@@ -279,9 +889,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 62,
+"name": "Nico Periche",
+"school": "Palmetto Ridge",
+"to": 61
+},
+{
+"from": 58,
+"name": "Aviyon Brown",
+"school": "McLaughlin",
+"to": 59
+},
+{
+"from": 74,
+"name": "Jax Joseph",
+"school": "North Port",
+"to": 75
+},
+{
+"from": 56,
+"name": "Armarian Gilchrist",
+"school": "North Port",
+"to": 57
+},
+{
+"from": 74,
+"name": "Cayden Gould",
+"school": "IMG Academy",
+"to": 75
+}
+],
 "n99": 14,
-"new_players": 2268,
+"new_players": 0,
 "non11_schools": [
 "Academy at the Lakes",
 "Bell Creek Academy",
@@ -307,9 +948,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 78,
+"name": "Carlos Nedd",
+"school": "Mandarin",
+"to": 77
+},
+{
+"from": 53,
+"name": "Keylan Clanton",
+"school": "Tate",
+"to": 54
+},
+{
+"from": 64,
+"name": "Tyjuan Butler",
+"school": "Escambia",
+"to": 63
+},
+{
+"from": 71,
+"name": "Graham Williams",
+"school": "Milton",
+"to": 70
+},
+{
+"from": 62,
+"name": "Clarence Dunn",
+"school": "Escambia",
+"to": 61
+}
+],
 "n99": 12,
-"new_players": 2294,
+"new_players": 0,
 "non11_schools": [
 "Cornerstone Academy",
 "Countryside Christian",
@@ -333,9 +1005,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 72,
+"name": "Mason Gibson",
+"school": "King's Academy",
+"to": 73
+},
+{
+"from": 54,
+"name": "Kai Pantoja",
+"school": "Pine Crest",
+"to": 53
+},
+{
+"from": 81,
+"name": "Jere'Miah Celian",
+"school": "Dr. Joaquin Garcia",
+"to": 82
+},
+{
+"from": 71,
+"name": "Javarius Thompson",
+"school": "True North Classical Academy",
+"to": 70
+},
+{
+"from": 73,
+"name": "Kyle Johnson",
+"school": "American",
+"to": 74
+}
+],
 "n99": 10,
-"new_players": 2046,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.55,
 "players": 6603,
@@ -353,38 +1056,38 @@
 "min": 45,
 "movers": [
 {
-"from": 65,
-"name": "Lithia Springs Highlights",
-"school": "Lithia Springs",
-"to": 61
+"from": 78,
+"name": "Joey Martino",
+"school": "Milton",
+"to": 76
+},
+{
+"from": 59,
+"name": "Antonio Redmon",
+"school": "Buford",
+"to": 57
+},
+{
+"from": 53,
+"name": "Harrison Sutton",
+"school": "Milton",
+"to": 52
+},
+{
+"from": 74,
+"name": "Aaron Goode",
+"school": "Tucker",
+"to": 75
 },
 {
 "from": 62,
-"name": "Evan Manley",
-"school": "Buford",
-"to": 64
-},
-{
-"from": 61,
 "name": "Tyree Harris",
 "school": "KIPP Atlanta Collegiate",
-"to": 62
-},
-{
-"from": 50,
-"name": "Aiden Chism",
-"school": "Carrollton",
-"to": 51
-},
-{
-"from": 75,
-"name": "Steve Hannon",
-"school": "Sandy Creek",
-"to": 74
+"to": 61
 }
 ],
 "n99": 15,
-"new_players": 4942,
+"new_players": 0,
 "non11_schools": [
 "Central Christian",
 "Community Christian",
@@ -419,38 +1122,38 @@
 "min": 45,
 "movers": [
 {
-"from": 55,
-"name": "Joshua Sullivan",
-"school": "The King's Academy",
-"to": 56
+"from": 46,
+"name": "Desean Thomas",
+"school": "Jordan",
+"to": 45
 },
 {
-"from": 53,
-"name": "Bryce Chancey",
-"school": "Burke County",
-"to": 52
-},
-{
-"from": 78,
-"name": "Glen Harris",
-"school": "Johnson County",
-"to": 77
-},
-{
-"from": 52,
-"name": "Malachi Copeland",
+"from": 54,
+"name": "Andrew Turner",
 "school": "Westminster Schools of Augusta",
 "to": 53
 },
 {
-"from": 45,
-"name": "Braylen McKinney",
-"school": "Burke County",
-"to": 46
+"from": 70,
+"name": "Dylan Lamb",
+"school": "Bleckley County",
+"to": 69
+},
+{
+"from": 56,
+"name": "Joshua Sullivan",
+"school": "The King's Academy",
+"to": 55
+},
+{
+"from": 56,
+"name": "HAYDEN WILLIAMSON",
+"school": "Central Fellowship Christian Academy",
+"to": 55
 }
 ],
 "n99": 9,
-"new_players": 2280,
+"new_players": 0,
 "non11_schools": [
 "Augusta Eagles",
 "Coastal HomeSchool",
@@ -477,32 +1180,38 @@
 "min": 45,
 "movers": [
 {
-"from": 65,
-"name": "Brantley Dutton",
-"school": "Pinewood Christian",
-"to": 64
-},
-{
-"from": 77,
-"name": "Troy Graham",
+"from": 84,
+"name": "Jeffrey Armstrong",
 "school": "Bethesda Academy",
-"to": 78
+"to": 87
 },
 {
-"from": 62,
-"name": "Andrew Snipes",
-"school": "Pinewood Christian",
-"to": 63
-},
-{
-"from": 67,
-"name": "Kamond Young",
+"from": 74,
+"name": "Dezrin Davis",
 "school": "Bethesda Academy",
-"to": 68
+"to": 77
+},
+{
+"from": 84,
+"name": "Mell Flowers",
+"school": "Bethesda Academy",
+"to": 87
+},
+{
+"from": 85,
+"name": "MJ Scott",
+"school": "Bethesda Academy",
+"to": 87
+},
+{
+"from": 56,
+"name": "Blake Moyer",
+"school": "Bethesda Academy",
+"to": 54
 }
 ],
 "n99": 3,
-"new_players": 1177,
+"new_players": 0,
 "non11_schools": [
 "David Emanuel Academy",
 "Vidalia Heritage Academy"
@@ -519,9 +1228,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 94,
+"name": "Athens Davenport",
+"school": "Cartersville",
+"to": 95
+},
+{
+"from": 50,
+"name": "Grayson Warmack",
+"school": "Cartersville",
+"to": 51
+},
+{
+"from": 59,
+"name": "Madoxx Oxx Davis",
+"school": "Cartersville",
+"to": 58
+},
+{
+"from": 81,
+"name": "Brayden Doss",
+"school": "Cartersville",
+"to": 82
+},
+{
+"from": 54,
+"name": "Rye Kelly",
+"school": "Johnson",
+"to": 55
+}
+],
 "n99": 5,
-"new_players": 1895,
+"new_players": 0,
 "non11_schools": [
 "Fideles Christian",
 "Horizon Christian Academy",
@@ -530,7 +1270,7 @@
 "Pinecrest Academy",
 "Unity Christian"
 ],
-"pct95": 0.43,
+"pct95": 0.46,
 "players": 4373,
 "unlabeled_non11": [],
 "week": 16
@@ -544,7 +1284,7 @@
 "min": 45,
 "movers": [],
 "n99": 0,
-"new_players": 236,
+"new_players": 0,
 "non11_schools": [
 "Baker County",
 "Grace Christian Academy",
@@ -562,9 +1302,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 82,
+"name": "Gary Pringle",
+"school": "Thomas County Central",
+"to": 81
+},
+{
+"from": 88,
+"name": "Deandra Andrews",
+"school": "Thomas County Central",
+"to": 87
+},
+{
+"from": 59,
+"name": "Dalton Sarro",
+"school": "Appling County",
+"to": 58
+},
+{
+"from": 63,
+"name": "Aidan McPherson",
+"school": "Thomas County Central",
+"to": 62
+},
+{
+"from": 87,
+"name": "Jordan McNeil",
+"school": "Thomas County Central",
+"to": 88
+}
+],
 "n99": 3,
-"new_players": 1005,
+"new_players": 0,
 "non11_schools": [
 "Citizens Christian Academy",
 "Crisp Academy",
@@ -575,6 +1346,137 @@
 "players": 2556,
 "unlabeled_non11": [],
 "week": 16
+},
+"hi-hawaii": {
+"cap99": 4,
+"estimated": 452,
+"estimated_pct": 24.0,
+"guards": {
+"games outside the season": 33
+},
+"max": 98,
+"min": 45,
+"movers": [],
+"n99": 0,
+"new_players": 0,
+"non11_schools": [
+"Lanai",
+"Molokai"
+],
+"pct95": 0.16,
+"players": 1886,
+"unlabeled_non11": [],
+"week": 15
+},
+"ia-central": {
+"cap99": 3,
+"estimated": 477,
+"estimated_pct": 33.6,
+"guards": {},
+"max": 96,
+"min": 45,
+"movers": [],
+"n99": 0,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.07,
+"players": 1421,
+"unlabeled_non11": [],
+"week": 14
+},
+"ia-east": {
+"cap99": 4,
+"estimated": 284,
+"estimated_pct": 16.8,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"English Valleys",
+"H-L-V",
+"Iowa Valley",
+"Montezuma",
+"Moravia",
+"WACO"
+],
+"pct95": 0.06,
+"players": 1689,
+"unlabeled_non11": [],
+"week": 14
+},
+"ia-northeast": {
+"cap99": 3,
+"estimated": 315,
+"estimated_pct": 29.5,
+"guards": {},
+"max": 94,
+"min": 45,
+"movers": [],
+"n99": 0,
+"new_players": 0,
+"non11_schools": [
+"Dunkerton",
+"Gladbrook-Reinbeck",
+"Janesville",
+"Tripoli",
+"Turkey Valley"
+],
+"pct95": 0.0,
+"players": 1069,
+"unlabeled_non11": [],
+"week": 13
+},
+"ia-northwest": {
+"cap99": 3,
+"estimated": 370,
+"estimated_pct": 29.6,
+"guards": {},
+"max": 94,
+"min": 45,
+"movers": [],
+"n99": 0,
+"new_players": 0,
+"non11_schools": [
+"Coon Rapids-Bayard",
+"Harris-Lake Park",
+"Kingsley-Pierson",
+"Newell-Fonda",
+"North Union",
+"St. Mary's",
+"West Bend-Mallard"
+],
+"pct95": 0.0,
+"players": 1249,
+"unlabeled_non11": [],
+"week": 14
+},
+"ia-southwest": {
+"cap99": 2,
+"estimated": 148,
+"estimated_pct": 19.0,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"Audubon",
+"Bedford",
+"CAM",
+"Griswold",
+"Lenox",
+"Murray",
+"Sidney",
+"Woodbine"
+],
+"pct95": 0.13,
+"players": 777,
+"unlabeled_non11": [],
+"week": 13
 },
 "id-idaho": {
 "cap99": 9,
@@ -628,82 +1530,718 @@
 "Watersprings",
 "Wilder"
 ],
-"pct95": 0.61,
-"players": 4297,
+"pct95": 0.6,
+"players": 4311,
 "unlabeled_non11": [],
 "week": 15
 },
-"il-illinois": {
-"cap99": 41,
-"estimated": 4752,
-"estimated_pct": 23.5,
+"in-central": {
+"cap99": 10,
+"estimated": 558,
+"estimated_pct": 11.7,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [
 {
-"from": 49,
-"name": "J'Leon Jones",
-"school": "Grant Community",
-"to": 47
+"from": 52,
+"name": "Noah Pope",
+"school": "Riverton Parke",
+"to": 46
 },
 {
-"from": 66,
-"name": "Garrett Holmes",
-"school": "Mercer County",
-"to": 67
+"from": 57,
+"name": "Tygun Burnett",
+"school": "North Central",
+"to": 51
 },
 {
-"from": 59,
-"name": "Lane Shevlin",
-"school": "Waterloo",
+"from": 61,
+"name": "Andrew Manuel",
+"school": "North Central",
+"to": 55
+},
+{
+"from": 52,
+"name": "Kash Jeffries",
+"school": "Parke Heritage",
+"to": 46
+},
+{
+"from": 53,
+"name": "Mian Burdette",
+"school": "Mississinewa",
+"to": 48
+}
+],
+"n99": 7,
+"new_players": 0,
+"non11_schools": [
+"Dugger Union",
+"Wabash"
+],
+"pct95": 0.63,
+"players": 4754,
+"unlabeled_non11": [],
+"week": 15
+},
+"in-indianapolis": {
+"cap99": 10,
+"estimated": 746,
+"estimated_pct": 15.3,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 51,
+"name": "Lane Rose",
+"school": "Western Boone",
 "to": 58
 },
 {
+"from": 51,
+"name": "Julian Banks",
+"school": "North Central",
+"to": 58
+},
+{
+"from": 52,
+"name": "Jason Woods",
+"school": "Lawrence Central",
+"to": 59
+},
+{
+"from": 50,
+"name": "Tyler Welch",
+"school": "Center Grove",
+"to": 57
+},
+{
+"from": 52,
+"name": "Zac Cross",
+"school": "Plainfield",
+"to": 59
+}
+],
+"n99": 6,
+"new_players": 0,
+"non11_schools": [
+"Greenwood Christian Academy",
+"Indiana School for the Deaf",
+"Morristown",
+"Waldron"
+],
+"pct95": 0.51,
+"players": 4874,
+"unlabeled_non11": [],
+"week": 15
+},
+"in-north": {
+"cap99": 5,
+"estimated": 328,
+"estimated_pct": 15.2,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 46,
+"name": "Lucas Enyart",
+"school": "Rochester",
+"to": 60
+},
+{
+"from": 46,
+"name": "Clay Lawson",
+"school": "Plymouth",
+"to": 60
+},
+{
 "from": 47,
-"name": "Zane Luth",
-"school": "Breese Central",
+"name": "Kanyn Diemer",
+"school": "Goshen",
+"to": 61
+},
+{
+"from": 46,
+"name": "Eric Riddle",
+"school": "NorthWood",
+"to": 59
+},
+{
+"from": 46,
+"name": "Bentley Huff",
+"school": "Knox",
+"to": 59
+}
+],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.46,
+"players": 2152,
+"unlabeled_non11": [],
+"week": 15
+},
+"in-northeast": {
+"cap99": 5,
+"estimated": 348,
+"estimated_pct": 15.0,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 61,
+"name": "Brant Morgan",
+"school": "Central Noble",
+"to": 53
+},
+{
+"from": 53,
+"name": "Corbin Dempsey",
+"school": "Carroll",
+"to": 46
+},
+{
+"from": 58,
+"name": "Alejandro Rodas",
+"school": "Bluffton",
+"to": 51
+},
+{
+"from": 46,
+"name": "Braylon Knox",
+"school": "Garrett",
+"to": 52
+},
+{
+"from": 52,
+"name": "Noah Stoops",
+"school": "Woodlan",
+"to": 58
+}
+],
+"n99": 4,
+"new_players": 0,
+"non11_schools": [
+"Tri-State Crusaders"
+],
+"pct95": 0.52,
+"players": 2326,
+"unlabeled_non11": [],
+"week": 15
+},
+"in-northwest": {
+"cap99": 5,
+"estimated": 277,
+"estimated_pct": 12.5,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 62,
+"name": "AJ Sojka",
+"school": "Andrean",
+"to": 46
+},
+{
+"from": 62,
+"name": "Mason Adree",
+"school": "Griffith",
 "to": 48
 },
 {
-"from": 65,
-"name": "Daylen Harris",
-"school": "Richards (Chicago)",
-"to": 66
+"from": 63,
+"name": "Jax Dye",
+"school": "Hammond Bishop Noll",
+"to": 51
+},
+{
+"from": 83,
+"name": "Dylan Bisacchi",
+"school": "Lowell",
+"to": 92
+},
+{
+"from": 57,
+"name": "Ayden Michalak",
+"school": "Hobart",
+"to": 49
 }
 ],
-"n99": 24,
-"new_players": 8597,
+"n99": 3,
+"new_players": 0,
 "non11_schools": [
-"Ashton-Franklin Center",
-"Biggsville West Central",
-"Blue Ridge/DeLand-Weldon",
-"Bushnell-Prairie City",
-"Cerro Gordo/Bement",
-"Christian Life/Keith Country Day",
-"Flanagan/Woodland",
-"Galva",
-"Hiawatha",
-"Hutsonville/Palestine",
-"Martinsville",
-"Meridian (Macon)",
-"Metro-East Lutheran",
-"Oblong",
-"Pawnee/Lincolnwood",
-"Ridgewood [AlWood/Cambridge]",
-"Schlarman",
-"South Beloit",
-"South Fork/Edinburg/Morrisonville",
-"St. Anne/Donovan",
-"St. Thomas More",
-"Unity Christian/Mt. Pulaski",
-"West Carroll",
-"West Prairie/Southeastern"
+"South Newton"
 ],
-"pct95": 0.51,
-"players": 20203,
+"pct95": 0.5,
+"players": 2219,
 "unlabeled_non11": [],
 "week": 15
+},
+"in-south": {
+"cap99": 10,
+"estimated": 527,
+"estimated_pct": 11.2,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 57,
+"name": "Max Johnson",
+"school": "Columbus North",
+"to": 47
+},
+{
+"from": 60,
+"name": "Cole Leischner",
+"school": "Washington",
+"to": 52
+},
+{
+"from": 57,
+"name": "Isaiah Maglinger",
+"school": "Boonville",
+"to": 51
+},
+{
+"from": 55,
+"name": "Avan Gugel",
+"school": "Paoli",
+"to": 49
+},
+{
+"from": 51,
+"name": "Corbin Ponder",
+"school": "Salem",
+"to": 46
+}
+],
+"n99": 6,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.57,
+"players": 4704,
+"unlabeled_non11": [],
+"week": 15
+},
+"ks-kansas-city": {
+"cap99": 5,
+"estimated": 628,
+"estimated_pct": 27.9,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.53,
+"players": 2247,
+"unlabeled_non11": [],
+"week": 15
+},
+"ks-northeast": {
+"cap99": 5,
+"estimated": 650,
+"estimated_pct": 31.7,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [
+"Axtell",
+"Blue Valley",
+"Cair Paravel",
+"Hanover",
+"Hartford",
+"Linn",
+"Lyndon",
+"Marais des Cygnes Valley",
+"Wakefield"
+],
+"pct95": 0.59,
+"players": 2048,
+"unlabeled_non11": [],
+"week": 15
+},
+"ks-southeast": {
+"cap99": 3,
+"estimated": 373,
+"estimated_pct": 28.5,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [
+"Altoona-Midway",
+"Chetopa",
+"Crest",
+"Erie",
+"Lebo",
+"Madison/Hamilton",
+"Marmaton Valley",
+"Oswego",
+"Pleasanton",
+"Southeast",
+"Southern Coffey County",
+"West Elk",
+"Yates Center"
+],
+"pct95": 0.53,
+"players": 1311,
+"unlabeled_non11": [],
+"week": 14
+},
+"ks-western": {
+"cap99": 4,
+"estimated": 448,
+"estimated_pct": 23.9,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [
+"Ashland",
+"Brewster",
+"Bucklin",
+"Clifton-Clyde",
+"Decatur Community",
+"Dighton",
+"Ellis",
+"Goessel",
+"Golden Plains",
+"Greeley County",
+"Herington",
+"Hill City",
+"Hodgeman County",
+"Hoxie",
+"Ingalls",
+"Kinsley",
+"Kiowa County",
+"LaCrosse",
+"Lakeside",
+"Lincoln",
+"Logan",
+"Meade",
+"Minneola",
+"Oakley",
+"Osborne",
+"Otis-Bison",
+"Palco",
+"Pawnee Heights",
+"Peabody-Burns",
+"Pike Valley",
+"Rawlins County",
+"Rock Hills",
+"Satanta",
+"Solomon",
+"Spearville",
+"St. Francis",
+"St. John's/Tipton Catholic",
+"Stanton County",
+"Tescott",
+"Thunder Ridge",
+"Trego",
+"Triplains",
+"Weskan",
+"Western Plains",
+"Wheatland-Grinnell",
+"Wichita County"
+],
+"pct95": 0.48,
+"players": 1875,
+"unlabeled_non11": [
+"Sublette"
+],
+"week": 14
+},
+"ks-wichita": {
+"cap99": 6,
+"estimated": 676,
+"estimated_pct": 25.3,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [
+"Argonia/Attica",
+"Cedar Vale/Dexter",
+"Central",
+"Central Christian",
+"Chase",
+"Chase County",
+"Cunningham",
+"Fairfield",
+"Flinthills",
+"Little River",
+"Macksville",
+"Norwich",
+"Oxford",
+"Pretty Prairie",
+"Sedan",
+"Skyline",
+"South Barber",
+"South Central",
+"South Sumner [Caldwell/South Haven]",
+"Stafford",
+"Sunrise Christian Academy",
+"Udall",
+"Wichita Defenders HomeSchool"
+],
+"pct95": 0.49,
+"players": 2675,
+"unlabeled_non11": [],
+"week": 15
+},
+"ky-central": {
+"cap99": 4,
+"estimated": 504,
+"estimated_pct": 29.2,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 67,
+"name": "Wade Crain",
+"school": "Washington County",
+"to": 51
+},
+{
+"from": 67,
+"name": "Sawyer Darnell",
+"school": "Western Hills",
+"to": 51
+},
+{
+"from": 62,
+"name": "Dax Humes",
+"school": "Bethlehem",
+"to": 48
+},
+{
+"from": 58,
+"name": "Christian Hart",
+"school": "Washington County",
+"to": 46
+},
+{
+"from": 75,
+"name": "Brady Matherly",
+"school": "Bethlehem",
+"to": 64
+}
+],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.23,
+"players": 1724,
+"unlabeled_non11": [],
+"week": 15
+},
+"ky-eastern": {
+"cap99": 3,
+"estimated": 281,
+"estimated_pct": 24.3,
+"guards": {
+"games outside the season": 25
+},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 47,
+"name": "Weston Tackett",
+"school": "Betsy Layne",
+"to": 61
+},
+{
+"from": 46,
+"name": "Nehemiah Honaker",
+"school": "McCreary Central",
+"to": 57
+},
+{
+"from": 62,
+"name": "Cameron Cross",
+"school": "Rowan County",
+"to": 51
+},
+{
+"from": 49,
+"name": "Ian Hall",
+"school": "Fairview",
+"to": 60
+},
+{
+"from": 48,
+"name": "Seth Fyffe",
+"school": "Johnson Central",
+"to": 59
+}
+],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.26,
+"players": 1155,
+"unlabeled_non11": [],
+"week": 16
+},
+"ky-louisville": {
+"cap99": 3,
+"estimated": 282,
+"estimated_pct": 19.7,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 54,
+"name": "Tristin Dowlen",
+"school": "Holy Cross",
+"to": 69
+},
+{
+"from": 62,
+"name": "Colt Abbott",
+"school": "Ballard",
+"to": 49
+},
+{
+"from": 61,
+"name": "Colton King",
+"school": "Holy Cross",
+"to": 73
+},
+{
+"from": 66,
+"name": "Will Stewart",
+"school": "St. Xavier",
+"to": 78
+},
+{
+"from": 64,
+"name": "Jackson Pritts",
+"school": "DuPont Manual",
+"to": 52
+}
+],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.21,
+"players": 1431,
+"unlabeled_non11": [],
+"week": 16
+},
+"ky-northern": {
+"cap99": 3,
+"estimated": 362,
+"estimated_pct": 32.2,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 51,
+"name": "Tristan Parsons",
+"school": "Walton-Verona",
+"to": 62
+},
+{
+"from": 48,
+"name": "Tashawn Temple",
+"school": "Newport",
+"to": 58
+},
+{
+"from": 53,
+"name": "Bracken King",
+"school": "Harrison County",
+"to": 63
+},
+{
+"from": 62,
+"name": "Carter Manning",
+"school": "Highlands",
+"to": 54
+},
+{
+"from": 51,
+"name": "Carter Manning",
+"school": "Highlands",
+"to": 59
+}
+],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.53,
+"players": 1125,
+"unlabeled_non11": [],
+"week": 16
+},
+"ky-western": {
+"cap99": 4,
+"estimated": 373,
+"estimated_pct": 19.7,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 64,
+"name": "Levi Green",
+"school": "Henderson County",
+"to": 56
+},
+{
+"from": 62,
+"name": "Jackson Stephano",
+"school": "Barren County",
+"to": 54
+},
+{
+"from": 59,
+"name": "Ayden Fountain",
+"school": "Owensboro",
+"to": 51
+},
+{
+"from": 61,
+"name": "Gary Stevens",
+"school": "Barren County",
+"to": 53
+},
+{
+"from": 61,
+"name": "Michael P Crowe Iii",
+"school": "Bowling Green",
+"to": 53
+}
+],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.32,
+"players": 1889,
+"unlabeled_non11": [],
+"week": 16
 },
 "la-city": {
 "cap99": 7,
@@ -714,178 +2252,1334 @@
 "min": 45,
 "movers": [],
 "n99": 5,
-"new_players": 1083,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.52,
 "players": 3452,
 "unlabeled_non11": [],
 "week": 16
 },
-"la-louisiana": {
-"cap99": 24,
-"estimated": 3212,
-"estimated_pct": 26.8,
+"ma-massachusetts": {
+"cap99": 16,
+"estimated": 1654,
+"estimated_pct": 20.8,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [
 {
-"from": 64,
-"name": "Jakobe Collins",
-"school": "Neville",
-"to": 63
+"from": 84,
+"name": "Caden Smith",
+"school": "Central Catholic",
+"to": 86
 },
 {
 "from": 64,
-"name": "Lj Vallot",
-"school": "Westgate",
+"name": "Matthew Driscoll",
+"school": "South Shore Vo-Tech",
 "to": 65
 },
 {
-"from": 52,
-"name": "Mykel Chatman",
-"school": "St. James",
-"to": 53
+"from": 71,
+"name": "Peter Thomas",
+"school": "Central Catholic",
+"to": 72
+},
+{
+"from": 87,
+"name": "Karson Cournoyer",
+"school": "Blackstone-Millville",
+"to": 86
+},
+{
+"from": 70,
+"name": "Aman Messiah",
+"school": "Catholic Memorial",
+"to": 71
+}
+],
+"n99": 5,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.21,
+"players": 7961,
+"unlabeled_non11": [],
+"week": 16
+},
+"ma-prep-schools": {
+"cap99": 2,
+"estimated": 207,
+"estimated_pct": 38.1,
+"guards": {},
+"max": 93,
+"min": 45,
+"movers": [
+{
+"from": 73,
+"name": "Jack Spear",
+"school": "Pingree",
+"to": 76
+},
+{
+"from": 72,
+"name": "Liam Roberts",
+"school": "Pingree",
+"to": 75
+},
+{
+"from": 75,
+"name": "Paul Sullivan",
+"school": "Pingree",
+"to": 72
+},
+{
+"from": 72,
+"name": "Camden Ascenso",
+"school": "Pingree",
+"to": 75
+},
+{
+"from": 76,
+"name": "Colt Downey",
+"school": "Pingree",
+"to": 73
+}
+],
+"n99": 0,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.0,
+"players": 543,
+"unlabeled_non11": [],
+"week": 14
+},
+"md-maryland": {
+"cap99": 17,
+"estimated": 1825,
+"estimated_pct": 22.8,
+"guards": {
+"same name and school, joined": 1
+},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 55,
+"name": "Jasiah Lawrence",
+"school": "Riverdale Baptist",
+"to": 57
 },
 {
 "from": 52,
-"name": "Talan Steib",
-"school": "St. James",
+"name": "Ashton Thompson",
+"school": "Brunswick",
 "to": 53
+},
+{
+"from": 84,
+"name": "Quintin Taylor",
+"school": "Dunbar",
+"to": 85
+},
+{
+"from": 63,
+"name": "Leo Jackson",
+"school": "City College",
+"to": 64
+},
+{
+"from": 63,
+"name": "Jerome Fynn",
+"school": "Magruder",
+"to": 64
+}
+],
+"n99": 12,
+"new_players": 0,
+"non11_schools": [
+"Maryland School for the Deaf"
+],
+"pct95": 0.6,
+"players": 8011,
+"unlabeled_non11": [],
+"week": 16
+},
+"me-maine": {
+"cap99": 4,
+"estimated": 300,
+"estimated_pct": 19.0,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 87,
+"name": "Estevao Lembissa",
+"school": "Biddeford",
+"to": 86
+},
+{
+"from": 71,
+"name": "Owen Simmons",
+"school": "Oceanside",
+"to": 70
+},
+{
+"from": 47,
+"name": "Gavin Corey",
+"school": "Winthrop",
+"to": 48
 },
 {
 "from": 64,
-"name": "Mason Wise",
-"school": "Kaplan",
-"to": 63
+"name": "Dustin Maley",
+"school": "Massabesic",
+"to": 65
+},
+{
+"from": 75,
+"name": "Cole Curtis",
+"school": "Mountain Valley",
+"to": 76
 }
 ],
-"n99": 10,
-"new_players": 7271,
+"n99": 2,
+"new_players": 0,
 "non11_schools": [
-"First Baptist Christian (Lafayette)",
-"John Paul the Great Academy",
-"Midstate Homeschool",
-"Southwest Louisiana HomeSchool"
+"Boothbay",
+"Camden Hills",
+"Cape Elizabeth",
+"Dexter",
+"Ellsworth",
+"Gray-New Gloucester",
+"Lake Region",
+"Maranacook",
+"Mount Desert Island",
+"Mount View",
+"Mt. Ararat",
+"Old Orchard Beach",
+"Old Town",
+"Orono",
+"Sacopee Valley",
+"Spruce Mountain",
+"Stearns",
+"Telstar",
+"Waterville",
+"Yarmouth"
 ],
-"pct95": 0.31,
-"players": 11964,
+"pct95": 0.32,
+"players": 1577,
 "unlabeled_non11": [],
-"week": 16
+"week": 14
 },
-"la-other": {
-"cap99": 1,
-"estimated": 27,
-"estimated_pct": 29.7,
-"guards": {},
-"max": 84,
-"min": 45,
-"movers": [],
-"n99": 0,
-"new_players": 85,
-"non11_schools": [
-"Briarfield Academy",
-"Claiborne Academy",
-"River Oaks",
-"Tallulah Academy"
-],
-"pct95": 0.0,
-"players": 91,
-"unlabeled_non11": [],
-"week": 13
-},
-"mi-michigan": {
-"cap99": 26,
-"estimated": 3641,
-"estimated_pct": 28.4,
+"mn-central": {
+"cap99": 5,
+"estimated": 692,
+"estimated_pct": 29.8,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
-"n99": 14,
-"new_players": 6013,
+"n99": 1,
+"new_players": 0,
 "non11_schools": [
-"Atlanta",
-"Bad Axe",
-"Bangor",
-"Bay City Academy",
-"Bellaire",
-"Bellevue",
-"Brethren",
-"Britton Deerfield",
-"Carsonville-Port Sanilac",
-"Climax-Scotts",
-"Coleman",
-"Deckerville",
-"Erie-Mason",
-"Forest Area",
-"Hale",
-"Hillman",
-"Inland Lakes",
-"Kingston",
-"Marcellus",
-"Mayville",
-"Memphis",
-"Mendon",
-"Merritt Academy",
-"Mio-Au Sable",
-"Montabella",
-"Munising",
-"New Buffalo",
-"North Central",
-"North Huron",
-"Ontonagon",
-"Our Lady of the Lake Catholic",
-"Potterville",
-"Rogers City",
-"Rudyard",
-"Sand Creek",
-"St. Charles",
-"St. Mary Cathedral",
-"St. Patrick",
-"St. Philip Catholic Central",
-"Waldron",
-"Washtenaw Saints",
-"Whittemore-Prescott"
+"Ogilvie",
+"Ortonville"
 ],
-"pct95": 0.45,
-"players": 12816,
+"pct95": 0.13,
+"players": 2319,
+"unlabeled_non11": [],
+"week": 14
+},
+"mn-metro": {
+"cap99": 7,
+"estimated": 846,
+"estimated_pct": 24.6,
+"guards": {
+"games outside the season": 20
+},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.12,
+"players": 3433,
+"unlabeled_non11": [],
+"week": 14
+},
+"mn-northern": {
+"cap99": 2,
+"estimated": 246,
+"estimated_pct": 25.2,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"Clearbrook-Gonvick",
+"Cook County",
+"Cromwell",
+"Fertile-Beltrami",
+"Northome/Kelliher",
+"South Ridge",
+"Underwood"
+],
+"pct95": 0.2,
+"players": 977,
+"unlabeled_non11": [],
+"week": 14
+},
+"mn-southern": {
+"cap99": 4,
+"estimated": 444,
+"estimated_pct": 24.4,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"Alden-Conger",
+"Cedar Mountain",
+"Granada-Huntley-East Chain/Truman",
+"Grand Meadow",
+"Heron Lake-Okabena/Fulda",
+"Houston",
+"Kingsland",
+"Minnesota State Academy for the Deaf",
+"New Ulm Cathedral",
+"Nicollet"
+],
+"pct95": 0.05,
+"players": 1823,
 "unlabeled_non11": [],
 "week": 15
 },
-"nc-north-carolina": {
-"cap99": 43,
-"estimated": 4521,
-"estimated_pct": 21.1,
+"mo-central": {
+"cap99": 5,
+"estimated": 560,
+"estimated_pct": 26.7,
+"guards": {
+"games outside the season": 48
+},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 58,
+"name": "Isaac Howell",
+"school": "Harrisburg",
+"to": 46
+},
+{
+"from": 61,
+"name": "Braylen McGrath",
+"school": "North Callaway",
+"to": 50
+},
+{
+"from": 49,
+"name": "Jackson Link",
+"school": "Westran",
+"to": 57
+},
+{
+"from": 90,
+"name": "Luke Pezley",
+"school": "Hallsville",
+"to": 97
+},
+{
+"from": 46,
+"name": "Kolten Johnson",
+"school": "Knob Noster/Leeton",
+"to": 53
+}
+],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [
+"Appleton City",
+"Northwest",
+"Osceola",
+"Paris",
+"Slater"
+],
+"pct95": 0.43,
+"players": 2099,
+"unlabeled_non11": [],
+"week": 16
+},
+"mo-kansas-city": {
+"cap99": 6,
+"estimated": 573,
+"estimated_pct": 22.7,
+"guards": {
+"games outside the season": 18
+},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 47,
+"name": "Bryan Drochelman",
+"school": "Lee's Summit",
+"to": 61
+},
+{
+"from": 47,
+"name": "Osmin Benitez",
+"school": "Grandview",
+"to": 58
+},
+{
+"from": 52,
+"name": "Logan Bates",
+"school": "Excelsior Springs",
+"to": 62
+},
+{
+"from": 58,
+"name": "JUSTIN CROKA",
+"school": "Butler",
+"to": 49
+},
+{
+"from": 58,
+"name": "Prince Goldsby",
+"school": "Blue Springs South",
+"to": 50
+}
+],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [
+"Concordia",
+"Kansas City East Christian Academy",
+"Northland Christian",
+"Orrick",
+"Rich Hill/Hume",
+"Santa Fe",
+"St. Paul Lutheran",
+"Wellington-Napoleon"
+],
+"pct95": 0.24,
+"players": 2522,
+"unlabeled_non11": [],
+"week": 16
+},
+"mo-north": {
+"cap99": 2,
+"estimated": 181,
+"estimated_pct": 22.0,
+"guards": {
+"games outside the season": 725
+},
+"max": 95,
+"min": 45,
+"movers": [
+{
+"from": 86,
+"name": "Kris O'Neal",
+"school": "Savannah",
+"to": 64
+},
+{
+"from": 61,
+"name": "Carter Chaney",
+"school": "Savannah",
+"to": 48
+},
+{
+"from": 75,
+"name": "Payton Willrich",
+"school": "Maryville",
+"to": 69
+},
+{
+"from": 55,
+"name": "Kash Chellew",
+"school": "Savannah",
+"to": 49
+},
+{
+"from": 53,
+"name": "Damian White",
+"school": "Chillicothe",
+"to": 48
+}
+],
+"n99": 0,
+"new_players": 0,
+"non11_schools": [
+"Albany",
+"Bishop LeBlond",
+"DeKalb",
+"Hardin-Central/Norborne",
+"Keytesville",
+"King City",
+"Knox County",
+"Mound City",
+"Norborne",
+"North Andrew",
+"North Shelby",
+"Pattonsburg",
+"Pattonsburg/North Daviess/Winston",
+"Princeton",
+"Princeton/Newtown-Harris/North Harrison",
+"Rock Port",
+"Schuyler County",
+"South Holt",
+"South Nodaway",
+"St. Joseph Christian",
+"Stanberry",
+"Worth County/Northeast Nodaway"
+],
+"pct95": 0.36,
+"players": 824,
+"unlabeled_non11": [],
+"week": 16
+},
+"mo-southeast": {
+"cap99": 3,
+"estimated": 442,
+"estimated_pct": 33.7,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 70,
+"name": "Braxton Ellis",
+"school": "Ste. Genevieve",
+"to": 85
+},
+{
+"from": 59,
+"name": "Trenton Werner",
+"school": "Ste. Genevieve",
+"to": 46
+},
+{
+"from": 56,
+"name": "Jackson Kelley",
+"school": "Ste. Genevieve",
+"to": 45
+},
+{
+"from": 58,
+"name": "Aaron Gott",
+"school": "Dexter",
+"to": 50
+},
+{
+"from": 56,
+"name": "Barrett Bowers",
+"school": "Ste. Genevieve",
+"to": 48
+}
+],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.15,
+"players": 1312,
+"unlabeled_non11": [],
+"week": 14
+},
+"mo-southwest": {
+"cap99": 5,
+"estimated": 685,
+"estimated_pct": 27.5,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 51,
+"name": "Brooks Lozano",
+"school": "Republic",
+"to": 59
+},
+{
+"from": 49,
+"name": "Aiden Joy",
+"school": "Ozark",
+"to": 56
+},
+{
+"from": 50,
+"name": "Talon Coon",
+"school": "Clever",
+"to": 56
+},
+{
+"from": 52,
+"name": "Lucas Hanks",
+"school": "Ozark",
+"to": 58
+},
+{
+"from": 58,
+"name": "Jaden Mann",
+"school": "Nixa",
+"to": 52
+}
+],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [
+"Greenfield",
+"Jasper",
+"Liberal/Bronaugh"
+],
+"pct95": 0.36,
+"players": 2492,
+"unlabeled_non11": [],
+"week": 14
+},
+"mo-st-louis": {
+"cap99": 7,
+"estimated": 779,
+"estimated_pct": 23.9,
+"guards": {
+"games outside the season": 36
+},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 63,
+"name": "Dalton Sebring",
+"school": "De Smet Jesuit",
+"to": 48
+},
+{
+"from": 64,
+"name": "Gavin Pecoraro",
+"school": "Fox",
+"to": 50
+},
+{
+"from": 60,
+"name": "Kirk Futrell Iii",
+"school": "Vianney",
+"to": 49
+},
+{
+"from": 59,
+"name": "Brayden McGowen",
+"school": "Liberty",
+"to": 49
+},
+{
+"from": 56,
+"name": "Beckham Hirtz",
+"school": "Liberty",
+"to": 47
+}
+],
+"n99": 1,
+"new_players": 57,
+"non11_schools": [],
+"pct95": 0.12,
+"players": 3260,
+"unlabeled_non11": [],
+"week": 16
+},
+"ms-central": {
+"cap99": 11,
+"estimated": 1141,
+"estimated_pct": 22.6,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 57,
+"name": "Hamilton McGee",
+"school": "Washington",
+"to": 50
+},
+{
+"from": 57,
+"name": "Javion Fields",
+"school": "Velma Jackson",
+"to": 50
+},
+{
+"from": 57,
+"name": "Veazey Williams",
+"school": "Madison-Ridgeland Academy",
+"to": 50
+},
+{
+"from": 55,
+"name": "Jaxon Coleman",
+"school": "Enterprise",
+"to": 49
+},
+{
+"from": 57,
+"name": "Mitchell Turner",
+"school": "Louisville",
+"to": 51
+}
+],
+"n99": 7,
+"new_players": 0,
+"non11_schools": [
+"Central Holmes Christian",
+"Christ Covenant",
+"Deer Creek",
+"Faith Christian HomeSchool Academy",
+"Humphreys Academy",
+"Magnolia",
+"Meridian HomeSchool",
+"Newton County Academy",
+"North Sunflower Academy",
+"Russell Christian Academy",
+"SAHE"
+],
+"pct95": 0.56,
+"players": 5042,
+"unlabeled_non11": [],
+"week": 16
+},
+"ms-north": {
+"cap99": 9,
+"estimated": 1076,
+"estimated_pct": 25.5,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 53,
+"name": "Elijah Trimble",
+"school": "Baldwyn",
+"to": 60
+},
+{
+"from": 53,
+"name": "Brayden Goodwin",
+"school": "Charleston",
+"to": 60
+},
+{
+"from": 49,
+"name": "Kindalen Watkins",
+"school": "Houston",
+"to": 56
+},
+{
+"from": 49,
+"name": "Aiden Courville",
+"school": "Hamilton",
+"to": 56
+},
+{
+"from": 49,
+"name": "Andrew Farmer",
+"school": "Lafayette",
+"to": 56
+}
+],
+"n99": 6,
+"new_players": 0,
+"non11_schools": [
+"Calhoun Academy",
+"Delta Academy",
+"Kemper Academy",
+"Tunica Academy",
+"Victory Christian"
+],
+"pct95": 0.52,
+"players": 4214,
+"unlabeled_non11": [],
+"week": 16
+},
+"ms-south": {
+"cap99": 10,
+"estimated": 1250,
+"estimated_pct": 25.8,
+"guards": {
+"same name and school, joined": 1
+},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 59,
+"name": "Cannon Pervel",
+"school": "Poplarville",
+"to": 52
+},
+{
+"from": 57,
+"name": "Brayden Seymour",
+"school": "Vancleave",
+"to": 51
+},
+{
+"from": 56,
+"name": "Jordan Stewart",
+"school": "Brookhaven",
+"to": 50
+},
+{
+"from": 57,
+"name": "Braylon Harris",
+"school": "Stone",
+"to": 51
+},
+{
+"from": 56,
+"name": "Jaylon Magee",
+"school": "Tylertown",
+"to": 50
+}
+],
+"n99": 7,
+"new_players": 0,
+"non11_schools": [
+"Gulf Coast Elite Homeschool",
+"Heritage Christian Academy",
+"Pine Belt",
+"Prentiss Christian"
+],
+"pct95": 0.58,
+"players": 4852,
+"unlabeled_non11": [],
+"week": 16
+},
+"mt-montana": {
+"cap99": 7,
+"estimated": 780,
+"estimated_pct": 23.1,
+"guards": {
+"games outside the season": 76
+},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 5,
+"new_players": 0,
+"non11_schools": [
+"Absarokee",
+"Big Sandy",
+"Box Elder",
+"Cascade",
+"Chester-Joplin-Inverness",
+"Choteau",
+"Culbertson",
+"Darby",
+"Ennis",
+"Highwood",
+"Lambert/Richey",
+"Lame Deer",
+"North Star",
+"North Toole County",
+"Park City",
+"Reed Point/Rapelje",
+"Roy/Winifred",
+"Savage",
+"Scobey/Opheim",
+"Seeley-Swan",
+"Shields Valley",
+"St. Ignatius",
+"Superior",
+"Terry",
+"Twin Bridges",
+"West Yellowstone"
+],
+"pct95": 0.65,
+"players": 3381,
+"unlabeled_non11": [],
+"week": 14
+},
+"nd-north-dakota": {
+"cap99": 3,
+"estimated": 409,
+"estimated_pct": 30.7,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
-"n99": 33,
-"new_players": 5314,
+"n99": 1,
+"new_players": 0,
 "non11_schools": [
-"Arendell Parrott Academy",
-"Bethel Assembly Christian Academy",
-"Cary Christian",
-"Community Christian",
-"Faith Christian (Rocky Mount)",
-"Father Capodanno",
-"Halifax Academy",
-"John Paul II Catholic",
-"Lawrence Academy",
-"Liberty Christian Academy (Richlands)",
-"Northeast Academy",
-"Pungo Christian Academy",
-"Sandhills Classical Christian",
-"St. David's",
-"Wake Christian Academy"
+"Divide County",
+"Drayton",
+"Enderlin",
+"Four Winds",
+"Grant County co-op [Carson/Elgin-New Leipzig]/Flasher",
+"Kidder County",
+"Larimore",
+"Linton/Hazelton-Moffit-Braddock",
+"Midway/Minto",
+"Mohall/Lansford/Sherwood",
+"Napoleon/Gackle-Streeter",
+"St. John",
+"Standing Rock",
+"Towner-Granville-Upham",
+"Westhope/Newburg/Glenburn",
+"Wyndmere/Lidgerwood"
+],
+"pct95": 0.22,
+"players": 1334,
+"unlabeled_non11": [],
+"week": 13
+},
+"ne-lincoln": {
+"cap99": 4,
+"estimated": 435,
+"estimated_pct": 24.5,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 59,
+"name": "Wyatt Hoffman",
+"school": "York",
+"to": 47
+},
+{
+"from": 59,
+"name": "Austin Jensen",
+"school": "Palmyra",
+"to": 48
+},
+{
+"from": 56,
+"name": "Landon Pelster",
+"school": "Seward",
+"to": 46
+},
+{
+"from": 60,
+"name": "Dalton Andersen",
+"school": "Lincoln High",
+"to": 50
+},
+{
+"from": 60,
+"name": "Jaxson Love",
+"school": "Lincoln Northwest",
+"to": 51
+}
+],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [
+"Bruning-Davenport/Shickley",
+"Centennial",
+"Deshler",
+"Diller-Odell",
+"Dorchester",
+"Exeter-Milligan/Friend",
+"Fairbury",
+"Falls City",
+"Freeman",
+"Humboldt-Table Rock-Steinauer",
+"Johnson County Central",
+"Johnson-Brock",
+"Lawrence-Nelson",
+"Lewiston",
+"Lourdes Central Catholic",
+"McCool Junction",
+"Meridian",
+"Nebraska Lutheran",
+"Parkview Christian",
+"Pawnee City",
+"Sacred Heart",
+"Southern",
+"Sterling",
+"Superior",
+"Thayer Central",
+"Tri County"
 ],
 "pct95": 0.62,
-"players": 21388,
-"unlabeled_non11": [
-"Wayne Preparatory Academy"
+"players": 1776,
+"unlabeled_non11": [],
+"week": 13
+},
+"ne-northeast": {
+"cap99": 2,
+"estimated": 286,
+"estimated_pct": 31.2,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 47,
+"name": "Alexis Gonzalez",
+"school": "West Point-Beemer",
+"to": 57
+},
+{
+"from": 53,
+"name": "Johnny Nava",
+"school": "Schuyler",
+"to": 61
+},
+{
+"from": 51,
+"name": "Hank Sokol",
+"school": "Scotus",
+"to": 59
+},
+{
+"from": 88,
+"name": "Hunter Kruse",
+"school": "Battle Creek",
+"to": 96
+},
+{
+"from": 49,
+"name": "Brooks Afrank",
+"school": "Norfolk",
+"to": 56
+}
 ],
-"week": 16
+"n99": 2,
+"new_players": 0,
+"non11_schools": [
+"Aquinas",
+"Archangels Catholic",
+"Bancroft-Rosalie",
+"Bloomfield",
+"Clarkson",
+"Creighton",
+"Crofton",
+"Cross County",
+"David City",
+"East Butler",
+"Elgin/Pope John",
+"Elkhorn Valley",
+"Fullerton",
+"Guardian Angels Central Catholic",
+"Hartington-Newcastle",
+"High Plains",
+"Homer",
+"Howells-Dodge",
+"Humphrey-Lindsay",
+"Laurel-Concord-Coleridge",
+"Leigh",
+"Lutheran High Northeast",
+"Madison",
+"Neligh-Oakdale",
+"Newman Grove/St. Edward",
+"Niobrara/Verdigre",
+"Omaha Nation",
+"Osceola",
+"Pender",
+"Ponca",
+"Randolph",
+"Riverside",
+"Shelby-Rising City",
+"Stanton",
+"Tri County Northeast",
+"Twin River",
+"Wakefield",
+"Walthill",
+"Wausa",
+"Winnebago",
+"Winside",
+"Wisner-Pilger",
+"Wynot"
+],
+"pct95": 0.98,
+"players": 917,
+"unlabeled_non11": [],
+"week": 15
+},
+"ne-omaha": {
+"cap99": 7,
+"estimated": 491,
+"estimated_pct": 15.7,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 50,
+"name": "Jaden Parker",
+"school": "Omaha Westside",
+"to": 57
+},
+{
+"from": 52,
+"name": "Brock Jensen",
+"school": "Louisville",
+"to": 58
+},
+{
+"from": 52,
+"name": "Jacob Ramirez Puc",
+"school": "Bryan",
+"to": 58
+},
+{
+"from": 50,
+"name": "Ozzy Rowsell",
+"school": "Omaha South",
+"to": 55
+},
+{
+"from": 93,
+"name": "Henry Hildebrand",
+"school": "Gretna",
+"to": 88
+}
+],
+"n99": 5,
+"new_players": 0,
+"non11_schools": [
+"Cedar Bluffs",
+"Conestoga",
+"Elmwood-Murdock",
+"Lyons-Decatur Northeast",
+"Mead",
+"Oakland-Craig",
+"Omaha Christian",
+"Scribner-Snyder",
+"Tekamah-Herman",
+"Weeping Water"
+],
+"pct95": 0.64,
+"players": 3122,
+"unlabeled_non11": [],
+"week": 15
+},
+"ne-west": {
+"cap99": 4,
+"estimated": 454,
+"estimated_pct": 24.2,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 63,
+"name": "Jaxon Clocksene",
+"school": "Central City",
+"to": 46
+},
+{
+"from": 69,
+"name": "Blaze Behrens",
+"school": "Broken Bow",
+"to": 61
+},
+{
+"from": 59,
+"name": "Carson Long",
+"school": "Chadron",
+"to": 51
+},
+{
+"from": 55,
+"name": "Dexter Franzen",
+"school": "Broken Bow",
+"to": 48
+},
+{
+"from": 58,
+"name": "Elijah Smith",
+"school": "McCook",
+"to": 51
+}
+],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [
+"Ainsworth",
+"Alma",
+"Amherst",
+"Anselmo-Merna",
+"Ansley/Litchfield",
+"Arapahoe",
+"Arcadia/Loup City",
+"Arthur County",
+"Axtell",
+"Banner County",
+"Bayard",
+"Bertrand",
+"Blue Hill",
+"Boyd County",
+"Brady",
+"Burwell",
+"Cambridge",
+"Central Valley",
+"Centura",
+"Chambers/Wheeler Central",
+"Cody-Kilgore",
+"Crawford",
+"Creek Valley",
+"Dundy County-Stratton",
+"Elba",
+"Elm Creek",
+"Franklin",
+"Garden County",
+"Gibbon",
+"Giltner",
+"Gordon-Rushville",
+"Grand Island Lutheran",
+"Harvard",
+"Hay Springs",
+"Hemingford",
+"Hi-Line [Eustis-Farnam/Elwood]",
+"Hitchcock County",
+"Hyannis",
+"Kenesaw",
+"Kimball",
+"Leyton",
+"Loomis",
+"Maxwell",
+"Maywood/Hayes Center",
+"Medicine Valley",
+"Minatare",
+"Morrill",
+"Mullen",
+"Nebraska Christian",
+"North Central",
+"Overton",
+"Palmer",
+"Paxton",
+"Perkins County",
+"Pleasanton",
+"Potter-Dix",
+"Ravenna",
+"Red Cloud",
+"Sandhills Valley",
+"Sandhills/Thedford",
+"Sandy Creek",
+"Santee",
+"Shelton",
+"Silver Lake",
+"Sioux County",
+"South Loup",
+"South Platte",
+"Southern Valley",
+"Southwest",
+"St. Cecilia",
+"St. Mary's",
+"St. Patrick's",
+"Stuart",
+"Sumner-Eddyville-Miller",
+"Sutherland",
+"Sutton",
+"Twin Loup",
+"Wallace",
+"Wauneta-Palisade",
+"West Holt",
+"Wilcox-Hildreth"
+],
+"pct95": 0.69,
+"players": 1875,
+"unlabeled_non11": [],
+"week": 15
+},
+"nh-new-hampshire": {
+"cap99": 3,
+"estimated": 288,
+"estimated_pct": 23.0,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.16,
+"players": 1251,
+"unlabeled_non11": [],
+"week": 15
+},
+"nm-new-mexico": {
+"cap99": 10,
+"estimated": 1251,
+"estimated_pct": 26.6,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 68,
+"name": "Aiden Woody",
+"school": "Thoreau",
+"to": 67
+},
+{
+"from": 47,
+"name": "Josh Doolittle",
+"school": "Rio Rancho",
+"to": 48
+},
+{
+"from": 77,
+"name": "Gabe Russell",
+"school": "Alamogordo",
+"to": 78
+},
+{
+"from": 62,
+"name": "Christian Phillips",
+"school": "Bloomfield",
+"to": 63
+},
+{
+"from": 48,
+"name": "Nathaniel Tubbs",
+"school": "Goddard",
+"to": 47
+}
+],
+"n99": 7,
+"new_players": 0,
+"non11_schools": [
+"Alamo Navajo",
+"Animas",
+"Clayton",
+"Cloudcroft",
+"Clovis Christian",
+"Dora",
+"Dulce",
+"Escalante",
+"Floyd",
+"Fort Sumner/House",
+"Gateway Christian",
+"Grady",
+"Hagerman/Lake Arthur",
+"Logan",
+"Lordsburg",
+"Magdalena",
+"Melrose",
+"Menaul",
+"Mescalero Apache",
+"Mesilla Valley Christian School",
+"Mountainair",
+"Navajo Pine",
+"New Mexico School for the Deaf",
+"Pine Hill",
+"Questa",
+"Ramah",
+"Reserve",
+"Roy/Mosquero",
+"Tatum"
+],
+"pct95": 0.55,
+"players": 4707,
+"unlabeled_non11": [],
+"week": 15
 },
 "north-coast": {
 "cap99": 11,
@@ -894,9 +3588,16 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 85,
+"name": "Zion Cadet",
+"school": "De La Salle",
+"to": 86
+}
+],
 "n99": 8,
-"new_players": 1380,
+"new_players": 0,
 "non11_schools": [
 "Priory"
 ],
@@ -914,7 +3615,7 @@
 "min": 45,
 "movers": [],
 "n99": 3,
-"new_players": 363,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.65,
 "players": 1857,
@@ -923,21 +3624,27 @@
 },
 "nv-northern": {
 "cap99": 3,
-"estimated": 287,
-"estimated_pct": 19.7,
+"estimated": 286,
+"estimated_pct": 19.6,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [
 {
-"from": 67,
-"name": "Colton Diaz",
+"from": 75,
+"name": "Aaron Zelaya",
 "school": "Pershing County",
-"to": 68
+"to": 74
+},
+{
+"from": 83,
+"name": "Caleb Edgmon",
+"school": "Churchill County",
+"to": 82
 }
 ],
 "n99": 2,
-"new_players": 363,
+"new_players": 0,
 "non11_schools": [
 "Carlin",
 "Eureka",
@@ -963,26 +3670,38 @@
 "min": 45,
 "movers": [
 {
-"from": 53,
-"name": "Khali Harrell",
-"school": "Mater Academy East Las Vegas",
-"to": 54
+"from": 61,
+"name": "Elijah Powe",
+"school": "Las Vegas",
+"to": 60
 },
 {
-"from": 54,
-"name": "Jaylen Stepney",
-"school": "Rancho",
-"to": 53
+"from": 87,
+"name": "Dasean Deayon",
+"school": "Las Vegas",
+"to": 88
 },
 {
-"from": 78,
-"name": "Trent Walker",
+"from": 71,
+"name": "Luis Millan",
+"school": "Las Vegas",
+"to": 72
+},
+{
+"from": 84,
+"name": "Darian Abella",
 "school": "Bishop Gorman",
-"to": 79
+"to": 85
+},
+{
+"from": 68,
+"name": "Damian Relierford",
+"school": "Las Vegas",
+"to": 69
 }
 ],
 "n99": 3,
-"new_players": 590,
+"new_players": 0,
 "non11_schools": [
 "Indian Springs",
 "Laughlin",
@@ -996,22 +3715,6 @@
 "unlabeled_non11": [],
 "week": 14
 },
-"ny-other": {
-"cap99": 4,
-"estimated": 331,
-"estimated_pct": 20.2,
-"guards": {},
-"max": 99,
-"min": 45,
-"movers": [],
-"n99": 3,
-"new_players": 539,
-"non11_schools": [],
-"pct95": 0.49,
-"players": 1641,
-"unlabeled_non11": [],
-"week": 15
-},
 "ny-section-1": {
 "cap99": 3,
 "estimated": 258,
@@ -1021,14 +3724,38 @@
 "min": 45,
 "movers": [
 {
-"from": 65,
-"name": "King Crawford",
+"from": 68,
+"name": "Daquan Smith",
 "school": "Iona Prep",
 "to": 66
+},
+{
+"from": 50,
+"name": "Joakeem Stewart",
+"school": "Iona Prep",
+"to": 48
+},
+{
+"from": 55,
+"name": "Mamadee Sangaray",
+"school": "Iona Prep",
+"to": 53
+},
+{
+"from": 62,
+"name": "Isaac Smith",
+"school": "Fox Lane",
+"to": 61
+},
+{
+"from": 61,
+"name": "Kayden Alvarez",
+"school": "Iona Prep",
+"to": 60
 }
 ],
 "n99": 2,
-"new_players": 778,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.54,
 "players": 1489,
@@ -1044,7 +3771,7 @@
 "min": 45,
 "movers": [],
 "n99": 1,
-"new_players": 715,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.21,
 "players": 957,
@@ -1058,9 +3785,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 91,
+"name": "Kaevon Robinson",
+"school": "Eagle Academy II",
+"to": 92
+},
+{
+"from": 69,
+"name": "Tyler Grayson",
+"school": "Eagle Academy II",
+"to": 68
+},
+{
+"from": 88,
+"name": "Sincere Hester",
+"school": "Eagle Academy II",
+"to": 89
+},
+{
+"from": 68,
+"name": "Amare Jones",
+"school": "Eagle Academy II",
+"to": 69
+},
+{
+"from": 86,
+"name": "Johnathan Stephenson",
+"school": "Eagle Academy II",
+"to": 85
+}
+],
 "n99": 1,
-"new_players": 500,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.26,
 "players": 781,
@@ -1074,9 +3832,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 94,
+"name": "Jamir Thompson",
+"school": "Watervliet/Heatly",
+"to": 93
+},
+{
+"from": 64,
+"name": "Tyler Hooker",
+"school": "Voorheesville",
+"to": 63
+},
+{
+"from": 91,
+"name": "Kam Clarke",
+"school": "Hudson",
+"to": 90
+},
+{
+"from": 70,
+"name": "Kam Clarke",
+"school": "Hudson",
+"to": 71
+},
+{
+"from": 61,
+"name": "JACK HULETT",
+"school": "Christian Brothers Academy",
+"to": 62
+}
+],
 "n99": 2,
-"new_players": 431,
+"new_players": 0,
 "non11_schools": [
 "Catskill/Cairo-Durham",
 "Corinth/Hadley Luzerne",
@@ -1094,9 +3883,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 63,
+"name": "Brayden Dauback",
+"school": "Holland Patent",
+"to": 62
+},
+{
+"from": 51,
+"name": "Jaiden Perry",
+"school": "Adirondack",
+"to": 50
+},
+{
+"from": 50,
+"name": "Kole Robinson",
+"school": "Proctor",
+"to": 51
+},
+{
+"from": 59,
+"name": "Cody Smith",
+"school": "Holland Patent",
+"to": 58
+},
+{
+"from": 69,
+"name": "Nasir Mccovery",
+"school": "Proctor",
+"to": 70
+}
+],
 "n99": 1,
-"new_players": 581,
+"new_players": 0,
 "non11_schools": [
 "Morrisville-Eaton",
 "Notre Dame",
@@ -1119,7 +3939,7 @@
 "min": 45,
 "movers": [],
 "n99": 1,
-"new_players": 298,
+"new_players": 0,
 "non11_schools": [
 "Charles O. Dickerson",
 "Dryden",
@@ -1139,9 +3959,34 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 83,
+"name": "Josh Barr",
+"school": "Irondequoit",
+"to": 82
+},
+{
+"from": 70,
+"name": "Hudson Sirianni",
+"school": "Penfield",
+"to": 69
+},
+{
+"from": 82,
+"name": "Will Schweitzer",
+"school": "Avon",
+"to": 81
+},
+{
+"from": 64,
+"name": "Jordan General",
+"school": "Webster Schroeder",
+"to": 63
+}
+],
 "n99": 2,
-"new_players": 682,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.54,
 "players": 1659,
@@ -1157,7 +4002,7 @@
 "min": 45,
 "movers": [],
 "n99": 1,
-"new_players": 691,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.34,
 "players": 1174,
@@ -1173,7 +4018,7 @@
 "min": 45,
 "movers": [],
 "n99": 0,
-"new_players": 559,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.0,
 "players": 614,
@@ -1182,14 +4027,33 @@
 },
 "ny-section-9": {
 "cap99": 3,
-"estimated": 249,
-"estimated_pct": 22.9,
+"estimated": 248,
+"estimated_pct": 22.8,
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 55,
+"name": "Josh Sackett",
+"school": "Red Hook",
+"to": 54
+},
+{
+"from": 54,
+"name": "Nathan Clum",
+"school": "Red Hook",
+"to": 55
+},
+{
+"from": 72,
+"name": "Julien Etuk",
+"school": "Kingston",
+"to": 73
+}
+],
 "n99": 2,
-"new_players": 327,
+"new_players": 0,
 "non11_schools": [
 "Eldred",
 "Ellenville",
@@ -1212,7 +4076,7 @@
 "min": 45,
 "movers": [],
 "n99": 0,
-"new_players": 106,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.63,
 "players": 158,
@@ -1226,9 +4090,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 86,
+"name": "Elijah Gram",
+"school": "Columbus Crusaders",
+"to": 83
+},
+{
+"from": 61,
+"name": "Oliver MacCaughey",
+"school": "Columbus Crusaders",
+"to": 58
+},
+{
+"from": 59,
+"name": "Blake Rogers",
+"school": "Columbus Crusaders",
+"to": 56
+},
+{
+"from": 80,
+"name": "Malachi Garner",
+"school": "Columbus Crusaders",
+"to": 78
+},
+{
+"from": 84,
+"name": "Lucas Stoner",
+"school": "Columbus Crusaders",
+"to": 82
+}
+],
 "n99": 6,
-"new_players": 3261,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.37,
 "players": 6168,
@@ -1242,9 +4137,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 69,
+"name": "Khalil Howard",
+"school": "Clearview",
+"to": 70
+},
+{
+"from": 49,
+"name": "Daniel Kocher",
+"school": "Alliance",
+"to": 50
+},
+{
+"from": 79,
+"name": "Jayden Lott",
+"school": "Alliance",
+"to": 78
+},
+{
+"from": 58,
+"name": "Lisandro Williamson",
+"school": "Leetonia",
+"to": 59
+},
+{
+"from": 57,
+"name": "Christian Kelly",
+"school": "Leetonia",
+"to": 58
+}
+],
 "n99": 7,
-"new_players": 4914,
+"new_players": 0,
 "non11_schools": [
 "Chalker",
 "McKinley (Sebring)"
@@ -1261,9 +4187,16 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 76,
+"name": "Colton Clark",
+"school": "Monroeville",
+"to": 77
+}
+],
 "n99": 3,
-"new_players": 2540,
+"new_players": 0,
 "non11_schools": [
 "Danbury",
 "St. Joseph Central Catholic",
@@ -1281,9 +4214,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 76,
+"name": "Brycen Mullins",
+"school": "Ironton",
+"to": 78
+},
+{
+"from": 71,
+"name": "Landon Deer",
+"school": "Ironton",
+"to": 72
+},
+{
+"from": 71,
+"name": "Luke Ellis",
+"school": "Ironton",
+"to": 72
+},
+{
+"from": 91,
+"name": "Logan Burrier",
+"school": "Indian Valley",
+"to": 90
+},
+{
+"from": 88,
+"name": "Easton Caudill",
+"school": "Ironton",
+"to": 89
+}
+],
 "n99": 4,
-"new_players": 1707,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.42,
 "players": 3532,
@@ -1297,169 +4261,315 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 84,
+"name": "Logan Allgeier",
+"school": "Madison Plains",
+"to": 83
+},
+{
+"from": 66,
+"name": "Ethan Strunk",
+"school": "Fayetteville-Perry",
+"to": 65
+},
+{
+"from": 49,
+"name": "Cash Gephart",
+"school": "Lehman Catholic",
+"to": 48
+},
+{
+"from": 63,
+"name": "Brayden York",
+"school": "New Miami",
+"to": 62
+},
+{
+"from": 71,
+"name": "David Slagle",
+"school": "Mississinawa Valley",
+"to": 70
+}
+],
 "n99": 3,
-"new_players": 3864,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.33,
 "players": 5846,
 "unlabeled_non11": [],
 "week": 16
 },
-"ok-oklahoma": {
-"cap99": 24,
-"estimated": 2591,
-"estimated_pct": 22.4,
-"guards": {
-"same name and school, joined": 1,
-"same name and school, kept apart (both played the same day)": 3
-},
-"max": 99,
-"min": 45,
-"movers": [],
-"n99": 14,
-"new_players": 5026,
-"non11_schools": [
-"Alex",
-"Beaver",
-"Boise City",
-"Bowlegs",
-"Caddo",
-"Canton",
-"Cherokee",
-"Claremore Christian",
-"Covington-Douglas",
-"Crossover Prep",
-"Cyril",
-"Davenport",
-"Depew",
-"Dewar",
-"Garber",
-"Hollis",
-"Midway",
-"Mountain View-Gotebo",
-"Oaks-Mission",
-"Oilton",
-"Okeene",
-"Pioneer-Pleasant Vale",
-"Pond Creek-Hunter",
-"Quinton",
-"Ringwood",
-"Rush Springs",
-"Ryan",
-"Sasakwa",
-"Savanna",
-"Seiling",
-"Shattuck",
-"Snyder",
-"Strother",
-"Texhoma",
-"Tipton",
-"Turpin",
-"Velma-Alma",
-"Webbers Falls",
-"Welch",
-"Weleetka",
-"Wetumka",
-"Yale"
-],
-"pct95": 0.44,
-"players": 11568,
-"unlabeled_non11": [],
-"week": 17
-},
-"or-oregon": {
-"cap99": 10,
-"estimated": 1081,
-"estimated_pct": 21.6,
-"guards": {},
-"max": 99,
-"min": 45,
-"movers": [],
-"n99": 6,
-"new_players": 0,
-"non11_schools": [
-"Adrian",
-"Clatskanie",
-"Condon",
-"Corbett",
-"Cove",
-"Days Creek",
-"Dayville/Monument/Long Creek",
-"Elkton",
-"Enterprise",
-"Griswold",
-"Heppner",
-"Imbler",
-"Jefferson",
-"Knappa",
-"Lost River",
-"Neah-Kah-Nie",
-"Prairie City/Burnt River",
-"Riverside",
-"Santiam",
-"St. Mary's",
-"Toledo",
-"Union",
-"Waldport",
-"Wallowa",
-"Willamina"
-],
-"pct95": 0.48,
-"players": 4995,
-"unlabeled_non11": [],
-"week": 15
-},
-"pa-pennsylvania": {
-"cap99": 53,
-"estimated": 3813,
-"estimated_pct": 14.4,
+"or-eastern": {
+"cap99": 2,
+"estimated": 138,
+"estimated_pct": 20.3,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [
 {
-"from": 60,
-"name": "Geno Jones",
-"school": "Central Catholic",
+"from": 61,
+"name": "Donavin Christian",
+"school": "La Grande",
+"to": 48
+},
+{
+"from": 62,
+"name": "Thayne Grant",
+"school": "Redmond",
+"to": 50
+},
+{
+"from": 79,
+"name": "Zander Rogers",
+"school": "Caldera",
+"to": 68
+},
+{
+"from": 65,
+"name": "Keegen Eberle",
+"school": "Redmond",
+"to": 74
+},
+{
+"from": 71,
+"name": "Chance Larson",
+"school": "Ridgeview",
+"to": 80
+}
+],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"Adrian",
+"Condon",
+"Cove",
+"Dayville/Monument/Long Creek",
+"Enterprise",
+"Griswold",
+"Heppner",
+"Imbler",
+"Prairie City/Burnt River",
+"Riverside",
+"Union",
+"Wallowa"
+],
+"pct95": 0.29,
+"players": 680,
+"unlabeled_non11": [],
+"week": 15
+},
+"or-portland": {
+"cap99": 5,
+"estimated": 500,
+"estimated_pct": 24.9,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 53,
+"name": "Landon Benner",
+"school": "Nelson",
+"to": 59
+},
+{
+"from": 50,
+"name": "Logan Blakeslee",
+"school": "Estacada",
+"to": 55
+},
+{
+"from": 54,
+"name": "Carson Schmidt",
+"school": "Barlow",
+"to": 59
+},
+{
+"from": 96,
+"name": "Levi Klostreich",
+"school": "Sherwood",
+"to": 91
+},
+{
+"from": 50,
+"name": "MacKlin Ramberg",
+"school": "Franklin",
+"to": 55
+}
+],
+"n99": 3,
+"new_players": 2,
+"non11_schools": [
+"Clatskanie",
+"Corbett"
+],
+"pct95": 0.45,
+"players": 2009,
+"unlabeled_non11": [],
+"week": 15
+},
+"or-southern": {
+"cap99": 2,
+"estimated": 111,
+"estimated_pct": 16.1,
+"guards": {
+"games outside the season": 38
+},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 48,
+"name": "Bles Scanlan",
+"school": "Roseburg",
+"to": 62
+},
+{
+"from": 47,
+"name": "Manny Garcia",
+"school": "Klamath Union",
 "to": 58
 },
 {
-"from": 62,
-"name": "Jaeden Pearson",
-"school": "Central Catholic",
-"to": 64
+"from": 55,
+"name": "Maceo Brandt",
+"school": "Eagle Point",
+"to": 65
 },
 {
-"from": 62,
-"name": "Anthony Stefano",
-"school": "Notre Dame-Green Pond",
-"to": 63
-},
-{
-"from": 84,
-"name": "Dylan Liner",
-"school": "Wyoming Seminary College Prep",
-"to": 85
+"from": 59,
+"name": "Julian Elliott",
+"school": "Eagle Point",
+"to": 50
 },
 {
 "from": 60,
-"name": "Korbin Koutsouliou",
-"school": "Yough",
-"to": 61
+"name": "Kaden Asbill",
+"school": "Eagle Point",
+"to": 51
 }
 ],
-"n99": 33,
-"new_players": 10105,
+"n99": 1,
+"new_players": 0,
 "non11_schools": [
-"Coventry Christian"
+"Days Creek",
+"Elkton",
+"Lost River",
+"Riddle",
+"St. Mary's",
+"Yoncalla"
 ],
-"pct95": 0.53,
-"players": 26397,
-"unlabeled_non11": [
-"Kennedy Catholic"
+"pct95": 0.29,
+"players": 690,
+"unlabeled_non11": [],
+"week": 15
+},
+"or-valley": {
+"cap99": 4,
+"estimated": 414,
+"estimated_pct": 22.8,
+"guards": {
+"games outside the season": 185
+},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 65,
+"name": "Jackson Ingram",
+"school": "South Eugene",
+"to": 81
+},
+{
+"from": 61,
+"name": "Lj Knieriemen",
+"school": "Cascade",
+"to": 46
+},
+{
+"from": 63,
+"name": "River Swan",
+"school": "Churchill",
+"to": 49
+},
+{
+"from": 59,
+"name": "Michael Shields",
+"school": "South Eugene",
+"to": 45
+},
+{
+"from": 58,
+"name": "Jd Smith",
+"school": "Springfield",
+"to": 45
+}
 ],
-"week": 16
+"n99": 3,
+"new_players": 0,
+"non11_schools": [
+"Jefferson",
+"Knappa",
+"Neah-Kah-Nie",
+"Santiam",
+"Toledo",
+"Waldport",
+"Willamina"
+],
+"pct95": 0.44,
+"players": 1819,
+"unlabeled_non11": [],
+"week": 15
+},
+"ri-rhode-island": {
+"cap99": 4,
+"estimated": 476,
+"estimated_pct": 24.2,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 70,
+"name": "Mark Swistak",
+"school": "North Kingstown",
+"to": 71
+},
+{
+"from": 68,
+"name": "Clayton Charette",
+"school": "Burrillville",
+"to": 69
+},
+{
+"from": 70,
+"name": "Max Biosse",
+"school": "Cranston West",
+"to": 71
+},
+{
+"from": 49,
+"name": "Charlie Lucas",
+"school": "Barrington",
+"to": 50
+},
+{
+"from": 60,
+"name": "Aiden Waugh",
+"school": "Ponaganset",
+"to": 59
+}
+],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.51,
+"players": 1967,
+"unlabeled_non11": [],
+"week": 15
 },
 "sac-joaquin": {
 "cap99": 16,
@@ -1470,38 +4580,38 @@
 "min": 45,
 "movers": [
 {
-"from": 52,
+"from": 51,
 "name": "Kipp Cullen",
 "school": "Twelve Bridges",
-"to": 51
+"to": 52
 },
 {
-"from": 55,
+"from": 50,
+"name": "Daniel Bernardini",
+"school": "Twelve Bridges",
+"to": 49
+},
+{
+"from": 54,
 "name": "Parker Barth",
 "school": "Woodcreek",
-"to": 54
+"to": 55
 },
 {
-"from": 93,
-"name": "Deangelo Keys",
-"school": "Mira Loma",
-"to": 92
-},
-{
-"from": 63,
+"from": 62,
 "name": "Titus Kessler",
 "school": "Del Oro",
-"to": 62
+"to": 63
 }
 ],
 "n99": 12,
-"new_players": 2285,
+"new_players": 1,
 "non11_schools": [
 "Adventure Christian",
 "Kairos Public"
 ],
 "pct95": 0.55,
-"players": 7875,
+"players": 7876,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -1512,38 +4622,7 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [
-{
-"from": 56,
-"name": "Moises Marquez",
-"school": "St. Augustine",
-"to": 60
-},
-{
-"from": 59,
-"name": "JP Zaragoza",
-"school": "St. Augustine",
-"to": 63
-},
-{
-"from": 59,
-"name": "Micheal Johns",
-"school": "St. Augustine",
-"to": 63
-},
-{
-"from": 60,
-"name": "Casen Dunham",
-"school": "Valley Center",
-"to": 64
-},
-{
-"from": 53,
-"name": "Logan Bonneau",
-"school": "Torrey Pines",
-"to": 57
-}
-],
+"movers": [],
 "n99": 8,
 "new_players": 0,
 "non11_schools": [],
@@ -1561,12 +4640,271 @@
 "min": 45,
 "movers": [],
 "n99": 1,
-"new_players": 95,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.65,
 "players": 309,
 "unlabeled_non11": [],
 "week": 16
+},
+"sc-lowcountry": {
+"cap99": 6,
+"estimated": 562,
+"estimated_pct": 21.3,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 58,
+"name": "KYRIN JAMISON",
+"school": "Hardeeville",
+"to": 53
+},
+{
+"from": 49,
+"name": "Jestin Fryar",
+"school": "Colleton County",
+"to": 54
+},
+{
+"from": 49,
+"name": "Edisson Garner",
+"school": "Oceanside Collegiate Academy",
+"to": 54
+},
+{
+"from": 56,
+"name": "Anson Harrison",
+"school": "Academic Magnet",
+"to": 51
+},
+{
+"from": 48,
+"name": "Jayden Le",
+"school": "Fort Dorchester",
+"to": 53
+}
+],
+"n99": 4,
+"new_players": 0,
+"non11_schools": [
+"Andrew Jackson Academy",
+"Cathedral Academy",
+"Palmetto Christian Academy"
+],
+"pct95": 0.61,
+"players": 2644,
+"unlabeled_non11": [],
+"week": 16
+},
+"sc-midlands": {
+"cap99": 8,
+"estimated": 837,
+"estimated_pct": 22.0,
+"guards": {
+"same name and school, joined": 1,
+"same name and school, kept apart (both played the same day)": 4
+},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 49,
+"name": "Jason Gutierrez",
+"school": "Midland Valley",
+"to": 56
+},
+{
+"from": 49,
+"name": "Bradley Taylor",
+"school": "Pelion",
+"to": 55
+},
+{
+"from": 53,
+"name": "Asher Madden",
+"school": "Heathwood Hall Episcopal",
+"to": 59
+},
+{
+"from": 51,
+"name": "Kaden Payne",
+"school": "Lancaster",
+"to": 56
+},
+{
+"from": 47,
+"name": "Ben Bailey",
+"school": "Northwestern",
+"to": 51
+}
+],
+"n99": 6,
+"new_players": 0,
+"non11_schools": [
+"Jefferson Davis Academy",
+"King Academy",
+"Newberry Academy",
+"Providence Athletic Club",
+"Wardlaw Academy"
+],
+"pct95": 0.63,
+"players": 3808,
+"unlabeled_non11": [],
+"week": 16
+},
+"sc-pee-dee": {
+"cap99": 4,
+"estimated": 491,
+"estimated_pct": 26.0,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 90,
+"name": "Cornell Hickmon",
+"school": "Hartsville",
+"to": 99
+},
+{
+"from": 61,
+"name": "Cody Branham",
+"school": "Central",
+"to": 53
+},
+{
+"from": 56,
+"name": "Fred Turner",
+"school": "Hartsville",
+"to": 49
+},
+{
+"from": 89,
+"name": "Jordan Blackmon",
+"school": "Dillon Christian",
+"to": 96
+},
+{
+"from": 60,
+"name": "Eric Murphy",
+"school": "Mullins",
+"to": 54
+}
+],
+"n99": 3,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.58,
+"players": 1885,
+"unlabeled_non11": [],
+"week": 16
+},
+"sc-upstate": {
+"cap99": 7,
+"estimated": 788,
+"estimated_pct": 25.2,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 57,
+"name": "Kelan Hunter",
+"school": "Woodruff",
+"to": 51
+},
+{
+"from": 88,
+"name": "Adrian Harris",
+"school": "James F. Byrnes",
+"to": 94
+},
+{
+"from": 52,
+"name": "Mason Ellis",
+"school": "Ninety Six",
+"to": 58
+},
+{
+"from": 59,
+"name": "Landon Cogburn",
+"school": "Boiling Springs",
+"to": 53
+},
+{
+"from": 55,
+"name": "Matthew Casey",
+"school": "Wren",
+"to": 50
+}
+],
+"n99": 5,
+"new_players": 0,
+"non11_schools": [
+"Cambridge Academy",
+"Laurens Academy"
+],
+"pct95": 0.61,
+"players": 3127,
+"unlabeled_non11": [],
+"week": 16
+},
+"sd-south-dakota": {
+"cap99": 4,
+"estimated": 291,
+"estimated_pct": 17.7,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"Avon",
+"Baltic",
+"Bon Homme",
+"Britton-Hecla",
+"Burke",
+"Cheyenne-Eagle Butte",
+"Deubrook",
+"Elkton/Lake Benton",
+"Faulkton",
+"Florence/Henry",
+"Garretson",
+"Gettysburg",
+"Great Plains Lutheran",
+"Hamlin",
+"Harding County/Bison",
+"Hitchcock-Tulare",
+"Ipswich",
+"Kadoka",
+"Lakota Tech",
+"Little Wound",
+"Mahpiya Luta",
+"Northwestern Area",
+"Oldham-Ramona/Rutland",
+"Parkston",
+"Pine Ridge",
+"Platte/Geddes",
+"Redfield",
+"Scotland/Menno",
+"St. Francis Indian",
+"Sully Buttes",
+"Timber Lake",
+"Todd County",
+"Tri-State co-op [Rosholt/Fairmount/Campbell-Tintah]",
+"Tripp-Delmont/Armour/Andes Central/Dakota Christian",
+"Wall",
+"Waubay/Summit",
+"Waverly/South Shore",
+"Webster"
+],
+"pct95": 0.18,
+"players": 1643,
+"unlabeled_non11": [],
+"week": 13
 },
 "southern": {
 "cap99": 44,
@@ -1577,26 +4915,38 @@
 "min": 45,
 "movers": [
 {
+"from": 54,
+"name": "Julian Vera",
+"school": "San Gabriel",
+"to": 57
+},
+{
+"from": 52,
+"name": "Anthony Lopez",
+"school": "San Gabriel",
+"to": 50
+},
+{
+"from": 54,
+"name": "Daniel Jones",
+"school": "St. John Bosco",
+"to": 52
+},
+{
+"from": 63,
+"name": "Jacob Rojas",
+"school": "San Gabriel",
+"to": 64
+},
+{
 "from": 82,
-"name": "Dillon Huff",
-"school": "Aquinas",
-"to": 83
-},
-{
-"from": 56,
-"name": "Kingston Waller",
-"school": "Artesia",
-"to": 55
-},
-{
-"from": 58,
-"name": "Marley Luatua",
-"school": "Millikan",
-"to": 59
+"name": "Josiah Poyer",
+"school": "St. John Bosco",
+"to": 81
 }
 ],
 "n99": 27,
-"new_players": 6555,
+"new_players": 0,
 "non11_schools": [
 "Academy of Careers & Exploration",
 "California Lutheran",
@@ -1636,50 +4986,6 @@
 ],
 "week": 16
 },
-"tn-tennessee": {
-"cap99": 36,
-"estimated": 4341,
-"estimated_pct": 24.7,
-"guards": {},
-"max": 99,
-"min": 45,
-"movers": [
-{
-"from": 53,
-"name": "HENRY PINSON",
-"school": "Battle Ground Academy",
-"to": 52
-},
-{
-"from": 75,
-"name": "Ke'vontae Pitts",
-"school": "East Nashville Magnet",
-"to": 74
-},
-{
-"from": 64,
-"name": "Haven Massengile",
-"school": "South Pittsburg",
-"to": 63
-}
-],
-"n99": 22,
-"new_players": 7030,
-"non11_schools": [
-"CSTHEA",
-"Christian Community",
-"Lancaster Christian Academy",
-"Pleasant View Christian",
-"Riverside Christian Academy",
-"South Haven Christian",
-"TN Tigers",
-"Tennessee Heat"
-],
-"pct95": 0.48,
-"players": 17590,
-"unlabeled_non11": [],
-"week": 16
-},
 "tx-private": {
 "cap99": 10,
 "estimated": 1185,
@@ -1689,38 +4995,38 @@
 "min": 45,
 "movers": [
 {
-"from": 60,
-"name": "Landon Orsak",
-"school": "Marine Military Academy",
-"to": 61
-},
-{
-"from": 65,
-"name": "Blake Hollas",
-"school": "The Woodlands Christian Academy",
-"to": 66
-},
-{
-"from": 87,
-"name": "Joshua Manthei",
-"school": "Atlas HomeSchool",
-"to": 86
-},
-{
-"from": 96,
-"name": "Ryan Powers",
+"from": 52,
+"name": "Darren Loftin",
 "school": "All Saints",
-"to": 95
+"to": 54
 },
 {
-"from": 71,
-"name": "Brayden Pate",
-"school": "CTSA Outlaws",
-"to": 72
+"from": 63,
+"name": "Grayson Waldrop",
+"school": "Bishop Lynch",
+"to": 64
+},
+{
+"from": 54,
+"name": "Jalon Bouldin",
+"school": "Atlas HomeSchool",
+"to": 53
+},
+{
+"from": 67,
+"name": "Walker Ivey",
+"school": "Legacy Prep Christian Academy",
+"to": 68
+},
+{
+"from": 66,
+"name": "Zyel Thornton",
+"school": "Liberty Christian",
+"to": 65
 }
 ],
 "n99": 7,
-"new_players": 1598,
+"new_players": 0,
 "non11_schools": [
 "Abilene Christian",
 "Allen Academy",
@@ -1827,7 +5133,7 @@
 "Wise County Homeschool Athletics",
 "Wylie Prep Academy"
 ],
-"pct95": 0.64,
+"pct95": 0.62,
 "players": 4821,
 "unlabeled_non11": [
 "Second Baptist University-Model (Kingwood)",
@@ -1847,14 +5153,38 @@
 "min": 45,
 "movers": [
 {
-"from": 80,
-"name": "Kayden Gerideau",
-"school": "Bowie (Arlington)",
-"to": 79
+"from": 52,
+"name": "Kenny Thompson",
+"school": "Kermit",
+"to": 53
+},
+{
+"from": 78,
+"name": "Turner TeBeest",
+"school": "Gruver",
+"to": 77
+},
+{
+"from": 73,
+"name": "Omari Samuels",
+"school": "Ryan",
+"to": 74
+},
+{
+"from": 60,
+"name": "Bryan Guadian",
+"school": "Nimitz",
+"to": 61
+},
+{
+"from": 64,
+"name": "Joseph Lanberry",
+"school": "Lubbock",
+"to": 65
 }
 ],
 "n99": 18,
-"new_players": 3560,
+"new_players": 0,
 "non11_schools": [
 "Amherst",
 "Anton",
@@ -1907,20 +5237,38 @@
 "min": 45,
 "movers": [
 {
-"from": 57,
-"name": "Myles Darty",
-"school": "Lone Star",
-"to": 56
+"from": 68,
+"name": "DAMARRIO GAINER",
+"school": "North Crowley",
+"to": 66
 },
 {
-"from": 78,
-"name": "Jaelyn Clark",
-"school": "Spring",
-"to": 79
+"from": 61,
+"name": "TREYON YOUNG",
+"school": "North Crowley",
+"to": 59
+},
+{
+"from": 93,
+"name": "Zach Forbish",
+"school": "Lone Star",
+"to": 92
+},
+{
+"from": 79,
+"name": "KAVEL LEWIS",
+"school": "North Crowley",
+"to": 78
+},
+{
+"from": 70,
+"name": "DAWAYLON BROWNLEE",
+"school": "North Crowley",
+"to": 69
 }
 ],
 "n99": 19,
-"new_players": 4388,
+"new_players": 0,
 "non11_schools": [
 "Baird",
 "Balmorhea",
@@ -1975,38 +5323,38 @@
 "min": 45,
 "movers": [
 {
-"from": 60,
-"name": "Ben Holman",
-"school": "San Augustine",
-"to": 58
+"from": 74,
+"name": "Quincy Glasson",
+"school": "McGregor",
+"to": 75
+},
+{
+"from": 75,
+"name": "Zaybrien Brown",
+"school": "Hendrickson",
+"to": 74
+},
+{
+"from": 56,
+"name": "Lucas Cena",
+"school": "Dobie",
+"to": 57
+},
+{
+"from": 89,
+"name": "Zyron Forstall",
+"school": "King",
+"to": 88
 },
 {
 "from": 60,
-"name": "Jon Jones",
-"school": "San Augustine",
-"to": 58
-},
-{
-"from": 63,
-"name": "Jordan Hargrove",
-"school": "South Houston",
-"to": 64
-},
-{
-"from": 66,
-"name": "Steven Jones",
-"school": "Katy",
-"to": 67
-},
-{
-"from": 69,
-"name": "Eli Settles",
-"school": "Collinsville",
-"to": 70
+"name": "Danny Neans",
+"school": "Hendrickson",
+"to": 61
 }
 ],
 "n99": 19,
-"new_players": 4004,
+"new_players": 0,
 "non11_schools": [
 "Avalon",
 "Benjamin",
@@ -2058,32 +5406,20 @@
 "min": 45,
 "movers": [
 {
-"from": 80,
+"from": 81,
 "name": "Dylan Medlock",
 "school": "Robinson",
-"to": 81
+"to": 80
 },
 {
-"from": 54,
-"name": "Jason Garcia",
-"school": "King (Corpus Christi)",
-"to": 55
-},
-{
-"from": 52,
-"name": "Issac Bullock",
-"school": "Westlake",
-"to": 51
-},
-{
-"from": 54,
+"from": 53,
 "name": "Tremieko Keller",
 "school": "McNeil",
-"to": 53
+"to": 54
 }
 ],
 "n99": 20,
-"new_players": 3896,
+"new_players": 0,
 "non11_schools": [
 "Abbott",
 "Apple Springs",
@@ -2133,7 +5469,7 @@
 "min": 45,
 "movers": [],
 "n99": 2,
-"new_players": 574,
+"new_players": 0,
 "non11_schools": [
 "Altamont",
 "Grand County",
@@ -2153,38 +5489,38 @@
 "min": 45,
 "movers": [
 {
-"from": 50,
-"name": "Thomas Vito",
-"school": "Layton Christian Academy",
-"to": 54
+"from": 57,
+"name": "Gavin Barker",
+"school": "Morgan",
+"to": 56
 },
 {
-"from": 94,
-"name": "Rhett Larsen",
+"from": 52,
+"name": "Zack Galbraith",
 "school": "Morgan",
-"to": 92
+"to": 51
+},
+{
+"from": 52,
+"name": "Taven Clark",
+"school": "Morgan",
+"to": 51
+},
+{
+"from": 75,
+"name": "Thomas Vito",
+"school": "Layton Christian Academy",
+"to": 74
 },
 {
 "from": 82,
-"name": "Seth Turner",
-"school": "Morgan",
-"to": 80
-},
-{
-"from": 80,
-"name": "Mosese Reeves",
-"school": "Layton Christian Academy",
-"to": 82
-},
-{
-"from": 92,
-"name": "LJ Report",
-"school": "Layton Christian Academy",
-"to": 94
+"name": "Cai Jensen",
+"school": "Bonneville",
+"to": 81
 }
 ],
 "n99": 2,
-"new_players": 740,
+"new_players": 0,
 "non11_schools": [
 "Rich",
 "St. Joseph",
@@ -2204,7 +5540,7 @@
 "min": 45,
 "movers": [],
 "n99": 0,
-"new_players": 181,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.64,
 "players": 468,
@@ -2213,45 +5549,45 @@
 },
 "ut-salt-lake": {
 "cap99": 5,
-"estimated": 701,
+"estimated": 700,
 "estimated_pct": 31.2,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [
 {
-"from": 69,
+"from": 68,
 "name": "Rex Wilkinson",
 "school": "Skyline",
-"to": 68
+"to": 69
 },
 {
 "from": 88,
-"name": "Beckam Coon",
-"school": "Corner Canyon",
-"to": 87
+"name": "Tyler Ashby",
+"school": "Hillcrest",
+"to": 89
 },
 {
-"from": 54,
+"from": 49,
+"name": "Brian Kinikini",
+"school": "East",
+"to": 50
+},
+{
+"from": 53,
 "name": "Olosaa Ava",
 "school": "West",
-"to": 53
+"to": 54
 },
 {
-"from": 59,
-"name": "Wes Thorton",
-"school": "Skyline",
-"to": 58
-},
-{
-"from": 61,
-"name": "Lance Iranon",
-"school": "Hillcrest",
-"to": 60
+"from": 62,
+"name": "Madden Gasu",
+"school": "East",
+"to": 61
 }
 ],
 "n99": 4,
-"new_players": 741,
+"new_players": 0,
 "non11_schools": [],
 "pct95": 0.58,
 "players": 2247,
@@ -2267,20 +5603,20 @@
 "min": 45,
 "movers": [
 {
-"from": 86,
-"name": "Brigg Palmer",
-"school": "San Juan",
-"to": 87
+"from": 91,
+"name": "Brandon Benson",
+"school": "Beaver",
+"to": 90
 },
 {
-"from": 84,
-"name": "Marshall Williams",
+"from": 65,
+"name": "Takoda Boger",
 "school": "Beaver",
-"to": 83
+"to": 64
 }
 ],
 "n99": 2,
-"new_players": 383,
+"new_players": 0,
 "non11_schools": [
 "Milford",
 "Monticello",
@@ -2294,94 +5630,828 @@
 "unlabeled_non11": [],
 "week": 13
 },
-"wa-washington": {
-"cap99": 24,
-"estimated": 2475,
-"estimated_pct": 20.9,
+"va-virginia": {
+"cap99": 25,
+"estimated": 2643,
+"estimated_pct": 21.2,
+"guards": {
+"same name and school, kept apart (both played the same day)": 1
+},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 91,
+"name": "KaMharie \"Zhiy\" Steelman",
+"school": "Roanoke Catholic",
+"to": 93
+},
+{
+"from": 66,
+"name": "Will Butler",
+"school": "Loudoun Sports Academy",
+"to": 68
+},
+{
+"from": 94,
+"name": "CInque Matthews",
+"school": "Loudoun Sports Academy",
+"to": 96
+},
+{
+"from": 60,
+"name": "Oberto Jean",
+"school": "Nandua",
+"to": 58
+},
+{
+"from": 81,
+"name": "Owen Hobbs",
+"school": "Flint Hill",
+"to": 79
+}
+],
+"n99": 16,
+"new_players": 0,
+"non11_schools": [
+"Broadwater Academy",
+"Brunswick Academy",
+"Chincoteague",
+"Fishburne Military",
+"Fuqua",
+"Greenbrier Christian Academy",
+"Kenston Forest",
+"Life Christian Academy",
+"Quantico",
+"Randolph-Macon Academy",
+"Rappahannock County",
+"Southampton Academy"
+],
+"pct95": 0.53,
+"players": 12455,
+"unlabeled_non11": [],
+"week": 17
+},
+"vt-vermont": {
+"cap99": 2,
+"estimated": 78,
+"estimated_pct": 12.4,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [
 {
-"from": 58,
-"name": "Joel Strickland",
-"school": "Walla Walla",
-"to": 60
-},
-{
-"from": 51,
-"name": "Ben Burnett",
-"school": "Glacier Peak",
-"to": 50
-},
-{
-"from": 58,
-"name": "Mark Hogan",
-"school": "Hockinson",
-"to": 57
-},
-{
-"from": 86,
-"name": "Kannen Kephart",
-"school": "Adna",
+"from": 87,
+"name": "Jackson Wells",
+"school": "Lyndon Institute",
 "to": 85
 },
 {
-"from": 73,
-"name": "Amari Gambol",
-"school": "Garfield",
-"to": 74
+"from": 72,
+"name": "Duffy Smith",
+"school": "Bellows Free Academy",
+"to": 71
+},
+{
+"from": 60,
+"name": "Robert Lee",
+"school": "Mount Anthony",
+"to": 61
+},
+{
+"from": 85,
+"name": "Shamus Leggett",
+"school": "Burlington/South Burlington",
+"to": 86
+},
+{
+"from": 82,
+"name": "Jonathan Crossman",
+"school": "Mount Anthony",
+"to": 81
 }
 ],
-"n99": 15,
+"n99": 1,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.16,
+"players": 631,
+"unlabeled_non11": [],
+"week": 13
+},
+"wa-central": {
+"cap99": 4,
+"estimated": 413,
+"estimated_pct": 21.4,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 47,
+"name": "Aedan Healey",
+"school": "Eastmont",
+"to": 61
+},
+{
+"from": 48,
+"name": "Levi Pettijohn",
+"school": "Southridge",
+"to": 62
+},
+{
+"from": 47,
+"name": "Gideon Byrd",
+"school": "Richland",
+"to": 61
+},
+{
+"from": 59,
+"name": "Julian Campos",
+"school": "Okanogan",
+"to": 46
+},
+{
+"from": 46,
+"name": "Arden Brazeau",
+"school": "Naches Valley",
+"to": 59
+}
+],
+"n99": 2,
 "new_players": 0,
 "non11_schools": [
 "Almira-Coulee-Hartline",
 "Bridgeport",
-"Chief Leschi",
-"Crescent",
-"Curlew",
-"Cusick",
-"Darrington",
-"Dayton",
 "DeSales",
 "Entiat",
-"Inchelium",
 "Lake Roosevelt",
 "Liberty Christian",
 "Mabton",
-"Mary M. Knight",
-"Mary Walker",
-"Morton",
-"Muckleshoot Tribal",
-"Naselle",
-"Neah Bay",
-"North Beach",
-"Northwest Christian",
-"Oakville",
-"Ocosta",
-"Odessa",
-"Pomeroy",
-"Quilcene",
-"SelPort",
-"St. John-Endicott",
 "Sunnyside Christian",
-"Tekoa-Rosalia",
 "Touchet",
-"Tulalip Heritage",
-"Vashon Island",
-"Wahkiakum",
-"Waitsburg",
-"Washington School for the Deaf",
-"White Pass",
-"Wilbur-Creston-Keller"
+"Waitsburg"
 ],
-"pct95": 0.52,
-"players": 11834,
+"pct95": 0.47,
+"players": 1928,
 "unlabeled_non11": [
 "Manson"
 ],
 "week": 16
+},
+"wa-eastern": {
+"cap99": 2,
+"estimated": 106,
+"estimated_pct": 12.8,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 51,
+"name": "Griffin Stolp",
+"school": "Reardan",
+"to": 61
+},
+{
+"from": 51,
+"name": "Nathan Allan",
+"school": "Reardan",
+"to": 61
+},
+{
+"from": 51,
+"name": "Harlen Anderson",
+"school": "Newport",
+"to": 61
+},
+{
+"from": 51,
+"name": "Connor McQuinn",
+"school": "Newport",
+"to": 61
+},
+{
+"from": 49,
+"name": "Bennett Byrnes",
+"school": "Lewis & Clark",
+"to": 59
+}
+],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"Columbia",
+"Curlew",
+"Cusick",
+"Dayton",
+"Inchelium",
+"Mary Walker",
+"Odessa",
+"Pomeroy",
+"SelPort",
+"St. John-Endicott",
+"Tekoa-Rosalia",
+"Wilbur-Creston-Keller"
+],
+"pct95": 0.36,
+"players": 829,
+"unlabeled_non11": [],
+"week": 15
+},
+"wa-king": {
+"cap99": 6,
+"estimated": 636,
+"estimated_pct": 21.4,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 52,
+"name": "Torsten Adams",
+"school": "Lincoln",
+"to": 64
+},
+{
+"from": 56,
+"name": "Antonin Roger Lejeune",
+"school": "Lincoln",
+"to": 65
+},
+{
+"from": 52,
+"name": "Bradley Yocum",
+"school": "Lincoln",
+"to": 61
+},
+{
+"from": 71,
+"name": "Nicky Theodore",
+"school": "Lincoln",
+"to": 79
+},
+{
+"from": 76,
+"name": "Ben Ward",
+"school": "Lincoln",
+"to": 84
+}
+],
+"n99": 4,
+"new_players": 0,
+"non11_schools": [
+"Muckleshoot Tribal"
+],
+"pct95": 0.54,
+"players": 2969,
+"unlabeled_non11": [],
+"week": 16
+},
+"wa-north-sound": {
+"cap99": 4,
+"estimated": 340,
+"estimated_pct": 20.5,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 49,
+"name": "Omar Gibba",
+"school": "Cascade",
+"to": 60
+},
+{
+"from": 62,
+"name": "Elliot Johnson-Nysether",
+"school": "South Whidbey",
+"to": 53
+},
+{
+"from": 50,
+"name": "Kevin Riggins",
+"school": "Mountlake Terrace",
+"to": 59
+},
+{
+"from": 51,
+"name": "John Nienhuis",
+"school": "Oak Harbor",
+"to": 59
+},
+{
+"from": 52,
+"name": "Elijah Richardson",
+"school": "Meadowdale",
+"to": 60
+}
+],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [
+"Darrington",
+"Tulalip Heritage",
+"Vashon Island"
+],
+"pct95": 0.54,
+"players": 1661,
+"unlabeled_non11": [],
+"week": 16
+},
+"wa-south-sound": {
+"cap99": 6,
+"estimated": 746,
+"estimated_pct": 24.9,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 50,
+"name": "Jakob Cookson",
+"school": "Rogers",
+"to": 56
+},
+{
+"from": 53,
+"name": "Adrian Cervantes",
+"school": "East Jefferson [Port Townsend/Chimacum]",
+"to": 59
+},
+{
+"from": 55,
+"name": "Sterling Amaden",
+"school": "Bainbridge",
+"to": 50
+},
+{
+"from": 54,
+"name": "Braydon West",
+"school": "Klahowya",
+"to": 58
+},
+{
+"from": 54,
+"name": "Tyler Robison",
+"school": "Klahowya",
+"to": 50
+}
+],
+"n99": 4,
+"new_players": 0,
+"non11_schools": [
+"Chief Leschi",
+"Crescent",
+"Neah Bay",
+"Northwest Christian",
+"Quilcene"
+],
+"pct95": 0.6,
+"players": 2998,
+"unlabeled_non11": [],
+"week": 16
+},
+"wa-southwest": {
+"cap99": 3,
+"estimated": 249,
+"estimated_pct": 16.8,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 60,
+"name": "Reuvim Pavlenko",
+"school": "Prairie",
+"to": 51
+},
+{
+"from": 59,
+"name": "Julian Gonzalez",
+"school": "Hockinson",
+"to": 51
+},
+{
+"from": 60,
+"name": "Colton Rimmereid",
+"school": "Mossyrock",
+"to": 52
+},
+{
+"from": 86,
+"name": "Toren Baker",
+"school": "Skyview",
+"to": 94
+},
+{
+"from": 60,
+"name": "Antonio Cabrera",
+"school": "R.A. Long",
+"to": 53
+}
+],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [
+"Mary M. Knight",
+"Morton",
+"Naselle",
+"North Beach",
+"Oakville",
+"Ocosta",
+"Wahkiakum",
+"Washington School for the Deaf",
+"White Pass"
+],
+"pct95": 0.4,
+"players": 1482,
+"unlabeled_non11": [],
+"week": 16
+},
+"wi-milwaukee": {
+"cap99": 4,
+"estimated": 480,
+"estimated_pct": 27.5,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 53,
+"name": "Dylan Ziegler",
+"school": "Whitefish Bay",
+"to": 47
+},
+{
+"from": 61,
+"name": "Adonis Odom",
+"school": "St. Francis",
+"to": 55
+},
+{
+"from": 53,
+"name": "William Wagner",
+"school": "Whitefish Bay",
+"to": 47
+},
+{
+"from": 59,
+"name": "Amari Stewart",
+"school": "Waukesha South",
+"to": 54
+},
+{
+"from": 54,
+"name": "David Gonzalez",
+"school": "St. Francis",
+"to": 49
+}
+],
+"n99": 2,
+"new_players": 0,
+"non11_schools": [
+"St. John's Northwestern Military Academy"
+],
+"pct95": 0.34,
+"players": 1747,
+"unlabeled_non11": [],
+"week": 14
+},
+"wi-northeast": {
+"cap99": 6,
+"estimated": 693,
+"estimated_pct": 26.2,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 64,
+"name": "Levi Hodgins",
+"school": "Peshtigo",
+"to": 54
+},
+{
+"from": 52,
+"name": "Reagan Needham",
+"school": "Lourdes Academy",
+"to": 60
+},
+{
+"from": 88,
+"name": "Andrew Dorn",
+"school": "Winneconne",
+"to": 80
+},
+{
+"from": 95,
+"name": "Maverick Lor",
+"school": "West De Pere",
+"to": 87
+},
+{
+"from": 56,
+"name": "Finnley Frank",
+"school": "Laconia",
+"to": 49
+}
+],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"Elkhart Lake-Glenbeulah",
+"Marion/Tigerton",
+"Oakfield",
+"Sevastopol",
+"Wausaukee"
+],
+"pct95": 0.11,
+"players": 2644,
+"unlabeled_non11": [],
+"week": 14
+},
+"wi-northern": {
+"cap99": 3,
+"estimated": 265,
+"estimated_pct": 23.4,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 65,
+"name": "Julius Knighten",
+"school": "Wisconsin Rapids Lincoln",
+"to": 52
+},
+{
+"from": 64,
+"name": "Ben Schuette",
+"school": "Wausau West",
+"to": 52
+},
+{
+"from": 72,
+"name": "Beck Dammann",
+"school": "Auburndale",
+"to": 63
+},
+{
+"from": 65,
+"name": "Raymond Teska",
+"school": "Auburndale",
+"to": 56
+},
+{
+"from": 68,
+"name": "Emmett Towle",
+"school": "Wausau West",
+"to": 60
+}
+],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"Assumption",
+"Athens",
+"Chequamegon",
+"Clear Lake",
+"Frederic",
+"Gilman",
+"Hurley",
+"Northwood/Solon Springs",
+"Port Edwards",
+"Rosholt",
+"Shell Lake",
+"Wabeno/Laona"
+],
+"pct95": 0.09,
+"players": 1133,
+"unlabeled_non11": [],
+"week": 11
+},
+"wi-south-central": {
+"cap99": 4,
+"estimated": 342,
+"estimated_pct": 19.9,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 51,
+"name": "Gavin Gust",
+"school": "Deerfield",
+"to": 63
+},
+{
+"from": 54,
+"name": "Giles Berg",
+"school": "Deerfield",
+"to": 66
+},
+{
+"from": 51,
+"name": "Marcos Zapata",
+"school": "Mount Horeb/Barneveld",
+"to": 63
+},
+{
+"from": 50,
+"name": "Haiden Jeglum",
+"school": "Mount Horeb/Barneveld",
+"to": 61
+},
+{
+"from": 51,
+"name": "RJ Emmanuel",
+"school": "Mount Horeb/Barneveld",
+"to": 62
+}
+],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"Belmont"
+],
+"pct95": 0.12,
+"players": 1717,
+"unlabeled_non11": [],
+"week": 14
+},
+"wi-southeast": {
+"cap99": 3,
+"estimated": 293,
+"estimated_pct": 23.9,
+"guards": {},
+"max": 95,
+"min": 45,
+"movers": [
+{
+"from": 52,
+"name": "Christopher Vargas",
+"school": "Indian Trail",
+"to": 62
+},
+{
+"from": 65,
+"name": "Tj Hagedorn",
+"school": "Shoreland Lutheran",
+"to": 55
+},
+{
+"from": 64,
+"name": "Xavian Gonzales",
+"school": "Racine Horlick",
+"to": 54
+},
+{
+"from": 53,
+"name": "Solomon Griffin",
+"school": "Indian Trail",
+"to": 62
+},
+{
+"from": 55,
+"name": "Ryder Cabrera-Watkins",
+"school": "Indian Trail",
+"to": 64
+}
+],
+"n99": 0,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.08,
+"players": 1227,
+"unlabeled_non11": [],
+"week": 14
+},
+"wi-western": {
+"cap99": 4,
+"estimated": 307,
+"estimated_pct": 20.2,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 48,
+"name": "Cade Christiansen",
+"school": "River Falls",
+"to": 62
+},
+{
+"from": 48,
+"name": "Max Vodnik",
+"school": "Spring Valley",
+"to": 61
+},
+{
+"from": 51,
+"name": "Bo Benedict",
+"school": "River Falls",
+"to": 64
+},
+{
+"from": 50,
+"name": "Jake Kotten",
+"school": "Spring Valley",
+"to": 62
+},
+{
+"from": 51,
+"name": "Brady Lamb",
+"school": "Spring Valley",
+"to": 62
+}
+],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"North Crawford",
+"Owen-Withee",
+"Thorp"
+],
+"pct95": 0.07,
+"players": 1522,
+"unlabeled_non11": [],
+"week": 13
+},
+"wv-west-virginia": {
+"cap99": 10,
+"estimated": 859,
+"estimated_pct": 18.5,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [
+{
+"from": 61,
+"name": "Tanner Hedrick",
+"school": "Pendleton County",
+"to": 59
+},
+{
+"from": 86,
+"name": "Travis Owens",
+"school": "Pendleton County",
+"to": 84
+},
+{
+"from": 62,
+"name": "Caydon Minor-Figueroa",
+"school": "Pendleton County",
+"to": 60
+},
+{
+"from": 63,
+"name": "Greyson Boggs",
+"school": "Pendleton County",
+"to": 61
+},
+{
+"from": 61,
+"name": "Chase Rohrbaugh",
+"school": "Pendleton County",
+"to": 59
+}
+],
+"n99": 7,
+"new_players": 0,
+"non11_schools": [],
+"pct95": 0.56,
+"players": 4641,
+"unlabeled_non11": [],
+"week": 16
+},
+"wy-wyoming": {
+"cap99": 2,
+"estimated": 208,
+"estimated_pct": 22.3,
+"guards": {},
+"max": 99,
+"min": 45,
+"movers": [],
+"n99": 1,
+"new_players": 0,
+"non11_schools": [
+"Dubois",
+"Farson-Eden",
+"Greybull",
+"HEM",
+"Lingle-Fort Laramie",
+"Midwest",
+"Pine Bluffs",
+"Riverside",
+"Southeast",
+"Upton",
+"Wind River"
+],
+"pct95": 0.43,
+"players": 931,
+"unlabeled_non11": [],
+"week": 13
 }
 },
 "sport": "fb"

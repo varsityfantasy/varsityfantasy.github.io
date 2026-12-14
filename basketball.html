@@ -5571,7 +5571,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1110 · Dec 13';</script>
+<script>const APP_BUILD='v1111 · Dec 13';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -10917,11 +10917,9 @@ const PPJ={},PPJ_Q=[],PPJ_BASE={},PPJ_W=512;
    Basketball: home team white, away team colored. Basketball jerseys carry the school name across the chest and side panels. */
 const PPJ_WHT='#f4f3ee';
 const ppIsHome=(school,g)=>!!g&&g.h===school;
-/* black instead of colored (owner Dec 13: "your judgement"): school colors that look muddy or washed out as a whole jersey,
-   i.e. greyish, very light or very dark, and the gold / orange / brown / olive family */
-function ppBlk(c){const h=String(c||'').replace('#','');if(h.length<6)return false;const [r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
-  let H=0;const S=d?d/(1-Math.abs(2*l-1)):0;if(d){H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H=(H*60+360)%360}
-  return S<.28||l>.72||l<.1||(H>=22&&H<=75&&l<.5)}
+/* black kit only when the school's main color is black (owner Dec 13: "scratch the black jerseys unless the team's color is black dominant") */
+function ppBlk(c){const h=String(c||'').replace('#','');if(h.length<6)return false;const [r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+  return mx<.2&&mx-mn<.08}
 const ppKit=(school,g,c)=>{const k=!g?'c':(BBPP?(ppIsHome(school,g)?'w':'c'):(ppIsHome(school,g)?'c':'w'));return k==='c'&&ppBlk(c)?'b':k};
 /* chest name (owner Dec 13): drop filler words; long names get a hand-picked short form; still over 13 letters: initials */
 const PPJ_SHORT={'University City':'UNI CITY','Rancho Bernardo':'RB','Rancho Buena Vista':'RBV','La Costa Canyon':'LCC','La Jolla Country Day':'COUNTRY DAY','El Cajon Valley':'EC VALLEY','Palo Verde Valley':'PALO VERDE','San Diego Jewish Academy':'SDJA','Southern California Yeshiva':'SC YESHIVA','School for Entrepreneurship & Technology':'SET','Logan Memorial Education Campus':'LOGAN','Escondido Adventist Academy':'ESCONDIDO ADV'};

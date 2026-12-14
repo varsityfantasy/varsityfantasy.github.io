@@ -311,3 +311,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1108: Prop jerseys: black kits use the logo's main color for numbers and trim (Bishop's black = maroon)
 - v1109: Prop jerseys: Bishop's (and other dark pure-red logos) render true maroon again, never brighter than the logo
 - v1110: Props: basketball numbers closer to the chest name; tile jerseys sized per sport so names and matchups never run under them (long last names shrink); matchup shows the player's team first: TEAM vs OPP at home, TEAM @ OPP away
+- v1111: Prop jerseys: black kit only for schools whose logo color is black; everyone else wears their color at home

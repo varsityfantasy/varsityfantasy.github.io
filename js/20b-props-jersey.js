@@ -56,7 +56,7 @@ function ppJerDraw(BASE,key){
   const txt=(draw,lw)=>{nx.lineJoin='miter';nx.miterLimit=2;nx.lineWidth=lw*1.6*s;nx.strokeStyle=K.dark;draw(1);nx.lineWidth=lw*s;nx.strokeStyle=K.edge;draw(1);nx.fillStyle=K.ink;draw(0)};
   if(name){let fs=96,tw;nx.font=`${fs*s}px Anton`;const ws=[...name].map(ch=>nx.measureText(ch).width+18*s);tw=ws.reduce((a,b)=>a+b,0);const mw=370*s;
     if(tw>mw){const k=mw/tw;fs*=k;nx.font=`${fs*s}px Anton`;ws.forEach((v,i)=>ws[i]=v*k);tw=mw}
-    const R=1500*s,cx=(FB?508:512)*s,cy=(FB?352:405)*s+R;
+    const R=1500*s,cx=(FB?508:512)*s,cy=(FB?326:382)*s+R;
     txt(st=>{let a=-tw/2/R;[...name].forEach((ch,i)=>{const aa=a+ws[i]/2/R;nx.save();nx.translate(cx+R*Math.sin(aa),cy-R*Math.cos(aa));nx.rotate(aa);nx.textAlign='center';nx.textBaseline='middle';nx.scale(.9,1);st?nx.strokeText(ch,0,0):nx.fillText(ch,0,0);nx.restore();a+=ws[i]/R})},10)}
   if(num){const two=num.length>1,fs=FB?(name?(two?235:270):(two?270:330)):name?(two?225:260):(two?290:340),ny=FB?(name?(two?545:535):(two?500:482)):name?628:(two?505:498);
     nx.font=fs*s+'px Anton';nx.textAlign='center';nx.textBaseline='middle';

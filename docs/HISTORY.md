@@ -305,3 +305,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1102: Prop jerseys: numbers and chest name in the school's second color on colored and black kits (Bishop's: gold), darker colored jerseys, dark pure reds drawn as true maroon
 - v1103: Prop jerseys: digits (and chest-name letters) spaced so their outlines never touch; chest name kept inside the side panels
 - v1104: Football prop jerseys get the school's chest name above the number, like basketball
+- v1105: Prop jerseys: chest names moved up a little (football and basketball)

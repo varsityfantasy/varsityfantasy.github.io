@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import regions_lib as RL  # noqa: E402
 
-MIN = 60
+MIN = 50
 KEEP = ('CA', 'TX', 'NY')
 SM_PATH = os.path.join(ROOT, 'tools', 'data', 'school_metro.json')
 STORE = 'https://urdkamhsdjhzhrjwzyoq.supabase.co/storage/v1/object/public/sections/'

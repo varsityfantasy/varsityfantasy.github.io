@@ -318,3 +318,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1115: Scores: 22 more basketball games Dec 5-8 (7 pending scored, 13 added, from High School On SI); new box scores synced. Left alone: La Jolla/Fallbrook Dec 5 winner conflict, Ramona at Olympian Dec 7 (app 15, SI 18).
 - v1117: Every school gets its colour: schools MaxPreps has no colour for get it from their logo (tools/sections/logo_colors.py, also in the states job); schools with no colour at all get a blank white jersey
 - v1118: 34 states split by MaxPreps metro (metros under 60 schools merged into the nearest, named 'A & B'): AR CO IA ID IN KS KY MA MD MO MS MT NE OR SC VA WA WI WV re-split (MN, NJ and 13 small states stay whole); tools/sections/metro_regions.py + tools/data/school_metro.json; map callouts fit long names
+- v1119: Metro minimum lowered to 50 schools (owner): IN, ME, MS, MT, ND, SC, VA, WI re-split into more metros

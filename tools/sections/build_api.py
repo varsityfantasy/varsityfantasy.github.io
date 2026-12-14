@@ -221,6 +221,8 @@ def main(argv=None):
                 u, c = sc.get('logo') or '', (sc.get('color') or '').strip().lstrip('#')
                 if u.startswith(LOGO_BASE): LOGO_ID.setdefault(sc.get('id'), u[len(LOGO_BASE):].split('&width=')[0])
                 if len(c) == 6: COL_ID.setdefault(sc.get('id'), '#' + c.lower())
+    lc = os.path.join(ROOT, 'tools', 'data', 'logo_colors.json')
+    LOGO_COL = json.load(open(lc)) if os.path.exists(lc) else {}
     ol = os.path.join(ROOT, 'tools', 'data', 'opponent_logos.json')
     for i, p in (json.load(open(ol)) if os.path.exists(ol) else {}).items(): LOGO_ID.setdefault(i, p)
     for fn in sorted(os.listdir(a.data)):
@@ -250,6 +252,7 @@ def main(argv=None):
         for n, i in team.items():
             if n not in logos and i in LOGO_ID: logos[n] = LOGO_ID[i]
             if i in COL_ID: cols[n] = COL_ID[i]
+            elif LOGO_COL.get(logos.get(n, '').split('?')[0]): cols[n] = LOGO_COL[logos[n].split('?')[0]]   # colour read from the logo (logo_colors.py)
         if logos and info:
             os.makedirs(os.path.join(a.out, 'sections', sec['section']), exist_ok=True)
             with open(os.path.join(a.out, 'sections', sec['section'], 'logos.json'), 'w', encoding='utf-8') as f:

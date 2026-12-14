@@ -27,8 +27,8 @@ classes: .tm* (152), .cmp* (88), .brx* (47), .bt* (46), .bd* (46), .sl* (39), .s
 ## css/07-picks-locker-cards.css (37 KB)
 classes: .lk* (70), .pkl* (66), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .sx* (6), .cup* (6)
 
-## css/08-rewards-pickem-admin.css (40 KB)
-classes: .bt* (33), .me* (31), .pw* (30), .fc* (28), .pp* (26), .ia* (23), .ppd* (22), .tok* (17), .nc* (16), .ppt* (16), .rw* (14), .ppr* (14), .bn* (13), .pko* (11)
+## css/08-rewards-pickem-admin.css (42 KB)
+classes: .pp* (50), .ppt* (45), .bt* (33), .me* (31), .pw* (30), .fc* (28), .ia* (23), .ppd* (22), .tok* (17), .nc* (16), .rw* (14), .ppr* (14), .bn* (13), .pko* (11)
 
 ## css/09-admin.css (33 KB)
 classes: .adm* (240), .wpk* (81), .gp* (21), .gf* (19), .sh* (14), .btn* (10), .wp* (10), .dtab* (9), .tro* (8), .fc* (6), .ann* (3), .av* (3), .gbtns* (3), .nt* (3)
@@ -39,11 +39,11 @@ classes: .adm* (85), .sx* (73), .rc* (57), .rco* (37), .rk* (35), .lg* (23), .co
 ## css/11-locker-shop-avatars.css (41 KB)
 classes: .lk* (157), .pko* (43), .sh* (42), .tok* (39), .pp* (21), .cpx* (21), .sx* (21), .champ* (13), .ia* (12), .btn* (10), .rank* (9), .rk* (8), .adr* (7), .rw* (6)
 
-## css/12-walkout-duos-parlays.css (34 KB)
-classes: .wko* (95), .tc* (39), .duo* (34), .lk* (33), .wv* (33), .mg* (24), .pkp* (23), .wks* (23), .sl* (22), .mast* (16), .pr* (11), .hdr* (9), .parl* (8), .bt* (6)
+## css/12-walkout-duos-parlays.css (39 KB)
+classes: .wko* (95), .slf* (48), .tc* (39), .duo* (34), .lk* (33), .wv* (33), .mg* (24), .pkp* (23), .wks* (23), .mast* (16), .slb* (12), .pr* (11), .hdr* (9), .parl* (8)
 
 ## css/13-card-reveal.css (33 KB)
-classes: .pc2* (152), .pc* (126), .wko* (35), .pb* (35), .wks* (23), .pko* (23), .adv* (21), .tcard* (18), .sp* (17), .tr* (15), .tp* (15), .cv* (5), .pv* (1)
+classes: .pc2* (152), .pc* (126), .wko* (35), .pb* (35), .wks* (23), .pko* (23), .adv* (23), .tcard* (18), .sp* (17), .tr* (15), .tp* (15), .cv* (5), .pv* (1)
 
 ## css/14-packs-banners.css (18 KB)
 classes: .pko* (79), .pks* (68), .lk* (12), .tc* (9), .ctl* (8), .ban* (6), .tcx* (5), .ax* (2), .mast* (2), .logo* (2), .brand* (2), .av* (1)
@@ -61,7 +61,7 @@ classes: .t2* (286), .t2c* (64), .pwk* (20), .hb* (15), .lg* (11), .ou* (10), .t
 classes: .me5* (118), .lg5* (80), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), .lad* (23), .bxs* (21), .btn* (20), .chip* (17), .mdc* (17), .card* (15), .me* (14), .tm* (14)
 
 ## css/19-minigames-shop-polish.css (24 KB)
-classes: .mg* (124), .bt* (44), .pw* (31), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .sim* (15), .row* (15), .chip* (14), .cmp* (13), .pr* (12)
+classes: .mg* (131), .bt* (44), .pw* (31), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .sim* (15), .row* (15), .chip* (14), .cmp* (13), .pr* (12)
 
 ## js/94-opening-animation.js (13 KB)
 _alpha map of the logo, used to keep only the triangles that touch the diamond_
@@ -133,16 +133,17 @@ banCheck, giftPopup, _anPop, anPopup, _ancPop, annPopup, giftSend, TRO_TOK, TRO_
 _boost chips on a locked-in pick that hasn't started_
 invUse, bxChips, activeCard, mgBoard, n1, resCard, wkOrder, recordCard, pkWeeksHTML, picksHTML, anticipated, anticipatedHTML, SIM_RESPINS, SIM_V, SIM_SLOTS, SIM_POS, SIM_UNIT, SIM_COL, simKey, simPr, simOk, simTot, simPPG, simPool, simBest, simStart, simRespin, simFinish, simField, SIM_PO, gauss, SIM_SD, simScore, simSchools, simRun
 
-## js/19-sim-props-slips.js (30 KB)
+## js/19-sim-props-slips.js (31 KB)
 _search text and the chosen school live in UI, so a background redraw can't wipe them_
-simChamp, simSeasonHTML, simPickHTML, viewSim, ATS_PAY, atsOf, spreadFor, atsResult, propsOf, BBPP, PP_MK, PP_ALWAYS, PP_TOP, _erf, _phi, _pOver, _dec, _ppC, addDay, dayLab, bbWin, bbHist, bbStat, _ppFirst, propCands, propMap, _mpThrough, propActual, propResult, fmtN, bfOK, pausedHTML, ppDvOK, bfBar, abbr, SL_MAX, slipLegs, SL_BONUS, slipCalc, slMoved, slipHTML, slipGo, topCardsList
+simChamp, simSeasonHTML, simPickHTML, viewSim, ATS_PAY, atsOf, spreadFor, atsResult, propsOf, BBPP, PP_MK, PP_ALWAYS, PP_TOP, _erf, _phi, _pOver, _dec, _ppC, addDay, dayLab, bbWin, bbHist, bbStat, _ppFirst, propCands, propMap, _mpThrough, propActual, propResult, fmtN, bfOK, pausedHTML, ppDvOK, bfBar, abbr, SL_MAX, slipLegs, SL_BONUS, slipCalc, slMoved, SL_SHORT, slShort, slNm, slipHTML, slipGo, topCardsList
 
 ## js/20-props-mock-draft.js (28 KB)
-advisorHTML, propsHTML, AI_NAMES, MK_ST, MK_CLOCK, mkMe, mkBench, mkSlots, mkRounds, mkGet, mkName, mkInfo, mkTaken, mkRoster, mkArea, mkLeft, _mkP, mkPool, _rng, mkChoice, mkWrite, mkTick, mkSetChips, mkHome, mkBoard, mkTeamHTML, mkRoomHTML, mockHTML, meBack, viewPrivacy
+_owner Dec 13: tapping a card under Top Player Card Boosts goes to that player's game and opens his lines_
+tcGo, advisorHTML, propsHTML, AI_NAMES, MK_ST, MK_CLOCK, mkMe, mkBench, mkSlots, mkRounds, mkGet, mkName, mkInfo, mkTaken, mkRoster, mkArea, mkLeft, _mkP, mkPool, _rng, mkChoice, mkWrite, mkTick, mkSetChips, mkHome, mkBoard, mkTeamHTML, mkRoomHTML, mockHTML, meBack, viewPrivacy
 
-## js/20b-props-jersey.js (10 KB)
+## js/20b-props-jersey.js (22 KB)
 _owner Dec 13: player props show the player's school jersey with his number printed into the fabric._
-PPJ, ppJerKey, ppJerImg, ppJerBase, _ppjBusy, ppJerRun, ppJerDraw, ppArr, PP_UP, ppGT, ppHist, ppSpark, ppAvg, ppOU, ppNote, ppTile, ppDetail, ppFullHTML
+PPJ, PPJ_WHT, ppIsHome, ppBlk, ppKit, PPJ_SHORT, ppChest, ppJerKey, ppJerImg, ppJerBase, _ppjBusy, ppJerRun, ppJerDraw, ppArr, PP_UP, ppGT, ppHist, ppSpark, ppAvg, ppOU, ppNote, ppTm, ppMu, ppWm, ppTile, ppDetail, ppFullHTML
 
 ## js/21-daily-games-cup.js (32 KB)
 _the description under each page title lives behind a small "i" button_
@@ -203,7 +204,7 @@ TAB_NAMES, TAB_MORE, admWhere, tabName, useAdStart, ERRQ, logErr, dashLoadExtra,
 _v1000 (owner): nudge a commissioner whose league has needed players for 3+ days (Admin > Leagues)_
 AGL_FROM, ctlSave, admPages, dashWeekly
 
-## js/37-admin-render-router.js (30 KB)
+## js/37-admin-render-router.js (31 KB)
 dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, viewAdmin, VIEWS, FIT_C, fitTtl, TAB_ALIAS, TAB_TTL, viewOK, bannerHTML, _tickRev, tickLine, updateTicker, updateVA, chrome, HOLD, LAST_HTML, render, typing, rq, browsing, needJoin, touch, FINGER, pdown, ADM_LEAVE, route
 
 ## js/38-invites-guest.js (39 KB)

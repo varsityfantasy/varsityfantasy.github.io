@@ -1,11 +1,11 @@
 """Jersey colours for the prop cards (owner Dec 13: "take the team colours from the logo, as exact as possible").
 For each San Diego logo (logos/*.webp via logos.js): drops transparent and anti-aliased edge pixels, groups the flat
 pixels into colours (Lab k-means), and takes the exact median colour of the biggest groups.
-main = the biggest coloured (non white/black/grey) group; if the logo is mostly black with one accent, main = black.
+main = the biggest coloured (non white/black/grey) group; black only when true black is over half of the logo itself (background removed).
 second = the next clearly different colour (coloured first, then white or black).
 Writes the JER_COL line between the markers in js/20b-props-jersey.js and a swatch sheet to check by eye:
   python3 tools/cards/jersey_colors.py [--sheet out.png]"""
-import re, os, sys, json
+import re, os, sys, json, colorsys
 import numpy as np
 from PIL import Image, ImageDraw
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
@@ -18,9 +18,35 @@ def lab(rgb):
     f = np.where(xyz > .008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
     return np.stack([116 * f[:, 1] - 16, 500 * (f[:, 0] - f[:, 1]), 200 * (f[:, 1] - f[:, 2])], 1)
 
+def logo_mask(rgb, a, tol=40):
+    """Pixels that belong to the logo itself (owner Dec 13: the background never counts): transparent pixels and the solid
+    area connected to the image border in the border's own colour are background."""
+    H, W = a.shape
+    bg = a < 128
+    edge = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])[np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]]) >= 128]
+    if len(edge) > W:                                   # opaque border: flood-fill its main colour from the edges
+        vals, cnt = np.unique((edge // 16).astype(int), axis=0, return_counts=True)
+        ref = vals[cnt.argmax()] * 16 + 8
+        near = (np.abs(rgb - ref).sum(2) < tol * 3) & ~bg
+        seen = np.zeros_like(near); st = [(y, x) for y in range(H) for x in (0, W - 1)] + [(y, x) for x in range(W) for y in (0, H - 1)]
+        while st:
+            y, x = st.pop()
+            if 0 <= y < H and 0 <= x < W and near[y, x] and not seen[y, x]:
+                seen[y, x] = True; st += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
+        bg = bg | seen
+    return ~bg
+
+def black_share(path):
+    im = np.asarray(Image.open(path).convert('RGBA').resize((128, 128), Image.LANCZOS)).astype(int)
+    px = im[..., :3][logo_mask(im[..., :3], im[..., 3])]
+    if not len(px): return 0
+    mx, mn = px.max(1), px.min(1)
+    return ((mx < 45) & (mx - mn < 20)).sum() / len(px)
+
 def groups(path, k=7):
     im = np.asarray(Image.open(path).convert('RGBA').resize((128, 128), Image.LANCZOS)).astype(float)
     rgb, a = im[..., :3], im[..., 3]
+    a = np.where(logo_mask(rgb, a), a, 0)
     d = np.zeros(a.shape)                               # edge test: colour jump to any 4-neighbour
     for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         d = np.maximum(d, np.abs(rgb - np.roll(np.roll(rgb, dy, 0), dx, 1)).sum(2))
@@ -49,17 +75,20 @@ def groups(path, k=7):
         else: merged.append(g)
     return sorted(merged, key=lambda g: -g['n'])
 
+# owner Dec 13: these teams' main colour (hue range in degrees), when the logo's pixel count says otherwise
+OWNER_MAIN = {'Helix': (90, 170), 'Cathedral Catholic': (340, 15)}
+
 hexc = lambda c: '#%02x%02x%02x' % tuple(int(round(v)) for v in c)
 
-def pick(G):
+def pick(G, bshare=0):
     col = [g for g in G if g['kind'] == 'c']
     blk = [g for g in G if g['kind'] == 'k']
     wht = [g for g in G if g['kind'] == 'w']
     if not col:
         if blk: return [hexc(blk[0]['rgb']), '#ffffff']
         return None
-    main = col[0]
-    if blk and blk[0]['n'] > main['n'] * 2.2: main = blk[0]          # mostly-black logo with an accent
+    main = next((g for g in col if g['lab'][0] < 82), col[0])      # a pale tint (skin, cream) is never the main colour if a real one exists
+    if blk and bshare > .5: main = blk[0]          # owner Dec 13: black only when true black is most of the logo itself
     rest = [g for g in col + blk + wht if g is not main and np.linalg.norm(g['lab'] - main['lab']) > 28]
     sec = next((g for g in rest if g['kind'] == 'c'), None) or next((g for g in rest if g['n'] > 0), None)
     return [hexc(main['rgb']), hexc(sec['rgb']) if sec else '#ffffff']
@@ -71,7 +100,11 @@ def main():
     for name, p in sorted(logos.items()):
         fp = os.path.join(ROOT, p)
         if not os.path.exists(fp): continue
-        G = groups(fp); c = pick(G)
+        G = groups(fp); c = pick(G, black_share(fp))
+        if name in OWNER_MAIN:                          # owner said the team's main colour: take that hue from the logo itself
+            lo, hi = OWNER_MAIN[name]
+            hit = [g for g in G if g['kind'] == 'c' and (lambda h: lo <= h <= hi or (lo > hi and (h >= lo or h <= hi)))(colorsys.rgb_to_hsv(*(g['rgb'] / 255))[0] * 360)]
+            if hit: m = hexc(hit[0]['rgb']); c = [m, c[0] if c and c[0] != m and not c[0].startswith('#0') else (c[1] if c and c[1] != m else '#ffffff')]
         if c: res[name] = c; sheet.append((name, fp, c))
     js = os.path.join(ROOT, 'js', '20b-props-jersey.js')
     t = open(js).read()

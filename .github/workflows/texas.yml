@@ -26,6 +26,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: pip install -q pillow numpy
       - name: Pull from Supabase, rebuild the API, publish (every few min, ~5.5 h)
         env:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -37,6 +38,7 @@ jobs:
               git fetch -q origin main && git reset -q --hard origin/main
               python3 -I tools/sections/from_supabase.py || return 1
               python3 -I tools/sections/build_api.py > /dev/null
+              python3 -I tools/sections/logo_colors.py --patch > /dev/null 2>&1 || true
               if [ -n "$SUPABASE_SERVICE_KEY" ]; then   # v959: new states go to Supabase Storage (no commit, no Pages build); git only if the upload fails
                 if python3 -I tools/sections/upload_storage.py; then return 0; fi
                 echo "storage upload failed, publishing through git instead"

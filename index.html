@@ -5567,7 +5567,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1103 · Dec 13';</script>
+<script>const APP_BUILD='v1104 · Dec 13';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -11001,7 +11001,7 @@ function ppChest(n){n=String(n||'');if(PPJ_SHORT[n])return PPJ_SHORT[n];
   if(!w)w=n.toUpperCase();if(w.length<=13)return w;return w.split(/[\s-]+/).filter(Boolean).map(v=>v[0]).join('').slice(0,4)}
 const ppJerKey=(sp,kit,c,c2,num,nm)=>[sp,kit,c,c2,num,nm].join('|');
 function ppJerImg(school,num,cls,g){
-  const col=schCol(school)||['#2a3550','#c9d2e6'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,ppKit(school,g,col[0]),col[0],col[1],n,sp==='bb'?ppChest(school):'');
+  const col=schCol(school)||['#2a3550','#c9d2e6'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,ppKit(school,g,col[0]),col[0],col[1],n,ppChest(school));
   if(!PPJ[k]&&!PPJ_Q.includes(k)){PPJ_Q.push(k);ppJerRun()}
   return `<img class="${cls||'ppj'}" data-jk="${esc(k)}" alt="" aria-hidden="true"${PPJ[k]?` src="${PPJ[k]}"`:''}>`}
 function ppJerBase(sp){if(PPJ_BASE[sp])return PPJ_BASE[sp];
@@ -11035,11 +11035,11 @@ function ppJerDraw(BASE,key){
   /* letters: chest name on a gentle arc (basketball) and the number, outlined twice, drawn flat then bent with the folds */
   const nc=document.createElement('canvas');nc.width=nc.height=W;const nx=nc.getContext('2d');
   const txt=(draw,lw)=>{nx.lineJoin='miter';nx.miterLimit=2;nx.lineWidth=lw*1.6*s;nx.strokeStyle=K.dark;draw(1);nx.lineWidth=lw*s;nx.strokeStyle=K.edge;draw(1);nx.fillStyle=K.ink;draw(0)};
-  if(!FB&&name){let fs=96,tw;nx.font=`${fs*s}px Anton`;const ws=[...name].map(ch=>nx.measureText(ch).width+18*s);tw=ws.reduce((a,b)=>a+b,0);const mw=370*s;
+  if(name){let fs=96,tw;nx.font=`${fs*s}px Anton`;const ws=[...name].map(ch=>nx.measureText(ch).width+18*s);tw=ws.reduce((a,b)=>a+b,0);const mw=370*s;
     if(tw>mw){const k=mw/tw;fs*=k;nx.font=`${fs*s}px Anton`;ws.forEach((v,i)=>ws[i]=v*k);tw=mw}
-    const R=1500*s,cx=512*s,cy=405*s+R;
+    const R=1500*s,cx=(FB?508:512)*s,cy=(FB?352:405)*s+R;
     txt(st=>{let a=-tw/2/R;[...name].forEach((ch,i)=>{const aa=a+ws[i]/2/R;nx.save();nx.translate(cx+R*Math.sin(aa),cy-R*Math.cos(aa));nx.rotate(aa);nx.textAlign='center';nx.textBaseline='middle';nx.scale(.9,1);st?nx.strokeText(ch,0,0):nx.fillText(ch,0,0);nx.restore();a+=ws[i]/R})},10)}
-  if(num){const two=num.length>1,fs=FB?(two?270:330):name?(two?225:260):(two?290:340),ny=FB?(two?500:482):name?628:(two?505:498);
+  if(num){const two=num.length>1,fs=FB?(name?(two?235:270):(two?270:330)):name?(two?225:260):(two?290:340),ny=FB?(name?(two?545:535):(two?500:482)):name?628:(two?505:498);
     nx.font=fs*s+'px Anton';nx.textAlign='center';nx.textBaseline='middle';
     /* owner Dec 13: digits may sit close but their outlines never touch: place each digit by its ink box with a gap wider than the outline */
     nx.textAlign='left';const ds=[...num],mm=ds.map(q=>nx.measureText(q)),gap=(19*1.6*s+7*s)/.86,ww=mm.map(q=>q.actualBoundingBoxLeft+q.actualBoundingBoxRight),tot=ww.reduce((a2,b2)=>a2+b2,0)+gap*(ds.length-1);

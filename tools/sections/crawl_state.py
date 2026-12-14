@@ -46,6 +46,31 @@ def seeds(st):
         a, _, p = line.strip().partition('|')
         if a == st and p:
             out.append('https://www.maxpreps.com/' + p.strip().strip('/') + '/')
+    return out + rank_seeds(st)
+
+
+def rank_seeds(st, delay=1.5):
+    """Every team on MaxPreps' state rankings pages (football and basketball), as extra starting points: a state whose listed seeds are
+    prep schools that only play each other (New Hampshire) is otherwise never reached. Saved in the state's work folder for a week."""
+    p = os.path.join(WORK, st, 'rank_seeds.json')
+    if os.path.exists(p) and time.time() - os.path.getmtime(p) < 7 * 86400:
+        return json.load(open(p))
+    f, low, teams = M.Fetcher(delay=delay), st.lower(), set()
+    for word in ('football', 'basketball'):
+        for n in range(1, 60):
+            try:
+                h = f._open('https://www.maxpreps.com/%s/%s/rankings/%d/' % (low, word, n))
+            except (M.NotFound, M.Blocked):
+                break
+            t = {'https://www.maxpreps.com/%s/' % x for x in re.findall(r'/(%s/[a-z0-9-]+/[a-z0-9-]+)/%s/' % (low, word), h)
+                 if not x.split('/')[1] in ('association', 'dma', 'conference', 'league')}
+            if not t - teams:
+                break
+            teams |= t
+    out = sorted(teams)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(out, open(p, 'w'))
+    print('%s: %d teams from the state rankings pages added as starting points' % (st, len(out)))
     return out
 
 

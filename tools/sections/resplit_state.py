@@ -1,4 +1,4 @@
-"""Re-split a crawler state that is already published into its county regions (tools/sections/regions.json), with no new crawl.
+"""Re-split a crawler state that is already published into its metro regions (tools/sections/regions.json, metro_regions.py), with no new crawl.
 
     python3 tools/sections/resplit_state.py ST [ST ...] [--work]      then: python3 tools/sections/build_api.py
 
@@ -6,7 +6,7 @@ Reads the state's current section files (data/sections/<id>.json, data/players/<
 ovr/<id>.json, ovr/bb-<id>.json), gives every school its region (regions_lib.split, the same rule crawl_state.py now uses), and writes one
 set of files per region: schools, games with a school of the region (a game between two regions is in both, like other states), players
 and roster entries by their school, overalls by their player. The old files and index.json entries go. A state already split this way
-is left alone. --work does the same in the crawler's work folder (~/.varsity-cache/states/<ST>/players and rosters) so the next crawl
+is left alone; one whose regions changed is re-split in place. --work does the same in the crawler's work folder (~/.varsity-cache/states/<ST>/players and rosters) so the next crawl
 adds to the region files instead of starting them empty (crawl_state.py calls split_work itself after a re-split).
 """
 import argparse, collections, json, os, sys
@@ -18,10 +18,6 @@ import regions_lib as RL  # noqa: E402
 
 SOURCE = 'varsity-crawler'
 WORK = os.path.expanduser('~/.varsity-cache/states')
-
-
-def jload(p):
-    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else None
 
 
 def jsave(p, o):
@@ -41,11 +37,11 @@ def split_people(d, olds, of, sids, kind):
     """players / rosters files of the old sections in folder d -> one file per region (by each player's school). Returns files written."""
     n = 0
     for sp in ('fb', 'bb'):
-        src = [(s, jload(os.path.join(d, '%s.%s.json' % (s, sp)))) for s in olds]
+        src = [(s, RL.jload(os.path.join(d, '%s.%s.json' % (s, sp)))) for s in olds]
         src = [(s, o) for s, o in src if o]
         if not src:
             continue
-        out = {sid: (jload(os.path.join(d, '%s.%s.json' % (sid, sp))) if sid not in olds else None) for sid in sids}   # a region file already there keeps its players
+        out = {sid: (RL.jload(os.path.join(d, '%s.%s.json' % (sid, sp))) if sid not in olds else None) for sid in sids}   # a region file already there keeps its players
         for s, o in src:
             for cid, e in (o.get('players') or {}).items():
                 school = e.get('i') if kind == 'players' else (e[3] if len(e) > 3 else None)
@@ -82,7 +78,7 @@ def resplit(st, work=False):
     if not olds or st not in RL.regions():
         print('%s: no crawler sections or no regions, skipped' % st)
         return False
-    secs = {s: jload(os.path.join(ROOT, 'data', 'sections', s + '.json')) for s in olds}
+    secs = {s: RL.jload(os.path.join(ROOT, 'data', 'sections', s + '.json')) for s in olds}
     schools, games, brackets = {}, {}, {}
     for o in secs.values():
         for sc in o.get('schools') or []:
@@ -92,7 +88,8 @@ def resplit(st, work=False):
         brackets.update(o.get('brackets') or {})
     of, names = RL.split(st, list(schools.values()), list(games.values()))
     sids = sorted(set(of.values()))
-    if sids == olds:
+    cur = {sc['id']: s for s, o in secs.items() for sc in o.get('schools') or []}
+    if sids == olds and all(cur[i] == s for i, s in of.items()):
         print('%s: already split (%s)' % (st, ' '.join(olds)))
         return False
     sn = idx['sections'][olds[0]].get('state_name') or st
@@ -100,7 +97,7 @@ def resplit(st, work=False):
     base = secs[olds[0]]
     for sid in sids:
         mine = {i for i, s in of.items() if s == sid}
-        full = '%s %s' % (sn, names[sid])
+        full = names[sid] if names[sid] == sn else '%s %s' % (sn, names[sid])
         gs = sorted((g for g in games.values() if g.get('home_id') in mine or g.get('away_id') in mine), key=lambda g: (g.get('date') or '', g['id']))
         used = {g.get('bracket') for g in gs if g.get('bracket')}
         part = {'section': sid, 'source': SOURCE, 'players': [], 'lines': [], 'synced': base.get('synced'), 'partial': any(o.get('partial') for o in secs.values()),
@@ -116,14 +113,14 @@ def resplit(st, work=False):
     for sid in sids:
         for sp in ('fb', 'bb'):
             for d in ('rosters', 'players'):   # overalls also rate roster players with no stats yet
-                o = jload(os.path.join(ROOT, 'data', d, '%s.%s.json' % (sid, sp))) or {}
+                o = RL.jload(os.path.join(ROOT, 'data', d, '%s.%s.json' % (sid, sp))) or {}
                 for cid in o.get('players') or {}:
                     who[(sp, cid)] = sid
     by_name = collections.defaultdict(set)
     for i, s in of.items():
         by_name[schools[i].get('name')].add(s)
     for sp, pre in (('fb', ''), ('bb', 'bb-')):
-        src = [jload(os.path.join(ROOT, 'ovr', '%s%s.json' % (pre, s))) for s in olds]
+        src = [RL.jload(os.path.join(ROOT, 'ovr', '%s%s.json' % (pre, s))) for s in olds]
         src = [o for o in src if o]
         if not src:
             continue

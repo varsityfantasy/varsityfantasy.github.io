@@ -81,12 +81,12 @@ def rank_seeds(st, delay=1.5):
 
 
 def section_ids(st, schools, games=()):
-    """{school id: section id} and {section id: (short name, full name)}. A state in regions.json is split by county (regions_lib)."""
+    """{school id: section id} and {section id: (short name, full name)}. A state in regions.json is split by MaxPreps metro (regions_lib)."""
     sn = NAMES[st]
     rg = RL.split(st, schools, games)
     if rg:
         of, rn = rg
-        return of, {sid: (rn[sid], '%s %s' % (sn, rn[sid])) for sid in set(of.values())}
+        return of, {sid: (rn[sid], rn[sid] if rn[sid] == sn else '%s %s' % (sn, rn[sid])) for sid in set(of.values())}
     by = {}
     for sc in schools:
         by.setdefault((sc.get('section') or '').strip(), []).append(sc['id'])

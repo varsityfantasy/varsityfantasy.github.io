@@ -43,17 +43,37 @@ def num(v):
     return int(v) if v.is_integer() else round(v, 2)
 
 
+SNAP = {}   # path -> the file as it was when this run started (main() fills it before removing anything)
+
+
 def old(path):
+    if path in SNAP:
+        return SNAP[path]
     try:
         return json.load(open(path, encoding='utf-8'))
     except (OSError, ValueError):
         return {}
 
 
-def keep_filled(path, new, kind):
+def pooled(paths):
+    """Old files merged, the last one winning: a state's sections all together, so what --fill added survives a re-split."""
+    out = {}
+    for p in paths:
+        for k, v in old(p).items():
+            if isinstance(v, dict):
+                out.setdefault(k, {}).update(v)
+            elif isinstance(v, list):
+                out.setdefault(k, []).extend(v)
+            else:
+                out[k] = v
+    return out
+
+
+def keep_filled(paths, new, kind):
     """What crawl_state.py --fill added to a section's files (MaxPreps addresses, head coaches, jersey / height / weight, football
-    kick and punt returns, box-score jersey and class) is not in the Supabase export: carry it over so a refresh never wipes it."""
-    o = old(path)
+    kick and punt returns, box-score jersey and class) is not in the Supabase export: carry it over so a refresh never wipes it.
+    paths: the state's old files of this kind, the section's own last (a re-split section finds its schools in the old ones)."""
+    o = pooled(paths)
     if not o:
         return new
     if kind == 'sections':
@@ -92,10 +112,24 @@ def main(argv=None):
     idx = json.load(open(idx_p, encoding='utf-8')) if os.path.exists(idx_p) else {'sections': {}}
     wrote = 0
     secs = [e for e in (rpc('mp_export_sections') or []) if (e.get('schools') or 0) >= 10]   # every state's sections (Texas, Florida, ...); skip stubs
+    # a state with a section not built yet (just re-split) stays exactly as it is until all its new sections are built
+    pending = sorted({e['state'] for e in secs if not e.get('built')})
+    if pending:
+        print('not built yet, left as they are: %s' % ' '.join(pending))
+    secs = [e for e in secs if e['state'] not in pending]
     keep = {e['section'] for e in secs}
+    olds = {}   # state -> its sections' old files, read before anything is removed (keep_filled)
+    for sid, x in idx['sections'].items():
+        if isinstance(x, dict) and x.get('state'):
+            olds.setdefault(x['state'], []).append(sid)
+    pool = lambda st, sid, d, sp='': [D(d, '%s%s.json' % (s, sp)) for s in olds.get(st, []) if s != sid] + [D(d, '%s%s.json' % (sid, sp))]
+    for st, sids in olds.items():
+        for p in {p for sid in sids for d, sp in (('sections', ''), ('players', '.fb'), ('players', '.bb'), ('rosters', '.fb'), ('rosters', '.bb')) for p in pool(st, sid, d, sp)}:
+            if os.path.exists(p):
+                SNAP[p] = old(p)
     # a section Supabase no longer lists (renamed or merged by the crawler) is removed, so the app never shows a dead one
     for sid, x in list(idx['sections'].items()):
-        if isinstance(x, dict) and x.get('state') and x.get('state') != 'CA' and sid not in keep and x.get('source') != 'varsity-crawler':   # crawl_state.py's own
+        if isinstance(x, dict) and x.get('state') and x.get('state') != 'CA' and x.get('state') not in pending and sid not in keep and x.get('source') != 'varsity-crawler':   # crawl_state.py's own
             del idx['sections'][sid]
             for f in [D('sections', sid + '.json')] + [D(d, '%s.%s.json' % (sid, sp)) for d in ('players', 'rosters') for sp in ('fb', 'bb')]:
                 if os.path.exists(f):
@@ -104,7 +138,7 @@ def main(argv=None):
     for e in secs:
         sid, name, st, st_name = e['section'], e['name'], e['state'], e['state_name']
         st_name = ST_NAMES.get(st_name, st_name)   # Supabase gives some states only their code ('MI')
-        full = FULL.get(sid) or '%s %s' % (st_name, name)
+        full = FULL.get(sid) or (name if name == st_name else '%s %s' % (st_name, name))
         if not e.get('built'):
             print('%s: not built yet, skipped' % sid)
             continue
@@ -123,7 +157,7 @@ def main(argv=None):
         for sp in ex:   # a game with no name for one side (MaxPreps 'TBA') is unusable: drop it
             ex[sp]['games'] = [g for g in ex[sp]['games'] if g.get('home') and g.get('away') and g.get('date')]
         games = [g for sp in ('fb', 'bb') if sp in ex for g in ex[sp]['games']]
-        put(D('sections', sid + '.json'), keep_filled(D('sections', sid + '.json'), {'section': sid, 'synced': synced, 'source': 'supabase', 'partial': True,
+        put(D('sections', sid + '.json'), keep_filled(pool(st, sid, 'sections'), {'section': sid, 'synced': synced, 'source': 'supabase', 'partial': True,
                                            'schools': schools, 'games': games, 'players': [], 'lines': [], 'brackets': []}, 'sections'))
         counts = {}
         for sp, e in ex.items():
@@ -133,8 +167,8 @@ def main(argv=None):
                 p['gl'] = {g: [x[0], x[1], {k: num(v) for k, v in (x[2] or {}).items()}] for g, x in (p.get('gl') or {}).items()}
                 pl[cid] = p
             pp, rp = D('players', '%s.%s.json' % (sid, sp)), D('rosters', '%s.%s.json' % (sid, sp))
-            put(pp, keep_filled(pp, {'fmt': 2, 'section': sid, 'sport': sp, 'synced': synced, 'players': pl}, 'players'))
-            put(rp, keep_filled(rp, {'section': sid, 'sport': sp, 'synced': synced, 'players': e.get('rosters') or {}}, 'rosters'))
+            put(pp, keep_filled(pool(st, sid, 'players', '.' + sp), {'fmt': 2, 'section': sid, 'sport': sp, 'synced': synced, 'players': pl}, 'players'))
+            put(rp, keep_filled(pool(st, sid, 'rosters', '.' + sp), {'section': sid, 'sport': sp, 'synced': synced, 'players': e.get('rosters') or {}}, 'rosters'))
             counts[sp] = (len(e['games']), sum(1 for g in e['games'] if g.get('hs') is not None), len(pl))
         idx['sections'][sid] = {'name': name, 'full': full, 'state': st, 'state_name': st_name, 'status': 'live',   # leagues playable (v936) until section players are draftable
                                 'schools': len(schools), 'games': len(games), 'played': sum(1 for g in games if g.get('hs') is not None)}

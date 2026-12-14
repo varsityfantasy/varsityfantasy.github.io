@@ -1,8 +1,9 @@
 """County regions for states split by area (tools/sections/regions.json), shared by region_sql.py (Supabase states, by ZIP),
 crawl_state.py (crawler states, by city) and resplit_state.py (re-splits a crawler state's files already published).
 
-regions.json: {ST: {fips, regions: [{id, name, counties: [us-atlas county names]}]}}. make_secmap.js draws the same county lists.
-A crawler school's county comes from its city (tools/data/city_county.json, built from two free city lists by
+regions.json: {ST: {fips, regions: [{id, name, schools, metros: [MaxPreps metro slugs], counties: [us-atlas county names]}]}}, written by
+metro_regions.py; make_secmap.js draws the county lists. A school goes to the region of its MaxPreps metro (tools/data/school_metro.json,
+by school id); a school on no metro page takes the region most schools of its city are in, then its county's region. Its county comes from its city (tools/data/city_county.json, built from two free city lists by
 `python3 tools/sections/regions_lib.py --build-cities`, needs network). A school whose city is unknown takes the region most schools
 of its league are in, then the region most of its opponents are in, then the biggest region.
 """
@@ -17,6 +18,26 @@ CITY_JSON = os.path.join(ROOT, 'tools', 'data', 'city_county.json')
 
 def regions():
     return json.load(open(os.path.join(HERE, 'regions.json'), encoding='utf-8'))
+
+
+def jload(p):
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else None
+
+
+_SM = None
+
+
+def school_metro(st):
+    """{MaxPreps school id: metro slug} of a state (tools/data/school_metro.json, written by metro_regions.py)."""
+    global _SM
+    if _SM is None:
+        _SM = jload(os.path.join(ROOT, 'tools', 'data', 'school_metro.json')) or {}
+    return {i: m for m, ids in ((_SM.get(st) or {}).get('schools') or {}).items() for i in ids}
+
+
+def uid(school_id):
+    """'mp:<uuid>' / 'mp-<uuid>' -> '<uuid>' (MaxPreps' school id)."""
+    return re.sub(r'^mp[:-]', '', school_id or '')
 
 
 def norm(c):
@@ -68,18 +89,31 @@ def county_of_city(st, city):
     return (_CITY.get(st) or {}).get(norm(city))
 
 
-def split(st, schools, games=()):
-    """-> ({school id: region id}, {region id: name}) for a state in regions.json, else None."""
-    R = regions().get(st)
+def split(st, schools, games=(), R=None, sm=None):
+    """-> ({school id: region id}, {region id: name}) for a state in regions.json (or R), else None. sm: that state's
+    school_metro.json entry (default: read from the file)."""
+    R = R or regions().get(st)
     if not R:
         return None
     c2r = {c: r['id'] for r in R['regions'] for c in r['counties']}
+    m2r = {m: r['id'] for r in R['regions'] for m in r.get('metros') or ()}
     names = {r['id']: r['name'] for r in R['regions']}
+    sm = {i: m for m, ids in sm['schools'].items() for i in ids} if sm else school_metro(st)
     of = {}
     for sc in schools:
-        rid = c2r.get(county_of_city(st, sc.get('city')))
+        rid = m2r.get(sm.get(uid(sc['id'])))
         if rid:
             of[sc['id']] = rid
+    by_city = collections.defaultdict(collections.Counter)
+    for sc in schools:
+        if sc['id'] in of:
+            by_city[norm(sc.get('city'))][of[sc['id']]] += 1
+    for sc in schools:
+        if sc['id'] not in of:
+            c = by_city.get(norm(sc.get('city')))
+            rid = c.most_common(1)[0][0] if c else c2r.get(county_of_city(st, sc.get('city')))
+            if rid:
+                of[sc['id']] = rid
     # unknown city: the league's region, then the opponents' region, then the biggest region
     by_league = collections.defaultdict(collections.Counter)
     for sc in schools:
@@ -106,10 +140,8 @@ def split(st, schools, games=()):
 
 
 def build_cities():
-    """tools/data/city_county.json: {ST: {city key: us-atlas county}} for every state crawl_state.py handles."""
+    """tools/data/city_county.json: {ST: {city key: us-atlas county}} for every state."""
     import csv, io, urllib.request
-    sys.path.insert(0, HERE)
-    from crawl_state import NAMES
     zc = list(csv.DictReader(io.StringIO(urllib.request.urlopen(ZIP_CSV).read().decode())))
     fips = {r['state_abbr']: r['state_fips'].zfill(2) for r in zc}
     votes = collections.defaultdict(collections.Counter)
@@ -119,7 +151,7 @@ def build_cities():
         votes[(r['STATE_CODE'], norm(r['CITY']))][r['COUNTY']] += 100   # the city list names the city's own county: it wins over ZIP votes
     out = collections.defaultdict(dict)
     for (st, city), v in votes.items():
-        if st in NAMES and st in fips:
+        if st in fips:
             n = canon(fips[st], v.most_common(1)[0][0])
             if n:
                 out[st][city] = n

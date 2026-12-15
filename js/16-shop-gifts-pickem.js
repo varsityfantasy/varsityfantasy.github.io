@@ -140,13 +140,14 @@ async function spGo(){if(_spBusy||!spCan()||!PT.t)return;_spBusy=true;const team
     const wz=add('pc:'+p.key,r0),r=wz.r,wdup=wz.dup,got=[];
     for(let i=0;i<P.c;i++){const rr=rollRarity(P.odds);let cid=rollCard(rr);for(let k=0;!cid&&k<5;k++)cid=rollCard(rr);if(cid){const z=add(cid,rr);got.push({card:cid,r:z.r,dup:z.dup})}}
     const patch={sp2:NOW(),spc:'pc:'+p.key+':'+r,cards,n:(+v.n||0)+1};if(dup)patch.dup=(+v.dup||0)+dup;
+    const spare=spareAdd(v,[{card:'pc:'+p.key,dup:wdup},...got]);if(spare)patch.spare=spare;
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
     packShow(P,got,{p,r,dup:wdup,k:'Welcome pack',btn:'Open 10 more cards'});   /* owner Dec 12: open at once, save behind it (pkSave) */
     pkSave(patch,()=>{if(invOf(ME.uid).sp2===patch.sp2)S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v})})}finally{_spBusy=false}}
 async function wpOpen(){if(_wpBusy||!wpCan())return;_wpBusy=true;try{closeConfirm()}catch(_){}
   try{const R=wpRoll();if(!R){say('No players to pull yet. Try again soon.');return}
     const v=invOf(ME.uid),cards=Object.assign({},v.cards),cid=R.ach||'pc:'+R.key,cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),dup=!!cur[R.r];
-    const patch={wp:NOW(),wpv:3,wpc:cid+':'+R.r};if(dup)patch.dup=(+v.dup||0)+RAR[R.r].dup;else{cur[R.r]=1;cards[cid]=cur;patch.cards=cards}
+    const patch={wp:NOW(),wpv:3,wpc:cid+':'+R.r};if(dup){patch.dup=(+v.dup||0)+RAR[R.r].dup;const sp=spareAdd(v,[{card:cid,dup}]);if(sp)patch.spare=sp}else{cur[R.r]=1;cards[cid]=cur;patch.cards=cards}
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
     wpShow(R,dup);   /* owner Dec 12: open at once, save behind it (pkSave) */
     pkSave(patch,()=>{if(invOf(ME.uid).wp===patch.wp)S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v})})}finally{_wpBusy=false}}

@@ -97,6 +97,7 @@ function openCard(id,r){closeCard();const c=cardInfo(id),u=ME.uid,ach=id.startsW
     ${c.spc?`<div class="cv-back"><b>His boost</b><small>${esc(SPEC[c.spc].d)}</small><b>Where it works</b><small>${esc(SPEC[c.spc].w)}</small></div>`:''}
     ${true?'':`<div class="cv-vs" role="group" aria-label="Versions you own">${RAR_ORD.filter(x=>c.spc?SPC_R.includes(x):BOOST_N[x]).map(x=>`<button type="button" class="cv-v ${own.includes(x)?'on':''}" style="--rc:${RAR[x].c}" ${own.includes(x)?`data-act="cvVer" data-r="${x}"`:'disabled'} aria-pressed="${x===r}">${RAR[x].n}</button>`).join('')}</div>`}
     </div>`;   /* v441 (owner): no straight selling a card for tokens; the "Sell this card" button is gone. Cards can still be auctioned or traded in the Transfer Portal. */
+  if(!ach)el.querySelector('.cv-in').insertAdjacentHTML('beforeend',mergeBtn(id));
   el.querySelector('.cv-in').insertAdjacentHTML('beforeend','<button type="button" class="btn cv-close" data-act="cvClose">Close</button>');   /* v435 (owner): big Close button at the bottom too, tapping the dark area closes it */
   el.addEventListener('click',ev=>{if(ev.target===el)closeCard()});
   document.body.appendChild(el);const cd=el.querySelector('.cv-card'),art=cd.firstElementChild;

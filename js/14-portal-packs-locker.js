@@ -83,6 +83,7 @@ async function packOpen(type,how,day,team){
     const was=Math.max(+it[id]||0,invHas(ME.uid,id)),isDup=isCos(id)&&was>0;if(isDup)dup+=RAR[ir].dup;else it[id]=(+it[id]||0)+1;got.push({id,r:ir,dup:isDup})}
   const patch=Object.assign({it,n:(+v.n||0)+1},pkTrack(v,type,how==='own'?ownHow(day):how));if(gotCard)patch.cards=cards;
   if(dup)patch.dup=(+v.dup||0)+dup;
+  const spare=spareAdd(v,got);if(spare)patch.spare=spare;
   if(how==='free'){const fr=Object.assign({},v.fr);if(type==='rookie'&&!fr.st)fr.st=NOW();else fr.d7=(+fr.d7||0)+1;patch.fr=fr}
   if(how==='free30'){patch.fr=Object.assign({},v.fr,{d30:(+(v.fr||{}).d30||0)+1})}
   if(how==='ad'){patch.fr=Object.assign({},v.fr,{ad:TODAY()})}
@@ -233,7 +234,7 @@ async function pkpTake(i){
   try{const v=invOf(ME.uid),pk=v.pkp;if(!pk||pk.d||!pk.o||!pk.o[i]){say('That pack was already used.');return null}
     const [cid,r]=pk.o[i].split('|'),cards=Object.assign({},v.cards),cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),dup=!!cur[r];
     const patch={pkp:{o:[],g:-1,t:pk.t,d:1,c:pk.o[i]}};
-    if(dup)patch.dup=(+v.dup||0)+RAR[r].dup;else{cur[r]=1;cards[cid]=cur;patch.cards=cards}
+    if(dup){patch.dup=(+v.dup||0)+RAR[r].dup;const sp=spareAdd(v,[{card:cid,dup}]);if(sp)patch.spare=sp}else{cur[r]=1;cards[cid]=cur;patch.cards=cards}
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
     try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v});say('That did not save. Try again.');return null}
     return {dup,tok:RAR[r].dup}}finally{_pkBusy=false}}

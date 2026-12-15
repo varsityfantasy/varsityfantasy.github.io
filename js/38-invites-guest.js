@@ -53,6 +53,7 @@ document.addEventListener('click',async e=>{
   const a=t.dataset.act,id=t.dataset.id;
   if(e.target.id==='cardview'){sheetClose();return}
   if(a==='cardView'){openCard(id);return}
+  if(a==='cardMerge'){mergeAsk(id);return}
   if(a==='cvClose'){sheetClose();return}
   if(a==='cvVer'){openCard($('#cardview').dataset.card,t.dataset.r);return}
   if(a==='tpTab'){TP.tab=t.dataset.v;render();return}

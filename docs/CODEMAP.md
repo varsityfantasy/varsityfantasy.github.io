@@ -36,14 +36,14 @@ classes: .adm* (240), .wpk* (81), .gp* (21), .gf* (19), .sh* (14), .btn* (10), .
 ## css/10-admin-recruit-stats.css (33 KB)
 classes: .adm* (85), .sx* (73), .rc* (57), .rco* (37), .rk* (35), .lg* (23), .coin* (14), .ai* (13), .fg* (12), .st* (12), .pos* (11), .logo* (11), .fgx* (9), .lu* (8)
 
-## css/11-locker-shop-avatars.css (41 KB)
-classes: .lk* (157), .pko* (43), .sh* (42), .tok* (39), .pp* (21), .cpx* (21), .sx* (21), .champ* (13), .ia* (12), .btn* (10), .rank* (9), .rk* (8), .adr* (7), .rw* (6)
+## css/11-locker-shop-avatars.css (42 KB)
+classes: .lk* (162), .pko* (43), .sh* (42), .tok* (39), .pp* (21), .cpx* (21), .sx* (21), .champ* (13), .ia* (12), .btn* (10), .rank* (9), .rk* (8), .adr* (7), .rw* (6)
 
 ## css/12-walkout-duos-parlays.css (39 KB)
 classes: .wko* (95), .slf* (48), .tc* (39), .duo* (34), .lk* (33), .wv* (33), .mg* (24), .pkp* (23), .wks* (23), .mast* (16), .slb* (12), .pr* (11), .hdr* (9), .parl* (8)
 
-## css/13-card-reveal.css (33 KB)
-classes: .pc2* (152), .pc* (126), .wko* (35), .pb* (35), .wks* (23), .pko* (23), .adv* (23), .tcard* (18), .sp* (17), .tr* (15), .tp* (15), .cv* (5), .pv* (1)
+## css/13-card-reveal.css (29 KB)
+classes: .pc2* (131), .pc* (119), .wko* (35), .pb* (35), .wks* (23), .pko* (23), .adv* (23), .tcard* (17), .tr* (15), .tp* (15), .sp* (7), .cv* (5), .pv* (1)
 
 ## css/14-packs-banners.css (18 KB)
 classes: .pko* (79), .pks* (68), .lk* (12), .tc* (9), .ctl* (8), .ban* (6), .tcx* (5), .ax* (2), .mast* (2), .logo* (2), .brand* (2), .av* (1)
@@ -102,11 +102,11 @@ METALS, SOLID_NC, THEMES, COINS, ICONS, WALKUPS, LINEUPS, SIM_SKINS, SHARE, CRES
 _Dec 13 (owner approved draft 2): pack wrappers. One foil-wrapped pack per type: ridged crimp seals in the pack's foil,_
 _lkN, LK_FOIL, lkX, lkSeason, lkScope, lkSport, lkMyName, lkArt
 
-## js/10-cosmetics-cards.js (34 KB)
-invOf, invHas, cosOwnCount, _cosT, SET_IDS, cosEarned, ncLift, ncLiftAll, cosStyle, cbCls, bdgHTML, titleOf, itemSp, cosApplyRoot, coinIc, crestHTML, crestOr, lineupCls, simSkin, jerseyStyle, shCss, shareDraw, walkupOf, walkupFx, isCos, invLeft, invBonus, giftPacks, streakPacks, freePacks, rollRarity, CARD_PCT, BOOST_N, cardRoll, PCT_NOTE, _pnSess, _cp, cardPools, CIDX, cidxLoad, cidxSec, cidxByKey, PK_SC, pkScope, _pp, packPools, _pfC, packPool, cidxOwned, pkScopeName, secSchoolPl, OVR_BANDS, ovrR, pcBand, bandGrp, _bpC, bandPick, cardPut, _cof, cardsOf, specCap, cardVers, duoRar, pcSync, cardR, cardPct, SPC_R, SPEC, ARC_OLD, SPC_PACK, specRaw, specProp, specTeam, arcBonus, spcLine, _sp25, specPool, specRoll
+## js/10-cosmetics-cards.js (35 KB)
+invOf, invHas, cosOwnCount, _cosT, SET_IDS, cosEarned, ncLift, ncLiftAll, cosStyle, cbCls, bdgHTML, titleOf, itemSp, cosApplyRoot, coinIc, crestHTML, crestOr, lineupCls, simSkin, jerseyStyle, shCss, shareDraw, walkupOf, walkupFx, isCos, invLeft, invBonus, giftPacks, streakPacks, freePacks, rollRarity, CARD_PCT, BOOST_N, cardRoll, PCT_NOTE, _pnSess, _cp, cardPools, CIDX, cidxLoad, cidxSec, cidxByKey, PK_SC, pkScope, _pp, packPools, _pfC, packPool, cidxOwned, pkScopeName, secSchoolPl, OVR_BANDS, ovrR, pcBand, bandGrp, _bpC, bandPick, cardPut, spareAdd, _cof, cardsOf, specCap, cardVers, duoRar, pcSync, cardR, cardPct, SPC_R, SPEC, ARC_OLD, SPC_PACK, specRaw, specProp, specTeam, arcBonus, spcLine, _sp25, specPool, specRoll
 
-## js/11-duos-parlays-achievements.js (30 KB)
-rollSpec, BND_N, bndOf, bnd2Of, bndBoost, bndBonus, _bs, bndSet, bndHave, bndSchools, bndDone, bndClaim, _bndBusy, bndGo, bndHTML, _du, duoSets, duoKeys, rollDuoTeam, dgCan, rollDuo, duoInfo, lastN, duoArt, turnCard, duoFlip, duoBuzz, parlOf, parlLegs, parlResult, parlEff, parlWin, DUO_BOOST, duoPct, parlHTML, parlGo, rollTeamCard, INFO, ii, infoSheet, PT, ptSheet, ptLabel, rollCard, ACH, ACH_CHANCE, _ac, achData, achParse, rollAch, achBest, achInfo, achArt, achOwned, cardInfo, pcBack
+## js/11-duos-parlays-achievements.js (33 KB)
+rollSpec, BND_N, bndOf, bnd2Of, bndBoost, bndBonus, _bs, bndSet, bndHave, bndSchools, bndDone, bndClaim, _bndBusy, bndGo, MERGE_TOK, mergeInfo, mergeBtn, mergeAsk, _mgBusy, mergeGo, bndHTML, _du, duoSets, duoKeys, rollDuoTeam, dgCan, rollDuo, duoInfo, lastN, duoArt, turnCard, duoFlip, duoBuzz, parlOf, parlLegs, parlResult, parlEff, parlWin, DUO_BOOST, duoPct, parlHTML, parlGo, rollTeamCard, INFO, ii, infoSheet, PT, ptSheet, ptLabel, rollCard, ACH, ACH_CHANCE, _ac, achData, achParse, rollAch, achBest, achInfo, achArt, achOwned, cardInfo, pcBack
 
 ## js/12-card-art.js (30 KB)
 _owner Nov 29: special cards use the Editorial layout plus their own theme (art in edSpec)._

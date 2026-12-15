@@ -158,7 +158,9 @@ function rollRarity(odds,floor){const ord=RAR_ORD,tot=ord.reduce((a,k)=>a+(+odds
 const CARD_PCT={c:10,u:15,r:25,e:50,l:75,m:100,x:125},CARD_CHANCE=30,BOOST_RNG={c:'5–10',u:'10–20',r:'20–30',e:'30–45',l:'45–65',m:'65–85',x:'85–100'};
 /* owner Nov 29: every card has its own random boost inside its rarity's range (Common 5-10 ... Immortal 85-100). The roll is fixed per account + card (hashed, two draws averaged so the very top of a range is rare). */
 const BOOST_N={c:[5,10],u:[10,20],r:[20,30],e:[30,45],l:[45,65],m:[65,85],x:[85,100]};
-function cardRoll(id,r,u){const b=BOOST_N[r];if(!b)return 0;if(!/^(pc|tc|sc|dc):/.test(id||''))return Math.round((b[0]+b[1])/2);
+function cardRoll(id,r,u){const b=BOOST_N[r];if(!b)return 0;
+  if(/^pc:/.test(id||'')){const w=u||(typeof ME!=='undefined'&&ME&&ME.uid)||'';if(w&&(invOf(w).max||{})[id])return b[1]}   /* a merged player card has the top boost of its rarity */
+ if(!/^(pc|tc|sc|dc):/.test(id||''))return Math.round((b[0]+b[1])/2);
   const q=(u||(typeof ME!=='undefined'&&ME&&ME.uid)||'')+'|'+id,H=k=>{let h=2166136261^k;for(let i=0;i<q.length;i++)h=Math.imul(h^q.charCodeAt(i),16777619)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)/4294967296};
   return Math.round(b[0]+(b[1]-b[0])*(H(1)+H(2))/2)}
 /* v910 (owner): the first time a card % shows, one short line says what it is. The % is saved on your pick/prop when you lock it in and raises the TOKENS you win if that pick wins (cardPct / .cb); it is not fantasy points. */
@@ -229,6 +231,8 @@ function bandPick(ids,r){if(!ids.length)return '';let by=_bpC.get(ids);if(!by){b
 function cardPut(cards,cid,r){const b=pcBand(cid),cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]);
   if(b){const d=Object.keys(cur).some(k=>cur[k]);if(!d){cur[b]=1;cards[cid]=cur}return {r:b,dup:d}}
   const d=!!cur[r];if(!d){cur[r]=1;cards[cid]=cur}return {r,dup:d}}
+/* Spare copies: a repeat of a team or player card still pays the duplicate tokens, and the copy is also kept (inv.spare[id]=n) for merging. */
+function spareAdd(v,got){let s=null;for(const g of got)if(g.dup&&/^(tc|pc):/.test(g.card||'')){s=s||Object.assign({},v.spare);s[g.card]=(+s[g.card]||0)+1}return s}
 const _cof=new WeakMap();
 const cardsOf=u=>{if(!CIDX&&!_cidxBusy){const c0=invOf(u).cards||{};for(const id in c0)if(id.startsWith('pc:x')&&!pByKey(id.slice(3))){cidxOwned();break}}const c=invOf(u).cards||{},ok=!!((window.OVR_ALL||{})[FG_SPORT]),m=_cof.get(c);if(m&&m.ok===ok)return m.o;const o={};
   for(const [id,v] of Object.entries(c)){let x=typeof v==='string'?{[v]:1}:(v||{});const b=ok&&pcBand(id);if(b)x=Object.keys(x).some(k=>x[k])?{[b]:1}:{};o[id]=x}

@@ -23,6 +23,34 @@ async function bndGo(sc){if(_bndBusy||!ME.uid||ME.mode==='guest'||ME.mode==='rea
   try{S.picks[ME.uid]=Object.assign({},prev,{bnd2:nb});
     try{await upsert('picks/'+ME.uid,{bnd2:nb})}catch(_){S.picks[ME.uid]=prev;say('That did not save. Try again.');return}
     say(`${sc} set complete! +${BND2_TOK.toLocaleString()} tokens.`);render(true)}finally{_bndBusy=false}}
+/* Card merging (owner). Team card: two copies of one team (any rarities, spares count) become one card a tier above the better
+   one, up to Mythical. Player card: a spare copy of him gives the card the top boost of its rarity (inv.max). MERGE_TOK tokens each. */
+const MERGE_TOK=500;
+function mergeInfo(u,id){const team=id.startsWith('tc:');if(!team&&!id.startsWith('pc:'))return null;
+  const v=cardVers(u,id),sp=+(invOf(u).spare||{})[id]||0;if(!v.length)return null;const best=v[v.length-1];
+  if(team){const to=RAR_ORD[RAR_ORD.indexOf(best)+1];return to&&v.length+sp>=2?{team,v,sp,best,to}:null}
+  return sp>0&&!(invOf(u).max||{})[id]?{team,v,sp,best,to:best}:null}
+const mergeBtn=id=>mergeInfo(ME.uid,id)?`<button type="button" class="btn sm lk-mg" data-act="cardMerge" data-id="${esc(id)}">Merge · ${MERGE_TOK}</button>`:'';
+function mergeAsk(id){const m=mergeInfo(ME.uid,id);if(!m)return;const bal=bank(ME.uid),c=cardInfo(id);
+  if(bal<MERGE_TOK){say(`Merging costs ${MERGE_TOK} tokens. You have ${Math.max(0,bal).toLocaleString()}.`);return}
+  const pct=m.team?cardRoll(id,m.to):BOOST_N[m.to][1];
+  const from=m.team?(m.sp?`your ${RAR[m.best].n} card and a spare copy`:`your ${RAR[m.v[0]].n} and ${RAR[m.best].n} cards`):'your card and a spare copy';
+  confirmBox(m.team?'Merge team cards?':'Merge player cards?',`<span class="mg-res">${cardArt(id,m.to,170)}</span>This uses ${from} and costs <b>${MERGE_TOK} tokens</b> (you have ${bal.toLocaleString()}).<br>You get: <b style="color:${RAR[m.to].c}">${RAR[m.to].n} ${esc(c.name)}</b>, <b>+${pct}%</b> ${m.team?'on Pick ’em picks':'on his props (the top boost)'}. This can’t be undone.`,'Merge · '+MERGE_TOK,()=>mergeGo(id));
+  const y=$('#cfm [data-c=yes]');if(y)y.className='btn'}
+let _mgBusy=false;
+async function mergeGo(id){
+  if(_mgBusy||!ME.uid||ME.mode==='guest')return;if(ME.mode==='readonly'||ME.mode==='offline'){say('Can’t merge right now.');return}
+  const m=mergeInfo(ME.uid,id);if(!m){say('That card can’t be merged now.');return}
+  if(bank(ME.uid)<MERGE_TOK){say(`You need ${MERGE_TOK} tokens.`);return}
+  _mgBusy=true;const v=invOf(ME.uid),patch={sp:(+v.sp||0)+MERGE_TOK};
+  if(m.sp)patch.spare=Object.assign({},v.spare,{[id]:m.sp-1});
+  if(m.team){const cur={};for(const r of m.v)cur[r]=1;
+    cur[m.best]=0;if(!m.sp)cur[m.v[0]]=0;cur[m.to]=1;patch.cards=Object.assign({},v.cards,{[id]:cur})}
+  else patch.max=Object.assign({},v.max,{[id]:1});
+  S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});
+  try{const ok=await act(()=>upsert('picks/'+ME.uid,{inv:patch}),'Merged. Your new card is in your Locker.');
+    if(!ok)S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:v});
+    render();if(ok)openCard(id)}finally{_mgBusy=false}}
 function bndHTML(){const u=ME.uid,all=bndSchools(),N=UI.bndN||12,q=(UI.bndQ||'').trim().toLowerCase();
   const rows=all.map(sc=>({sc,h:bndHave(u,sc),d:bndDone(u,sc)})).map(x=>Object.assign(x,{rdy:!x.d&&x.h.have>=BND_PL})).filter(x=>!q||x.sc.toLowerCase().includes(q)).sort((a,b)=>(b.rdy-a.rdy)||(b.d-a.d)||(Math.min(BND_PL,b.h.have)-Math.min(BND_PL,a.h.have))||a.sc.localeCompare(b.sc));
   const nd=all.filter(sc=>bndDone(u,sc)).length,open=UI.bndO&&all.includes(UI.bndO)?UI.bndO:'';
@@ -32,7 +60,7 @@ function bndHTML(){const u=ME.uid,all=bndSchools(),N=UI.bndN||12,q=(UI.bndQ||'')
     det=`<section class="card bnd-d"><div class="qh"><h3>${slogo(open,28)} ${esc(open)} set</h3><span class="muted">${Math.min(BND_PL,h.have)}/${BND_PL}</span></div>
       <p class="muted">${d?`Set complete. ${bnd2Of(u)[open]?`You got ${BND2_TOK.toLocaleString()} tokens.`:'Your reward was paid when you finished it.'}`:`Own ${BND_PL} different ${esc(open)} players, any version, then claim ${BND2_TOK.toLocaleString()} tokens. Once per team. You own ${h.have} of ${h.ids.length}.`}</p>
       ${!d&&h.have>=BND_PL?`<div class="gbtns">${cl(open)}</div>`:''}
-      <div class="bnd-g">${ids.map(id=>{const c=cardInfo(id),r=own(id),on=!!r;return `<div class="bnd-c ${on?'on':''}" style="--rc:${on?RAR[r].c:'#566'}">${on?cardArt(id,r,70):`<span class="tcard bnd-e" style="width:55px;height:70px">?</span>`}<b>${esc(c.name)}</b><small class="muted">${esc((c.sub||'').split(' · ')[0])}</small>${on?`<small style="color:${RAR[r].c}">${RAR[r].n}</small>`:'<small class="muted">Missing</small>'}</div>`}).join('')}</div></section>`}
+      <div class="bnd-g">${ids.map(id=>{const c=cardInfo(id),r=own(id),on=!!r;return `<div class="bnd-c ${on?'on':''}" style="--rc:${on?RAR[r].c:'#566'}">${on?cardArt(id,r,70):`<span class="tcard bnd-e" style="width:55px;height:70px">?</span>`}<b>${esc(c.name)}</b><small class="muted">${esc((c.sub||'').split(' · ')[0])}</small>${on?`<small style="color:${RAR[r].c}">${RAR[r].n}</small>`:'<small class="muted">Missing</small>'}${mergeBtn(id)}</div>`}).join('')}</div></section>`}
   return `<section class="bnd-h2"><div class="bnd-sb"><b>${nd}</b><span>of ${all.length} teams complete</span></div><p>Own <b>${BND_PL} different players</b> from a team, any version, to fill its page. Each full page pays <b class="gold">${BND2_TOK.toLocaleString()} tokens</b>, once per team.</p>
     <label class="fld"><span>Find a team</span><input id="bnd-q" type="search" value="${esc(UI.bndQ||'')}" placeholder="School name" autocomplete="off"></label></section>${det}
     <section class="bnd-wrap"><div class="bnd-l">${rows.slice(0,N).map(card).join('')||'<p class="empty">No team matches.</p>'}</div>${rows.length>N?`<button class="btn ghost" data-act="bndMore">Show more (${rows.length-N})</button>`:''}</section>`}

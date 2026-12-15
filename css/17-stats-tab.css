@@ -168,21 +168,22 @@ body.t2-lock{overflow:hidden}
 .t2-ern button{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .t2-pp,.t2-ern .t2-pk,.t2-ern .t2-tl button{position:relative;overflow:hidden;border:0;border-radius:14px;text-align:left;background:linear-gradient(155deg,color-mix(in srgb,var(--tc) 30%,var(--surface2)),var(--surface2) 72%)}
 .t2-pp{display:block;width:100%;padding:12px}
-.t2-pp>.ar{position:absolute;right:-10px;top:-12px;pointer-events:none}
-.t2-pp>.ar svg{display:block;width:78px;height:78px;fill:none;stroke:var(--tc);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
 .t2-pp .hd{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left}
 .t2-pp .hd b{display:block;font:900 italic 24px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
 .t2-pp .hd small{display:block;margin-top:6px;font:500 12px/1 var(--f-body);color:var(--muted)}
 .t2-pp .pl{position:relative;display:flex;align-items:center;gap:10px;margin:16px 0 12px}
 .t2-ern .t2-pp .who{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:10px;padding:0;border:0;background:none;text-align:left}
-.t2-pp .who .slogo{flex:none}
-.t2-pp .who>span{min-width:0}
-.t2-pp .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 20px/1.05 var(--f-display);text-transform:uppercase}
+.t2-pp .t2-jer{flex:none;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.t2-pp .who>.nm{display:block;min-width:0}
+.t2-pp .who b{display:block;overflow-wrap:anywhere;font:900 italic 24px/1 var(--f-display);text-transform:uppercase;color:var(--ink)}
 .t2-pp .who small{display:block;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/1.2 var(--f-body);color:var(--muted)}
 .t2-pp .ps{display:inline;margin-right:6px;font:800 13px/1 var(--f-display);font-style:normal;color:var(--pc)}
 .t2-pp .ln{flex:none;max-width:104px;text-align:right}
 .t2-pp .ln b{display:block;color:var(--ink);font:900 40px/.9 var(--f-display);font-variant-numeric:tabular-nums}
 .t2-pp .ln small{display:block;margin-top:4px;white-space:normal;font:500 12px/1.15 var(--f-body);color:var(--muted)}
+.t2-pp.t2-pp0{color:inherit;cursor:pointer}.t2-pp0>span{display:block}.t2-pp0 .pl{display:flex;margin:10px 0}.t2-pp0 .who{display:flex;flex:1;min-width:0;align-items:center;gap:10px}
+.t2-pp0 .big{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border-radius:12px;background:#02060f}
+.t2-pp0 .big b{font:900 44px/.9 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}.t2-pp0 .big small{font:500 13px/1.2 var(--f-body);color:var(--muted)}
 .t2-pp .bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .t2-pp .ou{display:flex;align-items:baseline;justify-content:center;gap:8px;height:44px;padding-top:13px;border:0;border-radius:12px;background:rgba(5,12,26,.55)}
 .t2-pp .ou b{font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em}
@@ -327,3 +328,4 @@ body.t2-lock{overflow:hidden}
 .t2-pl .t2-rm .t2-pt .v{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:900 italic 26px/1 var(--f-display)}
 .t2-pl .t2-ov{font-style:italic}
 @media (prefers-reduced-motion:reduce){.t2c-row{scroll-behavior:auto}}
+.t2-pp .t2-jw{position:relative;flex:none;display:block}.t2-pp .t2-jw>.t2-jer{display:block}.t2-pp .t2-jw>.slogo{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%)}

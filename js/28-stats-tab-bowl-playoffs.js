@@ -106,19 +106,21 @@ function t2Star(){try{const c=window.__t2st;if(c&&c.k===FG_SPORT)return c.v;let 
     mk.forEach(([m,M])=>{if(M.pos&&!M.pos.includes(p.pos))return;const v=+M.f(S)||0,r=v/M.min;if(v>0&&(!B||i>B.i||i===B.i&&r>B.r))B={p,m,v,i,r}})});
   window.__t2st={k:FG_SPORT,v:B};return B}catch(_){return null}}
 function t2NextDay(){try{const t=TODAY(),g=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t).sort((a,b)=>a.d<b.d?-1:1)[0];return g?fmtDate(g.d):''}catch(_){return''}}
+/* owner Dec 14: the tile shows his jersey and number, and every tap on the player goes to the Player props tab (not his profile) */
+const t2Who=(school,name,pos,jn,extra,game)=>{const pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[pos]||'df';
+  return `<span class="t2-jw">${ppJerImg(school,jn,'t2-jer',game)}${jn?'':slogo(school,36)}</span><span class="nm"><b>${esc(name)}</b><small><i class="ps" style="--pc:var(--${pc})">${esc(pos)}</i>${esc(String(school).replace(/\s+High( School)?$/i,''))}${extra||''}</small></span>`};
 function t2Props(can,ic){const F=t2Feat(),legs=(UI.sl&&UI.sl.legs)||{},nl=Object.keys(legs).length;
-  const hd=t=>`<span class="ar" aria-hidden="true">${ic}</span><button type="button" class="hd" data-act="mtab" data-v="props"><b>Player Props</b><small>${t}</small></button>`;
-  if(!F){const st=t2Star(),nx=t2NextDay(),chip=`Lines drop ${nx?'before '+esc(nx):'next season'}`;
-    if(!st)return `<div class="t2-pp" style="--tc:#2F6BFF">${hd(chip)}</div>`;
-    const {p,m,v}=st,pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[p.pos]||'df';
-    return `<div class="t2-pp t2-pp0" style="--tc:#2F6BFF">${hd(chip)}
-    <div class="pl"><button type="button" class="who" data-act="player" data-id="${esc(p.key)}">${slogo(p.school,44)}<span><b>${esc(p.name)}</b><small><i class="ps" style="--pc:var(--${pc})">${esc(posOf(p))}</i>${esc(String(p.school).replace(/\s+High( School)?$/i,''))}</small></span></button>
-      <div class="ln"><b>${fmtN(v)}</b><small>${esc(PP_MK[m].l)}<br>last game</small></div></div>
-    </div>`}
-  const x=F.x,M=PP_MK[x.m],pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[x.pos]||'df',sel=legs[x.id]||'',day=FG_SPORT==='bb'?dayLab(x.game.d):fmtDate(x.game.d);
+  const hd=t=>`<button type="button" class="hd" data-act="mtab" data-v="props"><b>Player Props</b><small>${t}</small></button>`;
+  if(!F){const st=t2Star(),nx=t2NextDay(),chip=`Lines drop ${nx?'before '+esc(nx):'next season'}`,top=`<span class="hd"><b>Player Props</b><small>${chip}</small></span>`;
+    if(!st)return `<button type="button" class="t2-pp t2-pp0" style="--tc:#2F6BFF" data-act="mtab" data-v="props">${top}</button>`;
+    const {p,m,v}=st;
+    return `<button type="button" class="t2-pp t2-pp0" style="--tc:#2F6BFF" data-act="mtab" data-v="props">${top}
+    <span class="pl"><span class="who">${t2Who(p.school,p.name,posOf(p),p.jn)}</span></span>
+    <span class="big"><b>${fmtN(v)}</b><small>${esc(PP_MK[m].l)}, last game</small></span></button>`}
+  const x=F.x,M=PP_MK[x.m],sel=legs[x.id]||'',day=FG_SPORT==='bb'?dayLab(x.game.d):fmtDate(x.game.d);
   const bt=(sd,t,o)=>can?`<button type="button" class="ou ${sd}${sel===sd?' on':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}" aria-pressed="${sel===sd}"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`:`<button type="button" class="ou ${sd}" data-act="mtab" data-v="props"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`;
   return `<div class="t2-pp" style="--tc:#2F6BFF">${hd(`${F.n} ${F.n===1?'line':'lines'} open`)}
-    <div class="pl"><button type="button" class="who" data-act="player" data-id="${esc(x.k)}">${slogo(x.school,44)}<span><b>${esc(x.name)}</b><small><i class="ps" style="--pc:var(--${pc})">${esc(x.pos)}</i>${esc(String(x.school).replace(/\s+High( School)?$/i,''))} vs ${esc(String(x.opp).replace(/\s+High( School)?$/i,''))} · ${esc(day)}</small></span></button>
+    <div class="pl"><button type="button" class="who" data-act="mtab" data-v="props">${t2Who(x.school,x.name,x.pos,(pByKey(x.k)||{}).jn,` vs ${esc(String(x.opp).replace(/\s+High( School)?$/i,''))} · ${esc(day)}`,x.game)}</button>
       <div class="ln"><b>${fmtN(x.line)}</b><small>${esc(M.l)}</small></div></div>
     <div class="bts">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>
     ${nl?`<button type="button" class="ft" data-act="mtab" data-v="props">${nl} in your slip. Set your stake${t2ic('chev',2.4)}</button>`:''}</div>`}

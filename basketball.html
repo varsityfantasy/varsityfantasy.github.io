@@ -4376,21 +4376,22 @@ body.t2-lock{overflow:hidden}
 .t2-ern button{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .t2-pp,.t2-ern .t2-pk,.t2-ern .t2-tl button{position:relative;overflow:hidden;border:0;border-radius:14px;text-align:left;background:linear-gradient(155deg,color-mix(in srgb,var(--tc) 30%,var(--surface2)),var(--surface2) 72%)}
 .t2-pp{display:block;width:100%;padding:12px}
-.t2-pp>.ar{position:absolute;right:-10px;top:-12px;pointer-events:none}
-.t2-pp>.ar svg{display:block;width:78px;height:78px;fill:none;stroke:var(--tc);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
 .t2-pp .hd{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left}
 .t2-pp .hd b{display:block;font:900 italic 24px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
 .t2-pp .hd small{display:block;margin-top:6px;font:500 12px/1 var(--f-body);color:var(--muted)}
 .t2-pp .pl{position:relative;display:flex;align-items:center;gap:10px;margin:16px 0 12px}
 .t2-ern .t2-pp .who{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:10px;padding:0;border:0;background:none;text-align:left}
-.t2-pp .who .slogo{flex:none}
-.t2-pp .who>span{min-width:0}
-.t2-pp .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 20px/1.05 var(--f-display);text-transform:uppercase}
+.t2-pp .t2-jer{flex:none;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.t2-pp .who>.nm{display:block;min-width:0}
+.t2-pp .who b{display:block;overflow-wrap:anywhere;font:900 italic 24px/1 var(--f-display);text-transform:uppercase;color:var(--ink)}
 .t2-pp .who small{display:block;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px/1.2 var(--f-body);color:var(--muted)}
 .t2-pp .ps{display:inline;margin-right:6px;font:800 13px/1 var(--f-display);font-style:normal;color:var(--pc)}
 .t2-pp .ln{flex:none;max-width:104px;text-align:right}
 .t2-pp .ln b{display:block;color:var(--ink);font:900 40px/.9 var(--f-display);font-variant-numeric:tabular-nums}
 .t2-pp .ln small{display:block;margin-top:4px;white-space:normal;font:500 12px/1.15 var(--f-body);color:var(--muted)}
+.t2-pp.t2-pp0{color:inherit;cursor:pointer}.t2-pp0>span{display:block}.t2-pp0 .pl{display:flex;margin:10px 0}.t2-pp0 .who{display:flex;flex:1;min-width:0;align-items:center;gap:10px}
+.t2-pp0 .big{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border-radius:12px;background:#02060f}
+.t2-pp0 .big b{font:900 44px/.9 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}.t2-pp0 .big small{font:500 13px/1.2 var(--f-body);color:var(--muted)}
 .t2-pp .bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .t2-pp .ou{display:flex;align-items:baseline;justify-content:center;gap:8px;height:44px;padding-top:13px;border:0;border-radius:12px;background:rgba(5,12,26,.55)}
 .t2-pp .ou b{font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em}
@@ -4535,6 +4536,7 @@ body.t2-lock{overflow:hidden}
 .t2-pl .t2-rm .t2-pt .v{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:900 italic 26px/1 var(--f-display)}
 .t2-pl .t2-ov{font-style:italic}
 @media (prefers-reduced-motion:reduce){.t2c-row{scroll-behavior:auto}}
+.t2-pp .t2-jw{position:relative;flex:none;display:block}.t2-pp .t2-jw>.t2-jer{display:block}.t2-pp .t2-jw>.slogo{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%)}
 </style>
 <style id="me5">
 /* Me tab, redesign 5B (Dec 2026): profile card, rank card, Locker / Shop / Invite rows, starter rewards, settings.
@@ -5578,7 +5580,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1142 · Dec 14';</script>
+<script>const APP_BUILD='v1143 · Dec 14';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -13270,19 +13272,21 @@ function t2Star(){try{const c=window.__t2st;if(c&&c.k===FG_SPORT)return c.v;let 
     mk.forEach(([m,M])=>{if(M.pos&&!M.pos.includes(p.pos))return;const v=+M.f(S)||0,r=v/M.min;if(v>0&&(!B||i>B.i||i===B.i&&r>B.r))B={p,m,v,i,r}})});
   window.__t2st={k:FG_SPORT,v:B};return B}catch(_){return null}}
 function t2NextDay(){try{const t=TODAY(),g=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t).sort((a,b)=>a.d<b.d?-1:1)[0];return g?fmtDate(g.d):''}catch(_){return''}}
+/* owner Dec 14: the tile shows his jersey and number, and every tap on the player goes to the Player props tab (not his profile) */
+const t2Who=(school,name,pos,jn,extra,game)=>{const pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[pos]||'df';
+  return `<span class="t2-jw">${ppJerImg(school,jn,'t2-jer',game)}${jn?'':slogo(school,36)}</span><span class="nm"><b>${esc(name)}</b><small><i class="ps" style="--pc:var(--${pc})">${esc(pos)}</i>${esc(String(school).replace(/\s+High( School)?$/i,''))}${extra||''}</small></span>`};
 function t2Props(can,ic){const F=t2Feat(),legs=(UI.sl&&UI.sl.legs)||{},nl=Object.keys(legs).length;
-  const hd=t=>`<span class="ar" aria-hidden="true">${ic}</span><button type="button" class="hd" data-act="mtab" data-v="props"><b>Player Props</b><small>${t}</small></button>`;
-  if(!F){const st=t2Star(),nx=t2NextDay(),chip=`Lines drop ${nx?'before '+esc(nx):'next season'}`;
-    if(!st)return `<div class="t2-pp" style="--tc:#2F6BFF">${hd(chip)}</div>`;
-    const {p,m,v}=st,pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[p.pos]||'df';
-    return `<div class="t2-pp t2-pp0" style="--tc:#2F6BFF">${hd(chip)}
-    <div class="pl"><button type="button" class="who" data-act="player" data-id="${esc(p.key)}">${slogo(p.school,44)}<span><b>${esc(p.name)}</b><small><i class="ps" style="--pc:var(--${pc})">${esc(posOf(p))}</i>${esc(String(p.school).replace(/\s+High( School)?$/i,''))}</small></span></button>
-      <div class="ln"><b>${fmtN(v)}</b><small>${esc(PP_MK[m].l)}<br>last game</small></div></div>
-    </div>`}
-  const x=F.x,M=PP_MK[x.m],pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[x.pos]||'df',sel=legs[x.id]||'',day=FG_SPORT==='bb'?dayLab(x.game.d):fmtDate(x.game.d);
+  const hd=t=>`<button type="button" class="hd" data-act="mtab" data-v="props"><b>Player Props</b><small>${t}</small></button>`;
+  if(!F){const st=t2Star(),nx=t2NextDay(),chip=`Lines drop ${nx?'before '+esc(nx):'next season'}`,top=`<span class="hd"><b>Player Props</b><small>${chip}</small></span>`;
+    if(!st)return `<button type="button" class="t2-pp t2-pp0" style="--tc:#2F6BFF" data-act="mtab" data-v="props">${top}</button>`;
+    const {p,m,v}=st;
+    return `<button type="button" class="t2-pp t2-pp0" style="--tc:#2F6BFF" data-act="mtab" data-v="props">${top}
+    <span class="pl"><span class="who">${t2Who(p.school,p.name,posOf(p),p.jn)}</span></span>
+    <span class="big"><b>${fmtN(v)}</b><small>${esc(PP_MK[m].l)}, last game</small></span></button>`}
+  const x=F.x,M=PP_MK[x.m],sel=legs[x.id]||'',day=FG_SPORT==='bb'?dayLab(x.game.d):fmtDate(x.game.d);
   const bt=(sd,t,o)=>can?`<button type="button" class="ou ${sd}${sel===sd?' on':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}" aria-pressed="${sel===sd}"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`:`<button type="button" class="ou ${sd}" data-act="mtab" data-v="props"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`;
   return `<div class="t2-pp" style="--tc:#2F6BFF">${hd(`${F.n} ${F.n===1?'line':'lines'} open`)}
-    <div class="pl"><button type="button" class="who" data-act="player" data-id="${esc(x.k)}">${slogo(x.school,44)}<span><b>${esc(x.name)}</b><small><i class="ps" style="--pc:var(--${pc})">${esc(x.pos)}</i>${esc(String(x.school).replace(/\s+High( School)?$/i,''))} vs ${esc(String(x.opp).replace(/\s+High( School)?$/i,''))} · ${esc(day)}</small></span></button>
+    <div class="pl"><button type="button" class="who" data-act="mtab" data-v="props">${t2Who(x.school,x.name,x.pos,(pByKey(x.k)||{}).jn,` vs ${esc(String(x.opp).replace(/\s+High( School)?$/i,''))} · ${esc(day)}`,x.game)}</button>
       <div class="ln"><b>${fmtN(x.line)}</b><small>${esc(M.l)}</small></div></div>
     <div class="bts">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>
     ${nl?`<button type="button" class="ft" data-act="mtab" data-v="props">${nl} in your slip. Set your stake${t2ic('chev',2.4)}</button>`:''}</div>`}

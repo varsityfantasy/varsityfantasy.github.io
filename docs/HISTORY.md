@@ -341,3 +341,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1140: Bowl: old code-drawn intro deleted (drone dive, light banks, drawn fireworks, matchup card); the Higgsfield video is the only intro, and a game whose video hasn't loaded starts without one
 - v1141: Minigame pages redesigned: stadium art header per game (goalposts, 10-0 scoreboard, ring, card fan), prizes side by side, stats as a scoreboard, centered on desktop
 - v1142: Minigame pages: explanation lines removed
+- v1143: Player props tile: school jersey (number or logo), big last-game stat; tapping the player opens the Player props tab, not his profile

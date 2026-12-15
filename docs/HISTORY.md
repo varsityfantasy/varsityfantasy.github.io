@@ -350,3 +350,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1153: Special cards count toward Varsity Bowl My Team
 - v1154: Bowl 1v1 matchup screen shows the friend's 3 best players and team OVR (sent with the join message), not just yours
 - v1155: Varsity Bowl Play-page card: stadium banner like the minigames, big OVR digits
+- v1156: Bowl card: split-color matchup with giant OVR numerals

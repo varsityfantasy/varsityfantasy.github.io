@@ -89,8 +89,10 @@ function t2Bowl(){const r=vbRec(),s=vbSeason();let cf={};try{cf=JSON.parse(local
   const ca=tm&&schCol(tm),cb=op&&schCol(op)||oc;
   const oa=t2Ovr(tm,cards),ob=op?t2Ovr(op):0,ov=n=>`<span class="ov${n?'':' nil'}"${n?'':' aria-hidden="true"'}><small>OVR</small>${n||'—'}</span>`;
   const w=s?s.w:r.w||0,l=s?s.l:r.l||0,t=s?0:r.t||0,rec=w+'-'+l+(t?'-'+t:''),lbl=(tm||'Your team')+(op?' vs '+op:'')+', '+tag;
-  return `<section class="t2-bowl t2-bw" style="--ca:${ca?esc(ca[0]):'#1D9BF0'};--cb:${cb?esc(cb[0]):'var(--tint)'}">${mgHd('bowl','Varsity Bowl',`<span class="pill t2-rec"><small>${s?'Season':'Record'}</small> <b>${esc(rec)}</b> <i>${esc(tag)}</i></span>`)}
-    <div class="t2-vs" role="img" aria-label="${esc(lbl)}${oa?', team overall '+oa:''}">${t2VsTeam(tm).replace('</b></div>','</b>'+ov(oa)+'</div>')}<span class="v">VS</span>${op?t2VsTeam(op,oc).replace('</b></div>','</b>'+ov(ob)+'</div>'):t2VsTeam('',null,1).replace('Your team','Any school')}</div>
+  const big=n=>`<i class="bw-n" aria-hidden="true">${n||''}</i>`,tm1=t2VsTeam(tm).replace('</b></div>','</b>'+ov(oa)+'</div>'),tm2=op?t2VsTeam(op,oc).replace('</b></div>','</b>'+ov(ob)+'</div>'):t2VsTeam('',null,1).replace('Your team','Any school');
+  return `<section class="t2-bowl t2-bw" style="--ca:${ca?esc(ca[0]):'#1D9BF0'};--cb:${cb?esc(cb[0]):'#6B7A99'}">
+    <div class="bw-top"><h3>Varsity Bowl</h3><span class="bw-tag"><b>${esc(rec)}</b>${esc(tag)}</span></div>
+    <div class="t2-vs" role="img" aria-label="${esc(lbl)}${oa?', team overall '+oa:''}"><div class="bw-t a">${big(oa)}${tm1}</div><div class="bw-t b">${big(ob)}${tm2}</div><span class="v">VS</span></div>
     <button type="button" class="t2-go" data-act="vbOpen">${s?'Continue season':'Play'}</button></section>`}
 function t2Hoops(){return `<section class="t2-bowl t2-hp" style="--ca:#E65B28;--cb:var(--tint)"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.8 5.6c3.2 3.4 3.2 9.4 0 12.8M18.2 5.6c-3.2 3.4-3.2 9.4 0 12.8"/></svg></span><div class="t2-bsb"><h3>1-on-1 Hoops</h3><span class="ft"><small>One-on-one against another player</small></span></div><button type="button" class="t2-go" data-act="mtab" data-v="hb">Play</button></section>`}
 /* owner Dec 8: Earn tokens is a game menu, not a list of text. Player Props leads (a real line you can pick right here), then Pick 'em, then the four daily boards as tiles. */

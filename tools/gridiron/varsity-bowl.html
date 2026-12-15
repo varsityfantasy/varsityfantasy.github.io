@@ -3704,10 +3704,10 @@ const VI={v:null,d:null,el:null,b:/^https?:/.test(location.protocol)?'intro/':'h
 function viPrep(){if(VI.v)return;try{const v=VI.v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.muted=true;v.src=VI.b+'stadium-intro.mp4';v.load();
  fetch(VI.b+'intro-data.json').then(r=>r.ok?r.json():null).then(d=>{VI.d=d}).catch(()=>{})}catch(_){}}
 function viRdy(){const v=VI.v;return!!(VI.d&&v&&!v.error&&v.readyState>=3)}
-const viMul=(A,B)=>{const C=[0,0,0,0,0,0,0,0,0];for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++)C[i*3+j]+=A[i*3+k]*B[k*3+j];return C},
- viM3=h=>`matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,${h[8]})`;
-function viFrame(n){const D=VI.d,el=VI.el;if(!el)return;n=Math.max(0,Math.min(D.n-1,n));const Hn=D.H[n];
- el.ez[0].style.transform=viM3(viMul(Hn,D.ez1));el.ez[1].style.transform=viM3(viMul(Hn,D.ez2));el.lg.style.transform=viM3(viMul(Hn,D.logo));
+const viM3=h=>`matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,${h[8]})`;
+function viFrame(n){const D=VI.d,el=VI.el;if(!el)return;n=Math.max(0,Math.min(D.n-1,n));
+ /* Z: one homography per frame for each end zone and the logo (tracked on its own, so each stays on its painted area while the AI field shifts) */
+ el.ez[0].style.transform=viM3(D.Z[0][n]);el.ez[1].style.transform=viM3(D.Z[1][n]);el.lg.style.transform=viM3(D.Z[2][n]);
  el.pt.style.filter=`brightness(${Math.min(1,D.b[n]*1.4+.05).toFixed(3)})`}   /* always solid: a see-through end zone let the stadium's stripes show through (owner Dec 14) */
 const viNm=T=>String(T.lg||T.n).replace(/\s+High( School)?$/i,'').toUpperCase();   /* full school name (T.n is the short scoreboard name) */
 /* end zones: team colour, a thin second-colour border, the school name in big block letters with an outline (like a painted end zone).
@@ -3718,17 +3718,22 @@ function viCut(im,S){const c=document.createElement('canvas');c.width=c.height=S
   while(q.length){const i=q.pop();if(seen[i]||!bg(i))continue;seen[i]=1;p[i*4+3]=0;const X=i%S,Y=(i/S)|0;if(X>0)q.push(i-1);if(X<S-1)q.push(i+1);if(Y>0)q.push(i-S);if(Y<S-1)q.push(i+S)}
   x.putImageData(d,0,0)}catch(_){}return c}
 function viPaint(T,logo,ez,lg){
- const ink=lum(T.e)>150?'#14181f':'#ffffff',acc=(()=>{const a=T.a||'#ffffff';return Math.abs(lum(a)-lum(T.e))>60&&Math.abs(lum(a)-lum(ink))>40?a:(lum(T.e)>150?'#ffffff':'#0b0f16')})();
+ /* owner Dec 14: plain upright lettering, no outline or border, smaller (about a third of the end zone's depth) */
+ const ink=lum(T.e)>150?'#14181f':'#ffffff',F="VIEz,'Barlow Condensed','Arial Narrow',sans-serif";
  const draw=()=>ez.forEach((c,i)=>{const x=c.getContext('2d'),w=c.width,h=c.height,name=viNm(T);x.clearRect(0,0,w,h);x.fillStyle=T.e;x.fillRect(0,0,w,h);
-  const b=Math.round(w*.05);x.strokeStyle=acc;x.lineWidth=b*.55;x.strokeRect(b,b,w-2*b,h-2*b);
-  const F="'Barlow Condensed',Impact,'Arial Black',sans-serif";let s=Math.round(w*.62);try{x.letterSpacing=Math.round(s*.06)+'px'}catch(_){}
-  do{x.font=`italic 900 ${s}px ${F}`;if(x.measureText(name).width<=h*.8)break;s-=3}while(s>36);
-  x.save();x.translate(w/2,h/2);x.rotate(i===0?-Math.PI/2:Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
-  x.lineWidth=Math.max(4,s*.12);x.strokeStyle=acc;x.strokeText(name,0,s*.03);x.fillStyle=ink;x.fillText(name,0,s*.03);x.restore()});
+  let s=Math.round(w*.4);const sp=()=>{try{x.letterSpacing=Math.round(s*.1)+'px'}catch(_){}};
+  do{x.font=`800 ${s}px ${F}`;sp();if(x.measureText(name).width<=h*.56)break;s-=2}while(s>30);
+  x.save();x.translate(w/2,h/2);x.rotate(i===0?-Math.PI/2:Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink;x.fillText(name,Math.round(s*.05),Math.round(s*.04));x.restore()});
  if(!logo)ez.forEach(c=>c.style.display='none');
- else{draw();try{document.fonts.load("italic 900 80px 'Barlow Condensed'").then(draw,()=>{})}catch(_){}}   /* again once the display font is ready */
- const im=new Image();im.onload=()=>{const x=lg.getContext('2d');x.clearRect(0,0,256,256);x.globalAlpha=.88;x.drawImage(logo?viCut(im,256):im,10,10,236,236)};im.src=logo||VI.b+'varsity-logo.png'}
-/* after the video: the matchup screen (week, TEAM OVR crests, each team's 3 best player cards, name slabs, VS), then Tap to play -> the game */
+ else{draw();try{const f=new FontFace('VIEz',`url(${VI.b}../../../fonts/barlow-condensed-latin-800-normal.woff2)`);f.load().then(f=>{document.fonts.add(f);draw()},()=>{})}catch(_){}}
+ /* midfield: the school logo as a big clean cut-out (the app's cut-out, the 512 px one when it loads), nothing behind it */
+ const put=src=>{const im=new Image();im.onload=()=>{const x=lg.getContext('2d'),r=Math.min(256/im.width,256/im.height),w=im.width*r,h=im.height*r;x.clearRect(0,0,256,256);x.globalAlpha=.94;x.drawImage(im,(256-w)/2,(256-h)/2,w,h)};im.src=src};
+ if(!logo){put(VI.b+'varsity-logo.png');return}
+ const A=viApp(),sc=T.lg;let t=0,best='';
+ const own=()=>{const im=new Image();im.onload=()=>{if(!best)put(viCut(im,256).toDataURL())};im.src=logo};
+ if(!A)return own();
+ const go=()=>{if(!VI.el&&t>2)return;let hi='',lo='';try{hi=A.sdHi(sc)||'';const u=A.eval('logoFor')(sc),c=u&&A.cutLogo(sc),ok=A.eval('_cutOk')[u];if(c&&c!==u&&ok!==false)lo=c}catch(_){}
+  const s2=hi||lo;if(s2&&s2!==best){best=s2;put(s2)}if(hi)return;if(++t<40)setTimeout(go,150);else if(!best)own()};go()}
 const VI_CSS=`#vi-pv{position:absolute;left:0;top:0;width:1280px;height:716px;display:none;font-family:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;color:#eef3fb}
 #vi-pv *{box-sizing:border-box}#vi-dim{position:absolute;inset:0;background:rgba(5,12,26,.5);opacity:0;transition:opacity .35s}#vi-pv.go #vi-dim{opacity:1}
 #vi-fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}

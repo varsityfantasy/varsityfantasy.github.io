@@ -122,7 +122,8 @@ function t2Props(can,ic){const F=t2Feat(),legs=(UI.sl&&UI.sl.legs)||{},nl=Object
     const {p,m}=st;
     return `<button type="button" class="t2-pp t2-pp0" style="--tc:#2F6BFF" data-act="mtab" data-v="props">${top}
     <span class="pl"><span class="who">${t2Who(p.school,p.name,posOf(p),p.jn)}</span></span>
-    ${t2Graph(st.x,st.h)}</button>`}
+    ${t2Graph(st.x,st.h)}
+    <span class="bts"><span class="ou o"><b>Over</b><i>soon</i></span><span class="ou u"><b>Under</b><i>soon</i></span></span></button>`}
   const x=F.x,M=PP_MK[x.m],sel=legs[x.id]||'',day=FG_SPORT==='bb'?dayLab(x.game.d):fmtDate(x.game.d);
   const bt=(sd,t,o)=>can?`<button type="button" class="ou ${sd}${sel===sd?' on':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}" aria-pressed="${sel===sd}"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`:`<button type="button" class="ou ${sd}" data-act="mtab" data-v="props"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`;
   return `<div class="t2-pp" style="--tc:#2F6BFF">${hd(`${F.n} ${F.n===1?'line':'lines'} open`)}

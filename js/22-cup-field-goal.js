@@ -35,7 +35,7 @@ function fgHTML(){
     const rows=Object.keys(S.picks).map(u=>({u,d:fgDay(u)})).filter(x=>x.d&&(+x.d.best||0)>0).sort((a,b)=>b.d.best-a.d.best||(a.d.t||0)-(b.d.t||0)).map(x=>({u:x.u,v:x.d.best+' pts · '+fgTime(x.d.t)}));
     const sk=ME.uid?fgStreak(ME.uid):0,gold=sk>=FG_GOLD;
     body=`<p class="fg-note">Same course for everyone · ${FG_TRIES} tries, best counts · <b>+${FG_DAY_PAY} tokens</b> a day.</p>
-      <p class="fg-prize">Daily prizes: <b>1st</b> ${esc(PACKS.player.n)} · <b>2nd–3rd</b> ${esc(PACKS.rookie.n)} · <b>Top 50%</b> +${LB_TOK} tokens${can&&fgPrizes(ME.uid).length?` <a href="#shop"><b>You have a prize waiting →</b></a>`:''}</p>
+      ${mgPrz('Daily prizes',can&&fgPrizes(ME.uid).length)}
       <div class="fc-bar" style="grid-template-columns:repeat(3,1fr)"><div><small>Your best today</small><b>${d&&d.best?d.best:'–'}</b></div><div><small>Tries left</small><b>${left} of ${FG_TRIES}</b></div><div><small>Streak</small><b>${sk} ${sk===1?'day':'days'}</b></div></div>
       <div class="fg-gold ${gold?'on':''}"><span class="fg-gb" aria-hidden="true"></span><span>${gold?`<b>Golden ball active.</b> Keep your daily streak to keep it.`:`<b>Golden ball:</b> ${Math.min(sk,FG_GOLD)} of ${FG_GOLD} days`}</span>${gold?'':`<i style="--p:${Math.min(1,sk/FG_GOLD)}"></i>`}</div>
       <div class="fc-deal">${can&&!left?fgMoreBtns()+'<button class="btn ghost" data-act="fgPlay" data-v="free">Play Unlimited</button>':'<button class="btn" data-act="fgPlay" data-v="daily">Play today’s challenge</button>'}${can&&!left&&invLeft(ME.uid,'p_try')>0?`<button class="btn ghost" data-act="perkTry">Use an extra try (${invLeft(ME.uid,'p_try')})</button>`:''}</div>`;
@@ -47,7 +47,7 @@ function fgHTML(){
       <div class="fc-deal"><button class="btn" data-act="fgPlay" data-v="free">Play</button></div>`;
     board=mgBoard('All-time best runs',rows,'No one is on the board yet. Play a run to be first.');
   }
-  return `<section class="card fg-card"><h3>${name}</h3>${seg}${body}${can?'':'<p class="hint">Log in to save your scores and get on the leaderboards.</p>'}</section>`+board;
+  return `<section class="card fg-card">${mgHd(bb?'hoop':'fg',name)}${seg}${body}${can?'':'<p class="hint">Log in to save your scores and get on the leaderboards.</p>'}</section>`+board;
 }
 const fgTime=s=>{s=Math.max(0,s||0);const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)};
 /* Field Goal / Hoops zones: a new look as the run goes on, like Geometry Dash levels. Colours fade between zones (fgMix).

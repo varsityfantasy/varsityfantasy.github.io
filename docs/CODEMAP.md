@@ -60,8 +60,8 @@ classes: .t2* (286), .t2c* (64), .pwk* (20), .hb* (15), .lg* (11), .ou* (10), .t
 ## css/18-me-tab.css (48 KB)
 classes: .me5* (118), .lg5* (80), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), .lad* (23), .bxs* (21), .btn* (20), .chip* (17), .mdc* (17), .card* (15), .me* (14), .tm* (14)
 
-## css/19-minigames-shop-polish.css (24 KB)
-classes: .mg* (131), .bt* (44), .pw* (31), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .sim* (15), .row* (15), .chip* (14), .cmp* (13), .pr* (12)
+## css/19-minigames-shop-polish.css (26 KB)
+classes: .mg* (148), .bt* (44), .pw* (31), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .card* (16), .sim* (15), .row* (15), .fc* (14), .chip* (14)
 
 ## js/94-opening-animation.js (13 KB)
 _alpha map of the logo, used to keep only the triangles that touch the diamond_
@@ -129,9 +129,9 @@ frameOf, ballOf, eqOf, nmC, SHOP_PRICE, SHOP_SLOTS, shopToday, ptLeft, shopHTML,
 _v605 (owner): a gift's message opens first, big; the gift itself shows after the tap_
 banCheck, giftPopup, _anPop, anPopup, _ancPop, annPopup, giftSend, TRO_TOK, TRO_SH, TRO_FN, TRO_MT, TRO_BS, trophySVG, trophyCard, TR, troSheet, troSave, _lkMoreT, viewShop, viewLocker
 
-## js/18-locker-sim.js (29 KB)
+## js/18-locker-sim.js (33 KB)
 _boost chips on a locked-in pick that hasn't started_
-invUse, bxChips, activeCard, mgBoard, n1, resCard, wkOrder, recordCard, pkWeeksHTML, picksHTML, anticipated, anticipatedHTML, SIM_RESPINS, SIM_V, SIM_SLOTS, SIM_POS, SIM_UNIT, SIM_COL, simKey, simPr, simOk, simTot, simPPG, simPool, simBest, simStart, simRespin, simFinish, simField, SIM_PO, gauss, SIM_SD, simScore, simSchools, simRun
+invUse, bxChips, activeCard, MG_ART, mgHd, mgPrz, mgBoard, n1, resCard, wkOrder, recordCard, pkWeeksHTML, picksHTML, anticipated, anticipatedHTML, SIM_RESPINS, SIM_V, SIM_SLOTS, SIM_POS, SIM_UNIT, SIM_COL, simKey, simPr, simOk, simTot, simPPG, simPool, simBest, simStart, simRespin, simFinish, simField, SIM_PO, gauss, SIM_SD, simScore, simSchools, simRun
 
 ## js/19-sim-props-slips.js (31 KB)
 _search text and the chosen school live in UI, so a background redraw can't wipe them_

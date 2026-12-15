@@ -259,3 +259,20 @@
 .mg-v2 .pp-day{margin:6px 2px 0}
 .mg-v2 .pp-games{padding:2px 2px 4px}
 .mg-v2 .pp-gh{margin-top:4px}
+/* game headers: full-bleed stadium art, the name low on the left */
+.mg-v2 .card>.mgh{position:relative;margin:-14px -14px 0;height:148px;overflow:hidden;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#02060f,#10254a);border-bottom:3px solid var(--accent)}
+.mgh svg{position:absolute;inset:0;width:100%;height:100%}
+.mg-v2 .card>.mgh h3{position:absolute;left:14px;bottom:10px;max-width:58%;font-size:40px!important;line-height:.9;text-shadow:0 3px 0 #02060f,0 0 14px rgba(2,6,15,.9)}
+.mgh .pill{position:absolute;left:14px;top:12px}
+/* daily prizes: three places side by side, first place in gold */
+.mg-prz{display:flex;flex-direction:column;gap:6px}.mg-prz small{font:500 12px/1 var(--f-body);color:var(--muted)}
+.mg-prz ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.mg-prz li{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:var(--surface2);border-top:3px solid var(--line)}
+.mg-prz li.p1{border-top-color:var(--accent)}.mg-prz li.p1 b{color:var(--accent)}
+.mg-prz li b{font:900 italic 20px/1 var(--f-display);text-transform:uppercase}.mg-prz li span{font:400 12px/1.25 var(--f-body);color:var(--muted)}
+.mg-prz a{font:600 13px/1.4 var(--f-body);color:var(--accent)}
+/* your best / tries / streak reads as a scoreboard */
+.mg-v2 .card .fc-bar{background:#02060f;border:1px solid var(--line);border-radius:12px;padding:12px 0}
+.mg-v2 .card .fc-bar>div,.mg-v2 .card .fc-bar>div:first-child{padding:0 12px;text-align:center;align-items:center}
+.mg-v2 .card .fc-bar b{font-size:32px;color:var(--accent);font-variant-numeric:tabular-nums}
+@media (min-width:760px){.mg-v2:has(.mgh){width:100%;max-width:720px;margin-inline:auto}.mg-v2 .card>.mgh{height:auto;aspect-ratio:360/128}.mg-v2 .card>.mgh h3{font-size:56px!important}}

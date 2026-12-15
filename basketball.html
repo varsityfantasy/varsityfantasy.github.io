@@ -5315,7 +5315,7 @@ p.empty{border:0}
 .mg-v2 .card .fc-bar{background:#02060f;border:1px solid var(--line);border-radius:12px;padding:12px 0}
 .mg-v2 .card .fc-bar>div,.mg-v2 .card .fc-bar>div:first-child{padding:0 12px;text-align:center;align-items:center}
 .mg-v2 .card .fc-bar b{font-size:32px;color:var(--accent);font-variant-numeric:tabular-nums}
-@media (min-width:760px){.mg-v2:has(.mgh){width:100%;max-width:720px;margin-inline:auto}.mg-v2 .card>.mgh{height:200px}.mg-v2 .card>.mgh h3{font-size:56px!important}}
+@media (min-width:760px){.mg-v2:has(.mgh){width:100%;max-width:720px;margin-inline:auto}.mg-v2 .card>.mgh{height:auto;aspect-ratio:360/128}.mg-v2 .card>.mgh h3{font-size:56px!important}}
 </style><style id="bb-theme">
 .bb-pre{display:flex;flex-direction:column;gap:4px;margin:12px 0;border-color:rgba(255,194,61,.45);background:radial-gradient(120% 100% at 0 0,rgba(255,194,61,.14),transparent 60%),var(--card,#132235)}
 .bb-pre b{font:800 1.15rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#FFC23D}.bb-pre span{opacity:.8}
@@ -5579,7 +5579,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1140 · Dec 14';</script>
+<script>const APP_BUILD='v1141 · Dec 14';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -7854,7 +7854,7 @@ function fcHTML(){
         return `<li class="fc-tap ${n===w?'me':''}" data-act="fcWeek" data-v="${n}" role="button" tabindex="0" aria-label="See your ${fcLabel(n)} hand"><span class="rk">${n}</span><span class="who"><b>${fcLabel(n)}</b><small class="muted">${esc((hd.h||[]).map(k=>{const p=pByKey(k);return p?p.name.split(' ').slice(-1)[0]:''}).join(', '))}</small></span><span class="pt"><b>${f1(fcScore(ME.uid,n))}</b><small>${st}</small></span></li>`};
       return `<section class="card"><div class="qh"><h3>Your previous hands</h3></div><p class="muted">Tap a week to see that hand. Prizes for a week pay out once every stat is in; the new week stays playable meanwhile.</p><ol class="fc-board">${ps.map(row).join('')}</ol></section>`})()}
     <section class="card"><div class="qh"><h3>Leaderboard</h3><div class="chips"><button class="chip" data-act="fcBoard" data-v="week" aria-pressed="${!byS&&!byW}">${fcLabel(w)}</button><button class="chip" data-act="fcBoard" data-v="season" aria-pressed="${byS}">Season</button></div></div>
-    ${fcWaitNote(FC_DAILY?w:wkOf)}<p class="fg-prize">${FC_DAILY?'Daily':'Weekly'} prizes: <b>1st</b> ${esc(PACKS.player.n)} · <b>2nd–3rd</b> ${esc(PACKS.rookie.n)} · <b>Top ${FC_DAILY?25:50}%</b> +${LB_TOK} tokens${ME.uid&&fcPrizes(ME.uid).length?` <a href="#shop"><b>You have a prize waiting →</b></a>`:''}</p>
+    ${fcWaitNote(FC_DAILY?w:wkOf)}${mgPrz(FC_DAILY?'Daily prizes':'Weekly prizes',ME.uid&&fcPrizes(ME.uid).length,FC_DAILY?25:50)}
     ${top.length?`<ol class="fc-board">${top.map(lrow).join('')}${me&&me.r>25?'<li class="fc-gap">…</li>'+lrow(me):''}</ol>`:'<p class="hint">No hands yet. Be the first to get dealt in.</p>'}</section>`;
 }
 /* ---------- Pick 'em league: friends pick the winner of EVERY game each week; best accuracy wins ----------
@@ -10250,16 +10250,16 @@ function activeCard(){
 const MG_ART=(()=>{const lamp=x=>`<g transform="translate(${x} 14)"><rect x="-15" y="0" width="30" height="13" rx="2" fill="#0d1a33"/>${[-9,0,9].map(d=>`<circle cx="${d}" cy="4" r="2.6" fill="#fff6d5"/><circle cx="${d}" cy="10" r="2.6" fill="#fff6d5"/>`).join('')}<path d="M0 13v16" stroke="#0d1a33" stroke-width="3"/><path d="M-13 13L-44 120H44L13 13z" fill="#fff6d5" opacity=".06"/></g>`;
   const turf='<path d="M0 98H360V128H0z" fill="#14532d"/><path d="M0 98H360" stroke="#eef3fb" stroke-width="2" opacity=".7"/>'+[30,90,150,210,270,330].map(x=>`<path d="M${x} 98L${180+(x-180)*1.5} 128" stroke="#eef3fb" stroke-width="1.5" opacity=".35"/>`).join('');
   const ball=(x,y,a,s)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><ellipse rx="15" ry="9" fill="#9a4a24"/><path d="M-6 0H6M-3 -3V3M0 -3V3M3 -3V3" stroke="#fff" stroke-width="1.4"/></g>`;
-  const card=(a,c,t)=>`<g transform="translate(264 150) rotate(${a})"><rect x="-24" y="-130" width="48" height="68" rx="5" fill="#0b1730" stroke="${c}" stroke-width="2.5"/><rect x="-19" y="-125" width="38" height="12" rx="2" fill="${c}"/><text y="-84" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="900" font-size="22" fill="#eef3fb">${t}</text></g>`;
+  const card=(a,c,t)=>`<g transform="translate(294 150) rotate(${a})"><rect x="-24" y="-130" width="48" height="68" rx="5" fill="#0b1730" stroke="${c}" stroke-width="2.5"/><rect x="-19" y="-125" width="38" height="12" rx="2" fill="${c}"/><text y="-84" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="900" font-size="22" fill="#eef3fb">${t}</text></g>`;
   const dig=(x,t,c)=>`<text x="${x}" y="82" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="900" font-size="52" fill="${c}">${t}</text>`;
   return {
    fg:lamp(150)+lamp(330)+turf+'<g stroke="#ffc23d" stroke-width="5" fill="none" stroke-linecap="round"><path d="M262 110V76"/><path d="M230 26V76H294V26"/></g>'+'<path d="M112 106Q180 4 252 44" stroke="#eef3fb" stroke-width="2" stroke-dasharray="2 8" fill="none" opacity=".75"/>'+ball(258,48,-18,1),
    hoop:lamp(150)+lamp(330)+'<path d="M0 104H360V128H0z" fill="#8a5a2b"/><rect x="232" y="22" width="68" height="46" rx="3" fill="none" stroke="#eef3fb" stroke-width="3"/><ellipse cx="266" cy="68" rx="22" ry="5" fill="none" stroke="#ff8a4c" stroke-width="4"/><path d="M246 70l8 24h24l8-24M256 72l4 22M276 72l-4 22" stroke="#eef3fb" stroke-width="1.5" fill="none" opacity=".8"/><path d="M128 110Q190 -6 258 50" stroke="#eef3fb" stroke-width="2" stroke-dasharray="2 8" fill="none" opacity=".75"/><circle cx="262" cy="50" r="11" fill="#e8731f"/><path d="M251 50h22M262 39v22" stroke="#3b1c05" stroke-width="1.4"/>',
    sim:lamp(318)+turf+'<path d="M206 98v-6M316 98v-6" stroke="#3a4a6b" stroke-width="6"/><rect x="180" y="24" width="162" height="70" rx="6" fill="#02060f" stroke="#3a4a6b" stroke-width="3"/>'+dig(218,'10','#ffc23d')+dig(262,'-','#93a3bf')+dig(306,'0','#eef3fb'),
    rc:lamp(150)+lamp(330)+turf+'<g transform="translate(266 66)"><ellipse cy="14" rx="40" ry="34" fill="none" stroke="#c98a12" stroke-width="13"/><ellipse cy="11" rx="40" ry="34" fill="none" stroke="#ffc23d" stroke-width="9"/><path d="M-34 -22L-20 -42H20L34 -22L20 -6H-20z" fill="#ffc23d" stroke="#fff1c4" stroke-width="2"/><path d="M-20 -26L-10 -35H10L20 -26L10 -16H-10z" fill="#3d7bff" stroke="#cfe0ff" stroke-width="1.5"/></g><path d="M314 24l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/>',
-   draw:lamp(330)+turf+card(-30,'#ff8a4c','QB')+card(-15,'#35d0b5','RB')+card(30,'#9aa8bf','DEF')+card(15,'#c690ff','TE')+card(0,'#6fa8ff','WR')}})();
+   draw:lamp(330)+turf+card(-24,'#ff8a4c','QB')+card(-12,'#35d0b5','RB')+card(24,'#9aa8bf','DEF')+card(12,'#c690ff','TE')+card(0,'#6fa8ff','WR')}})();
 const mgHd=(k,title,extra)=>`<div class="mgh mgh-${k}"><svg viewBox="0 0 360 128" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${MG_ART[k]}</svg><h3>${title}</h3>${extra||''}</div>`;
-const mgPrz=(label,won)=>`<div class="mg-prz" role="group" aria-label="${label}"><small>${label}</small><ul><li class="p1"><b>1st</b><span>${esc(PACKS.player.n)}</span></li><li><b>2nd–3rd</b><span>${esc(PACKS.rookie.n)}</span></li><li><b>Top 50%</b><span>+${LB_TOK} tokens</span></li></ul>${won?'<a href="#shop">You have a prize waiting</a>':''}</div>`;
+const mgPrz=(label,won,top=50)=>`<div class="mg-prz" role="group" aria-label="${label}"><small>${label}</small><ul><li class="p1"><b>1st</b><span>${esc(PACKS.player.n)}</span></li><li><b>2nd–3rd</b><span>${esc(PACKS.rookie.n)}</span></li><li><b>Top ${top}%</b><span>+${LB_TOK} tokens</span></li></ul>${won?'<a href="#shop">You have a prize waiting</a>':''}</div>`;
 function mgBoard(title,rows,empty,sub){
   if(!rows.length)return `<section class="card bt-board"><div class="qh"><h3>${title}</h3></div><p class="muted">${empty||'No one is on the board yet. Lock in a pick to be first.'}</p></section>`;
   const shown=Math.min(rows.length,3+10*(+UI.mgN||0)),more=shown>=rows.length&&rows.length>3,top=rows.slice(0,shown),meI=rows.findIndex(x=>x.u===ME.uid),line=(x,i)=>{const bn=eqOf(x.u,'banner');return `<div class="bt-h ${x.u===ME.uid?'me':''} ${bn?'bn bn-row '+bn:''}" style="${bn?cosStyle(bn):''}"><span><span class="rk">${i+1}</span> <b>${nmC(x.u,esc(nm(x.u)))}${x.u===ME.uid?' (you)':''}</b></span>${x.h||'<b>'+x.v+'</b>'}</div>`};

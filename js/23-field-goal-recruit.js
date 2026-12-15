@@ -281,7 +281,7 @@ function rcHTML(){
     <div class="rco-join"><label class="sr-only" for="rcCode">Party code</label><input id="rcCode" class="rco-in" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Party code" value="${esc(UI.rcCode||'')}"><button class="btn ghost" type="button" data-act="rcoJoin" ${bz}>Join a party</button></div>
     ${UI.rcoBusy?'<p class="hint">Connecting…</p>':''}`;
   if(!m&&dgMode('rc')==='daily')return dgCard('rc');
-  if(!m)return `<section class="card rc-card"><h3>Ring Chaser</h3>${dgSeg('rc')}
+  if(!m)return `<section class="card rc-card">${mgHd('rc','Ring Chaser')}${dgSeg('rc')}
     <p class="muted">Spin a school, pick a player. Best lineup wins.</p>
     ${myBar}<div class="fc-deal">${ready?play:'<p class="hint">Ring Chaser opens once players have stats.</p>'}</div>${can?'':'<p class="hint">Log in to save your record and play online.</p>'}</section>`+board;
   const score=`<div class="rc-vs"><div class="${m.done&&m.res==='w'?'win':''}"><small>You · pts/game</small><b>${f1(m.done?m.total:rcSum(m.me))}</b></div><span>vs</span><div class="${m.done&&m.res==='l'?'win':''}"><small>AI · pts/game</small><b>${f1(m.done?m.aiTotal:rcSum(m.ai))}</b></div></div>`;

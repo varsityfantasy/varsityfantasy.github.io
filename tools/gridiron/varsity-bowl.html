@@ -2091,7 +2091,8 @@ function drawHome(){
 /* ---------- 1v1: drive by drive against a friend ---------- */
 const NETV={role:'',code:'',ch:null,bc:null,sb:null,st:'',err:'',last:0,opp:null,tm:0},SB_URL='https://urdkamhsdjhzhrjwzyoq.supabase.co',SB_KEY='sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb';
 const VQ=new URLSearchParams(location.search),LOCALNET=VQ.get('local')==='1';
-function vHello(){return{n:String(CFG.team.n||'MY TEAM').slice(0,14),s:CFG.team.s||'',c1:CFG.team.c1,c2:CFG.team.c2,df:Math.round(CFG.ros.df||64)}}
+function vHello(){let tp=[],ov=0;try{const L=viMap(fullPool());tp=viTop3(L).map(p=>({key:viKey(p)||p.key||'',n:p.n,sc:p.sc||'',o:Math.round(p.o),slot:p.slot||''}));ov=viOvr(L)}catch(_){}
+ return{n:String(CFG.team.n||'MY TEAM').slice(0,14),s:CFG.team.s||'',c1:CFG.team.c1,c2:CFG.team.c2,df:Math.round(CFG.ros.df||64),tp,ov}}   /* owner Dec 15: tp/ov = my 3 best players and team OVR, for the friend's matchup screen */
 function vTx(o){try{if(NETV.bc)NETV.bc.postMessage(o);else if(NETV.ch)NETV.ch.send({type:'broadcast',event:'v',payload:o})}catch(_){}}
 function vClose(){clearInterval(NETV.tm);clearInterval(NETV.sp);try{if(NETV.bc)NETV.bc.close()}catch(_){}try{if(NETV.sb&&NETV.ch)NETV.sb.removeChannel(NETV.ch)}catch(_){}Object.assign(NETV,{bc:null,ch:null,sb:null,st:'',err:'',opp:null,rdy:null,role:''})}
 async function vLib(){if(window.supabase&&window.supabase.createClient)return true;
@@ -2117,7 +2118,7 @@ function vMsg(m){NETV.last=performance.now();
  else if(m.k==='bye')G.vs.gone=true;
  if(NETV.rdy&&(m.k==='rdy'||m.r)&&!NETV.rdy.opp){NETV.rdy.opp=1;vsGo()}}
 function vsSync(m){G.score=[m.sc[1],m.sc[0]];G.q=m.q;G.clock=m.clock;G.gap=0}
-function startVersus(first){const h=NETV.opp;SCR='game';NETV.rdy={me:0,opp:0};resetGame({opp:{n:h.n,s:h.s,c1:h.c1,c2:h.c2},nokick:true});
+function startVersus(first){const h=NETV.opp;SCR='game';NETV.rdy={me:0,opp:0};resetGame({opp:{n:h.n,s:h.s,c1:h.c1,c2:h.c2,tp:h.tp,ov:h.ov},nokick:true});
  G.oppO=clamp(Math.round(h.df||64),40,99);G.vs={role:NETV.role,first,hasBall:first===NETV.role,st:null,gone:false,fin:0};
  if(!G.vs.hasBall){G.phase='wait';P=null}
  if(!GI)NETV.rdy.me=1;   /* no intro on this side (video not loaded, reduced motion): ready straight away */
@@ -3813,7 +3814,7 @@ const viOvr=P=>{const a=P.map(p=>p.o).sort((x,y)=>y-x).slice(0,11);return a.leng
 function viWeek(){try{if(G.playoff)return 'Playoffs';if(G.ssn&&typeof ssIdx==='function')return 'Week '+(ssIdx()+1)}catch(_){}return G.vs||NETV.opp?'1 v 1':'Quick Match'}
 function viCol(t){try{const Ap=viApp(),J=Ap&&Ap.eval('typeof JER_COL!=="undefined"?JER_COL:null'),c=J&&J[t.lg];if(c&&/^#[0-9a-f]{6}$/i.test(c[0]))return Object.assign({},t,{e:c[0]})}catch(_){}return t}   /* inside the app: the same team colour as the prop jerseys (Cathedral red) */
 function viStart(){const D=VI.d,v=VI.v,HI=G.home===0?1:0,T=viCol(TEAMS[HI]),A=viCol(TEAMS[1-HI]),lg=t=>{const k=lgKey(t.lg);return k&&VBD&&VBD.logos[k]||''};
- const P=[fullPool(),(G.opp&&G.opp.s?schoolPool(G.opp.s):[])],PH=viMap(P[HI]),PA=viMap(P[1-HI]);
+ const O=G.opp||{},P=[fullPool(),O.tp&&O.tp.length?O.tp:(O.s?schoolPool(O.s):[])].map(viMap),PH=P[HI],PA=P[1-HI],OV=[viOvr(P[0]),O.ov||viOvr(P[1])];   /* 1v1: the friend's 3 best come with their hello */
  const wrap=document.createElement('div');wrap.style.cssText='position:fixed;inset:0;background:#000;z-index:50;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none';
  const st=document.createElement('div');st.style.cssText=`position:absolute;left:50%;top:50%;width:${D.w}px;height:${D.h}px;overflow:hidden;transform-origin:center`;
  const fit=()=>{st.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/D.w,innerHeight/D.h)})`};fit();wrap.fit=fit;addEventListener('resize',fit);
@@ -3832,7 +3833,7 @@ function viStart(){const D=VI.d,v=VI.v,HI=G.home===0?1:0,T=viCol(TEAMS[HI]),A=vi
  const q=id=>pv.querySelector('#'+id);
  q('vi-wk').textContent=viWeek();
  [['vi-sh','vi-nh','vi-lh',T,'h'],['vi-sa','vi-na','vi-la',A,'a']].forEach(([s,n,l,t,id])=>{const el=q(s);el.style.background=t.e;el.style.color=lum(t.e)>140?'#1e1400':'#eef3fb';q(n).textContent=viNm(t);q(l).src=lg(t)||VI.b+'varsity-logo.png';
-  q(id==='h'?'vi-ch':'vi-ca').innerHTML=viCrest(t.e,lg(t),viOvr(id==='h'?PH:PA),id)});
+  q(id==='h'?'vi-ch':'vi-ca').innerHTML=viCrest(t.e,lg(t),id==='h'?OV[HI]:OV[1-HI],id)});
  /* the cards are drawn when the matchup screen opens: the app cuts each school logo out of its background in the background, and a card drawn before that has no logo */
  const C=[[PH,'vi-cdh',T],[PA,'vi-cda',A]].map(([L,id,t])=>[viTop3(L),id,t]);
  try{const Ap=viApp();if(Ap&&Ap.cutLogo)C.forEach(([L])=>L.forEach(p=>{const k=viKey(p),x=k&&Ap.eval('pByKey')(k);if(x&&x.school)Ap.cutLogo(x.school)}))}catch(_){}

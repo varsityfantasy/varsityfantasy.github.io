@@ -4390,11 +4390,9 @@ body.t2-lock{overflow:hidden}
 .t2-pp .ln b{display:block;color:var(--ink);font:900 40px/.9 var(--f-display);font-variant-numeric:tabular-nums}
 .t2-pp .ln small{display:block;margin-top:4px;white-space:normal;font:500 12px/1.15 var(--f-body);color:var(--muted)}
 .t2-pp.t2-pp0{color:inherit;cursor:pointer}.t2-pp0>span{display:block}.t2-pp0 .pl{display:flex;margin:10px 0}.t2-pp0 .who{display:flex;flex:1;min-width:0;align-items:center;gap:10px}
-.t2-pp .t2-gr{display:block;margin:0 0 10px;padding:10px 10px 8px;border-radius:12px;background:#02060f}
-.t2-pp .t2-gh{display:block;font:500 12px/1 var(--f-body);color:var(--muted)}.t2-pp .bars{display:flex;align-items:flex-end;gap:8px;margin-top:10px}
-.t2-pp .col{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:4px}.t2-pp .col b{font:900 18px/1 var(--f-display);color:var(--muted);font-variant-numeric:tabular-nums}
-.t2-pp .col i{display:block;width:100%;max-width:44px;border-radius:5px 5px 0 0;background:var(--tint)}.t2-pp .col small{font:500 11px/1 var(--f-body);color:var(--muted)}
-.t2-pp .col.on b{color:var(--accent);font-size:24px}.t2-pp .col.on i{background:var(--accent)}
+.t2-pp .t2-gr{display:block;margin:0 0 10px;padding:12px 10px 10px;border-radius:12px;background:rgba(2,6,15,.6)}
+.t2-pp .t2-gh{display:block;padding:0 6px;font:900 italic 18px/1 var(--f-display);text-transform:uppercase;color:var(--ink)}
+.t2-pp .ppd{display:block;padding:10px 6px 0}.t2-pp .ppd-ch{height:96px}
 .t2-pp .bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .t2-pp .ou{display:flex;align-items:baseline;justify-content:center;gap:8px;height:44px;padding-top:13px;border:0;border-radius:12px;background:rgba(5,12,26,.55)}
 .t2-pp .ou b{font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em}
@@ -4540,6 +4538,7 @@ body.t2-lock{overflow:hidden}
 .t2-pl .t2-ov{font-style:italic}
 @media (prefers-reduced-motion:reduce){.t2c-row{scroll-behavior:auto}}
 .t2-pp .t2-jw{position:relative;flex:none;display:block}.t2-pp .t2-jw>.t2-jer{display:block}.t2-pp .t2-jw>.slogo{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%)}
+.t2-pp .ppd-ch .pl{position:absolute;display:block;margin:0;gap:0}
 </style>
 <style id="me5">
 /* Me tab, redesign 5B (Dec 2026): profile card, rank card, Locker / Shop / Invite rows, starter rewards, settings.
@@ -5589,7 +5588,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1144 · Dec 14';</script>
+<script>const APP_BUILD='v1145 · Dec 14';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -11097,11 +11096,11 @@ function ppTile(x,grp){const p=pByKey(x.k)||{},col=schCol(x.school)||['#2a3550']
    <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln"${last.length>11?' style="font-size:13px"':last.length>8?' style="font-size:15px"':''}>${esc(last)}</div><div class="mt"><div>${ppMu(x)}</div><div><em>${esc(x.pos)}</em> • ${esc(ppGT(x.game))}</div></div></div></div>
   <div class="ppt-mid">${ppSpark(h,x.line)}<div class="ppt-v">${fmtN(x.line)}</div><div class="ppt-m">${esc(PP_MK[x.m].l)}</div></div>
   ${ppOU(x)}${ppNote(x)}</article>`}
-function ppDetail(x,h){const ln=x.line,top=Math.max(ln,...h.map(y=>y.v))*1.22||1,y=v=>(v/top*100).toFixed(1),f=v=>fmtN(v),n=h.length+1;
-  return `<div class="ppd"><div class="ppd-h"><span>Last ${h.length} avg <b>${ppAvg(h)}</b></span><span class="ppd-k"><em class="f">Final</em><em>Line</em></span></div>
-  <div class="ppd-ch">${[1,2,3,4].map(t=>`<i class="gl" style="bottom:${t*25}%"><s>${f(top/4*t)}</s></i>`).join('')}<i class="gl z"><s>0</s></i><i class="pl" style="bottom:${y(ln)}%"></i>
-   <div class="ppd-c" style="grid-template-columns:repeat(${n},1fr)">${h.map(q=>`<div class="${q.v>ln?'o':''}"><u style="height:${y(q.v)}%"></u><em style="bottom:${y(q.v)}%">${f(q.v)}</em></div>`).join('')}<div class="n"><u style="height:${y(ln)}%"></u><em style="bottom:${y(ln)}%">${f(ln)}</em></div></div></div>
-  <div class="ppd-x" style="grid-template-columns:repeat(${n},1fr)">${h.map(q=>`<div>${q.d?esc(fmtDate(q.d).replace(/^\w+,?\s*/,'')):'Wk '+q.w}${q.o?slogo(q.o,22):''}</div>`).join('')}<div class="n">Next${slogo(x.opp,22)}</div></div></div>`}
+function ppDetail(x,h){const ln=x.line,nx=!x.off,top=Math.max(ln,...h.map(y=>y.v))*1.22||1,y=v=>(v/top*100).toFixed(1),f=v=>fmtN(v),n=h.length+(nx?1:0);
+  return `<div class="ppd"><div class="ppd-h"><span>Last ${h.length} avg <b>${ppAvg(h)}</b></span><span class="ppd-k"><em class="f">Final</em><em>${nx?'Line':'Avg'}</em></span></div>
+  <div class="ppd-ch">${[1,2,3,4].map(t=>`<i class="gl" style="bottom:${t*25}%"><s>${f(top>=20?Math.round(top/4*t):top/4*t)}</s></i>`).join('')}<i class="gl z"><s>0</s></i><i class="pl" style="bottom:${y(ln)}%"></i>
+   <div class="ppd-c" style="grid-template-columns:repeat(${n},1fr)">${h.map(q=>`<div class="${q.v>ln?'o':''}"><u style="height:${y(q.v)}%"></u><em style="bottom:${y(q.v)}%">${f(q.v)}</em></div>`).join('')}${nx?`<div class="n"><u style="height:${y(ln)}%"></u><em style="bottom:${y(ln)}%">${f(ln)}</em></div>`:''}</div></div>
+  <div class="ppd-x" style="grid-template-columns:repeat(${n},1fr)">${h.map(q=>`<div>${q.d?esc(fmtDate(q.d).replace(/^\w+,?\s*/,'')):'Wk '+q.w}${q.o?slogo(q.o,22):''}</div>`).join('')}${nx?`<div class="n">Next${slogo(x.opp,22)}</div>`:''}</div></div>`}
 function ppFullHTML(k){const pm=propMap(),L=Object.values(pm).filter(x=>x.k===k);if(!L.length)return'';
   const x0=L.find(x=>x.id===UI.ppFullId)||L[0],p=pByKey(k)||{},col=schCol(x0.school)||['#2a3550'],mine=propsOf(ME.uid||'');
   L.sort((a,b)=>Object.keys(PP_MK).indexOf(a.m)-Object.keys(PP_MK).indexOf(b.m));
@@ -13282,11 +13281,10 @@ function t2Star(){try{const sec=mySec(),away=sec!==HOME_SEC;if(away&&!SECP[sec])
   const p=top.list.length?top.list[0].p:all.slice().sort((a,b)=>sum(b)-sum(a))[0];if(!p)return null;
   const G=p.games||[];let i=(top.w||G.length)-1;while(i>=0&&!(G[i]&&G[i].stat))i--;if(i<0)return null;
   let B=null;Object.entries(PP_MK).forEach(([m,M])=>{if(!M.y||M.off||(M.pos&&!M.pos.includes(p.pos)))return;const v=+M.f(G[i].stat)||0;if(v>0&&(!B||v/M.min>B.r))B={m,v,r:v/M.min}});
-  if(!B)return null;const M=PP_MK[B.m],h=[];G.forEach((g,k)=>{if(k<=i&&g&&g.stat)h.push({v:+M.f(g.stat)||0,w:k+1})});
-  return {p,m:B.m,v:B.v,h:h.slice(-5)}}catch(_){return null}}
-/* last games as bars; with a betting line, a dashed mark and green/dim bars show which games cleared it */
-function t2Graph(h,label,line){if(!h.length)return '';const mx=Math.max(line||0,...h.map(y=>y.v))||1;
-  return `<span class="t2-gr" role="img" aria-label="${esc(label)}, last ${h.length} games: ${h.map(y=>fmtN(y.v)).join(', ')}"><span class="t2-gh">${esc(label)}, last ${h.length} ${h.length===1?'game':'games'}</span><span class="bars">${h.map((y,k)=>`<span class="col${(line!=null?y.v>line:k===h.length-1)?' on':''}"><b>${fmtN(y.v)}</b><i style="height:${Math.max(4,y.v/mx*64).toFixed(0)}px"></i><small>${y.w?'Wk '+y.w:y.o?esc(ppTm(y.o)):''}</small></span>`).join('')}</span></span>`}
+  if(!B)return null;const x={k:p.key,m:B.m,school:p.school,game:{w:i+2,d:'9999-12-31'},off:1},h=ppHist(x);
+  x.line=h.length?Math.round(h.reduce((a,y)=>a+y.v,0)/h.length*2)/2:0;return {p,m:B.m,v:B.v,x,h}}catch(_){return null}}
+/* the same game-by-game chart as the Player props page; no line yet (offseason): the 5-game average is the dashed mark */
+function t2Graph(x,h){if(!h.length)return '';return `<span class="t2-gr"><span class="t2-gh">${esc(PP_MK[x.m].l)}</span>${ppDetail(x,h)}</span>`}
 function t2NextDay(){try{const t=TODAY(),g=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t).sort((a,b)=>a.d<b.d?-1:1)[0];return g?fmtDate(g.d):''}catch(_){return''}}
 /* owner Dec 14: the tile shows his jersey and number, and every tap on the player goes to the Player props tab (not his profile) */
 const t2Who=(school,name,pos,jn,extra,game)=>{const pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[pos]||'df';
@@ -13298,13 +13296,13 @@ function t2Props(can,ic){const F=t2Feat(),legs=(UI.sl&&UI.sl.legs)||{},nl=Object
     const {p,m}=st;
     return `<button type="button" class="t2-pp t2-pp0" style="--tc:#2F6BFF" data-act="mtab" data-v="props">${top}
     <span class="pl"><span class="who">${t2Who(p.school,p.name,posOf(p),p.jn)}</span></span>
-    ${t2Graph(st.h,PP_MK[m].l)}</button>`}
+    ${t2Graph(st.x,st.h)}</button>`}
   const x=F.x,M=PP_MK[x.m],sel=legs[x.id]||'',day=FG_SPORT==='bb'?dayLab(x.game.d):fmtDate(x.game.d);
   const bt=(sd,t,o)=>can?`<button type="button" class="ou ${sd}${sel===sd?' on':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}" aria-pressed="${sel===sd}"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`:`<button type="button" class="ou ${sd}" data-act="mtab" data-v="props"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`;
   return `<div class="t2-pp" style="--tc:#2F6BFF">${hd(`${F.n} ${F.n===1?'line':'lines'} open`)}
     <div class="pl"><button type="button" class="who" data-act="mtab" data-v="props">${t2Who(x.school,x.name,x.pos,(pByKey(x.k)||{}).jn,` vs ${esc(String(x.opp).replace(/\s+High( School)?$/i,''))} · ${esc(day)}`,x.game)}</button>
       <div class="ln"><b>${fmtN(x.line)}</b><small>${esc(M.l)}</small></div></div>
-    ${t2Graph(ppHist(x),M.l,x.line)}
+    ${t2Graph(x,ppHist(x))}
     <div class="bts">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>
     ${nl?`<button type="button" class="ft" data-act="mtab" data-v="props">${nl} in your slip. Set your stake${t2ic('chev',2.4)}</button>`:''}</div>`}
 function t2Minis(MGI){const bb=FG_SPORT==='bb',can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';let fg='',pk='';

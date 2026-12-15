@@ -182,11 +182,9 @@ body.t2-lock{overflow:hidden}
 .t2-pp .ln b{display:block;color:var(--ink);font:900 40px/.9 var(--f-display);font-variant-numeric:tabular-nums}
 .t2-pp .ln small{display:block;margin-top:4px;white-space:normal;font:500 12px/1.15 var(--f-body);color:var(--muted)}
 .t2-pp.t2-pp0{color:inherit;cursor:pointer}.t2-pp0>span{display:block}.t2-pp0 .pl{display:flex;margin:10px 0}.t2-pp0 .who{display:flex;flex:1;min-width:0;align-items:center;gap:10px}
-.t2-pp .t2-gr{display:block;margin:0 0 10px;padding:10px 10px 8px;border-radius:12px;background:#02060f}
-.t2-pp .t2-gh{display:block;font:500 12px/1 var(--f-body);color:var(--muted)}.t2-pp .bars{display:flex;align-items:flex-end;gap:8px;margin-top:10px}
-.t2-pp .col{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:4px}.t2-pp .col b{font:900 18px/1 var(--f-display);color:var(--muted);font-variant-numeric:tabular-nums}
-.t2-pp .col i{display:block;width:100%;max-width:44px;border-radius:5px 5px 0 0;background:var(--tint)}.t2-pp .col small{font:500 11px/1 var(--f-body);color:var(--muted)}
-.t2-pp .col.on b{color:var(--accent);font-size:24px}.t2-pp .col.on i{background:var(--accent)}
+.t2-pp .t2-gr{display:block;margin:0 0 10px;padding:12px 10px 10px;border-radius:12px;background:rgba(2,6,15,.6)}
+.t2-pp .t2-gh{display:block;padding:0 6px;font:900 italic 18px/1 var(--f-display);text-transform:uppercase;color:var(--ink)}
+.t2-pp .ppd{display:block;padding:10px 6px 0}.t2-pp .ppd-ch{height:96px}
 .t2-pp .bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .t2-pp .ou{display:flex;align-items:baseline;justify-content:center;gap:8px;height:44px;padding-top:13px;border:0;border-radius:12px;background:rgba(5,12,26,.55)}
 .t2-pp .ou b{font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em}
@@ -332,3 +330,4 @@ body.t2-lock{overflow:hidden}
 .t2-pl .t2-ov{font-style:italic}
 @media (prefers-reduced-motion:reduce){.t2c-row{scroll-behavior:auto}}
 .t2-pp .t2-jw{position:relative;flex:none;display:block}.t2-pp .t2-jw>.t2-jer{display:block}.t2-pp .t2-jw>.slogo{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%)}
+.t2-pp .ppd-ch .pl{position:absolute;display:block;margin:0;gap:0}

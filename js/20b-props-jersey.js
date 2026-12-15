@@ -122,11 +122,11 @@ function ppTile(x,grp){const p=pByKey(x.k)||{},col=schCol(x.school)||['#2a3550']
    <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln"${last.length>11?' style="font-size:13px"':last.length>8?' style="font-size:15px"':''}>${esc(last)}</div><div class="mt"><div>${ppMu(x)}</div><div><em>${esc(x.pos)}</em> • ${esc(ppGT(x.game))}</div></div></div></div>
   <div class="ppt-mid">${ppSpark(h,x.line)}<div class="ppt-v">${fmtN(x.line)}</div><div class="ppt-m">${esc(PP_MK[x.m].l)}</div></div>
   ${ppOU(x)}${ppNote(x)}</article>`}
-function ppDetail(x,h){const ln=x.line,top=Math.max(ln,...h.map(y=>y.v))*1.22||1,y=v=>(v/top*100).toFixed(1),f=v=>fmtN(v),n=h.length+1;
-  return `<div class="ppd"><div class="ppd-h"><span>Last ${h.length} avg <b>${ppAvg(h)}</b></span><span class="ppd-k"><em class="f">Final</em><em>Line</em></span></div>
-  <div class="ppd-ch">${[1,2,3,4].map(t=>`<i class="gl" style="bottom:${t*25}%"><s>${f(top/4*t)}</s></i>`).join('')}<i class="gl z"><s>0</s></i><i class="pl" style="bottom:${y(ln)}%"></i>
-   <div class="ppd-c" style="grid-template-columns:repeat(${n},1fr)">${h.map(q=>`<div class="${q.v>ln?'o':''}"><u style="height:${y(q.v)}%"></u><em style="bottom:${y(q.v)}%">${f(q.v)}</em></div>`).join('')}<div class="n"><u style="height:${y(ln)}%"></u><em style="bottom:${y(ln)}%">${f(ln)}</em></div></div></div>
-  <div class="ppd-x" style="grid-template-columns:repeat(${n},1fr)">${h.map(q=>`<div>${q.d?esc(fmtDate(q.d).replace(/^\w+,?\s*/,'')):'Wk '+q.w}${q.o?slogo(q.o,22):''}</div>`).join('')}<div class="n">Next${slogo(x.opp,22)}</div></div></div>`}
+function ppDetail(x,h){const ln=x.line,nx=!x.off,top=Math.max(ln,...h.map(y=>y.v))*1.22||1,y=v=>(v/top*100).toFixed(1),f=v=>fmtN(v),n=h.length+(nx?1:0);
+  return `<div class="ppd"><div class="ppd-h"><span>Last ${h.length} avg <b>${ppAvg(h)}</b></span><span class="ppd-k"><em class="f">Final</em><em>${nx?'Line':'Avg'}</em></span></div>
+  <div class="ppd-ch">${[1,2,3,4].map(t=>`<i class="gl" style="bottom:${t*25}%"><s>${f(top>=20?Math.round(top/4*t):top/4*t)}</s></i>`).join('')}<i class="gl z"><s>0</s></i><i class="pl" style="bottom:${y(ln)}%"></i>
+   <div class="ppd-c" style="grid-template-columns:repeat(${n},1fr)">${h.map(q=>`<div class="${q.v>ln?'o':''}"><u style="height:${y(q.v)}%"></u><em style="bottom:${y(q.v)}%">${f(q.v)}</em></div>`).join('')}${nx?`<div class="n"><u style="height:${y(ln)}%"></u><em style="bottom:${y(ln)}%">${f(ln)}</em></div>`:''}</div></div>
+  <div class="ppd-x" style="grid-template-columns:repeat(${n},1fr)">${h.map(q=>`<div>${q.d?esc(fmtDate(q.d).replace(/^\w+,?\s*/,'')):'Wk '+q.w}${q.o?slogo(q.o,22):''}</div>`).join('')}${nx?`<div class="n">Next${slogo(x.opp,22)}</div>`:''}</div></div>`}
 function ppFullHTML(k){const pm=propMap(),L=Object.values(pm).filter(x=>x.k===k);if(!L.length)return'';
   const x0=L.find(x=>x.id===UI.ppFullId)||L[0],p=pByKey(k)||{},col=schCol(x0.school)||['#2a3550'],mine=propsOf(ME.uid||'');
   L.sort((a,b)=>Object.keys(PP_MK).indexOf(a.m)-Object.keys(PP_MK).indexOf(b.m));

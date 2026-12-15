@@ -3702,7 +3702,7 @@ function giBG(){const F=GI_F,OX=F.x-5400,OY=F.y-4600,BW=F.w+10800,BH=F.h+9200,BS
    Tap to skip. The drawn intro (giStart) stays as the fallback while the video is still loading or can't play. */
 const VI={v:null,d:null,el:null,b:/^https?:/.test(location.protocol)?'intro/':'https://varsityfantasy.com/tools/gridiron/intro/'};   /* iOS app: the video stays on the site, not in the app bundle */
 function viPrep(){if(VI.v)return;try{const v=VI.v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.muted=true;v.crossOrigin='anonymous';v.src=VI.b+'stadium-intro.mp4';v.load();
- VI.lt=new Image();VI.lt.crossOrigin='anonymous';VI.lt.src=VI.b+'light.png';
+ VI.lt=new Image();VI.lt.crossOrigin='anonymous';VI.lt.src=VI.b+'light.png';VI.fa=new Image();VI.fa.crossOrigin='anonymous';VI.fa.src=VI.b+'field.png';
  fetch(VI.b+'intro-data.json').then(r=>r.ok?r.json():null).then(d=>{VI.d=d}).catch(()=>{})}catch(_){}}
 function viRdy(){const v=VI.v;return!!(VI.d&&v&&!v.error&&v.readyState>=3)}
 const viM3=h=>`matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,${h[8]})`;
@@ -3717,18 +3717,23 @@ function viDraw(n){const el=VI.el;if(!el)return;if(el.gl&&viGLDraw(el,n,VI.v))re
 const VI_VS=`#version 300 es
 in vec2 a;out vec2 p;void main(){p=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}`;
 const VI_FS=`#version 300 es
-precision highp float;uniform sampler2D V,E0,E1,LG,LT;uniform mat3 H0,H1,H2;uniform vec2 S0,S1,S2,R;uniform vec3 on;uniform float row,nr,sd;in vec2 p;out vec4 o;
+precision highp float;uniform sampler2D V,E0,E1,LG,LT,FA;uniform float mg;uniform mat3 H0,H1,H2;uniform vec2 S0,S1,S2,R;uniform vec3 on;uniform float row,nr,sd;in vec2 p;out vec4 o;
 float lu(vec3 c){return dot(c,vec3(.299,.587,.114));}
-void lay(inout vec3 c,inout float tot,vec3 vd,float tm,sampler2D T,mat3 H,vec2 S,float b,float n,float k,vec2 px){
+void lay(inout vec3 c,inout float tot,vec3 vd,float tm,sampler2D T,mat3 H,vec2 S,float b,float n,float k,vec2 px,vec4 fa){
  vec3 h=H*vec3(px,1.);vec2 t=h.xy/h.z/S,fw=max(fwidth(t),vec2(1e-7)),d=min(t,1.-t)/fw;float a=clamp(min(d.x,d.y)*.55+.5,0.,1.);
  vec4 tx=texture(T,clamp(t,0.,1.),.6);float cx=(b+clamp(t.y*n-.5,0.,n-1.)+.5)/20.;
- vec3 L=texture(LT,vec2(cx,(row+.5)/(2.*nr))).rgb*2.;vec3 Q=texture(LT,vec2(cx,(nr+row+.5)/(2.*nr))).rgb;float th=Q.r,dt=clamp(tm/max(Q.g*.5,.004),.7,1.3);
- a*=tx.a*k*(1.-smoothstep(th,th+.12,lu(vd)));vec3 pc=tx.rgb/max(tx.a,1e-4);pc=mix(vec3(lu(pc)),pc,Q.b);c=mix(c,pc*L*mix(1.,dt,.6),a);tot=max(tot,a);}
+ vec3 L=texture(LT,vec2(cx,(row+.5)/(2.*nr))).rgb*2.;vec3 Q=texture(LT,vec2(cx,(nr+row+.5)/(2.*nr))).rgb;float gm=max(Q.g*.5,.004),dt=clamp(tm/gm,.7,1.6);
+ /* owner Dec 14: the fireworks are in front of the paint. E = the brightest the painted field can be here this frame (field.png: the final frame's field,
+    brightest line nearby; times this frame's light, and the local glow). Anything brighter is fireworks: a patch brighter even at its darkest
+    neighbour (tm: not a thin painted stripe), or any pixel far brighter (a spark). Only while fireworks are on screen (mg). */
+ float E=texture(FA,clamp(vec2(fa.x+t.x*fa.z,t.y*fa.w),0.,1.)).r*lu(L)*clamp(tm/gm,1.,1.6)*1.1;
+ float fk=max(smoothstep(.03,.13,tm-E),smoothstep(.3,.42,lu(vd)-E))*mg;
+ a*=tx.a*k*(1.-fk);vec3 pc=tx.rgb/max(tx.a,1e-4);pc=mix(vec3(lu(pc)),pc,Q.b);c=mix(c,pc*L*mix(1.,dt,.6),a);tot=max(tot,a);}
 void main(){vec2 px=p*R;vec3 vd=texture(V,p).rgb,c=vd;float tot=0.,tm=1.;
  for(int j=-3;j<=3;j+=3)for(int i=-3;i<=3;i+=3)tm=min(tm,lu(texture(V,p+vec2(i,j)/R).rgb));   /* the turf under the paint, white stripes removed: its grain and light falloff show through */
- lay(c,tot,vd,tm,E0,H0,S0,0.,8.,on.x,px);lay(c,tot,vd,tm,E1,H1,S1,8.,8.,on.y,px);lay(c,tot,vd,tm,LG,H2,S2,16.,4.,on.z,px);
+ lay(c,tot,vd,tm,E0,H0,S0,0.,8.,on.x,px,vec4(0.,0.,1./3.,1.));lay(c,tot,vd,tm,E1,H1,S1,8.,8.,on.y,px,vec4(1./3.,0.,1./3.,1.));lay(c,tot,vd,tm,LG,H2,S2,16.,4.,on.z,px,vec4(2./3.,0.,1./3.,.2));
  c+=(fract(sin(dot(px,vec2(12.9898,78.233))+sd)*43758.5453)-.5)*(3./255.)*tot;o=vec4(c,1.);}`;
-function viGL(el){const D=VI.d,L=VI.lt;if(!L||!L.complete||!L.naturalWidth)return null;
+function viGL(el){const D=VI.d,L=VI.lt,FA=VI.fa;if(!L||!L.complete||!L.naturalWidth||!FA||!FA.complete||!FA.naturalWidth)return null;
  const c=document.createElement('canvas');c.width=D.w;c.height=D.h;c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';
  const gl=c.getContext('webgl2',{alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:true});if(!gl)return null;
  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
@@ -3737,8 +3742,8 @@ function viGL(el){const D=VI.d,L=VI.lt;if(!L||!L.complete||!L.naturalWidth)retur
  const U=n=>gl.getUniformLocation(pr,n);
  const tex=(i,mip)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
- const T=[tex(0),tex(1,1),tex(2,1),tex(3,1),tex(4)];['V','E0','E1','LG','LT'].forEach((n,i)=>gl.uniform1i(U(n),i));
- gl.activeTexture(gl.TEXTURE4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,L);
+ const T=[tex(0),tex(1,1),tex(2,1),tex(3,1),tex(4),tex(5)];['V','E0','E1','LG','LT','FA'].forEach((n,i)=>gl.uniform1i(U(n),i));
+ gl.activeTexture(gl.TEXTURE4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,L);gl.activeTexture(gl.TEXTURE5);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,FA);
  gl.uniform2f(U('R'),D.w,D.h);gl.uniform1f(U('nr'),D.n);gl.uniform2f(U('S0'),D.ezw,D.ezh);gl.uniform2f(U('S1'),D.ezw,D.ezh);gl.uniform2f(U('S2'),256,256);
  return{c,gl,T,U,H:[U('H0'),U('H1'),U('H2')],ov:-1}}
 const viInv=m=>{const[a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=f*g-d*i,C=d*h-e*g,k=1/(a*A+b*B+c*C);return[A*k,(c*h-b*i)*k,(b*f-c*e)*k,B*k,(a*i-c*g)*k,(c*d-a*f)*k,C*k,(b*g-a*h)*k,(a*e-b*d)*k]};
@@ -3746,7 +3751,7 @@ function viGLDraw(el,n,src){const G=el.gl,gl=G.gl,D=VI.d;n=Math.max(0,Math.min(D
  try{gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src)}catch(e){el.gl=null;G.c.remove();el.vc.style.display='';el.pt.style.display='';return false}   /* can't read the video (CORS): back to the CSS layers */
  if(G.ov!==VI.ov){G.ov=VI.ov;gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);[el.ez[0],el.ez[1],el.lg].forEach((c,i)=>{gl.activeTexture(gl.TEXTURE1+i);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D)});gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}
  for(let k=0;k<3;k++)gl.uniformMatrix3fv(G.H[k],true,viInv(D.Z[k][n]));
- gl.uniform3f(G.U('on'),el.ez[0].style.display==='none'?0:1,el.ez[1].style.display==='none'?0:1,1);gl.uniform1f(G.U('row'),n);gl.uniform1f(G.U('sd'),n*.618%7);
+ gl.uniform3f(G.U('on'),el.ez[0].style.display==='none'?0:1,el.ez[1].style.display==='none'?0:1,1);gl.uniform1f(G.U('row'),n);gl.uniform1f(G.U('sd'),n*.618%7);gl.uniform1f(G.U('mg'),Math.max(0,Math.min(1,(112-n)/12)));
  gl.viewport(0,0,D.w,D.h);gl.drawArrays(gl.TRIANGLES,0,3);return true}   /* video frame and overlay in the same paint */
 const viNm=T=>String(T.lg||T.n).replace(/\s+High( School)?$/i,'').toUpperCase();   /* full school name (T.n is the short scoreboard name) */
 /* end zones: team colour, a thin second-colour border, the school name in big block letters with an outline (like a painted end zone).

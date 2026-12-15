@@ -3722,13 +3722,13 @@ float lu(vec3 c){return dot(c,vec3(.299,.587,.114));}
 void lay(inout vec3 c,inout float tot,vec3 vd,float tm,sampler2D T,mat3 H,vec2 S,float b,float n,float k,vec2 px,vec4 fa){
  vec3 h=H*vec3(px,1.);vec2 t=h.xy/h.z/S,fw=max(fwidth(t),vec2(1e-7)),d=min(t,1.-t)/fw;float a=clamp(min(d.x,d.y)*.55+.5,0.,1.);
  vec4 tx=texture(T,clamp(t,0.,1.),.6);float cx=(b+clamp(t.y*n-.5,0.,n-1.)+.5)/20.;
- vec3 L=texture(LT,vec2(cx,(row+.5)/(2.*nr))).rgb*2.;vec3 Q=texture(LT,vec2(cx,(nr+row+.5)/(2.*nr))).rgb;float gm=max(Q.g*.5,.004),dt=clamp(tm/gm,.7,1.6);
+ vec3 L=texture(LT,vec2(cx,(row+.5)/(2.*nr))).rgb*2.;vec3 Q=texture(LT,vec2(cx,(nr+row+.5)/(2.*nr))).rgb;float gm=max(Q.g*.5,.004),dt=clamp(tm/gm,.85,1.15);
  /* owner Dec 14: the fireworks are in front of the paint. E = the brightest the painted field can be here this frame (field.png: the final frame's field,
-    brightest line nearby; times this frame's light, and the local glow). Anything brighter is fireworks: a patch brighter even at its darkest
-    neighbour (tm: not a thin painted stripe), or any pixel far brighter (a spark). Only while fireworks are on screen (mg). */
- float E=texture(FA,clamp(vec2(fa.x+t.x*fa.z,t.y*fa.w),0.,1.)).r*lu(L)*clamp(tm/gm,1.,1.6)*1.1;
- float fk=max(smoothstep(.03,.13,tm-E),smoothstep(.3,.42,lu(vd)-E))*mg;
- a*=tx.a*k*(1.-fk);vec3 pc=tx.rgb/max(tx.a,1e-4);pc=mix(vec3(lu(pc)),pc,Q.b);c=mix(c,pc*L*mix(1.,dt,.6),a);tot=max(tot,a);}
+    brightest line nearby, times this frame's light). Brighter than that is fireworks, blended in front of the paint by how much brighter
+    (owner Dec 14: a cut-off left paint over the glow and sparks). Only while fireworks are on screen (mg). */
+ float E=texture(FA,clamp(vec2(fa.x+t.x*fa.z,t.y*fa.w),0.,1.)).r*lu(L)*1.1;
+ float lv=lu(vd),fo=pow(clamp((lv-E)/max(.3*(1.-E),.04),0.,1.),.7)*mg;   /* how much of this pixel is fireworks: from nothing at the brightest the field could be, to all of it well before white */
+ a*=tx.a*k;vec3 pc=tx.rgb/max(tx.a,1e-4);pc=mix(vec3(lu(pc)),pc,Q.b);c=mix(c,mix(pc*L*mix(1.,dt,.35),vd,fo),a);tot=max(tot,a);}
 void main(){vec2 px=p*R;vec3 vd=texture(V,p).rgb,c=vd;float tot=0.,tm=1.;
  for(int j=-3;j<=3;j+=3)for(int i=-3;i<=3;i+=3)tm=min(tm,lu(texture(V,p+vec2(i,j)/R).rgb));   /* the turf under the paint, white stripes removed: its grain and light falloff show through */
  lay(c,tot,vd,tm,E0,H0,S0,0.,8.,on.x,px,vec4(0.,0.,1./3.,1.));lay(c,tot,vd,tm,E1,H1,S1,8.,8.,on.y,px,vec4(1./3.,0.,1./3.,1.));lay(c,tot,vd,tm,LG,H2,S2,16.,4.,on.z,px,vec4(2./3.,0.,1./3.,.2));

@@ -1,0 +1,32 @@
+"""Re-read every California football box score for kick / punt returns and O-line pancake blocks (owner Dec 15: all 50 states).
+usage: python3 tools/sections/reread_ca.py [--delay 1.5] [--workers 3]
+Works in ~/.varsity-cache/states/CA (its own done list, so the cloud players job's data/players/fb.done.json is untouched), starting
+from the published data/players/<id>.fb.json, then copies them back. players.py only adds returns, pancakes, jersey and class to games
+already in a player's log, so stats are never counted twice."""
+import argparse, json, os, shutil, sys
+from types import SimpleNamespace
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE)
+import players as PL
+ap = argparse.ArgumentParser(); ap.add_argument('--delay', type=float, default=1.5); ap.add_argument('--workers', type=int, default=3); a = ap.parse_args()
+W = os.path.expanduser('~/.varsity-cache/states/CA'); S, P = os.path.join(W, 'sections'), os.path.join(W, 'players')
+idx = json.load(open(os.path.join(ROOT, 'data', 'sections', 'index.json')))['sections']
+ca = [k for k, v in idx.items() if isinstance(v, dict) and v.get('state') in (None, 'CA')]
+shutil.rmtree(S, ignore_errors=True); os.makedirs(S); os.makedirs(P, exist_ok=True)
+for sid in ca:
+    shutil.copy(os.path.join(ROOT, 'data', 'sections', sid + '.json'), S)
+    pub = os.path.join(ROOT, 'data', 'players', sid + '.fb.json')
+    if os.path.exists(pub):
+        shutil.copy(pub, P)
+json.dump({'fmt': PL.FMT, 'games': []}, open(os.path.join(P, 'fb.done.json'), 'w'))
+rc = PL.run(SimpleNamespace(sport='fb', data=S, out=P, delay=a.delay, workers=a.workers, max_games=0, max_minutes=0, crawler=False))
+if rc == 0:
+    for sid in ca:
+        f = os.path.join(P, sid + '.fb.json')
+        pub = os.path.join(ROOT, 'data', 'players', sid + '.fb.json')
+        if os.path.exists(f):
+            if os.path.exists(pub):   # games the cloud players job added while this ran
+                from crawl_state import merge_players
+                M = json.load(open(f, encoding='utf-8')); merge_players(M, json.load(open(pub, encoding='utf-8')))
+                json.dump(M, open(f, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+            shutil.copy(f, pub)
+sys.exit(rc)

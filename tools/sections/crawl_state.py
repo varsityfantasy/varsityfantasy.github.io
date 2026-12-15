@@ -375,21 +375,24 @@ def fill(st, a):
     sids = state_sections(st, fill=True)
     if not sids:
         print('%s: no sections' % st); return
-    schools, games, _, blocked = crawl_games(st, ['fb', 'bb'], a)
-    if blocked:
-        print('%s: STOPPED (%s)' % (st, blocked)); sys.exit(1)
-    attach(sids, schools, games)
+    steps = set(a.steps.split(','))   # e.g. --steps players --returns: only re-read the football box scores (returns, O-line pancakes)
+    if 'games' in steps:
+        schools, games, _, blocked = crawl_games(st, ['fb', 'bb'], a)
+        if blocked:
+            print('%s: STOPPED (%s)' % (st, blocked)); sys.exit(1)
+        attach(sids, schools, games)
     import coaches as CO, rosters as RO, players as PL
-    CO.run(sids, delay=a.delay)
+    if 'coaches' in steps:
+        CO.run(sids, delay=a.delay)
     adopt_rosters(st, sids)
     data = stage(st, sids)
-    for sp in ('fb', 'bb'):
+    for sp in (('fb', 'bb') if 'rosters' in steps else ()):
         RO.run(SimpleNamespace(sport=sp, data=data, out=os.path.join(WORK, st, 'rosters'), cache=CACHE, delay=a.delay, workers=a.workers,
                                max_teams=0, max_minutes=a.max_minutes, max_age_days=6, last_season='25-26' if sp == 'bb' else None, crawler=True))
     # football box scores: kick and punt returns, jersey and class (games already in a player's log keep their stats)
     # with no done list players.py starts from nothing and drops the published lines; an empty one makes it build on them
     dp = os.path.join(WORK, st, 'players', 'fb.done.json')
-    if not os.path.exists(dp):
+    if not os.path.exists(dp) or a.returns:
         os.makedirs(os.path.dirname(dp), exist_ok=True)
         json.dump({'fmt': PL.FMT, 'games': []}, open(dp, 'w'))
     PL.run(SimpleNamespace(sport='fb', data=data, out=os.path.join(WORK, st, 'players'), delay=a.delay, workers=a.workers,

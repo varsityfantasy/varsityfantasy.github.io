@@ -130,7 +130,8 @@ function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode!=='live'||!S.loaded.groups
   if(typeof TUT!=='undefined'&&TUT.el)return;void justJoined;void draftOpen;
   try{localStorage.setItem('vs-pushasked',String(NOW()))}catch(_){}
   confirmBox(draftOpen?'Don’t miss your pick':'Turn on alerts?',(draftOpen?'Get a phone alert when the draft starts and when you’re on the clock. ':'Your picks and props results, your school’s games, free packs, trades and your league. ')+
-    (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'All alerts start on. You can turn any of them off in Settings.'),iosNeedsHome()?'Show me how':'Turn on alerts',()=>{if(iosNeedsHome()){UI.notifView='settings';openNotes()}else ntPhoneAsk()})}
+    (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'All alerts start on. You can turn any of them off in Settings.'),iosNeedsHome()?'Show me how':'Turn on alerts',()=>{if(iosNeedsHome()){UI.notifView='settings';openNotes()}else ntPhoneAsk()});
+  const y=$('#cfm [data-c=yes]');if(y)y.className='btn ok'}
 function ntPush(seedOnly){try{if(seedOnly!==true)pushAskMaybe()}catch(_){}if(!ntPhoneOK()||!ME.uid)return;if(seedOnly!==true&&(inQuiet()||pushSrv()))return;const p=ntPrefs(),pc=pushCats(),notes=computeNotes().filter(x=>x.c&&p[x.c]!==false&&pc[x.c]===true),key=n=>n.c+'|'+n.text;
   let had=null;try{had=JSON.parse(localStorage.getItem('vs-pushed')||'null')}catch(_){}
   if(!had||seedOnly===true){try{localStorage.setItem('vs-pushed',JSON.stringify(notes.map(key).slice(-300)))}catch(_){}return}

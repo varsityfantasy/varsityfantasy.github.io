@@ -345,3 +345,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1144: Your results folds into a dropdown; Player props tile features the section's player of the week with a last-5-games graph; in-app removal requests only for your own player profile (parents use the support email)
 - v1145: Player props tile uses the Player props page's own game-by-game chart (bars, grid, dates and opponent logos; 5-game average as the dashed mark when no line is open)
 - v1150: Player props tile: Over and Under buttons added (offseason, open the Player props tab)
+- v1151: Sign-up goes straight to team/name step (no app flash); green Turn on alerts button

@@ -913,6 +913,7 @@ select option{background:#0B1730;color:#EAF0F8}
 .tg-realc{display:flex}.tg-flow .tcard{flex:none}
 .tg-flow{gap:8px}.tg-flow .tg-pack{width:78px;height:108px}.tg-flow .tg-bowl{width:84px;height:108px}
 .tg-skip,.tg-skip:focus,.tg-skip:focus-visible{outline:none!important;box-shadow:none!important;border:0!important}
+.btn.ok{background:#22C55E;color:#04210f;border-color:#22C55E;box-shadow:none}.btn.ok:hover{background:#4ADE80;border-color:#4ADE80}
 .mast-in{position:relative;z-index:1}
 
 @media (min-width:760px){
@@ -5589,7 +5590,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1150 · Dec 15';</script>
+<script>const APP_BUILD='v1151 · Dec 15';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -15119,7 +15120,8 @@ function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode!=='live'||!S.loaded.groups
   if(typeof TUT!=='undefined'&&TUT.el)return;void justJoined;void draftOpen;
   try{localStorage.setItem('vs-pushasked',String(NOW()))}catch(_){}
   confirmBox(draftOpen?'Don’t miss your pick':'Turn on alerts?',(draftOpen?'Get a phone alert when the draft starts and when you’re on the clock. ':'Your picks and props results, your school’s games, free packs, trades and your league. ')+
-    (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'All alerts start on. You can turn any of them off in Settings.'),iosNeedsHome()?'Show me how':'Turn on alerts',()=>{if(iosNeedsHome()){UI.notifView='settings';openNotes()}else ntPhoneAsk()})}
+    (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'All alerts start on. You can turn any of them off in Settings.'),iosNeedsHome()?'Show me how':'Turn on alerts',()=>{if(iosNeedsHome()){UI.notifView='settings';openNotes()}else ntPhoneAsk()});
+  const y=$('#cfm [data-c=yes]');if(y)y.className='btn ok'}
 function ntPush(seedOnly){try{if(seedOnly!==true)pushAskMaybe()}catch(_){}if(!ntPhoneOK()||!ME.uid)return;if(seedOnly!==true&&(inQuiet()||pushSrv()))return;const p=ntPrefs(),pc=pushCats(),notes=computeNotes().filter(x=>x.c&&p[x.c]!==false&&pc[x.c]===true),key=n=>n.c+'|'+n.text;
   let had=null;try{had=JSON.parse(localStorage.getItem('vs-pushed')||'null')}catch(_){}
   if(!had||seedOnly===true){try{localStorage.setItem('vs-pushed',JSON.stringify(notes.map(key).slice(-300)))}catch(_){}return}
@@ -16819,6 +16821,11 @@ function fixProfilePos(p){if(p&&p.role==='player'&&String(p.name||'').trim().toL
 /* v574 (owner: "it takes ~10 s before it knows it is my account"): logged-in accounts start loading right after the saved login is read (before the admin checks),
    and your OWN profile and picks documents are fetched on their own first (two tiny queries), so your name, tokens and Locker show at once instead of waiting
    for the whole league's profiles and picks (everybody's data, the slow part). The full collections still replace them when they arrive. */
+/* owner Dec 14: right after sign-up the app used to show for a few seconds before the profile step (team, name) opened. Now the sign-in screen stays up on a short "setting up" card until we know whether this account still needs the profile step, then goes straight to it (or into the app). */
+function setupWait(){if(ME.mode!=='live'||!ME.uid||VA||S.loaded.profiles||S.meChk===ME.uid||window.__sw)return;window.__sw=1;
+  const g=$('#gate');g.innerHTML='<div class="gcard" role="status"><h2>Setting up your account</h2><p class="muted">One moment…</p></div>';g.hidden=false;document.body.style.overflow='hidden';
+  const t0=Date.now(),iv=setInterval(()=>{const known=S.loaded.profiles||S.meChk===ME.uid;if(!known&&Date.now()-t0<10000)return;clearInterval(iv);window.__sw=0;
+    if(!$('#gate').querySelector('[role=status]'))return;if(mustSetup())openName();else closeGate()},120)}
 async function meFirst(){const u=ME.uid;if(!u||ME.mode!=='live'||!DB)return;
   const [p,k]=await Promise.all([DB.doc('profiles/'+u).get().catch(()=>null),DB.doc('picks/'+u).get().catch(()=>null)]);
   if(ME.uid!==u)return;let ch=false;
@@ -16935,7 +16942,7 @@ async function boot(){
     else{ME.uid=null;ME.mode='guest';ME.admin=false}
     try{const v=JSON.parse(sessionStorage.getItem('varsity-viewas')||'null');if(v&&v.uid&&ME.admin&&ME.mode==='live'&&v.uid!==ME.uid){VA={uid:v.uid,name:v.name||'this member',real:ME.uid};ME.uid=v.uid;ME.mode='readonly'}else sessionStorage.removeItem('varsity-viewas')}catch(_){}
     window.AUTH_READY=true;
-    if(session){try{sessionStorage.removeItem('vs-reauth');sessionStorage.removeItem('vs-late')}catch(_){}const g=$('#gate');if(g&&!g.hidden&&g.querySelector('#au-form'))closeGate()}
+    if(session){try{sessionStorage.removeItem('vs-reauth');sessionStorage.removeItem('vs-late')}catch(_){}const g=$('#gate');if(g&&!g.hidden&&g.querySelector('#au-form'))closeGate();setupWait()}
     if(session&&(()=>{try{return sessionStorage.getItem('vs-recover')}catch(_){return null}})()){AUTH.mode='newpw';AUTH.err='';openAuth()}
     SB.auth.onAuthStateChange((ev,s)=>{if(window.__admIn&&ev==='SIGNED_IN')return;   /* v1004: admin PIN log-in reloads by itself after admin_unlock */
       if((ev==='SIGNED_IN'&&s&&s.user.id!==(VA?VA.real:ME.uid))||(ev==='SIGNED_OUT'&&ME.uid))location.reload();if(ev==='PASSWORD_RECOVERY'){try{sessionStorage.setItem('vs-recover','1')}catch(_){}AUTH.mode='newpw';AUTH.err='';openAuth()}

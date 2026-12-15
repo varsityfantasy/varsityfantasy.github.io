@@ -266,6 +266,11 @@ function fixProfilePos(p){if(p&&p.role==='player'&&String(p.name||'').trim().toL
 /* v574 (owner: "it takes ~10 s before it knows it is my account"): logged-in accounts start loading right after the saved login is read (before the admin checks),
    and your OWN profile and picks documents are fetched on their own first (two tiny queries), so your name, tokens and Locker show at once instead of waiting
    for the whole league's profiles and picks (everybody's data, the slow part). The full collections still replace them when they arrive. */
+/* owner Dec 14: right after sign-up the app used to show for a few seconds before the profile step (team, name) opened. Now the sign-in screen stays up on a short "setting up" card until we know whether this account still needs the profile step, then goes straight to it (or into the app). */
+function setupWait(){if(ME.mode!=='live'||!ME.uid||VA||S.loaded.profiles||S.meChk===ME.uid||window.__sw)return;window.__sw=1;
+  const g=$('#gate');g.innerHTML='<div class="gcard" role="status"><h2>Setting up your account</h2><p class="muted">One moment…</p></div>';g.hidden=false;document.body.style.overflow='hidden';
+  const t0=Date.now(),iv=setInterval(()=>{const known=S.loaded.profiles||S.meChk===ME.uid;if(!known&&Date.now()-t0<10000)return;clearInterval(iv);window.__sw=0;
+    if(!$('#gate').querySelector('[role=status]'))return;if(mustSetup())openName();else closeGate()},120)}
 async function meFirst(){const u=ME.uid;if(!u||ME.mode!=='live'||!DB)return;
   const [p,k]=await Promise.all([DB.doc('profiles/'+u).get().catch(()=>null),DB.doc('picks/'+u).get().catch(()=>null)]);
   if(ME.uid!==u)return;let ch=false;
@@ -382,7 +387,7 @@ async function boot(){
     else{ME.uid=null;ME.mode='guest';ME.admin=false}
     try{const v=JSON.parse(sessionStorage.getItem('varsity-viewas')||'null');if(v&&v.uid&&ME.admin&&ME.mode==='live'&&v.uid!==ME.uid){VA={uid:v.uid,name:v.name||'this member',real:ME.uid};ME.uid=v.uid;ME.mode='readonly'}else sessionStorage.removeItem('varsity-viewas')}catch(_){}
     window.AUTH_READY=true;
-    if(session){try{sessionStorage.removeItem('vs-reauth');sessionStorage.removeItem('vs-late')}catch(_){}const g=$('#gate');if(g&&!g.hidden&&g.querySelector('#au-form'))closeGate()}
+    if(session){try{sessionStorage.removeItem('vs-reauth');sessionStorage.removeItem('vs-late')}catch(_){}const g=$('#gate');if(g&&!g.hidden&&g.querySelector('#au-form'))closeGate();setupWait()}
     if(session&&(()=>{try{return sessionStorage.getItem('vs-recover')}catch(_){return null}})()){AUTH.mode='newpw';AUTH.err='';openAuth()}
     SB.auth.onAuthStateChange((ev,s)=>{if(window.__admIn&&ev==='SIGNED_IN')return;   /* v1004: admin PIN log-in reloads by itself after admin_unlock */
       if((ev==='SIGNED_IN'&&s&&s.user.id!==(VA?VA.real:ME.uid))||(ev==='SIGNED_OUT'&&ME.uid))location.reload();if(ev==='PASSWORD_RECOVERY'){try{sessionStorage.setItem('vs-recover','1')}catch(_){}AUTH.mode='newpw';AUTH.err='';openAuth()}

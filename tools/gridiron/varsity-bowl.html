@@ -3712,28 +3712,34 @@ function viFrame(n){const D=VI.d,el=VI.el;if(!el)return;n=Math.max(0,Math.min(D.
 const viNm=T=>String(T.lg||T.n).replace(/\s+High( School)?$/i,'').toUpperCase();   /* full school name (T.n is the short scoreboard name) */
 /* end zones: team colour, a thin second-colour border, the school name in big block letters with an outline (like a painted end zone).
    midfield: the logo cut out of its white box (no disk behind it). */
-function viCut(im,S){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),r=Math.min(S/im.width,S/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(S-w)/2,(S-h)/2,w,h);
- try{const d=x.getImageData(0,0,S,S),p=d.data,seen=new Uint8Array(S*S),q=[];const bg=i=>p[i*4+3]<20||(p[i*4]>226&&p[i*4+1]>226&&p[i*4+2]>226);
-  for(let i=0;i<S;i++){q.push(i,S*(S-1)+i,i*S,i*S+S-1)}
-  while(q.length){const i=q.pop();if(seen[i]||!bg(i))continue;seen[i]=1;p[i*4+3]=0;const X=i%S,Y=(i/S)|0;if(X>0)q.push(i-1);if(X<S-1)q.push(i+1);if(Y>0)q.push(i-S);if(Y<S-1)q.push(i+S)}
-  x.putImageData(d,0,0)}catch(_){}return c}
+/* cut a logo out of its background: flood in from the edges through the edge colour (white box, coloured square), soften the rim, then crop to the logo so it fills S */
+function viCut(im,S){const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),r=Math.min(N/im.width,N/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(N-w)/2,(N-h)/2,w,h);
+ try{const d=x.getImageData(0,0,N,N),p=d.data,seen=new Uint8Array(N*N),bd=[];for(let i=0;i<N;i++)bd.push(i,N*(N-1)+i,i*N,i*N+N-1);
+  const op=bd.filter(i=>p[i*4+3]>200);let bg=null;if(op.length>bd.length*.3){const k={};let top='';op.forEach(i=>{const q=(p[i*4]>>4)+','+(p[i*4+1]>>4)+','+(p[i*4+2]>>4);k[q]=(k[q]||0)+1;if(!top||k[q]>k[top])top=q});
+   const m=op.filter(i=>(p[i*4]>>4)+','+(p[i*4+1]>>4)+','+(p[i*4+2]>>4)===top);bg=[0,1,2].map(j=>m.reduce((t,i)=>t+p[i*4+j],0)/m.length)}
+  const df=i=>p[i*4+3]<24?0:bg?Math.abs(p[i*4]-bg[0])+Math.abs(p[i*4+1]-bg[1])+Math.abs(p[i*4+2]-bg[2]):999,T=70,q=bd.filter(i=>df(i)<=T);
+  while(q.length){const i=q.pop();if(seen[i])continue;seen[i]=1;const X=i%N,Y=(i/N)|0;for(const n of [X>0?i-1:-1,X<N-1?i+1:-1,Y>0?i-N:-1,Y<N-1?i+N:-1])if(n>=0&&!seen[n]&&df(n)<=T)q.push(n)}
+  for(let i=0;i<N*N;i++){if(seen[i]){p[i*4+3]=0;continue}const X=i%N;if((X>0&&seen[i-1])||(X<N-1&&seen[i+1])||(i>=N&&seen[i-N])||(i<N*N-N&&seen[i+N]))p[i*4+3]=Math.min(p[i*4+3],Math.round(Math.min(1,df(i)/140)*255))}
+  x.putImageData(d,0,0);let x0=N,y0=N,x1=-1,y1=-1;for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(p[(j*N+i)*4+3]>24){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+  if(x1>x0){const o=document.createElement('canvas');o.width=o.height=S;const z=S/Math.max(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,(S-(x1-x0+1)*z)/2,(S-(y1-y0+1)*z)/2,(x1-x0+1)*z,(y1-y0+1)*z);return o}}catch(_){}return null}   /* null: could not read the pixels (no CORS), the caller tries another copy */
 function viPaint(T,logo,ez,lg){
- /* owner Dec 14: plain upright lettering, no outline or border, smaller (about a third of the end zone's depth) */
- const ink=lum(T.e)>150?'#14181f':'#ffffff',F="VIEz,'Barlow Condensed','Arial Narrow',sans-serif";
- const draw=()=>ez.forEach((c,i)=>{const x=c.getContext('2d'),w=c.width,h=c.height,name=viNm(T);x.clearRect(0,0,w,h);x.fillStyle=T.e;x.fillRect(0,0,w,h);
-  let s=Math.round(w*.4);const sp=()=>{try{x.letterSpacing=Math.round(s*.1)+'px'}catch(_){}};
-  do{x.font=`800 ${s}px ${F}`;sp();if(x.measureText(name).width<=h*.56)break;s-=2}while(s>30);
-  x.save();x.translate(w/2,h/2);x.rotate(i===0?-Math.PI/2:Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.fillStyle=ink;x.fillText(name,Math.round(s*.05),Math.round(s*.04));x.restore()});
+ /* owner Dec 14: like an NFL end zone: the school name in tall block letters (Anton) across most of the end zone, white (dark on light colours) with a thick outline in the second colour */
+ const ink=lum(T.e)>150?'#14181f':'#ffffff',acc=(()=>{const a=T.a||'';return a&&Math.abs(lum(a)-lum(T.e))>50&&Math.abs(lum(a)-lum(ink))>50?a:(lum(T.e)>150?'#ffffff':'#0b0f16')})(),F="VIEz,Anton,Impact,sans-serif";
+ const draw=()=>ez.forEach((c,i)=>{const x=c.getContext('2d'),w=c.width,h=c.height,name=viNm(T).toUpperCase();x.clearRect(0,0,w,h);x.fillStyle=T.e;x.fillRect(0,0,w,h);
+  let s=Math.round(w*.74);const sp=()=>{try{x.letterSpacing=Math.round(s*.03)+'px'}catch(_){}};
+  do{x.font=`400 ${s}px ${F}`;sp();if(x.measureText(name).width<=h*.84)break;s-=2}while(s>40);
+  x.save();x.translate(w/2,h/2);x.rotate(i===0?-Math.PI/2:Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.lineJoin='miter';x.miterLimit=3;
+  const y=Math.round(s*.05);x.lineWidth=Math.max(6,s*.14);x.strokeStyle=acc;x.strokeText(name,0,y);x.fillStyle=ink;x.fillText(name,0,y);x.restore()});
  if(!logo)ez.forEach(c=>c.style.display='none');
- else{draw();try{const f=new FontFace('VIEz',`url(${VI.b}../../../fonts/barlow-condensed-latin-800-normal.woff2)`);f.load().then(f=>{document.fonts.add(f);draw()},()=>{})}catch(_){}}
- /* midfield: the school logo as a big clean cut-out (the app's cut-out, the 512 px one when it loads), nothing behind it */
- const put=src=>{const im=new Image();im.onload=()=>{const x=lg.getContext('2d'),r=Math.min(256/im.width,256/im.height),w=im.width*r,h=im.height*r;x.clearRect(0,0,256,256);x.globalAlpha=.94;x.drawImage(im,(256-w)/2,(256-h)/2,w,h)};im.src=src};
+ else{draw();try{const f=new FontFace('VIEz',`url(${VI.b}../../../fonts/anton-latin-400-normal.woff2)`);f.load().then(f=>{document.fonts.add(f);draw()},()=>{})}catch(_){}}
+ /* midfield: the school logo cut out of its background (whatever logo loads, cut here), about the size of a real midfield logo */
+ const put=src=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const x=lg.getContext('2d'),k=.62,z=256*k;const cc=viCut(im,512);if(!cc){if(src!==logo)put(logo);return}x.clearRect(0,0,256,256);x.globalAlpha=.94;x.drawImage(cc,(256-z)/2,(256-z)/2,z,z)};im.onerror=()=>{if(src!==logo)put(logo)};im.src=src};
  if(!logo){put(VI.b+'varsity-logo.png');return}
  const A=viApp(),sc=T.lg;let t=0,best='';
- const own=()=>{const im=new Image();im.onload=()=>{if(!best)put(viCut(im,256).toDataURL())};im.src=logo};
- if(!A)return own();
- const go=()=>{if(!VI.el&&t>2)return;let hi='',lo='';try{hi=A.sdHi(sc)||'';const u=A.eval('logoFor')(sc),c=u&&A.cutLogo(sc),ok=A.eval('_cutOk')[u];if(c&&c!==u&&ok!==false)lo=c}catch(_){}
-  const s2=hi||lo;if(s2&&s2!==best){best=s2;put(s2)}if(hi)return;if(++t<40)setTimeout(go,150);else if(!best)own()};go()}
+ if(!A)return put(logo);
+ /* the app's own cut-outs (the same ones the player cards use: it peels off white boxes and coloured squares); the 512 px one replaces the small one when ready */
+ const go=()=>{let hi='',lo='';try{hi=A.sdHi(sc)||'';const u=A.eval('logoFor')(sc),c=u&&A.cutLogo(sc);if(c&&c!==u&&A.eval('_cutOk')[u])lo=c}catch(_){}
+  const s2=hi||lo||(t>=30?logo:'');if(s2&&s2!==best){best=s2;put(s2)}if(hi||t>=30)return;t++;setTimeout(go,150)};go()}
 const VI_CSS=`#vi-pv{position:absolute;left:0;top:0;width:1280px;height:716px;display:none;font-family:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;color:#eef3fb}
 #vi-pv *{box-sizing:border-box}#vi-dim{position:absolute;inset:0;background:rgba(5,12,26,.5);opacity:0;transition:opacity .35s}#vi-pv.go #vi-dim{opacity:1}
 #vi-fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}

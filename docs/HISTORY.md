@@ -328,3 +328,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1127: Bowl intro: My Team cards show (were blank), crest number fits, cleaner end zone lettering, midfield logo without a disk, end zones re-tracked so they stay centered without shaking
 - v1128: Retired special cards (Arcade, Prizm, Friday Night Lights, Ticket, Streak) now show as the current player card; old shield fallback and its styles deleted
 - v1129: Bowl intro: end zones and logo tracked on their own so they stay locked in the painted end zones the whole video; midfield logo is a big clean cut-out (no background); end zone lettering smaller and plain (upright font, no outline or border)
+- v1130: Bowl intro: NFL-style end zones (school name in tall block letters with an outline), midfield logo is the app's clean cut-out at a normal midfield size

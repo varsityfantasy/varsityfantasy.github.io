@@ -330,3 +330,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1129: Bowl intro: end zones and logo tracked on their own so they stay locked in the painted end zones the whole video; midfield logo is a big clean cut-out (no background); end zone lettering smaller and plain (upright font, no outline or border)
 - v1130: Bowl intro: NFL-style end zones (school name in tall block letters with an outline), midfield logo is the app's clean cut-out at a normal midfield size
 - v1131: Bowl intro: midfield logo cut out properly (letter holes cleared too, e.g. Bishop's B); end zones and logo fade in as the field lights up instead of wandering in the dark opening
+- v1132: Bowl intro: end zones refit to the painted end zones every frame (were ~10% too narrow and slid as the camera moved); midfield logo shows again for every school (cut-out no longer erases small logos; uncuttable logos drawn as-is)

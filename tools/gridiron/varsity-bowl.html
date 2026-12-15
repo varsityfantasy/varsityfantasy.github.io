@@ -3715,16 +3715,22 @@ const viNm=T=>String(T.lg||T.n).replace(/\s+High( School)?$/i,'').toUpperCase();
 /* cut a logo out of its background: grow in from the edges through the background (also a two-tone or shaded one), then also clear the enclosed bits of the same colours
    (the holes in a B or an O), soften the rim and crop to the logo so it fills S. Returns null if the pixels can't be read (no CORS). */
 function viCut(im,S){const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),r=Math.min(N/im.width,N/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(N-w)/2,(N-h)/2,w,h);
- let d;try{d=x.getImageData(0,0,N,N)}catch(_){return null}const p=d.data,M=N*N,gone=new Uint8Array(M),q=[];
- const tr=i=>p[i*4+3]<24,step=(i,j)=>tr(j)||(!tr(i)&&Math.max(Math.abs(p[i*4]-p[j*4]),Math.abs(p[i*4+1]-p[j*4+1]),Math.abs(p[i*4+2]-p[j*4+2]))<=22);
- for(let k=0;k<N;k++)q.push(k,M-N+k,k*N,k*N+N-1);q.forEach(i=>gone[i]=1);
- while(q.length){const i=q.pop(),X=i%N,Y=(i/N)|0;for(const n of [X>0?i-1:-1,X<N-1?i+1:-1,Y>0?i-N:-1,Y<N-1?i+N:-1])if(n>=0&&!gone[n]&&step(i,n)){gone[n]=1;q.push(n)}}
+ let d;try{d=x.getImageData(0,0,N,N)}catch(_){return null}const p=d.data,M=N*N,gone=new Uint8Array(M),ref=new Int32Array(M),q=[];
+ /* owner Dec 14: the old fill compared each pixel with its neighbour, so it crept through the soft edges of small logos and erased the whole logo (Carlsbad, Helix).
+    Now every pixel is compared with the background colour where the fill started. */
+ const tr=i=>p[i*4+3]<24,far=(i,j)=>Math.max(Math.abs(p[i*4]-p[j*4]),Math.abs(p[i*4+1]-p[j*4+1]),Math.abs(p[i*4+2]-p[j*4+2]));
+ for(let k=0;k<N;k++)q.push(k,M-N+k,k*N,k*N+N-1);q.forEach(i=>{gone[i]=1;ref[i]=i});
+ while(q.length){const i=q.pop(),X=i%N,Y=(i/N)|0,s0=ref[i];for(const n of [X>0?i-1:-1,X<N-1?i+1:-1,Y>0?i-N:-1,Y<N-1?i+N:-1])if(n>=0&&!gone[n]&&(tr(n)||(!tr(s0)&&far(s0,n)<=40))){gone[n]=1;ref[n]=tr(n)?n:s0;q.push(n)}}
  let ng=0;const bin=i=>((p[i*4]>>4)<<8)|((p[i*4+1]>>4)<<4)|(p[i*4+2]>>4),cnt=new Map();for(let i=0;i<M;i++)if(gone[i]&&!tr(i)){ng++;const b=bin(i);cnt.set(b,(cnt.get(b)||0)+1)}
- if(ng>M*.92)return null;   /* nothing left: leave it to the caller */
- if(ng>M*.05){const bg=new Set([...cnt].filter(([,n])=>n>ng*.01).map(([b])=>b));for(let i=0;i<M;i++)if(!gone[i]&&!tr(i)&&bg.has(bin(i)))gone[i]=2}
+ if(ng>M*.95)return null;
+ /* letter holes (the inside of a B or an O): small enclosed patches of the background colours are cleared; big areas of that colour are part of the logo and stay */
+ if(ng>M*.05){const bg=new Set([...cnt].filter(([,n])=>n>ng*.01).map(([b])=>b)),seen=new Uint8Array(M),cap=M*.02;
+  for(let i0=0;i0<M;i0++){if(gone[i0]||seen[i0]||tr(i0)||!bg.has(bin(i0)))continue;const comp=[i0],st=[i0];seen[i0]=1;
+   while(st.length){const i=st.pop(),X=i%N;for(const n of [X>0?i-1:-1,X<N-1?i+1:-1,i>=N?i-N:-1,i<M-N?i+N:-1])if(n>=0&&!gone[n]&&!seen[n]&&!tr(n)&&bg.has(bin(n))){seen[n]=1;st.push(n);comp.push(n)}}
+   if(comp.length<cap)comp.forEach(i=>gone[i]=2)}}
  for(let i=0;i<M;i++){if(gone[i]){p[i*4+3]=0;continue}const X=i%N;if((X>0&&gone[i-1])||(X<N-1&&gone[i+1])||(i>=N&&gone[i-N])||(i<M-N&&gone[i+N]))p[i*4+3]=Math.round(p[i*4+3]*.55)}
  x.putImageData(d,0,0);let x0=N,y0=N,x1=-1,y1=-1;for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(p[(j*N+i)*4+3]>24){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
- if(x1<=x0)return null;const o=document.createElement('canvas');o.width=o.height=S;const bw=x1-x0+1,bh=y1-y0+1,z=S/Math.max(bw,bh);o.getContext('2d').drawImage(c,x0,y0,bw,bh,(S-bw*z)/2,(S-bh*z)/2,bw*z,bh*z);return o}
+ if(x1-x0<N*.15&&y1-y0<N*.15)return null;const o=document.createElement('canvas');o.width=o.height=S;const bw=x1-x0+1,bh=y1-y0+1,z=S/Math.max(bw,bh);o.getContext('2d').drawImage(c,x0,y0,bw,bh,(S-bw*z)/2,(S-bh*z)/2,bw*z,bh*z);return o}
 function viPaint(T,logo,ez,lg){
  /* owner Dec 14: like an NFL end zone: the school name in tall block letters (Anton) across most of the end zone, white (dark on light colours) with a thick outline in the second colour */
  const ink=lum(T.e)>150?'#14181f':'#ffffff',acc=(()=>{const a=T.a||'';return a&&Math.abs(lum(a)-lum(T.e))>50&&Math.abs(lum(a)-lum(ink))>50?a:(lum(T.e)>150?'#ffffff':'#0b0f16')})(),F="VIEz,Anton,Impact,sans-serif";
@@ -3736,7 +3742,7 @@ function viPaint(T,logo,ez,lg){
  if(!logo)ez.forEach(c=>c.style.display='none');
  else{draw();try{const f=new FontFace('VIEz',`url(${VI.b}../../../fonts/anton-latin-400-normal.woff2)`);f.load().then(f=>{document.fonts.add(f);draw()},()=>{})}catch(_){}}
  /* midfield: the school logo cut out of its background (whatever logo loads, cut here), about the size of a real midfield logo */
- const put=src=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const x=lg.getContext('2d'),k=.62,z=256*k;const cc=viCut(im,512);if(!cc){if(src!==logo)put(logo);return}x.clearRect(0,0,256,256);x.globalAlpha=.94;x.drawImage(cc,(256-z)/2,(256-z)/2,z,z)};im.onerror=()=>{if(src!==logo)put(logo)};im.src=src};
+ const put=src=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const x=lg.getContext('2d'),k=.62,z=256*k;let cc=viCut(im,512);if(!cc){if(src!==logo&&logo)return put(logo);cc=document.createElement('canvas');cc.width=cc.height=512;const r=512/Math.max(im.width,im.height);cc.getContext('2d').drawImage(im,(512-im.width*r)/2,(512-im.height*r)/2,im.width*r,im.height*r)}x.clearRect(0,0,256,256);x.globalAlpha=.94;x.drawImage(cc,(256-z)/2,(256-z)/2,z,z)}   /* a logo that can't be cut is still drawn as it is: never an empty midfield */;im.onerror=()=>{if(src!==logo)put(logo)};im.src=src};
  if(!logo){put(VI.b+'varsity-logo.png');return}
  const A=viApp(),sc=T.lg;let t=0,best='';
  if(!A)return put(logo);

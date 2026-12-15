@@ -2093,7 +2093,7 @@ const NETV={role:'',code:'',ch:null,bc:null,sb:null,st:'',err:'',last:0,opp:null
 const VQ=new URLSearchParams(location.search),LOCALNET=VQ.get('local')==='1';
 function vHello(){return{n:String(CFG.team.n||'MY TEAM').slice(0,14),s:CFG.team.s||'',c1:CFG.team.c1,c2:CFG.team.c2,df:Math.round(CFG.ros.df||64)}}
 function vTx(o){try{if(NETV.bc)NETV.bc.postMessage(o);else if(NETV.ch)NETV.ch.send({type:'broadcast',event:'v',payload:o})}catch(_){}}
-function vClose(){clearInterval(NETV.tm);clearInterval(NETV.sp);try{if(NETV.bc)NETV.bc.close()}catch(_){}try{if(NETV.sb&&NETV.ch)NETV.sb.removeChannel(NETV.ch)}catch(_){}Object.assign(NETV,{bc:null,ch:null,sb:null,st:'',err:'',opp:null,role:''})}
+function vClose(){clearInterval(NETV.tm);clearInterval(NETV.sp);try{if(NETV.bc)NETV.bc.close()}catch(_){}try{if(NETV.sb&&NETV.ch)NETV.sb.removeChannel(NETV.ch)}catch(_){}Object.assign(NETV,{bc:null,ch:null,sb:null,st:'',err:'',opp:null,rdy:null,role:''})}
 async function vLib(){if(window.supabase&&window.supabase.createClient)return true;
  for(const u of ['../../vendor/supabase.min.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js']){
   const ok=await new Promise(r=>{const x=document.createElement('script');x.src=u;x.onload=()=>r(true);x.onerror=()=>r(false);document.head.appendChild(x)});if(ok&&window.supabase&&window.supabase.createClient)return true}return false}
@@ -2114,15 +2114,17 @@ function vMsg(m){NETV.last=performance.now();
  else if(m.k==='ho')vsReceive(m);
  else if(m.k==='half'){vsSync(m);vsHalf(false)}
  else if(m.k==='end'){vsSync(m);G.vs.fin=1;G.over=true;toFinal()}
- else if(m.k==='bye')G.vs.gone=true}
+ else if(m.k==='bye')G.vs.gone=true;
+ if(NETV.rdy&&(m.k==='rdy'||m.r)&&!NETV.rdy.opp){NETV.rdy.opp=1;vsGo()}}
 function vsSync(m){G.score=[m.sc[1],m.sc[0]];G.q=m.q;G.clock=m.clock;G.gap=0}
-function startVersus(first){const h=NETV.opp;SCR='game';resetGame({opp:{n:h.n,s:h.s,c1:h.c1,c2:h.c2},nokick:true});
+function startVersus(first){const h=NETV.opp;SCR='game';NETV.rdy={me:0,opp:0};resetGame({opp:{n:h.n,s:h.s,c1:h.c1,c2:h.c2},nokick:true});
  G.oppO=clamp(Math.round(h.df||64),40,99);G.vs={role:NETV.role,first,hasBall:first===NETV.role,st:null,gone:false,fin:0};
  if(!G.vs.hasBall){G.phase='wait';P=null}
+ if(!GI)NETV.rdy.me=1;   /* no intro on this side (video not loaded, reduced motion): ready straight away */
  clearInterval(NETV.tm);clearInterval(NETV.sp);NETV.last=performance.now();
  NETV.sp=setInterval(spSend,100);
  NETV.tm=setInterval(()=>{if(!G||!G.vs){clearInterval(NETV.tm);return}
-  if(G.vs.hasBall&&G.phase!=='final')vTx({k:'st',d:G.down,tg:Math.max(1,Math.round((G.fd-G.los)/YD)),l:Math.round((G.los-EZ)/YD),q:G.q,clock:Math.round(G.clock),sc:G.score.slice(),ph:G.phase});else vTx({k:'ping'});
+  if(G.vs.hasBall&&G.phase!=='final')vTx({k:'st',d:G.down,tg:Math.max(1,Math.round((G.fd-G.los)/YD)),l:Math.round((G.los-EZ)/YD),q:G.q,clock:Math.round(G.clock),sc:G.score.slice(),ph:G.phase,r:NETV.rdy&&NETV.rdy.me});else vTx({k:'ping',r:NETV.rdy&&NETV.rdy.me});
   if(performance.now()-NETV.last>25000&&!G.vs.gone&&G.phase!=='final')G.vs.gone=true},1000)}
 /* my drive is over: tell the friend where they get the ball, then wait */
 function vsHandoff(yl,why){
@@ -3808,7 +3810,7 @@ function viMap(P){const Ap=viApp();let ov=null;try{ov=Ap&&Ap.eval('ovrOf')}catch
  return ov?P.map(p=>{const k=viKey(p),o=k&&ov(k);return o?Object.assign({},p,{o}):p}):P}
 function viTop3(P){const seen=new Set();return P.slice().sort((a,b)=>b.o-a.o).filter(p=>{if(!p||seen.has(p.n))return false;seen.add(p.n);return true}).slice(0,3)}
 const viOvr=P=>{const a=P.map(p=>p.o).sort((x,y)=>y-x).slice(0,11);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):'–'};
-function viWeek(){try{if(G.playoff)return 'Playoffs';if(G.ssn&&typeof ssIdx==='function')return 'Week '+(ssIdx()+1)}catch(_){}return G.vs?'1 v 1':'Quick Match'}
+function viWeek(){try{if(G.playoff)return 'Playoffs';if(G.ssn&&typeof ssIdx==='function')return 'Week '+(ssIdx()+1)}catch(_){}return G.vs||NETV.opp?'1 v 1':'Quick Match'}
 function viCol(t){try{const Ap=viApp(),J=Ap&&Ap.eval('typeof JER_COL!=="undefined"?JER_COL:null'),c=J&&J[t.lg];if(c&&/^#[0-9a-f]{6}$/i.test(c[0]))return Object.assign({},t,{e:c[0]})}catch(_){}return t}   /* inside the app: the same team colour as the prop jerseys (Cathedral red) */
 function viStart(){const D=VI.d,v=VI.v,HI=G.home===0?1:0,T=viCol(TEAMS[HI]),A=viCol(TEAMS[1-HI]),lg=t=>{const k=lgKey(t.lg);return k&&VBD&&VBD.logos[k]||''};
  const P=[fullPool(),(G.opp&&G.opp.s?schoolPool(G.opp.s):[])],PH=viMap(P[HI]),PA=viMap(P[1-HI]);
@@ -3854,8 +3856,16 @@ function viPreview(){const el=VI.el;if(!el||!GI||!GI.vid||GI.ph!=='intro')return
   viAn(q('vi-vs'),[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)'}],{duration:260});viAn(q('vi-wk'),[{opacity:0},{opacity:1}],{duration:300});
   [q('vi-ca'),q('vi-ch')].forEach((c,i)=>viAn(c,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'scale(1)'}],{duration:380,delay:100+i*50}));
   [...q('vi-cda').children,...q('vi-cdh').children].forEach((c,i)=>viAn(c,[{opacity:0,transform:'translateY(46px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,delay:220+(i%3)*70+(i>2?40:0)}));
-  setTimeout(()=>{if(!VI.el||!GI||!GI.vid)return;q('vi-tap').classList.add('on');GI.ph='ready'},900)},280)}
-function viTap(){if(!GI||!GI.vid)return;if(GI.ph==='intro')viPreview();else if(GI.ph==='ready')GI=null}
+  setTimeout(()=>{if(!VI.el||!GI||!GI.vid)return;q('vi-tap').classList.add('on');GI.ph='ready';vsGo()},900)},280)}
+function viTap(){if(!GI||!GI.vid)return;if(GI.ph==='intro')viPreview();else if(GI.ph==='ready'){if(vsRdy())vsReady();else GI=null}}
+/* owner Dec 15: 1v1 starts only when both players have tapped "Tap to play" (each side's ready rides on every 1 s ping, so a lost message can't strand anyone) */
+const vsRdy=()=>!!(NETV.rdy&&G&&G.vs);
+function vsReady(){const r=NETV.rdy;if(!r.me){r.me=1;vTx({k:'rdy'})}vsGo()}
+function vsGo(){const r=NETV.rdy;if(!r||!GI||!GI.vid)return;const el=VI.el,t=el&&el.q&&el.q('vi-tap'),on=String((NETV.opp&&NETV.opp.n)||'Your friend').toUpperCase();
+ if(r.me&&(r.opp||(G&&G.vs&&G.vs.gone))){GI=null;return}
+ if(t&&GI.ph==='ready')t.textContent=r.me?'Waiting for '+on:r.opp?on+' is ready: tap to play':'Tap to play'}
+addEventListener('pointerdown',e=>{if(GI){if(GI.vid)viTap();else GI=null;e.stopImmediatePropagation();e.preventDefault()}},true);
+addEventListener('keydown',e=>{if(GI){if(GI.vid)viTap();else GI=null;e.stopImmediatePropagation();e.preventDefault()}},true);
 function viTick(dt){const v=VI.v,el=VI.el;GI.t+=dt;if(!el){GI=null;return}
  if(GI.ph==='intro'&&!v.requestVideoFrameCallback)viDraw(Math.round(v.currentTime*VI.d.fps));
  if(GI.ph==='intro'&&GI.t>(v.duration||12)+5&&(v.ended||v.paused||v.readyState<3))viPreview()}   /* safety: a video that stalls or never plays still reaches the matchup screen */

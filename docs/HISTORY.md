@@ -329,3 +329,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1128: Retired special cards (Arcade, Prizm, Friday Night Lights, Ticket, Streak) now show as the current player card; old shield fallback and its styles deleted
 - v1129: Bowl intro: end zones and logo tracked on their own so they stay locked in the painted end zones the whole video; midfield logo is a big clean cut-out (no background); end zone lettering smaller and plain (upright font, no outline or border)
 - v1130: Bowl intro: NFL-style end zones (school name in tall block letters with an outline), midfield logo is the app's clean cut-out at a normal midfield size
+- v1131: Bowl intro: midfield logo cut out properly (letter holes cleared too, e.g. Bishop's B); end zones and logo fade in as the field lights up instead of wandering in the dark opening

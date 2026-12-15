@@ -92,7 +92,7 @@ def keep_filled(paths, new, kind):
             for k in ('j', 'c'):
                 if not p.get(k) and (op.get(cid) or {}).get(k):
                     p[k] = op[cid][k]
-        for k in ('returns', 'alias', 'ol'):
+        for k in ('returns', 'alias'):
             if o.get(k):
                 new[k] = o[k]
     elif kind == 'rosters':

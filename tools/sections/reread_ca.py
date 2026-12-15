@@ -1,7 +1,7 @@
 """California: head coaches (staff pages), then re-read every football box score for kick / punt returns and O-line pancake blocks (owner Dec 15: all 50 states).
 usage: python3 tools/sections/reread_ca.py [--delay 1.5] [--workers 3]
 Works in ~/.varsity-cache/states/CA (its own done list, so the cloud players job's data/players/fb.done.json is untouched), starting
-from the published data/players/<id>.fb.json, then copies them back. players.py only adds returns, pancakes, jersey and class to games
+from the published data/players/<id>.fb.json, then copies them back. players.py only adds returns, jersey and class to games
 already in a player's log, so stats are never counted twice."""
 import argparse, json, os, shutil, sys
 from types import SimpleNamespace

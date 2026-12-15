@@ -3701,7 +3701,8 @@ function giBG(){const F=GI_F,OX=F.x-5400,OY=F.y-4600,BW=F.w+10800,BH=F.h+9200,BS
    end zones and its logo at midfield, tracked frame by frame (intro/intro-data.json). No logo = the stadium's own green end zones and the Varsity logo.
    Tap to skip. The drawn intro (giStart) stays as the fallback while the video is still loading or can't play. */
 const VI={v:null,d:null,el:null,b:/^https?:/.test(location.protocol)?'intro/':'https://varsityfantasy.com/tools/gridiron/intro/'};   /* iOS app: the video stays on the site, not in the app bundle */
-function viPrep(){if(VI.v)return;try{const v=VI.v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.muted=true;v.src=VI.b+'stadium-intro.mp4';v.load();
+function viPrep(){if(VI.v)return;try{const v=VI.v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.muted=true;v.crossOrigin='anonymous';v.src=VI.b+'stadium-intro.mp4';v.load();
+ VI.lt=new Image();VI.lt.crossOrigin='anonymous';VI.lt.src=VI.b+'light.png';
  fetch(VI.b+'intro-data.json').then(r=>r.ok?r.json():null).then(d=>{VI.d=d}).catch(()=>{})}catch(_){}}
 function viRdy(){const v=VI.v;return!!(VI.d&&v&&!v.error&&v.readyState>=3)}
 const viM3=h=>`matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,${h[8]})`;
@@ -3709,7 +3710,44 @@ function viFrame(n){const D=VI.d,el=VI.el;if(!el)return;n=Math.max(0,Math.min(D.
  /* Z: one homography per frame for each end zone and the logo (tracked on its own, so each stays on its painted area while the AI field shifts) */
  el.ez[0].style.transform=viM3(D.Z[0][n]);el.ez[1].style.transform=viM3(D.Z[1][n]);el.lg.style.transform=viM3(D.Z[2][n]);   /* owner Dec 14: on the field from the first frame (tracked the whole way, dimmed with the video's own light), never popping in part way */
  el.pt.style.filter=`brightness(${Math.min(1,D.b[n]*1.4+.05).toFixed(3)})`}   /* always solid: a see-through end zone let the stadium's stripes show through (owner Dec 14) */
-function viDraw(n){const el=VI.el;if(!el)return;try{el.vx.drawImage(VI.v,0,0,VI.d.w,VI.d.h)}catch(_){}viFrame(n)}   /* video frame and overlay in the same paint */
+function viDraw(n){const el=VI.el;if(!el)return;if(el.gl&&viGLDraw(el,n,VI.v))return;try{el.vx.drawImage(VI.v,0,0,VI.d.w,VI.d.h)}catch(_){}viFrame(n)}
+/* owner Dec 14: the end zones and logo must look like part of the same shot, not stickers. So they are painted INTO each video frame on the GPU:
+   lit by that frame's own light (intro/light.png, rows 0..n-1: how lit each strip of each end zone / the logo spot is vs the last frame, colour cast included;
+   rows n..2n-1: how bright a pixel must be to be fireworks in front of the paint), soft-edged and grained like the video. CSS layers stay as the fallback. */
+const VI_VS=`#version 300 es
+in vec2 a;out vec2 p;void main(){p=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}`;
+const VI_FS=`#version 300 es
+precision highp float;uniform sampler2D V,E0,E1,LG,LT;uniform mat3 H0,H1,H2;uniform vec2 S0,S1,S2,R;uniform vec3 on;uniform float row,nr,sd;in vec2 p;out vec4 o;
+float lu(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void lay(inout vec3 c,inout float tot,vec3 vd,float tm,sampler2D T,mat3 H,vec2 S,float b,float n,float k,vec2 px){
+ vec3 h=H*vec3(px,1.);vec2 t=h.xy/h.z/S,fw=max(fwidth(t),vec2(1e-7)),d=min(t,1.-t)/fw;float a=clamp(min(d.x,d.y)*.55+.5,0.,1.);
+ vec4 tx=texture(T,clamp(t,0.,1.),.6);float cx=(b+clamp(t.y*n-.5,0.,n-1.)+.5)/20.;
+ vec3 L=texture(LT,vec2(cx,(row+.5)/(2.*nr))).rgb*2.;vec3 Q=texture(LT,vec2(cx,(nr+row+.5)/(2.*nr))).rgb;float th=Q.r,dt=clamp(tm/max(Q.g*.5,.004),.7,1.3);
+ a*=tx.a*k*(1.-smoothstep(th,th+.12,lu(vd)));vec3 pc=tx.rgb/max(tx.a,1e-4);pc=mix(vec3(lu(pc)),pc,Q.b);c=mix(c,pc*L*mix(1.,dt,.6),a);tot=max(tot,a);}
+void main(){vec2 px=p*R;vec3 vd=texture(V,p).rgb,c=vd;float tot=0.,tm=1.;
+ for(int j=-3;j<=3;j+=3)for(int i=-3;i<=3;i+=3)tm=min(tm,lu(texture(V,p+vec2(i,j)/R).rgb));   /* the turf under the paint, white stripes removed: its grain and light falloff show through */
+ lay(c,tot,vd,tm,E0,H0,S0,0.,8.,on.x,px);lay(c,tot,vd,tm,E1,H1,S1,8.,8.,on.y,px);lay(c,tot,vd,tm,LG,H2,S2,16.,4.,on.z,px);
+ c+=(fract(sin(dot(px,vec2(12.9898,78.233))+sd)*43758.5453)-.5)*(3./255.)*tot;o=vec4(c,1.);}`;
+function viGL(el){const D=VI.d,L=VI.lt;if(!L||!L.complete||!L.naturalWidth)return null;
+ const c=document.createElement('canvas');c.width=D.w;c.height=D.h;c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';
+ const gl=c.getContext('webgl2',{alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:true});if(!gl)return null;
+ const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VI_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,VI_FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+ const U=n=>gl.getUniformLocation(pr,n);
+ const tex=(i,mip)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
+ const T=[tex(0),tex(1,1),tex(2,1),tex(3,1),tex(4)];['V','E0','E1','LG','LT'].forEach((n,i)=>gl.uniform1i(U(n),i));
+ gl.activeTexture(gl.TEXTURE4);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,L);
+ gl.uniform2f(U('R'),D.w,D.h);gl.uniform1f(U('nr'),D.n);gl.uniform2f(U('S0'),D.ezw,D.ezh);gl.uniform2f(U('S1'),D.ezw,D.ezh);gl.uniform2f(U('S2'),256,256);
+ return{c,gl,T,U,H:[U('H0'),U('H1'),U('H2')],ov:-1}}
+const viInv=m=>{const[a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=f*g-d*i,C=d*h-e*g,k=1/(a*A+b*B+c*C);return[A*k,(c*h-b*i)*k,(b*f-c*e)*k,B*k,(a*i-c*g)*k,(c*d-a*f)*k,C*k,(b*g-a*h)*k,(a*e-b*d)*k]};
+function viGLDraw(el,n,src){const G=el.gl,gl=G.gl,D=VI.d;n=Math.max(0,Math.min(D.n-1,n));
+ try{gl.activeTexture(gl.TEXTURE0);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src)}catch(e){el.gl=null;G.c.remove();el.vc.style.display='';el.pt.style.display='';return false}   /* can't read the video (CORS): back to the CSS layers */
+ if(G.ov!==VI.ov){G.ov=VI.ov;gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);[el.ez[0],el.ez[1],el.lg].forEach((c,i)=>{gl.activeTexture(gl.TEXTURE1+i);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D)});gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}
+ for(let k=0;k<3;k++)gl.uniformMatrix3fv(G.H[k],true,viInv(D.Z[k][n]));
+ gl.uniform3f(G.U('on'),el.ez[0].style.display==='none'?0:1,el.ez[1].style.display==='none'?0:1,1);gl.uniform1f(G.U('row'),n);gl.uniform1f(G.U('sd'),n*.618%7);
+ gl.viewport(0,0,D.w,D.h);gl.drawArrays(gl.TRIANGLES,0,3);return true}   /* video frame and overlay in the same paint */
 const viNm=T=>String(T.lg||T.n).replace(/\s+High( School)?$/i,'').toUpperCase();   /* full school name (T.n is the short scoreboard name) */
 /* end zones: team colour, a thin second-colour border, the school name in big block letters with an outline (like a painted end zone).
    midfield: the logo cut out of its white box (no disk behind it). */
@@ -3739,11 +3777,11 @@ function viPaint(T,logo,ez,lg){
   let s=Math.round(w*.74);const sp=()=>{try{x.letterSpacing=Math.round(s*.03)+'px'}catch(_){}};
   do{x.font=`400 ${s}px ${F}`;sp();if(x.measureText(name).width<=h*.84)break;s-=2}while(s>40);
   x.save();x.translate(w/2,h/2);x.rotate(i===0?-Math.PI/2:Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.lineJoin='miter';x.miterLimit=3;
-  const y=Math.round(s*.05);x.lineWidth=Math.max(6,s*.14);x.strokeStyle=acc;x.strokeText(name,0,y);x.fillStyle=ink;x.fillText(name,0,y);x.restore()});
+  const y=Math.round(s*.05);x.lineWidth=Math.max(6,s*.14);x.strokeStyle=acc;x.strokeText(name,0,y);x.fillStyle=ink;x.fillText(name,0,y);x.restore();VI.ov=(VI.ov|0)+1});
  if(!logo)ez.forEach(c=>c.style.display='none');
  else{draw();try{const f=new FontFace('VIEz',`url(${VI.b}../../../fonts/anton-latin-400-normal.woff2)`);f.load().then(f=>{document.fonts.add(f);draw()},()=>{})}catch(_){}}
  /* midfield: the school logo cut out of its background (whatever logo loads, cut here), about the size of a real midfield logo */
- const put=src=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const x=lg.getContext('2d'),k=.62,z=256*k;let cc=viCut(im,512);if(!cc){if(src!==logo&&logo)return put(logo);cc=document.createElement('canvas');cc.width=cc.height=512;const r=512/Math.max(im.width,im.height);cc.getContext('2d').drawImage(im,(512-im.width*r)/2,(512-im.height*r)/2,im.width*r,im.height*r)}x.clearRect(0,0,256,256);x.globalAlpha=.94;x.drawImage(cc,(256-z)/2,(256-z)/2,z,z)}   /* a logo that can't be cut is still drawn as it is: never an empty midfield */;im.onerror=()=>{if(src!==logo)put(logo)};im.src=src};
+ const put=src=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const x=lg.getContext('2d'),k=.62,z=256*k;let cc=viCut(im,512);if(!cc){if(src!==logo&&logo)return put(logo);cc=document.createElement('canvas');cc.width=cc.height=512;const r=512/Math.max(im.width,im.height);cc.getContext('2d').drawImage(im,(512-im.width*r)/2,(512-im.height*r)/2,im.width*r,im.height*r)}x.clearRect(0,0,256,256);x.globalAlpha=.94;x.drawImage(cc,(256-z)/2,(256-z)/2,z,z);VI.ov=(VI.ov|0)+1}   /* a logo that can't be cut is still drawn as it is: never an empty midfield */;im.onerror=()=>{if(src!==logo)put(logo)};im.src=src};
  if(!logo){put(VI.b+'varsity-logo.png');return}
  const A=viApp(),sc=T.lg;let t=0,best='';
  if(!A)return put(logo);
@@ -3815,7 +3853,8 @@ function viStart(){const D=VI.d,v=VI.v,HI=G.home===0?1:0,T=viCol(TEAMS[HI]),A=vi
  const pv=document.createElement('div');pv.id='vi-pv';
  pv.innerHTML=`<style>${VI_CSS}</style><div id="vi-dim"></div><div id="vi-wk"></div><div class="vi-side" style="left:0"><div class="vi-crest" id="vi-ca"></div><div class="vi-cards" id="vi-cda"></div></div><div class="vi-side" style="left:640px"><div class="vi-crest" id="vi-ch"></div><div class="vi-cards" id="vi-cdh"></div></div>
 <div id="vi-tap">Tap to play</div><div id="vi-bar"><div class="vi-slab" id="vi-sa"><div class="vi-t"><div class="vi-nm" id="vi-na"></div><div class="vi-sub">Away</div></div><img id="vi-la" alt=""></div><div class="vi-slab" id="vi-sh"><img id="vi-lh" alt=""><div class="vi-t"><div class="vi-nm" id="vi-nh"></div><div class="vi-sub">Home</div></div></div></div><div id="vi-vs">VS</div><div id="vi-fl"></div>`;
- st.append(v,vc,still,pt,hint,pv);   /* vc: each video frame is painted here together with its overlay position, so the end zones never run a frame behind the camera (owner Dec 14: they slid while the camera moved) */wrap.appendChild(st);document.body.appendChild(wrap);
+ let gl=null;try{gl=viGL()}catch(e){console.warn('intro gl',e)}
+ st.append(v,vc,still,pt,...(gl?[gl.c]:[]),hint,pv);if(gl){vc.style.display='none';pt.style.display='none'}   /* vc: each video frame is painted here together with its overlay position, so the end zones never run a frame behind the camera (owner Dec 14: they slid while the camera moved) */wrap.appendChild(st);document.body.appendChild(wrap);
  const q=id=>pv.querySelector('#'+id);
  q('vi-wk').textContent=viWeek();
  [['vi-sh','vi-nh','vi-lh',T,'h'],['vi-sa','vi-na','vi-la',A,'a']].forEach(([s,n,l,t,id])=>{const el=q(s);el.style.background=t.e;el.style.color=lum(t.e)>140?'#1e1400':'#eef3fb';q(n).textContent=viNm(t);q(l).src=lg(t)||VI.b+'varsity-logo.png';
@@ -3823,7 +3862,7 @@ function viStart(){const D=VI.d,v=VI.v,HI=G.home===0?1:0,T=viCol(TEAMS[HI]),A=vi
  /* the cards are drawn when the matchup screen opens: the app cuts each school logo out of its background in the background, and a card drawn before that has no logo */
  const C=[[PH,'vi-cdh',T],[PA,'vi-cda',A]].map(([L,id,t])=>[viTop3(L),id,t]);
  try{const Ap=viApp();if(Ap&&Ap.cutLogo)C.forEach(([L])=>L.forEach(p=>{const k=viKey(p),x=k&&Ap.eval('pByKey')(k);if(x&&x.school)Ap.cutLogo(x.school)}))}catch(_){}
- VI.el={wrap,ez,lg:lgc,pt,pv,still,hint,q,C,vc,vx};GI={vid:1,t:0,ph:'intro'};viFrame(0);
+ VI.el={wrap,ez,lg:lgc,pt,pv,still,hint,q,C,vc,vx,gl};GI={vid:1,t:0,ph:'intro'};viFrame(0);
  try{VI.sl=VI.sl||new Audio(VI.b+'crowd-loop.m4a');VI.sl.loop=true;VI.ss=VI.ss||new Audio(VI.b+'slam.m4a')}catch(_){}
  v.style.display='';v.currentTime=0;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>viPreview())});
  if(v.requestVideoFrameCallback){const tk=(_,m)=>{if(!GI||!GI.vid||GI.ph!=='intro')return;viDraw(Math.round(m.mediaTime*D.fps));v.requestVideoFrameCallback(tk)};v.requestVideoFrameCallback(tk)}
@@ -3831,6 +3870,7 @@ function viStart(){const D=VI.d,v=VI.v,HI=G.home===0?1:0,T=viCol(TEAMS[HI]),A=vi
 const viAn=(el,kf,o)=>el&&el.animate(kf,Object.assign({fill:'forwards',easing:'cubic-bezier(.2,.8,.2,1)'},o));
 function viPreview(){const el=VI.el;if(!el||!GI||!GI.vid||GI.ph!=='intro')return;GI.ph='pv';const q=el.q,v=VI.v;
  try{v.pause()}catch(_){}el.hint.style.opacity=0;el.still.style.display='block';v.style.display='none';el.vc.style.display='none';viFrame(VI.d.n-1);
+ if(el.gl){el.still.style.display='none';const dr=()=>{if(VI.el===el&&el.gl&&!viGLDraw(el,VI.d.n-1,el.still))el.still.style.display='block'};el.still.complete?dr():el.still.addEventListener('load',dr)}
  try{VI.sl.currentTime=0;VI.sl.volume=.8;VI.sl.play().catch(()=>{})}catch(_){}
  el.C.forEach(([L,id,t])=>{const box=q(id);box.innerHTML='';L.forEach(p=>{const d=document.createElement('div');d.className='vi-c';box.appendChild(d);viCard(d,p,t.e)})});
  el.pv.style.display='block';requestAnimationFrame(()=>el.pv.classList.add('go'));

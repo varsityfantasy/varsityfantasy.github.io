@@ -4408,8 +4408,11 @@ body.t2-lock{overflow:hidden}
 .t2-pp .ln b{display:block;color:var(--ink);font:900 40px/.9 var(--f-display);font-variant-numeric:tabular-nums}
 .t2-pp .ln small{display:block;margin-top:4px;white-space:normal;font:500 12px/1.15 var(--f-body);color:var(--muted)}
 .t2-pp.t2-pp0{color:inherit;cursor:pointer}.t2-pp0>span{display:block}.t2-pp0 .pl{display:flex;margin:10px 0}.t2-pp0 .who{display:flex;flex:1;min-width:0;align-items:center;gap:10px}
-.t2-pp0 .big{display:flex;align-items:baseline;gap:10px;padding:10px 12px;border-radius:12px;background:#02060f}
-.t2-pp0 .big b{font:900 44px/.9 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}.t2-pp0 .big small{font:500 13px/1.2 var(--f-body);color:var(--muted)}
+.t2-pp .t2-gr{display:block;margin:0 0 10px;padding:10px 10px 8px;border-radius:12px;background:#02060f}
+.t2-pp .t2-gh{display:block;font:500 12px/1 var(--f-body);color:var(--muted)}.t2-pp .bars{display:flex;align-items:flex-end;gap:8px;margin-top:10px}
+.t2-pp .col{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:4px}.t2-pp .col b{font:900 18px/1 var(--f-display);color:var(--muted);font-variant-numeric:tabular-nums}
+.t2-pp .col i{display:block;width:100%;max-width:44px;border-radius:5px 5px 0 0;background:var(--tint)}.t2-pp .col small{font:500 11px/1 var(--f-body);color:var(--muted)}
+.t2-pp .col.on b{color:var(--accent);font-size:24px}.t2-pp .col.on i{background:var(--accent)}
 .t2-pp .bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .t2-pp .ou{display:flex;align-items:baseline;justify-content:center;gap:8px;height:44px;padding-top:13px;border:0;border-radius:12px;background:rgba(5,12,26,.55)}
 .t2-pp .ou b{font:800 19px/1 var(--f-display);text-transform:uppercase;letter-spacing:.04em}
@@ -5337,6 +5340,12 @@ p.empty{border:0}
 .mg-v2 .card .fc-bar>div,.mg-v2 .card .fc-bar>div:first-child{padding:0 12px;text-align:center;align-items:center}
 .mg-v2 .card .fc-bar b{font-size:32px;color:var(--accent);font-variant-numeric:tabular-nums}
 @media (min-width:760px){.mg-v2:has(.mgh){width:100%;max-width:720px;margin-inline:auto}.mg-v2 .card>.mgh{height:auto;aspect-ratio:360/128}.mg-v2 .card>.mgh h3{font-size:56px!important}}
+/* Your results folds into one row */
+details.bt-res>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer}
+details.bt-res>summary::-webkit-details-marker{display:none}
+details.bt-res>summary h3{flex:1}details.bt-res>summary span{font:800 16px/1 var(--f-display);color:var(--muted)}
+details.bt-res>summary::after{content:"";width:8px;height:8px;margin:0 4px 4px 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details.bt-res[open]>summary::after{margin-bottom:-4px;transform:rotate(225deg)}
 </style>
 <header class="mast">
   <div class="wrap mast-in">
@@ -5578,7 +5587,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1143 · Dec 14';</script>
+<script>const APP_BUILD='v1144 · Dec 14';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -10135,7 +10144,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   else if(a==='wpOpen')wpOpen();
   else if(a==='spOpen')spSheet();
   else if(a==='spGo')spGo();
-  else if(a==='remOpen')remSheet(t.dataset.n,t.dataset.s);
+  else if(a==='remOpen')remSheet();
   else if(a==='remSend')remSend();
   else if(a==='troOpen'){const g=S.groups[t.dataset.gid];if(!g)return;Object.assign(TR,{gid:g.id,sh:'cup',mt:'gold',fn:'shine',bs:'walnut',ti:'1',nm:'',sb:''},g.trophy||{});troSheet()}
   else if(a==='troSet'){TR[t.dataset.k]=v;troSheet()}
@@ -10335,8 +10344,8 @@ const n1=v=>Math.round(v);
 function resCard(hist,label){
   if(!hist.length)return '';
   const more=!!UI.mgRes,L=more?hist:hist.slice(0,5);
-  return `<section class="card bt-res"><div class="qh"><h3>Your results</h3></div>${L.map(x=>{const ps=x.b.s==='h'?x.g.hs:x.g.as,os=x.b.s==='h'?x.g.as:x.g.hs;
-    return `<div class="bt-r ${x.res}"><b>${label(x)}</b><small class="muted">${ps}-${os}</small><b class="d">${x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+hist.length+')'}</button>`:''}</section>`;
+  return `<details class="card bt-res"${UI.resOpen?' open':''}><summary data-act="resTgl"><h3>Your results</h3><span>${hist.length}</span></summary>${L.map(x=>{const ps=x.b.s==='h'?x.g.hs:x.g.as,os=x.b.s==='h'?x.g.as:x.g.hs;
+    return `<div class="bt-r ${x.res}"><b>${label(x)}</b><small class="muted">${ps}-${os}</small><b class="d">${x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+hist.length+')'}</button>`:''}</details>`;
 }
 /* only weeks that still have games to play get a section; finished weeks live in Your results */
 function wkOrder(arr){return [...new Set(arr.filter(g=>!gDone(g)).map(g=>g.w))].sort((a,b)=>a-b)}
@@ -10852,8 +10861,8 @@ function propsHTML(){
   const phist=Object.values(parlOf(ME.uid||'')).map(b=>({b,res:parlResult(b,gm)})).filter(x=>x.res!=='open').sort((a,b)=>(+b.b.at||0)-(+a.b.at||0));
   const parRes=(more?phist:phist.slice(0,5)).map(x=>{const L=parlLegs(x.b,gm),hit=L.filter(y=>y.r==='won').length;
     return `<div class="bt-r ${x.res}"><b>${x.b.legs.length}-pick parlay: ${x.b.legs.map(l=>esc(lastN((pByKey(l.k)||{}).name))+' '+(l.s==='o'?'O':'U')+' '+fmtN(+l.line)).join(', ')}</b><small class="muted">${hit} of ${L.length} hit</small><b class="d">${x.res==='won'?'+'+n1(parlWin(x.b,gm)):x.res==='push'?'Push':'-'+n1(+x.b.stake||0)}</b></div>`}).join('');
-  const histCard=(hist.length||phist.length)?`<section class="card bt-res"><div class="qh"><h3>Your results</h3></div>${parRes}${HL.map(x=>{const p=pByKey(x.b.k),a=propActual(x.b),M=PP_MK[x.b.m]||{l:x.b.m};
-    return `<div class="bt-r ${x.res}"><b>${esc(p?p.name:'Player')} ${x.b.s==='o'?'Over':'Under'} ${fmtN(x.b.line)} ${esc(M.l.toLowerCase())}</b><small class="muted">${a===null?'no stats':fmtN(a)}</small><b class="d">${x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5||phist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+(hist.length+phist.length)+')'}</button>`:''}</section>`:'';
+  const histCard=(hist.length||phist.length)?`<details class="card bt-res"${UI.resOpen?' open':''}><summary data-act="resTgl"><h3>Your results</h3><span>${hist.length+phist.length}</span></summary>${parRes}${HL.map(x=>{const p=pByKey(x.b.k),a=propActual(x.b),M=PP_MK[x.b.m]||{l:x.b.m};
+    return `<div class="bt-r ${x.res}"><b>${esc(p?p.name:'Player')} ${x.b.s==='o'?'Over':'Under'} ${fmtN(x.b.line)} ${esc(M.l.toLowerCase())}</b><small class="muted">${a===null?'no stats':fmtN(a)}</small><b class="d">${x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5||phist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+(hist.length+phist.length)+')'}</button>`:''}</details>`:'';
   const board=Object.keys(S.picks).filter(u=>Object.keys(propsOf(u)).length).map(u=>{const r=Object.values(propsOf(u)).map(b=>propResult(b,gm));return {u,w:r.filter(x=>x==='won').length,l:r.filter(x=>x==='lost').length}}).filter(x=>x.w+x.l).sort((a,b)=>(b.w/(b.w+b.l))-(a.w/(a.w+a.l))||b.w-a.w);
   if(ME.uid&&ME.mode!=='guest'&&!board.some(x=>x.u===ME.uid))board.push({u:ME.uid,w:0,l:0});
   /* v1009 (owner): no leaderboard or active picks above the bets: the lines come first, your picks and record follow */
@@ -11029,7 +11038,7 @@ function viewPrivacy(){
   return (ME.mode==='guest'?`<p><a class="btn sm" href="#me">← Back to log in</a></p>`:meBack())+`<div class="head"><h2>Privacy policy &amp; terms of use</h2><p>Last updated December 1, 2026.</p></div>`+
   sec('Who we are','<p>Varsity is a free fantasy sports app for high school football and basketball. It has no purchases and no cash prizes. Tokens in the app have no cash value.</p>')+
   sec('What we collect from you','<ul><li><b>Account:</b> your email address and a password (stored by our login provider, Supabase, never in plain text).</li><li><b>Profile:</b> the display name you pick, and if you choose to add them, your school, position and grade.</li><li><b>What you do in the app:</b> leagues you create or join, draft picks, lineups, trades, league chat messages, predictions and token balances.</li><li><b>Device storage and cookies:</b> Varsity itself sets no tracking cookies. It saves a few small settings on your device (for example, which sport you last viewed, sound and notification choices, and your login session) so the app works. These are needed to run the app, so there is no cookie banner. You can clear them any time in your browser or phone settings.</li><li><b>Notifications:</b> if you turn on push notifications, your device\u2019s notification address is saved so we can send them. You can turn them off at any time.</li><li><b>Ads:</b> Varsity may show ads, including an optional rewarded video in the iPhone app (Google AdMob) and ads on the website (Google AdSense). Google and its partners may use cookies or your device\u2019s advertising ID and basic device data to show and measure ads, under Google\u2019s privacy policy. On iPhone you choose whether to allow tracking, and you can limit ad personalization in your Google ad settings. Apart from ads, Varsity does not set tracking cookies.</li></ul>')+
-  sec('Player stats','<p>Player names, schools, positions, grades and game statistics come from publicly reported high school box scores. If you are a player, or a parent or guardian of one, and want a name or stat line removed, contact us and we will remove it.</p><p><button class="btn sm" type="button" data-act="remOpen">Request removal</button></p>')+
+  sec('Player stats','<p>Player names, schools, positions, grades and game statistics come from publicly reported high school box scores. If you are a player and want your name or stat line removed, use Request removal while signed in. Parents and guardians can email varsityfantasysupport@gmail.com and we will remove it.</p>'+(remMine()?'<p><button class="btn sm" type="button" data-act="remOpen">Request removal</button></p>':''))+
   sec('How we use it','<p>Only to run the app: to sign you in, show your leagues and standings, score games and keep leaderboards. We do not sell or rent your information. We do not give advertisers your name, email or league activity; the only data an ad provider receives is what its ad tool collects from your device, as described above.</p>')+
   sec('Who can see what','<p>Your display name, your leagues’ rosters, standings and chat are visible to the other members of those leagues. Leaderboards show display names. Your email address is never shown to other users. Please do not share personal details (phone number, address) in league chat or your display name.</p>')+
   sec('Where it is stored','<p>Data is stored with Supabase, our database and login provider, in the United States, and protected by access rules so each person can only change their own data and the leagues they belong to.</p>')+
@@ -13339,14 +13348,21 @@ function t2Hoops(){return `<section class="t2-bowl t2-hp" style="--ca:#E65B28;--
 /* owner Dec 8: Earn tokens is a game menu, not a list of text. Player Props leads (a real line you can pick right here), then Pick 'em, then the four daily boards as tiles. */
 function t2Feat(){const bb=FG_SPORT==='bb',my=ME.uid?propsOf(ME.uid):{};let L=[];try{L=propCands().filter(x=>!started(x.game)&&!my[x.id])}catch(_){}
   if(L.length){const w0=Math.min(...L.map(x=>bb?Date.parse(x.game.d):x.w)),own=new Set(ME.uid?Object.keys(cardsOf(ME.uid)):[]);
-    const c=L.filter(x=>(bb?Date.parse(x.game.d):x.w)===w0).sort((a,b)=>(own.has('pc:'+b.k)-own.has('pc:'+a.k))||((PP_MK[b.m].y||0)-(PP_MK[a.m].y||0))||b.mean/PP_MK[b.m].min-a.mean/PP_MK[a.m].min)[0];
+    const c=L.filter(x=>(bb?Date.parse(x.game.d):x.w)===w0).sort((a,b)=>((potwRank(pByKey(b.k))?4-potwRank(pByKey(b.k)):0)-(potwRank(pByKey(a.k))?4-potwRank(pByKey(a.k)):0))||(own.has('pc:'+b.k)-own.has('pc:'+a.k))||((PP_MK[b.m].y||0)-(PP_MK[a.m].y||0))||b.mean/PP_MK[b.m].min-a.mean/PP_MK[a.m].min)[0];
     return c?{x:c,n:L.length}:null}
   return null}
 /* no open lines (football offseason): the hero still shows a real player, his biggest stat from his latest game, and when lines come back */
-function t2Star(){try{const c=window.__t2st;if(c&&c.k===FG_SPORT)return c.v;let B=null;const mk=Object.entries(PP_MK).filter(([m,M])=>M.y&&!M.off);
-  players().forEach(p=>{const G=p&&p.games;if(!G||!G.length)return;let i=G.length-1;while(i>=0&&!(G[i]&&G[i].stat))i--;if(i<0)return;const S=G[i].stat;
-    mk.forEach(([m,M])=>{if(M.pos&&!M.pos.includes(p.pos))return;const v=+M.f(S)||0,r=v/M.min;if(v>0&&(!B||i>B.i||i===B.i&&r>B.r))B={p,m,v,i,r}})});
-  window.__t2st={k:FG_SPORT,v:B};return B}catch(_){return null}}
+/* owner Dec 14: the tile features the hottest player of the week in your section (its Player of the Week) and his last 5 games */
+function t2Star(){try{const sec=mySec(),away=sec!==HOME_SEC;if(away&&!SECP[sec]){secPl(sec);return null}
+  const all=away?SECP[sec].list:players(),top=weekTop(away?sec:''),sum=p=>(p.games||[]).reduce((a,g)=>a+(g&&g.stat?pts(g.stat):0),0);
+  const p=top.list.length?top.list[0].p:all.slice().sort((a,b)=>sum(b)-sum(a))[0];if(!p)return null;
+  const G=p.games||[];let i=(top.w||G.length)-1;while(i>=0&&!(G[i]&&G[i].stat))i--;if(i<0)return null;
+  let B=null;Object.entries(PP_MK).forEach(([m,M])=>{if(!M.y||M.off||(M.pos&&!M.pos.includes(p.pos)))return;const v=+M.f(G[i].stat)||0;if(v>0&&(!B||v/M.min>B.r))B={m,v,r:v/M.min}});
+  if(!B)return null;const M=PP_MK[B.m],h=[];G.forEach((g,k)=>{if(k<=i&&g&&g.stat)h.push({v:+M.f(g.stat)||0,w:k+1})});
+  return {p,m:B.m,v:B.v,h:h.slice(-5)}}catch(_){return null}}
+/* last games as bars; with a betting line, a dashed mark and green/dim bars show which games cleared it */
+function t2Graph(h,label,line){if(!h.length)return '';const mx=Math.max(line||0,...h.map(y=>y.v))||1;
+  return `<span class="t2-gr" role="img" aria-label="${esc(label)}, last ${h.length} games: ${h.map(y=>fmtN(y.v)).join(', ')}"><span class="t2-gh">${esc(label)}, last ${h.length} ${h.length===1?'game':'games'}</span><span class="bars">${h.map((y,k)=>`<span class="col${(line!=null?y.v>line:k===h.length-1)?' on':''}"><b>${fmtN(y.v)}</b><i style="height:${Math.max(4,y.v/mx*64).toFixed(0)}px"></i><small>${y.w?'Wk '+y.w:y.o?esc(ppTm(y.o)):''}</small></span>`).join('')}</span></span>`}
 function t2NextDay(){try{const t=TODAY(),g=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t).sort((a,b)=>a.d<b.d?-1:1)[0];return g?fmtDate(g.d):''}catch(_){return''}}
 /* owner Dec 14: the tile shows his jersey and number, and every tap on the player goes to the Player props tab (not his profile) */
 const t2Who=(school,name,pos,jn,extra,game)=>{const pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[pos]||'df';
@@ -13355,15 +13371,16 @@ function t2Props(can,ic){const F=t2Feat(),legs=(UI.sl&&UI.sl.legs)||{},nl=Object
   const hd=t=>`<button type="button" class="hd" data-act="mtab" data-v="props"><b>Player Props</b><small>${t}</small></button>`;
   if(!F){const st=t2Star(),nx=t2NextDay(),chip=`Lines drop ${nx?'before '+esc(nx):'next season'}`,top=`<span class="hd"><b>Player Props</b><small>${chip}</small></span>`;
     if(!st)return `<button type="button" class="t2-pp t2-pp0" style="--tc:#2F6BFF" data-act="mtab" data-v="props">${top}</button>`;
-    const {p,m,v}=st;
+    const {p,m}=st;
     return `<button type="button" class="t2-pp t2-pp0" style="--tc:#2F6BFF" data-act="mtab" data-v="props">${top}
     <span class="pl"><span class="who">${t2Who(p.school,p.name,posOf(p),p.jn)}</span></span>
-    <span class="big"><b>${fmtN(v)}</b><small>${esc(PP_MK[m].l)}, last game</small></span></button>`}
+    ${t2Graph(st.h,PP_MK[m].l)}</button>`}
   const x=F.x,M=PP_MK[x.m],sel=legs[x.id]||'',day=FG_SPORT==='bb'?dayLab(x.game.d):fmtDate(x.game.d);
   const bt=(sd,t,o)=>can?`<button type="button" class="ou ${sd}${sel===sd?' on':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}" aria-pressed="${sel===sd}"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`:`<button type="button" class="ou ${sd}" data-act="mtab" data-v="props"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`;
   return `<div class="t2-pp" style="--tc:#2F6BFF">${hd(`${F.n} ${F.n===1?'line':'lines'} open`)}
     <div class="pl"><button type="button" class="who" data-act="mtab" data-v="props">${t2Who(x.school,x.name,x.pos,(pByKey(x.k)||{}).jn,` vs ${esc(String(x.opp).replace(/\s+High( School)?$/i,''))} · ${esc(day)}`,x.game)}</button>
       <div class="ln"><b>${fmtN(x.line)}</b><small>${esc(M.l)}</small></div></div>
+    ${t2Graph(ppHist(x),M.l,x.line)}
     <div class="bts">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>
     ${nl?`<button type="button" class="ft" data-act="mtab" data-v="props">${nl} in your slip. Set your stake${t2ic('chev',2.4)}</button>`:''}</div>`}
 function t2Minis(MGI){const bb=FG_SPORT==='bb',can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';let fg='',pk='';
@@ -15055,7 +15072,7 @@ function drawerHTML(p){
     <div id="la" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">${lineupAction(p)}</div>
     <div class="scroll">${p.totN?`<table><thead><tr><th>Season stat</th><th class="n">Total</th><th class="n">Pts</th></tr></thead><tbody>${KEYS.filter(k=>p.games[0].stat[k]).map(k=>`<tr><td>${esc(LABEL[k]||k)}</td><td class="n">${Math.round(p.games[0].stat[k]*10)/10}</td><td class="n">${PTS[k]?f1(p.games[0].stat[k]*PTS[k]):'—'}</td></tr>`).join('')}</tbody></table>`:`<table><thead><tr><th>${GAME_H}</th><th>Stat line</th><th class="n">Pts</th></tr></thead><tbody>${logBB||log}</tbody></table>`}</div>
     ${p.totN?'<p class="muted" style="font-size:.78rem;margin-top:8px">Week-by-week games for this section are loading in.</p>':''}
-    <p class="rm-lnk"><button class="link" type="button" data-act="remOpen" data-n="${esc(p.name)}" data-s="${esc(p.school)}">Request removal</button></p>
+    ${meKeys().includes(p.key)?`<p class="rm-lnk"><button class="link" type="button" data-act="remOpen" data-n="${esc(p.name)}" data-s="${esc(p.school)}">Request removal</button></p>`:''}
   </aside>`;
 }
 /*@file js/33-player-sheet-push-gate.js*/
@@ -16309,6 +16326,7 @@ document.addEventListener('click',async e=>{
   const a=t.dataset.act,id=t.dataset.id;
   if(e.target.id==='cardview'){sheetClose();return}
   if(a==='cardView'){openCard(id);return}
+  if(a==='resTgl'){UI.resOpen=!UI.resOpen;return}
   if(a==='cardMerge'){mergeAsk(id);return}
   if(a==='cvClose'){sheetClose();return}
   if(a==='cvVer'){openCard($('#cardview').dataset.card,t.dataset.r);return}
@@ -16822,19 +16840,21 @@ function confirmBox(title,body,label,fn,onDismiss){
 function stakeOk(total,bal){bal=Math.max(1,bal==null?bank(ME.uid):bal);if(!(total>=25&&total*2>=bal))return Promise.resolve(true);
   return new Promise(res=>confirmBox('Lock in '+Math.round(total)+' tokens?',`That is ${Math.min(100,Math.round(total/bal*100))}% of your ${Math.round(bal)} tokens. Wagers can’t be taken back once they are locked in.`,'Lock it in',()=>res(true),()=>res(false)))}
 /* v321: removal requests. A player, parent/guardian or coach asks for a name or stat line to come out. Saved in the sender's own doc data/users/<uid>/removal; admins see them under Problems > Removal requests. */
-function remSheet(n,sc){const c=$('#cfm');if(!c)return;
+/* owner Dec 14: in the app you can only ask to remove your own player profile; parents and others use the contact email */
+const remMine=()=>ME.uid&&ME.mode!=='guest'?meP():null;
+function remSheet(){const c=$('#cfm');if(!c)return;const p=remMine();
+  if(ME.uid&&ME.mode!=='guest'&&!p){c.innerHTML=`<div class="gcard tok-sheet" role="dialog" aria-modal="true" aria-labelledby="rm-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="rm-t">Request removal</h2><p class="muted">You can only request removal of your own player profile, and your account doesn’t match a player. Parents and guardians: email varsityfantasysupport@gmail.com.</p><div class="gbtns"><button class="btn ghost" data-c="no">Close</button></div></div>`;c.hidden=false;return}
   if(!ME.uid||ME.mode==='guest'){c.innerHTML=`<div class="gcard tok-sheet" role="dialog" aria-modal="true" aria-labelledby="rm-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="rm-t">Request removal</h2><p class="muted">Log in to send a request, or use the contact email on the privacy page.</p><div class="gbtns"><button class="btn ghost" data-c="no">Close</button></div></div>`;c.hidden=false;return}
   c.innerHTML=`<div class="gcard tok-sheet rm-sheet" role="dialog" aria-modal="true" aria-labelledby="rm-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="rm-t">Request removal</h2>
-    <p class="muted">Ask for a player’s name and stats to be taken out of Varsity. We remove them once we check the request.</p>
-    <label class="fld"><span>Player name</span><input id="rm-n" maxlength="60" value="${esc(n||'')}" autocomplete="off"></label>
-    <label class="fld"><span>School</span><input id="rm-s" maxlength="60" value="${esc(sc||'')}" autocomplete="off"></label>
-    <label class="fld"><span>I am</span><select id="rm-w"><option value="player">the player</option><option value="parent">the player’s parent or guardian</option><option value="coach">a coach or school staff</option><option value="other">someone else</option></select></label>
+    <p class="muted">Ask for your name and stats to be taken out of Varsity. We remove them once we check the request.</p>
+    <label class="fld"><span>Player name</span><input id="rm-n" value="${esc(p.name)}" readonly></label>
+    <label class="fld"><span>School</span><input id="rm-s" value="${esc(p.school)}" readonly></label>
     <label class="fld"><span>Anything else (optional)</span><input id="rm-m" maxlength="200" autocomplete="off"></label>
     <label class="fld"><span>Email for a reply</span><input id="rm-e" type="email" maxlength="80" value="${esc(ME.email||'')}" autocomplete="email"></label>
     <div class="gbtns"><button class="btn ghost" data-c="no">Cancel</button><button class="btn" data-act="remSend">Send request</button></div></div>`;
   c.hidden=false}
-async function remSend(){const g=id=>(($('#'+id)||{}).value||'').trim(),n=g('rm-n');if(n.length<2){say('Enter the player’s name.');return}
-  const x={id:'r'+Date.now().toString(36),n,s:g('rm-s'),w:g('rm-w')||'player',m:g('rm-m'),e:g('rm-e'),at:NOW(),sp:FG_SPORT,st:'open'};
+async function remSend(){const p=remMine();if(!p)return;const g=id=>(($('#'+id)||{}).value||'').trim(),n=p.name;
+  const x={id:'r'+Date.now().toString(36),n,s:p.school,w:'player',m:g('rm-m'),e:g('rm-e'),at:NOW(),sp:FG_SPORT,st:'open'};
   try{const ref=DB.doc('data/users/'+ME.uid+'/removal'),sn=await ref.get(),old=(sn.exists&&sn.data().list)||[];await ref.set({list:old.concat([x]).slice(-20)});closeConfirm();say('Request sent. Thank you.')}
   catch(_){say('That didn’t send. Try again in a moment.')}}
 function closeConfirm(){const d=cfmDis;cfmFn=null;cfmDis=null;$('#cfm').hidden=true;$('#cfm').innerHTML='';if(d){try{d()}catch(_){}}}
@@ -17284,7 +17304,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
       (ME.admin?'<a role="menuitem" href="#admin">Admin systems</a><a role="menuitem" href="#controls">Admin controls</a>':'<button role="menuitem" id="sm-admin">Admin log in</button>')+
       '<hr><div class="setv" aria-hidden="true">Version '+APP_BUILD+'</div>'+
       '<a role="menuitem" href="#privacy">Privacy &amp; terms</a>'+
-      '<button role="menuitem" data-act="remOpen">Request player removal</button>'+
+      (typeof remMine==='function'&&remMine()?'<button role="menuitem" data-act="remOpen">Remove my player profile</button>':'')+
       (joined||ME.mode==='live'?'<hr><button role="menuitem" class="dz" data-act="delProfile">Delete my account</button>':'')+
       (ME.mode==='live'?'<hr><button role="menuitem" id="sm-out">Log out'+(ME.email?' <small style="opacity:.6;margin-left:auto">'+esc(ME.email)+'</small>':'')+'</button>':'');
     document.body.appendChild(m);g.setAttribute('aria-expanded','true');

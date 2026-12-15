@@ -54,8 +54,8 @@ classes: .wl* (7), .rk* (7), .chips* (6), .br* (3), .wkt* (3), .chip* (2), .qh* 
 ## css/16-nav.css (19 KB)
 classes: .fz* (166), .mast* (31), .hdr* (20), .fzp* (9), .tp* (6), .fzr* (6), .logo* (4), .brand* (4), .tabs* (2), .sport* (2), .lg* (2), .btn* (2), .tab* (1), .wk* (1)
 
-## css/17-stats-tab.css (34 KB)
-classes: .t2* (298), .t2c* (64), .pwk* (20), .hb* (15), .lg* (11), .ou* (10), .tkp* (10), .ft* (9), .hd* (7), .tkb* (7), .tkr* (7), .pos* (6), .mn* (5), .who* (5)
+## css/17-stats-tab.css (35 KB)
+classes: .t2* (306), .t2c* (64), .pwk* (20), .hb* (15), .lg* (11), .ou* (10), .tkp* (10), .ft* (9), .hd* (7), .tkb* (7), .tkr* (7), .pos* (6), .col* (6), .mn* (5)
 
 ## css/18-me-tab.css (48 KB)
 classes: .me5* (118), .lg5* (80), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), .lad* (23), .bxs* (21), .btn* (20), .chip* (17), .mdc* (17), .card* (15), .me* (14), .tm* (14)
@@ -170,8 +170,8 @@ sbStand, SB_SORTS, sbTeamsBody, sbTeams, sbSecStats, sbOverall, TM_TABS, tmTab, 
 _---------- league ----------_
 leagueRows, rowHTML, AV_SPOT, AV_T, avCard, avCardBlob, leadersHTML, listHTML, pwShut, hotHTML, SX_DEF, _sx, sxData, sxFields, sxFmt, sxSpark, sxWho, sxLeaders, sxPG, sxForm, sxBest, sxTeams, statsHTML, T2P, t2ic, t2Bar, t2AreaNm, t2Pill, t2Sheet, t2Starters, t2Day, t2Ini, t2Game, t2Lk, t2T, t2SD, t2SB, t2Days, t2Leg, t2Sel, t2V, t2Lab, t2PC
 
-## js/28-stats-tab-bowl-playoffs.js (41 KB)
-t2Where, t2Ov, t2Pw, _t2R, t2Up, T2SAB, t2Found, t2Opp, t2Stk, t2CardH, t2Card, t2SbCard, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpener, vbMono, VBCUT, vbKey, vbCutPx, vbCutCls, vbCut, t2VsTeam, T2POS, t2Ovr, t2Bowl, t2Hoops, t2Feat, t2Star, t2NextDay, t2Who, t2Props, t2Minis, viewLeague, cmpSearch, cmpResHTML, compareHTML, standingsOf, LG_PO, PO_WHEN, poSize, tbSize, PO_SPEC, poOn, lgPlIn, lgReady, _poC, poBuild, lgPairs, poGameOf, poHTML
+## js/28-stats-tab-bowl-playoffs.js (42 KB)
+t2Where, t2Ov, t2Pw, _t2R, t2Up, T2SAB, t2Found, t2Opp, t2Stk, t2CardH, t2Card, t2SbCard, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpener, vbMono, VBCUT, vbKey, vbCutPx, vbCutCls, vbCut, t2VsTeam, T2POS, t2Ovr, t2Bowl, t2Hoops, t2Feat, t2Star, t2Graph, t2NextDay, t2Who, t2Props, t2Minis, viewLeague, cmpSearch, cmpResHTML, compareHTML, standingsOf, LG_PO, PO_WHEN, poSize, tbSize, PO_SPEC, poOn, lgPlIn, lgReady, _poC, poBuild, lgPairs, poGameOf, poHTML
 
 ## js/29-league-budget-matchups.js (39 KB)
 _---------- league formats ----------_
@@ -212,7 +212,7 @@ _v311: logged-out visitors only see the login screen (and the privacy policy)_
 guestGate, invText, smsInvite, copyText, DL
 
 ## js/39-groups-profile-boot.js (42 KB)
-makeCode, lgStep, lgKeep, newSize, createGroup, lgBuyAsk, lgAfterJoin, joinGroup, cfmFn, confirmBox, stakeOk, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, meFirst, meSave, meQuick, meQuickUndo, EARLY_MS, earlyEnd, gCacheEnd, lgTrim, SUB_LAST, subscribe, VBAPP, vbAppBack, vbAppStart, boot
+makeCode, lgStep, lgKeep, newSize, createGroup, lgBuyAsk, lgAfterJoin, joinGroup, cfmFn, confirmBox, stakeOk, remMine, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, meFirst, meSave, meQuick, meQuickUndo, EARLY_MS, earlyEnd, gCacheEnd, lgTrim, SUB_LAST, subscribe, VBAPP, vbAppBack, vbAppStart, boot
 
 ## js/40-ads-start.js (9 KB)
 _---------- rewarded sponsor spot: watch a sponsor for a few seconds, then collect tokens ----------_

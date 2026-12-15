@@ -275,3 +275,9 @@
 .mg-v2 .card .fc-bar>div,.mg-v2 .card .fc-bar>div:first-child{padding:0 12px;text-align:center;align-items:center}
 .mg-v2 .card .fc-bar b{font-size:32px;color:var(--accent);font-variant-numeric:tabular-nums}
 @media (min-width:760px){.mg-v2:has(.mgh){width:100%;max-width:720px;margin-inline:auto}.mg-v2 .card>.mgh{height:auto;aspect-ratio:360/128}.mg-v2 .card>.mgh h3{font-size:56px!important}}
+/* Your results folds into one row */
+details.bt-res>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer}
+details.bt-res>summary::-webkit-details-marker{display:none}
+details.bt-res>summary h3{flex:1}details.bt-res>summary span{font:800 16px/1 var(--f-display);color:var(--muted)}
+details.bt-res>summary::after{content:"";width:8px;height:8px;margin:0 4px 4px 0;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details.bt-res[open]>summary::after{margin-bottom:-4px;transform:rotate(225deg)}

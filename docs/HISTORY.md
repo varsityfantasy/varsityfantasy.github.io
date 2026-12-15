@@ -342,3 +342,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1141: Minigame pages redesigned: stadium art header per game (goalposts, 10-0 scoreboard, ring, card fan), prizes side by side, stats as a scoreboard, centered on desktop
 - v1142: Minigame pages: explanation lines removed
 - v1143: Player props tile: school jersey (number or logo), big last-game stat; tapping the player opens the Player props tab, not his profile
+- v1144: Your results folds into a dropdown; Player props tile features the section's player of the week with a last-5-games graph; in-app removal requests only for your own player profile (parents use the support email)

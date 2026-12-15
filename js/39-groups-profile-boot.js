@@ -188,19 +188,21 @@ function confirmBox(title,body,label,fn,onDismiss){
 function stakeOk(total,bal){bal=Math.max(1,bal==null?bank(ME.uid):bal);if(!(total>=25&&total*2>=bal))return Promise.resolve(true);
   return new Promise(res=>confirmBox('Lock in '+Math.round(total)+' tokens?',`That is ${Math.min(100,Math.round(total/bal*100))}% of your ${Math.round(bal)} tokens. Wagers can’t be taken back once they are locked in.`,'Lock it in',()=>res(true),()=>res(false)))}
 /* v321: removal requests. A player, parent/guardian or coach asks for a name or stat line to come out. Saved in the sender's own doc data/users/<uid>/removal; admins see them under Problems > Removal requests. */
-function remSheet(n,sc){const c=$('#cfm');if(!c)return;
+/* owner Dec 14: in the app you can only ask to remove your own player profile; parents and others use the contact email */
+const remMine=()=>ME.uid&&ME.mode!=='guest'?meP():null;
+function remSheet(){const c=$('#cfm');if(!c)return;const p=remMine();
+  if(ME.uid&&ME.mode!=='guest'&&!p){c.innerHTML=`<div class="gcard tok-sheet" role="dialog" aria-modal="true" aria-labelledby="rm-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="rm-t">Request removal</h2><p class="muted">You can only request removal of your own player profile, and your account doesn’t match a player. Parents and guardians: email varsityfantasysupport@gmail.com.</p><div class="gbtns"><button class="btn ghost" data-c="no">Close</button></div></div>`;c.hidden=false;return}
   if(!ME.uid||ME.mode==='guest'){c.innerHTML=`<div class="gcard tok-sheet" role="dialog" aria-modal="true" aria-labelledby="rm-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="rm-t">Request removal</h2><p class="muted">Log in to send a request, or use the contact email on the privacy page.</p><div class="gbtns"><button class="btn ghost" data-c="no">Close</button></div></div>`;c.hidden=false;return}
   c.innerHTML=`<div class="gcard tok-sheet rm-sheet" role="dialog" aria-modal="true" aria-labelledby="rm-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="rm-t">Request removal</h2>
-    <p class="muted">Ask for a player’s name and stats to be taken out of Varsity. We remove them once we check the request.</p>
-    <label class="fld"><span>Player name</span><input id="rm-n" maxlength="60" value="${esc(n||'')}" autocomplete="off"></label>
-    <label class="fld"><span>School</span><input id="rm-s" maxlength="60" value="${esc(sc||'')}" autocomplete="off"></label>
-    <label class="fld"><span>I am</span><select id="rm-w"><option value="player">the player</option><option value="parent">the player’s parent or guardian</option><option value="coach">a coach or school staff</option><option value="other">someone else</option></select></label>
+    <p class="muted">Ask for your name and stats to be taken out of Varsity. We remove them once we check the request.</p>
+    <label class="fld"><span>Player name</span><input id="rm-n" value="${esc(p.name)}" readonly></label>
+    <label class="fld"><span>School</span><input id="rm-s" value="${esc(p.school)}" readonly></label>
     <label class="fld"><span>Anything else (optional)</span><input id="rm-m" maxlength="200" autocomplete="off"></label>
     <label class="fld"><span>Email for a reply</span><input id="rm-e" type="email" maxlength="80" value="${esc(ME.email||'')}" autocomplete="email"></label>
     <div class="gbtns"><button class="btn ghost" data-c="no">Cancel</button><button class="btn" data-act="remSend">Send request</button></div></div>`;
   c.hidden=false}
-async function remSend(){const g=id=>(($('#'+id)||{}).value||'').trim(),n=g('rm-n');if(n.length<2){say('Enter the player’s name.');return}
-  const x={id:'r'+Date.now().toString(36),n,s:g('rm-s'),w:g('rm-w')||'player',m:g('rm-m'),e:g('rm-e'),at:NOW(),sp:FG_SPORT,st:'open'};
+async function remSend(){const p=remMine();if(!p)return;const g=id=>(($('#'+id)||{}).value||'').trim(),n=p.name;
+  const x={id:'r'+Date.now().toString(36),n,s:p.school,w:'player',m:g('rm-m'),e:g('rm-e'),at:NOW(),sp:FG_SPORT,st:'open'};
   try{const ref=DB.doc('data/users/'+ME.uid+'/removal'),sn=await ref.get(),old=(sn.exists&&sn.data().list)||[];await ref.set({list:old.concat([x]).slice(-20)});closeConfirm();say('Request sent. Thank you.')}
   catch(_){say('That didn’t send. Try again in a moment.')}}
 function closeConfirm(){const d=cfmDis;cfmFn=null;cfmDis=null;$('#cfm').hidden=true;$('#cfm').innerHTML='';if(d){try{d()}catch(_){}}}

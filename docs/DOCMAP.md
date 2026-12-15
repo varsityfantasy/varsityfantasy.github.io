@@ -18,9 +18,9 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 ## Big code/data files (never open whole)
 | File | Size | What | How to look |
 |---|---|---|---|
-| `index.html` | 2,136 KB | Football app page shell (v993): HTML + tags; the code is in css/ and js/ | see docs/CODEMAP.md |
+| `index.html` | 2,139 KB | Football app page shell (v993): HTML + tags; the code is in css/ and js/ | see docs/CODEMAP.md |
 | `docs/CODEMAP.md` | 24 KB | GENERATED: every css/ js/ file of the app with its functions and classes | grep -n NAME docs/CODEMAP.md |
-| `basketball.html` | 2,603 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
+| `basketball.html` | 2,605 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
 | `tools/gridiron/varsity-bowl.html` | 463 KB | Varsity Bowl mini game | grep -n 'function NAME' then read 20-40 lines |
 | `stats.js` | 1,093 KB | Football MaxPreps stats | only when the owner asks about player stats |
 | `ovr.js` | 134 KB | Player overalls (generated) | never read; rebuild with tools/ovr/update_ovr.py |
@@ -53,7 +53,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-209 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+210 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v1122 (L323), v1021 (L232), v924 (L85), v923 (L84), v911 (L58)
 - **Bowl run game:** v1110 (L313), v1028 (L238), v1017 (L228), v1006 (L217), v1004 (L215), v997 (L208), v979 (L167), v960 (L137)
@@ -64,21 +64,21 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Cards & packs:** v1141 (L342), v1140 (L341), v1139 (L340), v1128 (L329), v1127 (L328), v1125 (L326), v1124 (L325), v1123 (L324)
 - **Locker/Shop/Me:** v1131 (L332), v1126 (L327), v1109 (L312), v1108 (L311), v1102 (L305), v1083 (L286), v1082 (L285), v1081 (L284)
 - **Leagues & lineups:** v1046 (L255), v1045 (L254), v1043 (L252), v1029 (L239), v1027 (L237), v1026 (L236), v1025 (L235), v1021 (L232)
-- **Stats & ranks:** v1141 (L342), v1123 (L324), v1079 (L282), v1077 (L280), v1040 (L249), v1021 (L232), v1019 (L230), v1015 (L226)
+- **Stats & ranks:** v1143 (L344), v1141 (L342), v1123 (L324), v1079 (L282), v1077 (L280), v1040 (L249), v1021 (L232), v1019 (L230)
 - **Overalls (OVR):** v1123 (L324), v1122 (L323), v1079 (L282), v1077 (L280), v1069 (L274), v1067 (L273), v1012 (L223), v1008 (L219)
 - **Tokens/wagers/rewards:** v1139 (L340), v1098 (L301), v1090 (L293), v1041 (L250), v1029 (L239), v1021 (L232), v1019 (L230), v1017 (L228)
 - **Onboarding/sign-up:** v1140 (L341), v1138 (L339), v1137 (L338), v1136 (L337), v1135 (L336), v1134 (L335), v1133 (L334), v1132 (L333)
 - **Basketball:** v1115 (L318), v1110 (L313), v1106 (L309), v1105 (L308), v1104 (L307), v1101 (L304), v1098 (L301), v1094 (L297)
 - **Scores & box scores:** v1115 (L318), v1075 (L278), v1071 (L275), v1055 (L264), v1029 (L239), v1020 (L231), v1000 (L211), v971 (L149)
 - **Schedules:** v992 (L203), v991 (L202), v990 (L201), v927 (L88), v918 (L78)
-- **Logos & schools:** v1138 (L339), v1136 (L337), v1135 (L336), v1134 (L335), v1133 (L334), v1132 (L333), v1131 (L332), v1130 (L331)
-- **Accounts/Supabase:** v1084 (L287), v1044 (L253), v1040 (L249), v1034 (L244), v1033 (L243), v1031 (L241), v1030 (L240), v1029 (L239)
+- **Logos & schools:** v1143 (L344), v1138 (L339), v1136 (L337), v1135 (L336), v1134 (L335), v1133 (L334), v1132 (L333), v1131 (L332)
+- **Accounts/Supabase:** v1143 (L344), v1084 (L287), v1044 (L253), v1040 (L249), v1034 (L244), v1033 (L243), v1031 (L241), v1030 (L240)
 - **Notifications:** v1021 (L232)
 - **iOS/OTA:** v963 (L139)
 - **Performance:** v1072 (L276), v1002 (L213), v1001 (L212), v997 (L208), v912 (L65)
 - **Service worker/PWA:** v1004 (L215), v1003 (L214), v979 (L167), v965 (L141), v947 (L112)
 
-Latest 10 notes: v1142 (L343), v1141 (L342), v1140 (L341), v1139 (L340), v1138 (L339), v1137 (L338), v1136 (L337), v1135 (L336), v1134 (L335), v1133 (L334)
+Latest 10 notes: v1143 (L344), v1142 (L343), v1141 (L342), v1140 (L341), v1139 (L340), v1138 (L339), v1137 (L338), v1136 (L337), v1135 (L336), v1134 (L335)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

@@ -97,14 +97,21 @@ function t2Hoops(){return `<section class="t2-bowl t2-hp" style="--ca:#E65B28;--
 /* owner Dec 8: Earn tokens is a game menu, not a list of text. Player Props leads (a real line you can pick right here), then Pick 'em, then the four daily boards as tiles. */
 function t2Feat(){const bb=FG_SPORT==='bb',my=ME.uid?propsOf(ME.uid):{};let L=[];try{L=propCands().filter(x=>!started(x.game)&&!my[x.id])}catch(_){}
   if(L.length){const w0=Math.min(...L.map(x=>bb?Date.parse(x.game.d):x.w)),own=new Set(ME.uid?Object.keys(cardsOf(ME.uid)):[]);
-    const c=L.filter(x=>(bb?Date.parse(x.game.d):x.w)===w0).sort((a,b)=>(own.has('pc:'+b.k)-own.has('pc:'+a.k))||((PP_MK[b.m].y||0)-(PP_MK[a.m].y||0))||b.mean/PP_MK[b.m].min-a.mean/PP_MK[a.m].min)[0];
+    const c=L.filter(x=>(bb?Date.parse(x.game.d):x.w)===w0).sort((a,b)=>((potwRank(pByKey(b.k))?4-potwRank(pByKey(b.k)):0)-(potwRank(pByKey(a.k))?4-potwRank(pByKey(a.k)):0))||(own.has('pc:'+b.k)-own.has('pc:'+a.k))||((PP_MK[b.m].y||0)-(PP_MK[a.m].y||0))||b.mean/PP_MK[b.m].min-a.mean/PP_MK[a.m].min)[0];
     return c?{x:c,n:L.length}:null}
   return null}
 /* no open lines (football offseason): the hero still shows a real player, his biggest stat from his latest game, and when lines come back */
-function t2Star(){try{const c=window.__t2st;if(c&&c.k===FG_SPORT)return c.v;let B=null;const mk=Object.entries(PP_MK).filter(([m,M])=>M.y&&!M.off);
-  players().forEach(p=>{const G=p&&p.games;if(!G||!G.length)return;let i=G.length-1;while(i>=0&&!(G[i]&&G[i].stat))i--;if(i<0)return;const S=G[i].stat;
-    mk.forEach(([m,M])=>{if(M.pos&&!M.pos.includes(p.pos))return;const v=+M.f(S)||0,r=v/M.min;if(v>0&&(!B||i>B.i||i===B.i&&r>B.r))B={p,m,v,i,r}})});
-  window.__t2st={k:FG_SPORT,v:B};return B}catch(_){return null}}
+/* owner Dec 14: the tile features the hottest player of the week in your section (its Player of the Week) and his last 5 games */
+function t2Star(){try{const sec=mySec(),away=sec!==HOME_SEC;if(away&&!SECP[sec]){secPl(sec);return null}
+  const all=away?SECP[sec].list:players(),top=weekTop(away?sec:''),sum=p=>(p.games||[]).reduce((a,g)=>a+(g&&g.stat?pts(g.stat):0),0);
+  const p=top.list.length?top.list[0].p:all.slice().sort((a,b)=>sum(b)-sum(a))[0];if(!p)return null;
+  const G=p.games||[];let i=(top.w||G.length)-1;while(i>=0&&!(G[i]&&G[i].stat))i--;if(i<0)return null;
+  let B=null;Object.entries(PP_MK).forEach(([m,M])=>{if(!M.y||M.off||(M.pos&&!M.pos.includes(p.pos)))return;const v=+M.f(G[i].stat)||0;if(v>0&&(!B||v/M.min>B.r))B={m,v,r:v/M.min}});
+  if(!B)return null;const M=PP_MK[B.m],h=[];G.forEach((g,k)=>{if(k<=i&&g&&g.stat)h.push({v:+M.f(g.stat)||0,w:k+1})});
+  return {p,m:B.m,v:B.v,h:h.slice(-5)}}catch(_){return null}}
+/* last games as bars; with a betting line, a dashed mark and green/dim bars show which games cleared it */
+function t2Graph(h,label,line){if(!h.length)return '';const mx=Math.max(line||0,...h.map(y=>y.v))||1;
+  return `<span class="t2-gr" role="img" aria-label="${esc(label)}, last ${h.length} games: ${h.map(y=>fmtN(y.v)).join(', ')}"><span class="t2-gh">${esc(label)}, last ${h.length} ${h.length===1?'game':'games'}</span><span class="bars">${h.map((y,k)=>`<span class="col${(line!=null?y.v>line:k===h.length-1)?' on':''}"><b>${fmtN(y.v)}</b><i style="height:${Math.max(4,y.v/mx*64).toFixed(0)}px"></i><small>${y.w?'Wk '+y.w:y.o?esc(ppTm(y.o)):''}</small></span>`).join('')}</span></span>`}
 function t2NextDay(){try{const t=TODAY(),g=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t).sort((a,b)=>a.d<b.d?-1:1)[0];return g?fmtDate(g.d):''}catch(_){return''}}
 /* owner Dec 14: the tile shows his jersey and number, and every tap on the player goes to the Player props tab (not his profile) */
 const t2Who=(school,name,pos,jn,extra,game)=>{const pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[pos]||'df';
@@ -113,15 +120,16 @@ function t2Props(can,ic){const F=t2Feat(),legs=(UI.sl&&UI.sl.legs)||{},nl=Object
   const hd=t=>`<button type="button" class="hd" data-act="mtab" data-v="props"><b>Player Props</b><small>${t}</small></button>`;
   if(!F){const st=t2Star(),nx=t2NextDay(),chip=`Lines drop ${nx?'before '+esc(nx):'next season'}`,top=`<span class="hd"><b>Player Props</b><small>${chip}</small></span>`;
     if(!st)return `<button type="button" class="t2-pp t2-pp0" style="--tc:#2F6BFF" data-act="mtab" data-v="props">${top}</button>`;
-    const {p,m,v}=st;
+    const {p,m}=st;
     return `<button type="button" class="t2-pp t2-pp0" style="--tc:#2F6BFF" data-act="mtab" data-v="props">${top}
     <span class="pl"><span class="who">${t2Who(p.school,p.name,posOf(p),p.jn)}</span></span>
-    <span class="big"><b>${fmtN(v)}</b><small>${esc(PP_MK[m].l)}, last game</small></span></button>`}
+    ${t2Graph(st.h,PP_MK[m].l)}</button>`}
   const x=F.x,M=PP_MK[x.m],sel=legs[x.id]||'',day=FG_SPORT==='bb'?dayLab(x.game.d):fmtDate(x.game.d);
   const bt=(sd,t,o)=>can?`<button type="button" class="ou ${sd}${sel===sd?' on':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}" aria-pressed="${sel===sd}"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`:`<button type="button" class="ou ${sd}" data-act="mtab" data-v="props"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`;
   return `<div class="t2-pp" style="--tc:#2F6BFF">${hd(`${F.n} ${F.n===1?'line':'lines'} open`)}
     <div class="pl"><button type="button" class="who" data-act="mtab" data-v="props">${t2Who(x.school,x.name,x.pos,(pByKey(x.k)||{}).jn,` vs ${esc(String(x.opp).replace(/\s+High( School)?$/i,''))} · ${esc(day)}`,x.game)}</button>
       <div class="ln"><b>${fmtN(x.line)}</b><small>${esc(M.l)}</small></div></div>
+    ${t2Graph(ppHist(x),M.l,x.line)}
     <div class="bts">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>
     ${nl?`<button type="button" class="ft" data-act="mtab" data-v="props">${nl} in your slip. Set your stake${t2ic('chev',2.4)}</button>`:''}</div>`}
 function t2Minis(MGI){const bb=FG_SPORT==='bb',can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';let fg='',pk='';

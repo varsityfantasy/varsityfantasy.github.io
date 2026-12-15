@@ -125,7 +125,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   else if(a==='wpOpen')wpOpen();
   else if(a==='spOpen')spSheet();
   else if(a==='spGo')spGo();
-  else if(a==='remOpen')remSheet(t.dataset.n,t.dataset.s);
+  else if(a==='remOpen')remSheet();
   else if(a==='remSend')remSend();
   else if(a==='troOpen'){const g=S.groups[t.dataset.gid];if(!g)return;Object.assign(TR,{gid:g.id,sh:'cup',mt:'gold',fn:'shine',bs:'walnut',ti:'1',nm:'',sb:''},g.trophy||{});troSheet()}
   else if(a==='troSet'){TR[t.dataset.k]=v;troSheet()}

@@ -347,3 +347,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1150: Player props tile: Over and Under buttons added (offseason, open the Player props tab)
 - v1151: Sign-up goes straight to team/name step (no app flash); green Turn on alerts button
 - v1152: Bowl: tap to play works again (v1140 had dropped the intro's tap and key handlers, so no game got past the matchup screen); 1v1 starts only when both players tap to play, showing 'Waiting for <team>' / '<team> is ready'
+- v1153: Special cards count toward Varsity Bowl My Team

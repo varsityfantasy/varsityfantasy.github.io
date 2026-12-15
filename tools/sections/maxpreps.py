@@ -15,7 +15,7 @@ Positions (contest row r, team row t) were verified on 2026-11-13 against known 
   r[1] contest id, r[11] start time, r[18] game page url, r[28] state text, r[29] summary sentence, r[37] and r[38] team rows
   t[1] school id, t[5] W/L/T, t[6] score, t[11] 1=away 0=home (2 when not set, e.g. neutral playoff), t[13] team url, t[14] name, t[15] city, t[16] state
 """
-import collections, datetime, hashlib, json, os, random, re, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
+import collections, datetime, hashlib, http.client, json, os, random, re, time, urllib.error, urllib.parse, urllib.request, urllib.robotparser
 
 BASE = 'https://www.maxpreps.com'
 UA = 'VARSITY-collector/1.0 (+%s)' % os.environ.get('VARSITY_CONTACT', 'https://github.com/ariborkar-bot/varsity')
@@ -215,7 +215,7 @@ class Fetcher:
             if e.code < 500:
                 raise
             return self._retry(url, e)   # 500 / 502 / 504: the site had a bad moment, same as a dropped connection
-        except (urllib.error.URLError, OSError) as e:
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as e:   # HTTPException: a page cut off mid-read (IncompleteRead)
             return self._retry(url, e)
         finally:
             self.last = time.time()
@@ -251,7 +251,7 @@ class Fetcher:
                     raise Blocked('HTTP %d from %s' % (e.code, url))
                 self.log('  server error %d, retrying in %d s' % (e.code, wait))
                 time.sleep(wait)
-            except (urllib.error.URLError, OSError) as e:
+            except (urllib.error.URLError, OSError, http.client.HTTPException) as e:   # HTTPException: a page cut off mid-read (IncompleteRead)
                 if wait is None:
                     raise Blocked('cannot reach %s (%s)' % (url, getattr(e, 'reason', e)))
                 self.log('  network trouble (%s), retrying in %d s' % (getattr(e, 'reason', e), wait))

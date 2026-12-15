@@ -199,6 +199,37 @@ def state_sections(st, fill=False):
     return [k for k, v in idx.items() if isinstance(v, dict) and v.get('state') == st and (v.get('source') != SOURCE if fill else v.get('source') == SOURCE)]
 
 
+STORAGE = 'https://urdkamhsdjhzhrjwzyoq.supabase.co/storage/v1/object/public/sections/'
+
+
+def sync_storage(st):
+    """--fill: AL IL LA MI NC NY OK PA TN (and others texas.yml publishes) live only in Supabase Storage, not git: take this state's section
+    list from the bucket's index.json, drop index entries the bucket no longer has (old whole-state / county ids), and fetch each section
+    file this checkout lacks. Files already here (git) are never overwritten."""
+    import urllib.request
+    get = lambda p: urllib.request.urlopen(STORAGE + p, timeout=120).read()
+    try:
+        remote = {k: v for k, v in json.loads(get('index.json'))['sections'].items() if isinstance(v, dict) and v.get('state') == st and v.get('source') != SOURCE}
+    except Exception as e:
+        print('%s: Storage index not read (%s); using the local index' % (st, e)); return
+    if not remote:
+        return
+    p = os.path.join(ROOT, 'data', 'sections', 'index.json')
+    idx = json.load(open(p, encoding='utf-8'))
+    for k, v in list(idx['sections'].items()):
+        if isinstance(v, dict) and v.get('state') == st and v.get('source') != SOURCE and k not in remote:
+            if not os.path.exists(os.path.join(ROOT, 'data', 'sections', k + '.json')):
+                del idx['sections'][k]; print('%s: %s is not in Storage any more, dropped from the index' % (st, k))
+    for k, v in remote.items():
+        f = os.path.join(ROOT, 'data', 'sections', k + '.json')
+        if not os.path.exists(f):
+            b = get('data/sections/%s.json' % k)
+            open(f + '.tmp', 'wb').write(b); os.replace(f + '.tmp', f)
+            print('%s: %s fetched from Storage' % (st, k))
+        idx['sections'].setdefault(k, v)
+    json.dump(idx, open(p, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+
+
 def attach(sids, schools, games):
     """--fill: put the MaxPreps team addresses (schools) and box-score addresses (games) this crawl found into the collaborator's section
     files, matched by MaxPreps id. Nothing else in them changes."""
@@ -340,6 +371,7 @@ def reread(st, sids, sp):
 def fill(st, a):
     t0 = time.time()
     print('=== %s (%s), filling in' % (FILL_NAMES[st], st))
+    sync_storage(st)
     sids = state_sections(st, fill=True)
     if not sids:
         print('%s: no sections' % st); return

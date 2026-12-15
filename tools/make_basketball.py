@@ -671,8 +671,6 @@ const SIM_COL={PG:'#E65B28',SG:'#2868E8',SF:'#079B82',PF:'#9655D8',C:'#E0455B',G
     s = rep(s, "left:{off:SIM_RESPINS,def:SIM_RESPINS}", "left:{off:SIM_RESPINS,def:0}")
     s = rep(s, "Draw a full 12-player team and swap players with ${SIM_RESPINS} respins per side.",
             "Draw a 7-player team and swap players with ${SIM_RESPINS} respins.")
-    s = rep(s, "12 random players. Highest total wins.",
-            "7 random players: PG, SG, SF, PF, C, G and PF/C. Highest total wins.")
     s = rep(s, "<div><small>Offense respins</small><b>${m.left.off}</b></div><div><small>Defense respins</small><b>${m.left.def}</b></div>",
             "<div><small>Respins</small><b>${m.left.off}</b></div>")
     s = rep(s, "You have ${m.left.off} offense and ${m.left.def} defense ${", "You have ${m.left.off} ${")

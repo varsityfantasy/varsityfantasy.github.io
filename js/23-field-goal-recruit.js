@@ -282,7 +282,7 @@ function rcHTML(){
     ${UI.rcoBusy?'<p class="hint">Connecting…</p>':''}`;
   if(!m&&dgMode('rc')==='daily')return dgCard('rc');
   if(!m)return `<section class="card rc-card">${mgHd('rc','Ring Chaser')}${dgSeg('rc')}
-    <p class="muted">Spin a school, pick a player. Best lineup wins.</p>
+    
     ${myBar}<div class="fc-deal">${ready?play:'<p class="hint">Ring Chaser opens once players have stats.</p>'}</div>${can?'':'<p class="hint">Log in to save your record and play online.</p>'}</section>`+board;
   const score=`<div class="rc-vs"><div class="${m.done&&m.res==='w'?'win':''}"><small>You · pts/game</small><b>${f1(m.done?m.total:rcSum(m.me))}</b></div><span>vs</span><div class="${m.done&&m.res==='l'?'win':''}"><small>AI · pts/game</small><b>${f1(m.done?m.aiTotal:rcSum(m.ai))}</b></div></div>`;
   const teams=`<div class="rc-two"><section class="card"><div class="qh"><h3>Your lineup</h3><span class="muted">${f1(rcSum(m.me))} pts/game</span></div>${rcSlots(m.me)}${m.done?'':'<button class="btn sm ghost rc-quit" data-act="rcQuit">Quit</button>'}</section>

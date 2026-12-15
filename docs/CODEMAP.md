@@ -61,7 +61,7 @@ classes: .t2* (286), .t2c* (64), .pwk* (20), .hb* (15), .lg* (11), .ou* (10), .t
 classes: .me5* (118), .lg5* (80), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), .lad* (23), .bxs* (21), .btn* (20), .chip* (17), .mdc* (17), .card* (15), .me* (14), .tm* (14)
 
 ## css/19-minigames-shop-polish.css (26 KB)
-classes: .mg* (148), .bt* (44), .pw* (31), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .card* (16), .sim* (15), .row* (15), .fc* (14), .chip* (14)
+classes: .mg* (147), .bt* (44), .pw* (31), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .card* (16), .sim* (15), .row* (15), .fc* (14), .chip* (14)
 
 ## js/94-opening-animation.js (13 KB)
 _alpha map of the logo, used to keep only the triangles that touch the diamond_
@@ -149,7 +149,7 @@ PPJ, PPJ_WHT, ppIsHome, ppBlk, ppKit, PPJ_SHORT, ppChest, ppJerKey, ppJerImg, pp
 _the description under each page title lives behind a small "i" button_
 infoIcons, lgSettingsHTML, lgScHTML, cmToolsHTML, playerCardBlob, FG_SPORT, fgRim, fgUp, fgRec, FG_TRIES, STR_FREE, dayDiff, strOf, strFreeLeft, fgStreak, strPend, playMark, fgGold, fgDay, FG_LB_START, fgDayOf, fmtDay, fgRank, fgPrizes, LB_TOK, lbHalf, DG_TRIES, dgNm, dgRec, dgDay, dgLeft, dgOf, dgRank, dgOk, dgPut, dgBegin, dgScore, dgAdTry, dgPrizes, dgMode, dgSeg, dgCard, FC_TOP, fcWkScore, fcRank, _bx, fcBox, fcDnp, fcWaiting, fcFriday, fcPastFriday, fcWeekDone, fcWaitNote, FC_LB_DAYS, fcDayLate, fcDayDone, fcPrizeRank, fcLbWeeks, fcPending, fcPrizes, DLY_PAY, DT_PAY, DT_TASKS, dtPay, dtOf, dtDone, dtBonus, dtMark, dtHTML, dlyOf, dlyBonus, dlyPend, dlyClaim, lbtOf, lbtBonus, lbTokDue, lbtPend, lbTokClaim, CUP_START, cupDoc, cupSchool, _cgA, cupGames, cupWeeks, cupFirst, cupWkOfDay, cupWeekDone, _cb, cupBest, cupFc, cupPk, cupFg, cupRcW, cupPts, _cm, cupBoard
 
-## js/22-cup-field-goal.js (30 KB)
+## js/22-cup-field-goal.js (29 KB)
 cupE, cupMatches, cupRewards, cupPrizes, cupRcWin, fgAdUsed, fgAdTry, fgMoreBtns, fgTriesLeft, fgHTML, fgTime, FG_ZONES, fgZoneAt, fgHex, fgLerpC, fgMix, FG_DOTS, fgFx, FG, FG_PEB, fgPal, fgSeed, fgTeam, fgOpen, fgRescale, fgReset, fgClose, FG_PW, fgPwIcon, fgMult, fgLvl, fgFireStep, fgFireDraw, fgPop, fgHit, fgStep, fgOver, fgOut, fgOffer, fgRevive, fgSave, fgTry
 
 ## js/23-field-goal-recruit.js (33 KB)

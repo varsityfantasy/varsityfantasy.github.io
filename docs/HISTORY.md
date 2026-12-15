@@ -340,3 +340,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1139: Card merging: two copies of a team card make one a tier higher (500 tokens); a spare player card gives the top boost (500 tokens); duplicate team and player pulls now keep a spare copy
 - v1140: Bowl: old code-drawn intro deleted (drone dive, light banks, drawn fireworks, matchup card); the Higgsfield video is the only intro, and a game whose video hasn't loaded starts without one
 - v1141: Minigame pages redesigned: stadium art header per game (goalposts, 10-0 scoreboard, ring, card fan), prizes side by side, stats as a scoreboard, centered on desktop
+- v1142: Minigame pages: explanation lines removed

@@ -166,7 +166,7 @@ function dgCard(g){
   const can=dgOk(),left=can?dgLeft(g):DG_TRIES,d=can?dgDay(ME.uid,g):null,sk=can?fgStreak(ME.uid):0,pz=can&&dgPrizes(ME.uid).some(x=>x.g===g);
   const rows=dgRank(g,TODAY()).map(x=>({u:x.u,v:f1(x.d.best)+(g==='sim'?' pts':' pts/game')}));
   const more=can&&!left&&d&&!d.adt?'<button type="button" class="btn fgm-ad" data-act="dgAd" data-v="'+g+'">▶ Watch an ad for 1 more try</button>':'';
-  return `<section class="card fg-card">${mgHd(g,dgNm(g))}${dgSeg(g)}<p class="fg-note">${g==='sim'?'Same starting players for everyone':'Same schools to spin for everyone'} · ${DG_TRIES} tries, best counts.</p>
+  return `<section class="card fg-card">${mgHd(g,dgNm(g))}${dgSeg(g)}
     ${mgPrz('Daily prizes',pz)}
     <div class="fc-bar" style="grid-template-columns:repeat(3,1fr)"><div><small>Your best today</small><b>${d&&d.best?f1(d.best):'–'}</b></div><div><small>Tries left</small><b>${left} of ${DG_TRIES}</b></div><div><small>Streak</small><b>${sk} ${sk===1?'day':'days'}</b></div></div>
     <div class="fc-deal">${left?`<button class="btn" data-act="dgPlay" data-v="${g}">Play today’s challenge</button>`:more+`<button class="btn ghost" data-act="dgm" data-v="${g}|free">Play Unlimited</button>`}</div>${can?'':'<p class="hint">Log in to save your scores and get on the leaderboards.</p>'}</section>`+mgBoard('Today’s leaderboard',rows,'No one has played today’s draw yet. Be the first.')}

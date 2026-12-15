@@ -26,15 +26,14 @@ const fgMoreBtns=()=>fgAdUsed()?'':`<button type="button" class="btn fgm-ad" dat
 const fgTriesLeft=()=>{const d=fgDay(ME.uid)||{};return Math.max(0,FG_TRIES+(+d.x||0)-(+d.tries||0))};
 function fgHTML(){
   const my=ME.uid?fgRec(ME.uid):{},can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',bb=FG_SPORT==='bb',M=UI.fgm==='free'?'free':'daily';
-  const name=bb?'Hoops':'Field Goal',goalW=bb?'hoop':'goal';
+  const name=bb?'Hoops':'Field Goal';
   const seg=`<div class="chips fg-seg" role="group" aria-label="${name} mode">${[['daily','Daily challenge'],['free','Unlimited']].map(([v,l])=>`<button class="chip" data-act="fgm" data-v="${v}" aria-pressed="${M===v}">${l}</button>`).join('')}</div>`;
-  const how=`<p class="muted">Tap to lift the ball, let go to drop. Fly through the ${bb?'hoops':'uprights'} for points. Hit anything else and the run ends.</p>`;
   let body,board;
   if(M==='daily'){
     const d=ME.uid?fgDay(ME.uid):null,left=can?fgTriesLeft():FG_TRIES;
     const rows=Object.keys(S.picks).map(u=>({u,d:fgDay(u)})).filter(x=>x.d&&(+x.d.best||0)>0).sort((a,b)=>b.d.best-a.d.best||(a.d.t||0)-(b.d.t||0)).map(x=>({u:x.u,v:x.d.best+' pts · '+fgTime(x.d.t)}));
     const sk=ME.uid?fgStreak(ME.uid):0,gold=sk>=FG_GOLD;
-    body=`<p class="fg-note">Same course for everyone · ${FG_TRIES} tries, best counts · <b>+${FG_DAY_PAY} tokens</b> a day.</p>
+    body=`
       ${mgPrz('Daily prizes',can&&fgPrizes(ME.uid).length)}
       <div class="fc-bar" style="grid-template-columns:repeat(3,1fr)"><div><small>Your best today</small><b>${d&&d.best?d.best:'–'}</b></div><div><small>Tries left</small><b>${left} of ${FG_TRIES}</b></div><div><small>Streak</small><b>${sk} ${sk===1?'day':'days'}</b></div></div>
       <div class="fg-gold ${gold?'on':''}"><span class="fg-gb" aria-hidden="true"></span><span>${gold?`<b>Golden ball active.</b> Keep your daily streak to keep it.`:`<b>Golden ball:</b> ${Math.min(sk,FG_GOLD)} of ${FG_GOLD} days`}</span>${gold?'':`<i style="--p:${Math.min(1,sk/FG_GOLD)}"></i>`}</div>
@@ -42,7 +41,7 @@ function fgHTML(){
     board=mgBoard('Today’s leaderboard',rows,'No one has played today’s course yet. Be the first.');
   }else{
     const rows=Object.keys(S.picks).map(u=>({u,b:+fgRec(u).best||0,t:+fgRec(u).t||0})).filter(x=>x.b>0).sort((a,b)=>b.b-a.b||b.t-a.t).map(x=>({u:x.u,v:x.b+' pts · '+fgTime(x.t)}));
-    body=`<p class="fg-note">Play as many runs as you like. Your best run goes on the leaderboard.</p>
+    body=`
       ${my.best?`<div class="fc-bar" style="grid-template-columns:repeat(2,1fr)"><div><small>Your best</small><b>${my.best}</b></div><div><small>Runs</small><b>${my.runs||1}</b></div></div>`:''}
       <div class="fc-deal"><button class="btn" data-act="fgPlay" data-v="free">Play</button></div>`;
     board=mgBoard('All-time best runs',rows,'No one is on the board yet. Play a run to be first.');

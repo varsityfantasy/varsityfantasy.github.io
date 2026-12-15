@@ -4541,6 +4541,14 @@ body.t2-lock{overflow:hidden}
 .t2-pp .t2-jw{position:relative;flex:none;display:block}.t2-pp .t2-jw>.t2-jer{display:block}.t2-pp .t2-jw>.slogo{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%)}
 .t2-pp .ppd-ch .pl{position:absolute;display:block;margin:0;gap:0}
 .t2-pp0 .bts{display:grid}
+.t2-bw{padding:0;background:var(--surface2)}
+.t2-bw>.mgh{position:relative;height:120px;overflow:hidden;background:linear-gradient(180deg,#02060f,#10254a);border-bottom:3px solid var(--accent)}
+.t2-bw>.mgh svg{position:absolute;inset:0;width:100%;height:100%}
+.t2-bw>.mgh h3{position:absolute;left:14px;bottom:10px;margin:0;font:900 italic 38px/.9 var(--f-display);text-transform:uppercase;color:var(--ink);text-shadow:0 3px 0 #02060f,0 0 14px rgba(2,6,15,.9)}
+.t2-rec{position:absolute;left:14px;top:12px;display:inline-flex;align-items:baseline;gap:6px;padding:4px 10px 3px;border-radius:999px;background:#02060f;font:800 16px/1 var(--f-display);color:var(--accent)}
+.t2-rec small{font:700 11px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.t2-rec i{font:500 12px/1 var(--f-body);font-style:normal;color:var(--muted)}
+.t2-bw .t2-vs{margin:14px 14px 12px}.t2-bw .t2-go{width:calc(100% - 28px);margin:0 14px 14px}
+.t2-bw .t2-vs .ov{font:900 34px/1 var(--f-display);color:var(--muted)}.t2-bw .t2-vs .tm:first-child .ov{color:var(--accent)}.t2-bw .t2-vs .ov small{display:none}
 </style>
 <style id="me5">
 /* Me tab, redesign 5B (Dec 2026): profile card, rank card, Locker / Shop / Invite rows, starter rewards, settings.
@@ -5590,7 +5598,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1154 · Dec 15';</script>
+<script>const APP_BUILD='v1155 · Dec 15';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -10268,6 +10276,7 @@ const MG_ART=(()=>{const lamp=x=>`<g transform="translate(${x} 14)"><rect x="-15
    hoop:lamp(150)+lamp(330)+'<path d="M0 104H360V128H0z" fill="#8a5a2b"/><rect x="232" y="22" width="68" height="46" rx="3" fill="none" stroke="#eef3fb" stroke-width="3"/><ellipse cx="266" cy="68" rx="22" ry="5" fill="none" stroke="#ff8a4c" stroke-width="4"/><path d="M246 70l8 24h24l8-24M256 72l4 22M276 72l-4 22" stroke="#eef3fb" stroke-width="1.5" fill="none" opacity=".8"/><path d="M128 110Q190 -6 258 50" stroke="#eef3fb" stroke-width="2" stroke-dasharray="2 8" fill="none" opacity=".75"/><circle cx="262" cy="50" r="11" fill="#e8731f"/><path d="M251 50h22M262 39v22" stroke="#3b1c05" stroke-width="1.4"/>',
    sim:lamp(318)+turf+'<path d="M206 98v-6M316 98v-6" stroke="#3a4a6b" stroke-width="6"/><rect x="180" y="24" width="162" height="70" rx="6" fill="#02060f" stroke="#3a4a6b" stroke-width="3"/>'+dig(218,'10','#ffc23d')+dig(262,'-','#93a3bf')+dig(306,'0','#eef3fb'),
    rc:lamp(150)+lamp(330)+turf+'<g transform="translate(266 66)"><ellipse cy="14" rx="40" ry="34" fill="none" stroke="#c98a12" stroke-width="13"/><ellipse cy="11" rx="40" ry="34" fill="none" stroke="#ffc23d" stroke-width="9"/><path d="M-34 -22L-20 -42H20L34 -22L20 -6H-20z" fill="#ffc23d" stroke="#fff1c4" stroke-width="2"/><path d="M-20 -26L-10 -35H10L20 -26L10 -16H-10z" fill="#3d7bff" stroke="#cfe0ff" stroke-width="1.5"/></g><path d="M314 24l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff"/>',
+   bowl:lamp(120)+lamp(330)+turf+'<g stroke="#ffc23d" stroke-width="5" fill="none" stroke-linecap="round"><path d="M280 110V76"/><path d="M248 26V76H312V26"/></g>'+ball(214,66,-24,1.1),
    draw:lamp(330)+turf+card(-24,'#ff8a4c','QB')+card(-12,'#35d0b5','RB')+card(24,'#9aa8bf','DEF')+card(12,'#c690ff','TE')+card(0,'#6fa8ff','WR')}})();
 const mgHd=(k,title,extra)=>`<div class="mgh mgh-${k}"><svg viewBox="0 0 360 128" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">${MG_ART[k]}</svg><h3>${title}</h3>${extra||''}</div>`;
 const mgPrz=(label,won,top=50)=>`<div class="mg-prz" role="group" aria-label="${label}"><small>${label}</small><ul><li class="p1"><b>1st</b><span>${esc(PACKS.player.n)}</span></li><li><b>2nd–3rd</b><span>${esc(PACKS.rookie.n)}</span></li><li><b>Top ${top}%</b><span>+${LB_TOK} tokens</span></li></ul>${won?'<a href="#shop">You have a prize waiting</a>':''}</div>`;
@@ -13267,8 +13276,7 @@ function t2Bowl(){const r=vbRec(),s=vbSeason();let cf={};try{cf=JSON.parse(local
   const ca=tm&&schCol(tm),cb=op&&schCol(op)||oc;
   const oa=t2Ovr(tm,cards),ob=op?t2Ovr(op):0,ov=n=>`<span class="ov${n?'':' nil'}"${n?'':' aria-hidden="true"'}><small>OVR</small>${n||'—'}</span>`;
   const w=s?s.w:r.w||0,l=s?s.l:r.l||0,t=s?0:r.t||0,rec=w+'-'+l+(t?'-'+t:''),lbl=(tm||'Your team')+(op?' vs '+op:'')+', '+tag;
-  return `<section class="t2-bowl" style="--ca:${ca?esc(ca[0]):'#1D9BF0'};--cb:${cb?esc(cb[0]):'var(--tint)'}"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9.6" ry="5.4" transform="rotate(-38 12 12)"/><path d="M9.2 14.8l5.6-5.6M10.2 11.2l2.6 2.6M12 9.4l2.6 2.6"/></svg></span>
-    <div class="t2-bsb"><h3>Varsity Bowl</h3><span class="ft"><span class="rc"><small>${s?'Season':'Record'}</small>${esc(rec)}</span><small>${esc(tag)}</small></span></div>
+  return `<section class="t2-bowl t2-bw" style="--ca:${ca?esc(ca[0]):'#1D9BF0'};--cb:${cb?esc(cb[0]):'var(--tint)'}">${mgHd('bowl','Varsity Bowl',`<span class="pill t2-rec"><small>${s?'Season':'Record'}</small> <b>${esc(rec)}</b> <i>${esc(tag)}</i></span>`)}
     <div class="t2-vs" role="img" aria-label="${esc(lbl)}${oa?', team overall '+oa:''}">${t2VsTeam(tm).replace('</b></div>','</b>'+ov(oa)+'</div>')}<span class="v">VS</span>${op?t2VsTeam(op,oc).replace('</b></div>','</b>'+ov(ob)+'</div>'):t2VsTeam('',null,1).replace('Your team','Any school')}</div>
     <button type="button" class="t2-go" data-act="vbOpen">${s?'Continue season':'Play'}</button></section>`}
 function t2Hoops(){return `<section class="t2-bowl t2-hp" style="--ca:#E65B28;--cb:var(--tint)"><span class="ar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.8 5.6c3.2 3.4 3.2 9.4 0 12.8M18.2 5.6c-3.2 3.4-3.2 9.4 0 12.8"/></svg></span><div class="t2-bsb"><h3>1-on-1 Hoops</h3><span class="ft"><small>One-on-one against another player</small></span></div><button type="button" class="t2-go" data-act="mtab" data-v="hb">Play</button></section>`}

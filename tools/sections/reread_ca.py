@@ -1,4 +1,4 @@
-"""Re-read every California football box score for kick / punt returns and O-line pancake blocks (owner Dec 15: all 50 states).
+"""California: head coaches (staff pages), then re-read every football box score for kick / punt returns and O-line pancake blocks (owner Dec 15: all 50 states).
 usage: python3 tools/sections/reread_ca.py [--delay 1.5] [--workers 3]
 Works in ~/.varsity-cache/states/CA (its own done list, so the cloud players job's data/players/fb.done.json is untouched), starting
 from the published data/players/<id>.fb.json, then copies them back. players.py only adds returns, pancakes, jersey and class to games
@@ -11,6 +11,16 @@ ap = argparse.ArgumentParser(); ap.add_argument('--delay', type=float, default=1
 W = os.path.expanduser('~/.varsity-cache/states/CA'); S, P = os.path.join(W, 'sections'), os.path.join(W, 'players')
 idx = json.load(open(os.path.join(ROOT, 'data', 'sections', 'index.json')))['sections']
 ca = [k for k, v in idx.items() if isinstance(v, dict) and v.get('state') in (None, 'CA')]
+# head coaches (every other state has them): CA schools carry only a basketball address; the football one is the same path
+for sid in ca:
+    f = os.path.join(ROOT, 'data', 'sections', sid + '.json'); d = json.load(open(f, encoding='utf-8'))
+    for sc in d.get('schools', []):
+        u = sc.get('urls') or {}
+        if not u.get('fb') and (u.get('bb') or '').endswith('/basketball/'):
+            sc['urls'] = dict(u, fb=u['bb'][:-len('basketball/')] + 'football/')
+    json.dump(d, open(f + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(f + '.tmp', f)
+import coaches
+coaches.run(ca, delay=a.delay)
 shutil.rmtree(S, ignore_errors=True); os.makedirs(S); os.makedirs(P, exist_ok=True)
 for sid in ca:
     shutil.copy(os.path.join(ROOT, 'data', 'sections', sid + '.json'), S)

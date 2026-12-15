@@ -159,6 +159,32 @@ def football_returns(o):
     return out
 
 
+def football_ol(o):
+    """-> [(team label, {careerid: {'n': name, 'p': pancake blocks}})] from one box score: the O-line stat MaxPreps keeps (owner Dec 15:
+    collect O-line for every state, 11-man teams only). Kept apart from the stats like returns: not in fantasy points or overalls."""
+    out = []
+    for tm in o.get('teams') or []:
+        S = (o.get('statsByTeamId') or {}).get(tm['id'])
+        P = {}
+        for grp in (S or {}).get('groups') or []:
+            for sg in grp.get('subgroups') or []:
+                if 'pancake' not in (sg.get('name') or '').lower():
+                    continue
+                for cid, name, N, C in _rows(sg):
+                    n = sum(_num(C[i]['value']) for i, col in enumerate(N) if 'pancake' in col.lower())
+                    if n:
+                        P[cid] = {'n': name, 'p': n}
+        out.append((tm.get('label') or '', P))
+    return out
+
+
+NON11 = re.compile(r'\b(6|six|8|eight|9|nine)[ -]?man\b', re.I)   # same test as tools/ovr/update_ovr.py
+
+
+def non11(sc):
+    return bool(NON11.search('%s | %s' % (sc.get('division') or '', sc.get('league') or ''))) or sc.get('size') in (6, 8, 9)
+
+
 def basketball_lines(o, unknown=None):
     out = []
     for tm in o.get('teams') or []:
@@ -259,10 +285,12 @@ def run(a, log=print, fetcher=None):
     if not secs:
         log('no section data in %s; run the schools-and-games collector first' % a.data)
         return 2
-    sec_of, games = {}, {}
+    sec_of, games, small = {}, {}, set()
     for sid, d in secs.items():
         for sc in d.get('schools', []):
             sec_of[sc['id']] = sid
+            if non11(sc):
+                small.add(sc['id'])
         for g in d.get('games', []):
             if g.get('sport') == sport and g.get('hs') is not None and g.get('as') is not None and g['id'] not in games:
                 games[g['id']] = g
@@ -273,12 +301,13 @@ def run(a, log=print, fetcher=None):
     dj = json.load(open(done_path)) if os.path.exists(done_path) else None
     fresh = not (isinstance(dj, dict) and dj.get('fmt') == FMT)
     done = set() if fresh else set(dj.get('games') or [])
-    store, rets = {}, {}   # section -> {pid: player}; section -> {pid: kick and punt returns} (football)
+    store, rets, ols = {}, {}, {}   # section -> {pid: player}; section -> {pid: kick and punt returns}; section -> {pid: pancake blocks} (football)
     for sid in secs:
         p = os.path.join(a.out, '%s.%s.json' % (sid, sport))
         old = json.load(open(p, encoding='utf-8')) if os.path.exists(p) and not fresh else {}
         store[sid] = old.get('players', {}) if old.get('fmt') == FMT else {}
         rets[sid] = old.get('returns', {}) if old.get('fmt') == FMT else {}
+        ols[sid] = old.get('ol', {}) if old.get('fmt') == FMT else {}
     if fresh and dj is not None:
         log('%s: older totals-only files found; reading every box score again to keep each game\'s line' % sport)
     todo = sorted((g for g in games.values() if g['id'] not in done and box_url(g)), key=lambda g: (g.get('date') or '', g['id']))
@@ -293,11 +322,13 @@ def run(a, log=print, fetcher=None):
     def save():
         now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
         for sid, pl in store.items():
-            if pl or rets.get(sid):
+            if pl or rets.get(sid) or ols.get(sid):
                 tmp = os.path.join(a.out, '%s.%s.json.tmp' % (sid, sport))
                 body = {'section': sid, 'sport': sport, 'fmt': FMT, 'synced': now, 'players': pl}
                 if rets.get(sid):
                     body['returns'] = rets[sid]   # kick and punt returns per game: not read by the API or overalls
+                if ols.get(sid):
+                    body['ol'] = ols[sid]   # pancake blocks per game (11-man schools only): not read by the API or overalls
                 json.dump(body, open(tmp, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
                 os.replace(tmp, os.path.join(a.out, '%s.%s.json' % (sid, sport)))
         json.dump({'fmt': FMT, 'games': sorted(done)}, open(done_path + '.tmp', 'w'), separators=(',', ':'))
@@ -384,6 +415,15 @@ def run(a, log=print, fetcher=None):
                     for cid, x in R.items():
                         e = rets[sid].setdefault(cid, {'n': x['n'], 's': g[side], 'i': g[side + '_id'], 'gl': {}})
                         e['gl'][g['id']] = [g.get('date') or '', opp, x['r']]   # keyed by game: a re-read replaces, never doubles
+                for label, R in football_ol(o):
+                    side = team_school(label, g)
+                    sid = sec_of.get(g.get(side + '_id')) if side else None
+                    if not sid or g[side + '_id'] in small:
+                        continue
+                    opp = g['away' if side == 'home' else 'home']
+                    for cid, x in R.items():
+                        e = ols[sid].setdefault(cid, {'n': x['n'], 's': g[side], 'i': g[side + '_id'], 'gl': {}})
+                        e['gl'][g['id']] = [g.get('date') or '', opp, x['p']]
             if not (empty and recent(g)):   # one team has not posted yet: read again (players already logged for this game are skipped)
                 done.add(g['id'])
         if stat['fetched'] // 200 != done_n // 200:

@@ -321,7 +321,7 @@ def merge_players(M, P):
                 for k, v in (line[2] if len(line) > 2 and isinstance(line[2], dict) else {}).items():
                     t[k] = round(t.get(k, 0) + v, 2)   # season totals follow the game lines, as players.py keeps them
         m['g'] = len(gl)
-    for key in ('returns', 'alias'):
+    for key in ('returns', 'alias', 'ol'):
         if P.get(key):
             dst = M.setdefault(key, {})
             for cid, v in P[key].items():

@@ -351,3 +351,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1154: Bowl 1v1 matchup screen shows the friend's 3 best players and team OVR (sent with the join message), not just yours
 - v1155: Varsity Bowl Play-page card: stadium banner like the minigames, big OVR digits
 - v1156: Bowl card: split-color matchup with giant OVR numerals
+- v1160: Daily scores: 84 San Diego basketball finals (MaxPreps section data and High School On SI), 106 new team box scores. Left alone: Nov 21 Poway-Olympian conflict (app 58, MaxPreps data 63).

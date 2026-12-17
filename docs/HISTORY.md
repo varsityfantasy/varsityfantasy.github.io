@@ -355,3 +355,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1166: Bowl: new pixel-art players (retro look, owner-picked helmet 3, smaller helmet, players 10% smaller); every pose: run cycle, throw, catch, dive, tackle, stance, kneel, kicker, holder, truck, hurdle, spin. Hitboxes and gameplay unchanged
 - v1167: Bowl: players back to the old look (owner did not like the v1166 pixel-art players; v1166 player drawing removed)
 - v1169: Cleanup: Varsity Bowl code split into 12 files (tools/gridiron/src/, built by build_bowl.py, same game); removed 10 KB dead CSS, 7 unused functions, unused bb_intro_scene.js (19 KB), a stale basketball patch
+- v1170: Daily scores: 22 San Diego basketball finals (Dec 14-16, MaxPreps section data and scoreboard), 1 new team box score; basketball collector queued. Left alone: Nov 21 Poway-Olympian conflict (app 58, MaxPreps 63)

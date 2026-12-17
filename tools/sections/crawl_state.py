@@ -477,10 +477,10 @@ def stall_guard(minutes=30, tries=3):
 
     class Out:
         def __init__(self, f):
-            self.f, self.t = f, time.time()
+            self.f, self.t = f, time.monotonic()
 
         def write(self, x):
-            self.t = time.time(); return self.f.write(x)
+            self.t = time.monotonic(); return self.f.write(x)
 
         def __getattr__(self, k):
             return getattr(self.f, k)
@@ -490,7 +490,7 @@ def stall_guard(minutes=30, tries=3):
     def watch():
         while True:
             time.sleep(min(60, minutes * 30))
-            if time.time() - out.t > minutes * 60:
+            if time.monotonic() - out.t > minutes * 60:
                 if n >= tries:
                     out.f.write('STALL GUARD: no progress for %d min and %d restarts used, giving up\n' % (minutes, n)); out.f.flush(); os._exit(3)
                 out.f.write('STALL GUARD: no progress for %d min, restarting (%d of %d)\n' % (minutes, n + 1, tries)); out.f.flush()

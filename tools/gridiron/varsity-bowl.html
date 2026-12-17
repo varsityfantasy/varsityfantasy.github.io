@@ -9,7 +9,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="bowl-ads.js"></script>
 <script>/* v755: the rosters file carries the app build (?b=) so a phone never keeps an old copy (v753 added every San Diego player) */
 document.write('<script src="vb-data.js?b='+encodeURIComponent(new URLSearchParams(location.search).get('b')||'v755')+'"><\/script>')</script>
-<script>
+<script>/*@file src/01-setup-ratings-career.js*/
+
 'use strict';
 /* Varsity Bowl: a bird's-eye pixel football game in the style of Retro Bowl. You run the offense: pick a play, tap a receiver
    (or flick toward him) to throw, drag to scramble and run, flick to juke, tap to dive. The opponent's drives are simulated.
@@ -262,6 +263,7 @@ function nameTags(){const S=G.pl;let al=1;if(G.phase==='play'&&S)al=clamp((S.sna
   if(star){rect(tx,ty,w,h,'rgba(0,0,0,.55)');rect(tx,ty+h-1,w,1,'#ffc400');txt3(nm,tx+2,ty+1,'#fff');txt3(ov,tx+2+(nm.length+1)*4,ty+1,ovC(o))}
   else{rect(tx,ty,w,h,'rgba(0,0,0,.28)');txt3(nm,tx+2,ty+1,'rgba(255,255,255,.78)')}};
  me.forEach(p=>one(p,true));g.restore()}
+/*@file src/02-plays-state-league.js*/
 /* ---------- plays (route points are offsets in px from the start spot, x forward, y down) ---------- */
 const PS=.70;/* owner Dec 9: players 10% smaller (was .78) */
 /* plays (owner, Nov 19): real concepts with spacing; every receiver finishes in his own part of the field (tools: /tmp check, min 34 px apart) */
@@ -624,6 +626,7 @@ function resetGame(o){o=o||{};if(!o.prac&&!o.nokick&&!o.kitOK&&!o.vs){kitOpen(o)
 function setFD(){G.fd=Math.min(GOAL,G.los+10*YD);G.down=1}
 function toSelect(){const fourth=G.down===4&&!G.nofourth&&!G.prac;G.nofourth=false;camT=G.los-170;P=null;fx=[];if(fourth){G.phase='fourth';return}choosePlay(G.prac&&PBT?PBT:pbAuto(G.curPlay))}
 
+/*@file src/03-field-players.js*/
 /* ---------- field ---------- */
 function drawField(){
  g.fillStyle='#000';g.fillRect(0,0,W,H);
@@ -946,6 +949,7 @@ function dbDrawSign(){const A=G&&G.aud2;if(!A||A.l<=0||!A.p)return;const u=1-A.l
 const covOn=()=>SET.cov!==false;/* Settings: SHOW THEIR COVERAGE */
 /* DB-END */
 
+/*@file src/04-play-setup-returns-moves.js*/
 /* ---------- play setup ---------- */
 /* owner Nov 28: line tightened (17 px apart, was 24) so receivers have room; TE, slot and DL moved to match */
 function setupPlay(pl){
@@ -1268,6 +1272,7 @@ function drawPT(){for(const q of PT){const sx=Math.round(q.x-camX),sy=Math.round
   if(q.ring){const r=(1-a)*20+4;g.strokeStyle='rgba(255,236,170,'+a.toFixed(2)+')';g.lineWidth=2;g.beginPath();g.ellipse(sx+.5,sy+.5,r,r*.6,0,0,7);g.stroke();continue}
   if(q.star){const r=6+(1-a)*6;g.fillStyle='rgba(255,255,255,'+a.toFixed(2)+')';g.beginPath();for(let i=0;i<8;i++){const an=i/8*6.283,rr=i%2?r*.35:r;g.lineTo(sx+Math.cos(an)*rr,sy+Math.sin(an)*rr)}g.closePath();g.fill();continue}
   g.globalAlpha=a;g.fillStyle=q.c;g.fillRect(sx,sy,q.s,q.s);g.globalAlpha=1}}
+/*@file src/05-jump-ball-play-end-4th-down.js*/
 /* ================= owner Nov 27: jump ball ================= */
 /* a deep ball (0.9 s+ in the air) with a defender near where it comes down goes to slow motion. A marker sweeps a bar; tap with it in the green.
    The green is wider for a better JUMP BALL rating. Green: good chance he catches it. Anything else (or no tap): 25% interception, 75% broken up */
@@ -1668,6 +1673,7 @@ function fgSettle(acc){const dist=fgDist();G.kn=(G.kn||0)+1;let p=.99-(.0175-.00
  const from=G.los,to=FL-16;G.phase='kick';G.kick={kind:'fg',from,to,t:-.55,T:1.5,h:44,ok,lab:ok?'FIELD GOAL IS GOOD! +3':'NO GOOD',dist:dist};if(ok){const k=G.kick;k.to=GPX+90;k.T=1.2;fgArc(k,1+.5*clamp(1-(dist-25)/30,0,1))}
  G.kick.after=()=>{if(ok){G.score[0]+=3;startOpp(25,'KICKOFF')}else{startOpp(fgMissYl(G.los),'MISSED FG')}};burn(6)}
 
+/*@file src/06-opp-drive-input-screens.js*/
 /* ---------- the opponent's drive (simulated) ---------- */
 /* the opponent's drive, play by play: returns {n plays, yds, key: highlight rows [{dd,txt,c}]} that end in the given outcome */
 const shortN=n=>{n=String(n||'').trim();const p=n.split(/\s+/);return (p.length>1?p[0][0]+'. '+p.slice(1).join(' '):n).toUpperCase().slice(0,16)};
@@ -1966,6 +1972,7 @@ function homeTile(x,y,w,h,c,fn,icon,label,sub,tag){btns.push({x,y,w,h,fn});
  txt(label,x+w/2,y+d+h-27,ink,2,'c',true);
  if(tag){const tw2=tw(tag,1)+8;rect(x+w-tw2-4,y+d+5,tw2+2,11,'#000');rect(x+w-tw2-3,y+d+6,tw2,9,ink);txt(tag,x+w-tw2/2-3,y+d+7,c,1,'c',true)}
  if(sub)txt(sub,x+w/2,y+d+h-42,sh(c,-.5),1,'c',true)}
+/*@file src/07-title-intro-1v1-menus.js*/
 /* ---------- INTRO-BEGIN: Friday night lights intro (owner Nov 30, v853). Varsity colors only (navy, gold, white). Tap to skip. ---------- */
 const IN={t0:0,out:null,cr:null,cf:[],fl:[],sh:0,hit:{}};
 function introStart(){IN.t0=performance.now();IN.out=null;IN.cf=[];IN.fl=[];IN.hit={};SCR='intro'}
@@ -2229,6 +2236,7 @@ function teamBanner(tag){
  const sx=W-58,sy=3,sw=50;const ovr=teamOvr();
  for(let r=0;r<46;r++){const ins=r<32?0:Math.round((r-32)*1.75),c=r<2?'#fff3b0':r>42?'#9a6a0c':'#f2c230';rect(sx+ins-1,sy+r,sw-2*ins+2,1,'#000');if(sw-2*ins>2)rect(sx+ins,sy+r,sw-2*ins,1,c)}
  rect(sx,sy-1,sw,1,'#000');rect(sx+3,sy+3,sw-6,1,'#c9930f');txt('OVR',sx+sw/2,sy+6,'#5a3d05',1,'c',true);txt(String(ovr),sx+sw/2,sy+16,'#1a1205',3,'c',true)}
+/*@file src/08-cards-team-lineup.js*/
 /* ---------- player cards (owner Nov 25): the lineup shown as trading cards. Frame colour = rarity, which follows OVR like the app's cards ---------- */
 const RARC={c:'#9fb0cc',u:'#3ddc84',r:'#4c8dff',e:'#b48cff',l:'#ffc23d',m:'#ff4f6d',x:'#7cf3ff'},RNAM={c:'COMMON',u:'UNCOMMON',r:'RARE',e:'EPIC',l:'LEGENDARY',m:'MYTHICAL',x:'IMMORTAL'};
 const RSHT={u:'UNCOM.',x:'IMMORT.',c:'COMMON',r:'RARE',e:'EPIC',l:'LEGEND',m:'MYTHIC'};
@@ -2739,6 +2747,7 @@ function drawPick(){
 addEventListener('pointermove',e=>{if(G||SCR!=='pick'||!ptr.down)return;const p=toC(e);if(TS.ly!=null)TS.pk-=p.y-TS.ly;TS.ly=p.y});
 addEventListener('pointerup',()=>{TS.ly=null});addEventListener('pointercancel',()=>{TS.ly=null});
 addEventListener('wheel',e=>{if(!G&&SCR==='pick'){TS.pk+=e.deltaY*.5;e.preventDefault()}},{passive:false});
+/*@file src/09-season-playbook.js*/
 /* ---------- season screen (owner Nov 28): schedule, league table, rankings, bracket, offseason ---------- */
 const SHORT=(s,n)=>String(s).toUpperCase().slice(0,n);
 const recOf=(st,i)=>st.W[i]+'-'+st.L[i];
@@ -2998,6 +3007,7 @@ function drawPBook(){
  /* play calling */
  panel(8,216,W-16,28,'rgba(8,13,24,.94)');txt('AUTO PLAY CALL',16,220,'#f2c230',1,'l');txt(pbMine().length?'PRE-SNAP: TAP PLAYBOOK TO CALL ANY PLAY':'DRAW A PLAY TO USE IT IN GAMES',16,232,'#8fb39a',1,'l',true);
  [['stock','STOCK'],['mix','MIX'],['mine','MY PLAYS']].forEach(([k,l],i)=>{const on=PB.auto===k;btn(W-206+i*66,221,62,18,l,()=>{PB.auto=k;pbSave()},{c:on?'#ffd23f':'#2a3346',tc:on?'#14110a':'#8a93a6'})})}
+/*@file src/10-play-designer-trick-plays.js*/
 /* ---- the designer ---- */
 function drawPDraw(){
  if(!PD){SCR='pbook';return}if(PD.pick&&PD.huddle){drawPDPick();return}const c=PD.c;
@@ -3259,6 +3269,7 @@ function pbDefDraw(B,H){const X=(x,y)=>[Math.round(B.x+(B.los+x)*B.s),Math.round
   for(let k=-3;k<=3;k++){rect(px+k,py+k,2,2,col);rect(px+k,py-k,2,2,col)}
   txt3(d.b?'BLITZ':d.spy?'SPY':d.r.toUpperCase(),px+5,py-8,col)})}
 /*PBK-END*/
+/*@file src/11-settings-star-moves-box-score.js*/
 function drawSelect(){
  /* owner Nov 28: the in-game playbook. MY PLAYS = your drawn plays, STOCK = the built-in ones; calling a play here is free */
  rect(0,14,W,H-14,'rgba(0,0,0,.72)');
@@ -3614,6 +3625,7 @@ function drawBox(B){B=B||{ps:G.ps,score:G.score,n0:TEAMS[0].n,n1:TEAMS[1].n,back
 function drawSBox(){bgPlain();drawBox({ps:SBOX.ps,score:SBOX.score,n0:SBOX.n0,n1:SBOX.n1,sim:SBOX.sim,top:0,backL:'CONTINUE',back:()=>{SBOX=null;SCR='season'}})}
 function drawPause(){rect(0,0,W,H,'rgba(0,0,0,.7)');txt('PAUSED',W/2,70,'#fff',3,'c');txt('TAP TO RESUME',W/2,106,'#cfe8cf',1,'c');btns=[];if(G&&!G.vs&&!G.prac&&!G.over)btn(W/2-60,126,120,20,'SIMULATE REST',simRest,{c:'#9fd8ff'});btn(W/2-50,G&&!G.vs&&!G.prac?180:156,100,20,'SETTINGS',()=>{SETOPEN=true},{c:'#9fb7a0'});btn(W/2-70,G&&!G.vs&&!G.prac?206:182,140,20,'STARS + X-FACTORS',()=>{ABI={l:abList(),i:-1,g:true,p:true}},{c:'#ff9a4a',tc:'#14110a'});btn(W/2-50,G&&!G.vs&&!G.prac?154:130,100,20,'QUIT GAME',()=>{paused=false;const vs=G&&G.vs;if(vs)vTx({k:'bye'});vClose();SCR=G&&G.ssn?'season':vs?'home':'title';G=null},{c:'#ff8b5a'})}
 
+/*@file src/12-main-loop-messages.js*/
 /* ---------- main loop ---------- */
 let last=performance.now();
 /* owner Dec 8: the play clock only runs while you are on the game: it stops when the page is hidden or another window/app has focus (the app forwards keys from its own page, so its focus counts too) */

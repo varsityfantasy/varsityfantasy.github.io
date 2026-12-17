@@ -11,14 +11,15 @@ git pull --rebase --autostash
 [[ -n "$NO_SMOKE" ]] || tools/preview/smoke.py   # click-through of both sports; NO_SMOKE=1 to skip
 python3 tools/ovr/bump.py
 python3 tools/make_basketball.py
+python3 tools/gridiron/build_bowl.py   # Bowl: tools/gridiron/bowl.html + src/*.js -> varsity-bowl.html
 python3 tools/preview/check_syntax.py
 [[ $(wc -c < sw.js) -gt 0 ]] || { echo 'sw.js is empty'; exit 1; }
-for f in basketball.html tools/make_basketball.py sw.js index.html app.html; do
+for f in basketball.html tools/make_basketball.py sw.js index.html app.html tools/gridiron/varsity-bowl.html; do
   if grep -q '^<<<<<<<' "$f"; then echo "conflict marker in $f"; exit 1; fi
 done
 V=$(grep -o 'varsity-v[0-9]*' sw.js | head -1 | sed 's/varsity-v//')
 echo "- v$V: $MSG" >> docs/HISTORY.md
-git add sw.js index.html app.html basketball.html docs/HISTORY.md "$@"
+git add sw.js index.html app.html basketball.html docs/HISTORY.md tools/gridiron/varsity-bowl.html tools/gridiron/bowl.html tools/gridiron/src "$@"
 git commit -q -m "v$V: $MSG" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 git pull --rebase --autostash
 git push -q

@@ -34,6 +34,17 @@ for f in files:
         out.append('## %s (%d KB)' % (f, kb))
         out.append('classes: ' + ', '.join('.%s* (%d)' % (k, n) for k, n in pre.most_common(14)))
     out.append('')
+# Varsity Bowl: tools/gridiron/bowl.html (shell) + src/*.js, built into varsity-bowl.html by tools/gridiron/build_bowl.py
+bsrc = os.path.join(ROOT, 'tools', 'gridiron', 'src')
+if os.path.isdir(bsrc):
+    out += ['# Varsity Bowl (tools/gridiron/src/)', '',
+            'Edit these (and tools/gridiron/bowl.html for CSS/HTML), never varsity-bowl.html; `python3 tools/gridiron/build_bowl.py` rebuilds it (ship.sh does too).', '']
+    for f in sorted(os.listdir(bsrc)):
+        if not f.endswith('.js'):
+            continue
+        s = open(os.path.join(bsrc, f), encoding='utf-8').read()
+        names = [a or b for a, b in re.findall(r'^(?:async\s+)?function\s*\*?\s*([\w$]+)|^(?:const|let|var)\s+([\w$]+)\s*=', s, re.M)]
+        out += ['## tools/gridiron/src/%s (%d KB)' % (f, round(len(s.encode('utf-8')) / 1024)), ', '.join(names), '']
 p = os.path.join(ROOT, 'docs', 'CODEMAP.md'); new = '\n'.join(out)
 if not os.path.exists(p) or open(p, encoding='utf-8').read() != new:   # write only when it changed
     open(p, 'w', encoding='utf-8').write(new)

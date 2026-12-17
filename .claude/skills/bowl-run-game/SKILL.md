@@ -3,7 +3,7 @@ name: bowl-run-game
 description: Edit Varsity Bowl rushing: scramble, handoff, runs, tackles, jukes, two-back handoffs.
 ---
 
-# Run game map (varsity-bowl.html)
+# Run game map (tools/gridiron/src/*.js: find names in docs/CODEMAP.md)
 - Scramble: `scramble()`; speed `(60+32*q.spd)*SPD*.8`, immunity .35 s, defenders react `S.t+.12` (nerfed v925; owner may retune).
 - Handoff: `S.hoT` = .3 s (.55 draw); handoff block in update sets `S.handed`, `S.carrier=S.bc`, defenders' `d.fr` free times. `S.bc=P[pl.bc||'rb']`.
 - Runs: `RUNS` built from `base` rows (id, name, route, tr, formations, mirror); `pickRun(fm,bk,notId)`; a second back (`bk='te'`) carries on his own run and the RB leads.

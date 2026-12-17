@@ -237,3 +237,43 @@ lgCmLineup
 ## js/95-draft-night.js (7 KB)
 _---------- draft night: sounds, the pick announcement, the clock and autopick ----------_
 (no top-level names)
+
+# Varsity Bowl (tools/gridiron/src/)
+
+Edit these (and tools/gridiron/bowl.html for CSS/HTML), never varsity-bowl.html; `python3 tools/gridiron/build_bowl.py` rebuilds it (ship.sh does too).
+
+## tools/gridiron/src/01-setup-ratings-career.js (33 KB)
+W, YD, HL, rnd, A, RUNT, RUN_PUR, SPD, pick, FONT, drawStr, tw, txt, txtR, rect, sh, lum, line, RCOL, routeDraw, arrow, AC, sfx, CFG, LVL, rosOl, ini, VBD, STANDALONE, AMIN, AT, ALAB, SPEC, specVal, elusOf, starsOf, drawStars, JOKE_AT, jokeAt, specAt, SS_OVR, ABIL, abSlot, abT, abOf, zk, hasSS, zoneOn, zoneAdd, zoneOut, ssPop, abBadge, grp, PRE, fit, natAt, BKEY, loadJ, saveJ, nmS, FILLN, CRK, tid, car, carSave, FAC, FMAX, trCP, atTot, morOf, morAdd, injOf, carMod, buildOk, ovrOf, getAt, scAb, mkEnt, NEED, sideOf, autoKeys, buildRoster, QMB, LKEY, luCap, fullPool, defKeys, curLineup, setLineup, schoolList, schoolPool, SAMPLE_TEAM, demoPool, schOv, applyTeam, F3, tw3, txt3, lastNm, ovC, psLine, nameTags
+
+## tools/gridiron/src/02-plays-state-league.js (41 KB)
+PS, PLAYS, randPass, RUNS, pickRun, RK, SCR, TEAMS, SSK, SS, ssLoad, ssSave, oppObj, DIVN, WIX, wdIx, wdMe, lgK, lgLab, wdAl, wdR, wdLgs, wdSimG, wdY1, wdFill, wdGen, wdAdvance, WC, wdStand, wdFields, brMake, brOpen, brLast, brSimRound, brClose, brFull, brRN, brRNS, wdEndReg, wdProj, wdNext, mySchool, ssSlots, ssBuild, ssNew, ssNextYear, ssIdx, ssReg, ssWins, ssLoss, ssOpp, simScore, _ro, simOppO, simPS, hashS, CHAL, CH_CP, ssChal, ssRiv, simMe, ssCareer, pnm, pressQ, pressAns, drawPress, drawFac, SBOX, ssLk, ssSimOne, ssSim, ssSimAll, simRest, ssPlay, wdMyRes, wdPoNext, wdFinish, ssAfter, KIT, KIT_N, kitOpts, kitCols, kitKey, kitOpen, kitJersey, drawKit, teamCols, SKIN, setQ, mkP, resetGame, setFD, toSelect
+
+## tools/gridiron/src/03-field-players.js (30 KB)
+drawField, ezc, drawFlip, OUTL, parts, drawPlayer, withPS, drawBody, helmetR, kickAng, kickBody, drawPlayer0, fball, star, DIQ, dbNew, dbIQ, dbT, dbSnap, dbThrow, dbScr, dbEnd, dbSave, dbPlan, dbCov, dbApply, dbMove, COVN, SHT, dbHeavy, dbReadForm, dbShiftTarget, dbShiftGo, dbShiftTick, dbTell, dbDrawUnder, dbDrawSign, covOn
+
+## tools/gridiron/src/04-play-setup-returns-moves.js (37 KB)
+setupPlay, startReturn, koStep, blockStep, retStep, retEnd, ptrDir, moveTo, carrierMove, afterMove, juke, dive, elOf, jkOf, truckAny, special, spin, hurdle, truck, truckHit, qv, busy, alive, crowd, secOf, thr, blunder, canMove, mvTimers, stiffArm, cutback, deadLeg, deadBurst, jumpCut, pitch, flick, moveStep, tackleFx, runInStep, tkStep, flyStep, PT, dust, grass, burst, stepPT, drawPT
+
+## tools/gridiron/src/05-jump-ball-play-end-4th-down.js (48 KB)
+jbCheck, jbStep, jbTap, drawJB, scramble, throwAt, throwTo, predict, resolveCatch, runRoute, stepPlay, rcSep, tackles, pickStep, stepDef, stepAnim, RUNOFF, burn, qtrEnd, ordn, endPlay, psTo, PSX, psAdd, posL, afterTd, Q0y, kq, kTire, xpKick, xpTwo, halftime, fgDist, puSim, doPunt, KOT, koStart, koPick, koTap, koRes, drawKO, fgMissYl, fgMaxR, doFG, KBLK0, fgTap, kAb, fgArc, aimZone, fgResolve, fgSettle
+
+## tools/gridiron/src/06-opp-drive-input-screens.js (33 KB)
+shortN, ordS, ylS, OPPX, oppSim, oppAb, oppZones, startOpp, oppApply, oppOnside, oppOnsideKick, startOT, toFinal, ptr, lay, layout, toC, hitBtn, up, ptrFree, gesture, MAXTHROW, aimInfo, advance, snap, onKey, btn, panel, draw, GPX, goalpost, drawWorld, drawZones, drawHUD, PXH, homeTile
+
+## tools/gridiron/src/07-title-intro-1v1-menus.js (28 KB)
+IN, introStart, introEnd, ib, IN_ON, ieo, inBank, inCrowd, drawIntro, qmGo, drawQm, drawHome, NETV, VQ, vHello, vTx, vClose, vLib, vOpen, vMsg, vsSync, startVersus, vsHandoff, vsReceive, vsHalf, spBall, spSend, spIn, spV, drawSpec, drawWait, drawGone, bgV, drawV1, drawV1Host, drawV1Join, PX, GSTAR, pxi, pxw, tile, teamBanner
+
+## tools/gridiron/src/08-cards-team-lineup.js (58 KB)
+RARC, RSHT, rOf, HELM, posCol, pcard, lineupRows, TPG, drawTitle, TS, top18, teamOvr, setMode, rawAt, trainAdj, _mb, menuBg, LGI, lgKey, lgo, bgHero, logo, bgPlain, drawTeam, LU, CW, LUF, luEnt, luSlot, chip, luMove, luDrop, lineUp, drawLcmp, luSay, luPut, lineBack, luTabs, trainBoost, drawTrain, DRK, DR, drToday, drSave, drPut, ADMIN, drUsed, drTier, drPos, dc, dpl, drField, drRep, drEnd, DRL, drD, drOpen, drStart, drStep, drFinish, drawDrill, drUp, drawLineup, luOpen, drawPick
+
+## tools/gridiron/src/09-season-playbook.js (34 KB)
+SHORT, recOf, ssTab, tabSched, tabLeague, RS, tabRank, tabBrkt, RDN2, drawSeason, drawOff, PBK, PB, pbSave, PBL, PBF, OLK, PBF0, mir, PBFM, PBFN, pbForm, PBQO, PBQB, isBk, PBN1, pbName, pbPlay, PBTRS, PBTRD, PBMO, pbMoP, PBQM, pbR, PBPX, pbRoutePts, pbAt, pbProj, pbPP, pbMesh, pbMeshRt, pbMoE, pbMine, pbAuto, PBQ, PBQR, PD, pdOpen, pdPush, pdMsg, PBB, pbStart, pbSide, pbBoard, pbBlk, pbO, pbAlong, pdBoardB, pdAbs, drawPBook
+
+## tools/gridiron/src/10-play-designer-trick-plays.js (36 KB)
+drawPDraw, PBT, pdValid, pdSave, pdFlip, pdTrick, pdAnimDraw, pdNear, pdIn, pdUp, pbSimplify, PBTOSS, PBTRN, tossTo, giveBall, biteK, moStep, moDef, lockMove, protPt, bkStep, trickStep, PBH, pbHuddle, pbHuddleEnd, pdLoadPlay, pbHuddleKick, pdPickOpen, drawPDPick, covBeats, pbDefDraw
+
+## tools/gridiron/src/11-settings-star-moves-box-score.js (42 KB)
+drawSelect, choosePlay, drawFourth, drawPresnap, SET, setLvl, setSave, MOVES, STARMV, STAR_OVR, mvStars, drawCarMoves, MKP, starRow, drawMovesKey, ABI, abList, abOpen, abZ, drawAbi, drawSettings, SETRST, drawPlayUI, drawResult, drawXP, drawOpp, koSm, drawKickoff, drawKick, drawMeter, drawBanner, drawFinal, finCont, drawBox, drawSBox, drawPause
+
+## tools/gridiron/src/12-main-loop-messages.js (43 KB)
+last, vbAway, RP, rpOk, rpPending, rpSnap, rpRec, rpStart, rpEnd, rpApply, rpTick, rpDraw, update, GI, VI, viPrep, viRdy, viM3, viFrame, viDraw, VI_VS, VI_FS, viGL, viInv, viGLDraw, viNm, viCut, VIF, viEzDraw, viLogo, viPaint, FEZ, fezGet, VI_CSS, viHx, viCrest, viApp, VIK, viCid, viKey, viAppCss, viRar, viCard, viMap, viTop3, viOvr, viWeek, viCol, viStart, viAn, viPreview, viTap, vsRdy, vsReady, vsGo, viTick, viEnd, giStart, frame, stepDef2, VB_FIX, vbReset, vbFix, q

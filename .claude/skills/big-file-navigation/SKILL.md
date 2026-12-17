@@ -10,6 +10,6 @@ description: How to find things in Varsity cheaply (app code split into css/ + j
 - NEVER cat/print/Read whole: basketball.html (generated), stats.js, games.js, ovr.js, logos.js, cardfonts.css, docs/HISTORY.md, docs/NOTES.md.
 - Read a range: `sed -n 'a,bp' file | cut -c1-300`. Some CSS lines are very long: always cut.
 - History: `grep -n "v9[0-9][0-9]\|keyword" docs/HISTORY.md | head`; older: `grep -rn keyword docs/history/`. Rules/background: `grep -n "^## " docs/NOTES.md` then read ONE section.
-- Bowl: `tools/gridiron/varsity-bowl.html` (3,600 lines): grep function names, read ~20-40 lines.
+- Bowl: edit `tools/gridiron/src/*.js` (12 files, 30-60 KB) + `tools/gridiron/bowl.html` (CSS/HTML); `varsity-bowl.html` is BUILT from them by `tools/gridiron/build_bowl.py` (ship.sh runs it). Find a name in docs/CODEMAP.md, then grep that file and read ~20-40 lines.
 - Start of any session: read CLAUDE.md and docs/HANDOVER.md only.
 - Test once. Short replies.

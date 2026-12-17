@@ -1,6 +1,6 @@
 ---
 name: bowl-qa-harness
-description: Test the Varsity Bowl in a real browser with the saved Playwright harness and stress scripts. Use after any change to tools/gridiron/varsity-bowl.html.
+description: Test the Varsity Bowl in a real browser with the saved Playwright harness and stress scripts. Use after any change to the Bowl (tools/gridiron/src/*.js or bowl.html; build first with tools/gridiron/build_bowl.py).
 ---
 
 # Bowl QA

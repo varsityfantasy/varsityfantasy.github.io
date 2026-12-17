@@ -352,3 +352,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1155: Varsity Bowl Play-page card: stadium banner like the minigames, big OVR digits
 - v1156: Bowl card: split-color matchup with giant OVR numerals
 - v1160: Daily scores: 84 San Diego basketball finals (MaxPreps section data and High School On SI), 106 new team box scores. Left alone: Nov 21 Poway-Olympian conflict (app 58, MaxPreps data 63).
+- v1166: Bowl: new pixel-art players (retro look, owner-picked helmet 3, smaller helmet, players 10% smaller); every pose: run cycle, throw, catch, dive, tackle, stance, kneel, kicker, holder, truck, hurdle, spin. Hitboxes and gameplay unchanged

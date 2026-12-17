@@ -235,6 +235,7 @@ class Fetcher:
 
     def get(self, url):
         """Like _open but without the shared pacing: for parallel workers that pace themselves (players.py). Dropped connections are retried."""
+        url = urllib.parse.quote(url, safe=':/?&=%#+,;@!~*\'()')   # MaxPreps urls can hold an en dash
         req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'text/html', 'Accept-Encoding': 'identity'})
         for wait in (15, 60, 180, 600, None):
             try:

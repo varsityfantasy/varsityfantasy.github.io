@@ -168,7 +168,6 @@ function slotGridHTML(g,ids){const N=ids.length,by=slotClaims(g,ids),mine=Object
         :`<button class="dslot open" data-act="drSlot" data-n="${n}" aria-label="Take pick ${n}"><i>${n}</i><span>Open</span></button>`}).join('')}</div>
     ${(()=>{const left=ids.filter(u=>!Object.values(by).includes(u));return left.length?`<p class="dslot-left"><span>Still choosing:</span> ${left.map(u=>esc(u===ME.uid?'You':nm(u))).join(', ')}</p>`:''})()}
     <p class="pd-note">Open spots are filled at random when the draft starts.</p>`}
-const R_TXT=g=>`${draftRounds(g)} rounds in snake order: the last pick of a round picks first in the next.`;
 function draftRoomHTML(g){
   const di=draftInfo(g);if(di.status==='off')return '';
   const ids=Object.keys(g.members),own=g.ownerId===ME.uid,R=draftRounds(g);

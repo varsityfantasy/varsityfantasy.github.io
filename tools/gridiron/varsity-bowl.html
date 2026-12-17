@@ -34,7 +34,6 @@ function drawStr(s,x,y,c,sc){g.fillStyle=c;for(let i=0;i<s.length;i++){const gl=
 function tw(s,sc){return String(s).length*6*(sc||1)-(sc||1)}
 function txt(s,x,y,c,sc,al,ns){s=String(s).toUpperCase();sc=sc||1;const w=tw(s,sc);if(al==='c')x-=w/2;else if(al==='r')x-=w;x=Math.round(x);y=Math.round(y);if(!ns)drawStr(s,x+sc,y+sc,'#000',sc);drawStr(s,x,y,c,sc);return w}
 /* text turned on its side (end zones): dir -1 reads bottom to top, +1 top to bottom */
-function txtR(s,x,y,c,sc,dir){s=String(s).toUpperCase();g.fillStyle=c;for(let i=0;i<s.length;i++){const gl=FONT[s[i]];if(!gl)continue;for(let r=0;r<7;r++){const row=gl[r];if(!row)continue;for(let k=0;k<5;k++)if(row&(16>>k)){const a=(i*6+k)*sc;if(dir<0)g.fillRect(Math.round(x+r*sc),Math.round(y-a-sc),sc,sc);else g.fillRect(Math.round(x+(6-r)*sc),Math.round(y+a),sc,sc)}}}}
 const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
 function sh(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,gg=n>>8&255,b=n&255;if(f>=0){r+=(255-r)*f;gg+=(255-gg)*f;b+=(255-b)*f}else{r*=1+f;gg*=1+f;b*=1+f}return'#'+[r,gg,b].map(v=>('0'+Math.round(clamp(v,0,255)).toString(16)).slice(-2)).join('')}
 const lum=hex=>{const n=parseInt(hex.slice(1),16);return((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)};
@@ -60,7 +59,6 @@ let CFG={team:{n:'VARSITY',c1:'#1d4ed8',c2:'#ffffff'},opps:[{n:'RIVALS',c1:'#c81
  ros:{qb:{n:'J.Walker',o:72},rb:{n:'M.Reyes',o:70},wr:[{n:'D.Mills',o:72},{n:'T.Hart',o:68},{n:'K.Lee',o:66}],te:{n:'C.Price',o:64},k:{n:'A.Cruz',o:65},df:64},real:false,ql:150,lvl:1};
 const LVL=[{n:'ROOKIE',o:58},{n:'PRO',o:78},{n:'VARSITY',o:92}];
 const rosOl=()=>70;/* the offensive line is the same for every team */
-const ini=n=>{const p=String(n||'').trim().split(/\s+/);if(p.length>1)return p[0][0]+'.'+p[p.length-1][0];return String(n||'??').replace(/^(.)\.?(.).*$/,'$1.$2')};
 
 
 /* ---------- attributes: each is 40 to 99, and a player's four always average his OVR ----------
@@ -675,7 +673,6 @@ function drawField(){
  /* pylons */
  for(const gx of[EZ,GOAL])for(const gy of[FT-2,FT+FH-1]){rect(gx-camX-2,gy-1,4,5,'#f08a24')}
 }
-function ezc(i){const T=TEAMS[i];return Math.abs(lum(T.e)-lum(T.a))>70?T.a:lum(T.e)>128?'#111':'#fff'}
 function drawFlip(ch,x,y,c,sc,flip){const gl=FONT[ch];if(!gl)return;g.fillStyle=c;for(let r=0;r<7;r++){const row=gl[6-r];if(!row)continue;for(let k=0;k<5;k++)if(row&(1<<k))g.fillRect(Math.round(x)+k*sc,Math.round(y)+r*sc,sc,sc)}}
 
 /* ---------- players ---------- */

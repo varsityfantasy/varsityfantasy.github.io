@@ -59,12 +59,6 @@ function viewSim(){
 /* ---- Against the spread ---- */
 const ATS_PAY=1.91,ATS_K=3;
 const atsOf=u=>((S.picks[u]||{}).ats)||{};
-function spreadFor(g){
-  const R=ridgeRatings(),pin=gDone(g)?null:ODDS_PIN[g.d+'|'+g.h+'|'+g.a],raw=pin!=null?R.s*Math.log(pin/(1-pin)):(R.r[g.h]||0)-(R.r[g.a]||0);   /* v537: a pinned win chance sets the spread too (upcoming games only) */
-  let L=-ATS_K*raw;L=Math.max(-35,Math.min(35,L));
-  L=Math.round(L-.5)+.5;
-  return L;
-}
 function atsResult(b,g){
   if(!g||!gDone(g))return 'open';
   const d=(g.hs-g.as)+(+b.line);

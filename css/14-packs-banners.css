@@ -75,7 +75,7 @@
 .pks.rev .pks-title{visibility:visible;animation:pksTitle .6s cubic-bezier(.2,1.4,.4,1) both}
 .pks.rev.r-m .pks-title{animation:pksTitle .6s cubic-bezier(.2,1.4,.4,1) both,pksRb 2s linear infinite}
 @keyframes pksTitle{from{opacity:0;transform:scale(2.4) translateY(-20px)}to{opacity:1;transform:none}}
-.pks-sub{font-weight:800;font-size:1.05rem;color:#fff;text-align:center;opacity:0;max-width:90vw}.pks.rev .pks-sub{animation:pksFade .5s .35s both}
+
 .pks-hint{margin:2px 0 0;color:var(--muted,#98A8BA);font-size:.8rem;opacity:0}.pks.rdy .pks-hint{animation:pksFade .5s both}
 @keyframes pksFade{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pks,.pks-stage,.pks-in3,.pks-ring,.pks-rays,.pks::after,.pks-title{animation:none!important}.pks{opacity:1}.pks-stage{opacity:1;transform:scale(var(--ss,1.8))}}

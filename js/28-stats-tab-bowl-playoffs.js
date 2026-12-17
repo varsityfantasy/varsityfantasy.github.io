@@ -1,4 +1,3 @@
-const t2Where=()=>UI.school!=='ALL'?'at '+UI.school:'in '+(UI.psec==='ALL'?STATES[curSt('ALL')]:SECTIONS[UI.psec]?SECTIONS[UI.psec].name:'the section');
 /* v974 (owner): Players tab gets its tags back: champion ring (CHRING), Player of the Week chip, the card's overall (ovrOf; none when a player has no overall, e.g. 6/8/9-man),
    a green mark on the 5 'On the rise' players (the same 5 as the Stats tab), metal colours on ranks 1-3 */
 const t2Ov=p=>{const o=UI.rank==='ovr'?0:ovrOf(p.key);return o?`<em class="t2-ov${o>=99?' club':''}" title="Overall ${o}">${o}<i>OVR</i></em>`:''};

@@ -582,7 +582,6 @@ def transform(s, mp, games, seeds, teams, prior):
     s = rep(s, "Build your team opens once players have at least 2 games of stats.", "Build your team opens once the season is underway (it starts Nov 14) and players have at least 2 games of stats.")
     s = rep(s, "const CAP=70,CAP_FULL=140;", "const CAP=60,CAP_FULL=90;")
     s = rep(s, "const ATS_PAY=1.91,ATS_K=3;", "const ATS_PAY=1.91,ATS_K=2.2;")
-    s = rep(s, "L=Math.max(-35,Math.min(35,L));", "L=Math.max(-25,Math.min(25,L));")
 
 
     # --- lineups ------------------------------------------------------------------------------------------------

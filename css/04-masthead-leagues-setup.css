@@ -416,7 +416,7 @@ html.dx-on #toast.top{top:auto!important;bottom:calc(190px + env(safe-area-inset
 .pd-when{display:flex;gap:8px;align-items:center}
 .pd-when input{flex:1;min-width:0;height:40px;padding:0 10px;border:0;border-radius:10px;background:var(--surface2);color:var(--ink);font:500 15px var(--f-body);color-scheme:dark}
 .pd-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
-.pd-go .fld{margin:0 0 12px}
+
 .pd-dr .ro-edit{margin-top:10px}
 .pd-bd summary{cursor:pointer;font:700 15px var(--f-body)}
 .pd-snd{margin-top:12px}
@@ -462,7 +462,7 @@ html.dx-on #toast.top{top:auto!important;bottom:calc(190px + env(safe-area-inset
 .pdx-set>summary{padding:13px 16px;font:800 15px/1 var(--f-display);text-transform:uppercase;letter-spacing:.03em;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
 .pdx-set>summary::-webkit-details-marker{display:none}.pdx-set>summary::after{content:'+';color:var(--muted)}.pdx-set[open]>summary::after{content:'−'}
 .pdx-set>*:not(summary){margin:0 16px 14px}.pdx-set .fld{display:block}.pdx-set .fld>span,.pdx-lb{display:block;font:500 12px/1 var(--f-body);color:var(--muted);margin-bottom:6px}
-.pdx-set select{width:100%;height:40px;border:0;border-radius:10px;background:var(--surface2);color:var(--ink);padding:0 10px;font:500 15px var(--f-body)}
+.pdx-set select{width:100%;height:40px;border-radius:10px;padding:0 10px;font:500 15px var(--f-body)}
 /* commissioner league notice (Dec 9) */
 .lg-note{border-color:var(--accent);padding:12px 14px;margin-bottom:12px}
 .lg-note b{font-family:var(--f-display);text-transform:uppercase;font-size:14px;color:var(--accent)}

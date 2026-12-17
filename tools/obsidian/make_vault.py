@@ -47,7 +47,7 @@ DOCS = [   # note name, what it is, group
     ('ROUTING', 'Which agent fixes which problem', 'Read first'), ('SCORES_TASK', 'Daily scores scheduled task', 'Background'),
     ('basketball', 'Generated from index.html, never edit', 'Big files'), ('games', 'Schedules', 'Big files'),
     ('index', 'The football app users load: one file GENERATED (since v993) from app.html (21 KB shell) + css/ + js/. Edit those: see [[App shell (app.html)]] and the **5 Code map** canvas.', 'Big files'), ('ovr', 'Player overalls (generated)', 'Big files'),
-    ('stats', 'Football box-score stats', 'Big files'), ('varsity-bowl', 'The Varsity Bowl game', 'Big files'),
+    ('stats', 'Football box-score stats', 'Big files'), ('varsity-bowl', 'The Varsity Bowl game: one file BUILT by tools/gridiron/build_bowl.py from tools/gridiron/bowl.html (CSS/HTML) + tools/gridiron/src/*.js (12 game-code files, split Dec 16). Edit those, never this file; docs/CODEMAP.md lists which file holds each function.', 'Big files'),
 ]
 FILE_OF = {'API': 'docs/API.md', 'DOCMAP': 'docs/DOCMAP.md', 'HANDOVER': 'docs/HANDOVER.md', 'HISTORY': 'docs/HISTORY.md',
            'NOTES': 'docs/NOTES.md', 'ROUTING': 'docs/ROUTING.md', 'SCORES_TASK': 'docs/SCORES_TASK.md', 'CLAUDE': 'CLAUDE.md',

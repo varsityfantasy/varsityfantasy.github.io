@@ -107,7 +107,7 @@ tr.dim td{color:var(--muted)}
 /* v1004 tour: fixed-size card (never jumps between steps), one big picture, one line */
 .tut-v2{height:min(500px,calc(100dvh - 32px));justify-content:flex-start;gap:12px;padding:22px 22px 20px;overflow:hidden}
 .tut-pic{flex:0 0 210px;width:100%;display:grid;place-items:center;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#1A3466 0%,#0B1730 60%,#050C1A 100%);border:1px solid var(--line);overflow:hidden;position:relative}
-.tut-v2 h2{margin:4px 0 0;font:900 2rem/1 var(--f-display)!important;text-transform:uppercase;font-style:italic;letter-spacing:.01em}
+.tut-v2 h2{margin:4px 0 0;font:900 2rem/1 var(--f-display)!important;text-transform:uppercase;}
 .tut-l{margin:0;color:var(--muted);font-size:1rem;line-height:1.45;max-width:34ch}.tut-l b{color:var(--ink)}
 .tut-v2 .tut-dots{margin-top:auto}
 .tut-v2 .tut-btns .btn.ghost{flex:0 1 110px}
@@ -277,8 +277,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 
 /* OVR badge on the podium: golden like everywhere else, but top 3 get a dark chip with a moving gold-foil border, glow and shine so it stands out on gold/silver/bronze; #1 is bigger */
 
-@keyframes ovrFoil{to{background-position:0 0,300% 0}}
-@keyframes ovrShine{0%,55%{left:-60%}100%{left:130%}}
+
+
 .row:not(.hd):nth-child(even){background:color-mix(in srgb,var(--surface2) 62%,var(--surface))}
 .row:not(.hd):hover{background:var(--tint)}
 .rk{color:color-mix(in srgb,var(--muted) 75%,#2C83BC)}
@@ -421,7 +421,7 @@ select option{background:#0B1730;color:#EAF0F8}
 .tut-v2{background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 48px rgba(0,0,0,.55)}
 .tut-v2 .tut-pic{background:var(--bg);border:1px solid var(--line)}
 .tut-v2 h2{font-style:normal}
-.tut-v2 .tut-btns .btn.ghost{background:none;border:0;box-shadow:none;color:var(--muted)}
+.tut-v2 .tut-btns .btn.ghost{background:none;color:var(--muted)}
 .tg-pts{width:100%;padding:0 18px}
 .tg-who{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .tg-who b{font:800 20px/1 var(--f-display);text-transform:uppercase}.tg-who small{font:500 12px/1.2 var(--f-body);color:var(--muted)}
@@ -480,12 +480,12 @@ select option{background:#0B1730;color:#EAF0F8}
 .tg-earn>div{display:flex;justify-content:space-between;align-items:center;padding:15px 2px}.tg-earn>div+div{border-top:1px solid var(--line)}
 .tg-earn span{display:flex;flex-direction:column;gap:4px}.tg-earn b{font:800 22px/1 var(--f-display);text-transform:uppercase}
 /* packs -> card -> bowl */
-.tg-flow{display:flex;align-items:center;justify-content:center;gap:8px}.tg-flow>i{font-style:normal;color:var(--muted);font:800 20px var(--f-display)}
-.tg-pack{width:78px;height:108px;border-radius:10px;background:repeating-linear-gradient(135deg,#0F1E3B 0 10px,#142748 10px 20px);border:2px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tg-flow{display:flex;align-items:center;justify-content:center;}.tg-flow>i{font-style:normal;color:var(--muted);font:800 20px var(--f-display)}
+.tg-pack{border-radius:10px;background:repeating-linear-gradient(135deg,#0F1E3B 0 10px,#142748 10px 20px);border:2px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .tg-pack b{font:900 34px/1 var(--f-display);color:var(--accent)}.tg-pack small,.tg-bowl small,.tg-card small{font:700 10px/1 var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.tg-card{width:96px;height:132px;border-radius:12px;background:var(--surface);border:2px solid var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center}
+.tg-card{border-radius:12px;background:var(--surface);border:2px solid var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center}
 .tg-card small{color:var(--rc)}.tg-card b{font:900 44px/.9 var(--f-display)}.tg-card span{font:800 12px/1.05 var(--f-display);text-transform:uppercase}
-.tg-bowl{width:84px;height:108px;border-radius:10px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tg-bowl{border-radius:10px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .tg-bowl b{font:900 36px/.9 var(--f-display);display:flex;flex-direction:column;align-items:center}.tg-bowl b i{font:800 14px/1 var(--f-display);font-style:normal;color:var(--pos);margin-top:4px}
 /* tabs legend */
 .tg-tabs{display:flex;flex-direction:column}
@@ -493,11 +493,11 @@ select option{background:#0B1730;color:#EAF0F8}
 .tg-ti svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tg-tab b{font:800 19px/1 var(--f-display);text-transform:uppercase}
 /* invite */
-.tg-inv{display:flex;flex-direction:column;align-items:center;gap:10px}.tg-inv b{display:flex;align-items:center;gap:10px;font:900 72px/.9 var(--f-display);color:var(--accent)}.tg-inv b svg,.tg-inv b img{width:58px;height:58px}
+.tg-inv{display:flex;flex-direction:column;align-items:center;gap:10px}.tg-inv b{display:flex;align-items:center;gap:10px;font:900 72px/.9 var(--f-display);color:var(--accent)}
 .tg-inv small{font:500 15px/1.2 var(--f-body);color:var(--muted)}
 @media (max-height:700px){.tg-txt h2{font-size:32px}.tg-art{padding:10px 0}.tg-pk{padding:10px 12px}}
 .tg-skip:focus{outline:none}.tg-skip:focus-visible{outline:2px solid var(--bar)}
-.tg-flow{gap:10px}.tg-pack{width:96px;height:134px}.tg-pack b{font-size:44px}
+.tg-pack{width:96px;height:134px}.tg-pack b{font-size:44px}
 .tg-card{width:124px;height:170px;border-width:2.5px;box-shadow:0 0 0 4px rgba(180,140,255,.12)}.tg-card b{font-size:60px}.tg-card span{font-size:14px}
 .tg-bowl{width:100px;height:134px}.tg-bowl b{font-size:46px}.tg-inv b svg,.tg-inv b img{width:48px;height:48px}
 /* v1042 draft room + real cards in the guide */

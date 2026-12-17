@@ -76,7 +76,6 @@ function earned(u){
 }
 function tokRows(){const ids=new Set(Object.keys(S.picks).filter(u=>S.profiles[u]));if(ME.uid&&ME.mode!=='guest')ids.add(ME.uid);
   return [...ids].filter(u=>!/^\s*ari\s+borkar\s*$/i.test((S.profiles[u]||{}).name||'')).map(u=>({u,t:earned(u),b:bank(u)})).sort((a,b)=>b.t-a.t||b.b-a.b)}
-const tokBoard=()=>mgBoard('Token leaderboard',tokRows().map(x=>({u:x.u,h:`<span class="tk-v"><b>${x.t.toLocaleString()}</b><small>${x.b.toLocaleString()} now</small></span>`})),'No one is on the board yet.','Ranked by total tokens earned · “now” is what they have today');
 /* v1014 (owner: make the token leaderboard nicer): Play tab board. Top 3 on a podium, then the next ranks, your own row always shown. */
 function tokBoardHub(){const R=tokRows().filter(x=>x.t>0||x.u===ME.uid);if(!R.length)return '';
   const N=Math.min(R.length,8+10*(+UI.mgN||0)),meI=R.findIndex(x=>x.u===ME.uid),sn=u=>{const p=String(nm(u)||'Player').trim().split(/\s+/);return esc(p[0]+(p[1]?' '+p[1][0]+'.':''))};

@@ -14,7 +14,7 @@
 .me5 .me-pos{gap:6px;margin-top:8px}
 .me5 .me-two{font:700 11px/1 var(--f-body);letter-spacing:.06em;color:var(--muted);margin-right:0}
 .me5 .me-pp{font:800 14px/1 var(--f-display);letter-spacing:.04em;padding:5px 10px 4px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--ink);min-height:0}
-.me5 .me-pp.on,.me5 .me-pp[aria-pressed=true]{background:#2F6BFF;border-color:#2F6BFF;color:#fff}
+
 .me5-edit{align-self:flex-start;flex:none;height:32px;padding:0 14px;border:0;border-radius:16px;background:var(--surface2);color:var(--ink);font:500 13px/1 var(--f-body);cursor:pointer}
 .me5-edit:focus-visible,.me5-row:focus-visible,.me5-more:focus-visible,.me5-save:focus-visible,.me5-cta:focus-visible{outline:2px solid #2F6BFF;outline-offset:2px}
 .me5-pc .pform{margin:14px 0 2px}
@@ -43,7 +43,7 @@
 .me5-tools .fld:has(.chips)>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .me5-tools .chips{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;padding:3px;border-radius:12px;background:var(--surface)}
 .me5-tools .chip{min-width:0;min-height:34px;padding:0 4px!important;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--muted);font-size:13px!important;letter-spacing:.04em!important;white-space:nowrap;justify-content:center}
-.me5-tools .chip[aria-pressed=true]{background:#2F6BFF;color:#fff;box-shadow:none}
+.me5-tools .chip[aria-pressed=true]{box-shadow:none}
 .me5 .rk-pv{max-width:340px;margin:0 auto}
 .me5 .rk-pv img{border-radius:14px}
 .me5-h3{font:800 15px/1 var(--f-display);font-size:15px!important;letter-spacing:.03em!important;font-style:italic;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);margin:20px 0 10px!important}
@@ -146,7 +146,7 @@ div.lk-seg button,.lk-seg button{min-height:40px;padding:7px 2px 6px!important;b
 .pr-big{gap:0;padding:3px;border-radius:12px;background:var(--surface)}
 .pr-bt{padding:8px 10px;border:0;border-radius:9px;background:none;box-shadow:none!important;transform:none!important}
 .pr-bt .pr-ic{width:30px;height:30px;border-radius:8px;background:var(--surface2)}
-.pr-bt[aria-pressed=true]{background:#2F6BFF;border:0}
+.pr-bt[aria-pressed=true]{border:0}
 .pr-bt[aria-pressed=true] .pr-ic{background:rgba(255,255,255,.18);color:#fff}
 .pr-bt[aria-pressed=true] b,.pr-bt[aria-pressed=true] small{color:#fff!important}
 /* league home, lower half: league card without the blue gradient tile */
@@ -188,7 +188,7 @@ div.lk-seg button,.lk-seg button{min-height:40px;padding:7px 2px 6px!important;b
 body[data-view=groups] .card>.qh .pill{border:0;padding:6px 10px;border-radius:999px;background:var(--surface2);color:var(--muted);font:700 12px/1 var(--f-display);text-transform:uppercase}
 body[data-view=groups] .card>.qh .pill.live{background:rgba(47,107,255,.16);color:#9DB8FF}
 /* week chips in All matchups: flat blue when selected, like the Me tab */
-body[data-view=groups] .wks .chip[aria-pressed="true"]{background:#2F6BFF;box-shadow:none;color:#fff}
+body[data-view=groups] .wks .chip[aria-pressed="true"]{box-shadow:none;}
 .mu{border-top-color:rgba(26,45,82,.6)}
 .mu .side b{font:500 15px/1.2 var(--f-body)}
 .mu .win b{text-decoration-color:#FFC23D}
@@ -214,10 +214,10 @@ body[data-view=groups] .refc-h b,.tro-card>div>b{font:italic 800 18px/1.1 var(--
 .fg-seg,.mk-row .chips,.tm-tabs{display:flex;flex-wrap:nowrap;gap:0!important;padding:3px;border-radius:12px;background:var(--surface2)}
 .tm-tabs{background:var(--surface)}
 .fg-seg .chip,.mk-row .chip,.tm-tabs .chip{flex:1 1 0;min-width:0;min-height:38px;padding:0 4px!important;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--muted);font-size:13px!important;white-space:nowrap;justify-content:center;text-align:center}
-.fg-seg .chip[aria-pressed=true],.mk-row .chip[aria-pressed=true],.tm-tabs .chip[aria-pressed=true]{background:#2F6BFF;color:#fff;box-shadow:none}
+.fg-seg .chip[aria-pressed=true],.mk-row .chip[aria-pressed=true],.tm-tabs .chip[aria-pressed=true]{box-shadow:none}
 /* filter chips (divisions, bracket toggle, locker card types, leaderboard period): flat, blue when picked */
 .gm-divs .chip,.gpl .chip,.lk-ty .chip,.card>.qh .chips .chip{border-color:transparent;background:var(--surface2);box-shadow:none;color:var(--muted)}
-.gm-divs .chip[aria-pressed=true],.gpl .chip[aria-pressed=true],.lk-ty .chip[aria-pressed=true],.card>.qh .chips .chip[aria-pressed=true]{background:#2F6BFF;color:#fff;box-shadow:none}
+.gm-divs .chip[aria-pressed=true],.gpl .chip[aria-pressed=true],.lk-ty .chip[aria-pressed=true],.card>.qh .chips .chip[aria-pressed=true]{box-shadow:none}
 .gpl .bk-chip[aria-pressed=false]{border-color:transparent;background:rgba(255,194,61,.14);color:#FFC23D}
 /* minigame stat tiles, Golden ball row, empty notes */
 .fc-bar>div,.fg-gold{border:0!important;background:var(--surface2)}
@@ -237,7 +237,7 @@ p.empty{border:0}
 .pj-card{border:0;background:var(--surface2);color:var(--ink)}
 /* Players: compare picks and Players of the week rows (gold stays on #1) */
 .cmp-pl:not(.ahead){border:0!important;background:var(--surface2)!important}
-.pw-r.silver{border-color:transparent}
+
 .pw-card .pw-wk{border:0!important;background:var(--surface2)}
 /* team page roster: names in the body font, like league rows */
 .tm-row .lt>b,.tm-row .nmt>b{font:600 15px/1.25 var(--f-body)!important;text-transform:none!important;letter-spacing:0!important}
@@ -253,8 +253,8 @@ p.empty{border:0}
 #intro .in-skip{border:0;background:rgba(255,255,255,.1)}
 /* v971 league pass: the league page is a compact header (the name opens the switcher) plus segmented tabs, and New league /
    Join with code are full-screen steps. Flat 5B surfaces with no outlines, blue for selected, gold for the one main action. */
-.fz-mu,.fz-dr,.fz-none{box-shadow:none}
-.fz-dr.turn{box-shadow:inset 0 0 0 1.5px rgba(255,194,61,.55)}
+.fz-mu{box-shadow:none}
+
 .lg5-hd{margin:0 0 14px}
 .lg5-hd>p{margin:4px 0 0;font:400 13px/1.35 var(--f-body);color:var(--muted)}
 .lg5-nm{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;height:40px;padding:0;border:0;background:none;color:var(--ink);font:italic 900 28px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em;cursor:pointer}
@@ -265,7 +265,7 @@ p.empty{border:0}
 .lg5-seg{display:flex;gap:0;padding:3px;margin:14px 0;border-radius:12px;background:var(--surface)}
 .lg5-hd+.lg5-seg{margin-top:0}
 .lg5-seg button{flex:1 1 0;min-width:0;height:36px;padding:0 4px;border:0;border-radius:9px;background:none;box-shadow:none;color:var(--muted);font:800 14px/36px var(--f-display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
-.lg5-seg button[aria-selected="true"]{background:#2F6BFF;color:#fff}
+
 .lg5-pane>.card,.lg5-pane>section,.lg5-pane>.fz-more,.lg5-pane>.lg-foot,.lg5-pane>.fz-acts{margin-top:14px}
 .lg5-pane>:first-child{margin-top:0}
 .lg5-pane>.fz-lu+.fz-more{margin-top:6px}
@@ -298,7 +298,7 @@ p.empty{border:0}
 .lg5-flow .lg-mode small{font:400 13px/1.35 var(--f-body)}
 .lg5-flow .lg-mode:has(input:checked){background:var(--tint);box-shadow:inset 0 0 0 2px #2F6BFF}
 .lg5-size{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:14px 16px;border-radius:14px;background:var(--surface)}.lg5-size>span{display:flex;flex-direction:column;min-width:0}.lg5-size b{font:800 1rem/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.04em}.lg5-size small{font-size:.76rem;color:var(--muted)}
-.lg5-size select{width:auto;min-width:76px;font:900 1.2rem/1 var(--f-display);text-align:center;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#050C1A;color:var(--accent)}
+.lg5-size select{width:auto;min-width:76px;font:900 1.2rem/1 var(--f-display);text-align:center;padding:8px 10px;border-radius:10px;}
 .lg5-flow .ro-wrap.lg5-ro{display:block;margin:0 0 16px;padding:0;border:0;border-radius:14px;background:var(--surface)}
 .lg5-ro summary{display:flex;align-items:center;gap:12px;padding:14px 16px;list-style:none;cursor:pointer}
 .lg5-ro summary::-webkit-details-marker{display:none}
@@ -334,7 +334,7 @@ p.empty{border:0}
 /* All matchups on small phones: smaller crests and names that wrap between words, not inside them */
 @media (max-width:420px){.lg5-pane .mu{gap:8px}.lg5-pane .mu .side{gap:7px}.lg5-pane .mu .side .av,.lg5-pane .mu .side .crest{width:28px!important;height:28px!important;font-size:11px}.lg5-pane .mu .side b{font-size:14px;overflow-wrap:normal;word-break:normal;hyphens:none}.lg5-pane .mu .sc{font-size:17px}}
 @media (max-width:380px){.lg5-nm{font-size:24px}}
-@media (min-width:900px){.lg5-hd,.lg5-seg,.lg5-pane,.lg5-hd~.fz-dr,.lg5-flow,.lg5-fb{max-width:760px;margin-left:auto;margin-right:auto}}
+@media (min-width:900px){.lg5-hd,.lg5-seg,.lg5-pane,.lg5-flow,.lg5-fb{max-width:760px;margin-left:auto;margin-right:auto}}
 .lg5-skip{display:block;width:100%;height:46px;margin-top:8px;border:0;background:none;color:var(--muted);font:700 15px/46px var(--f-display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.lg5-nm svg{transition:none}.lg5-nm:active{transform:none}}
 /* v974 players pass: the Players tab tags come back in the 5B look. Overall chip (quiet; ice only for the 99 Club, like the card; no gold, the top of the list is mostly 90+),

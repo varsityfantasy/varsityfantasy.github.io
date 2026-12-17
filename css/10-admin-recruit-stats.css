@@ -113,7 +113,7 @@
 @media (orientation:portrait){.vbx .vbf{left:0;top:calc(48px + env(safe-area-inset-top,0px));width:100%;height:calc(100% - 48px - env(safe-area-inset-top,0px))}.vbx .fgx-x{left:8px;top:calc(6px + env(safe-area-inset-top,0px))}}
 .fgx-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(5,12,30,.6);color:#fff;font:700 20px/1 system-ui;cursor:pointer}
 body.fg-on{overflow:hidden}
-.fg-card{text-align:center}.fg-seg{justify-content:center;margin:6px 0 10px}.fg-seg .chip{flex:1 1 0}.fg-note{margin:4px 0 10px;font-size:.9rem}
+.fg-card{text-align:center}.fg-seg{justify-content:center;margin:6px 0 10px}.fg-seg .chip{flex:1 1 0}
 .fg-gold{position:relative;display:flex;align-items:center;gap:10px;justify-content:center;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--surface2);font-size:.85rem;overflow:hidden}
 .fg-gold i{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--p)*100%);background:#FFC23D}
 .fg-gold.on{border-color:#FFC23D;background:linear-gradient(90deg,rgba(255,194,61,.18),rgba(255,194,61,.05))}

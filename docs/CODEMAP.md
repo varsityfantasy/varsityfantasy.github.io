@@ -10,10 +10,10 @@ classes: .cup* (65), .lg* (23), .bk* (15), .pko* (13), .mg* (10), .pw* (10), .sp
 classes: .fc* (58), .sim* (37), .sb* (34), .cmp* (34), .ch* (22), .bt* (21), .fcv* (11), .tr* (11), .pt* (9), .tabs* (7), .who* (7), .row* (7), .st* (7), .wk* (6)
 
 ## css/03-layout-tutorial-ranks.css (46 KB)
-classes: .tg* (138), .tut* (48), .tv* (30), .btn* (23), .tabs* (16), .metric* (15), .wpu* (12), .rk* (11), .dd* (11), .pos* (10), .gm* (10), .setm* (10), .ad* (8), .pill* (8)
+classes: .tg* (135), .tut* (48), .tv* (30), .btn* (23), .tabs* (16), .metric* (15), .wpu* (12), .rk* (11), .dd* (11), .pos* (10), .gm* (10), .setm* (10), .ad* (8), .pill* (8)
 
 ## css/04-masthead-leagues-setup.css (42 KB)
-classes: .lg* (124), .pd* (50), .po* (26), .pdx* (26), .pk* (24), .gm* (24), .au* (22), .nm* (22), .tx* (20), .dslot* (16), .tools* (15), .lgt* (14), .an* (12), .gcard* (11)
+classes: .lg* (124), .pd* (49), .po* (26), .pdx* (26), .pk* (24), .gm* (24), .au* (22), .nm* (22), .tx* (20), .dslot* (16), .tools* (15), .lgt* (14), .an* (12), .gcard* (11)
 
 ## css/05-draft-room.css (16 KB)
 classes: .dx* (177), .dxp* (14), .clk* (4), .who* (3), .an* (3), .r* (1), .nc* (1), .dg* (1), .n* (1), .op* (1), .nmx* (1)
@@ -22,46 +22,46 @@ classes: .dx* (177), .dxp* (14), .clk* (4), .who* (3), .an* (3), .r* (1), .nc* (
 classes: .mast* (35), .mt* (10), .rn* (8), .brand* (2), .tabs* (2), .sch* (1), .dd* (1), .wk* (1), .bell* (1)
 
 ## css/06-scoreboard-teams-compare.css (45 KB)
-classes: .tm* (152), .cmp* (88), .brx* (47), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .br* (16), .nt* (15), .act* (12), .gm* (11)
+classes: .tm* (151), .cmp* (87), .brx* (47), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .br* (16), .nt* (15), .act* (12), .gm* (11)
 
-## css/07-picks-locker-cards.css (37 KB)
-classes: .lk* (70), .pkl* (66), .pc2* (52), .pc* (48), .avc* (38), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .sx* (6), .cup* (6)
+## css/07-picks-locker-cards.css (36 KB)
+classes: .lk* (68), .pkl* (66), .pc2* (52), .pc* (48), .avc* (37), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .sx* (6), .cup* (6)
 
-## css/08-rewards-pickem-admin.css (42 KB)
-classes: .pp* (50), .ppt* (45), .bt* (33), .me* (31), .pw* (30), .fc* (28), .ia* (23), .ppd* (22), .tok* (17), .nc* (16), .rw* (14), .ppr* (14), .bn* (13), .pko* (11)
+## css/08-rewards-pickem-admin.css (40 KB)
+classes: .pp* (50), .ppt* (45), .bt* (33), .me* (31), .fc* (28), .ia* (23), .ppd* (22), .tok* (17), .nc* (16), .rw* (14), .ppr* (14), .bn* (13), .pko* (11), .av* (10)
 
 ## css/09-admin.css (33 KB)
 classes: .adm* (240), .wpk* (81), .gp* (21), .gf* (19), .sh* (14), .btn* (10), .wp* (10), .dtab* (9), .tro* (8), .fc* (6), .ann* (3), .av* (3), .gbtns* (3), .nt* (3)
 
 ## css/10-admin-recruit-stats.css (33 KB)
-classes: .adm* (85), .sx* (73), .rc* (57), .rco* (37), .rk* (35), .lg* (23), .coin* (14), .ai* (13), .fg* (12), .st* (12), .pos* (11), .logo* (11), .fgx* (9), .lu* (8)
+classes: .adm* (85), .sx* (73), .rc* (57), .rco* (37), .rk* (35), .lg* (23), .coin* (14), .ai* (13), .st* (12), .fg* (11), .pos* (11), .logo* (11), .fgx* (9), .lu* (8)
 
-## css/11-locker-shop-avatars.css (42 KB)
-classes: .lk* (162), .pko* (43), .sh* (42), .tok* (39), .pp* (21), .cpx* (21), .sx* (21), .champ* (13), .ia* (12), .btn* (10), .rank* (9), .rk* (8), .adr* (7), .rw* (6)
+## css/11-locker-shop-avatars.css (41 KB)
+classes: .lk* (157), .pko* (43), .sh* (42), .tok* (39), .pp* (21), .cpx* (21), .sx* (21), .champ* (13), .ia* (12), .btn* (10), .rank* (9), .rk* (8), .adr* (7), .rw* (6)
 
-## css/12-walkout-duos-parlays.css (39 KB)
-classes: .wko* (95), .slf* (48), .tc* (39), .duo* (34), .lk* (33), .wv* (33), .mg* (24), .pkp* (23), .wks* (23), .mast* (16), .slb* (12), .pr* (11), .hdr* (9), .parl* (8)
+## css/12-walkout-duos-parlays.css (37 KB)
+classes: .wko* (95), .slf* (48), .tc* (39), .duo* (34), .wv* (33), .lk* (29), .mg* (24), .pkp* (23), .wks* (23), .mast* (16), .slb* (12), .pr* (10), .hdr* (9), .parl* (8)
 
 ## css/13-card-reveal.css (29 KB)
-classes: .pc2* (131), .pc* (119), .wko* (35), .pb* (35), .wks* (23), .pko* (23), .adv* (23), .tcard* (17), .tr* (15), .tp* (15), .sp* (7), .cv* (5), .pv* (1)
+classes: .pc2* (129), .pc* (119), .wko* (35), .pb* (33), .wks* (23), .pko* (23), .adv* (23), .tcard* (17), .tr* (15), .tp* (15), .sp* (7), .cv* (5), .pv* (1)
 
-## css/14-packs-banners.css (18 KB)
-classes: .pko* (79), .pks* (68), .lk* (12), .tc* (9), .ctl* (8), .ban* (6), .tcx* (5), .ax* (2), .mast* (2), .logo* (2), .brand* (2), .av* (1)
+## css/14-packs-banners.css (17 KB)
+classes: .pko* (79), .pks* (65), .lk* (12), .tc* (9), .ctl* (8), .ban* (6), .tcx* (5), .ax* (2), .mast* (2), .logo* (2), .brand* (2), .av* (1)
 
 ## css/15-display-fix.css (4 KB)
 classes: .wl* (7), .rk* (7), .chips* (6), .br* (3), .wkt* (3), .chip* (2), .qh* (2), .tk* (2), .bt* (2), .rw* (2), .rkt* (2), .h* (1), .mast* (1), .sport* (1)
 
-## css/16-nav.css (19 KB)
-classes: .fz* (166), .mast* (31), .hdr* (20), .fzp* (9), .tp* (6), .fzr* (6), .logo* (4), .brand* (4), .tabs* (2), .sport* (2), .lg* (2), .btn* (2), .tab* (1), .wk* (1)
+## css/16-nav.css (18 KB)
+classes: .fz* (145), .mast* (31), .hdr* (20), .fzp* (9), .tp* (6), .fzr* (6), .logo* (4), .brand* (4), .tabs* (2), .sport* (2), .lg* (2), .tab* (1), .wk* (1), .bell* (1)
 
 ## css/17-stats-tab.css (36 KB)
 classes: .t2* (316), .t2c* (64), .pwk* (20), .hb* (15), .bw* (13), .lg* (11), .ou* (10), .tkp* (10), .ft* (9), .hd* (7), .tkb* (7), .tkr* (7), .pos* (6), .tm* (5)
 
 ## css/18-me-tab.css (48 KB)
-classes: .me5* (118), .lg5* (80), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), .lad* (23), .bxs* (21), .btn* (20), .chip* (17), .mdc* (17), .card* (15), .me* (14), .tm* (14)
+classes: .me5* (116), .lg5* (78), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), .lad* (23), .bxs* (21), .btn* (20), .chip* (17), .mdc* (17), .card* (15), .tm* (14), .mepc* (13)
 
-## css/19-minigames-shop-polish.css (26 KB)
-classes: .mg* (147), .bt* (44), .pw* (31), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .card* (16), .sim* (15), .row* (15), .fc* (14), .chip* (14)
+## css/19-minigames-shop-polish.css (25 KB)
+classes: .mg* (143), .bt* (44), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .card* (16), .sim* (15), .row* (15), .fc* (14), .chip* (14), .cmp* (13)
 
 ## js/94-opening-animation.js (13 KB)
 _alpha map of the logo, used to keep only the triangles that touch the diamond_
@@ -88,9 +88,9 @@ metric, lastAgg, bestG, gamesP, pgAgg, aggR, trend, SLOTS_DRAFT, slotOk, ROSTER_
 _v294: more reasons to come back. Each has its own time so "Mark all as read" clears it until it is new again._
 ptAt, ptHour, extraNotes, meKeys, teamKeys, statSig, statSnap, rkNone, rkBy, rkLine, myRanks, _nrk, NRK_LS, natRanks, say, act, bigV, subV, scopeSel, rankSw, INJ, injOf, injTag, vtag, trTag, GAMES, OPP, fmtDate, nextWeek, _pj, oppInfo, proj, projLine, projTag, tlk, gameCard, brCur, bracketHTML, viewSchedDays, viewSched, gid, gDone, fRes, TOK0, REF_PAY, refCode, refLink, refOn, refQ, refTail, refFind, refOk, refV2, _rf, refBuild, refKids, refAmt, refBonus, REF_SPN, refHasSp, refSp, _rfo, refOther, refOtherOk, refPacks, refPayTxt, refPend, refClaim, refShare, refCard, refBanner, ADS, adDay, adOf, adLeft, adBonus, _rt, ratings
 
-## js/07-ratings-standings-brackets.js (34 KB)
+## js/07-ratings-standings-brackets.js (33 KB)
 _home team's win chance. v537 (owner): Open Division game is 50-50, Granite Hills slightly favored (55%) at Torrey Pines_
-_rg, ridgeRatings, ODDS_PIN, oddsFor, betsOf, gameMap, betResult, bank, tk, RW_PAY, rwList, rwOf, earned, tokRows, tokBoard, tokBoardHub, rwBonus, rwPend, rwClaim, standingsHTML, PO_DATES, PO_DEFS, buildBrackets, brBoard, playoffsHTML, BK_ON, bkWt, bkOf, bkId, bkLocked, bkTrees, _bkA, bkActual, bkScore, bkRank, bkPrizes, bkTokDue, bkFav, bkHTML, FC_SIZE, FC_DAILY, dayNo, dayOf, _fgA, fcIdx, fcGamesOf, fcSlotsOf, fcMon, fcMaxW, fcCalW, fcCur, fcWk, fcLabel, fcUnit, fcPts, fcClose, fcOpen, fcNextDay, fcStarted, fcBank, fcX, fcAllow, fcLeft, fcDoc, fcHand, fcSet, fcKeep, fcScore, fcSeason, fcRnd, fcPlays, FC_MIN_OVR, fcPool, fcDraw, _fcBusy, fcDeal
+_rg, ridgeRatings, ODDS_PIN, oddsFor, betsOf, gameMap, betResult, bank, tk, RW_PAY, rwList, rwOf, earned, tokRows, tokBoardHub, rwBonus, rwPend, rwClaim, standingsHTML, PO_DATES, PO_DEFS, buildBrackets, brBoard, playoffsHTML, BK_ON, bkWt, bkOf, bkId, bkLocked, bkTrees, _bkA, bkActual, bkScore, bkRank, bkPrizes, bkTokDue, bkFav, bkHTML, FC_SIZE, FC_DAILY, dayNo, dayOf, _fgA, fcIdx, fcGamesOf, fcSlotsOf, fcMon, fcMaxW, fcCalW, fcCur, fcWk, fcLabel, fcUnit, fcPts, fcClose, fcOpen, fcNextDay, fcStarted, fcBank, fcX, fcAllow, fcLeft, fcDoc, fcHand, fcSet, fcKeep, fcScore, fcSeason, fcRnd, fcPlays, FC_MIN_OVR, fcPool, fcDraw, _fcBusy, fcDeal
 
 ## js/08-fantasy-cup-items.js (31 KB)
 fcLock, fcRedraw, fcViewSheet, fcAutoLock, fcClosedHTML, fcHTML, myPKL, pklOf, pklWeekOf, pklRec, _poSeed, pklHTML, RAR, RAR_ORD, ITEMS, PALS, BN_PATS, FR_STY, TITLES, BADGE_IC
@@ -135,7 +135,7 @@ invUse, bxChips, activeCard, MG_ART, mgHd, mgPrz, mgBoard, n1, resCard, wkOrder,
 
 ## js/19-sim-props-slips.js (31 KB)
 _search text and the chosen school live in UI, so a background redraw can't wipe them_
-simChamp, simSeasonHTML, simPickHTML, viewSim, ATS_PAY, atsOf, spreadFor, atsResult, propsOf, BBPP, PP_MK, PP_ALWAYS, PP_TOP, _erf, _phi, _pOver, _dec, _ppC, addDay, dayLab, bbWin, bbHist, bbStat, _ppFirst, propCands, propMap, _mpThrough, propActual, propResult, fmtN, bfOK, pausedHTML, ppDvOK, bfBar, abbr, SL_MAX, slipLegs, SL_BONUS, slipCalc, slMoved, SL_SHORT, slShort, slNm, slipHTML, slipGo, topCardsList
+simChamp, simSeasonHTML, simPickHTML, viewSim, ATS_PAY, atsOf, atsResult, propsOf, BBPP, PP_MK, PP_ALWAYS, PP_TOP, _erf, _phi, _pOver, _dec, _ppC, addDay, dayLab, bbWin, bbHist, bbStat, _ppFirst, propCands, propMap, _mpThrough, propActual, propResult, fmtN, bfOK, pausedHTML, ppDvOK, bfBar, abbr, SL_MAX, slipLegs, SL_BONUS, slipCalc, slMoved, SL_SHORT, slShort, slNm, slipHTML, slipGo, topCardsList
 
 ## js/20-props-mock-draft.js (28 KB)
 _owner Dec 13: tapping a card under Top Player Card Boosts goes to that player's game and opens his lines_
@@ -171,7 +171,8 @@ _---------- league ----------_
 leagueRows, rowHTML, AV_SPOT, AV_T, avCard, avCardBlob, leadersHTML, listHTML, pwShut, hotHTML, SX_DEF, _sx, sxData, sxFields, sxFmt, sxSpark, sxWho, sxLeaders, sxPG, sxForm, sxBest, sxTeams, statsHTML, T2P, t2ic, t2Bar, t2AreaNm, t2Pill, t2Sheet, t2Starters, t2Day, t2Ini, t2Game, t2Lk, t2T, t2SD, t2SB, t2Days, t2Leg, t2Sel, t2V, t2Lab, t2PC
 
 ## js/28-stats-tab-bowl-playoffs.js (42 KB)
-t2Where, t2Ov, t2Pw, _t2R, t2Up, T2SAB, t2Found, t2Opp, t2Stk, t2CardH, t2Card, t2SbCard, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpener, vbMono, VBCUT, vbKey, vbCutPx, vbCutCls, vbCut, t2VsTeam, T2POS, t2Ovr, t2Bowl, t2Hoops, t2Feat, t2Star, t2Graph, t2NextDay, t2Who, t2Props, t2Minis, viewLeague, cmpSearch, cmpResHTML, compareHTML, standingsOf, LG_PO, PO_WHEN, poSize, tbSize, PO_SPEC, poOn, lgPlIn, lgReady, _poC, poBuild, lgPairs, poGameOf, poHTML
+_every other section (MaxPreps season totals): same cards, from the section's players.json row_
+t2Ov, t2Pw, _t2R, t2Up, T2SAB, t2Found, t2Opp, t2Stk, t2CardH, t2Card, t2SbCard, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpener, vbMono, VBCUT, vbKey, vbCutPx, vbCutCls, vbCut, t2VsTeam, T2POS, t2Ovr, t2Bowl, t2Hoops, t2Feat, t2Star, t2Graph, t2NextDay, t2Who, t2Props, t2Minis, viewLeague, cmpSearch, cmpResHTML, compareHTML, standingsOf, LG_PO, PO_WHEN, poSize, tbSize, PO_SPEC, poOn, lgPlIn, lgReady, _poC, poBuild, lgPairs, poGameOf, poHTML
 
 ## js/29-league-budget-matchups.js (39 KB)
 _---------- league formats ----------_
@@ -182,7 +183,7 @@ _a pot already won is never refunded_
 LG_REW, lgOf, _lgV, lgDead, lgPot, lgBuy, lgPaid, lgBuyOk, lgBackTxt, lgBuyLock, lgChamp, wgKey, wgFirst, wgLocked, wgWkDone, wgFinal, wgState, lgBank, lgEarn, lgCan, lgBal, lgSave, lgPay, lgPend, lgClaim, lgPotHTML, wgCardHTML, wgAct
 
 ## js/30-draft-board.js (41 KB)
-viewGroups0, DCLOCK, ordinal, dPaused, pickStart, clockLeft, openSlots, draftedSet, autoChoice, picksUntil, gradeOf, boardHTML, LG_MAX, slotClaims, slotGridHTML, R_TXT, draftRoomHTML, pdWhen, pdCount, pdTicket, pdTeamsHTML, pdDraftHTML, lgLog, txP, txLine, txRows, TX_L, txLogHTML, soundToggle, DX_POSF, DX_FLEX, dxPosOk, dxPosL, dxChip, dxLogo, dxLast, dxClk, DXI, dxIc, fzNone
+viewGroups0, DCLOCK, ordinal, dPaused, pickStart, clockLeft, openSlots, draftedSet, autoChoice, picksUntil, gradeOf, boardHTML, LG_MAX, slotClaims, slotGridHTML, draftRoomHTML, pdWhen, pdCount, pdTicket, pdTeamsHTML, pdDraftHTML, lgLog, txP, txLine, txRows, TX_L, txLogHTML, soundToggle, DX_POSF, DX_FLEX, dxPosOk, dxPosL, dxChip, dxLogo, dxLast, dxClk, DXI, dxIc, fzNone
 
 ## js/31-draft-room.js (30 KB)
 _what the room shows, the same shape for a league draft and a mock draft (null when no room is open)_
@@ -243,13 +244,13 @@ _---------- draft night: sounds, the pick announcement, the clock and autopick -
 Edit these (and tools/gridiron/bowl.html for CSS/HTML), never varsity-bowl.html; `python3 tools/gridiron/build_bowl.py` rebuilds it (ship.sh does too).
 
 ## tools/gridiron/src/01-setup-ratings-career.js (33 KB)
-W, YD, HL, rnd, A, RUNT, RUN_PUR, SPD, pick, FONT, drawStr, tw, txt, txtR, rect, sh, lum, line, RCOL, routeDraw, arrow, AC, sfx, CFG, LVL, rosOl, ini, VBD, STANDALONE, AMIN, AT, ALAB, SPEC, specVal, elusOf, starsOf, drawStars, JOKE_AT, jokeAt, specAt, SS_OVR, ABIL, abSlot, abT, abOf, zk, hasSS, zoneOn, zoneAdd, zoneOut, ssPop, abBadge, grp, PRE, fit, natAt, BKEY, loadJ, saveJ, nmS, FILLN, CRK, tid, car, carSave, FAC, FMAX, trCP, atTot, morOf, morAdd, injOf, carMod, buildOk, ovrOf, getAt, scAb, mkEnt, NEED, sideOf, autoKeys, buildRoster, QMB, LKEY, luCap, fullPool, defKeys, curLineup, setLineup, schoolList, schoolPool, SAMPLE_TEAM, demoPool, schOv, applyTeam, F3, tw3, txt3, lastNm, ovC, psLine, nameTags
+W, YD, HL, rnd, A, RUNT, RUN_PUR, SPD, pick, FONT, drawStr, tw, txt, rect, sh, lum, line, RCOL, routeDraw, arrow, AC, sfx, CFG, LVL, rosOl, VBD, STANDALONE, AMIN, AT, ALAB, SPEC, specVal, elusOf, starsOf, drawStars, JOKE_AT, jokeAt, specAt, SS_OVR, ABIL, abSlot, abT, abOf, zk, hasSS, zoneOn, zoneAdd, zoneOut, ssPop, abBadge, grp, PRE, fit, natAt, BKEY, loadJ, saveJ, nmS, FILLN, CRK, tid, car, carSave, FAC, FMAX, trCP, atTot, morOf, morAdd, injOf, carMod, buildOk, ovrOf, getAt, scAb, mkEnt, NEED, sideOf, autoKeys, buildRoster, QMB, LKEY, luCap, fullPool, defKeys, curLineup, setLineup, schoolList, schoolPool, SAMPLE_TEAM, demoPool, schOv, applyTeam, F3, tw3, txt3, lastNm, ovC, psLine, nameTags
 
 ## tools/gridiron/src/02-plays-state-league.js (41 KB)
 PS, PLAYS, randPass, RUNS, pickRun, RK, SCR, TEAMS, SSK, SS, ssLoad, ssSave, oppObj, DIVN, WIX, wdIx, wdMe, lgK, lgLab, wdAl, wdR, wdLgs, wdSimG, wdY1, wdFill, wdGen, wdAdvance, WC, wdStand, wdFields, brMake, brOpen, brLast, brSimRound, brClose, brFull, brRN, brRNS, wdEndReg, wdProj, wdNext, mySchool, ssSlots, ssBuild, ssNew, ssNextYear, ssIdx, ssReg, ssWins, ssLoss, ssOpp, simScore, _ro, simOppO, simPS, hashS, CHAL, CH_CP, ssChal, ssRiv, simMe, ssCareer, pnm, pressQ, pressAns, drawPress, drawFac, SBOX, ssLk, ssSimOne, ssSim, ssSimAll, simRest, ssPlay, wdMyRes, wdPoNext, wdFinish, ssAfter, KIT, KIT_N, kitOpts, kitCols, kitKey, kitOpen, kitJersey, drawKit, teamCols, SKIN, setQ, mkP, resetGame, setFD, toSelect
 
 ## tools/gridiron/src/03-field-players.js (30 KB)
-drawField, ezc, drawFlip, OUTL, parts, drawPlayer, withPS, drawBody, helmetR, kickAng, kickBody, drawPlayer0, fball, star, DIQ, dbNew, dbIQ, dbT, dbSnap, dbThrow, dbScr, dbEnd, dbSave, dbPlan, dbCov, dbApply, dbMove, COVN, SHT, dbHeavy, dbReadForm, dbShiftTarget, dbShiftGo, dbShiftTick, dbTell, dbDrawUnder, dbDrawSign, covOn
+drawField, drawFlip, OUTL, parts, drawPlayer, withPS, drawBody, helmetR, kickAng, kickBody, drawPlayer0, fball, star, DIQ, dbNew, dbIQ, dbT, dbSnap, dbThrow, dbScr, dbEnd, dbSave, dbPlan, dbCov, dbApply, dbMove, COVN, SHT, dbHeavy, dbReadForm, dbShiftTarget, dbShiftGo, dbShiftTick, dbTell, dbDrawUnder, dbDrawSign, covOn
 
 ## tools/gridiron/src/04-play-setup-returns-moves.js (37 KB)
 setupPlay, startReturn, koStep, blockStep, retStep, retEnd, ptrDir, moveTo, carrierMove, afterMove, juke, dive, elOf, jkOf, truckAny, special, spin, hurdle, truck, truckHit, qv, busy, alive, crowd, secOf, thr, blunder, canMove, mvTimers, stiffArm, cutback, deadLeg, deadBurst, jumpCut, pitch, flick, moveStep, tackleFx, runInStep, tkStep, flyStep, PT, dust, grass, burst, stepPT, drawPT

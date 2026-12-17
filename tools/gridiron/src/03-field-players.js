@@ -46,7 +46,6 @@ function drawField(){
  /* pylons */
  for(const gx of[EZ,GOAL])for(const gy of[FT-2,FT+FH-1]){rect(gx-camX-2,gy-1,4,5,'#f08a24')}
 }
-function ezc(i){const T=TEAMS[i];return Math.abs(lum(T.e)-lum(T.a))>70?T.a:lum(T.e)>128?'#111':'#fff'}
 function drawFlip(ch,x,y,c,sc,flip){const gl=FONT[ch];if(!gl)return;g.fillStyle=c;for(let r=0;r<7;r++){const row=gl[6-r];if(!row)continue;for(let k=0;k<5;k++)if(row&(1<<k))g.fillRect(Math.round(x)+k*sc,Math.round(y)+r*sc,sc,sc)}}
 
 /* ---------- players ---------- */

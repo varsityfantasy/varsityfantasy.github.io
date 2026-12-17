@@ -470,5 +470,35 @@ def main(argv=None):
     return 0
 
 
+def stall_guard(minutes=30, tries=3):
+    """A dropped connection once left a crawl sleeping in retries for hours after the internet came back (FL, Dec 16). If nothing is
+    printed for `minutes`, restart this same command (every step resumes from its saved work), at most `tries` times."""
+    import threading
+
+    class Out:
+        def __init__(self, f):
+            self.f, self.t = f, time.time()
+
+        def write(self, x):
+            self.t = time.time(); return self.f.write(x)
+
+        def __getattr__(self, k):
+            return getattr(self.f, k)
+    sys.stdout = out = Out(sys.stdout)
+    n = int(os.environ.get('CRAWL_RESTARTS', '0'))
+
+    def watch():
+        while True:
+            time.sleep(min(60, minutes * 30))
+            if time.time() - out.t > minutes * 60:
+                if n >= tries:
+                    out.f.write('STALL GUARD: no progress for %d min and %d restarts used, giving up\n' % (minutes, n)); out.f.flush(); os._exit(3)
+                out.f.write('STALL GUARD: no progress for %d min, restarting (%d of %d)\n' % (minutes, n + 1, tries)); out.f.flush()
+                os.environ['CRAWL_RESTARTS'] = str(n + 1)
+                os.execv(sys.executable, [sys.executable, '-u'] + sys.argv)
+    threading.Thread(target=watch, daemon=True).start()
+
+
 if __name__ == '__main__':
+    stall_guard()
     sys.exit(main())

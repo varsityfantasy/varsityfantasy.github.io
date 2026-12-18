@@ -141,6 +141,8 @@ const PACKS={
   /* v380 (owner): Pick Your Team pack: Pro pack odds, but you pick the team; the card is one of that team's players or its team card. v381: 1 card */
   team:{n:'Pick Your Team pack',c:1,tok:1200,odds:{c:30,u:35,r:22,e:8,l:3,m:2},g:'',cards:1,team:1},
   /* v342 (owner): Player + Team pack: 5 player/team cards only (no cosmetics, perks or boosts), a bit better odds than the Pro pack (v380: no guaranteed last card, just the odds) */
+  /* owner Dec 18: Coach pack: 1 head coach from your section. Rarity = how good his team is; his specialty gives a small Varsity Bowl boost */
+  coach:{n:'Coach pack',c:1,tok:1500,odds:{c:30,u:30,r:20,e:12,l:6,m:2},g:'',cards:1,coach:1,fb:1,only:'One head coach from your section · his specialty boosts your Varsity Bowl team'},
   cards:{n:'Player + Team pack',c:5,tok:1000,odds:{c:20,u:32,r:26,e:12,l:6,m:4},g:'',cards:1},
   champs:{n:'Champion pack',c:10,tok:1750,odds:{c:20,u:30,r:25,e:13,l:7,m:5},g:'',cards:1,use:12.6,only:'Player and team cards, plus perks and token boosts'},
   /* v285 Hall of Fame pack (was God pack; key stays 'god'): cosmetics only (no cards or perks), Rare and up (v380: no guaranteed last item) */

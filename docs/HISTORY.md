@@ -372,3 +372,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1195: every draft pool (single section, state, nation) now uses the state-by-state loading screen; the old football loader is gone from drafts
 - v1196: League trophy removed (league page card, Shop section, designer sheet and its CSS)
 - v1197: Profile photos open large on tap; user photos show on avatars
+- v1198: Head coach cards + Coach pack (1500 tokens, football): one card per listed head coach, rarity from team strength, specialty from what his team does best (11 specialties), small Bowl boost shown on the card (+1% to +5%); Coaches filter in Locker. Data: data/coaches/ from tools/ovr/coach_cards.py

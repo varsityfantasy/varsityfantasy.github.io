@@ -5705,7 +5705,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1197 · Dec 18';</script>
+<script>const APP_BUILD='v1198 · Dec 18';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -8345,6 +8345,8 @@ const PACKS={
   /* v380 (owner): Pick Your Team pack: Pro pack odds, but you pick the team; the card is one of that team's players or its team card. v381: 1 card */
   team:{n:'Pick Your Team pack',c:1,tok:1200,odds:{c:30,u:35,r:22,e:8,l:3,m:2},g:'',cards:1,team:1},
   /* v342 (owner): Player + Team pack: 5 player/team cards only (no cosmetics, perks or boosts), a bit better odds than the Pro pack (v380: no guaranteed last card, just the odds) */
+  /* owner Dec 18: Coach pack: 1 head coach from your section. Rarity = how good his team is; his specialty gives a small Varsity Bowl boost */
+  coach:{n:'Coach pack',c:1,tok:1500,odds:{c:30,u:30,r:20,e:12,l:6,m:2},g:'',cards:1,coach:1,fb:1,only:'One head coach from your section · his specialty boosts your Varsity Bowl team'},
   cards:{n:'Player + Team pack',c:5,tok:1000,odds:{c:20,u:32,r:26,e:12,l:6,m:4},g:'',cards:1},
   champs:{n:'Champion pack',c:10,tok:1750,odds:{c:20,u:30,r:25,e:13,l:7,m:5},g:'',cards:1,use:12.6,only:'Player and team cards, plus perks and token boosts'},
   /* v285 Hall of Fame pack (was God pack; key stays 'god'): cosmetics only (no cards or perks), Rare and up (v380: no guaranteed last item) */
@@ -8683,7 +8685,7 @@ const secSchoolPl=t=>cardPools().pl.filter(id=>{const p=pByKey(id.slice(3));retu
    Team, duo, special and achievement cards keep their rolled rarity. */
 const OVR_BANDS=[[99,'x'],[94,'m'],[87,'l'],[80,'e'],[73,'r'],[65,'u'],[0,'c']],RAR_ALL=['c','u','r','e','l','m','x'];
 const ovrR=o=>(OVR_BANDS.find(b=>o>=b[0])||[0,'c'])[1];
-const pcBand=id=>{if(typeof id!=='string'||!id.startsWith('pc:'))return '';const o=ovrOf(id.slice(3));return o>0?ovrR(o):''};
+const pcBand=id=>{if(typeof id==='string'&&id.startsWith('hc:'))return hcInfo(id).r||'';if(typeof id!=='string'||!id.startsWith('pc:'))return '';const o=ovrOf(id.slice(3));return o>0?ovrR(o):''};
 const bandGrp=r=>r==='m'?['m','x']:[r];
 /* pick a player card id from ids in rarity r's band; none there: the nearest band (lower first) */
 const _bpC=new WeakMap();   /* pools are cached arrays: group them by rarity once, not on every card (National is 120k+ players) */
@@ -8985,7 +8987,7 @@ function achInfo(id){const a=achParse(id);if(!a)return {name:'Player',school:'',
 function achArt(id,s=54){const a=achInfo(id),w=Math.round(s*.78);
   return `<span class="tcard tc-x ax-${a.t}" style="width:${w}px;height:${s}px"><b class="tcx-k">${a.k}</b>${av(a.name,a.school,Math.round(s*.34))}<i>${a.w?'WK '+a.w:'SEASON'}</i><u class="tcx-s"></u></span>`}
 const achOwned=u=>[];/* owner Dec 9: weekly Immortal cards removed */
-function cardInfo(id){if(id.startsWith('dc:'))return duoInfo(id);if(id.startsWith('sc:')){const [,st,key]=id.split(':'),p=pByKey(key);return {team:0,spc:st,name:p?p.name:'Player',school:p?p.school:'',sub:(p?(p.pos==='DEF'?(p.sub||'DEF'):p.pos)+' · '+p.school:'')+' · '+(SPEC[st]||{n:''}).n,key:p?p.key:''}}if(id.startsWith('ac:')){const a=achInfo(id);return {team:0,ach:1,at:a.t,name:a.name,school:a.school,sub:a.sub,key:a.key,pct:a.pct,line:a.line}}
+function cardInfo(id){if(id.startsWith('hc:'))return hcInfo(id);if(id.startsWith('dc:'))return duoInfo(id);if(id.startsWith('sc:')){const [,st,key]=id.split(':'),p=pByKey(key);return {team:0,spc:st,name:p?p.name:'Player',school:p?p.school:'',sub:(p?(p.pos==='DEF'?(p.sub||'DEF'):p.pos)+' · '+p.school:'')+' · '+(SPEC[st]||{n:''}).n,key:p?p.key:''}}if(id.startsWith('ac:')){const a=achInfo(id);return {team:0,ach:1,at:a.t,name:a.name,school:a.school,sub:a.sub,key:a.key,pct:a.pct,line:a.line}}
   if(id.startsWith('tc:')){const t=id.slice(3);return {team:1,name:t,school:t,sub:'Team card'}}
   const p=pByKey(id.slice(3));return p?{team:0,name:p.name,school:p.school,sub:(p.pos==='DEF'?(p.sub||'DEF'):p.pos)+' · '+p.school,key:p.key}:{team:0,name:'Player',school:'',sub:''}}
 /* v423 (owner): single player cards flip in the card view. Front = OVR in the corner, crest, name and school; back = what the card does to your bets. */
@@ -9154,7 +9156,7 @@ function edBack(id,r,s){
       return `<span style="position:absolute;left:${eu(68)};right:${eu(12)};bottom:${eu(10)};display:flex;gap:${eu(5)}">${t.map(([v,l])=>`<span style="flex:1;min-width:0;padding:${eu(6)} 0 ${eu(5)};border-radius:${eu(6)};background:rgba(255,255,255,.07);border:1px solid ${line};text-align:center"><span style="display:block;font:400 ${eu(15)}/1 ${ED_DISP};color:#fff;white-space:nowrap">${esc(String(v))}</span><span style="display:block;font:700 ${eu(6.5)}/1 ${ED_SANS};letter-spacing:.14em;color:${sub};margin-top:${eu(3)};white-space:nowrap">${esc(l)}</span></span>`).join('')}</span>`})();
   return edShell(r,s,sp?'pc-bk ped-b spc sp-'+sp:'pc-bk ped-b',inner)}
 /*@file js/13-card-ovr-trade-portal.js*/
-function cardArt(id,r,s=54){if(id.startsWith('dc:'))return duoArt(id,r,s);if(id.startsWith('sc:')&&SPEC[id.split(':')[1]])return edFront(id,r,s);if(id.startsWith('sc:'))return cardArt('pc:'+id.split(':').pop(),r,s); /* retired special styles (Arcade, Prizm, ...) show as the normal card */if(id.startsWith('ac:'))return achArt(id,s);const c=cardInfo(id),R=RAR[r]||RAR.c;
+function cardArt(id,r,s=54){if(id.startsWith('hc:'))return hcArt(id,r,s);if(id.startsWith('dc:'))return duoArt(id,r,s);if(id.startsWith('sc:')&&SPEC[id.split(':')[1]])return edFront(id,r,s);if(id.startsWith('sc:'))return cardArt('pc:'+id.split(':').pop(),r,s); /* retired special styles (Arcade, Prizm, ...) show as the normal card */if(id.startsWith('ac:'))return achArt(id,s);const c=cardInfo(id),R=RAR[r]||RAR.c;
   if(c.team)return edTeam(id,r,s);
   if(c.key)return edFront(id,r,s);
   /* v415 player card (shield): OVR (ovr.js, from the OVR sheets), position and class top-left, school crest, last name, and on full-size cards the school and
@@ -9249,7 +9251,7 @@ function openCard(id,r){closeCard();const c=cardInfo(id),u=ME.uid,ach=id.startsW
   el.innerHTML=`<div class="cv-in" style="--rc:${R.c}"><button type="button" class="cv-x" data-act="cvClose" aria-label="Close">×</button>
     <div class="cv-card">${ach?achArt(id,H):flip?`<span class="pc-flip" style="width:${Math.round(H*.72)}px;height:${H}px" title="Tap to flip"><span class="pc-flipin"><span class="pc-ff">${cardArt(id,r,H)}</span><span class="pc-fb">${pcBack(id,r,H)}</span></span></span>`:cardArt(id,r,H)}</div>
     ${c.key?`<button type="button" class="cv-name" data-act="cvProfile" data-id="${esc(c.key)}"><b>${esc(c.name)}</b><small>${esc(c.sub||'')} · Tap the name for the profile</small></button>`:`<div class="cv-name"><b>${esc(c.name)}</b><small>${c.team?'Team card':esc(c.sub||'')}</small></div>`}
-    <div class="cv-st">${c.team||c.duo?'':`<div><b>${o||'–'}</b><small>Overall</small></div>`}<div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>${c.spc?spcLine(c.spc,r):'+'+(ach?c.pct:c.duo?cardRoll(id,r)||0:cardRoll(id,r)||0)+'%'}</b><small>${c.spc?esc(SPEC[c.spc].n):c.duo?'On parlays':c.team?'On Pick ’em':'On his props'}</small></div></div>
+    <div class="cv-st">${c.coach?`<div><b>${esc((HC_SPEC[c.sp]||{n:'–'}).n)}</b><small>Specialty</small></div><div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>+${HC_BOOST[c.r]||1}%</b><small>In the Varsity Bowl</small></div></div>`+(HC_SPEC[c.sp]?`<div class="cv-back"><b>His boost</b><small>${esc(HC_SPEC[c.sp].d)}</small><b>Why</b><small>${esc(HC_SPEC[c.sp].w)}</small></div>`:''):`${c.team||c.duo?'':`<div><b>${o||'–'}</b><small>Overall</small></div>`}<div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>${c.spc?spcLine(c.spc,r):'+'+(ach?c.pct:c.duo?cardRoll(id,r)||0:cardRoll(id,r)||0)+'%'}</b><small>${c.spc?esc(SPEC[c.spc].n):c.duo?'On parlays':c.team?'On Pick ’em':'On his props'}</small></div></div>`}
     ${c.spc?`<div class="cv-back"><b>His boost</b><small>${esc(SPEC[c.spc].d)}</small><b>Where it works</b><small>${esc(SPEC[c.spc].w)}</small></div>`:''}
     ${true?'':`<div class="cv-vs" role="group" aria-label="Versions you own">${RAR_ORD.filter(x=>c.spc?SPC_R.includes(x):BOOST_N[x]).map(x=>`<button type="button" class="cv-v ${own.includes(x)?'on':''}" style="--rc:${RAR[x].c}" ${own.includes(x)?`data-act="cvVer" data-r="${x}"`:'disabled'} aria-pressed="${x===r}">${RAR[x].n}</button>`).join('')}</div>`}
     </div>`;   /* v441 (owner): no straight selling a card for tokens; the "Sell this card" button is gone. Cards can still be auctioned or traded in the Transfer Portal. */
@@ -9410,7 +9412,8 @@ async function packOpen(type,how,day,team){
   if(how==='fclb'&&!fcPrizes(ME.uid).some(x=>String(x.w)===String(day)&&x.type===type)){say('That prize was already opened.');return}
   if(how==='own'&&!(ownN(ME.uid,day)>0&&String(day).split('|')[0]===type)){say('That pack was already opened.');return}
   if(!pkSportOk(P)){say('Open the '+P.n+' in the football app.');return}
-  if(!P.cos&&!P.gear){const pool=packPool(P);if(pool.wait){say('Loading players. Try again in a second.');return}
+  if(P.coach){const hp=hcPool();if(!hp){say('Loading coaches. Try again in a second.');return}if(!hp.length){say('No head coaches are listed for your section yet. Your pack and tokens are safe.');return}}
+  else if(!P.cos&&!P.gear){const pool=packPool(P);if(pool.wait){say('Loading players. Try again in a second.');return}
     if(!pool.pl.length&&!pool.tm.length){say(pkEmptyMsg(P)+' Your pack and tokens are safe.');return}}   /* owner Dec 13: an empty pool never uses up the pack */
   const v=invOf(ME.uid),it=Object.assign({},v.it),got=[];let dup=0;
   const cards=Object.assign({},v.cards);let gotCard=false;
@@ -9421,6 +9424,7 @@ async function packOpen(type,how,day,team){
       const st=Object.keys(SPEC)[fcRnd(Object.keys(SPEC).length)],pk=P.team?bandPick(players().filter(p=>!p.sample&&!/x$/.test(p.key)&&p.school===team).map(p=>'pc:'+p.key),r):'',cid=P.team?(pk?'sc:'+st+':'+pk.slice(3):''):rollSpec(st,r);
       if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
     if(P.spc){const cid=rollSpec(P.each?Object.keys(SPEC)[i%Object.keys(SPEC).length]:'',r);if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
+    if(P.coach){const cid=rollCoach(r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
     if(P.duo){const cid=team?rollDuoTeam(team):rollDuo();if(cid){const dr=duoRar(cid),cur=Object.assign({},cards[cid]),isDup=Object.keys(cur).some(k=>cur[k]);if(isDup)dup+=RAR[dr].dup;else{cur[dr]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r:dr,dup:isDup});continue}}
     if(P.team){const cid=rollTeamCard(team,r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
     if(fcRnd(10000)<(ACH_CHANCE[type]||0)*100){const aid=rollAch();if(aid){const cur=Object.assign({},cards[aid]),isDup=!!cur.x;if(isDup)dup+=RAR.x.dup;else{cur.x=1;cards[aid]=cur;gotCard=true}got.push({card:aid,r:'x',dup:isDup});continue}}
@@ -10272,8 +10276,8 @@ function viewLocker(){
     const LKW=Math.max(260,Math.min(innerWidth,1180)-64),LKC=LKW<520?2:Math.floor(LKW/200),LKH=Math.max(150,Math.min(264,Math.floor(((LKW-(LKC-1)*12)/LKC-6)/.72)));
     /* v423 (owner): the Cards tab opens on All, highest overall first. Teams rank by their top 3 players, Duos by the average of the two. */
     const tOvr={};for(const q of players()){const o=ovrOf(q.key);if(o)(tOvr[q.school]=tOvr[q.school]||[]).push(o)}
-    const cOvr=id=>id.startsWith('tc:')?(()=>{const a=(tOvr[id.slice(3)]||[]).sort((x,y)=>y-x).slice(0,3);return a.length?a.reduce((x,y)=>x+y,0)/a.length:0})():id.startsWith('dc:')?duoKeys(id).reduce((t,k)=>t+ovrOf(k),0)/2:ovrOf(id.split(':').pop());
-    const ids0=Object.keys(mine).filter(id=>cardVers(ME.uid,id).length&&(T==='a'?/^(pc|tc|dc|sc):/.test(id):id.startsWith(T==='t'?'tc:':T==='d'?'dc:':T==='s'?'sc:':'pc:'))).map(id=>({id,o:cOvr(id)})).sort((a,b)=>b.o-a.o||ord[best(a.id)]-ord[best(b.id)]||cardInfo(a.id).name.localeCompare(cardInfo(b.id).name)).map(x=>x.id);
+    const cOvr=id=>id.startsWith('hc:')?({m:95,l:90,e:83,r:76,u:68,c:60}[hcInfo(id).r]||0):id.startsWith('tc:')?(()=>{const a=(tOvr[id.slice(3)]||[]).sort((x,y)=>y-x).slice(0,3);return a.length?a.reduce((x,y)=>x+y,0)/a.length:0})():id.startsWith('dc:')?duoKeys(id).reduce((t,k)=>t+ovrOf(k),0)/2:ovrOf(id.split(':').pop());
+    const ids0=Object.keys(mine).filter(id=>cardVers(ME.uid,id).length&&(T==='a'?/^(pc|tc|dc|sc|hc):/.test(id):id.startsWith(T==='t'?'tc:':T==='d'?'dc:':T==='s'?'sc:':T==='h'?'hc:':'pc:'))).map(id=>({id,o:cOvr(id)})).sort((a,b)=>b.o-a.o||ord[best(a.id)]-ord[best(b.id)]||cardInfo(a.id).name.localeCompare(cardInfo(b.id).name)).map(x=>x.id);
     /* v432 (owner): search, team and position filters on your cards */
     const cq=nmNorm(UI.lkQ||''),cinf=id=>{const ks=id.startsWith('dc:')?duoKeys(id):id.startsWith('tc:')?[]:[id.split(':').pop()],ps=ks.map(pByKey).filter(Boolean);return {sch:id.startsWith('tc:')?[id.slice(3)]:ps.map(q=>q.school),pos:ps.map(q=>q.pos==='DEF'?(q.sub||'DEF'):q.pos),nm:ps.map(q=>q.name).concat(id.startsWith('tc:')?[id.slice(3)]:[]).join(' ')}};
     const infos={};ids0.forEach(id=>{infos[id]=cinf(id)});
@@ -10298,10 +10302,10 @@ function viewLocker(){
       ${AC.length?`<div class="lk-cards">${AC.slice(0,ACN).map(id=>{const c=cardInfo(id);return `<button type="button" data-act="cardView" data-id="${esc(id)}" class="lk-card lk-x" style="--rc:${RAR.x.c}">${achArt(id,64)}<span><b class="lk-nm" data-act="player" data-id="${esc(c.key)}">${esc(c.name)}</b><small class="muted">${esc(c.sub)}</small><small style="color:${RAR.x.c}">Immortal · +${c.pct}% on his props</small></span></button>`}).join('')}</div>${AC.length>ACN?`<button class="btn ghost" data-act="lkMoreA">Show more (${AC.length-ACN})</button>`:''}`:'<p class="empty">None yet. Pro and Champion packs can hold one.</p>'}</details>`;
     /* v444 (owner): one section. The old "Player & team cards" box is now just a strip of the boosts; the filters are a type row, a search box and one Filters
        button (team, position, rarity and special style open under it). Lists are always highest overall first. */
-    const nAll=Object.keys(mine).filter(i=>/^(pc|tc|dc|sc):/.test(i)&&cardVers(ME.uid,i).length).length,nD=Object.keys(mine).filter(i=>i.startsWith('dc:')&&cardVers(ME.uid,i).length).length,nS=Object.keys(mine).filter(i=>i.startsWith('sc:')&&cardVers(ME.uid,i).length).length;
+    const nAll=Object.keys(mine).filter(i=>/^(pc|tc|dc|sc|hc):/.test(i)&&cardVers(ME.uid,i).length).length,nD=Object.keys(mine).filter(i=>i.startsWith('dc:')&&cardVers(ME.uid,i).length).length,nS=Object.keys(mine).filter(i=>i.startsWith('sc:')&&cardVers(ME.uid,i).length).length,nH=Object.keys(mine).filter(i=>i.startsWith('hc:')&&cardVers(ME.uid,i).length).length;
     const fN=[UI.lkSc,UI.lkPs,UI.lkR,UI.lkSt].filter(Boolean).length,fOpen=!!UI.lkFo||fN>0;
     body=(AC.length?achSec:'')+`<section class="card lk-cs"><div class="lk-bst" role="list" aria-label="Card boosts on a winning pick">${['x',...RAR_ORD.slice().reverse()].map(r=>`<span role="listitem" style="--rc:${RAR[r].c}"><i>${RAR[r].n}</i><b>+${BOOST_RNG[r]}%</b></span>`).join('')}</div>
-      <div class="chips lk-ty" role="group" aria-label="Card type">${[['a','All',nAll],['p','Players',nP],['t','Teams',nT],['d','Duos',nD],['s','Special',nS]].map(([v,l,n])=>`<button class="chip" data-act="lkC" data-v="${v}" aria-pressed="${T===v}">${l}${T===v?` <small class="muted">${n}</small>`:''}</button>`).join('')}</div>
+      <div class="chips lk-ty" role="group" aria-label="Card type">${[['a','All',nAll],['p','Players',nP],['t','Teams',nT],['d','Duos',nD],['s','Special',nS]].concat(nH?[['h','Coaches',nH]]:[]).map(([v,l,n])=>`<button class="chip" data-act="lkC" data-v="${v}" aria-pressed="${T===v}">${l}${T===v?` <small class="muted">${n}</small>`:''}</button>`).join('')}</div>
       <div class="lk-sr"><input id="lk-q" type="search" placeholder="Search your cards" aria-label="Search your cards" autocomplete="off" value="${esc(UI.lkQ||'')}"><button type="button" class="btn sm ${fN?'':'ghost'}" data-act="lkFo" aria-expanded="${fOpen}">Filters${fN?' · '+fN:''}</button></div>
       ${fOpen?`<div class="lk-flt">
         <select id="lk-sc" aria-label="Team"><option value="">All teams</option>${lkSch.map(x=>`<option value="${esc(x)}" ${UI.lkSc===x?'selected':''}>${esc(x)}</option>`).join('')}</select>
@@ -10311,7 +10315,7 @@ function viewLocker(){
         ${UI.lkQ||fN?'<button type="button" class="btn sm ghost" data-act="lkFClr">Clear filters</button>':''}</div>`:''}
       ${UI.lkQ||fN?`<small class="muted">${ids.length} of ${ids0.length} cards</small>`:''}
       ${ids.length?`<div class="lk-big" style="grid-template-columns:repeat(${LKC},minmax(0,1fr))">${ids.slice(0,N).map((id,i)=>{const c=cardInfo(id),r=best(id),R=RAR[r];const mg=mergeBtn(id);return (mg?'<div class="lk-mw">':'')+`<${c.duo?'div data-id="'+esc(id)+'"':'button type="button" data-act="cardView" data-id="'+esc(id)+'"'} class="lk-bc${c.duo?' duo':''}" style="--rc:${R.c};--i:${i%6};--h:${LKH}px"><span class="lk-ba">${cardArt(id,r,LKH)}</span>${c.key?`<b class="lk-nm" data-act="player" data-id="${esc(c.key)}">${esc(c.name)}</b>`:`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${R.n} · ${c.spc?spcLine(c.spc,r)+' · '+SPEC[c.spc].n:'+'+cardRoll(id,r)+'%'}</small></${c.duo?'div':'button'}>`+(mg?mg+'</div>':'')}).join('')}</div>${ids.length>N?`<button class="btn ghost" id="lk-more" data-act="lkMore">Show more (${ids.length-N})</button>`:''}`
-        :`<p class="empty">No ${T==='t'?'team':T==='d'?'Duo':T==='s'?'special':T==='a'?'':'player'} cards yet. ${T==='d'?'Open a Duo pack to pull some.':T==='s'?'Open a Spotlight pack, or pull Epic and better cards in any pack.':'Open packs to pull some.'}</p>`}</section>`;
+        :`<p class="empty">No ${T==='h'?'coach':T==='t'?'team':T==='d'?'Duo':T==='s'?'special':T==='a'?'':'player'} cards yet. ${T==='d'?'Open a Duo pack to pull some.':T==='s'?'Open a Spotlight pack, or pull Epic and better cards in any pack.':'Open packs to pull some.'}</p>`}</section>`;
   }else if(tab==='bnd'){body=bndHTML()
   }else if(tab==='cos'){
     const dflt={ball:`<span class="ia ia-ball" style="width:48px;height:48px"></span>`,frame:`<span class="ia ia-frame" style="width:48px;height:48px"><i></i></span>`,
@@ -17250,6 +17254,48 @@ function sportCut(href,label,opt){
 route();
 boot();
 
+/*@file js/41-coach-cards.js*/
+/* Head coach cards (owner Dec 18). One card per football head coach MaxPreps lists; schools with no coach listed have none.
+   Data: data/coaches/<section>.json from tools/ovr/coach_cards.py = {school id: [coach, school, specialty, rarity]}, loaded for your section when needed.
+   Card id 'hc:<section>|<school id>'. Rarity is fixed by team strength (like a player card's rarity is fixed by his overall).
+   Specialty = what the team is best at; it gives a small Varsity Bowl boost, bigger on better teams (HC_BOOST). Coach pack: Shop, football only. */
+const HC_SPEC={
+  ground:{n:'Ground & Pound',d:'Runs gain a little extra yardage',w:'His team ran the ball best'},
+  air:{n:'Air Raid',d:'Receivers get open a step sooner',w:'His team threw for the most yards'},
+  iron:{n:'Iron Curtain',d:'Defenders react a little faster',w:'His team allowed the fewest points'},
+  blitz:{n:'Blitz Happy',d:'The pass rush gets home a little sooner',w:'His team had the most sacks'},
+  hawk:{n:'Ballhawk',d:'More interceptions on contested throws',w:'His team picked off the most passes'},
+  wall:{n:'The Wall',d:'The offensive line holds a little longer',w:'His team gave up the fewest sacks'},
+  st:{n:'Special Teams Guru',d:'Longer returns and steadier kicks',w:'His team was best on special teams'},
+  twomin:{n:'Two-Minute Drill',d:'The offense is sharper in the last two minutes',w:'His team scored the most points'},
+  sling:{n:'Gunslinger',d:'Deep throws are a little more accurate',w:'His team threw the most touchdowns'},
+  turn:{n:'Turnover Machine',d:'Defenders force more fumbles',w:'His team won the turnover battle most'},
+  old:{n:'Old School',d:'Runners break a few more tackles',w:'His team won by running the ball'}};
+const HC_BOOST={c:1,u:1.5,r:2,e:3,l:4,m:5};   /* % size of the Bowl boost by rarity (owner: minimal, better teams a bit more) */
+const HC={};
+function hcData(sec){const d=HC[sec];if(d===undefined){HC[sec]='wait';
+    fetch('data/coaches/'+sec+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{HC[sec]=j||{}}).catch(()=>{HC[sec]={}}).finally(()=>{try{render()}catch(_){}})}
+  return d&&d!=='wait'?d:null}
+const hcSplit=id=>{const s=id.slice(3),i=s.indexOf('|');return [s.slice(0,i),s.slice(i+1)]};
+function hcInfo(id){const [sec,sid]=hcSplit(id),d=hcData(sec),v=d&&d[sid];
+  return v?{team:0,coach:1,name:v[0],school:v[1],sp:v[2],r:v[3],sub:'Head coach · '+v[1]}:{team:0,coach:1,name:'Head coach',school:'',sp:'',r:'',sub:'Head coach'}}
+const hcSec=()=>cardPools().sec;
+/* the coaches a Coach pack can pull (your section); null while the file loads */
+function hcPool(){const sec=hcSec(),d=hcData(sec);return d?Object.keys(d).map(k=>'hc:'+sec+'|'+k):null}
+function rollCoach(r){const ids=hcPool();return ids&&ids.length?bandPick(ids,r):''}
+const hcPct=id=>HC_BOOST[hcInfo(id).r]||1;
+function hcArt(id,r,s){const c=hcInfo(id);r=c.r||r||'c';const sc=c.school,{p1}=edCols(c),R=RAR[r]||RAR.c,S=HC_SPEC[c.sp]||{n:'Head coach',d:''},sub='rgba(255,255,255,.62)';
+  const src=sc?(sdHi(sc)||cutLogo(sc)):'',NM=String(c.name||'').toUpperCase(),ln=String(c.name||'').replace(/[\s,]+(jr|sr|ii|iii|iv)\.?$/i,'').trim().split(/\s+/).pop().toUpperCase();
+  const inner=`<span style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,${edMix(p1,'#fff',.16)},${p1} 48%,${edMix(p1,'#000',.5)} 100%)"></span>`
+   +`<span style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 ${eu(1)},transparent ${eu(1)} ${eu(28)})"></span>`
+   +edBand(r,'Coach')
+   +`<span style="position:absolute;left:${eu(14)};right:${eu(14)};top:${eu(30)};display:flex;justify-content:space-between"><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">26/27 SEASON</span><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">HEAD COACH</span></span>`
+   +(src?`<img data-cut="${esc(sc)}" src="${src}" alt="" style="position:absolute;left:50%;top:${eu(44)};width:${eu(150)};height:${eu(150)};transform:translateX(-50%);object-fit:contain;filter:drop-shadow(0 ${eu(10)} ${eu(16)} rgba(0,0,0,.55))">`:'')
+   +`<span style="position:absolute;left:${eu(10)};right:${eu(10)};top:${eu(200)};text-align:center"><span style="display:block;font:400 ${eu(Math.min(34,Math.floor(380/Math.max(1,ln.length))))}/1 ${ED_DISP};letter-spacing:.03em;color:#fff;white-space:nowrap">${esc(ln||NM)}</span>`
+   +`<span style="display:block;font:600 ${eu(8)}/1.2 ${ED_SANS};letter-spacing:.16em;color:${sub};margin-top:${eu(5)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(NM)} · ${esc(String(sc).toUpperCase())}</span></span>`
+   +`<span style="position:absolute;left:${eu(14)};right:${eu(14)};top:${eu(252)};padding:${eu(7)} ${eu(8)};border-radius:${eu(8)};background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.18);text-align:center"><span style="display:block;font:400 ${eu(15)}/1 ${ED_DISP};letter-spacing:.05em;color:${R.c}">${esc(S.n.toUpperCase())}</span><span style="display:block;font:600 ${eu(7.5)}/1.25 ${ED_SANS};color:rgba(255,255,255,.75);margin-top:${eu(4)}">${esc(S.d)}</span></span>`
+   +`<span style="position:absolute;left:${eu(14)};right:${eu(14)};bottom:${eu(10)};height:${eu(20)};box-sizing:border-box;border-radius:${eu(10)};background:rgba(0,0,0,.35);border:1px solid ${R.c};display:flex;align-items:center;justify-content:center;gap:${eu(6)}"><span style="font:400 ${eu(13)}/1 ${ED_DISP};color:${R.c}">+${HC_BOOST[r]||1}%</span><span style="font:800 ${eu(7)}/1 ${ED_SANS};letter-spacing:.2em;color:#fff">IN THE VARSITY BOWL</span></span>`;
+  return edShell(r,s,'ped-t ped-hc',inner)}
 </script>
 
 <script>/*@file js/90-dropdowns.js*/

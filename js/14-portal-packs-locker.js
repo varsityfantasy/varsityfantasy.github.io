@@ -63,7 +63,8 @@ async function packOpen(type,how,day,team){
   if(how==='fclb'&&!fcPrizes(ME.uid).some(x=>String(x.w)===String(day)&&x.type===type)){say('That prize was already opened.');return}
   if(how==='own'&&!(ownN(ME.uid,day)>0&&String(day).split('|')[0]===type)){say('That pack was already opened.');return}
   if(!pkSportOk(P)){say('Open the '+P.n+' in the football app.');return}
-  if(!P.cos&&!P.gear){const pool=packPool(P);if(pool.wait){say('Loading players. Try again in a second.');return}
+  if(P.coach){const hp=hcPool();if(!hp){say('Loading coaches. Try again in a second.');return}if(!hp.length){say('No head coaches are listed for your section yet. Your pack and tokens are safe.');return}}
+  else if(!P.cos&&!P.gear){const pool=packPool(P);if(pool.wait){say('Loading players. Try again in a second.');return}
     if(!pool.pl.length&&!pool.tm.length){say(pkEmptyMsg(P)+' Your pack and tokens are safe.');return}}   /* owner Dec 13: an empty pool never uses up the pack */
   const v=invOf(ME.uid),it=Object.assign({},v.it),got=[];let dup=0;
   const cards=Object.assign({},v.cards);let gotCard=false;
@@ -74,6 +75,7 @@ async function packOpen(type,how,day,team){
       const st=Object.keys(SPEC)[fcRnd(Object.keys(SPEC).length)],pk=P.team?bandPick(players().filter(p=>!p.sample&&!/x$/.test(p.key)&&p.school===team).map(p=>'pc:'+p.key),r):'',cid=P.team?(pk?'sc:'+st+':'+pk.slice(3):''):rollSpec(st,r);
       if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
     if(P.spc){const cid=rollSpec(P.each?Object.keys(SPEC)[i%Object.keys(SPEC).length]:'',r);if(cid){const cur=typeof cards[cid]==='string'?{[cards[cid]]:1}:Object.assign({},cards[cid]),isDup=!!cur[r];if(isDup)dup+=RAR[r].dup;else{cur[r]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r,dup:isDup});continue}}
+    if(P.coach){const cid=rollCoach(r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
     if(P.duo){const cid=team?rollDuoTeam(team):rollDuo();if(cid){const dr=duoRar(cid),cur=Object.assign({},cards[cid]),isDup=Object.keys(cur).some(k=>cur[k]);if(isDup)dup+=RAR[dr].dup;else{cur[dr]=1;cards[cid]=cur;gotCard=true}got.push({card:cid,r:dr,dup:isDup});continue}}
     if(P.team){const cid=rollTeamCard(team,r);if(cid){const z=cardPut(cards,cid,r);if(z.dup)dup+=RAR[z.r].dup;else gotCard=true;got.push({card:cid,r:z.r,dup:z.dup});continue}}
     if(fcRnd(10000)<(ACH_CHANCE[type]||0)*100){const aid=rollAch();if(aid){const cur=Object.assign({},cards[aid]),isDup=!!cur.x;if(isDup)dup+=RAR.x.dup;else{cur.x=1;cards[aid]=cur;gotCard=true}got.push({card:aid,r:'x',dup:isDup});continue}}

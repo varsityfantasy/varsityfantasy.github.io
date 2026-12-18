@@ -216,7 +216,7 @@ const secSchoolPl=t=>cardPools().pl.filter(id=>{const p=pByKey(id.slice(3));retu
    Team, duo, special and achievement cards keep their rolled rarity. */
 const OVR_BANDS=[[99,'x'],[94,'m'],[87,'l'],[80,'e'],[73,'r'],[65,'u'],[0,'c']],RAR_ALL=['c','u','r','e','l','m','x'];
 const ovrR=o=>(OVR_BANDS.find(b=>o>=b[0])||[0,'c'])[1];
-const pcBand=id=>{if(typeof id!=='string'||!id.startsWith('pc:'))return '';const o=ovrOf(id.slice(3));return o>0?ovrR(o):''};
+const pcBand=id=>{if(typeof id==='string'&&id.startsWith('hc:'))return hcInfo(id).r||'';if(typeof id!=='string'||!id.startsWith('pc:'))return '';const o=ovrOf(id.slice(3));return o>0?ovrR(o):''};
 const bandGrp=r=>r==='m'?['m','x']:[r];
 /* pick a player card id from ids in rarity r's band; none there: the nearest band (lower first) */
 const _bpC=new WeakMap();   /* pools are cached arrays: group them by rarity once, not on every card (National is 120k+ players) */

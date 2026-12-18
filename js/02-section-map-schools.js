@@ -70,7 +70,7 @@ const MP=window.MAXPREPS||null,MP_FAKE=MP&&MP.players?MP.players.filter(p=>isFak
 /* their numbers are real TEAM numbers (team rushing, a forced fumble by an unnamed player): MAXPREPS.teamx = {school:{week:line}} (+ any row dropped
    here) and a section file's teamx = {school:{stat:total}} count in that team's Team stats tab only, never for a player */
 function txAdd(o,k,v){v=+v||0;if(v&&KEYS.includes(k))o[k]=(o[k]||0)+v}
-function tmXsd(school){const o={},line=l=>(l||[]).forEach((v,j)=>{if(j<KEYS.length)txAdd(o,KEYS[j],v)});
+function tmXsd(school){const o={},line=l=>(l||[]).forEach((v,j)=>{if(j<MPK.length)txAdd(o,MPK[j],v)});
   Object.values((MP&&MP.teamx&&MP.teamx[school])||{}).forEach(line);MP_FAKE.forEach(p=>{if(p.s===school)Object.values(p.w||{}).forEach(line)});return o}
 function secTx(j,fk,tot){const T={},add=(sc,k,v)=>txAdd(T[sc]||(T[sc]={}),k,v);
   for(const sc in (j.teamx||{}))for(const k in j.teamx[sc])add(sc,k,j.teamx[sc][k]);fk.forEach(r=>tot(r,add));return T}
@@ -127,15 +127,15 @@ const MPW=MP?Math.max(WEEKS,+((/Week\s+(\d+)/.exec(MP.through||'')||[])[1])||0,M
 const PO_FROM=12;
 const WKL=(w,short)=>w>=PO_FROM?'Playoffs '+(w-PO_FROM+1):(short?'Wk ':'Week ')+w;
 const mpP=MP?MP.players.map(p=>({key:'mp'+p.id,gr:p.g||0,name:p.n,school:p.s,pos:p.p,sub:['CB','S'].includes(p.u)?'DB':(p.u||p.p),mp:true,tw:!!p.tw,sample:false,
-  games:Array.from({length:MPW},(_,i)=>{const gl=p.gm&&p.gm[i+1]&&p.gm[i+1].length?p.gm[i+1]:null;let l=p.w[i+1];if(gl)l=KEYS.map((k,j)=>gl.reduce((a,r)=>a+(+r.s[j]||0),0));
+  games:Array.from({length:MPW},(_,i)=>{const gl=p.gm&&p.gm[i+1]&&p.gm[i+1].length?p.gm[i+1]:null;let l=p.w[i+1];if(gl)l=MPK.map((k,j)=>gl.reduce((a,r)=>a+(+r.s[j]||0),0));
   /* a week holds the SUM of the player's games that week; n = how many games (basketball can play twice a week), gl = each game's own line */
-  return l?{stat:Object.fromEntries(KEYS.map((k,j)=>[k,l[j]||0])),ver:'maxpreps',n:gl?gl.length:(l[KEYS.length]||1),gl:gl?gl.map(r=>({d:r.d,o:r.o,stat:Object.fromEntries(KEYS.map((k,j)=>[k,+r.s[j]||0]))})):null}:null})})):[];
+  return l?{stat:Object.fromEntries(KEYS.map(k=>[k,0]).concat(MPK.map((k,j)=>[k,l[j]||0]))),ver:'maxpreps',n:gl?gl.length:(l[MPK.length]||1),gl:gl?gl.map(r=>({d:r.d,o:r.o,stat:Object.fromEntries(KEYS.map(k=>[k,0]).concat(MPK.map((k,j)=>[k,+r.s[j]||0])))})):null}:null})})):[];
 /* two-way players: if he was on the field at all (offense or defense), the game counts for both of his cards.
    A side with no stats that week gets a 0 line, so it counts as a game played worth 0 points. */
 /* No cross-crediting: an offense card scores only offense, a defense card only defense.
    A one-card player who also has stats on the other side of the ball gets a second card (key + 'x') for that side,
    and his original card keeps only its own side. Kick return TDs stay with the offense card. */
-const OFFK=['passYd','passTD','int','rushYd','rushTD','rec','recYd','recTD','fumLost','retTD'],DEFK=['tkl','tfl','sack','dInt','pbu','ff','fr','dTD'];
+const OFFK=['passYd','passTD','int','rushYd','rushTD','rec','recYd','recTD','fumLost','retTD','rushAtt'],DEFK=['tkl','tfl','sack','dInt','pbu','ff','fr','dTD'];
 let _z0=null,_z0k=null;const zeroStat=()=>{if(_z0k!==KEYS||!_z0){_z0k=KEYS;_z0=Object.fromEntries(KEYS.map(k=>[k,0]))}return Object.assign({},_z0)};   /* cached template: a fresh copy each call, built once */
 const keepOnly=(st,ks)=>{const o=zeroStat();ks.forEach(k=>o[k]=st[k]||0);return o};
 /* owner Dec 6: position estimates from the DOMINANT stat profile (same rules as tools/sections/rosters.py fb_guess_off / fb_guess_def):

@@ -57,11 +57,12 @@ const NOW=()=>Date.now();
 
 /* scoring */
 const WEEKS=12;
-const PTS={passYd:.04,passTD:4,int:-2,rushYd:.1,rushTD:6,rec:1,recYd:.1,recTD:6,fumLost:-2,tkl:1.25,sack:3,dInt:5.5,ff:4,fr:3,dTD:6,retTD:6,xpm:1,xpMiss:-1,fgm:3,fgMiss:-1,puntYd:0,in20:0,punts:0,tfl:2,pbu:2};
-const KEYS=Object.keys(PTS);
+const PTS={passYd:.04,passTD:4,int:-2,rushYd:.1,rushTD:6,rec:1,recYd:.1,recTD:6,fumLost:-2,tkl:1.25,sack:3,dInt:5.5,ff:4,fr:3,dTD:6,retTD:6,xpm:1,xpMiss:-1,fgm:3,fgMiss:-1,puntYd:0,in20:0,punts:0,tfl:2,pbu:2,rushAtt:0};   /* Dec 18 (owner): rushAtt (carries, worth 0) last, for yards per carry. stats.js arrays hold only the keys before it: MPK */
+const KEYS=Object.keys(PTS),MPK=KEYS.filter(k=>k!=='rushAtt');
+const ypc=s=>s&&s.rushAtt?Math.round(s.rushYd/s.rushAtt*10)/10:null;   /* yards per carry, null without carries */
 const BEST_L='Best week',GAME_L='Wk',GAME_H='Week';
 const KM=Object.fromEntries(KEYS.map(k=>[k.toLowerCase(),k]));
-const LABEL={passYd:'Pass yds',passTD:'Pass TD',int:'INT thrown',rushYd:'Rush yds',rushTD:'Rush TD',rec:'Receptions',recYd:'Rec yds',recTD:'Rec TD',fumLost:'Fumbles lost',tkl:'Tackles',sack:'Sacks',dInt:'Interceptions',ff:'Forced fumbles',fr:'Fumble recoveries',dTD:'Defensive TD',retTD:'Return TD',xpm:'PAT made',xpMiss:'PAT missed',fgm:'FG made',fgMiss:'FG missed',tfl:'Tackles for loss',pbu:'Pass breakups'};
+const LABEL={passYd:'Pass yds',passTD:'Pass TD',int:'INT thrown',rushYd:'Rush yds',rushTD:'Rush TD',rec:'Receptions',recYd:'Rec yds',recTD:'Rec TD',fumLost:'Fumbles lost',tkl:'Tackles',sack:'Sacks',dInt:'Interceptions',ff:'Forced fumbles',fr:'Fumble recoveries',dTD:'Defensive TD',retTD:'Return TD',rushAtt:'Carries',xpm:'PAT made',xpMiss:'PAT missed',fgm:'FG made',fgMiss:'FG missed',tfl:'Tackles for loss',pbu:'Pass breakups'};
 const FIELDS={QB:['passYd','passTD','int','rushYd','rushTD'],RB:['rushYd','rushTD','rec','recYd','recTD','fumLost','retTD'],WR:['rec','recYd','recTD','rushYd','rushTD','fumLost','retTD'],TE:['rec','recYd','recTD','rushYd','rushTD','fumLost'],DEF:['tkl','tfl','sack','dInt','pbu','ff','fr','dTD'],K:['xpm','xpMiss','fgm','fgMiss']};
 const POSITIONS=['QB','RB','WR','TE','DEF','K'];
 /* every position a player can pick, and which fantasy slot it scores as */
@@ -80,9 +81,9 @@ const pts=s=>Math.round(KEYS.reduce((a,k)=>a+((s&&s[k])||0)*PTS[k],0)*10)/10;
 const sum=list=>{const o=blank();list.forEach(g=>KEYS.forEach(k=>o[k]+=(g&&g[k])||0));return o};
 const same=(a,b)=>KEYS.every(k=>((a&&a[k])||0)===((b&&b[k])||0));
 function line(pos,s){
-  const ru=()=>s.rushYd||s.rushTD?` · ${fmtK(s.rushYd)} rush yds${s.rushTD?' · '+s.rushTD+' rush TD':''}`:'';
+  const yc=()=>ypc(s)!=null?` (${ypc(s).toFixed(1)} ypc)`:'',ru=()=>s.rushYd||s.rushTD?` · ${fmtK(s.rushYd)} rush yds${yc()}${s.rushTD?' · '+s.rushTD+' rush TD':''}`:'';
   if(pos==='QB')return `${fmtK(s.passYd)} pass yds · ${s.passTD} TD · ${s.int} INT${ru()}`;
-  if(pos==='RB')return `${fmtK(s.rushYd)} rush yds${s.rushTD?' · '+s.rushTD+' rush TD':''} · ${s.rec} rec${s.rec?' · '+fmtK(s.recYd)+' rec yds':''}${s.recTD?' · '+s.recTD+' rec TD':''}`;
+  if(pos==='RB')return `${fmtK(s.rushYd)} rush yds${yc()}${s.rushTD?' · '+s.rushTD+' rush TD':''} · ${s.rec} rec${s.rec?' · '+fmtK(s.recYd)+' rec yds':''}${s.recTD?' · '+s.recTD+' rec TD':''}`;
   if(pos==='WR'||pos==='TE')return `${s.rec} rec · ${fmtK(s.recYd)} yds · ${s.recTD} TD${ru()}`;
   if(pos==='K'){const k=`${s.xpm}/${s.xpm+s.xpMiss} PAT · ${s.fgm}/${s.fgm+s.fgMiss} FG`;return k}
   return `${s.tkl} tkl${s.tfl?' · '+s.tfl+' TFL':''} · ${s.sack} sack · ${s.dInt} INT${s.pbu?' · '+s.pbu+' PBU':''}`;

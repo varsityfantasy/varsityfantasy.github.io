@@ -374,3 +374,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1197: Profile photos open large on tap; user photos show on avatars
 - v1198: Head coach cards + Coach pack (1500 tokens, football): one card per listed head coach, rarity from team strength, specialty from what his team does best (11 specialties), small Bowl boost shown on the card (+1% to +5%); Coaches filter in Locker. Data: data/coaches/ from tools/ovr/coach_cards.py
 - v1199: Players tab: photo avatar beside the rank for players with a profile photo; tap it to open large
+- v1200: Carries and yards per carry: player stat lines show ypc, season totals list Carries and Yards per carry (carries crawl running for every state)

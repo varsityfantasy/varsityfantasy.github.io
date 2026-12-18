@@ -5708,7 +5708,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1199 · Dec 18';</script>
+<script>const APP_BUILD='v1200 · Dec 18';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -5769,7 +5769,8 @@ const NOW=()=>Date.now();
 /* scoring */
 const WEEKS=14;
 const PTS={pts:1,reb:1.2,ast:1.5,stl:2,blk:2,tov:-2};
-const KEYS=Object.keys(PTS);
+const KEYS=Object.keys(PTS),MPK=KEYS.filter(k=>k!=='rushAtt');
+const ypc=s=>s&&s.rushAtt?Math.round(s.rushYd/s.rushAtt*10)/10:null;   /* yards per carry, null without carries */
 const BEST_L='Best game',GAME_L='Game',GAME_H='Game';
 const KM=Object.fromEntries(KEYS.map(k=>[k.toLowerCase(),k]));
 const LABEL={pts:'Points',reb:'Rebounds',ast:'Assists',stl:'Steals',blk:'Blocks',tov:'Turnovers'};
@@ -5979,7 +5980,7 @@ const MP=window.MAXPREPS||null,MP_FAKE=MP&&MP.players?MP.players.filter(p=>isFak
 /* their numbers are real TEAM numbers (team rushing, a forced fumble by an unnamed player): MAXPREPS.teamx = {school:{week:line}} (+ any row dropped
    here) and a section file's teamx = {school:{stat:total}} count in that team's Team stats tab only, never for a player */
 function txAdd(o,k,v){v=+v||0;if(v&&KEYS.includes(k))o[k]=(o[k]||0)+v}
-function tmXsd(school){const o={},line=l=>(l||[]).forEach((v,j)=>{if(j<KEYS.length)txAdd(o,KEYS[j],v)});
+function tmXsd(school){const o={},line=l=>(l||[]).forEach((v,j)=>{if(j<MPK.length)txAdd(o,MPK[j],v)});
   Object.values((MP&&MP.teamx&&MP.teamx[school])||{}).forEach(line);MP_FAKE.forEach(p=>{if(p.s===school)Object.values(p.w||{}).forEach(line)});return o}
 function secTx(j,fk,tot){const T={},add=(sc,k,v)=>txAdd(T[sc]||(T[sc]={}),k,v);
   for(const sc in (j.teamx||{}))for(const k in j.teamx[sc])add(sc,k,j.teamx[sc][k]);fk.forEach(r=>tot(r,add));return T}
@@ -6036,15 +6037,15 @@ const MPW=MP?Math.max(WEEKS,+((/Week\s+(\d+)/.exec(MP.through||'')||[])[1])||0,M
 const PO_FROM=99;
 const WKL=(w,short)=>w>=PO_FROM?'Playoffs '+(w-PO_FROM+1):(short?'Wk ':'Week ')+w;
 const mpP=MP?MP.players.map(p=>({key:'mp'+p.id,gr:p.g||0,name:p.n,school:p.s,pos:p.p,sub:['CB','S'].includes(p.u)?'DB':(p.u||p.p),mp:true,tw:!!p.tw,sample:false,
-  games:Array.from({length:MPW},(_,i)=>{const gl=p.gm&&p.gm[i+1]&&p.gm[i+1].length?p.gm[i+1]:null;let l=p.w[i+1];if(gl)l=KEYS.map((k,j)=>gl.reduce((a,r)=>a+(+r.s[j]||0),0));
+  games:Array.from({length:MPW},(_,i)=>{const gl=p.gm&&p.gm[i+1]&&p.gm[i+1].length?p.gm[i+1]:null;let l=p.w[i+1];if(gl)l=MPK.map((k,j)=>gl.reduce((a,r)=>a+(+r.s[j]||0),0));
   /* a week holds the SUM of the player's games that week; n = how many games (basketball can play twice a week), gl = each game's own line */
-  return l?{stat:Object.fromEntries(KEYS.map((k,j)=>[k,l[j]||0])),ver:'maxpreps',n:gl?gl.length:(l[KEYS.length]||1),gl:gl?gl.map(r=>({d:r.d,o:r.o,stat:Object.fromEntries(KEYS.map((k,j)=>[k,+r.s[j]||0]))})):null}:null})})):[];
+  return l?{stat:Object.fromEntries(KEYS.map(k=>[k,0]).concat(MPK.map((k,j)=>[k,l[j]||0]))),ver:'maxpreps',n:gl?gl.length:(l[MPK.length]||1),gl:gl?gl.map(r=>({d:r.d,o:r.o,stat:Object.fromEntries(KEYS.map(k=>[k,0]).concat(MPK.map((k,j)=>[k,+r.s[j]||0])))})):null}:null})})):[];
 /* two-way players: if he was on the field at all (offense or defense), the game counts for both of his cards.
    A side with no stats that week gets a 0 line, so it counts as a game played worth 0 points. */
 /* No cross-crediting: an offense card scores only offense, a defense card only defense.
    A one-card player who also has stats on the other side of the ball gets a second card (key + 'x') for that side,
    and his original card keeps only its own side. Kick return TDs stay with the offense card. */
-const OFFK=['passYd','passTD','int','rushYd','rushTD','rec','recYd','recTD','fumLost','retTD'],DEFK=['tkl','tfl','sack','dInt','pbu','ff','fr','dTD'];
+const OFFK=['passYd','passTD','int','rushYd','rushTD','rec','recYd','recTD','fumLost','retTD','rushAtt'],DEFK=['tkl','tfl','sack','dInt','pbu','ff','fr','dTD'];
 let _z0=null,_z0k=null;const zeroStat=()=>{if(_z0k!==KEYS||!_z0){_z0k=KEYS;_z0=Object.fromEntries(KEYS.map(k=>[k,0]))}return Object.assign({},_z0)};   /* cached template: a fresh copy each call, built once */
 const keepOnly=(st,ks)=>{const o=zeroStat();ks.forEach(k=>o[k]=st[k]||0);return o};
 /* owner Dec 6: position estimates from the DOMINANT stat profile (same rules as tools/sections/rosters.py fb_guess_off / fb_guess_def):
@@ -15034,7 +15035,7 @@ function drawerHTML(p){
     return `<${lk?'button type="button" '+lk:'div'} class="tp-c ${x.r||''}"><span class="tp-l">${sbLogo(x.o,26)}</span><span class="tp-t"><b>${esc(x.o)}</b><small>${x.r?`<i>${x.r}</i> ${x.sc} · `:''}${x.d?esc(dt(x.d)):GAME_L+' '+x.w}</small></span></${lk?'button':'div'}>`};
   const teams=faced.length?`<div class="tp"><div class="qh"><span class="lbl">Teams played</span><span class="muted">${faced.length} ${faced.length===1?'game':'games'} · tap a team</span></div><div class="tp-r">${faced.map(tpBtn).join('')}</div></div>`:'';
   /* v503 season totals: every stat he has, total and per game */
-  const A=agg(p,'season'),totRows=KEYS.filter(k=>A.s[k]).map(k=>`<tr><td>${esc(LABEL[k]||k)}</td><td class="n">${(Math.round(A.s[k]*10)/10).toLocaleString('en-US')}</td><td class="n">${A.n?f1(A.s[k]/A.n):'—'}</td><td class="n">${PTS[k]?f1(A.s[k]*PTS[k]):'—'}</td></tr>`).join('');
+  const A=agg(p,'season'),totRows=KEYS.filter(k=>A.s[k]).map(k=>`<tr><td>${esc(LABEL[k]||k)}</td><td class="n">${(Math.round(A.s[k]*10)/10).toLocaleString('en-US')}</td><td class="n">${A.n?f1(A.s[k]/A.n):'—'}</td><td class="n">${PTS[k]?f1(A.s[k]*PTS[k]):'—'}</td></tr>`+(k==='rushAtt'?`<tr><td>Yards per carry</td><td class="n">${ypc(A.s).toFixed(1)}</td><td class="n">—</td><td class="n">—</td></tr>`:'')).join('');
   const totals=!p.totN&&totRows?`<div class="scroll"><table class="dp-tot"><thead><tr><th>Season totals</th><th class="n">Total</th><th class="n">Per game</th><th class="n">Pts</th></tr></thead><tbody>${totRows}</tbody></table></div>`:'';
   const ew=endWk(p),mates=w=>(p.ext?(SECP[p.sec]||{}).list||[]:players()).some(q=>q.school===p.school&&q.games[w-1]&&!q.games[w-1].zero);
   const log=Array.from({length:ew?Math.max(ew,p.games.reduce((a,g,i)=>g?i+1:a,0)):p.games.length},(_,i)=>({w:i+1,g:p.games[i],i})).reverse().map(({w,g,i})=>g&&g.gl&&g.gl.length

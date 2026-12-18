@@ -39,8 +39,9 @@ function invText(g){const bb=typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb',st=d
   const when=st==='pending'?' Get in before the draft starts.':st==='live'?' The draft is live right now!':'';
   const buy=+g.buy?` Buy-in: ${(+g.buy).toLocaleString()} tokens, winner takes the pot.`:'';
   return `Join my ${bb?'basketball':'football'} league "${g.name}" on Varsity ${bb?'🏀':'🏈'}${when}${buy}\n\nTap to join: ${SITE_URL}${refQ()}#join=${g.code}${refTail()}`}
-function smsInvite(g){const m=invText(g),phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
-  if(phone)location.href='sms:?&body='+encodeURIComponent(m);else copyText(m,'Invite message copied. Paste it into a text.')}
+/* open the Messages app with the text written (phones, iPads and Macs); only Windows/Linux copy it instead */
+function smsOpen(m,cp){if(/iPhone|iPad|iPod|Android|Macintosh|Mac OS X/i.test(navigator.userAgent)){location.href='sms:?&body='+encodeURIComponent(m);return}copyText(m,cp||'Invite message copied. Paste it into a text.')}
+function smsInvite(g){smsOpen(invText(g))}
 async function copyText(text,okMsg,sel){
   const fb=()=>{if(sel){const el=$(sel);if(el){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r)}}say('Select the text to copy it.')};
   try{await navigator.clipboard.writeText(text);say(okMsg)}catch(_){fb()}
@@ -305,11 +306,11 @@ document.addEventListener('click',async e=>{
   else if(a==='pklNew'){UI.pklNew=!UI.pklNew;render()}
   else if(a==='pklWk'){UI.pklw=+t.dataset.w;render()}
   else if(a==='pklInv'){const g=S.fgroups[t.dataset.gid];if(g){const bb=FG_SPORT==='bb',m=`Join my ${bb?'basketball':'football'} Pick ’em league "${g.name}" on Varsity. Pick every game each week and see who’s most accurate.\n\nOpen ${SITE_URL}${refQ()}#groups, tap Join with code, and enter ${g.code}${refTail()}`;
-      const phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);if(phone)location.href='sms:?&body='+encodeURIComponent(m);else copyText(m,'Invite message copied. Paste it into a text.')}}
+      smsOpen(m)}}
   else if(a==='pklPick'){const id=t.dataset.g,sd=t.dataset.s,cur=(UI.pkls||{})[id]||pklOf(ME.uid)[id];UI.pkls=Object.assign({},UI.pkls);if(cur===sd&&!pklOf(ME.uid)[id])delete UI.pkls[id];else if(pklOf(ME.uid)[id]===sd)delete UI.pkls[id];else UI.pkls[id]=sd;render(true)}
   else if(a==='cupWin'){UI.cupWin=!UI.cupWin;render(true)}
   else if(a==='cupGo'){const v=t.dataset.v;UI.cupWin=false;if(v==='pick'){render();setTimeout(()=>{const e=document.getElementById('cup-pk');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{UI.mtab=v;if(v==='fg')UI.fgm='daily';location.hash='#minigames';render()}}
-  else if(a==='cupInv'){const sc=cupSchool(ME.uid),bb=FG_SPORT==='bb',m=`Help ${sc} win the Varsity School Cup! Free ${bb?'basketball':'football'} fantasy for San Diego high schools: ${location.href.split('#')[0]}`,phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);if(phone)location.href='sms:?&body='+encodeURIComponent(m);else copyText(m,'Message copied. Paste it into a text or group chat.')}
+  else if(a==='cupInv'){const sc=cupSchool(ME.uid),bb=FG_SPORT==='bb',m=`Help ${sc} win the Varsity School Cup! Free ${bb?'basketball':'football'} fantasy for San Diego high schools: ${location.href.split('#')[0]}`;smsOpen(m,'Message copied. Paste it into a text or group chat.')}
   else if(a==='cupWk'){UI.cupw=+t.dataset.w;UI.cupS={};render()}
   else if(a==='cupV'){UI.cupv=t.dataset.v;render()}
   else if(a==='cupAll'){UI.cupAll=!UI.cupAll;render()}

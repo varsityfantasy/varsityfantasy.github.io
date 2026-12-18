@@ -286,7 +286,7 @@ function refClaim(){
   upsert('profiles/'+ME.uid,{ref:r}).then(()=>{done();say(`${nm(by)} invited you: +${REF_PAY2.toLocaleString()} tokens and a ${PACKS[REF_PK].n} (in the ${sp===FG_SPORT?'':REF_SPN[sp]+' '}Shop)`);render(true)},()=>{refPend=false;S.profiles[ME.uid]=p;_rf.at=0})}
 function refShare(){const m=`Join me on Varsity, the free fantasy game for high school sports. Sign up with my link and we both get ${refPayTxt()}: ${refLink()}`;
   if(navigator.share){navigator.share({title:'Varsity',text:m}).catch(()=>{});return}
-  if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){location.href='sms:?&body='+encodeURIComponent(m);return}
+  if(/iPhone|iPad|iPod|Android|Macintosh|Mac OS X/i.test(navigator.userAgent)){location.href='sms:?&body='+encodeURIComponent(m);return}
   copyText(m,'Invite message copied. Paste it into a text.')}
 function refCard(){if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline')return '';const k=refKids(ME.uid),got=k.reduce((a,x)=>a+refAmt(x),0);
   return `<div class="refc"><div class="refc-h"><b>Invite friends</b><em>+${REF_PAY2.toLocaleString()} and a pack</em></div><p>Every friend who signs up with your link gets <b>${refPayTxt()}</b>, and so do you. Invite as many as you want.${k.length?` ${k.length} ${k.length===1?'friend has':'friends have'} joined (+${got.toLocaleString()} tokens).`:''}</p>

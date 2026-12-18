@@ -20,7 +20,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 |---|---|---|---|
 | `index.html` | 2,143 KB | Football app page shell (v993): HTML + tags; the code is in css/ and js/ | see docs/CODEMAP.md |
 | `docs/CODEMAP.md` | 30 KB | GENERATED: every css/ js/ file of the app with its functions and classes | grep -n NAME docs/CODEMAP.md |
-| `basketball.html` | 2,671 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
+| `basketball.html` | 2,678 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
 | `tools/gridiron/src/` | 4 KB | Varsity Bowl mini game source (built into varsity-bowl.html) | find NAME in docs/CODEMAP.md, grep that file, read 20-40 lines |
 | `stats.js` | 1,093 KB | Football MaxPreps stats | only when the owner asks about player stats |
 | `ovr.js` | 135 KB | Player overalls (generated) | never read; rebuild with tools/ovr/update_ovr.py |
@@ -53,7 +53,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-235 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+236 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v1166 (L355), v1122 (L323), v1021 (L232), v924 (L85), v923 (L84), v911 (L58)
 - **Bowl run game:** v1166 (L355), v1110 (L313), v1028 (L238), v1017 (L228), v1006 (L217), v1004 (L215), v997 (L208), v979 (L167)
@@ -64,7 +64,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Cards & packs:** v1193 (L370), v1188 (L364), v1156 (L353), v1155 (L352), v1153 (L350), v1141 (L342), v1140 (L341), v1139 (L340)
 - **Locker/Shop/Me:** v1188 (L364), v1131 (L332), v1126 (L327), v1109 (L312), v1108 (L311), v1102 (L305), v1083 (L286), v1082 (L285)
 - **Leagues & lineups:** v1192 (L369), v1191 (L368), v1190 (L366), v1189 (L365), v1046 (L255), v1045 (L254), v1043 (L252), v1029 (L239)
-- **Stats & ranks:** v1143 (L344), v1141 (L342), v1123 (L324), v1079 (L282), v1077 (L280), v1040 (L249), v1021 (L232), v1019 (L230)
+- **Stats & ranks:** v1194 (L371), v1143 (L344), v1141 (L342), v1123 (L324), v1079 (L282), v1077 (L280), v1040 (L249), v1021 (L232)
 - **Overalls (OVR):** v1156 (L353), v1155 (L352), v1154 (L351), v1123 (L324), v1122 (L323), v1079 (L282), v1077 (L280), v1069 (L274)
 - **Tokens/wagers/rewards:** v1184 (L360), v1139 (L340), v1098 (L301), v1090 (L293), v1041 (L250), v1029 (L239), v1021 (L232), v1019 (L230)
 - **Onboarding/sign-up:** v1169 (L357), v1152 (L349), v1151 (L348), v1140 (L341), v1138 (L339), v1137 (L338), v1136 (L337), v1135 (L336)
@@ -78,7 +78,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Performance:** v1072 (L276), v1002 (L213), v1001 (L212), v997 (L208), v912 (L65)
 - **Service worker/PWA:** v1004 (L215), v1003 (L214), v979 (L167), v965 (L141), v947 (L112)
 
-Latest 10 notes: v1193 (L370), v1192 (L369), v1191 (L368), v1191 (L367), v1190 (L366), v1189 (L365), v1188 (L364), v1187 (L363), v1186 (L362), v1185 (L361)
+Latest 10 notes: v1194 (L371), v1193 (L370), v1192 (L369), v1191 (L368), v1191 (L367), v1190 (L366), v1189 (L365), v1188 (L364), v1187 (L363), v1186 (L362)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

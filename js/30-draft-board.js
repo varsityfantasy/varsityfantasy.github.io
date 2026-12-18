@@ -43,7 +43,7 @@ function viewGroups0(){
   if(!g)return `<div class="head"><h2>My leagues</h2><p>Build a lineup and face a friend every week.</p></div>
     ${fzNone()}`;
   /* v978: a league's players load first (a whole state or all US is many files, fetched at once) */
-  if(gLeft){const n=areaSecs(gA).length,rk=_arP[gA]&&!_arP[gA].list;if(areaMulti(gA))return topRow+areaLoad(gA);return topRow+secLoad(rk?'Ranking every player':areaMulti(gA)?`Loading ${n-gLeft} of ${n} sections`:'Rounding up players',gA,gA==='us'?'the whole country':areaMulti(gA)?areaStNm(gA.slice(3)):'')}
+  if(gLeft)return topRow+areaLoad(gA);
   const ids=Object.keys(g.members),cw=CURW(),mem=UI.member&&g.members[UI.member]?UI.member:ME.uid;
   const st=standingsOf(g),myI=st.findIndex(x=>x.uid===ME.uid),me=st[myI];
   /* this week's matchup */

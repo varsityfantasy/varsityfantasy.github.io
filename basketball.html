@@ -5709,7 +5709,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1194 · Dec 18';</script>
+<script>const APP_BUILD='v1195 · Dec 18';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -6131,7 +6131,7 @@ function areaLoad(a){
   ids.forEach(id=>{const st=secSt(id),o=by[st]||(by[st]={t:0,d:0});o.t++;if(isIn(id)){o.d++;done++}np+=id===HOME_SEC?players().length:SECP[id]?SECP[id].list.length:0});
   const W=_arP[a],rank=!!(W&&!W.list),fr=Math.min(1,(done+(rank&&W.n?W.i/W.n:0))/(ids.length+1)),sts=Object.keys(by).filter(k=>k!=='DC'),stIn=sts.filter(k=>by[k].d>=by[k].t).length;   /* the DC tile fills in, but the count is the 50 states */
   const tiles=AL_TILES.map(([k,c,r])=>{const o=by[k],cl=!o?'off':o.d>=o.t?'on':o.d?'hot':'';return `<i class="al-t ${cl}" style="grid-column:${+c+1};grid-row:${+r+1}">${k}</i>`}).join('');
-  const nm=a==='us'?'the whole nation':areaStNm(a.slice(3));
+  const nm=a==='us'?'the whole nation':areaMulti(a)?areaStNm(a.slice(3)):(SECTIONS[a]||{}).full||(SECTIONS[a]||{}).name||'the section';
   return `<div class="al" role="status" aria-live="polite"><h3>Scouting ${esc(nm)}</h3><p>${rank?'Ranking every player, best total points first.':'Every state loads once, then the draft board is yours.'}</p><div class="al-n"><b>${np.toLocaleString('en-US')}</b><span>players in</span></div><div class="al-g" aria-hidden="true">${tiles}</div><div class="al-f"><span>${stIn} of ${sts.length} ${sts.length===1?'state':'states'}</span><span>${done} of ${ids.length} sections</span></div><div class="al-b" aria-hidden="true"><i style="width:${Math.round(fr*100)}%"></i></div></div>`}
 const secState=id=>SECP[id]?'ready':SBR.err['wk:'+id]?'none':'loading';
 const secByKey=k=>{if(typeof k!=='string'||k[0]!=='x')return undefined;for(const id in SECP){const p=SECP[id].map[k];if(p)return p}return undefined};
@@ -11039,7 +11039,7 @@ function mkTeamHTML(m,t){
   return `<ol class="lg-cards">${ro.slots.map(s=>{const p=pByKey(ro.used[s.k]);return p?`<li class="lg-card"><span class="lg-slot">${s.label}</span><span class="lg-who">${av(p.name,p.school,36)}<span class="lt"><b>${esc(p.name)}</b><i>${pb(p.pos,p.sub,p.est)}<span>${esc(p.school)}</span></i></span></span></li>`:`<li class="lg-card empty"><span class="lg-slot">${s.label}</span><span class="muted">open</span></li>`}).join('')}</ol>`;
 }
 function mkRoomHTML(m){
-  if(m.status!=='lobby'&&mkLeft(m)){const a=mkArea(m),n=areaSecs(a).length,l=mkLeft(m);if(areaMulti(a))return areaLoad(a);return secLoad(_arP[a]&&!_arP[a].list?'Ranking every player':areaMulti(a)?`Loading ${n-l} of ${n} sections`:'Rounding up players',a,a==='us'?'the whole country':areaMulti(a)?areaStNm(a.slice(3)):'')}
+  if(m.status!=='lobby'&&mkLeft(m)){const a=mkArea(m);return areaLoad(a)}
   const di=mkInfo(m),back=`<button class="btn sm ghost" data-act="mkBack">← Mock drafts</button>`,hum=Object.keys(m.members||{});
   if(di.status==='lobby'){
     const own=m.ownerId===mkMe(),im=!!(m.members||{})[mkMe()],can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
@@ -14210,7 +14210,7 @@ function viewGroups0(){
   if(!g)return `<div class="head"><h2>My leagues</h2><p>Build a lineup and face a friend every week.</p></div>
     ${fzNone()}`;
   /* v978: a league's players load first (a whole state or all US is many files, fetched at once) */
-  if(gLeft){const n=areaSecs(gA).length,rk=_arP[gA]&&!_arP[gA].list;if(areaMulti(gA))return topRow+areaLoad(gA);return topRow+secLoad(rk?'Ranking every player':areaMulti(gA)?`Loading ${n-gLeft} of ${n} sections`:'Rounding up players',gA,gA==='us'?'the whole country':areaMulti(gA)?areaStNm(gA.slice(3)):'')}
+  if(gLeft)return topRow+areaLoad(gA);
   const ids=Object.keys(g.members),cw=CURW(),mem=UI.member&&g.members[UI.member]?UI.member:ME.uid;
   const st=standingsOf(g),myI=st.findIndex(x=>x.uid===ME.uid),me=st[myI];
   /* this week's matchup */

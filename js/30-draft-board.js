@@ -114,7 +114,7 @@ function viewGroups0(){
   const pane=lgNoteHTML(g)+(pre?(tab==='draft'?pdDraftHTML(g,drI,own):tab==='league'?lgPotHTML(g)+chatHTML(g)+tx+setRow+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot:pdTeamsHTML(g,drI))
     :tab==='lineup'?luSec+tradesHTML(g)
     :tab==='standings'?standings+poHTML(g)+(drDone?drH:'')
-    :tab==='league'?invCard+lgPotHTML(g)+chatHTML(g)+tx+setRow+trophyCard(g,st)+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot
+    :tab==='league'?invCard+lgPotHTML(g)+chatHTML(g)+tx+setRow+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot
     :lgPotHTML(g)+matchup+wgCardHTML(g)+weeklyHTML(g)+matchupsHTML(g));
   return `${head}${drCard}<div class="lg5-seg" role="tablist" aria-label="League">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-act="lgTab" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="lg5-pane" data-tab="${tab}">${pane}</div>`;

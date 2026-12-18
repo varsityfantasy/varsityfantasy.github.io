@@ -116,7 +116,7 @@ a.t2-bk,.t2-back a{display:inline-flex;align-items:center;gap:4px;height:32px;pa
 .card:not(.lk-pack)>h3,.card>.qh>h3,.card>h2{font:italic 800 18px/1.1 var(--f-display)!important;font-size:18px!important;letter-spacing:.02em!important;text-transform:uppercase}
 .card>.qh{align-items:baseline}
 /* secondary buttons inside cards: an outlined chip, so gold stays for the one main action */
-.th-chip,.lk-top .btn,.lg-hero .btn,.tro-card .btn,.tr-card>.qh .btn,.lg-acts .btn,.cmp-card .qh .btn{min-height:34px;height:auto;padding:8px 13px!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important;font:700 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;filter:none!important;animation:none!important}
+.th-chip,.lk-top .btn,.lg-hero .btn,.tr-card>.qh .btn,.lg-acts .btn,.cmp-card .qh .btn{min-height:34px;height:auto;padding:8px 13px!important;border:0!important;border-radius:18px!important;background:none!important;box-shadow:inset 0 0 0 1px #2B4271!important;color:var(--ink)!important;font:700 13px/1 var(--f-display)!important;letter-spacing:.05em!important;text-transform:uppercase;filter:none!important;animation:none!important}
 .lg-acts .btn:disabled{opacity:.45}
 /* Shop and Locker rows (gifts, prizes, free packs, Send a gift): Me-style rows with a small gold action on the right */
 section.lk-free{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between;gap:12px!important;padding:14px 16px!important;border:0!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:none!important;text-align:left!important}
@@ -195,9 +195,7 @@ body[data-view=groups] .wks .chip[aria-pressed="true"]{box-shadow:none;}
 /* invite and trophy cards line up with the other cards, with the same section title */
 body[data-view=groups] .card.refcard{padding:0!important}
 body[data-view=groups] .card.refcard .refc{padding:16px;border-radius:16px}
-body[data-view=groups] .refc-h b,.tro-card>div>b{font:italic 800 18px/1.1 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
-.tro-card>div>small{margin-top:4px}
-.tro-none{align-items:flex-end}
+body[data-view=groups] .refc-h b{font:italic 800 18px/1.1 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
 /* start a league: format options and roster box without outlines, blue for the picked format */
 .lg-mode{border:0;background:var(--surface2)}
 .lg-mode input{accent-color:#2F6BFF}

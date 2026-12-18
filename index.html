@@ -4575,6 +4575,7 @@ body.t2-lock{overflow:hidden}
 .t2-bw .t2-vs .tm b{font-size:17px;text-shadow:0 2px 0 rgba(2,6,15,.6)}
 .t2-bw .t2-vs .ov{font:900 28px/1 var(--f-display);color:var(--ink)}.t2-bw .t2-vs .ov small{display:inline;font:700 11px/1 var(--f-display);letter-spacing:.08em;color:color-mix(in srgb,var(--ink) 70%,transparent)}
 .t2-bw .t2-go{width:calc(100% - 28px);margin:14px}
+.t2-pl .t2-rm.hp{grid-template-columns:36px 40px minmax(0,1fr) auto}.t2-pl .t2-rm.hp>.av{grid-column:2;width:40px!important;height:40px!important}.t2-pl .t2-rm.hp>.t2-nm{grid-column:3}.t2-pl .t2-rm.hp>.t2-pt{grid-column:4}
 </style>
 <style id="me5">/*@file css/18-me-tab.css*/
 
@@ -5705,7 +5706,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1198 · Dec 18';</script>
+<script>const APP_BUILD='v1199 · Dec 18';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -12682,7 +12683,7 @@ function sbPlBody(id){
   const left=rows.length-shown,pg=UI.rank==='pg',more=rows.length>8?`<div class="t2-more">${left>0?`<button class="btn ghost sm" data-act="sbpmore">Show ${Math.min(10,left)} more (${fmtK(left)} left)</button>`:''}${shown>8?`<button class="btn ghost sm" data-act="sbpless">Show less</button>`:''}</div>`:'';
   const sort=`<label class="t2-sort"><select data-act="t2rank" aria-label="Rank by">${[['total','Total pts'],['pg','Per game']].map(([v,l])=>`<option value="${v}"${(UI.rank==='pg'?'pg':'total')===v?' selected':''}>${l}</option>`).join('')}</select>${t2ic('caret',2.4)}</label>`;
   /* Dec 13 (owner): every section looks exactly like California: top 4 cards, "Top overall" + Rank by, then the same rows from #1 */
-  const row=x=>{const r=x.r,v=pg?(r[3]?f1(r[4]/r[3]):'0.0'):f1(r[4]);return `<li class="t2-r"><button type="button" class="t2-rm" data-act="sbplayer" data-i="${x.gi}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span><span class="t2-nm"><b><span>${esc(r[0])}</span>${VCK(r[0],r[1])}</b><small>${r[2]?pb(r[2]):''}<i>${esc(r[1]||'')}</i></small></span><span class="t2-pt"><span class="v">${v}</span><small>${pg?'pts per game':'fantasy pts'}</small></span></button></li>`};
+  const row=x=>{const r=x.r,v=pg?(r[3]?f1(r[4]/r[3]):'0.0'):f1(r[4]);return `<li class="t2-r"><button type="button" class="t2-rm${verOf(r[0],r[1])?' hp':''}" data-act="sbplayer" data-i="${x.gi}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span>${verOf(r[0],r[1])?av(r[0],r[1],40):''}<span class="t2-nm"><b><span>${esc(r[0])}</span>${VCK(r[0],r[1])}</b><small>${r[2]?pb(r[2]):''}<i>${esc(r[1]||'')}</i></small></span><span class="t2-pt"><span class="v">${v}</span><small>${pg?'pts per game':'fantasy pts'}</small></span></button></li>`};
   return (!q&&vis.length>=4?`<div class="t2c-row">${vis.slice(0,4).map(t2SbCard).join('')}</div>`:'')+`<div class="t2-sh"><h2>${q?'Search results':UI.sbpos==='ALL'?'Top overall':'Top '+esc(UI.sbpos)}</h2>${sort}</div><ol class="t2-pr">${vis.map(row).join('')}</ol>`+more;
 }
 function sbPlayersHTML(id){
@@ -13346,7 +13347,7 @@ const t2Card=(x,i)=>{const p=x.p,G=(p.games||[]).filter(g=>g&&g.stat),S={},v=G.m
 const t2SbCard=(x,i)=>{const r=x.r,q=secFind(sbSecNow(),r[0],r[1],r[2]);
   return t2CardH({rank:x.rank,name:r[0],school:r[1],pos:r[2],ovr:q?ovrOf(q.key):0,val:f1(r[4]),lab:'fantasy pts',S:x.s,dl:0,opp:'',potw:false,found:0,attrs:`data-act="sbplayer" data-i="${x.gi}"`},i)};
 const t2Hero=L=>`<div class="t2c-row">${L.slice(0,4).map(t2Card).join('')}</div>`;
-const t2Row=x=>{const p=x.p,on=UI.cmp.includes(p.key);return `<li class="t2-r"><button type="button" class="t2-rm" data-act="player" data-id="${esc(p.key)}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span><span class="t2-nm"><b><span>${esc(p.name)}</span>${VCK(p.name,p.school)}${CHRING(p)}${t2Pw(p)}</b><small>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</small></span><span class="t2-pt"><span class="v">${t2Up(p)}${t2V(x)}</span><small>${t2Lab()}</small></span></button><button type="button" class="t2-cmp" data-act="t2cmp" data-id="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take '+esc(p.name)+' out of compare':'Compare '+esc(p.name)}"><i>${t2ic(on?'check':'plus',2.4)}</i></button></li>`};
+const t2Row=x=>{const p=x.p,on=UI.cmp.includes(p.key);return `<li class="t2-r"><button type="button" class="t2-rm${verOf(p.name,p.school)?' hp':''}" data-act="player" data-id="${esc(p.key)}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span>${verOf(p.name,p.school)?av(p.name,p.school,40):''}<span class="t2-nm"><b><span>${esc(p.name)}</span>${VCK(p.name,p.school)}${CHRING(p)}${t2Pw(p)}</b><small>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</small></span><span class="t2-pt"><span class="v">${t2Up(p)}${t2V(x)}</span><small>${t2Lab()}</small></span></button><button type="button" class="t2-cmp" data-act="t2cmp" data-id="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take '+esc(p.name)+' out of compare':'Compare '+esc(p.name)}"><i>${t2ic(on?'check':'plus',2.4)}</i></button></li>`};
 const t2Sort=()=>{const o=[['total','Total pts'],...(GAME_L==='Game'?[['pg','Per game']]:[]),['prev',GAME_L==='Game'?'Last game':'Last week'],['ovr','Overall']].filter(x=>x[0]!=='prev'||!secTot(vsec()));
   return `<label class="t2-sort"><select data-act="t2rank" aria-label="Rank by">${o.map(([v,l])=>`<option value="${v}"${UI.rank===v?' selected':''}>${l}</option>`).join('')}</select>${t2ic('caret',2.4)}</label>`};
 function t2CBar(){const P=UI.cmp.map(k=>k?pByKey(k):null).filter(Boolean);if(!P.length)return '';

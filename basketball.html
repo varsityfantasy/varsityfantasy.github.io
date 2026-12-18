@@ -5057,6 +5057,10 @@ p.empty{border:0}
 .ph-card .vchk{width:30px;height:30px}.ph-card b{display:block;font-size:15px}.ph-card small{opacity:.75}
 .phc-box{width:240px;height:240px;margin:6px auto 12px;border-radius:50%;overflow:hidden;background:rgba(127,127,127,.2);touch-action:none;cursor:grab}
 .phc-box canvas{width:240px;height:240px;display:block;touch-action:none}.phc-z{width:100%;margin:0 0 12px}
+.av.avz{cursor:zoom-in}
+.phv{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(5,12,26,.92);padding:max(16px,env(safe-area-inset-top,0px)) 16px}
+.phv img{width:min(86vw,420px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid var(--accent);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.phv-x{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:400 28px/1 var(--f-body);cursor:pointer}
 </style>
 <style>/* v1003 minigame screens in the current Play look (viewMini wraps every game screen in .mg-v2): flat surfaces, left-set jersey titles,
    one flat gold action, stats on lines instead of boxed tiles, t2-style mode tabs. Only the look: no markup the games read is changed. */
@@ -5703,7 +5707,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1196 · Dec 18';</script>
+<script>const APP_BUILD='v1197 · Dec 18';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -5751,7 +5755,7 @@ function champOf(sc){try{sc=SCH_CAN[sc]||sc;const G=(window.VARSITY_GAMES||{}).g
 const CH=n=>champOf(n)?' ch':'';
 const slogo=(s,size=18)=>{const u=logoFor(s);if(!u)return'';const im=`<img class="slogo" src="${u}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.remove()">`,dv=champOf(s);return dv?im.replace('class="slogo"','class="slogo chlogo" title="'+esc(dv)+' champions"'):im};
 const _pwRim=(name,seed)=>{try{const f=x=>x.p.name===name&&(x.p.school===seed||x.p.key===seed);let i=weekTop().list.findIndex(f);if(i<0){const sc=vsec()||(UI.view==='games'&&UI.sb!==HOME_SEC&&SECP[UI.sb]?UI.sb:'');if(sc)i=weekTop(sc).list.findIndex(f)}return i<0?'':i===0?' rim-g':' rim-s'}catch(_){return''}};
-const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const vp=typeof verOf==='function'&&seed&&seed!==name?verOf(name,seed):null,ph=vp&&photoOk(vp.photo),u=logoFor(seed),chd=u&&champOf(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${chd?' av-ch':''}${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}${ph&&typeof phRing==='function'?phRing(seed):''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${ph?`<img class="avp" src="${vp.photo}" alt="" decoding="async">`:''}${u?`<img class="avl" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
+const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const up=seed&&S.profiles&&S.profiles[seed],vp=typeof verOf==='function'&&seed&&seed!==name?verOf(name,seed)||(up&&photoOk(up.photo)?up:null):null,ph=vp&&photoOk(vp.photo),u=logoFor(seed),chd=u&&champOf(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${chd?' av-ch':''}${ph&&size>=40?' avz':''}${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}${ph&&typeof phRing==='function'?phRing(vp.school||seed):''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${ph?`<img class="avp" src="${vp.photo}" alt="" decoding="async">`:''}${u?`<img class="avl" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
 /* position filters: offense by position, defense by group (DB covers CB, S and plain DB) */
 const FILTERS=['ALL','PG','SG','SF','PF','C'];
 const FLABEL={ALL:'All'};
@@ -6500,6 +6504,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.nmPh==='del'){nmKeep();NM.photo='';openName();return}const f=$('#nm-file');if(f)f.click()});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='nm-file'&&t.files&&t.files[0])nmPhoto(t.files[0])});
 
+
+/* profile photo viewer: tap a big photo avatar (.avz) to see it large; tap outside, the X or Esc to close */
+function phView(src){const o=document.createElement('div');o.className='phv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Profile photo');
+  o.innerHTML=`<img src="${src}" alt="Profile photo"><button type="button" class="phv-x" aria-label="Close">&times;</button>`;
+  const off=()=>{o.remove();document.removeEventListener('keydown',kd,true)},kd=e=>{if(e.key==='Escape')off()};
+  o.addEventListener('click',e=>{if(e.target!==o.firstChild)off()});document.addEventListener('keydown',kd,true);document.body.appendChild(o);o.querySelector('.phv-x').focus()}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.avz'),i=a&&a.querySelector('.avp');if(!i||!photoOk(i.getAttribute('src')))return;e.stopPropagation();e.preventDefault();phView(i.getAttribute('src'))},true);
 
 /* v1031 (owner: "super easy"): one-tap photo. A popup (once per device) and a card on the Me tab open the photo picker at once and save the photo with no form. */
 const phNeed=()=>{const p=myProfile();return ME.mode==='live'&&!!ME.uid&&!VA&&!!p&&p.role==='player'&&(p.sport||'fb')===FG_SPORT&&obDone(p)&&!photoOk(p.photo)};

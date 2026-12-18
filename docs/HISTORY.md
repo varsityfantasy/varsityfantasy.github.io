@@ -371,3 +371,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1194: draft board lists every player in the area (all 640k nationally), ranked by total points with Total/PPG/Games/Proj sorts, minimum-games filter and paging; Draft button takes the top of the list you see; whole-state/US draft loading screen shows state-by-state progress. Tested in Chromium on the real national pool.
 - v1195: every draft pool (single section, state, nation) now uses the state-by-state loading screen; the old football loader is gone from drafts
 - v1196: League trophy removed (league page card, Shop section, designer sheet and its CSS)
+- v1197: Profile photos open large on tap; user photos show on avatars

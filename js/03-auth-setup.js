@@ -371,6 +371,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='nm-file'&&t.files&&t.files[0])nmPhoto(t.files[0])});
 
 
+/* profile photo viewer: tap a big photo avatar (.avz) to see it large; tap outside, the X or Esc to close */
+function phView(src){const o=document.createElement('div');o.className='phv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Profile photo');
+  o.innerHTML=`<img src="${src}" alt="Profile photo"><button type="button" class="phv-x" aria-label="Close">&times;</button>`;
+  const off=()=>{o.remove();document.removeEventListener('keydown',kd,true)},kd=e=>{if(e.key==='Escape')off()};
+  o.addEventListener('click',e=>{if(e.target!==o.firstChild)off()});document.addEventListener('keydown',kd,true);document.body.appendChild(o);o.querySelector('.phv-x').focus()}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.avz'),i=a&&a.querySelector('.avp');if(!i||!photoOk(i.getAttribute('src')))return;e.stopPropagation();e.preventDefault();phView(i.getAttribute('src'))},true);
+
 /* v1031 (owner: "super easy"): one-tap photo. A popup (once per device) and a card on the Me tab open the photo picker at once and save the photo with no form. */
 const phNeed=()=>{const p=myProfile();return ME.mode==='live'&&!!ME.uid&&!VA&&!!p&&p.role==='player'&&(p.sport||'fb')===FG_SPORT&&obDone(p)&&!photoOk(p.photo)};
 const phCard=()=>phNeed()?`<button type="button" class="ph-card" data-ph="pick"><span class="vchk">${VCK_SVG}</span><span><b>Get your blue check</b><small>Tap to add your photo</small></span></button>`:'';

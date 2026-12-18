@@ -358,3 +358,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1170: Daily scores: 22 San Diego basketball finals (Dec 14-16, MaxPreps section data and scoreboard), 1 new team box score; basketball collector queued. Left alone: Nov 21 Poway-Olympian conflict (app 58, MaxPreps 63)
 - v: Daily scores: 12 basketball finals for 2026-12-17 (MaxPreps scoreboard).
 - v1184: Text invite (drafts, props, cup, referrals) opens Messages on Macs too, not just phones; one smsOpen helper
+- v1185: Varsity Bowl home: four tabs (Quick match, My team, My school, 1v1) each with its own preview and button; season road, matchup and OVRs

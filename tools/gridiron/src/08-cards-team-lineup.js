@@ -55,7 +55,7 @@ function drawTitle(){
  txt(fresh?'SEASON':(SS.wd?SS.wd.yr+' SEASON - ':'SEASON - ')+LVL[SS.lvl].n,44,by+8,'#fff',1,'l');
  txt(fresh?(SS&&SS.done?(SS.champ?'CHAMPIONS! '+SS.wd.yr:'SEASON OVER'):'NEW SEASON'):ssLab(ssIdx())+' NEXT - RECORD '+ssWins()+'-'+ssLoss(),44,by+22,fresh?'#9fb7a0':'#7dff7d',1,'l',true);
  if(fresh){txt('DIFFICULTY',190,by+5,'#9fb7a0',1,'c',true);LVL.forEach((q,i)=>{const x=148+i*44,on=CFG.lvl===i,cc=['#7dff7d','#f2c230','#ff8b5a'][i];btn(x,by+15,42,18,q.n.slice(0,7),()=>setLvl(i),{c:on?cc:'#2a3346',tc:on?'#14110a':'#8a93a6'})})}
- btn(W-150,by+8,134,24,SS&&SS.done&&SS.wd&&SS.wd.nx?'OFFSEASON':live?'CONTINUE':'PLAY SEASON',()=>{if(SS&&SS.done&&SS.wd&&SS.wd.nx){SCR='offs';return}const nw=!SS||!SS.sl||SS.done||!SS.res.some(x=>!x.bye);if(nw){ssNew();SS.lvl=CFG.lvl;SS.lk=true;ssSave()}SCR='season'},{c:'#f2c230',sc:1})}
+ btn(W-150,by+8,134,24,SS&&SS.done&&SS.wd&&SS.wd.nx?'OFFSEASON':live?'CONTINUE':'PLAY SEASON',seasonGo,{c:'#f2c230',sc:1})}
 
 /* ---------- team screen (School / My Team) and the school picker ---------- */
 const TS={sel:0,pk:0,ly:null,back:null,pf:false};

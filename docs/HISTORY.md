@@ -365,3 +365,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1189: Varsity Bowl lineup screen redesigned: jerseys in formation on a field with Offense/Defense/Special tabs; whole-number OVRs, no cut-off names, one move per key press
 - v1190: Varsity Bowl lineup: real jersey numbers on the jerseys, small position tag beside the name
 - v1191: draft board lists every player (sort by total, PPG, games, proj; minimum games; 100 at a time); whole-state/US draft loading screen shows state-by-state progress (not browser-tested)
+- v1191: Varsity Bowl lineup: perspective turf with end-zone name and midfield logo, detailed jerseys, team-coloured nameplates, unit rating bars

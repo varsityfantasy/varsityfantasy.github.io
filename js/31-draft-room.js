@@ -10,6 +10,7 @@ function dxModel(){
       picks:di.picks.map(x=>({t:x.uid,key:x.key,auto:!!x.auto})),taken,clock:dPaused(g)?0:(g.draft&&g.draft.clock)||0,start:pickStart(g,di),paused:dPaused(g),
       auto:!!(g.draft&&g.draft.auto&&g.draft.auto[ME.uid]),ai:()=>false,tname:t=>t===ME.uid?'You':nm(t),
       pool:()=>lgPool(g).filter(p=>SL.some(s=>slotOk(s,p))),
+      more:()=>{const a=lgArea(g);return areaMulti(a)?areaAll(a):[]},okp:p=>SL.some(s=>slotOk(s,p)),
       roster:t=>{const ro=lineupOf(g.id,t);return SL.map(s=>({s,key:pByKey(ro[s.k])?ro[s.k]:null}))},
       canPick:ME.mode!=='readonly'&&ME.mode!=='guest'&&!dPaused(g)};
   }
@@ -21,6 +22,7 @@ function dxModel(){
       picks:di.picks.map(x=>({t:x.t,key:x.key,auto:!!x.auto})),taken:mkTaken(m),clock:m.clock||0,start:di.picks.length?di.picks[di.picks.length-1].at:(m.startedAt||NOW()),
       auto:!!UI.mk.auto,ai:t=>String(t).startsWith('ai'),tname:t=>mkName(t,m),
       pool:()=>mkPool(m).map(x=>x.p).filter(p=>SL.some(s=>slotOk(s,p))),
+      more:()=>{const a=mkArea(m);return areaMulti(a)?areaAll(a):[]},okp:p=>!!p.mp&&SL.some(s=>slotOk(s,p)),
       roster:t=>{const ro=mkRoster(m,t);return ro.slots.map(s=>({s,key:ro.used[s.k]||null}))},
       canPick:true};
   }
@@ -85,10 +87,17 @@ function dxStrip(M,mine){
     return `<div class="dx-ce next">${lab}<span>${j===i+1?'Up next':'R'+(Math.floor(j/M.n)+1)}</span></div>`}).join('')}</div>`;
 }
 
+/* a whole-state or whole-US pool is capped for speed (AREA_TOP per position); a search also looks through everyone else in the area and adds the matches (up to 60) to the ranks so they can be queued and drafted like anyone */
+function dxMore(M,R,ql){
+  if(!M.more||ql.length<2)return;
+  let n=0;for(const p of M.more()){
+    if(R.by.has(p.key)||M.taken.has(p.key)||!(p.name.toLowerCase().includes(ql)||String(p.school).toLowerCase().includes(ql))||!M.okp(p))continue;
+    const r={p,pts:proj(p).pts||0,adp:R.rows.length+1,rk:R.rows.length+1};R.rows.push(r);R.by.set(p.key,r);if(++n>=60)break}
+}
 function dxPlayers(M,R,Q,mine){
   const U=UI.dx,myTurn=M.on===M.me,qpos=new Map(Q.q.map((k,n)=>[k,n+1]));
+  const ql=(U.q||'').trim().toLowerCase();dxMore(M,R,ql);
   const avail=R.rows.filter(r=>!M.taken.has(r.p.key));
-  const ql=(U.q||'').trim().toLowerCase();
   const list=avail.filter(r=>dxPosOk(r.p,U.pos)&&(!ql||r.p.name.toLowerCase().includes(ql)||String(r.p.school).toLowerCase().includes(ql)));
   const full=U.pos==='ALL'&&!ql,cap=full?Math.min(400,Math.max(80,M.total-M.i+30)):150,shown=list.slice(0,cap);
   /* your future picks, marked where they fall: after the players the teams ahead of you are expected to take */

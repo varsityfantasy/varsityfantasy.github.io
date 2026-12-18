@@ -5602,7 +5602,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1186 · Dec 18';</script>
+<script>const APP_BUILD='v1187 · Dec 18';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -5730,8 +5730,8 @@ const areaNm=a=>a==='us'?'Entire nation':areaMulti(a)?areaStNm(a.slice(3))+' · 
 /* how many of an area's sections are still loading. Starts every missing one at once (parallel fetches; secRender batches the redraws).
    Then the draft pool is built in small slices so nothing freezes: each key once (a few basketball players are listed by two
    sections under the same id: the first copy is kept), and at most AREA_TOP players per position, best season points first
-   (all US football is 230k players; the cap keeps the draft room as quick as one big section). Rostered players outside the
-   cap still resolve through pByKey. 0 = ready. */
+   (all US football is 230k players; the cap keeps the draft room as quick as one big section). Players outside the
+   cap are still found by the draft room search (areaAll) and resolve through pByKey. 0 = ready. */
 const _arP={},AREA_TOP=3000;
 function areaLeft(a){if(!areaMulti(a))return a===HOME_SEC||secPl(a)||secState(a)!=='loading'?0:1;
   if(!SBR.idx&&!SBR.err.idx){sbIdx();return 1}
@@ -5742,9 +5742,10 @@ function areaLeft(a){if(!areaMulti(a))return a===HOME_SEC||secPl(a)||secState(a)
     if(W.i<raw.length){setTimeout(step,0);return}
     const by={},L=[],v=p=>agg(p,'season');raw.forEach(p=>{const g=p.pos==='DEF'?p.sub||'DEF':p.pos;(by[g]=by[g]||[]).push(p)});
     for(const g in by){const x=by[g];if(x.length>AREA_TOP)x.sort((p,q)=>v(q).v-v(p).v||v(q).n-v(p).n);for(const p of x.slice(0,AREA_TOP))L.push(p)}
-    W.list=L;W.raw=raw.length;secRender()};
+    W.list=L;W.all=raw;secRender()};
   setTimeout(step,0);return 1}
 const areaPool=a=>(_arP[a]&&_arP[a].list)||[];
+const areaAll=a=>(_arP[a]&&_arP[a].all)||[];   /* every player of the area, uncapped: the draft room search finds anyone, not just the capped pool */
 const lgPool=g=>{const a=lgArea(g);if(a===HOME_SEC)return players();if(areaMulti(a))return areaLeft(a)?[]:areaPool(a);const S_=secPl(a);return S_?S_.list:[]};
 const secSel=(id,cur)=>`<label class="fld lg-sec"><span>Section</span><select id="${id}" aria-label="League section">${stHas().map(st=>`<optgroup label="${esc(STATES[st])}">${Object.values(SECTIONS).filter(x=>secSt(x.id)===st).map(x=>`<option value="${x.id}" ${secLive(x.id)?'':'disabled'} ${x.id===cur?'selected':''}>${esc(x.name)}${secLive(x.id)?'':' (coming soon)'}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">A league plays in one section only: its players, games and standings. You cannot change it later.</small></label>`;
 const newSec=id=>{const e=document.getElementById(id),v=e&&e.value;return v&&(secLive(v)||(areaMulti(v)&&areaSecs(v).length))?v:secOfProfile(myProfile())};
@@ -14392,6 +14393,7 @@ function dxModel(){
       picks:di.picks.map(x=>({t:x.uid,key:x.key,auto:!!x.auto})),taken,clock:dPaused(g)?0:(g.draft&&g.draft.clock)||0,start:pickStart(g,di),paused:dPaused(g),
       auto:!!(g.draft&&g.draft.auto&&g.draft.auto[ME.uid]),ai:()=>false,tname:t=>t===ME.uid?'You':nm(t),
       pool:()=>lgPool(g).filter(p=>SL.some(s=>slotOk(s,p))),
+      more:()=>{const a=lgArea(g);return areaMulti(a)?areaAll(a):[]},okp:p=>SL.some(s=>slotOk(s,p)),
       roster:t=>{const ro=lineupOf(g.id,t);return SL.map(s=>({s,key:pByKey(ro[s.k])?ro[s.k]:null}))},
       canPick:ME.mode!=='readonly'&&ME.mode!=='guest'&&!dPaused(g)};
   }
@@ -14403,6 +14405,7 @@ function dxModel(){
       picks:di.picks.map(x=>({t:x.t,key:x.key,auto:!!x.auto})),taken:mkTaken(m),clock:m.clock||0,start:di.picks.length?di.picks[di.picks.length-1].at:(m.startedAt||NOW()),
       auto:!!UI.mk.auto,ai:t=>String(t).startsWith('ai'),tname:t=>mkName(t,m),
       pool:()=>mkPool(m).map(x=>x.p).filter(p=>SL.some(s=>slotOk(s,p))),
+      more:()=>{const a=mkArea(m);return areaMulti(a)?areaAll(a):[]},okp:p=>!!p.mp&&SL.some(s=>slotOk(s,p)),
       roster:t=>{const ro=mkRoster(m,t);return ro.slots.map(s=>({s,key:ro.used[s.k]||null}))},
       canPick:true};
   }
@@ -14467,10 +14470,17 @@ function dxStrip(M,mine){
     return `<div class="dx-ce next">${lab}<span>${j===i+1?'Up next':'R'+(Math.floor(j/M.n)+1)}</span></div>`}).join('')}</div>`;
 }
 
+/* a whole-state or whole-US pool is capped for speed (AREA_TOP per position); a search also looks through everyone else in the area and adds the matches (up to 60) to the ranks so they can be queued and drafted like anyone */
+function dxMore(M,R,ql){
+  if(!M.more||ql.length<2)return;
+  let n=0;for(const p of M.more()){
+    if(R.by.has(p.key)||M.taken.has(p.key)||!(p.name.toLowerCase().includes(ql)||String(p.school).toLowerCase().includes(ql))||!M.okp(p))continue;
+    const r={p,pts:proj(p).pts||0,adp:R.rows.length+1,rk:R.rows.length+1};R.rows.push(r);R.by.set(p.key,r);if(++n>=60)break}
+}
 function dxPlayers(M,R,Q,mine){
   const U=UI.dx,myTurn=M.on===M.me,qpos=new Map(Q.q.map((k,n)=>[k,n+1]));
+  const ql=(U.q||'').trim().toLowerCase();dxMore(M,R,ql);
   const avail=R.rows.filter(r=>!M.taken.has(r.p.key));
-  const ql=(U.q||'').trim().toLowerCase();
   const list=avail.filter(r=>dxPosOk(r.p,U.pos)&&(!ql||r.p.name.toLowerCase().includes(ql)||String(r.p.school).toLowerCase().includes(ql)));
   const full=U.pos==='ALL'&&!ql,cap=full?Math.min(400,Math.max(80,M.total-M.i+30)):150,shown=list.slice(0,cap);
   /* your future picks, marked where they fall: after the players the teams ahead of you are expected to take */

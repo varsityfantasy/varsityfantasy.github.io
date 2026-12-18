@@ -68,7 +68,7 @@ _alpha map of the logo, used to keep only the triangles that touch the diamond_
 __introScene
 
 ## js/01-core-logos-sections.js (31 KB)
-$, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, secCol, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
+$, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, secCol, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, areaAll, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
 
 ## js/02-section-map-schools.js (31 KB)
 _every player in the country: San Diego plus each section loaded so far_
@@ -185,9 +185,9 @@ LG_REW, lgOf, _lgV, lgDead, lgPot, lgBuy, lgPaid, lgBuyOk, lgBackTxt, lgBuyLock,
 ## js/30-draft-board.js (41 KB)
 viewGroups0, DCLOCK, ordinal, dPaused, pickStart, clockLeft, openSlots, draftedSet, autoChoice, picksUntil, gradeOf, boardHTML, LG_MAX, slotClaims, slotGridHTML, draftRoomHTML, pdWhen, pdCount, pdTicket, pdTeamsHTML, pdDraftHTML, lgLog, txP, txLine, txRows, TX_L, txLogHTML, soundToggle, DX_POSF, DX_FLEX, dxPosOk, dxPosL, dxChip, dxLogo, dxLast, dxClk, DXI, dxIc, fzNone
 
-## js/31-draft-room.js (30 KB)
+## js/31-draft-room.js (31 KB)
 _what the room shows, the same shape for a league draft and a mock draft (null when no room is open)_
-dxModel, dxOwner, dxMine, dxRP, dxLeft, dxFull, dxShort, dxOpen, dxFits, _dxR, dxRanks, DXQ, dxQKey, dxQRaw, dxQSave, dxQueueFirst, dxQueue, dxChance, dxNeeds, dxStrip, dxPlayers, dxMark, dxSelKey, dxQueueTab, dxBoard, dxRosters, dxHTML, _dxH, dxMount, dxNotice, dxBanner, dxDraftKey, viewScoring, weekChart, meSides
+dxModel, dxOwner, dxMine, dxRP, dxLeft, dxFull, dxShort, dxOpen, dxFits, _dxR, dxRanks, DXQ, dxQKey, dxQRaw, dxQSave, dxQueueFirst, dxQueue, dxChance, dxNeeds, dxStrip, dxMore, dxPlayers, dxMark, dxSelKey, dxQueueTab, dxBoard, dxRosters, dxHTML, _dxH, dxMount, dxNotice, dxBanner, dxDraftKey, viewScoring, weekChart, meSides
 
 ## js/32-me-account-desk.js (37 KB)
 meP, viewMeAll, viewAccount, viewMe, viewMe0, entryFields, pendHTML, csvPreviewHTML, viewDesk, lineupAction, projCard, noGameWk, endWk, twinOf, drawerHTML
@@ -210,7 +210,7 @@ dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, 
 
 ## js/38-invites-guest.js (39 KB)
 _v311: logged-out visitors only see the login screen (and the privacy policy)_
-guestGate, invText, smsInvite, copyText, DL
+guestGate, invText, smsOpen, smsInvite, copyText, DL
 
 ## js/39-groups-profile-boot.js (43 KB)
 makeCode, lgStep, lgKeep, newSize, createGroup, lgBuyAsk, lgAfterJoin, joinGroup, cfmFn, confirmBox, stakeOk, remMine, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, setupWait, meFirst, meSave, meQuick, meQuickUndo, EARLY_MS, earlyEnd, gCacheEnd, lgTrim, SUB_LAST, subscribe, VBAPP, vbAppBack, vbAppStart, boot
@@ -261,8 +261,8 @@ jbCheck, jbStep, jbTap, drawJB, scramble, throwAt, throwTo, predict, resolveCatc
 ## tools/gridiron/src/06-opp-drive-input-screens.js (33 KB)
 shortN, ordS, ylS, OPPX, oppSim, oppAb, oppZones, startOpp, oppApply, oppOnside, oppOnsideKick, startOT, toFinal, ptr, lay, layout, toC, hitBtn, up, ptrFree, gesture, MAXTHROW, aimInfo, advance, snap, onKey, btn, panel, draw, GPX, goalpost, drawWorld, drawZones, drawHUD, PXH, homeTile
 
-## tools/gridiron/src/07-title-intro-1v1-menus.js (28 KB)
-IN, introStart, introEnd, ib, IN_ON, ieo, inBank, inCrowd, drawIntro, qmGo, drawQm, drawHome, NETV, VQ, vHello, vTx, vClose, vLib, vOpen, vMsg, vsSync, startVersus, vsHandoff, vsReceive, vsHalf, spBall, spSend, spIn, spV, drawSpec, drawWait, drawGone, bgV, drawV1, drawV1Host, drawV1Join, PX, GSTAR, pxi, pxw, tile, teamBanner
+## tools/gridiron/src/07-title-intro-1v1-menus.js (39 KB)
+IN, introStart, introEnd, ib, IN_ON, ieo, inBank, inCrowd, drawIntro, qmGo, drawQm, HSEL, hsInfo, hsPick, seasonGo, HM, hmEsc, HM_CSS, hmLogo, hmTeam, hmPos, hmBars, hmRoad, homeHtml, homeShow, homeHide, drawHome, ssInfoFor, NETV, VQ, vHello, vTx, vClose, vLib, vOpen, vMsg, vsSync, startVersus, vsHandoff, vsReceive, vsHalf, spBall, spSend, spIn, spV, drawSpec, drawWait, drawGone, bgV, drawV1, drawV1Host, drawV1Join, PX, GSTAR, pxi, pxw, tile, teamBanner
 
 ## tools/gridiron/src/08-cards-team-lineup.js (58 KB)
 RARC, RSHT, rOf, HELM, posCol, pcard, lineupRows, TPG, drawTitle, TS, top18, teamOvr, setMode, rawAt, trainAdj, _mb, menuBg, LGI, lgKey, lgo, bgHero, logo, bgPlain, drawTeam, LU, CW, LUF, luEnt, luSlot, chip, luMove, luDrop, lineUp, drawLcmp, luSay, luPut, lineBack, luTabs, trainBoost, drawTrain, DRK, DR, drToday, drSave, drPut, ADMIN, drUsed, drTier, drPos, dc, dpl, drField, drRep, drEnd, DRL, drD, drOpen, drStart, drStep, drFinish, drawDrill, drUp, drawLineup, luOpen, drawPick

@@ -192,7 +192,7 @@ const ITEMS=[
   {id:'t_boost',k:'tboost',r:'r',n:'+25% boost',d:'A winning pick pays 25% more.'},
   {id:'t_insure',k:'tboost',r:'e',n:'Insurance',d:'A losing pick gives your tokens back.'}];
 /* v244: generated colourways. Every team palette comes in many banner patterns, frames, name colours, card backs and chat bubbles,
-   plus titles and badges. Items with ex:1 are never in packs: they unlock from collection milestones and team sets (see cosEarned). */
+   Items with ex:1 are never in packs: they unlock from collection milestones and team sets (see cosEarned). */
 const PALS=[
   ['scarlet','Scarlet & Gray','#C8102E','#A7A8AA','#3a0a12'],['navygold','Navy & Gold','#14244A','#E3B23C','#070d1c'],['royal','Royal & White','#1D3FA8','#F2F4F8','#081436'],
   ['maroon','Maroon & Gold','#6B1A2B','#D8A630','#24070e'],['forest','Forest & Gold','#0F5A34','#E0B04A','#03180d'],['blackorange','Black & Orange','#151515','#F26B1D','#000000'],
@@ -215,12 +215,3 @@ const BN_PATS=[
   ['glow','Spotlight','l',(a,b,d)=>`radial-gradient(ellipse at 50% -20%,${b} 0,transparent 55%),radial-gradient(ellipse at 10% 120%,${a} 0,transparent 50%),linear-gradient(180deg,${d},${a})`]];
 const FR_STY=[['q','Quarters','u',(a,b)=>`conic-gradient(${a} 0 25%,${b} 0 50%,${a} 0 75%,${b} 0)`],['spin','Swirl','r',(a,b)=>`conic-gradient(${a},${b},${a})`],['rim','Trim','e',(a,b)=>`conic-gradient(${b} 0 8%,${a} 0 42%,${b} 0 58%,${a} 0 92%,${b} 0)`]];
 const TITLES=[['GOAT','m'],['Dynasty','m'],['Legend','m'],['Untouchable','m']];
-const BADGE_IC={
-  star:['Star','M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'],bolt:['Bolt','M13 2L4 14h7l-1 8 9-12h-7z'],crown:['Crown','M3 18h18l-2-10-5 4-2-6-2 6-5-4z'],
-  flame:['Flame','M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z'],shield:['Shield','M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'],trophy:['Trophy','M7 4h10v4a5 5 0 0 1-10 0zM5 5H3v2a4 4 0 0 0 4 4M19 5h2v2a4 4 0 0 1-4 4M10 14h4v3h3v3H7v-3h3z'],
-  football:['Football','M5 19C3 13 7 5 19 5c2 6-2 14-14 14zM9 15l6-6M10 11l1 1M12 9l1 1M11 13l1 1'],hoop:['Hoop','M4 6h16v3H4zM6 9l2 10M18 9l-2 10M8 13h8M7 16h10'],target:['Target','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2'],
-  medal:['Medal','M8 2l4 6 4-6M12 22a6 6 0 1 0 0-12a6 6 0 1 0 0 12'],diamond:['Diamond','M6 3h12l4 6-10 12L2 9z'],wing:['Wings','M2 8c4 0 7 2 10 6 3-4 6-6 10-6-2 6-6 9-10 9S4 14 2 8z'],
-  whistle:['Whistle','M3 10h11a5 5 0 1 1-5 5H3zM14 10l6-4'],clock:['Clock','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 3'],mountain:['Peak','M2 20l7-12 4 6 3-4 6 10z'],
-  anchor:['Anchor','M12 5a2 2 0 1 0 0-4a2 2 0 1 0 0 4M12 5v16M5 13a7 7 0 0 0 14 0M8 9h8'],skull:['Skull','M12 2a8 8 0 0 0-8 8c0 3 2 5 3 6v4h10v-4c1-1 3-3 3-6a8 8 0 0 0-8-8zM9 11h.01M15 11h.01'],
-  paw:['Paw','M12 13c-3 0-5 3-5 5s2 3 5 3 5-1 5-3-2-5-5-5zM6 10a2 2 0 1 0 0-4a2 2 0 1 0 0 4M18 10a2 2 0 1 0 0-4a2 2 0 1 0 0 4M9 6a2 2 0 1 0 0-4a2 2 0 1 0 0 4M15 6a2 2 0 1 0 0-4a2 2 0 1 0 0 4'],
-  rocket:['Rocket','M12 2c4 3 5 8 4 12h-8C7 10 8 5 12 2zM8 14l-3 4h4M16 14l3 4h-4M10 18l2 4 2-4']};

@@ -160,13 +160,13 @@ async function pkGet(type,how){const P=PACKS[type];if(!P||_pkGetBusy)return;
     try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=prevPk;say('That did not save. Try again.');try{render()}catch(_){}return}
     try{render()}catch(_){}
     if(how==='ad'){adPackReady(type,k);return}   /* v1014 (owner): a pack from a video opens right away; prizes and bought packs wait in the Locker */
-    say(`${P.n}: it’s in your Locker.`);const t=$('#toast');if(t){const a=document.createElement('a');a.href='#locker';a.className='tst-lk';a.textContent='Open Locker';t.append(' ',a)}
+    adPackReady(type,k,how==='tok')   /* owner Dec 18: a bought pack asks Open now / Later (Later leaves it in the Locker) */
   }finally{_pkGetBusy=false}}
-/* v1014: right after the video, a sheet with the pack's art and Open pack (Later leaves it in the Locker) */
-function adPackReady(type,key){const P=PACKS[type];if(!P)return;document.querySelectorAll('.adr').forEach(e=>e.remove());
+/* v1014: right after the video, a sheet with the pack's art and Open now (Later leaves it in the Locker) */
+function adPackReady(type,key,bought){const P=PACKS[type];if(!P)return;document.querySelectorAll('.adr').forEach(e=>e.remove());
   const c=P.pick?'1/'+P.c:P.c,lab=P.pick?'pick one':(P.cards||P.spc||P.duo||P.team?'card':'item')+(c===1?'':'s');
-  const el=document.createElement('div');el.className='adr';el.setAttribute('role','dialog');el.setAttribute('aria-label','Free pack ready');
-  el.innerHTML=`<div class="adr-s"><span class="adr-art">${lkArt(type,c,lab)}</span><h3>${esc(P.n)} ready</h3><p>Thanks for watching. Open it now or find it in your Locker later.</p><button type="button" class="btn adr-go">Open pack</button><button type="button" class="adr-no">Later</button></div>`;
+  const el=document.createElement('div');el.className='adr';el.setAttribute('role','dialog');el.setAttribute('aria-label',bought?'Pack bought':'Free pack ready');
+  el.innerHTML=`<div class="adr-s"><span class="adr-art">${lkArt(type,c,lab)}</span><h3>${esc(P.n)} ready</h3><p>${bought?'It’s yours.':'Thanks for watching.'} Open it now or find it in your Locker later.</p><button type="button" class="btn adr-go">Open now</button><button type="button" class="adr-no">Later</button></div>`;
   const close=()=>el.remove();el.addEventListener('click',e=>{if(e.target===el)close()});el.querySelector('.adr-no').addEventListener('click',close);
   el.querySelector('.adr-go').addEventListener('click',()=>{close();try{P.pick?pkpBuy(0,type,key):packOpen(type,'own',key)}catch(e){console.error(e);location.hash='#locker'}});
   document.body.appendChild(el);try{el.querySelector('.adr-go').focus()}catch(_){}}

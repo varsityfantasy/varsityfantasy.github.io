@@ -133,7 +133,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 });
 function viewShop(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
-  const head=`<div class="head hd-min"><h2><span class="sr-only">Shop</span></h2><p>Get packs with tokens. Open them in your <a href="#locker">Locker</a>.</p></div>`;
+  const head=`<div class="head hd-min"><h2><span class="sr-only">Shop</span></h2><p>Get packs with tokens. Open one right after you buy it, or later in your <a href="#locker">Locker</a>.</p></div>`;
   if(!can)return `<div class="hd-row">${head}</div>`+'<p class="empty">Log in to get packs.</p>';
   const v=invOf(ME.uid),bal=bank(ME.uid);
   let body='';
@@ -231,23 +231,19 @@ function viewLocker(){
     const dflt={ball:`<span class="ia ia-ball" style="width:48px;height:48px"></span>`,frame:`<span class="ia ia-frame" style="width:48px;height:48px"><i></i></span>`,
       banner:`<span class="ia ia-bn" style="width:77px;height:48px"></span>`,name:`<span class="ia ia-nc" style="width:77px;height:48px;font-size:20px">Aa</span>`,
       cback:`<span class="ia ia-cb" style="width:36px;height:48px"><b>V</b></span>`,bubble:`<span class="ia ia-bu" style="width:72px;height:48px"><span class="bu">hey!</span></span>`,
-      title:`<span class="ia ia-ti" style="width:91px;height:48px"><span class="muted">—</span></span>`,badge:`<span class="ia ia-bd" style="width:48px;height:48px"><span class="muted">—</span></span>`,
+      title:`<span class="ia ia-ti" style="width:91px;height:48px"><span class="muted">—</span></span>`,
       theme:`<span class="ia ia-th" style="width:58px;height:48px;background:#0A1320"><i style="background:#FFC93A"></i><i style="background:#2878B3"></i></span>`,coin:`<span class="ia" style="width:48px;height:48px"><i class="coin-i big cn_def" style="font-size:20px">V</i></span>`,
       icon:`<span class="ia ai-tile" style="width:48px;height:48px"><img src="logo.png" alt=""></span>`,share:`<span class="ia ia-sh" style="width:32px;height:48px;background:linear-gradient(135deg,#1C4E8C,#2878B3);color:#fff"><b>Aa</b></span>`,
       walkup:`<span class="ia ia-wu" style="width:72px;height:48px"><b>ON THE CLOCK</b></span>`,crest:`<span class="ia" style="width:48px;height:48px"><span class="av" style="--h:210;width:36px;height:36px;font-size:13px">VS</span></span>`,
-      lineup:`<span class="ia ia-lu" style="width:72px;height:48px"><span class="lg-card"><b>QB</b></span><span class="lg-card"><b>RB</b></span></span>`,field:`<span class="ia ia-bn" style="width:58px;height:48px;background:${FG_SPORT==='bb'?'linear-gradient(90deg,#c98a45,#b87a3a)':'repeating-linear-gradient(0deg,#1c6c37 0 8px,#16572b 8px 16px)'}"></span>`,
-      jersey:`<span class="ia ia-jy" style="width:48px;height:48px"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M8 3l-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3c-1 2-3 2-4 2s-3 0-4-2z" fill="#2F6BFF" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`};
-    const KINDS=[['banner','Banners','No banner'],['frame','Frames','No frame'],['name','Name colours','Standard'],['badge','Badges','No badge'],['theme','App themes','Varsity'],['coin','Token coins','Gold'],['icon','App icons','Standard'],['share','Share cards','Varsity'],['crest','League crests','No crest'],['lineup','Lineup cards','Standard'],['walkup','Draft walk-ups','Standard'],['field',FG_SPORT==='bb'?'Courts':'Fields','Standard'],['jersey','Jerseys','Position colours'],['cback','Card backs','Standard'],['bubble','Chat bubbles','Standard'],['ball','Ball skins','Standard ball']];
+      lineup:`<span class="ia ia-lu" style="width:72px;height:48px"><span class="lg-card"><b>QB</b></span><span class="lg-card"><b>RB</b></span></span>`,field:`<span class="ia ia-bn" style="width:58px;height:48px;background:${FG_SPORT==='bb'?'linear-gradient(90deg,#c98a45,#b87a3a)':'repeating-linear-gradient(0deg,#1c6c37 0 8px,#16572b 8px 16px)'}"></span>`};
+    const KINDS=[['banner','Banners','No banner'],['frame','Frames','No frame'],['name','Name colours','Standard'],['theme','App themes','Varsity'],['coin','Token coins','Gold'],['icon','App icons','Standard'],['share','Share cards','Varsity'],['crest','League crests','No crest'],['lineup','Lineup cards','Standard'],['walkup','Draft walk-ups','Standard'],['field',FG_SPORT==='bb'?'Courts':'Fields','Standard'],['cback','Card backs','Standard'],['bubble','Chat bubbles','Standard'],['ball','Ball skins','Standard ball']];
     const kk=KINDS.find(x=>x[0]===UI.lkK)||KINDS[0],k=kk[0],cur=eq[k],onlyOwn=true,N=UI.lkN||30;
     const own=cosOwnCount(ME.uid),MS=ITEMS.filter(x=>x.ex&&x.need).sort((p,q)=>p.need-q.need),next=MS.find(x=>own<x.need);
-    const sets=PALS.map(([pk,pn,a,b2])=>{const ids=SET_IDS[pk]||[],have=ids.filter(i=>invHas(ME.uid,i)).length;return {pk,pn,a,b:b2,have,tot:ids.length}}).sort((p,q)=>q.have/q.tot-p.have/p.tot).slice(0,4);
     const col=`<details class="card lk-col"><summary><b>Collection and rewards</b><span class="muted">${own} of ${cosTotal()}</span></summary>
       <div class="lk-bar"><i style="width:${Math.min(100,own/cosTotal()*100).toFixed(1)}%"></i></div>
       <small class="muted">${next?`${next.need-own} more to unlock the next mystery reward.`:'Every milestone unlocked.'} Milestone items are never in packs.</small>
       <div class="lk-ms">${MS.map(x=>own>=x.need?`<div class="got">${itemArt(x.id,36)}<b>${esc(x.n)}</b><small class="muted">Unlocked</small></div>`:`<div><span class="lk-mys">?</span><b>Mystery reward</b><small class="muted">Own ${x.need}</small></div>`).join('')}</div>
-      <div class="qh"><h3 style="font-size:.95rem">Team sets</h3><span class="muted">${PALS.length} sets</span></div>
-      <div class="lk-sets">${sets.map(t=>`<div class="lk-set"><span class="lk-sw" style="background:linear-gradient(135deg,${t.a} 50%,${t.b} 50%)"></span><span style="min-width:120px">${esc(t.pn)}</span><span class="lk-bar"><i style="width:${(t.have/t.tot*100).toFixed(0)}%"></i></span><small class="muted">${t.have}/${t.tot}</small>${invHas(ME.uid,'bd_set_'+t.pk)?bdgHTML('bd_set_'+t.pk,18):'<span class="lk-mys sm">?</span>'}</div>`).join('')}</div>
-      <small class="muted">Collect every item in a team’s colours (${(SET_IDS[PALS[0][0]]||[]).length} items) to earn a secret reward.</small></details>`;
+      </details>`;
     const kinds=`<div class="lk-catrow" role="group" aria-label="Cosmetic type">${KINDS.map(([x,l])=>{const n=ITEMS.filter(i=>i.k===x&&itemSp(i)&&invHas(ME.uid,i.id)).length;return `<button class="chip ${n?'has':''}" data-act="lkK" data-v="${x}" aria-pressed="${x===k}">${l}${n?` <small>${n}</small>`:''}</button>`}).join('')}</div>`;
     const ord={x:-1,m:0,l:1,e:2,r:3,u:4,c:5};
     let list=ITEMS.filter(x=>x.k===k&&itemSp(x)).sort((p,q)=>(invHas(ME.uid,q.id)-invHas(ME.uid,p.id))||(ord[p.r]-ord[q.r]));

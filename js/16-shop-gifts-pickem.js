@@ -2,7 +2,7 @@ const frameOf=u=>{const f=(invOf(u).eq||{}).frame;return f&&invHas(u,f)?f:''};
 const ballOf=u=>{const b=(invOf(u).eq||{}).ball;return b&&invHas(u,b)?b:''};
 const eqOf=(u,k)=>{if(!u||!S.picks||!S.picks[u])return '';const x=(invOf(u).eq||{})[k];return x&&ITEM[x]&&invHas(u,x)?x:''};   /* v340: an item that no longer exists (removed badges) counts as nothing equipped */
 /* a name in someone's name colour (chat, leaderboards, matchups) */
-const nmC=(u,txt)=>{const c=eqOf(u,'name'),b=eqOf(u,'badge');return (c?`<span class="nc ${c}" style="${cosStyle(c)}">${txt}</span>`:txt)+(b?bdgHTML(b):'')};
+const nmC=(u,txt)=>{const c=eqOf(u,'name');return c?`<span class="nc ${c}" style="${cosStyle(c)}">${txt}</span>`:txt};
 
 /* ===================== v294: daily shop, gifts, league trophies ===================== */
 /* Daily shop: 4 cosmetics a day, the same for everyone (seeded by the day and sport), new at midnight Pacific.
@@ -21,7 +21,7 @@ function shopHTML(){const ids=shopToday(),bal=bank(ME.uid);
       return `<article class="sh-it" style="--rc:${R.c}"><div class="sh-art">${itemArt(id,52)}</div><b>${esc(x.n)}</b><small style="color:${R.c}">${R.n} · ${esc(KIND_N[x.k]||x.k)}</small>
         <button class="btn sm" data-act="shBuy" data-v="${id}" ${own||bal<pr?'disabled':''}>${own?'Owned':pr.toLocaleString()+' tokens'}</button></article>`}).join('')}</div>
     <p class="muted sh-note">Same four items for everyone today. Can’t afford one? Playing any game each day adds ${DLY_PAY} tokens.</p></section>`}
-const KIND_N={ball:'ball skin',frame:'profile frame',banner:'banner',name:'name colour',cback:'card back',bubble:'chat bubble',title:'title',badge:'badge',theme:'app theme',coin:'token coin',icon:'app icon',share:'share card',walkup:'draft walk-up',crest:'league crest',lineup:'lineup style',field:'field skin',jersey:'jerseys',bhSleeve:'arm sleeves',bhPlate:'back plate'};
+const KIND_N={ball:'ball skin',frame:'profile frame',banner:'banner',name:'name colour',cback:'card back',bubble:'chat bubble',title:'title',theme:'app theme',coin:'token coin',icon:'app icon',share:'share card',walkup:'draft walk-up',crest:'league crest',lineup:'lineup style',field:'field skin',bhSleeve:'arm sleeves',bhPlate:'back plate'};
 async function shopBuy(id){const x=ITEM[id],pr=x&&SHOP_PRICE[x.r];
   if(!x||!shopToday().includes(id)){say('That item left the shop.');return}
   if(invHas(ME.uid,id)>0){say('You already have it.');return}
@@ -47,7 +47,7 @@ function giftBonus(u){let t=0;for(const x of giftsIn(u))t+=+x.a||0;for(const x o
 function giftFriends(){const o=new Set();for(const g of [...myGroups(),...myFGroups(),...myPKL()])Object.keys(g.members||{}).forEach(u=>o.add(u));o.delete(ME.uid);return [...o].filter(u=>S.profiles[u]).sort((a,b)=>nm(a).localeCompare(nm(b)))}
 const GF={to:'',kind:'t',a:25,i:'',m:'',q:''};
 /* v341: what kind of cosmetic it is, for the gift preview */
-const GIFT_K={ball:'ball skin',frame:'frame',banner:'banner',name:'name colour',cback:'card back',bubble:'chat bubble',title:'title',badge:'badge',theme:'app theme',coin:'token coin',icon:'app icon',share:'share card',walkup:'draft walk-up',crest:'league crest',lineup:'lineup cards',field:'field skin',jersey:'jersey'};
+const GIFT_K={ball:'ball skin',frame:'frame',banner:'banner',name:'name colour',cback:'card back',bubble:'chat bubble',title:'title',theme:'app theme',coin:'token coin',icon:'app icon',share:'share card',walkup:'draft walk-up',crest:'league crest',lineup:'lineup cards',field:'field skin'};
 function giftSheet(){const c=$('#cfm'),fr=giftFriends(),q=GF.q.trim().toLowerCase();
   const found=q.length>1?Object.keys(S.profiles).filter(u=>u!==ME.uid&&!fr.includes(u)&&(S.profiles[u].name||'').toLowerCase().includes(q)).slice(0,8):[];
   const mine=ITEMS.filter(x=>!x.ex&&COS_K.includes(x.k)&&invHas(ME.uid,x.id)>0).sort((a,b)=>RAR_ORD.indexOf(b.r)-RAR_ORD.indexOf(a.r));

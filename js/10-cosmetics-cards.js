@@ -2,8 +2,7 @@ const invOf=u=>((S.picks[u]||{}).inv)||{};
 const invHas=(u,id)=>{const x=ITEM[id];if(x&&x.ex)return cosEarned(u,id)?1:0;return Math.max(0,(+((invOf(u).it||{})[id])||0)+(+gDelta(u)[id]||0))};
 const cosOwnCount=u=>{const it=invOf(u).it||{},d=gDelta(u);let n=0;for(const id of new Set([...Object.keys(it),...Object.keys(d)])){const x=ITEM[id];if(x&&!x.ex&&COS_K.includes(x.k)&&(+it[id]||0)+(+d[id]||0)>0)n++}return n};
 let _cosT=0;const cosTotal=()=>_cosT||(_cosT=ITEMS.filter(x=>!x.ex&&COS_K.includes(x.k)&&itemSp(x)).length);
-const SET_IDS={};ITEMS.forEach(x=>{if(x.set&&!x.ex)(SET_IDS[x.set]=SET_IDS[x.set]||[]).push(x.id)});
-function cosEarned(u,id){const x=ITEM[id];if(!x||!x.ex)return false;if(x.need)return cosOwnCount(u)>=x.need;if(x.set)return SET_IDS[x.set].every(i=>invHas(u,i)>0);return false}
+function cosEarned(u,id){const x=ITEM[id];if(!x||!x.ex)return false;if(x.need)return cosOwnCount(u)>=x.need;return false}
 /* inline looks for generated items (hand-made ones use CSS classes) */
 /* v281: name colours stay readable on the dark app: any dark colour in a name is lightened (mixed with white) until it reads, so team-colour
    fades like navy→maroon no longer fade into the background */
@@ -20,8 +19,6 @@ function cosStyle(id){const x=ITEM[id];if(!x)return '';
   if(x.k==='bubble'&&x.bu)return `background:${x.bug?`linear-gradient(135deg,${x.bu[0]},${x.bug})`:`color-mix(in srgb,${x.bu[0]} 38%,#0b1220)`};border-color:${x.bu[1]};color:#fff`;
   return ''}
 const cbCls=id=>{const x=ITEM[id];return x?(x.cbs?' cb-s':'')+(x.holo?' cb_holo':''):''};
-function bdgHTML(id,sz){const x=ITEM[id];if(!x||x.k!=='badge')return '';const ic=BADGE_IC[x.ic];if(!ic)return '';
-  return `<span class="bdg" style="--m1:${x.m[0]};--m2:${x.m[1]}${sz?`;width:${sz}px;height:${sz}px`:''}" title="${esc(x.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic[1]}" fill="color-mix(in srgb,var(--m1) 45%,transparent)" stroke="color-mix(in srgb,var(--m1) 75%,#fff)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></span>`}
 const titleOf=u=>'';/* owner Dec 9: titles removed */
 /* ---- v254 design cosmetics: drawing them ---- */
 const itemSp=x=>!x.sp||x.sp===FG_SPORT;
@@ -47,7 +44,6 @@ function simSkin(svg){const f=ME.uid?eqOf(ME.uid,'field'):'';if(!f||!itemSp(ITEM
     fd_ice:`<rect width="400" height="520" fill="#bfe6ff" fill-opacity=".55"/><path d="M0 120L400 40M0 300L400 200" stroke="#fff" stroke-opacity=".5" stroke-width="18"/>`,
     fd_space:`<rect width="400" height="520" fill="#090821" fill-opacity=".72"/>${Array.from({length:60},(_,i)=>`<circle cx="${(i*131)%400}" cy="${(i*71)%520}" r="${i%4?1:1.8}" fill="#fff" fill-opacity=".85"/>`).join('')}<radialGradient id="skN" cx=".3" cy=".6" r=".6"><stop offset="0" stop-color="#b45aff" stop-opacity=".45"/><stop offset="1" stop-color="#b45aff" stop-opacity="0"/></radialGradient><rect width="400" height="520" fill="url(#skN)"/>`}[f]||'';
   return svg.replace(/<\/svg>\s*$/,`<g pointer-events="none">${O}</g></svg>`)}
-const jerseyStyle=()=>{const j=ME.uid?eqOf(ME.uid,'jersey'):'';if(!j)return '';const x=ITEM[j];return ` jy" style="--j1:${x.jy[0]};--j2:${x.jy[1]}`};
 /* share cards: CSS for the little preview, canvas for the real image */
 /* v694 (owner): the equipped rank card style also skins the Me tab "How you compare" poster */
 function shCss(d){const L=[];

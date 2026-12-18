@@ -2072,14 +2072,12 @@ body:has(nav.tabs-phone) #va-bar{bottom:calc(88px + env(safe-area-inset-bottom,0
 .ia-ball.b_camo{background:repeating-linear-gradient(125deg,#4B5320 0 6px,#2F3517 6px 11px,#6B6F3A 11px 15px)}.ia-ball.b_throw{background:radial-gradient(circle at 34% 30%,#fff,#e9eef5 50%,#aeb9c9);box-shadow:inset 0 0 0 2px #c8102e}
 
 .ia-cb.cb.cb-s,.fc-hero.cb.cb-s .fc-mys,.fc-hero.cb.cb-s .fc-cover{background:repeating-linear-gradient(135deg,var(--cbB) 0 9px,var(--cbC) 9px 18px)!important}
-.bdg{display:inline-flex;vertical-align:-3px;margin-left:5px;width:1.05em;height:1.05em;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--m2) 70%,transparent))}.bdg svg{width:100%;height:100%}
-.ia-bd,.ia-ti{border-radius:10px;background:var(--surface,#14213a);border:1px solid var(--line)}
+.ia-ti{border-radius:10px;background:var(--surface,#14213a);border:1px solid var(--line)}
 .ti{display:inline-block;font:800 .62rem/1 var(--f-display,inherit);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:999px;border:1px solid currentColor;margin-left:6px;vertical-align:middle;white-space:nowrap}
 .ia-ti .ti{margin:0;font-size:.58rem}.ti.r-c{color:#9FB0CC}.ti.r-u{color:#3DDC84}.ti.r-m{color:#FF6F86;box-shadow:0 0 12px rgba(255,79,109,.55);background:linear-gradient(90deg,rgba(255,79,109,.15),rgba(255,177,61,.15))}.ti.r-r{color:#6AA6FF}.ti.r-e{color:#C7A6FF;box-shadow:0 0 8px rgba(180,140,255,.35)}.ti.r-l{color:#FFD36B;box-shadow:0 0 10px rgba(255,194,61,.45);background:rgba(255,194,61,.08)}
 .me-id .ti{margin:4px 6px 2px 0;display:inline-block}
 .lk-col{display:flex;flex-direction:column;gap:10px}.lk-bar>i{display:block;height:100%;background:linear-gradient(90deg,#4C8DFF,#B48CFF,#FFC23D);border-radius:99px}
 .lk-ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.lk-ms>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);text-align:center;font-size:.7rem}.lk-ms>div.got{border-color:#FFC23D;box-shadow:0 0 0 1px rgba(255,194,61,.3)}.lk-ms>div:not(.got){opacity:.7}
-.lk-sets{display:flex;flex-direction:column;gap:6px}.lk-set{display:flex;align-items:center;gap:10px;font-size:.8rem}.lk-set .lk-bar{flex:1;height:7px}.lk-sw{width:22px;height:22px;border-radius:6px;flex:none}
 .lk-kinds{display:flex;flex-wrap:wrap;gap:6px}.lk-it .ex{font-size:.62rem;color:#FFD36B}
 .ch-m.bu .nc{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;animation:none!important;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 @keyframes pkoMy{50%{box-shadow:0 0 0 2px #FFB13D,0 0 30px #FFB13D,0 0 60px rgba(255,79,109,.7)}}
@@ -3054,9 +3052,6 @@ html[data-ai="ai_gold"] .logo img,html[data-ai="ai_gold"] .mm-brand img,.ai-tile
 .lu.lu_holo .lg-card{background:linear-gradient(120deg,rgba(255,255,255,.35),transparent 40%),conic-gradient(from 30deg,#ff7eb3,#7afcff,#feff9c,#b48cff,#ff7eb3);border-color:#fff;color:#14062e}
 .lu .lg-card .muted,.lu .lg-card small{color:inherit;opacity:.85}
 .ia-lu{display:flex;flex-direction:column;gap:3px;justify-content:center;padding:4px}.ia-lu .lg-card{display:block!important;padding:3px 6px!important;border-radius:6px!important;font-size:.6rem;border:1px solid var(--line)}
-/* Simulate jerseys */
-.jy .sb-card{background:linear-gradient(160deg,var(--j1),color-mix(in srgb,var(--j1) 55%,#000))!important;border-color:var(--j2)!important;color:#fff}
-.ia-jy{border-radius:10px;background:var(--surface,#14213a);border:1px solid var(--line)}
 /* share card preview */
 .ia-sh{border-radius:6px;display:grid;place-items:center;font:900 .9rem var(--f-display,inherit);border:1px solid var(--line)}
 /* draft walk-ups (the on-the-clock screen) */
@@ -5602,7 +5597,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1187 · Dec 18';</script>
+<script>const APP_BUILD='v1188 · Dec 18';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -7992,7 +7987,7 @@ const ITEMS=[
   {id:'t_boost',k:'tboost',r:'r',n:'+25% boost',d:'A winning pick pays 25% more.'},
   {id:'t_insure',k:'tboost',r:'e',n:'Insurance',d:'A losing pick gives your tokens back.'}];
 /* v244: generated colourways. Every team palette comes in many banner patterns, frames, name colours, card backs and chat bubbles,
-   plus titles and badges. Items with ex:1 are never in packs: they unlock from collection milestones and team sets (see cosEarned). */
+   Items with ex:1 are never in packs: they unlock from collection milestones and team sets (see cosEarned). */
 const PALS=[
   ['scarlet','Scarlet & Gray','#C8102E','#A7A8AA','#3a0a12'],['navygold','Navy & Gold','#14244A','#E3B23C','#070d1c'],['royal','Royal & White','#1D3FA8','#F2F4F8','#081436'],
   ['maroon','Maroon & Gold','#6B1A2B','#D8A630','#24070e'],['forest','Forest & Gold','#0F5A34','#E0B04A','#03180d'],['blackorange','Black & Orange','#151515','#F26B1D','#000000'],
@@ -8015,15 +8010,6 @@ const BN_PATS=[
   ['glow','Spotlight','l',(a,b,d)=>`radial-gradient(ellipse at 50% -20%,${b} 0,transparent 55%),radial-gradient(ellipse at 10% 120%,${a} 0,transparent 50%),linear-gradient(180deg,${d},${a})`]];
 const FR_STY=[['q','Quarters','u',(a,b)=>`conic-gradient(${a} 0 25%,${b} 0 50%,${a} 0 75%,${b} 0)`],['spin','Swirl','r',(a,b)=>`conic-gradient(${a},${b},${a})`],['rim','Trim','e',(a,b)=>`conic-gradient(${b} 0 8%,${a} 0 42%,${b} 0 58%,${a} 0 92%,${b} 0)`]];
 const TITLES=[['GOAT','m'],['Dynasty','m'],['Legend','m'],['Untouchable','m']];
-const BADGE_IC={
-  star:['Star','M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'],bolt:['Bolt','M13 2L4 14h7l-1 8 9-12h-7z'],crown:['Crown','M3 18h18l-2-10-5 4-2-6-2 6-5-4z'],
-  flame:['Flame','M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z'],shield:['Shield','M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'],trophy:['Trophy','M7 4h10v4a5 5 0 0 1-10 0zM5 5H3v2a4 4 0 0 0 4 4M19 5h2v2a4 4 0 0 1-4 4M10 14h4v3h3v3H7v-3h3z'],
-  football:['Football','M5 19C3 13 7 5 19 5c2 6-2 14-14 14zM9 15l6-6M10 11l1 1M12 9l1 1M11 13l1 1'],hoop:['Hoop','M4 6h16v3H4zM6 9l2 10M18 9l-2 10M8 13h8M7 16h10'],target:['Target','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2'],
-  medal:['Medal','M8 2l4 6 4-6M12 22a6 6 0 1 0 0-12a6 6 0 1 0 0 12'],diamond:['Diamond','M6 3h12l4 6-10 12L2 9z'],wing:['Wings','M2 8c4 0 7 2 10 6 3-4 6-6 10-6-2 6-6 9-10 9S4 14 2 8z'],
-  whistle:['Whistle','M3 10h11a5 5 0 1 1-5 5H3zM14 10l6-4'],clock:['Clock','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 3'],mountain:['Peak','M2 20l7-12 4 6 3-4 6 10z'],
-  anchor:['Anchor','M12 5a2 2 0 1 0 0-4a2 2 0 1 0 0 4M12 5v16M5 13a7 7 0 0 0 14 0M8 9h8'],skull:['Skull','M12 2a8 8 0 0 0-8 8c0 3 2 5 3 6v4h10v-4c1-1 3-3 3-6a8 8 0 0 0-8-8zM9 11h.01M15 11h.01'],
-  paw:['Paw','M12 13c-3 0-5 3-5 5s2 3 5 3 5-1 5-3-2-5-5-5zM6 10a2 2 0 1 0 0-4a2 2 0 1 0 0 4M18 10a2 2 0 1 0 0-4a2 2 0 1 0 0 4M9 6a2 2 0 1 0 0-4a2 2 0 1 0 0 4M15 6a2 2 0 1 0 0-4a2 2 0 1 0 0 4'],
-  rocket:['Rocket','M12 2c4 3 5 8 4 12h-8C7 10 8 5 12 2zM8 14l-3 4h4M16 14l3 4h-4M10 18l2 4 2-4']};
 const METALS=[['bronze','Bronze','c','#CD7F32','#7a4518'],['silver','Silver','u','#E3E7EC','#7d8794'],['gold','Gold','r','#FFD36B','#a8761c'],['plat','Platinum','e','#D9E4F5','#8fa3c8'],['diamond','Diamond','l','#9FF3FF','#3a7bd5'],['inferno','Inferno','m','#FF4F6D','#FFB13D']];
 const SOLID_NC=[['white','White','#FFFFFF'],['silver','Silver','#C9CFD6'],['red','Red','#FF4B4B'],['crimson','Crimson','#E0314B'],['orange2','Tangerine','#FF8A3D'],['yellow','Yellow','#FFE14D'],['lime2','Electric lime','#C8F526'],['green','Green','#3DDC84'],['mint','Mint','#5FE0B7'],['teal','Teal','#2EC4C4'],['cyan','Cyan','#4FD8FF'],['blue','Blue','#4C8DFF'],['indigo','Indigo','#7C83FF'],['violet','Violet','#B48CFF'],['magenta','Magenta','#FF4FE0'],['rose','Rose','#FF7AA8'],['peach','Peach','#FFB38A'],['sand','Sand','#E9D6A8'],['copper','Copper','#E08A4E'],['olive','Olive','#B5C25A']];
 (function(){
@@ -8036,17 +8022,14 @@ const SOLID_NC=[['white','White','#FFFFFF'],['silver','Silver','#C9CFD6'],['red'
     add({id:`cb_s_${k}`,k:'cback',r:'e',n:`${n} striped card back`,d:`Striped card back in ${n}.`,cb:[b,a,d,b],cbs:1,set:k});
     add({id:`bu_p_${k}`,k:'bubble',r:'c',n:`${n} bubble`,d:`Chat bubble in ${n}.`,bu:[a,b],set:k});
     add({id:`bu_g_${k}`,k:'bubble',r:'r',n:`${n} fade bubble`,d:`Faded chat bubble in ${n}.`,bu:[a,b],bug:d,set:k});
-    add({id:`bd_set_${k}`,k:'badge',r:'l',ex:1,n:`${n} crest`,d:`Own every ${n} item to earn this crest.`,ic:'shield',m:[a,b],set:k});
   }
   SOLID_NC.forEach(([k,n,c],i)=>add({id:`nc_s_${k}`,k:'name',r:i%2?'u':'c',n:`${n} name`,d:`${n} name.`,col:c}));
   TITLES.forEach(([t,r],i)=>add({id:`ti_${i}`,k:'title',r,n:t,d:`Shows “${t}” under your name.`}));
-  /* v340 (owner): only Legendary (Diamond) and Mythical (Inferno) badges exist; Bronze/Silver/Gold/Platinum were removed. Owned copies of removed ones just stop showing. */
-  for(const [ik,[inm]] of Object.entries(BADGE_IC))for(const [mk,mn,r,c1,c2] of METALS)if(r==='l'||r==='m')add({id:`bd_${ik}_${mk}`,k:'badge',r,n:`${mn} ${inm}`,d:`${mn} ${inm.toLowerCase()} next to your name.`,ic:ik,m:[c1,c2]});
   /* collection milestones (exclusive, never in packs) */
   for(const [need,id,k,n,extra] of [[25,'mx_25','name','Collector name',{grad:'linear-gradient(90deg,#FFC23D,#FFE9A8)'}],[50,'mx_50','frame','Collector frame',{cg:'conic-gradient(#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',fc:['#9FF3FF','#B48CFF'],glow:1}],
     [100,'mx_100','banner','Hall of Fame banner',{bg:'radial-gradient(ellipse at 50% -10%,rgba(255,236,170,.9),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 9px),linear-gradient(180deg,#3a2705,#0b0a12)'}],
-    [150,'mx_150','name','Prism name',{grad:'linear-gradient(90deg,#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',anim:1}],[250,'mx_250','badge','Diamond Crown',{ic:'crown',m:['#9FF3FF','#3a7bd5']}],
-    [400,'mx_400','badge','Completionist crown',{ic:'crown',m:['#FFE9A8','#FFC23D']}],[600,'mx_600','cback','Prism card back',{cb:['#fff','#7c5cff','#14062e','#fff'],holo:1}]])
+    [150,'mx_150','name','Prism name',{grad:'linear-gradient(90deg,#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',anim:1}],
+    [600,'mx_600','cback','Prism card back',{cb:['#fff','#7c5cff','#14062e','#fff'],holo:1}]])
     add(Object.assign({id,k,r:'m',ex:1,need,n,d:`Own ${need} cosmetics to unlock.`},extra));
 })();
 /* v254: the design cosmetics, built. Each kind is applied in one place:
@@ -8117,7 +8100,6 @@ const CREST_SHAPES={shield:'polygon(50% 0,100% 12%,100% 60%,50% 100%,0 60%,0 12%
   for(const [k,[n,r]] of Object.entries(SHARE))add({id:'sh_'+k,k:'share',r,n:n+' share card',d:'The style of your own rank card when you save or share it.'});
   const SPECIAL={round:'r',diamond:'e',pennant:'l',hex:'m'},SP_PAL=['navygold','scarlet','purple','teal','blackorange','volt'];
   for(const [k,n,a,b] of PALS){
-    add({id:`jy_${k}`,k:'jersey',r:'u',n:`${n} jerseys`,d:`Your Simulate players wear ${n}.`,jy:[a,b]});
     add({id:`cr_shield_${k}`,k:'crest',r:'c',n:`${n} shield crest`,d:'Your team crest in league standings and matchups.',cr:[a,b,'shield']});
   }
   for(const [shape,r] of Object.entries(SPECIAL))for(const pk of SP_PAL){const P=PALS.find(p=>p[0]===pk);add({id:`cr_${shape}_${pk}`,k:'crest',r,n:`${P[1]} ${shape} crest`,d:'Your team crest in league standings and matchups.',cr:[P[2],P[3],shape]})}
@@ -8148,7 +8130,7 @@ const BH_K=['bhSleeve','bhPlate'];
     add({id:'bhp_t_'+k,k:'bhPlate',r,n:`Northfield "${txt}" back plate`,d:`A back plate that says ${txt}.`,bh:{c,c2,d:'solid',txt}});
 })();
 const ITEM=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
-const COS_K=['ball','frame','banner','name','cback','bubble','badge','theme','coin','icon','share','walkup','crest','lineup','field','jersey']/* owner Dec 9: titles removed */;   /* owner Dec 5: avatar is gone, so back plates and arm sleeves (bhSleeve, bhPlate) are no longer cosmetics: not in the shop, Cosmetics tab or counts */
+const COS_K=['ball','frame','banner','name','cback','bubble','theme','coin','icon','share','walkup','crest','lineup','field']/* owner Dec 9: titles removed */;   /* owner Dec 5: avatar is gone, so back plates and arm sleeves (bhSleeve, bhPlate) are no longer cosmetics: not in the shop, Cosmetics tab or counts */
 const PACKS={
   /* v400 (owner): Accessories pack: 3 pieces of bobblehead gear (arm sleeves, back plates), nothing else */
   gear:{n:'Accessories pack',c:3,tok:300,odds:{c:40,u:30,r:18,e:8,l:3,m:1},g:'',gear:1,off:1},   /* owner Dec 5: avatar removed, so no Accessories pack (kept defined for packs people already own) */
@@ -8293,8 +8275,7 @@ const invOf=u=>((S.picks[u]||{}).inv)||{};
 const invHas=(u,id)=>{const x=ITEM[id];if(x&&x.ex)return cosEarned(u,id)?1:0;return Math.max(0,(+((invOf(u).it||{})[id])||0)+(+gDelta(u)[id]||0))};
 const cosOwnCount=u=>{const it=invOf(u).it||{},d=gDelta(u);let n=0;for(const id of new Set([...Object.keys(it),...Object.keys(d)])){const x=ITEM[id];if(x&&!x.ex&&COS_K.includes(x.k)&&(+it[id]||0)+(+d[id]||0)>0)n++}return n};
 let _cosT=0;const cosTotal=()=>_cosT||(_cosT=ITEMS.filter(x=>!x.ex&&COS_K.includes(x.k)&&itemSp(x)).length);
-const SET_IDS={};ITEMS.forEach(x=>{if(x.set&&!x.ex)(SET_IDS[x.set]=SET_IDS[x.set]||[]).push(x.id)});
-function cosEarned(u,id){const x=ITEM[id];if(!x||!x.ex)return false;if(x.need)return cosOwnCount(u)>=x.need;if(x.set)return SET_IDS[x.set].every(i=>invHas(u,i)>0);return false}
+function cosEarned(u,id){const x=ITEM[id];if(!x||!x.ex)return false;if(x.need)return cosOwnCount(u)>=x.need;return false}
 /* inline looks for generated items (hand-made ones use CSS classes) */
 /* v281: name colours stay readable on the dark app: any dark colour in a name is lightened (mixed with white) until it reads, so team-colour
    fades like navy→maroon no longer fade into the background */
@@ -8311,8 +8292,6 @@ function cosStyle(id){const x=ITEM[id];if(!x)return '';
   if(x.k==='bubble'&&x.bu)return `background:${x.bug?`linear-gradient(135deg,${x.bu[0]},${x.bug})`:`color-mix(in srgb,${x.bu[0]} 38%,#0b1220)`};border-color:${x.bu[1]};color:#fff`;
   return ''}
 const cbCls=id=>{const x=ITEM[id];return x?(x.cbs?' cb-s':'')+(x.holo?' cb_holo':''):''};
-function bdgHTML(id,sz){const x=ITEM[id];if(!x||x.k!=='badge')return '';const ic=BADGE_IC[x.ic];if(!ic)return '';
-  return `<span class="bdg" style="--m1:${x.m[0]};--m2:${x.m[1]}${sz?`;width:${sz}px;height:${sz}px`:''}" title="${esc(x.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic[1]}" fill="color-mix(in srgb,var(--m1) 45%,transparent)" stroke="color-mix(in srgb,var(--m1) 75%,#fff)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></span>`}
 const titleOf=u=>'';/* owner Dec 9: titles removed */
 /* ---- v254 design cosmetics: drawing them ---- */
 const itemSp=x=>!x.sp||x.sp===FG_SPORT;
@@ -8338,7 +8317,6 @@ function simSkin(svg){const f=ME.uid?eqOf(ME.uid,'field'):'';if(!f||!itemSp(ITEM
     fd_ice:`<rect width="400" height="520" fill="#bfe6ff" fill-opacity=".55"/><path d="M0 120L400 40M0 300L400 200" stroke="#fff" stroke-opacity=".5" stroke-width="18"/>`,
     fd_space:`<rect width="400" height="520" fill="#090821" fill-opacity=".72"/>${Array.from({length:60},(_,i)=>`<circle cx="${(i*131)%400}" cy="${(i*71)%520}" r="${i%4?1:1.8}" fill="#fff" fill-opacity=".85"/>`).join('')}<radialGradient id="skN" cx=".3" cy=".6" r=".6"><stop offset="0" stop-color="#b45aff" stop-opacity=".45"/><stop offset="1" stop-color="#b45aff" stop-opacity="0"/></radialGradient><rect width="400" height="520" fill="url(#skN)"/>`}[f]||'';
   return svg.replace(/<\/svg>\s*$/,`<g pointer-events="none">${O}</g></svg>`)}
-const jerseyStyle=()=>{const j=ME.uid?eqOf(ME.uid,'jersey'):'';if(!j)return '';const x=ITEM[j];return ` jy" style="--j1:${x.jy[0]};--j2:${x.jy[1]}`};
 /* share cards: CSS for the little preview, canvas for the real image */
 /* v694 (owner): the equipped rank card style also skins the Me tab "How you compare" poster */
 function shCss(d){const L=[];
@@ -9331,13 +9309,13 @@ async function pkGet(type,how){const P=PACKS[type];if(!P||_pkGetBusy)return;
     try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){S.picks[ME.uid]=prevPk;say('That did not save. Try again.');try{render()}catch(_){}return}
     try{render()}catch(_){}
     if(how==='ad'){adPackReady(type,k);return}   /* v1014 (owner): a pack from a video opens right away; prizes and bought packs wait in the Locker */
-    say(`${P.n}: it’s in your Locker.`);const t=$('#toast');if(t){const a=document.createElement('a');a.href='#locker';a.className='tst-lk';a.textContent='Open Locker';t.append(' ',a)}
+    adPackReady(type,k,how==='tok')   /* owner Dec 18: a bought pack asks Open now / Later (Later leaves it in the Locker) */
   }finally{_pkGetBusy=false}}
-/* v1014: right after the video, a sheet with the pack's art and Open pack (Later leaves it in the Locker) */
-function adPackReady(type,key){const P=PACKS[type];if(!P)return;document.querySelectorAll('.adr').forEach(e=>e.remove());
+/* v1014: right after the video, a sheet with the pack's art and Open now (Later leaves it in the Locker) */
+function adPackReady(type,key,bought){const P=PACKS[type];if(!P)return;document.querySelectorAll('.adr').forEach(e=>e.remove());
   const c=P.pick?'1/'+P.c:P.c,lab=P.pick?'pick one':(P.cards||P.spc||P.duo||P.team?'card':'item')+(c===1?'':'s');
-  const el=document.createElement('div');el.className='adr';el.setAttribute('role','dialog');el.setAttribute('aria-label','Free pack ready');
-  el.innerHTML=`<div class="adr-s"><span class="adr-art">${lkArt(type,c,lab)}</span><h3>${esc(P.n)} ready</h3><p>Thanks for watching. Open it now or find it in your Locker later.</p><button type="button" class="btn adr-go">Open pack</button><button type="button" class="adr-no">Later</button></div>`;
+  const el=document.createElement('div');el.className='adr';el.setAttribute('role','dialog');el.setAttribute('aria-label',bought?'Pack bought':'Free pack ready');
+  el.innerHTML=`<div class="adr-s"><span class="adr-art">${lkArt(type,c,lab)}</span><h3>${esc(P.n)} ready</h3><p>${bought?'It’s yours.':'Thanks for watching.'} Open it now or find it in your Locker later.</p><button type="button" class="btn adr-go">Open now</button><button type="button" class="adr-no">Later</button></div>`;
   const close=()=>el.remove();el.addEventListener('click',e=>{if(e.target===el)close()});el.querySelector('.adr-no').addEventListener('click',close);
   el.querySelector('.adr-go').addEventListener('click',()=>{close();try{P.pick?pkpBuy(0,type,key):packOpen(type,'own',key)}catch(e){console.error(e);location.hash='#locker'}});
   document.body.appendChild(el);try{el.querySelector('.adr-go').focus()}catch(_){}}
@@ -9682,7 +9660,6 @@ function itemArt(id,s=48){const x=ITEM[id];if(!x)return'';
   if(x.k==='cback')return `<span class="ia ia-cb cb ${id}${cbCls(id)}" style="width:${Math.round(s*.74)}px;height:${s}px;${cosStyle(id)}"><b>V</b></span>`;
   if(x.k==='bubble')return `<span class="ia ia-bu" style="width:${Math.round(s*1.5)}px;height:${s}px"><span class="bu ${id}" style="${cosStyle(id)}">hey!</span></span>`;
   if(x.k==='title')return `<span class="ia ia-ti" style="width:${Math.round(s*1.9)}px;height:${s}px"><span class="ti r-${x.r}">${esc(x.n)}</span></span>`;
-  if(x.k==='badge')return `<span class="ia ia-bd" style="width:${s}px;height:${s}px">${bdgHTML(id,Math.round(s*.62))}</span>`;
   if(x.k==='theme'){const T=THEMES[id];return `<span class="ia ia-th" style="width:${Math.round(s*1.2)}px;height:${s}px;background:${T[2]}"><i style="background:${T[3]}"></i><i style="background:${T[3]};opacity:.5"></i></span>`}
   if(x.k==='coin')return `<span class="ia" style="width:${s}px;height:${s}px"><i class="coin-i big ${id}" style="font-size:${Math.round(s*.42)}px">V</i></span>`;
   if(x.k==='icon')return `<span class="ia ai-tile ${id}" style="width:${s}px;height:${s}px"><img src="logo.png" alt=""></span>`;
@@ -9691,14 +9668,13 @@ function itemArt(id,s=48){const x=ITEM[id];if(!x)return'';
   if(x.k==='crest')return `<span class="ia" style="width:${s}px;height:${s}px"><span class="crest" style="--c1:${x.cr[0]};--c2:${x.cr[1]};clip-path:${CREST_SHAPES[x.cr[2]]};width:${Math.round(s*.8)}px;height:${Math.round(s*.9)}px;font-size:${Math.round(s*.28)}px"><span>VS</span></span></span>`;
   if(x.k==='lineup')return `<span class="ia ia-lu lu ${id}" style="width:${Math.round(s*1.5)}px;height:${s}px"><span class="lg-card"><b>QB</b></span><span class="lg-card"><b>RB</b></span></span>`;
   if(x.k==='field'){const c={fd_snow:'linear-gradient(180deg,#e9f1f5,#c9d8e0)',fd_night:'radial-gradient(circle at 15% 0,rgba(255,255,220,.7),transparent 45%),radial-gradient(circle at 85% 0,rgba(255,255,220,.7),transparent 45%),linear-gradient(180deg,#0a2a1a,#1f6b2b)',fd_neon:'repeating-linear-gradient(0deg,transparent 0 9px,#26F0FF 9px 10px),#0b0820',fd_black:'linear-gradient(180deg,#2b2f36,#1b1e23)',fd_ice:'linear-gradient(160deg,#e8f7ff,#8fd3ff)',fd_space:'radial-gradient(1px 1px at 30% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fff,transparent),radial-gradient(ellipse at 30% 60%,rgba(180,90,255,.6),transparent 55%),#090821'}[id];return `<span class="ia ia-bn" style="width:${Math.round(s*1.2)}px;height:${s}px;background:${c}"></span>`}
-  if(x.k==='jersey')return `<span class="ia ia-jy" style="width:${s}px;height:${s}px"><svg viewBox="0 0 24 24" width="${Math.round(s*.8)}" height="${Math.round(s*.8)}"><path d="M8 3l-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3c-1 2-3 2-4 2s-3 0-4-2z" fill="${x.jy[0]}" stroke="${x.jy[1]}" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`;
   const ic={p_revive:'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l3 3M15 15l3 3M6 18l3-3M15 9l3-3',p_try:'M12 5v14M5 12h14',p_redraw:'M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0 0 12 3M19 9A7 7 0 0 0 7 6',p_freeze:'M12 2v20M4 6l16 12M20 6L4 18',t_boost:'M13 2L4 14h7l-1 8 9-12h-7z',t_insure:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'}[id]||'M12 12h.01';
   return `<span class="ia ia-perk ${x.k}" style="width:${s}px;height:${s}px"><svg viewBox="0 0 24 24" width="${Math.round(s*.55)}" height="${Math.round(s*.55)}" aria-hidden="true"><path d="${ic}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`}
 const frameOf=u=>{const f=(invOf(u).eq||{}).frame;return f&&invHas(u,f)?f:''};
 const ballOf=u=>{const b=(invOf(u).eq||{}).ball;return b&&invHas(u,b)?b:''};
 const eqOf=(u,k)=>{if(!u||!S.picks||!S.picks[u])return '';const x=(invOf(u).eq||{})[k];return x&&ITEM[x]&&invHas(u,x)?x:''};   /* v340: an item that no longer exists (removed badges) counts as nothing equipped */
 /* a name in someone's name colour (chat, leaderboards, matchups) */
-const nmC=(u,txt)=>{const c=eqOf(u,'name'),b=eqOf(u,'badge');return (c?`<span class="nc ${c}" style="${cosStyle(c)}">${txt}</span>`:txt)+(b?bdgHTML(b):'')};
+const nmC=(u,txt)=>{const c=eqOf(u,'name');return c?`<span class="nc ${c}" style="${cosStyle(c)}">${txt}</span>`:txt};
 
 /* ===================== v294: daily shop, gifts, league trophies ===================== */
 /* Daily shop: 4 cosmetics a day, the same for everyone (seeded by the day and sport), new at midnight Pacific.
@@ -9717,7 +9693,7 @@ function shopHTML(){const ids=shopToday(),bal=bank(ME.uid);
       return `<article class="sh-it" style="--rc:${R.c}"><div class="sh-art">${itemArt(id,52)}</div><b>${esc(x.n)}</b><small style="color:${R.c}">${R.n} · ${esc(KIND_N[x.k]||x.k)}</small>
         <button class="btn sm" data-act="shBuy" data-v="${id}" ${own||bal<pr?'disabled':''}>${own?'Owned':pr.toLocaleString()+' tokens'}</button></article>`}).join('')}</div>
     <p class="muted sh-note">Same four items for everyone today. Can’t afford one? Playing any game each day adds ${DLY_PAY} tokens.</p></section>`}
-const KIND_N={ball:'ball skin',frame:'profile frame',banner:'banner',name:'name colour',cback:'card back',bubble:'chat bubble',title:'title',badge:'badge',theme:'app theme',coin:'token coin',icon:'app icon',share:'share card',walkup:'draft walk-up',crest:'league crest',lineup:'lineup style',field:'field skin',jersey:'jerseys',bhSleeve:'arm sleeves',bhPlate:'back plate'};
+const KIND_N={ball:'ball skin',frame:'profile frame',banner:'banner',name:'name colour',cback:'card back',bubble:'chat bubble',title:'title',theme:'app theme',coin:'token coin',icon:'app icon',share:'share card',walkup:'draft walk-up',crest:'league crest',lineup:'lineup style',field:'field skin',bhSleeve:'arm sleeves',bhPlate:'back plate'};
 async function shopBuy(id){const x=ITEM[id],pr=x&&SHOP_PRICE[x.r];
   if(!x||!shopToday().includes(id)){say('That item left the shop.');return}
   if(invHas(ME.uid,id)>0){say('You already have it.');return}
@@ -9743,7 +9719,7 @@ function giftBonus(u){let t=0;for(const x of giftsIn(u))t+=+x.a||0;for(const x o
 function giftFriends(){const o=new Set();for(const g of [...myGroups(),...myFGroups(),...myPKL()])Object.keys(g.members||{}).forEach(u=>o.add(u));o.delete(ME.uid);return [...o].filter(u=>S.profiles[u]).sort((a,b)=>nm(a).localeCompare(nm(b)))}
 const GF={to:'',kind:'t',a:25,i:'',m:'',q:''};
 /* v341: what kind of cosmetic it is, for the gift preview */
-const GIFT_K={ball:'ball skin',frame:'frame',banner:'banner',name:'name colour',cback:'card back',bubble:'chat bubble',title:'title',badge:'badge',theme:'app theme',coin:'token coin',icon:'app icon',share:'share card',walkup:'draft walk-up',crest:'league crest',lineup:'lineup cards',field:'field skin',jersey:'jersey'};
+const GIFT_K={ball:'ball skin',frame:'frame',banner:'banner',name:'name colour',cback:'card back',bubble:'chat bubble',title:'title',theme:'app theme',coin:'token coin',icon:'app icon',share:'share card',walkup:'draft walk-up',crest:'league crest',lineup:'lineup cards',field:'field skin'};
 function giftSheet(){const c=$('#cfm'),fr=giftFriends(),q=GF.q.trim().toLowerCase();
   const found=q.length>1?Object.keys(S.profiles).filter(u=>u!==ME.uid&&!fr.includes(u)&&(S.profiles[u].name||'').toLowerCase().includes(q)).slice(0,8):[];
   const mine=ITEMS.filter(x=>!x.ex&&COS_K.includes(x.k)&&invHas(ME.uid,x.id)>0).sort((a,b)=>RAR_ORD.indexOf(b.r)-RAR_ORD.indexOf(a.r));
@@ -10100,7 +10076,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 });
 function viewShop(){
   const can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
-  const head=`<div class="head hd-min"><h2><span class="sr-only">Shop</span></h2><p>Get packs with tokens. Open them in your <a href="#locker">Locker</a>.</p></div>`;
+  const head=`<div class="head hd-min"><h2><span class="sr-only">Shop</span></h2><p>Get packs with tokens. Open one right after you buy it, or later in your <a href="#locker">Locker</a>.</p></div>`;
   if(!can)return `<div class="hd-row">${head}</div>`+'<p class="empty">Log in to get packs.</p>';
   const v=invOf(ME.uid),bal=bank(ME.uid);
   let body='';
@@ -10198,23 +10174,19 @@ function viewLocker(){
     const dflt={ball:`<span class="ia ia-ball" style="width:48px;height:48px"></span>`,frame:`<span class="ia ia-frame" style="width:48px;height:48px"><i></i></span>`,
       banner:`<span class="ia ia-bn" style="width:77px;height:48px"></span>`,name:`<span class="ia ia-nc" style="width:77px;height:48px;font-size:20px">Aa</span>`,
       cback:`<span class="ia ia-cb" style="width:36px;height:48px"><b>V</b></span>`,bubble:`<span class="ia ia-bu" style="width:72px;height:48px"><span class="bu">hey!</span></span>`,
-      title:`<span class="ia ia-ti" style="width:91px;height:48px"><span class="muted">—</span></span>`,badge:`<span class="ia ia-bd" style="width:48px;height:48px"><span class="muted">—</span></span>`,
+      title:`<span class="ia ia-ti" style="width:91px;height:48px"><span class="muted">—</span></span>`,
       theme:`<span class="ia ia-th" style="width:58px;height:48px;background:#0A1320"><i style="background:#FFC93A"></i><i style="background:#2878B3"></i></span>`,coin:`<span class="ia" style="width:48px;height:48px"><i class="coin-i big cn_def" style="font-size:20px">V</i></span>`,
       icon:`<span class="ia ai-tile" style="width:48px;height:48px"><img src="logo.png" alt=""></span>`,share:`<span class="ia ia-sh" style="width:32px;height:48px;background:linear-gradient(135deg,#1C4E8C,#2878B3);color:#fff"><b>Aa</b></span>`,
       walkup:`<span class="ia ia-wu" style="width:72px;height:48px"><b>ON THE CLOCK</b></span>`,crest:`<span class="ia" style="width:48px;height:48px"><span class="av" style="--h:210;width:36px;height:36px;font-size:13px">VS</span></span>`,
-      lineup:`<span class="ia ia-lu" style="width:72px;height:48px"><span class="lg-card"><b>QB</b></span><span class="lg-card"><b>RB</b></span></span>`,field:`<span class="ia ia-bn" style="width:58px;height:48px;background:${FG_SPORT==='bb'?'linear-gradient(90deg,#c98a45,#b87a3a)':'repeating-linear-gradient(0deg,#1c6c37 0 8px,#16572b 8px 16px)'}"></span>`,
-      jersey:`<span class="ia ia-jy" style="width:48px;height:48px"><svg viewBox="0 0 24 24" width="38" height="38"><path d="M8 3l-5 3 2 5 2-1v11h10V10l2 1 2-5-5-3c-1 2-3 2-4 2s-3 0-4-2z" fill="#2F6BFF" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></span>`};
-    const KINDS=[['banner','Banners','No banner'],['frame','Frames','No frame'],['name','Name colours','Standard'],['badge','Badges','No badge'],['theme','App themes','Varsity'],['coin','Token coins','Gold'],['icon','App icons','Standard'],['share','Share cards','Varsity'],['crest','League crests','No crest'],['lineup','Lineup cards','Standard'],['walkup','Draft walk-ups','Standard'],['field',FG_SPORT==='bb'?'Courts':'Fields','Standard'],['jersey','Jerseys','Position colours'],['cback','Card backs','Standard'],['bubble','Chat bubbles','Standard'],['ball','Ball skins','Standard ball']];
+      lineup:`<span class="ia ia-lu" style="width:72px;height:48px"><span class="lg-card"><b>QB</b></span><span class="lg-card"><b>RB</b></span></span>`,field:`<span class="ia ia-bn" style="width:58px;height:48px;background:${FG_SPORT==='bb'?'linear-gradient(90deg,#c98a45,#b87a3a)':'repeating-linear-gradient(0deg,#1c6c37 0 8px,#16572b 8px 16px)'}"></span>`};
+    const KINDS=[['banner','Banners','No banner'],['frame','Frames','No frame'],['name','Name colours','Standard'],['theme','App themes','Varsity'],['coin','Token coins','Gold'],['icon','App icons','Standard'],['share','Share cards','Varsity'],['crest','League crests','No crest'],['lineup','Lineup cards','Standard'],['walkup','Draft walk-ups','Standard'],['field',FG_SPORT==='bb'?'Courts':'Fields','Standard'],['cback','Card backs','Standard'],['bubble','Chat bubbles','Standard'],['ball','Ball skins','Standard ball']];
     const kk=KINDS.find(x=>x[0]===UI.lkK)||KINDS[0],k=kk[0],cur=eq[k],onlyOwn=true,N=UI.lkN||30;
     const own=cosOwnCount(ME.uid),MS=ITEMS.filter(x=>x.ex&&x.need).sort((p,q)=>p.need-q.need),next=MS.find(x=>own<x.need);
-    const sets=PALS.map(([pk,pn,a,b2])=>{const ids=SET_IDS[pk]||[],have=ids.filter(i=>invHas(ME.uid,i)).length;return {pk,pn,a,b:b2,have,tot:ids.length}}).sort((p,q)=>q.have/q.tot-p.have/p.tot).slice(0,4);
     const col=`<details class="card lk-col"><summary><b>Collection and rewards</b><span class="muted">${own} of ${cosTotal()}</span></summary>
       <div class="lk-bar"><i style="width:${Math.min(100,own/cosTotal()*100).toFixed(1)}%"></i></div>
       <small class="muted">${next?`${next.need-own} more to unlock the next mystery reward.`:'Every milestone unlocked.'} Milestone items are never in packs.</small>
       <div class="lk-ms">${MS.map(x=>own>=x.need?`<div class="got">${itemArt(x.id,36)}<b>${esc(x.n)}</b><small class="muted">Unlocked</small></div>`:`<div><span class="lk-mys">?</span><b>Mystery reward</b><small class="muted">Own ${x.need}</small></div>`).join('')}</div>
-      <div class="qh"><h3 style="font-size:.95rem">Team sets</h3><span class="muted">${PALS.length} sets</span></div>
-      <div class="lk-sets">${sets.map(t=>`<div class="lk-set"><span class="lk-sw" style="background:linear-gradient(135deg,${t.a} 50%,${t.b} 50%)"></span><span style="min-width:120px">${esc(t.pn)}</span><span class="lk-bar"><i style="width:${(t.have/t.tot*100).toFixed(0)}%"></i></span><small class="muted">${t.have}/${t.tot}</small>${invHas(ME.uid,'bd_set_'+t.pk)?bdgHTML('bd_set_'+t.pk,18):'<span class="lk-mys sm">?</span>'}</div>`).join('')}</div>
-      <small class="muted">Collect every item in a team’s colours (${(SET_IDS[PALS[0][0]]||[]).length} items) to earn a secret reward.</small></details>`;
+      </details>`;
     const kinds=`<div class="lk-catrow" role="group" aria-label="Cosmetic type">${KINDS.map(([x,l])=>{const n=ITEMS.filter(i=>i.k===x&&itemSp(i)&&invHas(ME.uid,i.id)).length;return `<button class="chip ${n?'has':''}" data-act="lkK" data-v="${x}" aria-pressed="${x===k}">${l}${n?` <small>${n}</small>`:''}</button>`}).join('')}</div>`;
     const ord={x:-1,m:0,l:1,e:2,r:3,u:4,c:5};
     let list=ITEMS.filter(x=>x.k===k&&itemSp(x)).sort((p,q)=>(invHas(ME.uid,q.id)-invHas(ME.uid,p.id))||(ord[p.r]-ord[q.r]));
@@ -10548,7 +10520,7 @@ function viewSim(){
       <div class="btns">${m.season?'':'<button class="btn" data-act="simSeason">Simulate a season</button>'}<button class="btn ghost" data-act="simStart">Build another team</button></div></section>`}
   const act2=m.done?'':`<button class="btn sim-go" data-act="simGo" ${dealing?'disabled':''}><span aria-hidden="true">▶</span> Simulate season<small>Lock in this team and play an ${SIM_GAMES}-game season</small></button><div class="bt-go" style="margin-top:10px"><button class="btn ghost" data-act="simReset">Start over</button></div><p class="hint">${m.left.off+m.left.def>0?`You have ${m.left.off} ${m.left.off+m.left.def===1?'respin':'respins'} left. You do not have to use them.`:'No respins left. Simulate your season when you are ready.'}${can?'':' Log in to save your best team.'}</p>`;
   const stage=m.done&&m.stage==='pick'?simPickHTML(m):m.done&&m.stage==='season'&&m.season?simSeasonHTML(m):'';
-  return head+stage+(m.stage==='pick'?'':res)+`<section class="card fc-hero sim-hero${jerseyStyle()}">${bar}<div class="sim-board sim-${tab}">${simSkin(simField(tab))}${HASDEF?`<div class="sim-unit-tag ${tab}">${tab==='def'?'Defense':'Offense'}</div>`:''}${m.c.map(card).join('')}</div>${HASDEF?(tab==='off'?`<button type="button" class="btn sim-next def" data-act="simTab" data-v="def">See your defense <span aria-hidden="true">→</span><small>${unitN('def')} players · ${f1(unitTot('def'))} pts</small></button>`:`<button type="button" class="btn ghost sim-next" data-act="simTab" data-v="off"><span aria-hidden="true">←</span> Back to your offense</button>`):''}${act2}</section>${board}`;
+  return head+stage+(m.stage==='pick'?'':res)+`<section class="card fc-hero sim-hero">${bar}<div class="sim-board sim-${tab}">${simSkin(simField(tab))}${HASDEF?`<div class="sim-unit-tag ${tab}">${tab==='def'?'Defense':'Offense'}</div>`:''}${m.c.map(card).join('')}</div>${HASDEF?(tab==='off'?`<button type="button" class="btn sim-next def" data-act="simTab" data-v="def">See your defense <span aria-hidden="true">→</span><small>${unitN('def')} players · ${f1(unitTot('def'))} pts</small></button>`:`<button type="button" class="btn ghost sim-next" data-act="simTab" data-v="off"><span aria-hidden="true">←</span> Back to your offense</button>`):''}${act2}</section>${board}`;
 }
 /* ---------- minigames: Pick 'em and 5 Card Draw ---------- */
 
@@ -16473,7 +16445,7 @@ document.addEventListener('click',async e=>{
   else if(a==='lkPk')lkOpenType(t.dataset.v);
   else if(a==='pkSc'){if(PK_SC.includes(t.dataset.v)){try{localStorage.setItem('v_pkscope',t.dataset.v)}catch(_){}if(t.dataset.v!=='sec')packPools(t.dataset.v);render()}}
   else if(a==='pkBuy'){const k=t.dataset.v,P=PACKS[k];if(!P)return;
-    confirmBox('Buy a '+P.n+'?',`Spend ${P.tok.toLocaleString()} tokens. ${P.pick?(P.all?`${P.c} players, all Top 10 Immortal cards (+${ACH.t10.pct}% on his props). You keep 1, your pick is final.`:`${P.c} players: one is a Top 10 Immortal card and the other 4 are ${RAR.r.n} or better. You keep 1.`):`${P.c} random ${P.pos||P.sr?'player cards ('+P.only.toLowerCase()+')':P.cards?'player and team cards':P.cos?'cosmetics':'items'}${P.g?` (the last one is ${RAR[P.g].n} or better)`:''}.`} It goes to your Locker; open it there.`,'Buy it',()=>pkGet(k,'tok'))}
+    confirmBox('Buy a '+P.n+'?',`Spend ${P.tok.toLocaleString()} tokens. ${P.pick?(P.all?`${P.c} players, all Top 10 Immortal cards (+${ACH.t10.pct}% on his props). You keep 1, your pick is final.`:`${P.c} players: one is a Top 10 Immortal card and the other 4 are ${RAR.r.n} or better. You keep 1.`):`${P.c} random ${P.pos||P.sr?'player cards ('+P.only.toLowerCase()+')':P.cards?'player and team cards':P.cos?'cosmetics':'items'}${P.g?` (the last one is ${RAR[P.g].n} or better)`:''}.`} You can open it right away or keep it in your Locker.`,'Buy it',()=>pkGet(k,'tok'))}
   else if(a==='lkEq'){const k=t.dataset.k,v=t.dataset.v;if(v&&!invHas(ME.uid,v))return;if(t.closest('.pko')){t.closest('.pko').querySelectorAll(`.pko-eq[data-k="${k}"]`).forEach(x=>{x.textContent='Equip';x.disabled=false});t.textContent='Equipped ✓';t.disabled=true}const inv=invOf(ME.uid),eq=Object.assign({},inv.eq,{[k]:v}),prevPk=S.picks[ME.uid];
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},inv,{eq})});if(!t.closest('.pko'))render();upsert('picks/'+ME.uid,{inv:{eq}}).catch(()=>{S.picks[ME.uid]=prevPk;say('That did not save.');try{render()}catch(_){}})}
   else if(a==='bxSet'){const kind=t.dataset.kind,id=t.dataset.id,f=t.dataset.f,coll=kind==='pp'?'props':'bets',cur=kind==='pp'?propsOf(ME.uid):betsOf(ME.uid),b=cur[id];if(!b)return;

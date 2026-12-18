@@ -10,17 +10,14 @@ const SOLID_NC=[['white','White','#FFFFFF'],['silver','Silver','#C9CFD6'],['red'
     add({id:`cb_s_${k}`,k:'cback',r:'e',n:`${n} striped card back`,d:`Striped card back in ${n}.`,cb:[b,a,d,b],cbs:1,set:k});
     add({id:`bu_p_${k}`,k:'bubble',r:'c',n:`${n} bubble`,d:`Chat bubble in ${n}.`,bu:[a,b],set:k});
     add({id:`bu_g_${k}`,k:'bubble',r:'r',n:`${n} fade bubble`,d:`Faded chat bubble in ${n}.`,bu:[a,b],bug:d,set:k});
-    add({id:`bd_set_${k}`,k:'badge',r:'l',ex:1,n:`${n} crest`,d:`Own every ${n} item to earn this crest.`,ic:'shield',m:[a,b],set:k});
   }
   SOLID_NC.forEach(([k,n,c],i)=>add({id:`nc_s_${k}`,k:'name',r:i%2?'u':'c',n:`${n} name`,d:`${n} name.`,col:c}));
   TITLES.forEach(([t,r],i)=>add({id:`ti_${i}`,k:'title',r,n:t,d:`Shows “${t}” under your name.`}));
-  /* v340 (owner): only Legendary (Diamond) and Mythical (Inferno) badges exist; Bronze/Silver/Gold/Platinum were removed. Owned copies of removed ones just stop showing. */
-  for(const [ik,[inm]] of Object.entries(BADGE_IC))for(const [mk,mn,r,c1,c2] of METALS)if(r==='l'||r==='m')add({id:`bd_${ik}_${mk}`,k:'badge',r,n:`${mn} ${inm}`,d:`${mn} ${inm.toLowerCase()} next to your name.`,ic:ik,m:[c1,c2]});
   /* collection milestones (exclusive, never in packs) */
   for(const [need,id,k,n,extra] of [[25,'mx_25','name','Collector name',{grad:'linear-gradient(90deg,#FFC23D,#FFE9A8)'}],[50,'mx_50','frame','Collector frame',{cg:'conic-gradient(#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',fc:['#9FF3FF','#B48CFF'],glow:1}],
     [100,'mx_100','banner','Hall of Fame banner',{bg:'radial-gradient(ellipse at 50% -10%,rgba(255,236,170,.9),transparent 55%),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 9px),linear-gradient(180deg,#3a2705,#0b0a12)'}],
-    [150,'mx_150','name','Prism name',{grad:'linear-gradient(90deg,#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',anim:1}],[250,'mx_250','badge','Diamond Crown',{ic:'crown',m:['#9FF3FF','#3a7bd5']}],
-    [400,'mx_400','badge','Completionist crown',{ic:'crown',m:['#FFE9A8','#FFC23D']}],[600,'mx_600','cback','Prism card back',{cb:['#fff','#7c5cff','#14062e','#fff'],holo:1}]])
+    [150,'mx_150','name','Prism name',{grad:'linear-gradient(90deg,#9FF3FF,#B48CFF,#FF7AA8,#FFD36B,#9FF3FF)',anim:1}],
+    [600,'mx_600','cback','Prism card back',{cb:['#fff','#7c5cff','#14062e','#fff'],holo:1}]])
     add(Object.assign({id,k,r:'m',ex:1,need,n,d:`Own ${need} cosmetics to unlock.`},extra));
 })();
 /* v254: the design cosmetics, built. Each kind is applied in one place:
@@ -91,7 +88,6 @@ const CREST_SHAPES={shield:'polygon(50% 0,100% 12%,100% 60%,50% 100%,0 60%,0 12%
   for(const [k,[n,r]] of Object.entries(SHARE))add({id:'sh_'+k,k:'share',r,n:n+' share card',d:'The style of your own rank card when you save or share it.'});
   const SPECIAL={round:'r',diamond:'e',pennant:'l',hex:'m'},SP_PAL=['navygold','scarlet','purple','teal','blackorange','volt'];
   for(const [k,n,a,b] of PALS){
-    add({id:`jy_${k}`,k:'jersey',r:'u',n:`${n} jerseys`,d:`Your Simulate players wear ${n}.`,jy:[a,b]});
     add({id:`cr_shield_${k}`,k:'crest',r:'c',n:`${n} shield crest`,d:'Your team crest in league standings and matchups.',cr:[a,b,'shield']});
   }
   for(const [shape,r] of Object.entries(SPECIAL))for(const pk of SP_PAL){const P=PALS.find(p=>p[0]===pk);add({id:`cr_${shape}_${pk}`,k:'crest',r,n:`${P[1]} ${shape} crest`,d:'Your team crest in league standings and matchups.',cr:[P[2],P[3],shape]})}
@@ -122,7 +118,7 @@ const BH_K=['bhSleeve','bhPlate'];
     add({id:'bhp_t_'+k,k:'bhPlate',r,n:`Northfield "${txt}" back plate`,d:`A back plate that says ${txt}.`,bh:{c,c2,d:'solid',txt}});
 })();
 const ITEM=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
-const COS_K=['ball','frame','banner','name','cback','bubble','badge','theme','coin','icon','share','walkup','crest','lineup','field','jersey']/* owner Dec 9: titles removed */;   /* owner Dec 5: avatar is gone, so back plates and arm sleeves (bhSleeve, bhPlate) are no longer cosmetics: not in the shop, Cosmetics tab or counts */
+const COS_K=['ball','frame','banner','name','cback','bubble','theme','coin','icon','share','walkup','crest','lineup','field']/* owner Dec 9: titles removed */;   /* owner Dec 5: avatar is gone, so back plates and arm sleeves (bhSleeve, bhPlate) are no longer cosmetics: not in the shop, Cosmetics tab or counts */
 const PACKS={
   /* v400 (owner): Accessories pack: 3 pieces of bobblehead gear (arm sleeves, back plates), nothing else */
   gear:{n:'Accessories pack',c:3,tok:300,odds:{c:40,u:30,r:18,e:8,l:3,m:1},g:'',gear:1,off:1},   /* owner Dec 5: avatar removed, so no Accessories pack (kept defined for packs people already own) */

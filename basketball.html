@@ -1769,6 +1769,15 @@ body:has(nav.tabs-phone) #va-bar{bottom:calc(88px + env(safe-area-inset-bottom,0
 .sl-dots u{text-decoration:none;display:inline-block;animation:slDot 1.2s infinite}.sl-dots u:nth-child(2){animation-delay:.2s}.sl-dots u:nth-child(3){animation-delay:.4s}
 .sl-load{width:min(260px,70%);height:5px;margin-top:8px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
 .sl-load i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,#2f6bff,#ffd75a);animation:slBar 1.3s ease-in-out infinite}
+.al{padding:26px 16px 22px;border-radius:22px;background:var(--bg);border:1px solid var(--line);animation:slIn .35s ease-out}
+.al h3{margin:0;font:italic 900 clamp(2rem,9vw,2.6rem)/.95 var(--f-display);text-transform:uppercase}
+.al p{margin:8px 0 0;color:var(--muted);font-size:.95rem;line-height:1.35}
+.al-n{display:flex;align-items:baseline;gap:8px;margin-top:18px}.al-n b{font:900 3.6rem/1 var(--f-display);font-variant-numeric:tabular-nums}.al-n span{color:var(--muted)}
+.al-g{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-top:16px}
+.al-t{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font:700 .68rem/1 var(--f-body);font-style:normal;background:var(--surface2);color:#8393B0;transition:background .3s,color .3s}
+.al-t.hot{background:#1E3A7A;color:#C9D6F0}.al-t.on{background:#2F6BFF;color:#fff}.al-t.off{opacity:.35}
+.al-f{display:flex;justify-content:space-between;margin-top:14px;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.al-b{height:6px;margin-top:8px;border-radius:3px;background:var(--tint);overflow:hidden}.al-b i{display:block;height:100%;background:#2F6BFF;transition:width .3s}
 @keyframes slIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes slScan{0%{left:-46px}100%{left:100%}}
 @keyframes slBall{0%{left:-6%;transform:translateY(8px) rotate(0)}25%{transform:translateY(-20px) rotate(180deg)}50%{transform:translateY(8px) rotate(360deg)}75%{transform:translateY(-14px) rotate(540deg)}100%{left:100%;transform:translateY(8px) rotate(720deg)}}
@@ -1776,7 +1785,7 @@ body:has(nav.tabs-phone) #va-bar{bottom:calc(88px + env(safe-area-inset-bottom,0
 @keyframes slShine{to{background-position:-200% 0}}
 @keyframes slDot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
 @keyframes slBar{0%{margin-left:-40%}100%{margin-left:100%}}
-@media (prefers-reduced-motion:reduce){.sl,.sl-scan,.sl-ball,.sl-shadow,.sl-t,.sl-dots u,.sl-load i{animation:none!important}.sl-load i{width:60%}}
+@media (prefers-reduced-motion:reduce){.al,.al-t,.al-b i{animation:none!important;transition:none!important}.sl,.sl-scan,.sl-ball,.sl-shadow,.sl-t,.sl-dots u,.sl-load i{animation:none!important}.sl-load i{width:60%}}
 .sl.bb .sl-fld{background:repeating-linear-gradient(90deg,#b8793c 0 38px,#c4854a 38px 76px);border-color:#f3e6cf}.sl.bb .sl-yd{background:rgba(243,230,207,.75)}.sl.bb .sl-ball{width:24px;height:24px;top:30px;background:radial-gradient(circle at 35% 30%,#ff9a45,#d3570f 70%)}.sl.bb .sl-ball::before{left:0;right:0;height:2px;background:#4a1d05;opacity:.7}.sl.bb .sl-ball::after{left:11px;top:0;width:2px;height:24px;box-shadow:none;background:#4a1d05;opacity:.7}.sl.bb .sl-shadow{width:24px}
 .sbr-secs .chip.sbr-off{opacity:.55}.sec-dd{margin:0 0 10px;max-width:320px}.st-row{max-width:520px}.st-row .sec-dd{width:100%;max-width:none}.usm{text-align:center}.usm h3{margin:0 0 4px}.usm-svg{display:block;width:100%;height:auto;margin:10px 0 6px;overflow:hidden}.usm-svg path{stroke:rgba(255,255,255,.35);stroke-width:.8;stroke-linejoin:round;transition:fill .2s,opacity .35s}.usm-svg path.off{fill:rgba(255,255,255,.08);cursor:default}.usm-svg path.on{fill:#2f6bff;cursor:pointer;animation:usmGlow 2.4s ease-in-out infinite}.usm-svg path.on:hover,.usm-svg path.on:focus{fill:#ffc531;outline:none}.usm-svg.zoom path:not(.sel){opacity:.12}.usm-svg path.sel{fill:#ffc531;animation:none}@keyframes usmGlow{50%{fill:#5a8cff}}@media (prefers-reduced-motion:reduce){.usm-svg path.on{animation:none}}.usm-keys{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.usm-bar{display:flex;align-items:center;gap:10px;margin:0 0 10px}.usm-bar svg{width:44px;height:44px;flex:none}.usm-bar svg path{fill:#ffc531}.usm-nm{display:flex;flex-direction:column;line-height:1.15;flex:1;text-align:left}.usm-nm small{opacity:.7;font-size:11px;text-transform:uppercase;letter-spacing:.5px}.usm-svg path{transform-box:fill-box;transform-origin:center}.usm-svg.in path{animation:usmIn .3s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*5ms)}.usm-svg.in path.on{animation:usmIn .3s cubic-bezier(.2,.9,.3,1.2) both,usmGlow 2.4s ease-in-out 1s infinite;animation-delay:calc(var(--i)*5ms),1s}@keyframes usmIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}.usm-svg.zoom path.sel{animation:usmSel .5s ease-out both}@keyframes usmSel{40%{transform:scale(1.06)}}
 .secl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}.secl-b{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:700;padding:12px 12px;border-radius:14px;text-align:left;cursor:pointer;min-height:52px;display:flex;flex-direction:column;gap:2px;transition:transform .15s,background .15s,border-color .15s}.secl-b small{font-weight:500;font-size:.7rem;opacity:.65}.secl-b.live{background:rgba(47,107,255,.22);border-color:rgba(47,107,255,.6);width:auto;height:auto;border-radius:14px;animation:none}   /* the old global .live dot rule (and its gold pulse) (8px circle) squashed live sections into slivers */.secl-b:active{transform:scale(.97)}.secl-b.sel{background:#2F6BFF;border-color:#2F6BFF;color:#fff}   /* selected = blue (gold is for main actions and scores) */.secl-b.all{grid-column:1/-1}.st-row.rv .secl-b{animation:seclIn .22s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*22ms)}@keyframes seclIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.st-row.rv .secl-b{animation:none!important}}.sm{margin:0 0 6px}.sm-svg{display:block;width:100%;max-height:520px;height:auto;margin:6px 0 8px;overflow:visible}.sm-svg.whole{max-height:240px}.sm-svg path{fill:rgba(255,255,255,.1);stroke:rgba(255,255,255,.55);stroke-width:.7;stroke-linejoin:round;cursor:pointer;transition:fill .18s,transform .18s;transform-box:fill-box;transform-origin:center}.sm-svg path.live{fill:#2f6bff}.sm-svg path:hover,.sm-svg path:focus{fill:#5a8cff;outline:none;transform:scale(1.03)}.sm-svg path.sel{fill:#ffc531;transform:scale(1.025)}.sm-svg.in path{animation:smPop .26s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--i)*28ms)}@keyframes smPop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
@@ -5606,7 +5615,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1188 · Dec 18';</script>
+<script>const APP_BUILD='v1189 · Dec 18';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -5742,7 +5751,7 @@ function areaLeft(a){if(!areaMulti(a))return a===HOME_SEC||secPl(a)||secState(a)
   const ids=areaSecs(a);let n=0;for(const id of ids){if(id===HOME_SEC||SECP[id]||SBR.err['wk:'+id])continue;secPl(id);if(!SECP[id]&&!SBR.err['wk:'+id])n++}if(n)return n;
   const ok=ids.filter(id=>id===HOME_SEC||SECP[id]),k=ok.join(','),w=_arP[a];if(w&&w.k===k)return w.list?0:1;
   const seen=new Set(),raw=[];ok.forEach(id=>(id===HOME_SEC?players():SECP[id].list).forEach(p=>{if(!seen.has(p.key)){seen.add(p.key);raw.push(p)}}));
-  const W=_arP[a]={k,list:null,i:0},step=()=>{if(_arP[a]!==W)return;const e=Math.min(raw.length,W.i+4000);for(;W.i<e;W.i++)agg(raw[W.i],'season');
+  const W=_arP[a]={k,list:null,i:0,n:raw.length},step=()=>{if(_arP[a]!==W)return;const e=Math.min(raw.length,W.i+4000);for(;W.i<e;W.i++)agg(raw[W.i],'season');
     if(W.i<raw.length){setTimeout(step,0);return}
     const by={},L=[],v=p=>agg(p,'season');raw.forEach(p=>{const g=p.pos==='DEF'?p.sub||'DEF':p.pos;(by[g]=by[g]||[]).push(p)});
     for(const g in by){const x=by[g];if(x.length>AREA_TOP)x.sort((p,q)=>v(q).v-v(p).v||v(q).n-v(p).n);for(const p of x.slice(0,AREA_TOP))L.push(p)}
@@ -6021,6 +6030,15 @@ const secTot=sc=>!!(sc&&SECP[sc]&&SECP[sc].tot);
 /* v497: section loading screen: a field being "scouted" instead of plain Loading text */
 const secLoad=(what,id,nm0)=>{const sc=(typeof SECTIONS!=='undefined'&&SECTIONS[id])||null,nm=nm0||(sc?sc.name:''),w=['Scouting','Pulling film on','Warming up','Lining up'][(nm.length+String(what).length)%4];
   return `<div class="sl${typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb'?' bb':''}" role="status" aria-live="polite"><div class="sl-fld" aria-hidden="true"><i class="sl-yd"></i><i class="sl-yd"></i><i class="sl-yd"></i><i class="sl-yd"></i><i class="sl-yd"></i><i class="sl-scan"></i><i class="sl-ball"></i><i class="sl-shadow"></i></div><b class="sl-t">${w} ${nm?esc(nm):'the section'}</b><span class="sl-s">${esc(what)}<em class="sl-dots"><u>.</u><u>.</u><u>.</u></em></span><div class="sl-load" aria-hidden="true"><i></i></div></div>`};
+/* draft pools for a whole state or the whole US: a state-by-state tile map that fills in as real sections land. States and sections are counted from what has actually loaded; the last step (ranking every player) is one more unit of the bar */
+const AL_TILES='AK:0:0 ME:10:0 WI:5:1 VT:9:1 NH:10:1 WA:1:2 ID:2:2 MT:3:2 ND:4:2 MN:5:2 IL:6:2 MI:7:2 NY:8:2 MA:9:2 OR:1:3 NV:2:3 WY:3:3 SD:4:3 IA:5:3 IN:6:3 OH:7:3 PA:8:3 NJ:9:3 CT:10:3 CA:1:4 UT:2:4 CO:3:4 NE:4:4 MO:5:4 KY:6:4 WV:7:4 VA:8:4 MD:9:4 RI:10:4 AZ:2:5 NM:3:5 KS:4:5 AR:5:5 TN:6:5 NC:7:5 SC:8:5 DC:9:5 DE:10:5 OK:4:6 LA:5:6 MS:6:6 AL:7:6 GA:8:6 HI:0:7 TX:4:7 FL:9:7'.split(' ').map(x=>x.split(':'));
+function areaLoad(a){
+  const ids=areaSecs(a),by={},isIn=id=>id===HOME_SEC||SECP[id]||SBR.err['wk:'+id];let done=0,np=0;
+  ids.forEach(id=>{const st=secSt(id),o=by[st]||(by[st]={t:0,d:0});o.t++;if(isIn(id)){o.d++;done++}np+=id===HOME_SEC?players().length:SECP[id]?SECP[id].list.length:0});
+  const W=_arP[a],rank=!!(W&&!W.list),fr=Math.min(1,(done+(rank&&W.n?W.i/W.n:0))/(ids.length+1)),sts=Object.keys(by),stIn=sts.filter(k=>by[k].d>=by[k].t).length;
+  const tiles=AL_TILES.map(([k,c,r])=>{const o=by[k],cl=!o?'off':o.d>=o.t?'on':o.d?'hot':'';return `<i class="al-t ${cl}" style="grid-column:${+c+1};grid-row:${+r+1}">${k}</i>`}).join('');
+  const nm=a==='us'?'the whole nation':areaStNm(a.slice(3));
+  return `<div class="al" role="status" aria-live="polite"><h3>Scouting ${esc(nm)}</h3><p>${rank?'Ranking every player, best total points first.':'Every state loads once, then the draft board is yours.'}</p><div class="al-n"><b>${np.toLocaleString('en-US')}</b><span>players in</span></div><div class="al-g" aria-hidden="true">${tiles}</div><div class="al-f"><span>${stIn} of ${sts.length} ${sts.length===1?'state':'states'}</span><span>${done} of ${ids.length} sections</span></div><div class="al-b" aria-hidden="true"><i style="width:${Math.round(fr*100)}%"></i></div></div>`}
 const secState=id=>SECP[id]?'ready':SBR.err['wk:'+id]?'none':'loading';
 const secByKey=k=>{if(typeof k!=='string'||k[0]!=='x')return undefined;for(const id in SECP){const p=SECP[id].map[k];if(p)return p}return undefined};
 const secT10=sc=>{const S_=SECP[sc];if(!S_)return new Set();if(!S_.t10)S_.t10=new Set(S_.list.map(x=>({k:x.key,v:agg(x,'season')})).filter(x=>x.v.n>0).sort((a,b)=>b.v.v-a.v.v).slice(0,10).map(x=>x.k));return S_.t10};
@@ -10940,7 +10958,7 @@ function mkTeamHTML(m,t){
   return `<ol class="lg-cards">${ro.slots.map(s=>{const p=pByKey(ro.used[s.k]);return p?`<li class="lg-card"><span class="lg-slot">${s.label}</span><span class="lg-who">${av(p.name,p.school,36)}<span class="lt"><b>${esc(p.name)}</b><i>${pb(p.pos,p.sub,p.est)}<span>${esc(p.school)}</span></i></span></span></li>`:`<li class="lg-card empty"><span class="lg-slot">${s.label}</span><span class="muted">open</span></li>`}).join('')}</ol>`;
 }
 function mkRoomHTML(m){
-  if(m.status!=='lobby'&&mkLeft(m)){const a=mkArea(m),n=areaSecs(a).length,l=mkLeft(m);return secLoad(_arP[a]&&!_arP[a].list?'Ranking every player':areaMulti(a)?`Loading ${n-l} of ${n} sections`:'Rounding up players',a,a==='us'?'the whole country':areaMulti(a)?areaStNm(a.slice(3)):'')}
+  if(m.status!=='lobby'&&mkLeft(m)){const a=mkArea(m),n=areaSecs(a).length,l=mkLeft(m);if(areaMulti(a))return areaLoad(a);return secLoad(_arP[a]&&!_arP[a].list?'Ranking every player':areaMulti(a)?`Loading ${n-l} of ${n} sections`:'Rounding up players',a,a==='us'?'the whole country':areaMulti(a)?areaStNm(a.slice(3)):'')}
   const di=mkInfo(m),back=`<button class="btn sm ghost" data-act="mkBack">← Mock drafts</button>`,hum=Object.keys(m.members||{});
   if(di.status==='lobby'){
     const own=m.ownerId===mkMe(),im=!!(m.members||{})[mkMe()],can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
@@ -14111,7 +14129,7 @@ function viewGroups0(){
   if(!g)return `<div class="head"><h2>My leagues</h2><p>Build a lineup and face a friend every week.</p></div>
     ${fzNone()}`;
   /* v978: a league's players load first (a whole state or all US is many files, fetched at once) */
-  if(gLeft){const n=areaSecs(gA).length,rk=_arP[gA]&&!_arP[gA].list;return topRow+secLoad(rk?'Ranking every player':areaMulti(gA)?`Loading ${n-gLeft} of ${n} sections`:'Rounding up players',gA,gA==='us'?'the whole country':areaMulti(gA)?areaStNm(gA.slice(3)):'')}
+  if(gLeft){const n=areaSecs(gA).length,rk=_arP[gA]&&!_arP[gA].list;if(areaMulti(gA))return topRow+areaLoad(gA);return topRow+secLoad(rk?'Ranking every player':areaMulti(gA)?`Loading ${n-gLeft} of ${n} sections`:'Rounding up players',gA,gA==='us'?'the whole country':areaMulti(gA)?areaStNm(gA.slice(3)):'')}
   const ids=Object.keys(g.members),cw=CURW(),mem=UI.member&&g.members[UI.member]?UI.member:ME.uid;
   const st=standingsOf(g),myI=st.findIndex(x=>x.uid===ME.uid),me=st[myI];
   /* this week's matchup */

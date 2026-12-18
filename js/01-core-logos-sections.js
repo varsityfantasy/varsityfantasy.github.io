@@ -142,7 +142,7 @@ function areaLeft(a){if(!areaMulti(a))return a===HOME_SEC||secPl(a)||secState(a)
   const ids=areaSecs(a);let n=0;for(const id of ids){if(id===HOME_SEC||SECP[id]||SBR.err['wk:'+id])continue;secPl(id);if(!SECP[id]&&!SBR.err['wk:'+id])n++}if(n)return n;
   const ok=ids.filter(id=>id===HOME_SEC||SECP[id]),k=ok.join(','),w=_arP[a];if(w&&w.k===k)return w.list?0:1;
   const seen=new Set(),raw=[];ok.forEach(id=>(id===HOME_SEC?players():SECP[id].list).forEach(p=>{if(!seen.has(p.key)){seen.add(p.key);raw.push(p)}}));
-  const W=_arP[a]={k,list:null,i:0},step=()=>{if(_arP[a]!==W)return;const e=Math.min(raw.length,W.i+4000);for(;W.i<e;W.i++)agg(raw[W.i],'season');
+  const W=_arP[a]={k,list:null,i:0,n:raw.length},step=()=>{if(_arP[a]!==W)return;const e=Math.min(raw.length,W.i+4000);for(;W.i<e;W.i++)agg(raw[W.i],'season');
     if(W.i<raw.length){setTimeout(step,0);return}
     const by={},L=[],v=p=>agg(p,'season');raw.forEach(p=>{const g=p.pos==='DEF'?p.sub||'DEF':p.pos;(by[g]=by[g]||[]).push(p)});
     for(const g in by){const x=by[g];if(x.length>AREA_TOP)x.sort((p,q)=>v(q).v-v(p).v||v(q).n-v(p).n);for(const p of x.slice(0,AREA_TOP))L.push(p)}

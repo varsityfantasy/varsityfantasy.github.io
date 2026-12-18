@@ -7,7 +7,13 @@ set -e
 cd "$(dirname "$0")/.."
 [[ -z "$1" ]] && { echo 'usage: tools/ship.sh "what changed" <changed files...>'; exit 1; }
 MSG="$1"; shift
+# Never ship nothing: every named file must have uncommitted changes now (another session's pull/stash can wipe them).
+# A patch copy goes outside the repo first; to restore a wiped edit: git apply ~/.varsity-ship-backup/<latest>.patch
+(( $# )) || { echo 'name the changed files after the message'; exit 1; }
+for f in "$@"; do [[ -n $(git status --porcelain -- "$f") ]] || { echo "ABORT: $f has no changes to ship (wiped by another session, or already committed). Re-apply your edit."; exit 1; }; done
+mkdir -p ~/.varsity-ship-backup; git diff HEAD -- "$@" > ~/.varsity-ship-backup/$(date +%Y%m%d-%H%M%S).patch
 git pull --rebase --autostash
+for f in "$@"; do [[ -n $(git status --porcelain -- "$f") ]] || { echo "ABORT: $f lost its changes during the pull. Re-apply from ~/.varsity-ship-backup (latest .patch)."; exit 1; }; done
 [[ -n "$NO_SMOKE" ]] || tools/preview/smoke.py   # click-through of both sports; NO_SMOKE=1 to skip
 python3 tools/ovr/bump.py
 python3 tools/make_basketball.py
@@ -21,6 +27,7 @@ V=$(grep -o 'varsity-v[0-9]*' sw.js | head -1 | sed 's/varsity-v//')
 echo "- v$V: $MSG" >> docs/HISTORY.md
 git add sw.js index.html app.html basketball.html docs/HISTORY.md tools/gridiron/varsity-bowl.html tools/gridiron/bowl.html tools/gridiron/src "$@"
 git commit -q -m "v$V: $MSG" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+for f in "$@"; do git diff --quiet HEAD~1 HEAD -- "$f" && { echo "ABORT: the commit does not contain $f"; exit 1; }; done
 git pull --rebase --autostash
 git push -q
 echo "shipped v$V"

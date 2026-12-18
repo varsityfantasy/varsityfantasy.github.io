@@ -134,21 +134,22 @@ const areaNm=a=>a==='us'?'Entire nation':areaMulti(a)?areaStNm(a.slice(3))+' · 
 /* how many of an area's sections are still loading. Starts every missing one at once (parallel fetches; secRender batches the redraws).
    Then the draft pool is built in small slices so nothing freezes: each key once (a few basketball players are listed by two
    sections under the same id: the first copy is kept), and at most AREA_TOP players per position, best season points first
-   (all US football is 230k players; the cap keeps the draft room as quick as one big section). Rostered players outside the
-   cap still resolve through pByKey. 0 = ready. */
+   (all US football is 230k players; the cap keeps the draft room as quick as one big section). Players outside the
+   cap are still found by the draft room search (areaAll) and resolve through pByKey. 0 = ready. */
 const _arP={},AREA_TOP=3000;
 function areaLeft(a){if(!areaMulti(a))return a===HOME_SEC||secPl(a)||secState(a)!=='loading'?0:1;
   if(!SBR.idx&&!SBR.err.idx){sbIdx();return 1}
   const ids=areaSecs(a);let n=0;for(const id of ids){if(id===HOME_SEC||SECP[id]||SBR.err['wk:'+id])continue;secPl(id);if(!SECP[id]&&!SBR.err['wk:'+id])n++}if(n)return n;
   const ok=ids.filter(id=>id===HOME_SEC||SECP[id]),k=ok.join(','),w=_arP[a];if(w&&w.k===k)return w.list?0:1;
   const seen=new Set(),raw=[];ok.forEach(id=>(id===HOME_SEC?players():SECP[id].list).forEach(p=>{if(!seen.has(p.key)){seen.add(p.key);raw.push(p)}}));
-  const W=_arP[a]={k,list:null,i:0},step=()=>{if(_arP[a]!==W)return;const e=Math.min(raw.length,W.i+4000);for(;W.i<e;W.i++)agg(raw[W.i],'season');
+  const W=_arP[a]={k,list:null,i:0,n:raw.length},step=()=>{if(_arP[a]!==W)return;const e=Math.min(raw.length,W.i+4000);for(;W.i<e;W.i++)agg(raw[W.i],'season');
     if(W.i<raw.length){setTimeout(step,0);return}
     const by={},L=[],v=p=>agg(p,'season');raw.forEach(p=>{const g=p.pos==='DEF'?p.sub||'DEF':p.pos;(by[g]=by[g]||[]).push(p)});
     for(const g in by){const x=by[g];if(x.length>AREA_TOP)x.sort((p,q)=>v(q).v-v(p).v||v(q).n-v(p).n);for(const p of x.slice(0,AREA_TOP))L.push(p)}
-    W.list=L;W.raw=raw.length;secRender()};
+    W.list=L;W.all=raw;secRender()};
   setTimeout(step,0);return 1}
 const areaPool=a=>(_arP[a]&&_arP[a].list)||[];
+const areaAll=a=>(_arP[a]&&_arP[a].all)||[];   /* every player of the area, uncapped: the draft room search finds anyone, not just the capped pool */
 const lgPool=g=>{const a=lgArea(g);if(a===HOME_SEC)return players();if(areaMulti(a))return areaLeft(a)?[]:areaPool(a);const S_=secPl(a);return S_?S_.list:[]};
 const secSel=(id,cur)=>`<label class="fld lg-sec"><span>Section</span><select id="${id}" aria-label="League section">${stHas().map(st=>`<optgroup label="${esc(STATES[st])}">${Object.values(SECTIONS).filter(x=>secSt(x.id)===st).map(x=>`<option value="${x.id}" ${secLive(x.id)?'':'disabled'} ${x.id===cur?'selected':''}>${esc(x.name)}${secLive(x.id)?'':' (coming soon)'}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">A league plays in one section only: its players, games and standings. You cannot change it later.</small></label>`;
 const newSec=id=>{const e=document.getElementById(id),v=e&&e.value;return v&&(secLive(v)||(areaMulti(v)&&areaSecs(v).length))?v:secOfProfile(myProfile())};

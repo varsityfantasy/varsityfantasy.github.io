@@ -368,3 +368,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1191: Varsity Bowl lineup: perspective turf with end-zone name and midfield logo, detailed jerseys, team-coloured nameplates, unit rating bars
 - v1192: Version bump so phones reload the new Bowl lineup screen
 - v1193: 5 Card Draw bottom half redesigned (scoreboard, school-coloured hand rows, week tickets, podium and ticket-stub prizes)
+- v1194: draft board lists every player in the area (all 640k nationally), ranked by total points with Total/PPG/Games/Proj sorts, minimum-games filter and paging; Draft button takes the top of the list you see; whole-state/US draft loading screen shows state-by-state progress. Tested in Chromium on the real national pool.

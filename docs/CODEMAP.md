@@ -16,13 +16,13 @@ classes: .tg* (135), .tut* (48), .tv* (30), .btn* (23), .tabs* (16), .metric* (1
 classes: .lg* (124), .pd* (49), .po* (26), .pdx* (26), .pk* (24), .gm* (24), .au* (22), .nm* (22), .tx* (20), .dslot* (16), .tools* (15), .lgt* (14), .an* (12), .gcard* (11)
 
 ## css/05-draft-room.css (16 KB)
-classes: .dx* (177), .dxp* (14), .clk* (4), .who* (3), .an* (3), .r* (1), .nc* (1), .dg* (1), .n* (1), .op* (1), .nmx* (1)
+classes: .dx* (183), .dxp* (14), .clk* (4), .who* (3), .an* (3), .r* (1), .nc* (1), .dg* (1), .n* (1), .op* (1), .nmx* (1)
 
 ## css/05b-masthead-field.css (38 KB)
 classes: .mast* (35), .mt* (10), .rn* (8), .brand* (2), .tabs* (2), .sch* (1), .dd* (1), .wk* (1), .bell* (1)
 
-## css/06-scoreboard-teams-compare.css (45 KB)
-classes: .tm* (151), .cmp* (87), .brx* (47), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .br* (16), .nt* (15), .act* (12), .gm* (11)
+## css/06-scoreboard-teams-compare.css (46 KB)
+classes: .tm* (151), .cmp* (87), .brx* (47), .bt* (46), .bd* (46), .sl* (40), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .al* (16), .br* (16), .nt* (15), .act* (12)
 
 ## css/07-picks-locker-cards.css (36 KB)
 classes: .pkl* (66), .lk* (63), .pc2* (52), .pc* (48), .avc* (37), .cmp* (32), .cv* (18), .bnd* (14), .ia* (13), .tcard* (10), .ti* (9), .me* (7), .sx* (6), .cup* (6)
@@ -60,19 +60,19 @@ classes: .t2* (316), .t2c* (64), .pwk* (20), .hb* (15), .bw* (13), .lg* (11), .o
 ## css/18-me-tab.css (48 KB)
 classes: .me5* (116), .lg5* (78), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), .lad* (23), .bxs* (21), .btn* (20), .chip* (17), .mdc* (17), .card* (15), .tm* (14), .mepc* (13)
 
-## css/19-minigames-shop-polish.css (25 KB)
-classes: .mg* (143), .bt* (44), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .card* (16), .sim* (15), .row* (15), .fc* (14), .chip* (14), .cmp* (13)
+## css/19-minigames-shop-polish.css (34 KB)
+classes: .mg* (203), .fc* (87), .bt* (44), .fh* (32), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .card* (16), .sim* (15), .row* (15), .chip* (14)
 
 ## js/94-opening-animation.js (13 KB)
 _alpha map of the logo, used to keep only the triangles that touch the diamond_
 __introScene
 
 ## js/01-core-logos-sections.js (31 KB)
-$, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, secCol, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
+$, esc, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, secCol, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, areaAll, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
 
-## js/02-section-map-schools.js (31 KB)
+## js/02-section-map-schools.js (33 KB)
 _every player in the country: San Diego plus each section loaded so far_
-secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avIds, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad
+secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avIds, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad, AL_TILES, areaLoad
 
 ## js/03-auth-setup.js (41 KB)
 secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admTO, admFn, admReady, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName, photoCrop, nmPhoto, phNeed, phCard, phMaybe, phClose, phSave
@@ -92,8 +92,8 @@ ptAt, ptHour, extraNotes, meKeys, teamKeys, statSig, statSnap, rkNone, rkBy, rkL
 _home team's win chance. v537 (owner): Open Division game is 50-50, Granite Hills slightly favored (55%) at Torrey Pines_
 _rg, ridgeRatings, ODDS_PIN, oddsFor, betsOf, gameMap, betResult, bank, tk, RW_PAY, rwList, rwOf, earned, tokRows, tokBoardHub, rwBonus, rwPend, rwClaim, standingsHTML, PO_DATES, PO_DEFS, buildBrackets, brBoard, playoffsHTML, BK_ON, bkWt, bkOf, bkId, bkLocked, bkTrees, _bkA, bkActual, bkScore, bkRank, bkPrizes, bkTokDue, bkFav, bkHTML, FC_SIZE, FC_DAILY, dayNo, dayOf, _fgA, fcIdx, fcGamesOf, fcSlotsOf, fcMon, fcMaxW, fcCalW, fcCur, fcWk, fcLabel, fcUnit, fcPts, fcClose, fcOpen, fcNextDay, fcStarted, fcBank, fcX, fcAllow, fcLeft, fcDoc, fcHand, fcSet, fcKeep, fcScore, fcSeason, fcRnd, fcPlays, FC_MIN_OVR, fcPool, fcDraw, _fcBusy, fcDeal
 
-## js/08-fantasy-cup-items.js (29 KB)
-fcLock, fcRedraw, fcViewSheet, fcAutoLock, fcClosedHTML, fcHTML, myPKL, pklOf, pklWeekOf, pklRec, _poSeed, pklHTML, RAR, RAR_ORD, ITEMS, PALS, BN_PATS, FR_STY, TITLES
+## js/08-fantasy-cup-items.js (31 KB)
+fcLock, fcRedraw, fcViewSheet, fcAutoLock, fcClosedHTML, fcCol, fcPc, fcChip, fcLogo, fcPips, fcHTML, myPKL, pklOf, pklWeekOf, pklRec, _poSeed, pklHTML, RAR, RAR_ORD, ITEMS, PALS, BN_PATS, FR_STY, TITLES
 
 ## js/09-cosmetics-catalog.js (21 KB)
 METALS, SOLID_NC, THEMES, COINS, ICONS, WALKUPS, LINEUPS, SIM_SKINS, SHARE, CREST_SHAPES, BH_K, ITEM, COS_K, PACKS
@@ -185,9 +185,9 @@ LG_REW, lgOf, _lgV, lgDead, lgPot, lgBuy, lgPaid, lgBuyOk, lgBackTxt, lgBuyLock,
 ## js/30-draft-board.js (41 KB)
 viewGroups0, DCLOCK, ordinal, dPaused, pickStart, clockLeft, openSlots, draftedSet, autoChoice, picksUntil, gradeOf, boardHTML, LG_MAX, slotClaims, slotGridHTML, draftRoomHTML, pdWhen, pdCount, pdTicket, pdTeamsHTML, pdDraftHTML, lgLog, txP, txLine, txRows, TX_L, txLogHTML, soundToggle, DX_POSF, DX_FLEX, dxPosOk, dxPosL, dxChip, dxLogo, dxLast, dxClk, DXI, dxIc, fzNone
 
-## js/31-draft-room.js (30 KB)
+## js/31-draft-room.js (33 KB)
 _what the room shows, the same shape for a league draft and a mock draft (null when no room is open)_
-dxModel, dxOwner, dxMine, dxRP, dxLeft, dxFull, dxShort, dxOpen, dxFits, _dxR, dxRanks, DXQ, dxQKey, dxQRaw, dxQSave, dxQueueFirst, dxQueue, dxChance, dxNeeds, dxStrip, dxPlayers, dxMark, dxSelKey, dxQueueTab, dxBoard, dxRosters, dxHTML, _dxH, dxMount, dxNotice, dxBanner, dxDraftKey, viewScoring, weekChart, meSides
+dxModel, dxOwner, dxMine, dxRP, dxLeft, dxFull, dxShort, dxOpen, dxFits, _dxR, dxRanks, DX_SORT, dxSorted, dxPts, dxRk, DXQ, dxQKey, dxQRaw, dxQSave, dxQueueFirst, dxQueue, dxChance, dxNeeds, dxStrip, dxPlayers, dxMark, dxSelKey, dxQueueTab, dxBoard, dxRosters, dxHTML, _dxH, dxMount, dxNotice, dxBanner, dxDraftKey, viewScoring, weekChart, meSides
 
 ## js/32-me-account-desk.js (37 KB)
 meP, viewMeAll, viewAccount, viewMe, viewMe0, entryFields, pendHTML, csvPreviewHTML, viewDesk, lineupAction, projCard, noGameWk, endWk, twinOf, drawerHTML
@@ -261,7 +261,7 @@ jbCheck, jbStep, jbTap, drawJB, scramble, throwAt, throwTo, predict, resolveCatc
 ## tools/gridiron/src/06-opp-drive-input-screens.js (33 KB)
 shortN, ordS, ylS, OPPX, oppSim, oppAb, oppZones, startOpp, oppApply, oppOnside, oppOnsideKick, startOT, toFinal, ptr, lay, layout, toC, hitBtn, up, ptrFree, gesture, MAXTHROW, aimInfo, advance, snap, onKey, btn, panel, draw, GPX, goalpost, drawWorld, drawZones, drawHUD, PXH, homeTile
 
-## tools/gridiron/src/07-title-intro-1v1-menus.js (45 KB)
+## tools/gridiron/src/07-title-intro-1v1-menus.js (47 KB)
 IN, introStart, introEnd, ib, IN_ON, ieo, inBank, inCrowd, drawIntro, qmGo, drawQm, HSEL, hsInfo, hsPick, seasonGo, HM, hmEsc, HM_CSS, hmLogo, hmTeam, hmPos, hmBars, hmRoad, homeHtml, LTU, LT_ROWS, LT_Y, hmJersey, JN, jnum, ltCol, ltHtml, homeShow, homeHide, drawHome, ssInfoFor, NETV, VQ, vHello, vTx, vClose, vLib, vOpen, vMsg, vsSync, startVersus, vsHandoff, vsReceive, vsHalf, spBall, spSend, spIn, spV, drawSpec, drawWait, drawGone, bgV, drawV1, drawV1Host, drawV1Join, PX, GSTAR, pxi, pxw, tile, teamBanner
 
 ## tools/gridiron/src/08-cards-team-lineup.js (56 KB)

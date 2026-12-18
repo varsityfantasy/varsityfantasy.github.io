@@ -10,6 +10,7 @@ function dxModel(){
       picks:di.picks.map(x=>({t:x.uid,key:x.key,auto:!!x.auto})),taken,clock:dPaused(g)?0:(g.draft&&g.draft.clock)||0,start:pickStart(g,di),paused:dPaused(g),
       auto:!!(g.draft&&g.draft.auto&&g.draft.auto[ME.uid]),ai:()=>false,tname:t=>t===ME.uid?'You':nm(t),
       pool:()=>lgPool(g).filter(p=>SL.some(s=>slotOk(s,p))),
+      more:()=>{const a=lgArea(g);return areaMulti(a)?areaAll(a):[]},okp:p=>SL.some(s=>slotOk(s,p)),
       roster:t=>{const ro=lineupOf(g.id,t);return SL.map(s=>({s,key:pByKey(ro[s.k])?ro[s.k]:null}))},
       canPick:ME.mode!=='readonly'&&ME.mode!=='guest'&&!dPaused(g)};
   }
@@ -21,6 +22,7 @@ function dxModel(){
       picks:di.picks.map(x=>({t:x.t,key:x.key,auto:!!x.auto})),taken:mkTaken(m),clock:m.clock||0,start:di.picks.length?di.picks[di.picks.length-1].at:(m.startedAt||NOW()),
       auto:!!UI.mk.auto,ai:t=>String(t).startsWith('ai'),tname:t=>mkName(t,m),
       pool:()=>mkPool(m).map(x=>x.p).filter(p=>SL.some(s=>slotOk(s,p))),
+      more:()=>{const a=mkArea(m);return areaMulti(a)?areaAll(a):[]},okp:p=>!!p.mp&&SL.some(s=>slotOk(s,p)),
       roster:t=>{const ro=mkRoster(m,t);return ro.slots.map(s=>({s,key:ro.used[s.k]||null}))},
       canPick:true};
   }
@@ -42,11 +44,25 @@ function dxRanks(M){
   const pool=M.pool(),ck=M.key+'|'+pool.length+'|'+nextWeek()+'|'+Math.floor(Date.now()/6e5);   /* stats can land mid-draft: refresh every 10 minutes */
   if(_dxR&&_dxR.ck===ck)return _dxR;
   const BR=window.BB_RANK||{};
-  const rows=pool.map(p=>{const a=agg(p,'season'),n=a.n||0,ppg=n?a.v/n:0;return{p,pts:proj(p).pts||0,dv:ppg*(.5+.5*Math.min(n,8)/8),br:BR[p.key]||0}});
+  const rows=pool.map(p=>{const a=agg(p,'season'),n=a.n||0,ppg=n?a.v/n:0;return{p,pts:proj(p).pts||0,tot:a.v,n,ppg,dv:ppg*(.5+.5*Math.min(n,8)/8),br:BR[p.key]||0}});
   rows.slice().sort((a,b)=>(b.dv-a.dv)||(b.br-a.br)||(b.pts-a.pts)||a.p.name.localeCompare(b.p.name)).forEach((r,i)=>{r.adp=i+1});
   rows.sort((a,b)=>(b.pts-a.pts)||(a.adp-b.adp));rows.forEach((r,i)=>{r.rk=i+1});
-  return _dxR={ck,rows,by:new Map(rows.map(r=>[r.p.key,r]))};
+  /* a whole-state or whole-US pool is capped for the AI and autopick (AREA_TOP per position, projected above). The board lists EVERYONE: the rest get a light row (totals only, no projection until shown) */
+  const by=new Map(rows.map(r=>[r.p.key,r]));let all=rows;
+  const more=M.more?M.more():[];
+  if(more.length){all=[];for(const p of more){if(!M.okp(p))continue;let r=by.get(p.key);if(!r){const a=agg(p,'season'),n=a.n||0;r={p,tot:a.v,n,ppg:n?a.v/n:0};by.set(p.key,r)}all.push(r)}}
+  return _dxR={ck,rows,all,by,srt:{}};
 }
+/* the board's sorts: total points (default), points per game, games played, projected (the AI's order). Each full sort of everyone is made once per ranks refresh and kept; the rank numbers are stored on the rows (one field per sort) */
+const DX_SORT=[['tot','Total'],['ppg','PPG'],['g','Games'],['proj','Proj']],DX_RK={tot:'rkT',ppg:'rkP',g:'rkG',proj:'rk'},DX_MG=[0,3,5,8];
+function dxSorted(R,k){
+  if(k==='proj')return R.rows;
+  if(R.srt[k])return R.srt[k];
+  const c=k==='tot'?(a,b)=>b.tot-a.tot||b.n-a.n:k==='ppg'?(a,b)=>b.ppg-a.ppg||b.tot-a.tot:(a,b)=>b.n-a.n||b.tot-a.tot,f=DX_RK[k];
+  const a=R.all.slice().sort(c);for(let i=0;i<a.length;i++)a[i][f]=i+1;return R.srt[k]=a;
+}
+const dxPts=r=>r.pts==null?(r.pts=proj(r.p).pts||0):r.pts;   /* projection only when a row is shown or counted */
+const dxRk=n=>n>=10000?Math.round(n/1000)+'k':n;
 
 /* the queue: an ordered list of player keys on this device. Drafted players drop out of it. */
 const DXQ='vs-dq:';
@@ -87,11 +103,12 @@ function dxStrip(M,mine){
 
 function dxPlayers(M,R,Q,mine){
   const U=UI.dx,myTurn=M.on===M.me,qpos=new Map(Q.q.map((k,n)=>[k,n+1]));
-  const avail=R.rows.filter(r=>!M.taken.has(r.p.key));
-  const ql=(U.q||'').trim().toLowerCase();
-  const list=avail.filter(r=>dxPosOk(r.p,U.pos)&&(!ql||r.p.name.toLowerCase().includes(ql)||String(r.p.school).toLowerCase().includes(ql)));
-  const full=U.pos==='ALL'&&!ql,cap=full?Math.min(400,Math.max(80,M.total-M.i+30)):150,shown=list.slice(0,cap);
-  /* your future picks, marked where they fall: after the players the teams ahead of you are expected to take */
+  const sk=U.sort||'tot',mg=U.mg||0,lim=U.lim||100,ql=(U.q||'').trim().toLowerCase(),src=dxSorted(R,sk),full=U.pos==='ALL'&&!ql&&sk==='proj'&&!mg;
+  const shown=[];let total=0;
+  for(const r of src){const p=r.p;
+    if(M.taken.has(p.key)||(r.n||0)<mg||!dxPosOk(p,U.pos)||(ql&&!p.name.toLowerCase().includes(ql)&&!String(p.school).toLowerCase().includes(ql)))continue;
+    total++;if(shown.length<lim)shown.push(r)}
+  /* your future picks, marked where they fall: after the players the teams ahead of you are expected to take (only in the projected order) */
   const marks=new Map();if(full)mine.filter(j=>j>M.i).forEach(j=>{const k=j-M.i;if(k<=shown.length)marks.set(k,j)});
   const sel=myTurn?dxSelKey(M,R,Q):null;
   let rows='';
@@ -99,18 +116,20 @@ function dxPlayers(M,R,Q,mine){
     if(marks.has(k))rows+=dxMark(M,marks.get(k));
     const p=r.p,qn=qpos.get(p.key),fit=!myTurn||dxFits(M,p);
     rows+=`<li class="dx-r${p.key===sel?' sel':''}${fit?'':' nofit'}" data-act="dxRow" data-key="${esc(p.key)}" tabindex="0">
-      <span class="dx-rk">${r.rk}</span><button class="dx-lgb" data-act="player" data-id="${esc(p.key)}" aria-label="Open ${esc(p.name)}’s card">${dxLogo(p)}</button>
-      <div class="dx-nm"><b>${esc(p.name)}</b><small>${dxChip(p)}<span>${esc(p.school)}</span></small></div>
-      <span class="dx-ad">${r.adp}</span><span class="dx-pt">${r.pts?f1(r.pts):'–'}</span>
+      <span class="dx-rk">${dxRk(r[DX_RK[sk]])}</span><button class="dx-lgb" data-act="player" data-id="${esc(p.key)}" aria-label="Open ${esc(p.name)}’s card">${dxLogo(p)}</button>
+      <div class="dx-nm"><b>${esc(p.name)}</b><small>${dxChip(p)}<span>${esc(p.school)} · ${r.n} GP · ${f1(r.ppg)} PPG</span></small></div>
+      ${sk==='proj'?`<span class="dx-ad">${r.adp?dxRk(r.adp):'–'}</span>`:''}<span class="dx-pt">${sk==='tot'?f1(r.tot):sk==='ppg'?f1(r.ppg):sk==='g'?r.n:(dxPts(r)?f1(dxPts(r)):'–')}</span>
       ${myTurn?`<button class="dx-qb dx-db" data-act="dxDraft" data-key="${esc(p.key)}"${fit?'':' disabled'} aria-label="Draft ${esc(p.name)}">Draft</button>`   /* owner: on the clock you draft, you cannot queue */
         :`<button class="dx-qb${qn?' on':''}" data-act="dxQ" data-key="${esc(p.key)}" aria-label="${qn?'Remove '+esc(p.name)+' from your queue':'Add '+esc(p.name)+' to your queue'}">${qn?'Queued '+qn:'Queue'}</button>`}</li>`});
   if(marks.has(shown.length))rows+=dxMark(M,marks.get(shown.length));
   const POS=DX_POSF.map(x=>`<button class="${U.pos===x?'on':''}" data-act="dxPos" data-v="${x}" aria-pressed="${U.pos===x}">${x==='ALL'?'All':x==='FLEX'?'Flex':x}</button>`).join('');
+  const SORT=`<div class="dx-flt dx-sorts"><div class="dx-seg" role="group" aria-label="Rank by">${DX_SORT.map(([k,l])=>`<button class="${sk===k?'on':''}" data-act="dxSort" data-v="${k}" aria-pressed="${sk===k}">${l}</button>`).join('')}</div><button class="dx-mgb" data-act="dxMg" aria-label="Minimum games played">${mg?mg+'+ GP':'Any GP'}</button></div>`;
   const flt=U.srch?`<div class="dx-flt srch"><input id="dx-q" type="search" placeholder="Search players or schools" value="${esc(U.q||'')}" autocomplete="off" enterkeyhint="search" aria-label="Search players or schools"><button class="dx-sr" data-act="dxSrch" aria-label="Close search">${dxIc('x')}</button></div>`
     :`<div class="dx-flt"><div class="dx-seg" role="group" aria-label="Position">${POS}</div><button class="dx-sr" data-act="dxSrch" aria-label="Search players">${dxIc('search')}</button></div>`;
   const empty=!shown.length?`<li class="dx-empty">${ql?`No one left matches “${esc(U.q)}”.`:U.pos==='ALL'?'Everyone has been drafted.':`No ${U.pos==='FLEX'?'flex players':U.pos+'s'} left.`}</li>`:'';
-  const more=list.length>shown.length?`<li class="dx-more">${list.length-shown.length} more. Search or filter to find them.</li>`:'';
-  return `${flt}<div class="dx-th"><span class="dx-rk">Rk</span><span class="dx-nm">Player</span><span class="dx-ad">ADP</span><span class="dx-pt on">Pts</span><span></span></div><ol class="dx-ls">${rows}${empty}${more}</ol>`;
+  const more=total>shown.length?`<li class="dx-more"><button data-act="dxLim">Show 100 more · ${total-shown.length} left</button></li>`:'';
+  const na=sk==='proj'?'':' dx-na',ML={tot:'Pts',ppg:'PPG',g:'GP',proj:'Proj'}[sk];
+  return `${flt}${SORT}<div class="dx-th${na}"><span class="dx-rk">Rk</span><span class="dx-nm">Player</span>${sk==='proj'?'<span class="dx-ad">ADP</span>':''}<span class="dx-pt on">${ML}</span><span></span></div><ol class="dx-ls${na}">${rows}${empty}${more}</ol>`;
 }
 const dxMark=(M,j)=>`<li class="dx-yp"><span>Your pick · ${dxRP(M,j)} (#${j+1})</span></li>`;
 /* the player the Draft button takes: the one you tapped, else your top queued player who fits, else the best one who fits */
@@ -118,7 +137,7 @@ function dxSelKey(M,R,Q){
   const ok=k=>k&&!M.taken.has(k)&&R.by.has(k);
   if(ok(UI.dx.sel))return UI.dx.sel;
   const q=Q.q.find(k=>ok(k)&&dxFits(M,pByKey(k)));if(q)return q;
-  const b=R.rows.find(r=>!M.taken.has(r.p.key)&&dxFits(M,r.p));return b?b.p.key:null;
+  const sk=UI.dx.sort||'tot',mg=UI.dx.mg||0,b=dxSorted(R,sk).find(r=>!M.taken.has(r.p.key)&&(r.n||0)>=mg&&dxFits(M,r.p));return b?b.p.key:null;   /* the Draft button takes the top of the list you are looking at */
 }
 
 function dxQueueTab(M,R,Q,mine){
@@ -131,7 +150,7 @@ function dxQueueTab(M,R,Q,mine){
     else{const c=dxChance(apos.get(key)||1,k),pc=Math.max(1,Math.min(99,Math.round(c*100)));right=`<span class="dx-ch ${pc>=50?'hi':'lo'}">${pc}%</span>`}
     return `<li class="dx-qi${fit?'':' nofit'}" data-key="${esc(key)}"><span class="dg" data-drag="${n}" role="button" tabindex="0" aria-label="Move ${esc(p.name)} (arrow keys)">${dxIc('drag')}</span><span class="n">${n+1}</span>
       <button class="dx-lgb" data-act="player" data-id="${esc(key)}" aria-label="Open ${esc(p.name)}’s card">${dxLogo(p)}</button>
-      <div class="dx-nm"><b>${esc(p.name)}</b><small>${dxChip(p)}<span>${esc(p.school)} · ${r.pts?f1(r.pts):'0.0'} pts</span></small></div>${right}
+      <div class="dx-nm"><b>${esc(p.name)}</b><small>${dxChip(p)}<span>${esc(p.school)} · ${dxPts(r)?f1(dxPts(r)):'0.0'} pts</span></small></div>${right}
       <button class="dx-x" data-act="dxQDel" data-key="${esc(key)}" aria-label="Remove ${esc(p.name)} from your queue">${dxIc('x')}</button></li>`}).join('');
   const sub=myTurn?'You’re on the clock':nx==null?'You have no picks left':`Chance he’s there at #${nx+1}`;
   return `<div class="dx-qh"><h2>Your queue</h2><span>${sub}</span></div>
@@ -158,7 +177,7 @@ function dxRosters(M,R,mine){
   const row=x=>{const p=x.key&&pByKey(x.key),r=p&&R.by.get(p.key);
     return p?`<li><span class="dx-sl">${esc(x.s.label)}</span><button class="dx-lgb" data-act="player" data-id="${esc(p.key)}" aria-label="Open ${esc(p.name)}’s card">${dxLogo(p)}</button><div class="dx-nm"><b>${esc(p.name)}</b><small>${dxChip(p)}<span>${esc(p.school)}</span></small></div><span class="dx-pt">${r&&r.pts?f1(r.pts):'–'}</span></li>`
       :`<li class="em"><span class="dx-sl">${esc(x.s.label)}</span><span class="op">Open</span></li>`};
-  const st=ro.filter(x=>!x.s.bench),bn=ro.filter(x=>x.s.bench),tp=st.reduce((a,x)=>{const r=x.key&&R.by.get(x.key);return a+(r?r.pts:0)},0);
+  const st=ro.filter(x=>!x.s.bench),bn=ro.filter(x=>x.s.bench),tp=st.reduce((a,x)=>{const r=x.key&&R.by.get(x.key);return a+(r?dxPts(r):0)},0);
   const nxt=t===M.me?(mine.find(j=>j>=M.i)):(()=>{for(let j=M.i;j<M.total;j++)if(dxOwner(M,j)===t)return j})();
   return chips+`<div class="dx-rh"><h2>${esc(t===M.me?'Your team':dxFull(M,t))}</h2><span>${fill} of ${ro.length} filled${nxt!=null?` · ${nxt===M.i?'picking now':'next pick #'+(nxt+1)}`:''}</span></div>
     <ol class="dx-rl">${st.map(row).join('')}</ol>${bn.length?`<div class="dx-rs">Bench</div><ol class="dx-rl">${bn.map(row).join('')}</ol>`:''}
@@ -193,7 +212,7 @@ function dxMount(){
   let el=document.getElementById('dx');
   _dxM=M;
   if(!M){if(el){el.remove();_dxH='';const b=document.getElementById('dr-ann');if(b&&b.classList.contains('mini'))b.remove()}document.documentElement.classList.remove('dx-on');return}
-  if(UI.dx.id!==M.key){UI.dx={id:M.key,tab:'pl',pos:'ALL',q:'',srch:false,sel:null,team:M.me};_dxH=''}
+  if(UI.dx.id!==M.key){UI.dx={id:M.key,tab:'pl',pos:'ALL',q:'',srch:false,sel:null,team:M.me,sort:'tot',mg:0,lim:100};_dxH=''}
   if(!el){el=document.createElement('div');el.id='dx';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Draft room');el.innerHTML='<div id="dx-in"></div>';document.body.appendChild(el)}
   document.documentElement.classList.add('dx-on');
   dxNotice(M);
@@ -250,7 +269,10 @@ document.addEventListener('click',async e=>{
   if(!a.startsWith('dx'))return;
   const M=_dxM;if(!M)return;const U=UI.dx;
   if(a==='dxTab'){U.tab=t.dataset.v;dxMount()}
-  else if(a==='dxPos'){U.pos=t.dataset.v;dxMount()}
+  else if(a==='dxPos'){U.pos=t.dataset.v;U.lim=100;dxMount()}
+  else if(a==='dxSort'){U.sort=t.dataset.v;if(U.sort==='ppg'&&!U.mg)U.mg=3;U.lim=100;dxMount()}
+  else if(a==='dxMg'){U.mg=DX_MG[(DX_MG.indexOf(U.mg||0)+1)%DX_MG.length];U.lim=100;dxMount()}
+  else if(a==='dxLim'){U.lim=(U.lim||100)+100;dxMount()}
   else if(a==='dxSrch'){U.srch=!U.srch;if(!U.srch)U.q='';dxMount();if(U.srch){const f=document.getElementById('dx-q');if(f)f.focus()}}
   else if(a==='dxRow'){if(M.on===M.me){U.sel=t.dataset.key;dxMount()}else openPlayer(t.dataset.key)}
   else if(a==='dxQ'){if(M.on===M.me)return;const o=dxQRaw(M.me,M.key),k=t.dataset.key,i=o.q.indexOf(k);if(i>=0)o.q.splice(i,1);else o.q.push(k);dxQSave(M.me,M.key,o);dxMount()}
@@ -270,7 +292,7 @@ document.addEventListener('keydown',e=>{
     const o=dxQRaw(M.me,M.key),Q=dxQueue(M).q,i=+t.dataset.drag,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=Q.length)return;
     const a=Q.slice();[a[i],a[j]]=[a[j],a[i]];o.q=a;dxQSave(M.me,M.key,o);dxMount();const h=document.querySelector(`#dx [data-drag="${j}"]`);if(h)h.focus()}
 });
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='dx-q'){UI.dx.q=e.target.value;dxMount()}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='dx-q'){UI.dx.q=e.target.value;UI.dx.lim=100;dxMount()}});
 /* drag to reorder the queue: the handle follows your finger (or mouse); rows slide out of the way; the order saves on release */
 document.addEventListener('pointerdown',e=>{
   const h=e.target.closest&&e.target.closest('#dx [data-drag]');if(!h||e.button>0)return;

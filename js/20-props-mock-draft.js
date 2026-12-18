@@ -174,7 +174,7 @@ function mkTeamHTML(m,t){
   return `<ol class="lg-cards">${ro.slots.map(s=>{const p=pByKey(ro.used[s.k]);return p?`<li class="lg-card"><span class="lg-slot">${s.label}</span><span class="lg-who">${av(p.name,p.school,36)}<span class="lt"><b>${esc(p.name)}</b><i>${pb(p.pos,p.sub,p.est)}<span>${esc(p.school)}</span></i></span></span></li>`:`<li class="lg-card empty"><span class="lg-slot">${s.label}</span><span class="muted">open</span></li>`}).join('')}</ol>`;
 }
 function mkRoomHTML(m){
-  if(m.status!=='lobby'&&mkLeft(m)){const a=mkArea(m),n=areaSecs(a).length,l=mkLeft(m);return secLoad(_arP[a]&&!_arP[a].list?'Ranking every player':areaMulti(a)?`Loading ${n-l} of ${n} sections`:'Rounding up players',a,a==='us'?'the whole country':areaMulti(a)?areaStNm(a.slice(3)):'')}
+  if(m.status!=='lobby'&&mkLeft(m)){const a=mkArea(m),n=areaSecs(a).length,l=mkLeft(m);if(areaMulti(a))return areaLoad(a);return secLoad(_arP[a]&&!_arP[a].list?'Ranking every player':areaMulti(a)?`Loading ${n-l} of ${n} sections`:'Rounding up players',a,a==='us'?'the whole country':areaMulti(a)?areaStNm(a.slice(3)):'')}
   const di=mkInfo(m),back=`<button class="btn sm ghost" data-act="mkBack">← Mock drafts</button>`,hum=Object.keys(m.members||{});
   if(di.status==='lobby'){
     const own=m.ownerId===mkMe(),im=!!(m.members||{})[mkMe()],can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';

@@ -362,3 +362,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1186: Varsity Bowl home is now a smooth modern HTML layer (not pixel art): four tabs with previews, circle logos, position bars, season road
 - v1187: Profile photos open large on tap; user photos show on leaderboards and profiles
 - v1188: Locker: jerseys and badges removed from Cosmetics (code, CSS, catalog, name badges); Shop pack buys now ask Open now / Later
+- v1189: Varsity Bowl lineup screen redesigned: jerseys in formation on a field with Offense/Defense/Special tabs; whole-number OVRs, no cut-off names, one move per key press

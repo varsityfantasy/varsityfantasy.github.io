@@ -261,7 +261,7 @@ try{viPrep()}catch(_){}
 /* owner Dec 14: the Higgsfield video is the only intro (the old drawn one is gone): a new game (not practice or online) opens with it once it has loaded; off with reduced motion */
 function giStart(){if(!G||G.prac||G.vs)return;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(_){}
  if(viRdy())viStart()}
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow=now/1000;if(SCR!=='home')homeHide();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow=now/1000;if(SCR!=='home'&&SCR!=='title')homeHide();
  try{if(GI&&G&&!paused){try{viTick(dt)}catch(e){console.error(e);GI=null}}else{if(VI.el&&!GI)viEnd();const sl=G&&G.phase==='play'&&G.slow?G.slow:1;update(dt*sl);if(!paused)jbStep(dt);draw()}}catch(err){console.error(err);try{g.fillStyle='#f66';g.fillRect(0,0,4,4)}catch(_){}}
  requestAnimationFrame(frame)}
 function stepDef2(dt){/* after the whistle, nobody moves */ if(P)P.all.forEach(p=>{p.vx*=.7;p.vy*=.7})}

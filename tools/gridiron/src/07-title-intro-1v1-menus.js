@@ -104,7 +104,7 @@ function drawQm(){bgHero();rect(0,0,W,H,'rgba(0,0,0,.55)');btn(4,4,36,14,'BACK',
 /* ---------- home: four tabs on the left, a preview of the selected one on the right with its own button (owner Dec 18) ---------- */
 let HSEL=null;
 const hsInfo=o=>{if(!o||!o.sl||!o.res)return null;const reg=o.res.slice(0,o.reg).filter(r=>!r.bye),w=reg.filter(r=>r.me>r.op).length;return{live:!o.done&&o.res.some(r=>!r.bye),done:!!o.done,w,l:reg.length-w,n:o.res.length}};
-function hsPick(k){HSEL=k;if(k==='mt'){setMode('cards');ssLoad()}else if(k==='ms'){if(!CFG.school&&schoolList().length)CFG.school=schoolList()[0];setMode('school');ssLoad()}}
+function hsPick(k){HSEL=k;if(HM)HM.dirty=1;if(k==='mt'){setMode('cards');ssLoad()}else if(k==='ms'){if(!CFG.school&&schoolList().length)CFG.school=schoolList()[0];setMode('school');ssLoad()}}
 function seasonGo(){if(SS&&SS.done&&SS.wd&&SS.wd.nx){SCR='offs';return}const nw=!SS||!SS.sl||SS.done||!SS.res.some(x=>!x.bye);if(nw){ssNew();SS.lvl=CFG.lvl;SS.lk=true;ssSave()}SCR='season'}
 /* the home screen is a smooth HTML layer over the canvas (owner Dec 18: modern look, not pixel art) */
 let HM=null;
@@ -136,7 +136,16 @@ const HM_CSS=`@font-face{font-family:'HMB';font-weight:700;src:url(../../fonts/b
 #hm .cta{position:absolute;left:30px;right:30px;bottom:28px;height:72px;display:flex;gap:14px}#hm .cta>div{flex:1;background:#fff;color:#16050a;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:40px;font-weight:900;font-style:italic}#hm .cta>div.sc{flex:none;width:210px;background:transparent;color:#fff;border:2px solid #ffffff55;justify-content:center;font-size:30px}
 #hm .tx{font-size:20px;color:#b3a4a8;letter-spacing:.05em;line-height:1.4;margin-top:26px;font-weight:700}
 #hm .rl{margin-top:14px}#hm .rl div{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;font-size:28px;padding:9px 0;border-bottom:1px solid #ffffff1c;font-weight:900;font-style:italic}#hm .rl span{font-size:19px;color:#b3a4a8;letter-spacing:.08em;font-weight:700;font-style:normal}#hm .rl b{text-align:right;font-weight:900}
-#hm .chg{font-size:17px;color:#fff;letter-spacing:.08em;border:2px solid #ffffff55;padding:4px 12px 2px;font-weight:700}`;
+#hm .chg{font-size:17px;color:#fff;letter-spacing:.08em;border:2px solid #ffffff55;padding:4px 12px 2px;font-weight:700}
+#hm .fld{position:absolute;left:40px;top:96px;width:830px;height:590px;background:repeating-linear-gradient(90deg,#14572b 0 83px,#17612f 83px 166px);border-top:6px solid #fff;overflow:hidden}
+#hm .fld:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 98px,rgba(255,255,255,.18) 98px 100px),radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.4))}
+#hm .los{position:absolute;left:0;right:0;height:4px;background:rgba(255,255,255,.55)}
+#hm .pl{position:absolute;width:150px;margin-left:-75px;text-align:center;cursor:pointer}#hm .pl svg{width:92px;height:100px;filter:drop-shadow(0 8px 6px rgba(0,0,0,.45))}
+#hm .pl .nm{display:inline-block;max-width:150px;background:rgba(8,4,6,.82);padding:5px 10px 3px;font-size:21px;line-height:1;font-weight:900;font-style:italic;margin-top:2px}#hm .pl .ov{position:absolute;left:50%;top:-6px;margin-left:24px;min-width:38px;height:38px;border-radius:19px;display:grid;place-items:center;font-size:23px;font-weight:900;font-style:italic;color:#14110a;border:3px solid #0b0508;padding:2px 4px 0}
+#hm .side{position:absolute;left:896px;top:96px;width:344px;bottom:36px;background:rgba(11,5,8,.9);border-top:6px solid #fff;padding:22px 26px}
+#hm .side .k{font-size:17px;letter-spacing:.1em;color:#b3a4a8;font-weight:700}#hm .side .big{font-size:84px;line-height:.9;font-weight:900;font-style:italic}
+#hm .un{display:flex;gap:8px;margin:20px 0 6px}#hm .un span{flex:1;text-align:center;font-size:24px;padding:9px 0 6px;border:2px solid #ffffff50;font-weight:900;font-style:italic;color:#e8dde0}#hm .un span.on{background:#fff;color:#16050a;border-color:#fff}
+#hm .bt{margin-top:12px;font-size:28px;padding:14px 20px 11px;border:2px solid #ffffff55;font-weight:900;font-style:italic}#hm .bt.pr{background:#fff;color:#16050a;border-color:#fff;margin-top:22px}`;
 function hmLogo(n){const k=lgKey(n),u=k&&VBD&&VBD.logos[k];return u?`<img src="${u}" alt="">`:`<div class="q" style="font-size:54px">${hmEsc(String(n||'?')[0])}</div>`}
 function hmTeam(n,s,m,q){return `<div class="tm">${q?'<div class="q">?</div>':hmLogo(s||n)}<div class="n it">${hmEsc(n)}</div><div class="m">${hmEsc(m)}</div></div>`}
 function hmPos(P){const t=(f,k)=>{const a=P.filter(f).map(x=>x.o).sort((x,y)=>y-x).slice(0,k);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0};
@@ -159,18 +168,34 @@ function homeHtml(){
   const mp=hmPos(fullPool()),op=opp?hmPos(schoolPool(opp.s||opp.n)):null;
   h+=`<div class="vs">${hmTeam(tm.n||'My team',tm.s,(live?SS.sl[nx]&&SS.sl[nx].h===false?'Away · ':'Home · ':'')+(live?ssWins()+'-'+ssLoss():'OVR '+ovr))}<div class="mid"><div class="ov"><b>${ovr}</b><span>Team OVR</span><b>${opp?Math.round(opp.ov||0):'--'}</b></div>${op?hmBars(mp,op):''}</div>${opp?hmTeam(opp.n,opp.s||opp.n,'OVR '+Math.round(opp.ov||0)):hmTeam(over?(SS.champ?'Champions':'Season over'):'First opponent',null,'',1)}</div>`+hmRoad()+(fresh?chips:'')+cta('season',go,null,sch?'':'<div class="sc" data-a="lineup">Lineup</div>')}
  return h+'</div></div>'}
+let LTU='Offense';
+const LT_ROWS={Offense:[['OL','TE','WR','ATH'],['QB'],['RB']],Defense:[['DL'],['LB'],['DB']],Special:[['K']]};
+const LT_Y={Offense:[.30,.58,.86],Defense:[.27,.56,.85],Special:[.5]};
+function hmJersey(c1,c2,lab){const dk=sh(c1,-.45),ink=lum(c1)>150?'#14110a':'#fff',cc=lum(c2)>20&&c2!==c1?c2:sh(c1,.5);
+ return `<svg viewBox="0 0 100 110"><path d="M30 8 L9 20 L1 47 L18 53 L22 41 L22 105 L78 105 L78 41 L82 53 L99 47 L91 20 L70 8 Q60 20 50 20 Q40 20 30 8Z" fill="${c1}" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 38 L19 44 L18 52 L1 47Z M96 38 L81 44 L82 52 L99 47Z" fill="${cc}"/><path d="M31 9 Q50 32 69 9" fill="none" stroke="${cc}" stroke-width="5"/><path d="M22 41 L22 105 M78 41 L78 105" stroke="${dk}" stroke-opacity=".35" stroke-width="2"/><text x="50" y="76" text-anchor="middle" font-family="HMB,Barlow Condensed,Impact,sans-serif" font-weight="900" font-style="italic" font-size="${lab.length>2?30:38}" fill="${ink}" stroke="${dk}" stroke-width="2.5" paint-order="stroke">${lab}</text></svg>`}
+const ltCol=o=>o>=94?'#ff5a5f':o>=87?'#ffb02f':o>=80?'#b072ff':o>=73?'#4da3ff':'#9aa6bd';
+function ltHtml(){
+ const tm=CFG.team||{},c1=tm.c1||'#8d1230',c2=tm.c2||'#ffffff',R=lineupRows().filter(Boolean),ovr=teamOvr(),sch=CFG.mode==='school';
+ const grp=r=>['QB','RB','WR','TE','OL','ATH'].includes(r.slot)?'Offense':['DL','LB','DB'].includes(r.slot)?'Defense':'Special',U=R.filter(r=>grp(r)===LTU);
+ let f=`<div class="fld">`;LT_ROWS[LTU].forEach((row,i)=>{const y=LT_Y[LTU][i],P=U.filter(r=>row.includes(r.slot));if(i===0&&LTU!=='Special')f+=`<div class="los" style="top:${Math.round(y*590+8)}px"></div>`;
+  P.forEach((r,j)=>{const x=(j+1)/(P.length+1)*830,lab=r.slot==='ATH'?'ATH':r.slot;f+=`<div class="pl" data-a="pl" data-v="${hmEsc(r.key)}" style="left:${Math.round(x)}px;top:${Math.round(y*590-96)}px">${hmJersey(c1,c2,lab)}<div class="ov" style="background:${ltCol(r.o)}">${Math.round(r.o)}</div><div><span class="nm">${hmEsc(String(r.n).trim().split(/\s+/).pop())}</span></div></div>`})});
+ f+='</div>';
+ return `<div class="st"><div class="top"><span class="lg it"><b>Varsity</b><i style="background:var(--ac);color:var(--ink)">Bowl</i></span><span style="margin-left:30px;font-size:22px;color:#b3a4a8;letter-spacing:.08em;font-weight:700">${sch?'My school':'My team'} · Starting lineup</span><span class="set" data-a="back">Back</span></div>${f}
+ <div class="side"><div class="k">Team OVR</div><div class="big">${ovr}</div><div class="k" style="margin-top:14px">Active</div><div class="it" style="font-size:40px;line-height:1">${R.length}<span style="color:#b3a4a8"> / ${luCap()}</span></div>
+ <div class="un">${['Offense','Defense','Special'].map(u=>`<span class="${LTU===u?'on':''}" data-a="unit" data-v="${u}">${u}</span>`).join('')}</div>
+ <div class="bt pr" data-a="edit">Edit lineup</div><div class="bt" data-a="fac">Facilities</div><div class="bt" data-a="pbook">Playbook</div></div></div>`}
 function homeShow(){
  if(!HM){const st=document.createElement('style');st.textContent=HM_CSS;document.head.appendChild(st);HM=document.createElement('div');HM.id='hm';document.body.appendChild(HM);
   HM.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a,v=a.dataset.v;
    if(k==='pick')hsPick(v);else if(k==='lvl')setLvl(+v);else if(k==='qm')qmGo('cards');
    else if(k==='qmp'){if(!schoolList().length)return;QMP=true;TS.pf=false;TS.back='home';SCR='pick'}
    else if(k==='season')seasonGo();else if(k==='lineup')SCR='title';else if(k==='chg'){TS.pf=true;setMode('school');SCR='pick'}
-   else if(k==='vs'){setMode('cards');SCR='v1'}else if(k==='login')location.href='https://varsityfantasy.com/?vbapp=1';else if(k==='settings')SCR='settings';
+   else if(k==='vs'){setMode('cards');SCR='v1'}else if(k==='back')SCR='home';else if(k==='unit')LTU=v;else if(k==='edit')luOpen('title');else if(k==='pl')luOpen('title',v);else if(k==='fac')SCR='fac';else if(k==='pbook'){PBV.back='title';SCR='pbook'}else if(k==='login')location.href='https://varsityfantasy.com/?vbapp=1';else if(k==='settings')SCR='settings';
    HM.dirty=1});
   addEventListener('resize',()=>{HM.dirty=1})}
- if(HM.style.display==='none'||HM.dirty!==0){HM.style.display='block';const tm=CFG.team||{},c1=tm.c1||'#8d1230',ac=lum(c1)<60?sh(c1,.4):lum(c1)>200?sh(c1,-.3):c1;
+ if(HM.m!==SCR){HM.m=SCR;HM.dirty=1}if(HM.style.display==='none'||HM.dirty!==0){HM.style.display='block';const tm=CFG.team||{},c1=tm.c1||'#8d1230',ac=lum(c1)<60?sh(c1,.4):lum(c1)>200?sh(c1,-.3):c1;
   HM.style.cssText+=`;--ac:${ac};--ink:${lum(ac)>120?'#14110a':'#fff'};background:${sh(c1,-.72)} repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 46px,transparent 46px 92px)`;
-  HM.innerHTML=homeHtml();const stg=HM.firstChild;stg.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;HM.dirty=0}}
+  HM.innerHTML=SCR==='title'?ltHtml():homeHtml();const stg=HM.firstChild;stg.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;HM.dirty=0}}
 function homeHide(){if(HM&&HM.style.display!=='none'){HM.style.display='none';HM.dirty=1}}
 function drawHome(){
  if(QMB){QMB=false;if(QMR){CFG.mode=QMR.mode;CFG.school=QMR.school;QMR=null}applyTeam()}/* quick match is over: back to your own team */

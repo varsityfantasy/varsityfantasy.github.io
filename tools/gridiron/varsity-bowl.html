@@ -2076,7 +2076,7 @@ function drawQm(){bgHero();rect(0,0,W,H,'rgba(0,0,0,.55)');btn(4,4,36,14,'BACK',
 /* ---------- home: four tabs on the left, a preview of the selected one on the right with its own button (owner Dec 18) ---------- */
 let HSEL=null;
 const hsInfo=o=>{if(!o||!o.sl||!o.res)return null;const reg=o.res.slice(0,o.reg).filter(r=>!r.bye),w=reg.filter(r=>r.me>r.op).length;return{live:!o.done&&o.res.some(r=>!r.bye),done:!!o.done,w,l:reg.length-w,n:o.res.length}};
-function hsPick(k){HSEL=k;if(k==='mt'){setMode('cards');ssLoad()}else if(k==='ms'){if(!CFG.school&&schoolList().length)CFG.school=schoolList()[0];setMode('school');ssLoad()}}
+function hsPick(k){HSEL=k;if(HM)HM.dirty=1;if(k==='mt'){setMode('cards');ssLoad()}else if(k==='ms'){if(!CFG.school&&schoolList().length)CFG.school=schoolList()[0];setMode('school');ssLoad()}}
 function seasonGo(){if(SS&&SS.done&&SS.wd&&SS.wd.nx){SCR='offs';return}const nw=!SS||!SS.sl||SS.done||!SS.res.some(x=>!x.bye);if(nw){ssNew();SS.lvl=CFG.lvl;SS.lk=true;ssSave()}SCR='season'}
 /* the home screen is a smooth HTML layer over the canvas (owner Dec 18: modern look, not pixel art) */
 let HM=null;
@@ -2108,7 +2108,16 @@ const HM_CSS=`@font-face{font-family:'HMB';font-weight:700;src:url(../../fonts/b
 #hm .cta{position:absolute;left:30px;right:30px;bottom:28px;height:72px;display:flex;gap:14px}#hm .cta>div{flex:1;background:#fff;color:#16050a;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:40px;font-weight:900;font-style:italic}#hm .cta>div.sc{flex:none;width:210px;background:transparent;color:#fff;border:2px solid #ffffff55;justify-content:center;font-size:30px}
 #hm .tx{font-size:20px;color:#b3a4a8;letter-spacing:.05em;line-height:1.4;margin-top:26px;font-weight:700}
 #hm .rl{margin-top:14px}#hm .rl div{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;font-size:28px;padding:9px 0;border-bottom:1px solid #ffffff1c;font-weight:900;font-style:italic}#hm .rl span{font-size:19px;color:#b3a4a8;letter-spacing:.08em;font-weight:700;font-style:normal}#hm .rl b{text-align:right;font-weight:900}
-#hm .chg{font-size:17px;color:#fff;letter-spacing:.08em;border:2px solid #ffffff55;padding:4px 12px 2px;font-weight:700}`;
+#hm .chg{font-size:17px;color:#fff;letter-spacing:.08em;border:2px solid #ffffff55;padding:4px 12px 2px;font-weight:700}
+#hm .fld{position:absolute;left:40px;top:96px;width:830px;height:590px;background:repeating-linear-gradient(90deg,#14572b 0 83px,#17612f 83px 166px);border-top:6px solid #fff;overflow:hidden}
+#hm .fld:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 98px,rgba(255,255,255,.18) 98px 100px),radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.4))}
+#hm .los{position:absolute;left:0;right:0;height:4px;background:rgba(255,255,255,.55)}
+#hm .pl{position:absolute;width:150px;margin-left:-75px;text-align:center;cursor:pointer}#hm .pl svg{width:92px;height:100px;filter:drop-shadow(0 8px 6px rgba(0,0,0,.45))}
+#hm .pl .nm{display:inline-block;max-width:150px;background:rgba(8,4,6,.82);padding:5px 10px 3px;font-size:21px;line-height:1;font-weight:900;font-style:italic;margin-top:2px}#hm .pl .ov{position:absolute;left:50%;top:-6px;margin-left:24px;min-width:38px;height:38px;border-radius:19px;display:grid;place-items:center;font-size:23px;font-weight:900;font-style:italic;color:#14110a;border:3px solid #0b0508;padding:2px 4px 0}
+#hm .side{position:absolute;left:896px;top:96px;width:344px;bottom:36px;background:rgba(11,5,8,.9);border-top:6px solid #fff;padding:22px 26px}
+#hm .side .k{font-size:17px;letter-spacing:.1em;color:#b3a4a8;font-weight:700}#hm .side .big{font-size:84px;line-height:.9;font-weight:900;font-style:italic}
+#hm .un{display:flex;gap:8px;margin:20px 0 6px}#hm .un span{flex:1;text-align:center;font-size:24px;padding:9px 0 6px;border:2px solid #ffffff50;font-weight:900;font-style:italic;color:#e8dde0}#hm .un span.on{background:#fff;color:#16050a;border-color:#fff}
+#hm .bt{margin-top:12px;font-size:28px;padding:14px 20px 11px;border:2px solid #ffffff55;font-weight:900;font-style:italic}#hm .bt.pr{background:#fff;color:#16050a;border-color:#fff;margin-top:22px}`;
 function hmLogo(n){const k=lgKey(n),u=k&&VBD&&VBD.logos[k];return u?`<img src="${u}" alt="">`:`<div class="q" style="font-size:54px">${hmEsc(String(n||'?')[0])}</div>`}
 function hmTeam(n,s,m,q){return `<div class="tm">${q?'<div class="q">?</div>':hmLogo(s||n)}<div class="n it">${hmEsc(n)}</div><div class="m">${hmEsc(m)}</div></div>`}
 function hmPos(P){const t=(f,k)=>{const a=P.filter(f).map(x=>x.o).sort((x,y)=>y-x).slice(0,k);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0};
@@ -2131,18 +2140,34 @@ function homeHtml(){
   const mp=hmPos(fullPool()),op=opp?hmPos(schoolPool(opp.s||opp.n)):null;
   h+=`<div class="vs">${hmTeam(tm.n||'My team',tm.s,(live?SS.sl[nx]&&SS.sl[nx].h===false?'Away · ':'Home · ':'')+(live?ssWins()+'-'+ssLoss():'OVR '+ovr))}<div class="mid"><div class="ov"><b>${ovr}</b><span>Team OVR</span><b>${opp?Math.round(opp.ov||0):'--'}</b></div>${op?hmBars(mp,op):''}</div>${opp?hmTeam(opp.n,opp.s||opp.n,'OVR '+Math.round(opp.ov||0)):hmTeam(over?(SS.champ?'Champions':'Season over'):'First opponent',null,'',1)}</div>`+hmRoad()+(fresh?chips:'')+cta('season',go,null,sch?'':'<div class="sc" data-a="lineup">Lineup</div>')}
  return h+'</div></div>'}
+let LTU='Offense';
+const LT_ROWS={Offense:[['OL','TE','WR','ATH'],['QB'],['RB']],Defense:[['DL'],['LB'],['DB']],Special:[['K']]};
+const LT_Y={Offense:[.30,.58,.86],Defense:[.27,.56,.85],Special:[.5]};
+function hmJersey(c1,c2,lab){const dk=sh(c1,-.45),ink=lum(c1)>150?'#14110a':'#fff',cc=lum(c2)>20&&c2!==c1?c2:sh(c1,.5);
+ return `<svg viewBox="0 0 100 110"><path d="M30 8 L9 20 L1 47 L18 53 L22 41 L22 105 L78 105 L78 41 L82 53 L99 47 L91 20 L70 8 Q60 20 50 20 Q40 20 30 8Z" fill="${c1}" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 38 L19 44 L18 52 L1 47Z M96 38 L81 44 L82 52 L99 47Z" fill="${cc}"/><path d="M31 9 Q50 32 69 9" fill="none" stroke="${cc}" stroke-width="5"/><path d="M22 41 L22 105 M78 41 L78 105" stroke="${dk}" stroke-opacity=".35" stroke-width="2"/><text x="50" y="76" text-anchor="middle" font-family="HMB,Barlow Condensed,Impact,sans-serif" font-weight="900" font-style="italic" font-size="${lab.length>2?30:38}" fill="${ink}" stroke="${dk}" stroke-width="2.5" paint-order="stroke">${lab}</text></svg>`}
+const ltCol=o=>o>=94?'#ff5a5f':o>=87?'#ffb02f':o>=80?'#b072ff':o>=73?'#4da3ff':'#9aa6bd';
+function ltHtml(){
+ const tm=CFG.team||{},c1=tm.c1||'#8d1230',c2=tm.c2||'#ffffff',R=lineupRows().filter(Boolean),ovr=teamOvr(),sch=CFG.mode==='school';
+ const grp=r=>['QB','RB','WR','TE','OL','ATH'].includes(r.slot)?'Offense':['DL','LB','DB'].includes(r.slot)?'Defense':'Special',U=R.filter(r=>grp(r)===LTU);
+ let f=`<div class="fld">`;LT_ROWS[LTU].forEach((row,i)=>{const y=LT_Y[LTU][i],P=U.filter(r=>row.includes(r.slot));if(i===0&&LTU!=='Special')f+=`<div class="los" style="top:${Math.round(y*590+8)}px"></div>`;
+  P.forEach((r,j)=>{const x=(j+1)/(P.length+1)*830,lab=r.slot==='ATH'?'ATH':r.slot;f+=`<div class="pl" data-a="pl" data-v="${hmEsc(r.key)}" style="left:${Math.round(x)}px;top:${Math.round(y*590-96)}px">${hmJersey(c1,c2,lab)}<div class="ov" style="background:${ltCol(r.o)}">${Math.round(r.o)}</div><div><span class="nm">${hmEsc(String(r.n).trim().split(/\s+/).pop())}</span></div></div>`})});
+ f+='</div>';
+ return `<div class="st"><div class="top"><span class="lg it"><b>Varsity</b><i style="background:var(--ac);color:var(--ink)">Bowl</i></span><span style="margin-left:30px;font-size:22px;color:#b3a4a8;letter-spacing:.08em;font-weight:700">${sch?'My school':'My team'} · Starting lineup</span><span class="set" data-a="back">Back</span></div>${f}
+ <div class="side"><div class="k">Team OVR</div><div class="big">${ovr}</div><div class="k" style="margin-top:14px">Active</div><div class="it" style="font-size:40px;line-height:1">${R.length}<span style="color:#b3a4a8"> / ${luCap()}</span></div>
+ <div class="un">${['Offense','Defense','Special'].map(u=>`<span class="${LTU===u?'on':''}" data-a="unit" data-v="${u}">${u}</span>`).join('')}</div>
+ <div class="bt pr" data-a="edit">Edit lineup</div><div class="bt" data-a="fac">Facilities</div><div class="bt" data-a="pbook">Playbook</div></div></div>`}
 function homeShow(){
  if(!HM){const st=document.createElement('style');st.textContent=HM_CSS;document.head.appendChild(st);HM=document.createElement('div');HM.id='hm';document.body.appendChild(HM);
   HM.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a,v=a.dataset.v;
    if(k==='pick')hsPick(v);else if(k==='lvl')setLvl(+v);else if(k==='qm')qmGo('cards');
    else if(k==='qmp'){if(!schoolList().length)return;QMP=true;TS.pf=false;TS.back='home';SCR='pick'}
    else if(k==='season')seasonGo();else if(k==='lineup')SCR='title';else if(k==='chg'){TS.pf=true;setMode('school');SCR='pick'}
-   else if(k==='vs'){setMode('cards');SCR='v1'}else if(k==='login')location.href='https://varsityfantasy.com/?vbapp=1';else if(k==='settings')SCR='settings';
+   else if(k==='vs'){setMode('cards');SCR='v1'}else if(k==='back')SCR='home';else if(k==='unit')LTU=v;else if(k==='edit')luOpen('title');else if(k==='pl')luOpen('title',v);else if(k==='fac')SCR='fac';else if(k==='pbook'){PBV.back='title';SCR='pbook'}else if(k==='login')location.href='https://varsityfantasy.com/?vbapp=1';else if(k==='settings')SCR='settings';
    HM.dirty=1});
   addEventListener('resize',()=>{HM.dirty=1})}
- if(HM.style.display==='none'||HM.dirty!==0){HM.style.display='block';const tm=CFG.team||{},c1=tm.c1||'#8d1230',ac=lum(c1)<60?sh(c1,.4):lum(c1)>200?sh(c1,-.3):c1;
+ if(HM.m!==SCR){HM.m=SCR;HM.dirty=1}if(HM.style.display==='none'||HM.dirty!==0){HM.style.display='block';const tm=CFG.team||{},c1=tm.c1||'#8d1230',ac=lum(c1)<60?sh(c1,.4):lum(c1)>200?sh(c1,-.3):c1;
   HM.style.cssText+=`;--ac:${ac};--ink:${lum(ac)>120?'#14110a':'#fff'};background:${sh(c1,-.72)} repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 46px,transparent 46px 92px)`;
-  HM.innerHTML=homeHtml();const stg=HM.firstChild;stg.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;HM.dirty=0}}
+  HM.innerHTML=SCR==='title'?ltHtml():homeHtml();const stg=HM.firstChild;stg.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;HM.dirty=0}}
 function homeHide(){if(HM&&HM.style.display!=='none'){HM.style.display='none';HM.dirty=1}}
 function drawHome(){
  if(QMB){QMB=false;if(QMR){CFG.mode=QMR.mode;CFG.school=QMR.school;QMR=null}applyTeam()}/* quick match is over: back to your own team */
@@ -2327,29 +2352,9 @@ function pcard(x,y,w,h,e,o){o=o||{};const t=performance.now()/1000,walk=!e,ov=wa
  /* shine sweep on Epic and up */
  if('elmx'.includes(rr)&&!walk){const per=w+h+40,off=((t*55+(o.i||0)*23)%per)-h;for(let k=0;k<h;k++){const xx=x+off+k*.6;if(xx>=x&&xx<x+w-3)rect(xx,y+h-1-k,3,1,'rgba(255,255,255,.22)')}}
  if(o.sel){rect(x-2,y-2,w+4,1,'#fff');rect(x-2,y+h+1,w+4,1,'#fff');rect(x-2,y-2,1,h+4,'#fff');rect(x+w+1,y-2,1,h+4,'#fff')}}
-function lineupRows(){/* the title screen pages through ALL active players, 9 a page (owner Dec 7: a 10+ man lineup only showed 9); open spots pad the last page */const L=fullPool(),A=curLineup().map(k=>L.find(r=>r.key===k)).filter(Boolean).sort((x,y)=>SORD.indexOf(x.slot)-SORD.indexOf(y.slot)||y.o-x.o);while(!A.length||A.length%9)A.push(null);return A}
-let TPG=0;/* title lineup page */
-function drawTitle(){
- bgHero();rect(0,92,W,H-92,'rgba(0,0,0,.3)');
- const sch=CFG.mode==='school';teamBanner(sch?'MY SCHOOL / REAL ROSTER':CFG.real?'MY TEAM / YOUR CARDS':'MY TEAM / SAMPLE CARDS');
- const A=lineupRows(),n=curLineup().length;
- /* starting lineup: nine cards */
- rect(0,94,W,16,'rgba(0,0,0,.6)');rect(0,110,W,1,'#f2c230');txt('STARTING LINEUP',8,99,'#f2c230',1,'l');txt(n+'/'+luCap()+' ACTIVE',112,99,'#9fb7a0',1,'l',true);
- {const pu=Math.round((Math.sin(performance.now()/300)+1)*1.5);rect(W-121-pu,93-pu,116+2*pu,18+2*pu,'rgba(125,255,125,.25)')}btn(W-238,94,112,16,'FACILITIES '+car().cp+' CP',()=>{SCR='fac'},{c:'#ffd23f'});btn(W-298,94,56,16,'PLAYBOOK',()=>{PBV.back='title';SCR='pbook'},{c:'#5ff2ff'});btn(W-120,94,114,16,'EDIT LINEUP  >',()=>luOpen('title'),{c:'#7dff7d'});
- const np=A.length/9,cw=np>1?45:49,gp=3,x0=Math.round((W-(9*cw+8*gp))/2);TPG=clamp(TPG,0,np-1);
- if(np>1){/* more than 9 active: arrows, page dots and a count so every player is reachable */
-  const pv=TPG>0,nx=TPG<np-1;btn(2,124,20,62,'<',()=>{if(TPG>0)TPG--},{c:pv?'#f2c230':'#2a3346',tc:pv?'#14110a':'#5a6478'});btn(W-22,124,20,62,'>',()=>{if(TPG<np-1)TPG++},{c:nx?'#f2c230':'#2a3346',tc:nx?'#14110a':'#5a6478'});
-  for(let p=0;p<np;p++)rect(W/2-np*5+p*10+2,199,6,3,p===TPG?'#f2c230':'#4a5568');
-  const nb=TPG*9,na=A.filter(Boolean).length-nb-9;if(nb)txt('+'+nb,12,174,'#14110a',1,'c',true);if(na>0)txt('+'+na,W-12,174,'#14110a',1,'c',true)}
- A.slice(TPG*9,TPG*9+9).filter((e,i)=>e||np<2).forEach((e,i)=>{const x=x0+i*(cw+gp);btns.push({x,y:113,w:cw,h:84,fn:()=>luOpen('title',e?e.key:null)});pcard(x,113,cw,84,e,{i});const ij=e&&injOf(e.key);if(ij){rect(x,144,cw,22,'rgba(150,10,20,.94)');rect(x,144,cw,1,'#ff6b6b');txt('INJURED',x+cw/2,147,'#fff',1,'c',true);txt('OUT '+ij,x+cw/2,156,'#ffc0c0',1,'c',true)}});
- /* season bar */
- const by=204;panel(8,by,W-16,40,'rgba(8,13,24,.94)');rect(8,by,4,40,'#f2c230');
- const live=SS&&SS.sl&&!SS.done&&SS.res.some(x=>!x.bye),fresh=!live;
- pxi(PX.cup,20,by+10,2,'#f2c230');
- txt(fresh?'SEASON':(SS.wd?SS.wd.yr+' SEASON - ':'SEASON - ')+LVL[SS.lvl].n,44,by+8,'#fff',1,'l');
- txt(fresh?(SS&&SS.done?(SS.champ?'CHAMPIONS! '+SS.wd.yr:'SEASON OVER'):'NEW SEASON'):ssLab(ssIdx())+' NEXT - RECORD '+ssWins()+'-'+ssLoss(),44,by+22,fresh?'#9fb7a0':'#7dff7d',1,'l',true);
- if(fresh){txt('DIFFICULTY',190,by+5,'#9fb7a0',1,'c',true);LVL.forEach((q,i)=>{const x=148+i*44,on=CFG.lvl===i,cc=['#7dff7d','#f2c230','#ff8b5a'][i];btn(x,by+15,42,18,q.n.slice(0,7),()=>setLvl(i),{c:on?cc:'#2a3346',tc:on?'#14110a':'#8a93a6'})})}
- btn(W-150,by+8,134,24,SS&&SS.done&&SS.wd&&SS.wd.nx?'OFFSEASON':live?'CONTINUE':'PLAY SEASON',seasonGo,{c:'#f2c230',sc:1})}
+function lineupRows(){/* the title screen pages through ALL active players, 9 a page (owner Dec 7: a 10+ man lineup only showed 9); open spots pad the last page */const L=fullPool(),A=curLineup().map(k=>L.find(r=>r.key===k)).filter(Boolean).sort((x,y)=>SORD.indexOf(x.slot)-SORD.indexOf(y.slot)||y.o-x.o);return A}
+
+function drawTitle(){rect(0,0,W,H,'#0b0508');if(SCR==='title')homeShow()}   /* the lineup screen is an HTML layer (ltHtml in 07) */
 
 /* ---------- team screen (School / My Team) and the school picker ---------- */
 const TS={sel:0,pk:0,ly:null,back:null,pf:false};
@@ -3944,7 +3949,7 @@ try{viPrep()}catch(_){}
 /* owner Dec 14: the Higgsfield video is the only intro (the old drawn one is gone): a new game (not practice or online) opens with it once it has loaded; off with reduced motion */
 function giStart(){if(!G||G.prac||G.vs)return;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(_){}
  if(viRdy())viStart()}
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow=now/1000;if(SCR!=='home')homeHide();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow=now/1000;if(SCR!=='home'&&SCR!=='title')homeHide();
  try{if(GI&&G&&!paused){try{viTick(dt)}catch(e){console.error(e);GI=null}}else{if(VI.el&&!GI)viEnd();const sl=G&&G.phase==='play'&&G.slow?G.slow:1;update(dt*sl);if(!paused)jbStep(dt);draw()}}catch(err){console.error(err);try{g.fillStyle='#f66';g.fillRect(0,0,4,4)}catch(_){}}
  requestAnimationFrame(frame)}
 function stepDef2(dt){/* after the whistle, nobody moves */ if(P)P.all.forEach(p=>{p.vx*=.7;p.vy*=.7})}

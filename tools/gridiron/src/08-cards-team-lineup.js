@@ -33,29 +33,9 @@ function pcard(x,y,w,h,e,o){o=o||{};const t=performance.now()/1000,walk=!e,ov=wa
  /* shine sweep on Epic and up */
  if('elmx'.includes(rr)&&!walk){const per=w+h+40,off=((t*55+(o.i||0)*23)%per)-h;for(let k=0;k<h;k++){const xx=x+off+k*.6;if(xx>=x&&xx<x+w-3)rect(xx,y+h-1-k,3,1,'rgba(255,255,255,.22)')}}
  if(o.sel){rect(x-2,y-2,w+4,1,'#fff');rect(x-2,y+h+1,w+4,1,'#fff');rect(x-2,y-2,1,h+4,'#fff');rect(x+w+1,y-2,1,h+4,'#fff')}}
-function lineupRows(){/* the title screen pages through ALL active players, 9 a page (owner Dec 7: a 10+ man lineup only showed 9); open spots pad the last page */const L=fullPool(),A=curLineup().map(k=>L.find(r=>r.key===k)).filter(Boolean).sort((x,y)=>SORD.indexOf(x.slot)-SORD.indexOf(y.slot)||y.o-x.o);while(!A.length||A.length%9)A.push(null);return A}
-let TPG=0;/* title lineup page */
-function drawTitle(){
- bgHero();rect(0,92,W,H-92,'rgba(0,0,0,.3)');
- const sch=CFG.mode==='school';teamBanner(sch?'MY SCHOOL / REAL ROSTER':CFG.real?'MY TEAM / YOUR CARDS':'MY TEAM / SAMPLE CARDS');
- const A=lineupRows(),n=curLineup().length;
- /* starting lineup: nine cards */
- rect(0,94,W,16,'rgba(0,0,0,.6)');rect(0,110,W,1,'#f2c230');txt('STARTING LINEUP',8,99,'#f2c230',1,'l');txt(n+'/'+luCap()+' ACTIVE',112,99,'#9fb7a0',1,'l',true);
- {const pu=Math.round((Math.sin(performance.now()/300)+1)*1.5);rect(W-121-pu,93-pu,116+2*pu,18+2*pu,'rgba(125,255,125,.25)')}btn(W-238,94,112,16,'FACILITIES '+car().cp+' CP',()=>{SCR='fac'},{c:'#ffd23f'});btn(W-298,94,56,16,'PLAYBOOK',()=>{PBV.back='title';SCR='pbook'},{c:'#5ff2ff'});btn(W-120,94,114,16,'EDIT LINEUP  >',()=>luOpen('title'),{c:'#7dff7d'});
- const np=A.length/9,cw=np>1?45:49,gp=3,x0=Math.round((W-(9*cw+8*gp))/2);TPG=clamp(TPG,0,np-1);
- if(np>1){/* more than 9 active: arrows, page dots and a count so every player is reachable */
-  const pv=TPG>0,nx=TPG<np-1;btn(2,124,20,62,'<',()=>{if(TPG>0)TPG--},{c:pv?'#f2c230':'#2a3346',tc:pv?'#14110a':'#5a6478'});btn(W-22,124,20,62,'>',()=>{if(TPG<np-1)TPG++},{c:nx?'#f2c230':'#2a3346',tc:nx?'#14110a':'#5a6478'});
-  for(let p=0;p<np;p++)rect(W/2-np*5+p*10+2,199,6,3,p===TPG?'#f2c230':'#4a5568');
-  const nb=TPG*9,na=A.filter(Boolean).length-nb-9;if(nb)txt('+'+nb,12,174,'#14110a',1,'c',true);if(na>0)txt('+'+na,W-12,174,'#14110a',1,'c',true)}
- A.slice(TPG*9,TPG*9+9).filter((e,i)=>e||np<2).forEach((e,i)=>{const x=x0+i*(cw+gp);btns.push({x,y:113,w:cw,h:84,fn:()=>luOpen('title',e?e.key:null)});pcard(x,113,cw,84,e,{i});const ij=e&&injOf(e.key);if(ij){rect(x,144,cw,22,'rgba(150,10,20,.94)');rect(x,144,cw,1,'#ff6b6b');txt('INJURED',x+cw/2,147,'#fff',1,'c',true);txt('OUT '+ij,x+cw/2,156,'#ffc0c0',1,'c',true)}});
- /* season bar */
- const by=204;panel(8,by,W-16,40,'rgba(8,13,24,.94)');rect(8,by,4,40,'#f2c230');
- const live=SS&&SS.sl&&!SS.done&&SS.res.some(x=>!x.bye),fresh=!live;
- pxi(PX.cup,20,by+10,2,'#f2c230');
- txt(fresh?'SEASON':(SS.wd?SS.wd.yr+' SEASON - ':'SEASON - ')+LVL[SS.lvl].n,44,by+8,'#fff',1,'l');
- txt(fresh?(SS&&SS.done?(SS.champ?'CHAMPIONS! '+SS.wd.yr:'SEASON OVER'):'NEW SEASON'):ssLab(ssIdx())+' NEXT - RECORD '+ssWins()+'-'+ssLoss(),44,by+22,fresh?'#9fb7a0':'#7dff7d',1,'l',true);
- if(fresh){txt('DIFFICULTY',190,by+5,'#9fb7a0',1,'c',true);LVL.forEach((q,i)=>{const x=148+i*44,on=CFG.lvl===i,cc=['#7dff7d','#f2c230','#ff8b5a'][i];btn(x,by+15,42,18,q.n.slice(0,7),()=>setLvl(i),{c:on?cc:'#2a3346',tc:on?'#14110a':'#8a93a6'})})}
- btn(W-150,by+8,134,24,SS&&SS.done&&SS.wd&&SS.wd.nx?'OFFSEASON':live?'CONTINUE':'PLAY SEASON',seasonGo,{c:'#f2c230',sc:1})}
+function lineupRows(){/* the title screen pages through ALL active players, 9 a page (owner Dec 7: a 10+ man lineup only showed 9); open spots pad the last page */const L=fullPool(),A=curLineup().map(k=>L.find(r=>r.key===k)).filter(Boolean).sort((x,y)=>SORD.indexOf(x.slot)-SORD.indexOf(y.slot)||y.o-x.o);return A}
+
+function drawTitle(){rect(0,0,W,H,'#0b0508');if(SCR==='title')homeShow()}   /* the lineup screen is an HTML layer (ltHtml in 07) */
 
 /* ---------- team screen (School / My Team) and the school picker ---------- */
 const TS={sel:0,pk:0,ly:null,back:null,pf:false};

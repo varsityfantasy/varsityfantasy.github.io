@@ -19,7 +19,7 @@ import maxpreps as M  # noqa: E402
 BASE = 'https://www.maxpreps.com'
 FMT = 2
 FB_KEYS = ['passYd', 'passTD', 'int', 'rushYd', 'rushTD', 'rec', 'recYd', 'recTD', 'fumLost', 'tkl', 'sack', 'dInt', 'ff', 'fr', 'dTD', 'retTD',
-           'xpm', 'xpMiss', 'fgm', 'fgMiss', 'puntYd', 'in20', 'punts', 'tfl', 'pbu']
+           'xpm', 'xpMiss', 'fgm', 'fgMiss', 'puntYd', 'in20', 'punts', 'tfl', 'pbu', 'rushAtt']   # rushAtt last: API rows are read by position
 BB_KEYS = ['pts', 'reb', 'ast', 'stl', 'blk', 'tov', 'tpm']
 KEYS = {'fb': FB_KEYS, 'bb': BB_KEYS}
 FB_PTS = {'passYd': .04, 'passTD': 4, 'int': -2, 'rushYd': .1, 'rushTD': 6, 'rec': 1, 'recYd': .1, 'recTD': 6, 'fumLost': -2, 'tkl': 1.25, 'sack': 3, 'dInt': 5.5,
@@ -122,7 +122,7 @@ def football_lines(o):
                         add = lambda key, x: k.__setitem__(key, k.get(key, 0) + x) if x else None
                         g = sg.get('name')
                         if g == 'Passing': add('passYd', v('PassingYards')); add('passTD', v('PassingTD')); add('int', v('PassingInt'))
-                        elif g == 'Rushing': add('rushYd', v('RushingYards')); add('rushTD', v('RushingTDNum'))
+                        elif g == 'Rushing': add('rushYd', v('RushingYards')); add('rushTD', v('RushingTDNum')); add('rushAtt', v('RushingNum'))
                         elif g == 'Receiving': add('rec', v('ReceivingNum')); add('recYd', v('ReceivingYards')); add('recTD', v('ReceivingTDNum'))
                         elif g == 'Offensive Fumbles and Pancake Blocks': add('fumLost', v('OffensiveFumblesLost'))
                         elif g == 'Tackles': add('tkl', v('TotalTackles')); add('tfl', v('TacklesForLoss'))
@@ -367,6 +367,10 @@ def run(a, log=print, fetcher=None):
                     e = store[sid].setdefault(cid, {'n': p['n'], 's': school, 'i': sc_id, 'g': 0, 't': {}, 'gl': {}})
                     e.update({k: p[k] for k in ('j', 'c') if p.get(k)})   # jersey and class from the box score (a re-read only adds these)
                     if g['id'] in e['gl']:
+                        gk = e['gl'][g['id']][2]
+                        if isinstance(gk, dict) and p['k'].get('rushAtt') and 'rushAtt' not in gk:   # a re-read adds carries (collected from Dec 18) once, never twice
+                            gk['rushAtt'] = round(p['k']['rushAtt'], 2)
+                            e['t']['rushAtt'] = round(e['t'].get('rushAtt', 0) + p['k']['rushAtt'], 2)
                         continue   # this game is already in his log (a re-read, or a run that died between saving players and the done list)
                     if len(p['n']) > len(e['n']):
                         e['n'] = p['n']

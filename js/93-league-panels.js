@@ -294,6 +294,7 @@ async function lgCmLineup(g,uid,doc){
     else if(a==='simGoPick'){if(!t.dataset.s)return;try{document.activeElement.blur()}catch(_){}simRun(t.dataset.s);window.scrollTo(0,0)}
     else if(a==='fcLock')fcLock()
     else if(a==='fcWeek'){UI.fcw=+t.dataset.v;render()}
+    else if(a==='fcRow'){const n=+t.dataset.v;UI.fcr=UI.fcr===n?null:n;render()}
     else if(a==='fcBoard'){UI.fcb=t.dataset.v;render()}
     else if(a==='fcView')fcViewSheet(t.dataset.u,+t.dataset.w)
     else if(a==='fcPl'){closeConfirm();openPlayer(t.dataset.id)}

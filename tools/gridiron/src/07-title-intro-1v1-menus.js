@@ -106,59 +106,77 @@ let HSEL=null;
 const hsInfo=o=>{if(!o||!o.sl||!o.res)return null;const reg=o.res.slice(0,o.reg).filter(r=>!r.bye),w=reg.filter(r=>r.me>r.op).length;return{live:!o.done&&o.res.some(r=>!r.bye),done:!!o.done,w,l:reg.length-w,n:o.res.length}};
 function hsPick(k){HSEL=k;if(k==='mt'){setMode('cards');ssLoad()}else if(k==='ms'){if(!CFG.school&&schoolList().length)CFG.school=schoolList()[0];setMode('school');ssLoad()}}
 function seasonGo(){if(SS&&SS.done&&SS.wd&&SS.wd.nx){SCR='offs';return}const nw=!SS||!SS.sl||SS.done||!SS.res.some(x=>!x.bye);if(nw){ssNew();SS.lvl=CFG.lvl;SS.lk=true;ssSave()}SCR='season'}
-function hsBack(c){/* school colour with diagonal stripes, cached per colour */
- if(!hsBack.k||hsBack.k!==c){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle=sh(c,-.7);x.fillRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.04)';for(let i=-H;i<W;i+=34){x.beginPath();x.moveTo(i,H);x.lineTo(i+17,H);x.lineTo(i+17+H,0);x.lineTo(i+H,0);x.fill()}hsBack.k=c;hsBack.c=cv}
- g.drawImage(hsBack.c,0,0)}
-function hsTeamBox(n,s,x,cy,ov,sub,left){/* logo, name and OVR centred on x */
- const sz=34;if(s&&lgKey(s)){rect(x-sz/2-1,cy-sz/2-1,sz+2,sz+2,'#000');lgo(s,x-sz/2,cy-sz/2,sz)}else{rect(x-sz/2,cy-sz/2,sz,sz,'#000');rect(x-sz/2+2,cy-sz/2+2,sz-4,sz-4,'#1c2230');txt(s===null?'?':String(n||'?')[0],x,cy-4,'#7d8aa3',2,'c',true)}
- txt(SHORT(n,15),x,cy+sz/2+4,'#fff',1,'c');if(sub)txt(sub,x,cy+sz/2+14,'#9fb7a0',1,'c',true)}
-function hsRoad(x,y,w){/* win/loss row, one bubble a week */
- const o=SS;if(!o||!o.sl)return;const reg=o.reg,st=Math.min(28,Math.floor(w/reg)),d=Math.min(14,st-4),n=o.res.length;
- for(let i=0;i<reg;i++){const bx=x+i*st,r=o.res[i],cur=i===n&&!o.done,c=!r?'#1f2a40':r.bye?'#4a5568':r.me>r.op?'#2bb673':'#d6384a';
-  if(cur)rect(bx-2,y-2,d+4,d+4,'#fff');rect(bx,y,d,d,'#000');rect(bx+1,y+1,d-2,d-2,c);rect(bx,y,1,1,'rgba(0,0,0,.6)');rect(bx+d-1,y,1,1,'rgba(0,0,0,.6)');
-  if(r&&!r.bye)txt(r.me>r.op?'W':'L',bx+d/2,y+2,'#fff',1,'c',true);else if(cur)txt(String(i+1),bx+d/2,y+3,'#fff',1,'c',true)}}
+/* the home screen is a smooth HTML layer over the canvas (owner Dec 18: modern look, not pixel art) */
+let HM=null;
+const hmEsc=v=>String(v==null?'':v).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[x]);
+const HM_CSS=`@font-face{font-family:'HMB';font-weight:700;src:url(../../fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'HMB';font-weight:900;font-style:italic;src:url(../../fonts/barlow-condensed-latin-900-italic.woff2) format('woff2')}
+#hm{position:fixed;inset:0;z-index:20;overflow:hidden;font-family:'HMB','Barlow Condensed','Arial Narrow',Impact,sans-serif;color:#fff;text-transform:uppercase;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#hm .st{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center}#hm *{box-sizing:border-box}
+#hm .it{font-weight:900;font-style:italic}#hm [data-a]{cursor:pointer}
+#hm .top{position:absolute;left:0;right:0;top:0;height:64px;background:#0b0508;display:flex;align-items:center;padding:0 40px;font-size:24px;letter-spacing:.06em}
+#hm .top .lg{font-size:32px;display:flex}#hm .top .lg b{background:#fff;color:#0b0508;padding:4px 12px 2px}#hm .top .lg i{padding:4px 12px 2px;font-style:italic}
+#hm .set{margin-left:auto;color:#cfc2c6;border:2px solid #ffffff40;padding:6px 18px 3px;font-weight:700}
+#hm .tabs{position:absolute;left:56px;top:104px;width:430px;display:flex;flex-direction:column;gap:6px}
+#hm .tab{position:relative;padding:15px 22px 12px;background:rgba(11,5,8,.78);border-left:6px solid var(--ac);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+#hm .tab .t{font-size:36px;line-height:1}#hm .tab .s{font-size:18px;margin-top:6px;color:#b3a4a8;letter-spacing:.04em;font-weight:700}
+#hm .tab.on{background:#fff;color:#16050a;border-left:0;padding:20px 22px 16px}#hm .tab.on .t{font-size:50px}#hm .tab.on .s{color:#6b4a52}
+#hm .tab em{position:absolute;right:34px;top:16px;font-style:normal;font-size:16px;letter-spacing:.08em;padding:5px 9px 3px;background:#ffffff22}#hm .tab.on em{background:var(--ac);color:var(--ink);top:22px}
+#hm .pn{position:absolute;left:520px;top:104px;width:724px;height:540px;background:rgba(11,5,8,.9);border-top:6px solid #fff;padding:24px 30px}
+#hm .hd{display:flex;justify-content:space-between;align-items:baseline}#hm .hd .t{font-size:38px}#hm .hd .r{font-size:20px;color:#b3a4a8;letter-spacing:.08em;font-weight:700}
+#hm .vs{display:grid;grid-template-columns:200px 1fr 200px;align-items:center;margin-top:22px}
+#hm .tm{text-align:center}#hm .tm img,#hm .tm .q{width:104px;height:104px;border-radius:50%;object-fit:contain;background:#f4f1e6;border:4px solid #ffffff30;margin:0 auto;display:block}
+#hm .tm .q{background:transparent;border:4px dashed #ffffff60;font-size:70px;line-height:92px;color:#ffffff80;font-weight:900;font-style:italic}
+#hm .tm .n{font-size:30px;line-height:.95;margin-top:10px}#hm .tm .m{font-size:17px;color:#b3a4a8;margin-top:5px;font-weight:700;letter-spacing:.05em}
+#hm .mid{display:flex;flex-direction:column;gap:9px}#hm .ov{display:flex;justify-content:center;gap:22px;align-items:baseline}#hm .ov b{font-size:64px;line-height:1;font-weight:900;font-style:italic}#hm .ov b:last-child{color:#ffffffa0}#hm .ov span{font-size:17px;color:#b3a4a8;letter-spacing:.1em}
+#hm .br{display:grid;grid-template-columns:30px 1fr 40px 1fr 30px;gap:8px;align-items:center;font-size:22px;font-weight:700}#hm .br i{font-style:normal;font-size:17px;color:#b3a4a8;text-align:center}#hm .br u{height:12px;background:#ffffff18;display:flex;text-decoration:none}#hm .br u s{background:#fff;display:block}#hm .br u:first-of-type{justify-content:flex-end}#hm .br b{text-align:right;font-weight:700}#hm .br b+*{}
+#hm .rd{display:flex;align-items:center;margin-top:30px;padding-top:22px;border-top:1px solid #ffffff22}
+#hm .rd div{height:38px;width:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:700;background:#1a2440;border:2px solid #ffffff30;flex:none}#hm .rd .w{background:#2bb673}#hm .rd .l{background:#d6384a}#hm .rd .by{background:#4a5568}#hm .rd .cu{width:48px;height:48px;background:#fff;color:#16050a;border:4px solid var(--ac);font-size:23px}#hm .rd hr{border:0;height:3px;flex:1;background:#ffffff40;margin:0}
+#hm .ch{margin-top:30px;border-top:1px solid #ffffff22;padding-top:20px}#hm .ch p{margin:0 0 10px;font-size:18px;color:#b3a4a8;letter-spacing:.1em;font-weight:700}#hm .ch div{display:flex;gap:12px}
+#hm .chip{font-size:26px;padding:11px 22px 8px;border:2px solid #ffffff50;color:#e8dde0;font-weight:900;font-style:italic}#hm .chip.on{background:#fff;color:#16050a;border-color:#fff}
+#hm .cta{position:absolute;left:30px;right:30px;bottom:28px;height:72px;display:flex;gap:14px}#hm .cta>div{flex:1;background:#fff;color:#16050a;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:40px;font-weight:900;font-style:italic}#hm .cta>div.sc{flex:none;width:210px;background:transparent;color:#fff;border:2px solid #ffffff55;justify-content:center;font-size:30px}
+#hm .tx{font-size:20px;color:#b3a4a8;letter-spacing:.05em;line-height:1.4;margin-top:26px;font-weight:700}
+#hm .rl{margin-top:14px}#hm .rl div{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;font-size:28px;padding:9px 0;border-bottom:1px solid #ffffff1c;font-weight:900;font-style:italic}#hm .rl span{font-size:19px;color:#b3a4a8;letter-spacing:.08em;font-weight:700;font-style:normal}#hm .rl b{text-align:right;font-weight:900}
+#hm .chg{font-size:17px;color:#fff;letter-spacing:.08em;border:2px solid #ffffff55;padding:4px 12px 2px;font-weight:700}`;
+function hmLogo(n){const k=lgKey(n),u=k&&VBD&&VBD.logos[k];return u?`<img src="${u}" alt="">`:`<div class="q" style="font-size:54px">${hmEsc(String(n||'?')[0])}</div>`}
+function hmTeam(n,s,m,q){return `<div class="tm">${q?'<div class="q">?</div>':hmLogo(s||n)}<div class="n it">${hmEsc(n)}</div><div class="m">${hmEsc(m)}</div></div>`}
+function hmPos(P){const t=(f,k)=>{const a=P.filter(f).map(x=>x.o).sort((x,y)=>y-x).slice(0,k);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0};
+ return[['QB',t(x=>x.slot==='QB',1)],['RB',t(x=>x.slot==='RB',1)],['WR',t(x=>x.slot==='WR',3)],['DEF',t(x=>x.slot==='DL'||x.slot==='LB'||x.slot==='DB',6)]]}
+function hmBars(a,b){return a.map(([l,v],i)=>{const w=b[i][1];return `<div class="br"><b>${v}</b><u><s style="width:${v}%;opacity:${v>=w?1:.55}"></s></u><i>${l}</i><u style="justify-content:flex-start"><s style="width:${w}%;opacity:${w>v?1:.55}"></s></u><span>${w}</span></div>`}).join('')}
+function hmRoad(){const o=SS;if(!o||!o.sl)return'';const n=o.res.length;let h='<div class="rd">';for(let i=0;i<o.reg;i++){const r=o.res[i],cur=i===n&&!o.done;h+=(i?'<hr>':'')+`<div class="${cur?'cu':!r?'':r.bye?'by':r.me>r.op?'w':'l'}">${cur?i+1:!r?i+1:r.bye?'-':r.me>r.op?'W':'L'}</div>`}return h+'</div>'}
+function homeHtml(){
+ const sa=STANDALONE,tm=CFG.team||{},ovr=teamOvr(),mi=ssInfoFor('cards'),si=ssInfoFor('s:'+CFG.school),sch=HSEL==='ms';
+ const T=[['qm','Quick match','One game, any school',''],['mt',sa?'Online mode':'My team',sa?'Your packed cards':mi?(mi.live?'Week '+(mi.n+1)+' next · '+mi.w+'-'+mi.l:mi.done?'Season over':'New season'):'New season',sa?'':'Season'],['ms','My school',(CFG.school||'86 real rosters')+(si&&si.live?' · '+si.w+'-'+si.l:''),''],['vs','1v1','Play a friend','Online']];
+ let h=`<div class="st"><div class="top"><span class="lg it"><b>Varsity</b><i style="background:var(--ac);color:var(--ink)">Bowl</i></span><span class="set" data-a="settings">Settings</span></div><div class="tabs">`+T.map(([k,t,s,tag])=>`<div class="tab${HSEL===k?' on':''}" data-a="pick" data-v="${k}"><div class="t it">${t}</div><div class="s">${hmEsc(s)}</div>${tag?`<em>${tag}</em>`:''}</div>`).join('')+'</div><div class="pn">';
+ const head=(t,r)=>`<div class="hd"><span class="t it">${hmEsc(t)}</span><span class="r">${r&&r.html?r.html:hmEsc(r||'')}</span></div>`,cta=(a,t,v,sec)=>`<div class="cta"><div data-a="${a}"${v!=null?` data-v="${v}"`:''}><span>${t}</span><span>&#9654;</span></div>${sec||''}</div>`,
+ chips=`<div class="ch"><p>Difficulty</p><div>${LVL.map((q,i)=>`<span class="chip${CFG.lvl===i?' on':''}" data-a="lvl" data-v="${i}">${q.n}</span>`).join('')}</div></div>`,
+ mine=hmTeam(tm.n||'My team',tm.s,'OVR '+ovr+(HSEL==='mt'||sch?'':''));
+ if(HSEL==='qm')h+=head('Quick match','One game · no season')+`<div class="vs">${hmTeam(tm.n||'My team',tm.s,'Your best lineup · OVR '+ovr)}<div class="it" style="text-align:center;font-size:76px;color:#ffffff90">VS</div>${hmTeam('Any school',null,'Random opponent',1)}</div>`+chips+cta('qm','Play now',null,'<div class="sc" data-a="qmp">Pick school</div>');
+ else if(HSEL==='vs')h+=head('1v1','Online · drive by drive')+`<div class="vs">${hmTeam(tm.n||'You',tm.s,'You · OVR '+ovr)}<div class="it" style="text-align:center;font-size:76px;color:#ffffff90">VS</div>${hmTeam('Your friend',null,'Joins with a code',1)}</div><div class="tx">Create a game and send the code, or enter a friend's code to join theirs.</div>`+cta('vs','Play a friend');
+ else if(sa&&HSEL==='mt')h+=head('Online mode','Your packed cards')+`<div class="tx">Log in to play with the cards you packed in the app.</div>`+cta('login','Log in');
+ else{const live=SS&&SS.sl&&!SS.done&&SS.res.some(r=>!r.bye),over=SS&&SS.done,nx=!over&&SS&&SS.sl?SS.sl.findIndex((q,i)=>i>=SS.res.length&&!q.bye):-1,opp=nx>=0?SS.sl[nx].o:null,fresh=!SS||!SS.sl||(!SS.res.some(r=>!r.bye)&&!SS.lk);
+  const go=SS&&SS.done&&SS.wd&&SS.wd.nx?'Offseason':live?'Continue season':over?'New season':'Start season';
+  h+=head(sch?(CFG.school||'My school'):'My team · '+(SS&&SS.wd?SS.wd.yr:'')+' season',sch?{html:'<span class="chg" data-a="chg">Change school</span>'}:live?'Week '+(nx+1)+' of '+SS.reg:'New season');
+  const mp=hmPos(fullPool()),op=opp?hmPos(schoolPool(opp.s||opp.n)):null;
+  h+=`<div class="vs">${hmTeam(tm.n||'My team',tm.s,(live?SS.sl[nx]&&SS.sl[nx].h===false?'Away · ':'Home · ':'')+(live?ssWins()+'-'+ssLoss():'OVR '+ovr))}<div class="mid"><div class="ov"><b>${ovr}</b><span>Team OVR</span><b>${opp?Math.round(opp.ov||0):'--'}</b></div>${op?hmBars(mp,op):''}</div>${opp?hmTeam(opp.n,opp.s||opp.n,'OVR '+Math.round(opp.ov||0)):hmTeam(over?(SS.champ?'Champions':'Season over'):'First opponent',null,'',1)}</div>`+hmRoad()+(fresh?chips:'')+cta('season',go,null,sch?'':'<div class="sc" data-a="lineup">Lineup</div>')}
+ return h+'</div></div>'}
+function homeShow(){
+ if(!HM){const st=document.createElement('style');st.textContent=HM_CSS;document.head.appendChild(st);HM=document.createElement('div');HM.id='hm';document.body.appendChild(HM);
+  HM.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a,v=a.dataset.v;
+   if(k==='pick')hsPick(v);else if(k==='lvl')setLvl(+v);else if(k==='qm')qmGo('cards');
+   else if(k==='qmp'){if(!schoolList().length)return;QMP=true;TS.pf=false;TS.back='home';SCR='pick'}
+   else if(k==='season')seasonGo();else if(k==='lineup')SCR='title';else if(k==='chg'){TS.pf=true;setMode('school');SCR='pick'}
+   else if(k==='vs'){setMode('cards');SCR='v1'}else if(k==='login')location.href='https://varsityfantasy.com/?vbapp=1';else if(k==='settings')SCR='settings';
+   HM.dirty=1});
+  addEventListener('resize',()=>{HM.dirty=1})}
+ if(HM.style.display==='none'||HM.dirty!==0){HM.style.display='block';const tm=CFG.team||{},c1=tm.c1||'#8d1230',ac=lum(c1)<60?sh(c1,.4):lum(c1)>200?sh(c1,-.3):c1;
+  HM.style.cssText+=`;--ac:${ac};--ink:${lum(ac)>120?'#14110a':'#fff'};background:${sh(c1,-.72)} repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 46px,transparent 46px 92px)`;
+  HM.innerHTML=homeHtml();const stg=HM.firstChild;stg.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;HM.dirty=0}}
+function homeHide(){if(HM&&HM.style.display!=='none'){HM.style.display='none';HM.dirty=1}}
 function drawHome(){
  if(QMB){QMB=false;if(QMR){CFG.mode=QMR.mode;CFG.school=QMR.school;QMR=null}applyTeam()}/* quick match is over: back to your own team */
- const sa=STANDALONE;if(HSEL==null)HSEL=sa||CFG.mode==='school'?'ms':'mt';
- const tm=CFG.team||{},c1=tm.c1||'#8d1230',ac=lum(c1)<45?sh(c1,.5):lum(c1)>200?sh(c1,-.3):c1,ink=lum(ac)>105?'#14110a':'#fff';
- hsBack(c1);
- rect(0,0,W,22,'#0b0508');rect(0,22,W,1,ac);txt('VARSITY',10,7,'#fff',1);txt('BOWL',10+tw('VARSITY ',1),7,ac,1);btn(W-70,4,64,14,'SETTINGS',()=>{SCR='settings'},{c:'#3d4b3f'});
- const mi=ssInfoFor('cards'),si=ssInfoFor('s:'+CFG.school),T=[
-  ['qm','QUICK MATCH','ONE GAME, ANY SCHOOL'],
-  ['mt',sa?'ONLINE MODE':'MY TEAM',sa?'YOUR PACKED CARDS':mi?(mi.live?'WEEK '+(mi.n+1)+' NEXT - '+mi.w+'-'+mi.l:mi.done?'SEASON OVER':'NEW SEASON'):'NEW SEASON',sa?'':'SEASON'],
-  ['ms','MY SCHOOL',SHORT(CFG.school||'86 REAL ROSTERS',20)+(si&&si.live?' '+si.w+'-'+si.l:''),''],
-  ['vs','1V1','PLAY A FRIEND','ONLINE']],mx=8,my=30,mw=152,mh=46,gap=4;
- T.forEach(([k,t,sub,tag],i)=>{const y=my+i*(mh+gap),on=HSEL===k;btns.push({x:mx,y,w:mw,h:mh,fn:()=>hsPick(k)});
-  for(let r=0;r<mh;r++){const ww=mw-Math.round(r/mh*8);if(on)rect(mx,y+r,ww,1,'#fff');else{rect(mx,y+r,ww,1,'rgba(8,4,6,.78)')}}
-  if(!on)rect(mx,y,3,mh,ac);
-  txt(t,mx+10,y+9,on?'#14110a':'#fff',2,'l',on);txt(sub,mx+10,y+30,on?'#5a4a4e':'#9d8f93',1,'l',true);
-  if(tag){const w2=tw(tag,1)+6;rect(mx+mw-w2-14,y+5,w2,9,on?ac:'rgba(255,255,255,.15)');txt(tag,mx+mw-w2/2-14,y+6,on?ink:'#fff',1,'c',true)}});
- /* right: the selected tab's preview */
- const px=170,py=30,pw=W-px-8,ph=H-py-10;rect(px,py,pw,ph,'rgba(8,4,6,.88)');rect(px,py,pw,3,'#fff');
- let HB=14;const head=(a,b)=>{txt(a,px+12,py+11,'#fff',2,'l');if(b)txt(b,px+pw-10,py+HB,'#9d8f93',1,'r',true)},cta=(label,fn,x,w,c)=>btn(x,py+ph-36,w,28,label,fn,{c:c||ac,tc:c?'#cfc2c6':ink}),line=py+ph-44;
- const chips=y=>{txt('DIFFICULTY',px+12,y,'#9d8f93',1,'l',true);LVL.forEach((q,i)=>{const on=CFG.lvl===i;btn(px+12+i*58,y+10,54,16,q.n,()=>setLvl(i),{c:on?ac:'#2a2a33',tc:on?ink:'#9d8f93'})})};
- const ovr=teamOvr();
- if(HSEL==='qm'){head('QUICK MATCH','ONE GAME - NO SEASON');
-  hsTeamBox(sa?CFG.school:(tm.n||'MY TEAM'),tm.s,px+66,py+62,ovr,'BEST LINEUP - OVR '+ovr);txt('VS',px+pw/2,py+54,'#ffffff90',3,'c',true);
-  rect(px+pw-100,py+43,68,38,'#000');rect(px+pw-99,py+44,66,36,'#1c2230');txt('?',px+pw-66,py+52,'#7d8aa3',3,'c',true);txt('ANY SCHOOL',px+pw-66,py+88,'#fff',1,'c');txt('RANDOM OPPONENT',px+pw-66,py+98,'#9fb7a0',1,'c',true);
-  chips(py+118);cta('PLAY NOW',()=>qmGo('cards'),px+12,150);cta('PICK SCHOOL',()=>{if(!schoolList().length)return;QMP=true;TS.pf=false;TS.back='home';SCR='pick'},px+170,pw-182,'#2a2a33')}
- else if(HSEL==='vs'){head('1V1','ONLINE - DRIVE BY DRIVE');
-  hsTeamBox(tm.n||'YOU',tm.s,px+66,py+62,ovr,'YOU - OVR '+ovr);txt('VS',px+pw/2,py+54,'#ffffff90',3,'c',true);
-  rect(px+pw-100,py+43,68,38,'#000');rect(px+pw-99,py+44,66,36,'#1c2230');txt('?',px+pw-66,py+52,'#7d8aa3',3,'c',true);txt('YOUR FRIEND',px+pw-66,py+88,'#fff',1,'c');txt('JOINS WITH A CODE',px+pw-66,py+98,'#9fb7a0',1,'c',true);
-  txt('CREATE A GAME AND SEND THE CODE,',px+12,py+122,'#9d8f93',1,'l',true);txt('OR ENTER YOURS TO JOIN',px+12,py+134,'#9d8f93',1,'l',true);cta('PLAY A FRIEND',()=>{setMode('cards');SCR='v1'},px+12,pw-24)}
- else if(sa&&HSEL==='mt'){head('ONLINE MODE','YOUR PACKED CARDS');txt('LOG IN TO PLAY WITH THE CARDS',px+12,py+50,'#cfc2c6',1,'l',true);txt('YOU PACKED IN THE APP',px+12,py+62,'#cfc2c6',1,'l',true);cta('LOG IN',()=>{location.href='https://varsityfantasy.com/?vbapp=1'},px+12,pw-24)}
- else{/* MY TEAM / MY SCHOOL: season panel */
-  const sch=HSEL==='ms';HB=sch?5:14;const live=SS&&SS.sl&&!SS.done&&SS.res.some(r=>!r.bye),over=SS&&SS.done,nx=!over&&SS&&SS.sl?SS.sl.findIndex((q,i)=>i>=SS.res.length&&!q.bye):-1,opp=nx>=0?SS.sl[nx].o:null;
-  head(sch?SHORT(CFG.school||'MY SCHOOL',16):'MY TEAM',SS&&SS.wd?SS.wd.yr+' SEASON'+(live?' - '+ssLab(ssIdx()):''):'NEW SEASON');
-  hsTeamBox(tm.n||'MY TEAM',tm.s,px+58,py+62,ovr,'OVR '+ovr+(live?'  '+ssWins()+'-'+ssLoss():''));
-  txt(live?(SS.sl[nx]&&SS.sl[nx].h===false?'AWAY':'HOME'):'',px+pw/2,py+34,'#9d8f93',1,'c',true);txt('VS',px+pw/2,py+54,'#ffffff90',3,'c',true);
-  if(opp)hsTeamBox(opp.n,opp.s||opp.n,px+pw-58,py+62,opp.ov,'OVR '+Math.round(opp.ov||0));else hsTeamBox(over?(SS.champ?'CHAMPIONS':'SEASON OVER'):'FIRST OPPONENT',null,px+pw-58,py+62,0,null);
-  if(SS&&SS.sl&&!over||over)hsRoad(px+12,py+112,pw-24);
-  if(!SS||!SS.sl||(SS&&!SS.res.some(r=>!r.bye)&&!SS.lk))chips(py+130);
-  const go=SS&&SS.done&&SS.wd&&SS.wd.nx?'OFFSEASON':live?'CONTINUE SEASON':over?'NEW SEASON':'START SEASON';
-  cta(go,seasonGo,px+12,sch?pw-24:pw-96);if(!sch)cta('LINEUP',()=>{SCR='title'},px+pw-76,64,'#2a2a33');
-  if(sch)btn(px+pw-92,py+17,84,10,'',()=>{TS.pf=true;setMode('school');SCR='pick'},{c:'#2a2a33'}),txt('CHANGE SCHOOL',px+pw-50,py+18,'#cfc2c6',1,'c',true)}
-}
+ rect(0,0,W,H,'#0b0508');if(SCR!=='home')return;
+ if(HSEL==null)HSEL=STANDALONE||CFG.mode==='school'?'ms':'mt';
+ homeShow()}
 function ssInfoFor(id){return hsInfo(SSALL[id])}
 /* ---------- 1v1: drive by drive against a friend ---------- */
 const NETV={role:'',code:'',ch:null,bc:null,sb:null,st:'',err:'',last:0,opp:null,tm:0},SB_URL='https://urdkamhsdjhzhrjwzyoq.supabase.co',SB_KEY='sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb';

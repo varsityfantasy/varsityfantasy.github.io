@@ -16,7 +16,7 @@ classes: .tg* (135), .tut* (48), .tv* (30), .btn* (23), .tabs* (16), .metric* (1
 classes: .lg* (124), .pd* (49), .po* (26), .pdx* (26), .pk* (24), .gm* (24), .au* (22), .nm* (22), .tx* (20), .dslot* (16), .tools* (15), .lgt* (14), .an* (12), .gcard* (11)
 
 ## css/05-draft-room.css (16 KB)
-classes: .dx* (177), .dxp* (14), .clk* (4), .who* (3), .an* (3), .r* (1), .nc* (1), .dg* (1), .n* (1), .op* (1), .nmx* (1)
+classes: .dx* (183), .dxp* (14), .clk* (4), .who* (3), .an* (3), .r* (1), .nc* (1), .dg* (1), .n* (1), .op* (1), .nmx* (1)
 
 ## css/05b-masthead-field.css (38 KB)
 classes: .mast* (35), .mt* (10), .rn* (8), .brand* (2), .tabs* (2), .sch* (1), .dd* (1), .wk* (1), .bell* (1)
@@ -185,9 +185,9 @@ LG_REW, lgOf, _lgV, lgDead, lgPot, lgBuy, lgPaid, lgBuyOk, lgBackTxt, lgBuyLock,
 ## js/30-draft-board.js (41 KB)
 viewGroups0, DCLOCK, ordinal, dPaused, pickStart, clockLeft, openSlots, draftedSet, autoChoice, picksUntil, gradeOf, boardHTML, LG_MAX, slotClaims, slotGridHTML, draftRoomHTML, pdWhen, pdCount, pdTicket, pdTeamsHTML, pdDraftHTML, lgLog, txP, txLine, txRows, TX_L, txLogHTML, soundToggle, DX_POSF, DX_FLEX, dxPosOk, dxPosL, dxChip, dxLogo, dxLast, dxClk, DXI, dxIc, fzNone
 
-## js/31-draft-room.js (31 KB)
+## js/31-draft-room.js (33 KB)
 _what the room shows, the same shape for a league draft and a mock draft (null when no room is open)_
-dxModel, dxOwner, dxMine, dxRP, dxLeft, dxFull, dxShort, dxOpen, dxFits, _dxR, dxRanks, DXQ, dxQKey, dxQRaw, dxQSave, dxQueueFirst, dxQueue, dxChance, dxNeeds, dxStrip, dxMore, dxPlayers, dxMark, dxSelKey, dxQueueTab, dxBoard, dxRosters, dxHTML, _dxH, dxMount, dxNotice, dxBanner, dxDraftKey, viewScoring, weekChart, meSides
+dxModel, dxOwner, dxMine, dxRP, dxLeft, dxFull, dxShort, dxOpen, dxFits, _dxR, dxRanks, DX_SORT, dxSorted, dxPts, dxRk, DXQ, dxQKey, dxQRaw, dxQSave, dxQueueFirst, dxQueue, dxChance, dxNeeds, dxStrip, dxPlayers, dxMark, dxSelKey, dxQueueTab, dxBoard, dxRosters, dxHTML, _dxH, dxMount, dxNotice, dxBanner, dxDraftKey, viewScoring, weekChart, meSides
 
 ## js/32-me-account-desk.js (37 KB)
 meP, viewMeAll, viewAccount, viewMe, viewMe0, entryFields, pendHTML, csvPreviewHTML, viewDesk, lineupAction, projCard, noGameWk, endWk, twinOf, drawerHTML

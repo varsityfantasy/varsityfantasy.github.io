@@ -25,7 +25,7 @@ classes: .mast* (35), .mt* (10), .rn* (8), .brand* (2), .tabs* (2), .sch* (1), .
 classes: .tm* (151), .cmp* (87), .brx* (47), .bt* (46), .bd* (46), .sl* (39), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .br* (16), .nt* (15), .act* (12), .gm* (11)
 
 ## css/07-picks-locker-cards.css (36 KB)
-classes: .lk* (68), .pkl* (66), .pc2* (52), .pc* (48), .avc* (37), .cmp* (32), .cv* (18), .ia* (14), .bnd* (14), .tcard* (10), .ti* (9), .me* (7), .sx* (6), .cup* (6)
+classes: .pkl* (66), .lk* (63), .pc2* (52), .pc* (48), .avc* (37), .cmp* (32), .cv* (18), .bnd* (14), .ia* (13), .tcard* (10), .ti* (9), .me* (7), .sx* (6), .cup* (6)
 
 ## css/08-rewards-pickem-admin.css (40 KB)
 classes: .pp* (50), .ppt* (45), .bt* (33), .me* (31), .fc* (28), .ia* (23), .ppd* (22), .tok* (17), .nc* (16), .rw* (14), .ppr* (14), .bn* (13), .pko* (11), .av* (10)
@@ -92,18 +92,18 @@ ptAt, ptHour, extraNotes, meKeys, teamKeys, statSig, statSnap, rkNone, rkBy, rkL
 _home team's win chance. v537 (owner): Open Division game is 50-50, Granite Hills slightly favored (55%) at Torrey Pines_
 _rg, ridgeRatings, ODDS_PIN, oddsFor, betsOf, gameMap, betResult, bank, tk, RW_PAY, rwList, rwOf, earned, tokRows, tokBoardHub, rwBonus, rwPend, rwClaim, standingsHTML, PO_DATES, PO_DEFS, buildBrackets, brBoard, playoffsHTML, BK_ON, bkWt, bkOf, bkId, bkLocked, bkTrees, _bkA, bkActual, bkScore, bkRank, bkPrizes, bkTokDue, bkFav, bkHTML, FC_SIZE, FC_DAILY, dayNo, dayOf, _fgA, fcIdx, fcGamesOf, fcSlotsOf, fcMon, fcMaxW, fcCalW, fcCur, fcWk, fcLabel, fcUnit, fcPts, fcClose, fcOpen, fcNextDay, fcStarted, fcBank, fcX, fcAllow, fcLeft, fcDoc, fcHand, fcSet, fcKeep, fcScore, fcSeason, fcRnd, fcPlays, FC_MIN_OVR, fcPool, fcDraw, _fcBusy, fcDeal
 
-## js/08-fantasy-cup-items.js (31 KB)
-fcLock, fcRedraw, fcViewSheet, fcAutoLock, fcClosedHTML, fcHTML, myPKL, pklOf, pklWeekOf, pklRec, _poSeed, pklHTML, RAR, RAR_ORD, ITEMS, PALS, BN_PATS, FR_STY, TITLES, BADGE_IC
+## js/08-fantasy-cup-items.js (29 KB)
+fcLock, fcRedraw, fcViewSheet, fcAutoLock, fcClosedHTML, fcHTML, myPKL, pklOf, pklWeekOf, pklRec, _poSeed, pklHTML, RAR, RAR_ORD, ITEMS, PALS, BN_PATS, FR_STY, TITLES
 
-## js/09-cosmetics-catalog.js (22 KB)
+## js/09-cosmetics-catalog.js (21 KB)
 METALS, SOLID_NC, THEMES, COINS, ICONS, WALKUPS, LINEUPS, SIM_SKINS, SHARE, CREST_SHAPES, BH_K, ITEM, COS_K, PACKS
 
 ## js/09b-pack-art.js (27 KB)
 _Dec 13 (owner approved draft 2): pack wrappers. One foil-wrapped pack per type: ridged crimp seals in the pack's foil,_
 _lkN, LK_FOIL, lkX, lkSeason, lkScope, lkSport, lkMyName, lkArt
 
-## js/10-cosmetics-cards.js (35 KB)
-invOf, invHas, cosOwnCount, _cosT, SET_IDS, cosEarned, ncLift, ncLiftAll, cosStyle, cbCls, bdgHTML, titleOf, itemSp, cosApplyRoot, coinIc, crestHTML, crestOr, lineupCls, simSkin, jerseyStyle, shCss, shareDraw, walkupOf, walkupFx, isCos, invLeft, invBonus, giftPacks, streakPacks, freePacks, rollRarity, CARD_PCT, BOOST_N, cardRoll, PCT_NOTE, _pnSess, _cp, cardPools, CIDX, cidxLoad, cidxSec, cidxByKey, PK_SC, pkScope, _pp, packPools, _pfC, packPool, cidxOwned, pkScopeName, secSchoolPl, OVR_BANDS, ovrR, pcBand, bandGrp, _bpC, bandPick, cardPut, spareAdd, _cof, cardsOf, specCap, cardVers, duoRar, pcSync, cardR, cardPct, SPC_R, SPEC, ARC_OLD, SPC_PACK, specRaw, specProp, specTeam, arcBonus, spcLine, _sp25, specPool, specRoll
+## js/10-cosmetics-cards.js (34 KB)
+invOf, invHas, cosOwnCount, _cosT, cosEarned, ncLift, ncLiftAll, cosStyle, cbCls, titleOf, itemSp, cosApplyRoot, coinIc, crestHTML, crestOr, lineupCls, simSkin, shCss, shareDraw, walkupOf, walkupFx, isCos, invLeft, invBonus, giftPacks, streakPacks, freePacks, rollRarity, CARD_PCT, BOOST_N, cardRoll, PCT_NOTE, _pnSess, _cp, cardPools, CIDX, cidxLoad, cidxSec, cidxByKey, PK_SC, pkScope, _pp, packPools, _pfC, packPool, cidxOwned, pkScopeName, secSchoolPl, OVR_BANDS, ovrR, pcBand, bandGrp, _bpC, bandPick, cardPut, spareAdd, _cof, cardsOf, specCap, cardVers, duoRar, pcSync, cardR, cardPct, SPC_R, SPEC, ARC_OLD, SPC_PACK, specRaw, specProp, specTeam, arcBonus, spcLine, _sp25, specPool, specRoll
 
 ## js/11-duos-parlays-achievements.js (33 KB)
 rollSpec, BND_N, bndOf, bnd2Of, bndBoost, bndBonus, _bs, bndSet, bndHave, bndSchools, bndDone, bndClaim, _bndBusy, bndGo, MERGE_TOK, mergeInfo, mergeBtn, mergeAsk, _mgBusy, mergeGo, bndHTML, _du, duoSets, duoKeys, rollDuoTeam, dgCan, rollDuo, duoInfo, lastN, duoArt, turnCard, duoFlip, duoBuzz, parlOf, parlLegs, parlResult, parlEff, parlWin, DUO_BOOST, duoPct, parlHTML, parlGo, rollTeamCard, INFO, ii, infoSheet, PT, ptSheet, ptLabel, rollCard, ACH, ACH_CHANCE, _ac, achData, achParse, rollAch, achBest, achInfo, achArt, achOwned, cardInfo, pcBack
@@ -118,14 +118,14 @@ cardArt, PC_KEYS, pcStats, _cut, cutLogo, SDHI, trimCv, sdHi, cutImg, ovrOf, _ni
 ## js/14-portal-packs-locker.js (40 KB)
 tpListSheet, tpBidSheet, trMini, trPick, trOfferHTML, trHTML, cardTag, rollGear, rollUse, rollItem, pkTrack, packOpen, pkSave, posOf, pkpOf, lkPacksWaiting, lkBetKeys, lkSeenKey, lkSeen, lkUnseen, lkMarkSeen, lkCount, lkNote, ownN, ownHow, ownDec, pkEmptyMsg, ownPacks, _pkGetBusy, pkGet, adPackReady, lkPackSrc, lkOpenType, pkScopeHTML, lkShelf, pkpRoll, pkStat, _pkBusy, pkpBuy, pkpTake, pkpShopCard, pkBuyBtn, WKS, pkWalkout, pkpShow
 
-## js/15-pack-reveal-bobbleheads.js (31 KB)
+## js/15-pack-reveal-bobbleheads.js (30 KB)
 _the opening (v256): the sealed pack shakes and rips open, the cards deal out face down. Tap one to flip it, or Flip all._
 SFX, packShow1, packShow, packShow0, bhPat, BH_ART, bhArt, BH_V, bhCfg, bhMount, itemArt
 
 ## js/16-shop-gifts-pickem.js (34 KB)
 frameOf, ballOf, eqOf, nmC, SHOP_PRICE, SHOP_SLOTS, shopToday, ptLeft, shopHTML, KIND_N, shopBuy, GIFT_AMTS, _gIn, gBuild, giftsIn, giftsOut, gDelta, giftBonus, giftFriends, GF, GIFT_K, giftSheet, WP_ODDS, wpDone, wpCan, _wpAsked, wpTeams, WP_POS, wpTop, wpRoll, wpMaybe, wpCan0, WP_SEC, wpOld, wpLsK, wpSec, wpLeft, spCan, wpTick, wpSave, wpUnlock, _spAsked, spSheet, spGo, wpOpen, wpEase, wpShow, _gPop, spRevoke, ML, CARD_FIX, cardFix
 
-## js/17-gifts-trophies-shop.js (46 KB)
+## js/17-gifts-trophies-shop.js (45 KB)
 _v605 (owner): a gift's message opens first, big; the gift itself shows after the tap_
 banCheck, giftPopup, _anPop, anPopup, _ancPop, annPopup, giftSend, TRO_TOK, TRO_SH, TRO_FN, TRO_MT, TRO_BS, trophySVG, trophyCard, TR, troSheet, troSave, _lkMoreT, viewShop, viewLocker
 
@@ -210,7 +210,7 @@ dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, 
 
 ## js/38-invites-guest.js (39 KB)
 _v311: logged-out visitors only see the login screen (and the privacy policy)_
-guestGate, invText, smsInvite, copyText, DL
+guestGate, invText, smsOpen, smsInvite, copyText, DL
 
 ## js/39-groups-profile-boot.js (43 KB)
 makeCode, lgStep, lgKeep, newSize, createGroup, lgBuyAsk, lgAfterJoin, joinGroup, cfmFn, confirmBox, stakeOk, remMine, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, setupWait, meFirst, meSave, meQuick, meQuickUndo, EARLY_MS, earlyEnd, gCacheEnd, lgTrim, SUB_LAST, subscribe, VBAPP, vbAppBack, vbAppStart, boot
@@ -261,11 +261,11 @@ jbCheck, jbStep, jbTap, drawJB, scramble, throwAt, throwTo, predict, resolveCatc
 ## tools/gridiron/src/06-opp-drive-input-screens.js (33 KB)
 shortN, ordS, ylS, OPPX, oppSim, oppAb, oppZones, startOpp, oppApply, oppOnside, oppOnsideKick, startOT, toFinal, ptr, lay, layout, toC, hitBtn, up, ptrFree, gesture, MAXTHROW, aimInfo, advance, snap, onKey, btn, panel, draw, GPX, goalpost, drawWorld, drawZones, drawHUD, PXH, homeTile
 
-## tools/gridiron/src/07-title-intro-1v1-menus.js (28 KB)
-IN, introStart, introEnd, ib, IN_ON, ieo, inBank, inCrowd, drawIntro, qmGo, drawQm, drawHome, NETV, VQ, vHello, vTx, vClose, vLib, vOpen, vMsg, vsSync, startVersus, vsHandoff, vsReceive, vsHalf, spBall, spSend, spIn, spV, drawSpec, drawWait, drawGone, bgV, drawV1, drawV1Host, drawV1Join, PX, GSTAR, pxi, pxw, tile, teamBanner
+## tools/gridiron/src/07-title-intro-1v1-menus.js (45 KB)
+IN, introStart, introEnd, ib, IN_ON, ieo, inBank, inCrowd, drawIntro, qmGo, drawQm, HSEL, hsInfo, hsPick, seasonGo, HM, hmEsc, HM_CSS, hmLogo, hmTeam, hmPos, hmBars, hmRoad, homeHtml, LTU, LT_ROWS, LT_Y, hmJersey, JN, jnum, ltCol, ltHtml, homeShow, homeHide, drawHome, ssInfoFor, NETV, VQ, vHello, vTx, vClose, vLib, vOpen, vMsg, vsSync, startVersus, vsHandoff, vsReceive, vsHalf, spBall, spSend, spIn, spV, drawSpec, drawWait, drawGone, bgV, drawV1, drawV1Host, drawV1Join, PX, GSTAR, pxi, pxw, tile, teamBanner
 
-## tools/gridiron/src/08-cards-team-lineup.js (58 KB)
-RARC, RSHT, rOf, HELM, posCol, pcard, lineupRows, TPG, drawTitle, TS, top18, teamOvr, setMode, rawAt, trainAdj, _mb, menuBg, LGI, lgKey, lgo, bgHero, logo, bgPlain, drawTeam, LU, CW, LUF, luEnt, luSlot, chip, luMove, luDrop, lineUp, drawLcmp, luSay, luPut, lineBack, luTabs, trainBoost, drawTrain, DRK, DR, drToday, drSave, drPut, ADMIN, drUsed, drTier, drPos, dc, dpl, drField, drRep, drEnd, DRL, drD, drOpen, drStart, drStep, drFinish, drawDrill, drUp, drawLineup, luOpen, drawPick
+## tools/gridiron/src/08-cards-team-lineup.js (56 KB)
+RARC, RSHT, rOf, HELM, posCol, pcard, lineupRows, drawTitle, TS, top18, teamOvr, setMode, rawAt, trainAdj, _mb, menuBg, LGI, lgKey, lgo, bgHero, logo, bgPlain, drawTeam, LU, CW, LUF, luEnt, luSlot, chip, luMove, luDrop, lineUp, drawLcmp, luSay, luPut, lineBack, luTabs, trainBoost, drawTrain, DRK, DR, drToday, drSave, drPut, ADMIN, drUsed, drTier, drPos, dc, dpl, drField, drRep, drEnd, DRL, drD, drOpen, drStart, drStep, drFinish, drawDrill, drUp, drawLineup, luOpen, drawPick
 
 ## tools/gridiron/src/09-season-playbook.js (34 KB)
 SHORT, recOf, ssTab, tabSched, tabLeague, RS, tabRank, tabBrkt, RDN2, drawSeason, drawOff, PBK, PB, pbSave, PBL, PBF, OLK, PBF0, mir, PBFM, PBFN, pbForm, PBQO, PBQB, isBk, PBN1, pbName, pbPlay, PBTRS, PBTRD, PBMO, pbMoP, PBQM, pbR, PBPX, pbRoutePts, pbAt, pbProj, pbPP, pbMesh, pbMeshRt, pbMoE, pbMine, pbAuto, PBQ, PBQR, PD, pdOpen, pdPush, pdMsg, PBB, pbStart, pbSide, pbBoard, pbBlk, pbO, pbAlong, pdBoardB, pdAbs, drawPBook

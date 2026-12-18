@@ -217,7 +217,7 @@ function applyTeam(){
  else if(CFG.cardTeam)CFG.team=CFG.cardTeam;
  else CFG.team=SAMPLE_TEAM;
  const mine=CFG.mode==='school'?CFG.school:CFG.cardSchool;
- if(VBD){const o=schoolList().filter(x=>x!==mine).map(x=>({n:nmS(x),s:x,c1:VBD.schools[x].c[0],c2:VBD.schools[x].c[1],ov:schOv(x)}));if(o.length)CFG.opps=o}
+ if(VBD){const o=schoolList().filter(x=>x!==mine).map(x=>({n:nmS(x),s:x,c1:VBD.schools[x].c[0],c2:VBD.schools[x].c[1],ov:Math.round(schOv(x))}));if(o.length)CFG.opps=o}
  if(!QMB)saveJ(CKEY,{mode:CFG.mode,school:CFG.school,chosen:!!CFG.chosen})}
 (()=>{const c=loadJ(CKEY),sl=schoolList();CFG.school=sl.includes(c.school)?c.school:(sl.includes('Carlsbad')?'Carlsbad':sl[0]||'');CFG.mode=(c.mode==='cards'&&!STANDALONE)?'cards':'school';CFG.chosen=!!c.chosen;applyTeam()})();
 

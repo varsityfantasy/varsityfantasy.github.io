@@ -55,7 +55,7 @@ let SS=null;
 function ssLoad(){SS=SSALL[tid()]||null}
 const ssSave=()=>{if(SS)SSALL[tid()]=SS;try{localStorage.setItem(SSK,JSON.stringify(SSALL))}catch(_){}};
 ssLoad();
-function oppObj(n){const d=VBD&&VBD.schools[n];return d?{n:nmS(n),s:n,c1:d.c[0],c2:d.c[1],ov:schOv(n)+((SS&&SS.wd&&SS.wd.off[n])||0)}:{n:String(n).toUpperCase().slice(0,16),c1:'#4a4f5c',c2:'#ffffff',ov:64}}
+function oppObj(n){const d=VBD&&VBD.schools[n];return d?{n:nmS(n),s:n,c1:d.c[0],c2:d.c[1],ov:Math.round(schOv(n)+((SS&&SS.wd&&SS.wd.off[n])||0))}:{n:String(n).toUpperCase().slice(0,16),c1:'#4a4f5c',c2:'#ffffff',ov:64}}
 /*LGW-BEGIN*/
 /* ---------- the league world (owner Nov 28: simulate the whole league, playoffs, new matchups every year) ----------
    Modeled on the CIF San Diego Section: every school sits in a league (inside a conference such as North County, Metro, City, Coastal,

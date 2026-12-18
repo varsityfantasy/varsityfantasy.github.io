@@ -360,3 +360,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1184: Text invite (drafts, props, cup, referrals) opens Messages on Macs too, not just phones; one smsOpen helper
 - v1185: Varsity Bowl home: four tabs (Quick match, My team, My school, 1v1) each with its own preview and button; season road, matchup and OVRs
 - v1186: Varsity Bowl home is now a smooth modern HTML layer (not pixel art): four tabs with previews, circle logos, position bars, season road
+- v1187: Profile photos open large on tap; user photos show on leaderboards and profiles

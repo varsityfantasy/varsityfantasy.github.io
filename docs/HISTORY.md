@@ -378,3 +378,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1201: Props: a team playing twice in one day no longer shows each player's line twice (one line per player per day, the earlier game)
 - v1202: draft loading screen now matches design A exactly (big title, counter, state map, counts, bar, footer line); no more flashing on each redraw; sized for phone and desktop. Checked in Chromium at 390px and 1280px.
 - v1204: Varsity Bowl lineup: 8 new spots (2 OT, 2 OG, C, head coach, KR, PR); line rating drives blocking, returner rating drives returns, coach specialty gives a small boost
+- v1205: daily scores run: 1 new SD basketball box score (11 player lines) added; no new final scores found online

@@ -156,9 +156,9 @@ cupE, cupMatches, cupRewards, cupPrizes, cupRcWin, fgAdUsed, fgAdTry, fgMoreBtns
 _dim the field a little so the screen reads_
 fgReady, fgDraw, RC_SLOTS, rcRec, SH_PAY, shPay, hbRec, rcAvg, _rcP, rcPool, rcOpen, rcUsed, rcFits, rcSlotFor, rcSchools, rcSum, rcLine, rcSpin, rcAiTurn, rcStart, rcFinish, rcPick, rcSlots, rcHTML
 
-## js/24-recruit-online-hoops.js (30 KB)
+## js/24-recruit-online-hoops.js (32 KB)
 _---- Ring Chaser online: you against a real person, same draft as against the AI._
-RCO_COLL, RCO_ABC, rcoCode, rcoOpp, rcoWho, rcoView, rcoOut, rcoFirst, RCO_WG, rcoWgOn, rcoWgAsk, rcoFresh, rcoCan, rcoClaim, rcoStop, rcoListen, rcoForget, rcoResume, rcoGot, rcoSpin, rcoMove, rcoTick, fmtWait, rcoNew, rcoJoin, rcoLeave, rcoClaimWin, rcoSave, rcoRecord, rcoWgOffer, rcoWgAnswer, rcoRematch, rcoRematchCancel, rcoRematchAnswer, rcoFollow, rcoWgBar, rcoRmBar, rcoShare, rcoHTML, hbHTML, HB, hbRecord, hbOpen, VB_BUMP, vbRec, vbRoster
+RCO_COLL, RCO_ABC, rcoCode, rcoOpp, rcoWho, rcoView, rcoOut, rcoFirst, RCO_WG, rcoWgOn, rcoWgAsk, rcoFresh, rcoCan, rcoClaim, rcoStop, rcoListen, rcoForget, rcoResume, rcoGot, rcoSpin, rcoMove, rcoTick, fmtWait, rcoNew, rcoJoin, rcoLeave, rcoClaimWin, rcoSave, rcoRecord, rcoWgOffer, rcoWgAnswer, rcoRematch, rcoRematchCancel, rcoRematchAnswer, rcoFollow, rcoWgBar, rcoRmBar, rcoShare, rcoHTML, hbHTML, HB, hbRecord, hbOpen, VB_BUMP, vbRec, VB_RAR_O, retOk, olOvr, vbRoster
 
 ## js/25-bowl-scoreboard.js (31 KB)
 vbTeams, vbHTML, VBS, vbSkip, vbKeys, vbDeep, vbMgPb, vbMerge, vbLoc, vbSync, vbOp, vbOpen, vbOpen2, viewMini, MGI, SEC_URL, SX_BASE, sxu, sxfetch, SBR, sbFetch, sbIdx, sbData, sbPrep, SB8, sb8Mark, sbMon, sbDay, sbRec, sbPct, sbChips, secFullNm, stMerge, sbPlayers, SB_POS, sbPlList, sbPlayerSheet, openSbPlayer, sbPlBody, sbPlayersHTML, sbTeamLink, sbLogo, sbTD, sbCard, sbWkN, sbWeeks, sbSchedBody, sbSched, sbStandBody
@@ -247,8 +247,8 @@ _---------- draft night: sounds, the pick announcement, the clock and autopick -
 
 Edit these (and tools/gridiron/bowl.html for CSS/HTML), never varsity-bowl.html; `python3 tools/gridiron/build_bowl.py` rebuilds it (ship.sh does too).
 
-## tools/gridiron/src/01-setup-ratings-career.js (33 KB)
-W, YD, HL, rnd, A, RUNT, RUN_PUR, SPD, pick, FONT, drawStr, tw, txt, rect, sh, lum, line, RCOL, routeDraw, arrow, AC, sfx, CFG, LVL, rosOl, VBD, STANDALONE, AMIN, AT, ALAB, SPEC, specVal, elusOf, starsOf, drawStars, JOKE_AT, jokeAt, specAt, SS_OVR, ABIL, abSlot, abT, abOf, zk, hasSS, zoneOn, zoneAdd, zoneOut, ssPop, abBadge, grp, PRE, fit, natAt, BKEY, loadJ, saveJ, nmS, FILLN, CRK, tid, car, carSave, FAC, FMAX, trCP, atTot, morOf, morAdd, injOf, carMod, buildOk, ovrOf, getAt, scAb, mkEnt, NEED, sideOf, autoKeys, buildRoster, QMB, LKEY, luCap, fullPool, defKeys, curLineup, setLineup, schoolList, schoolPool, SAMPLE_TEAM, demoPool, schOv, applyTeam, F3, tw3, txt3, lastNm, ovC, psLine, nameTags
+## tools/gridiron/src/01-setup-ratings-career.js (35 KB)
+W, YD, HL, rnd, A, RUNT, RUN_PUR, SPD, pick, FONT, drawStr, tw, txt, rect, sh, lum, line, RCOL, routeDraw, arrow, AC, sfx, CFG, LVL, rosOl, VBD, STANDALONE, AMIN, AT, ALAB, SPEC, specVal, elusOf, starsOf, drawStars, JOKE_AT, jokeAt, specAt, SS_OVR, ABIL, abSlot, abT, abOf, zk, hasSS, zoneOn, zoneAdd, zoneOut, ssPop, abBadge, grp, PRE, fit, natAt, BKEY, loadJ, saveJ, nmS, FILLN, CRK, tid, car, carSave, FAC, FMAX, trCP, atTot, morOf, morAdd, injOf, carMod, buildOk, ovrOf, getAt, scAb, mkEnt, NEED, SPS, HC_N, hbf, sideOf, autoKeys, buildRoster, QMB, LKEY, luCap, fullPool, defKeys, curLineup, setLineup, schoolList, schoolPool, SAMPLE_TEAM, demoPool, schOv, applyTeam, F3, tw3, txt3, lastNm, ovC, psLine, nameTags
 
 ## tools/gridiron/src/02-plays-state-league.js (41 KB)
 PS, PLAYS, randPass, RUNS, pickRun, RK, SCR, TEAMS, SSK, SS, ssLoad, ssSave, oppObj, DIVN, WIX, wdIx, wdMe, lgK, lgLab, wdAl, wdR, wdLgs, wdSimG, wdY1, wdFill, wdGen, wdAdvance, WC, wdStand, wdFields, brMake, brOpen, brLast, brSimRound, brClose, brFull, brRN, brRNS, wdEndReg, wdProj, wdNext, mySchool, ssSlots, ssBuild, ssNew, ssNextYear, ssIdx, ssReg, ssWins, ssLoss, ssOpp, simScore, _ro, simOppO, simPS, hashS, CHAL, CH_CP, ssChal, ssRiv, simMe, ssCareer, pnm, pressQ, pressAns, drawPress, drawFac, SBOX, ssLk, ssSimOne, ssSim, ssSimAll, simRest, ssPlay, wdMyRes, wdPoNext, wdFinish, ssAfter, KIT, KIT_N, kitOpts, kitCols, kitKey, kitOpen, kitJersey, drawKit, teamCols, SKIN, setQ, mkP, resetGame, setFD, toSelect
@@ -256,8 +256,8 @@ PS, PLAYS, randPass, RUNS, pickRun, RK, SCR, TEAMS, SSK, SS, ssLoad, ssSave, opp
 ## tools/gridiron/src/03-field-players.js (30 KB)
 drawField, drawFlip, OUTL, parts, drawPlayer, withPS, drawBody, helmetR, kickAng, kickBody, drawPlayer0, fball, star, DIQ, dbNew, dbIQ, dbT, dbSnap, dbThrow, dbScr, dbEnd, dbSave, dbPlan, dbCov, dbApply, dbMove, COVN, SHT, dbHeavy, dbReadForm, dbShiftTarget, dbShiftGo, dbShiftTick, dbTell, dbDrawUnder, dbDrawSign, covOn
 
-## tools/gridiron/src/04-play-setup-returns-moves.js (37 KB)
-setupPlay, startReturn, koStep, blockStep, retStep, retEnd, ptrDir, moveTo, carrierMove, afterMove, juke, dive, elOf, jkOf, truckAny, special, spin, hurdle, truck, truckHit, qv, busy, alive, crowd, secOf, thr, blunder, canMove, mvTimers, stiffArm, cutback, deadLeg, deadBurst, jumpCut, pitch, flick, moveStep, tackleFx, runInStep, tkStep, flyStep, PT, dust, grass, burst, stepPT, drawPT
+## tools/gridiron/src/04-play-setup-returns-moves.js (38 KB)
+hcApply, setupPlay, startReturn, koStep, blockStep, retStep, retEnd, ptrDir, moveTo, carrierMove, afterMove, juke, dive, elOf, jkOf, truckAny, special, spin, hurdle, truck, truckHit, qv, busy, alive, crowd, secOf, thr, blunder, canMove, mvTimers, stiffArm, cutback, deadLeg, deadBurst, jumpCut, pitch, flick, moveStep, tackleFx, runInStep, tkStep, flyStep, PT, dust, grass, burst, stepPT, drawPT
 
 ## tools/gridiron/src/05-jump-ball-play-end-4th-down.js (48 KB)
 jbCheck, jbStep, jbTap, drawJB, scramble, throwAt, throwTo, predict, resolveCatch, runRoute, stepPlay, rcSep, tackles, pickStep, stepDef, stepAnim, RUNOFF, burn, qtrEnd, ordn, endPlay, psTo, PSX, psAdd, posL, afterTd, Q0y, kq, kTire, xpKick, xpTwo, halftime, fgDist, puSim, doPunt, KOT, koStart, koPick, koTap, koRes, drawKO, fgMissYl, fgMaxR, doFG, KBLK0, fgTap, kAb, fgArc, aimZone, fgResolve, fgSettle
@@ -265,7 +265,7 @@ jbCheck, jbStep, jbTap, drawJB, scramble, throwAt, throwTo, predict, resolveCatc
 ## tools/gridiron/src/06-opp-drive-input-screens.js (33 KB)
 shortN, ordS, ylS, OPPX, oppSim, oppAb, oppZones, startOpp, oppApply, oppOnside, oppOnsideKick, startOT, toFinal, ptr, lay, layout, toC, hitBtn, up, ptrFree, gesture, MAXTHROW, aimInfo, advance, snap, onKey, btn, panel, draw, GPX, goalpost, drawWorld, drawZones, drawHUD, PXH, homeTile
 
-## tools/gridiron/src/07-title-intro-1v1-menus.js (47 KB)
+## tools/gridiron/src/07-title-intro-1v1-menus.js (48 KB)
 IN, introStart, introEnd, ib, IN_ON, ieo, inBank, inCrowd, drawIntro, qmGo, drawQm, HSEL, hsInfo, hsPick, seasonGo, HM, hmEsc, HM_CSS, hmLogo, hmTeam, hmPos, hmBars, hmRoad, homeHtml, LTU, LT_ROWS, LT_Y, hmJersey, JN, jnum, ltCol, ltHtml, homeShow, homeHide, drawHome, ssInfoFor, NETV, VQ, vHello, vTx, vClose, vLib, vOpen, vMsg, vsSync, startVersus, vsHandoff, vsReceive, vsHalf, spBall, spSend, spIn, spV, drawSpec, drawWait, drawGone, bgV, drawV1, drawV1Host, drawV1Join, PX, GSTAR, pxi, pxw, tile, teamBanner
 
 ## tools/gridiron/src/08-cards-team-lineup.js (56 KB)

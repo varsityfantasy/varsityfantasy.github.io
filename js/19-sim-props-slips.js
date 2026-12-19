@@ -164,6 +164,8 @@ function propCands(){
   const mo=Object.keys(PP_MK);
   if(BBPP)list.forEach(x=>{if(_ppFirst[x.id]==null)_ppFirst[x.id]=x.line;if(_ppFirst[x.id]!==x.line)x.mv=_ppFirst[x.id]});
   list.sort((a,b)=>a.w-b.w||(a.game.d<b.game.d?-1:a.game.d>b.game.d?1:0)||a.game.h.localeCompare(b.game.h)||a.school.localeCompare(b.school)||mo.indexOf(a.m)-mo.indexOf(b.m)||b.mean-a.mean);
+  /* owner Dec 18: a team that plays twice in one day (tournaments) gave each player the same line twice (prop ids are day|player|stat). Keep one: the earlier game. */
+  {const keep={},tk=y=>String(y.game.t||y.game.time||'99');list.forEach(x=>{const o=keep[x.id];if(!o||tk(x)<tk(o))keep[x.id]=x});for(let i=list.length-1;i>=0;i--)if(keep[list[i].id]!==list[i])list.splice(i,1)}
   _ppC={k:key,t:Date.now(),list,map:Object.fromEntries(list.map(x=>[x.id,x]))};
   return list;
 }

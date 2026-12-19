@@ -329,6 +329,11 @@ async function hbOpen(m){
    Your cards set the starters (best OVR per spot, plus a bonus for the card's rarity); the game window is an iframe and gets the roster by postMessage. */
 const VB_BUMP={};   /* v715: no rarity bonus any more: rarity now follows OVR */
 const vbRec=()=>{try{return JSON.parse(localStorage.getItem('vs-vb')||'{}')||{}}catch(_){return {}}};
+/* owner Dec 18: ratings for the Bowl's new spots. DRAFT: until tools/ovr/special_ovr.py's output ships these come from the player's own OVR.
+   olOvr = team O-line overall (60-92, one shared number per team), krOvr / prOvr = returner overalls (60-95). Swap the bodies for the real data. */
+const VB_RAR_O={c:62,u:68,r:75,e:82,l:90,m:96};
+const retOk=p=>p.pos==='RB'||p.pos==='WR'||(p.pos==='DEF'&&['CB','S','DB'].includes(p.sub));
+const olOvr=k=>Math.max(60,Math.min(92,ovrOf(k)||70)),krOvr=k=>Math.max(60,Math.min(95,ovrOf(k)||70)),prOvr=k=>Math.max(60,Math.min(95,ovrOf(k)||70));
 function vbRoster(){
   /* v665: the game gets every card you own as {slot, name, OVR (+ rarity bump), games, season stats}; it picks the starters and turns OVR into attributes itself (varsity-bowl.html: Team screen) */
   const u=ME.uid,own=u&&ME.mode!=='guest'?cardsOf(u):{},by={};
@@ -340,5 +345,9 @@ function vbRoster(){
   for(const id of ids){const p=by[id]||(id.startsWith('pc:')?pByKey(id.slice(3)):null);if(!p||!['QB','RB','WR','TE','K','DEF'].includes(p.pos))continue;
     const base=ovrOf(p.key)||58,o=Math.min(99,base+(VB_BUMP[cardR(u,id)]||0)),sl=p.pos==='DEF'?(['CB','S','DB'].includes(p.sub)?'DB':p.sub==='DL'?'DL':'LB'):p.pos;
     let g=0,st={};try{const a=agg(p,'season');g=a.n||0;for(const k in a.s)if(a.s[k])st[k]=Math.round(a.s[k]*10)/10}catch(_){}
-    pool.push({slot:sl,n:p.name||'Player',o,g,s:st,sc:p.school||'',key:id})}
+    pool.push({slot:sl,n:p.name||'Player',o,g,s:st,sc:p.school||'',key:id});
+    /* owner Dec 18: returner spots. Every RB, WR and defensive back can return: one KR card and one PR card each (key kr:/pr: + his card) */
+    if(retOk(p)){pool.push({slot:'KR',n:p.name||'Player',o:krOvr(p.key),g:0,s:{},sc:p.school||'',key:'kr:'+id});pool.push({slot:'PR',n:p.name||'Player',o:prOvr(p.key),g:0,s:{},sc:p.school||'',key:'pr:'+id})}}
+  /* head coaches you own (data loads per section; a coach whose file has not loaded yet joins on the next open) */
+  for(const id of Object.keys(own)){if(!own[id]||!id.startsWith('hc:'))continue;const c=hcInfo(id);if(!c.sp)continue;pool.push({slot:'HC',n:c.name,o:VB_RAR_O[c.r]||62,g:0,s:{},sc:c.school,key:id,sp:c.sp,r:c.r})}
   return {real:pool.length>0,pool}}

@@ -165,12 +165,12 @@ function homeHtml(){
  else{const live=SS&&SS.sl&&!SS.done&&SS.res.some(r=>!r.bye),over=SS&&SS.done,nx=!over&&SS&&SS.sl?SS.sl.findIndex((q,i)=>i>=SS.res.length&&!q.bye):-1,opp=nx>=0?SS.sl[nx].o:null,fresh=!SS||!SS.sl||(!SS.res.some(r=>!r.bye)&&!SS.lk);
   const go=SS&&SS.done&&SS.wd&&SS.wd.nx?'Offseason':live?'Continue season':over?'New season':'Start season';
   h+=head(sch?(CFG.school||'My school'):'My team · '+(SS&&SS.wd?SS.wd.yr:'')+' season',sch?{html:'<span class="chg" data-a="chg">Change school</span>'}:live?'Week '+(nx+1)+' of '+SS.reg:'New season');
-  const mp=hmPos(fullPool()),op=opp?hmPos(schoolPool(opp.s||opp.n)):null;
+  const mp=hmPos(fullPool().filter(r=>!SPS.has(r.slot))),op=opp?hmPos(schoolPool(opp.s||opp.n)):null;
   h+=`<div class="vs">${hmTeam(tm.n||'My team',tm.s,(live?SS.sl[nx]&&SS.sl[nx].h===false?'Away · ':'Home · ':'')+(live?ssWins()+'-'+ssLoss():'OVR '+ovr))}<div class="mid"><div class="ov"><b>${ovr}</b><span>Team OVR</span><b>${opp?Math.round(opp.ov||0):'--'}</b></div>${op?hmBars(mp,op):''}</div>${opp?hmTeam(opp.n,opp.s||opp.n,'OVR '+Math.round(opp.ov||0)):hmTeam(over?(SS.champ?'Champions':'Season over'):'First opponent',null,'',1)}</div>`+hmRoad()+(fresh?chips:'')+cta('season',go,null,sch?'':'<div class="sc" data-a="lineup">Lineup</div>')}
  return h+'</div></div>'}
 let LTU='Offense';
-const LT_ROWS={Offense:[['OL','TE','WR','ATH'],['QB'],['RB']],Defense:[['DL'],['LB'],['DB']],Special:[['K']]};
-const LT_Y={Offense:[.27,.56,.84],Defense:[.25,.54,.83],Special:[.5]};
+const LT_ROWS={Offense:[['TE','WR','ATH'],['QB'],['RB']],Line:[['OT','OG','C','OL']],Defense:[['DL'],['LB'],['DB']],Special:[['HC'],['K','KR','PR']]};
+const LT_Y={Offense:[.27,.56,.84],Line:[.5],Defense:[.25,.54,.83],Special:[.3,.7]},LT_UN=['Offense','Line','Defense','Special'];
 function hmJersey(c1,c2,lab){lab=String(lab);const dk=sh(c1,-.5),lt=sh(c1,.18),ink=lum(c1)>150?'#14110a':'#fff',cc=lum(c2)>20&&c2!==c1?c2:sh(c1,.55),fs=lab.length>2?28:lab.length>1?44:50;
  return `<svg viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="34" ry="4.5" fill="#000" opacity=".35"/><path d="M30 8 L9 20 L1 47 L18 53 L22 41 L22 104 L78 104 L78 41 L82 53 L99 47 L91 20 L70 8 Q60 20 50 20 Q40 20 30 8Z" fill="${c1}" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 41 L22 104 L32 104 L32 44Z M78 41 L78 104 L68 104 L68 44Z" fill="${dk}" opacity=".38"/><path d="M30 8 L9 20 L12 27 Q30 22 38 12Z M70 8 L91 20 L88 27 Q70 22 62 12Z" fill="${lt}" opacity=".7"/><path d="M3 38 L19 44 L18 49 L2 43Z M5 28 L20 34 L19 38 L3 33Z M97 38 L81 44 L82 49 L98 43Z M95 28 L80 34 L81 38 L97 33Z" fill="${cc}"/><path d="M31 9 Q50 32 69 9" fill="none" stroke="${cc}" stroke-width="5"/><text x="50" y="82" text-anchor="middle" font-family="HMB,Barlow Condensed,Impact,sans-serif" font-weight="900" font-style="italic" font-size="${fs}" fill="${ink}" stroke="${dk}" stroke-width="3" paint-order="stroke">${lab}</text></svg>`}
 let JN=0;const jnK=x=>String(x||'').trim().toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ');
@@ -179,7 +179,7 @@ function jnum(r){if(JN===0){JN=1;const e=document.createElement('script');e.src=
 const ltCol=o=>o>=94?'#ff5a5f':o>=87?'#ffb02f':o>=80?'#b072ff':o>=73?'#4da3ff':'#9aa6bd';
 function ltHtml(){
  const tm=CFG.team||{},c1=tm.c1||'#8d1230',c2=tm.c2||'#ffffff',R=lineupRows().filter(Boolean),ovr=teamOvr(),sch=CFG.mode==='school';
- const grp=r=>['QB','RB','WR','TE','OL','ATH'].includes(r.slot)?'Offense':['DL','LB','DB'].includes(r.slot)?'Defense':'Special',U=R.filter(r=>grp(r)===LTU);
+ const grp=r=>['QB','RB','WR','TE','ATH'].includes(r.slot)?'Offense':['OL','OT','OG','C'].includes(r.slot)?'Line':['DL','LB','DB'].includes(r.slot)?'Defense':'Special',U=R.filter(r=>grp(r)===LTU);
  const av=u=>{const a=R.filter(r=>grp(r)===u).map(r=>r.o);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0};
  const nameCol=lum(sh(c1,-.45))>150?'#14110a':'#fff',plate=sh(c1,-.45),W0=830,H0=590,T=44,tl=215,tr=615;
  const X=(t,l,r)=>l+(r-l)*t,rows=[];for(let i=0;i<10;i++){const f0=i/10,f1=(i+1)/10;rows.push(`<polygon points="${X(f0,tl,tr)},${T} ${X(f1,tl,tr)},${T} ${X(f1,0,W0)},${H0} ${X(f0,0,W0)},${H0}" fill="${i%2?'#1a6f37':'#15602d'}"/>`)}
@@ -187,14 +187,14 @@ function ltHtml(){
  const lg=(()=>{const k=lgKey(tm.s),u=k&&VBD&&VBD.logos[k];return u?`<clipPath id="lc"><circle cx="415" cy="318" r="82"/></clipPath><ellipse cx="415" cy="326" rx="98" ry="36" fill="#000" opacity=".25"/><g transform="translate(415 318) scale(1 .62) translate(-415 -318)"><circle cx="415" cy="318" r="84" fill="#f4f1e6" opacity=".92"/><image href="${u}" x="335" y="238" width="160" height="160" clip-path="url(#lc)" preserveAspectRatio="xMidYMid meet"/></g>`:''})();
  const nm=String(tm.n||'').toUpperCase().slice(0,14);
  let f=`<div class="fld" style="border-top-color:${c1}"><svg viewBox="0 0 ${W0} ${H0}" width="${W0}" height="${H0}" style="position:absolute;left:0;top:0"><rect width="${W0}" height="${H0}" fill="#0c1a12"/><rect width="${W0}" height="${T}" fill="${plate}"/><text x="${W0/2}" y="33" text-anchor="middle" font-family="HMB,Barlow Condensed,Impact,sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="10" fill="${nameCol}">${hmEsc(nm)}</text>${rows.join('')}${yl.join('')}${LTU==='Special'?'':lg}</svg>`;
- LT_ROWS[LTU].forEach((row,i)=>{const y=LT_Y[LTU][i],P=U.filter(r=>row.includes(r.slot)),k=.78+.3*y,fx=.58+.42*y;
+ LT_ROWS[LTU].forEach((row,i)=>{const y=LT_Y[LTU][i],P=U.filter(r=>row.includes(r.slot));if(LTU==='Line'){const R2=CFG.ros,o=['OT','OG','C','OG','OT'],en=[R2.ot[0],R2.og[0],R2.c,R2.og[1],R2.ot[1]];P.length=0;en.forEach((e,n)=>{const r=e&&!e.walk&&U.find(x=>x.key===e.key);if(r)P.push(Object.assign({},r,{slot:o[n]}))})}const k=.78+.3*y,fx=.58+.42*y;
   P.forEach((r,j)=>{const x=415+((j+1)/(P.length+1)*W0-415)*fx,nu=jnum(r);f+=`<div class="pl" data-a="pl" data-v="${hmEsc(r.key)}" style="left:${Math.round(x)}px;top:${Math.round(y*H0-84*k)}px;transform:scale(${k.toFixed(2)});transform-origin:50% 0">${hmJersey(c1,c2,nu||r.slot)}<div class="ov" style="background:${ltCol(r.o)}">${Math.round(r.o)}</div><div><span class="nm" style="background:${plate};color:${nameCol}"><i class="ps">${r.slot}</i>${hmEsc(String(r.n).trim().split(/\s+/).pop())}</span></div></div>`})});
  f+='</div>';
  const best=U.slice().sort((a,b)=>b.o-a.o)[0],bar=(u)=>{const v=av(u);return `<div style="margin-top:12px;opacity:${LTU===u?1:.55}"><div style="display:flex;justify-content:space-between;font-size:20px;font-weight:700;letter-spacing:.06em"><span>${u}</span><b>${v}</b></div><div style="height:10px;background:#ffffff18;margin-top:4px"><div style="height:10px;width:${v}%;background:${LTU===u?'var(--ac)':'#fff'}"></div></div></div>`};
  return `<div class="st"><div class="top" style="border-bottom:4px solid ${c1}"><span class="lg it"><b>Varsity</b><i style="background:var(--ac);color:var(--ink)">Bowl</i></span><span style="margin-left:30px;font-size:22px;color:#b3a4a8;letter-spacing:.08em;font-weight:700">${sch?'My school':'My team'} · Starting lineup</span><span class="set" data-a="back">Back</span></div>${f}
  <div class="side"><div style="display:flex;align-items:flex-end;gap:22px"><div><div class="k">Team OVR</div><div class="big">${ovr}</div></div><div style="padding-bottom:6px"><div class="k">Active</div><div class="it" style="font-size:36px;line-height:1">${R.length}<span style="color:#b3a4a8"> / ${luCap()}</span></div></div></div>
- <div style="margin-top:18px">${bar('Offense')}${bar('Defense')}${bar('Special')}</div>
- <div class="un">${['Offense','Defense','Special'].map(u=>`<span class="${LTU===u?'on':''}" data-a="unit" data-v="${u}">${u}</span>`).join('')}</div>
+ <div style="margin-top:18px">${LT_UN.map(bar).join('')}</div>
+ <div class="un">${LT_UN.map(u=>`<span class="${LTU===u?'on':''}" data-a="unit" data-v="${u}">${u}</span>`).join('')}</div>
  <div class="bt pr" data-a="edit">Edit lineup</div><div style="display:flex;gap:10px"><div class="bt" style="flex:1;text-align:center" data-a="fac">Facilities</div><div class="bt" style="flex:1;text-align:center" data-a="pbook">Playbook</div></div></div></div>`}
 function homeShow(){
  if(!HM){const st=document.createElement('style');st.textContent=HM_CSS;document.head.appendChild(st);HM=document.createElement('div');HM.id='hm';document.body.appendChild(HM);
@@ -218,7 +218,7 @@ function ssInfoFor(id){return hsInfo(SSALL[id])}
 /* ---------- 1v1: drive by drive against a friend ---------- */
 const NETV={role:'',code:'',ch:null,bc:null,sb:null,st:'',err:'',last:0,opp:null,tm:0},SB_URL='https://urdkamhsdjhzhrjwzyoq.supabase.co',SB_KEY='sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb';
 const VQ=new URLSearchParams(location.search),LOCALNET=VQ.get('local')==='1';
-function vHello(){let tp=[],ov=0;try{const L=viMap(fullPool());tp=viTop3(L).map(p=>({key:viKey(p)||p.key||'',n:p.n,sc:p.sc||'',o:Math.round(p.o),slot:p.slot||''}));ov=viOvr(L)}catch(_){}
+function vHello(){let tp=[],ov=0;try{const L=viMap(fullPool().filter(r=>!SPS.has(r.slot)));tp=viTop3(L).map(p=>({key:viKey(p)||p.key||'',n:p.n,sc:p.sc||'',o:Math.round(p.o),slot:p.slot||''}));ov=viOvr(L)}catch(_){}
  return{n:String(CFG.team.n||'MY TEAM').slice(0,14),s:CFG.team.s||'',c1:CFG.team.c1,c2:CFG.team.c2,df:Math.round(CFG.ros.df||64),tp,ov}}   /* owner Dec 15: tp/ov = my 3 best players and team OVR, for the friend's matchup screen */
 function vTx(o){try{if(NETV.bc)NETV.bc.postMessage(o);else if(NETV.ch)NETV.ch.send({type:'broadcast',event:'v',payload:o})}catch(_){}}
 function vClose(){clearInterval(NETV.tm);clearInterval(NETV.sp);try{if(NETV.bc)NETV.bc.close()}catch(_){}try{if(NETV.sb&&NETV.ch)NETV.sb.removeChannel(NETV.ch)}catch(_){}Object.assign(NETV,{bc:null,ch:null,sb:null,st:'',err:'',opp:null,rdy:null,role:''})}

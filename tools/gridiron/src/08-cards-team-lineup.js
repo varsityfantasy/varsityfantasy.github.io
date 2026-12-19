@@ -40,7 +40,7 @@ function drawTitle(){rect(0,0,W,H,'#0b0508');if(SCR==='title')homeShow()}   /* t
 /* ---------- team screen (School / My Team) and the school picker ---------- */
 const TS={sel:0,pk:0,ly:null,back:null,pf:false};
 /* team OVR (owner Nov 25, second ask) = average of the 18 best players you own / on the roster (not just the active 9) */
-const top18=L=>{const a=L.map(r=>r.o).sort((x,y)=>y-x).slice(0,18);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):WALK};
+const top18=L=>{const a=L.filter(r=>!SPS.has(r.slot)).map(r=>r.o).sort((x,y)=>y-x).slice(0,18);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):WALK};
 const teamOvr=()=>top18(fullPool());
 function setMode(m){if(STANDALONE)m='school';CFG.mode=m;CFG.chosen=true;applyTeam()}
 /* the numbers the screen shows and edits: your own draft (it may have points left over) or the natural spread */
@@ -102,7 +102,7 @@ function drawTeam(){
   btns.push({x:4,y:y-1,w:236,h:10,fn:()=>{if(TS.sw&&isOn){const k=act.slice(),ix=k.indexOf(r.key);k[ix]=TS.sw;TS.cur=TS.sw;TS.sw=null;setLineup(k)}else{TS.sw=null;TS.cur=r.key}}});
   if(sel){rect(5,y-1,234,10,'rgba(242,194,48,.3)');rect(5,y-1,1,10,'#f2c230')}else if(TS.sw&&isOn)rect(5,y-1,234,10,'rgba(159,216,255,.16)');
   rect(7,y+1,4,4,isOn?'#7dff7d':'#3a463c');
-  if(car().kr===r.key&&isOn){rect(196,y-1,18,9,'#ffd23f');txt('KR',205,y,'#14110a',1,'c',true)}txt(r.slot,14,y,grp(r.slot)==='DF'?'#ff9a8a':r.slot==='K'?'#5fb4ff':'#f2c230',1);if(cards)lgo(r.sc,34,y-1,9);txt(String(r.n).slice(0,cards?15:22),cards?46:34,y,isOn?'#fff':'#b9c4ba',1);if(cards)txt(scAb(r.sc),144,y,'#8fa592',1,'l',true);{const ro=ovrOf(r);txt(String(ro),234,y,ro>=85?'#ffd23f':ro>=72?'#7dff7d':'#fff',1,'r')}});
+  txt(r.slot,14,y,grp(r.slot)==='DF'?'#ff9a8a':r.slot==='K'?'#5fb4ff':'#f2c230',1);if(cards)lgo(r.sc,34,y-1,9);txt(String(r.n).slice(0,cards?15:22),cards?46:34,y,isOn?'#fff':'#b9c4ba',1);if(cards)txt(scAb(r.sc),144,y,'#8fa592',1,'l',true);{const ro=ovrOf(r);txt(String(ro),234,y,ro>=85?'#ffd23f':ro>=72?'#7dff7d':'#fff',1,'r')}});
  if(max>0){const h=Math.max(14,vh*vh/(rows.length*RH)),yy=top+(vh-h)*TS.ts/max;rect(236,top,2,vh,'#0b0f18');rect(236,yy,2,h,'#9fd8ff')}
  const e0=L.find(r=>r.key===TS.cur);panel(246,26,230,192,'rgba(8,13,24,.94)');if(!e0)return;
  const e=mkEnt(e0),isOn=on.has(e.key);
@@ -118,7 +118,7 @@ function drawTeam(){
  if(isOn)btn(312,167,154,13,'TAKE OUT OF LINEUP',()=>{TS.sw=null;setLineup(act.filter(k=>k!==e.key))},{c:'#ff8b5a'});
  else if(act.length<cap)btn(312,167,154,13,'ADD TO LINEUP',()=>{TS.sw=null;setLineup(act.concat([e.key]))},{c:'#7dff7d'});
  else btn(312,167,154,13,TS.sw===e.key?'CANCEL':'SUB IN',()=>{TS.sw=TS.sw===e.key?null:e.key},{c:TS.sw===e.key?'#4a5a4c':'#7dff7d',tc:TS.sw===e.key?'#fff':'#14110a'});
- if(isOn&&['RB','TE','WR'].includes(e.slot)){const kr=car().kr===e.key;btn(386,184,80,13,kr?'KICK RETURNER':'SET AS KR',()=>{const c=car();c.kr=kr?null:e.key;carSave()},{c:kr?'#ffd23f':'#9fd8ff'})}
+ 
  if(TS.sw)txt('TAP A BLUE ACTIVE PLAYER TO SWAP OUT',254,188,'#9fd8ff',1,'l',true);
  else txt(isOn?'ACTIVE':'ON THE BENCH',254,188,isOn?'#7dff7d':'#9fb7a0',1,'l',true);
  txt('EMPTY SPOTS ARE WALK-ONS, OVR '+WALK,8,224,'#7f9a80',1,0,true);
@@ -133,9 +133,10 @@ addEventListener('wheel',e=>{if(!G&&SCR==='team'){TS.ts=(TS.ts||0)+e.deltaY*.5;e
 const LU={tab:'O',sel:null,bx:0,sw:null,msg:'',back:null,flip:null,drag:null};
 const CW=44,CH=40;
 const LUF={O:[['wr',0,'WR',6,30],['wr',2,'SLOT',58,30],['te',0,'TE',330,30],['wr',1,'WR',430,30],['qb',0,'QB',218,70],['rb',0,'RB',218,110],['k',0,'K',430,110]],
+ S:[['ot',0,'OT',118,30],['og',0,'OG',168,30],['c',0,'C',218,30],['og',1,'OG',268,30],['ot',1,'OT',318,30],['hc',0,'COACH',168,70],['kr',0,'KR',218,70],['pr',0,'PR',268,70]],
  D:[['dl',0,'DL',143,30],['dl',1,'DL',193,30],['dl',2,'DL',243,30],['dl',3,'DL',293,30],['db',0,'CB',6,70],['lb',0,'LB',168,70],['lb',1,'LB',218,70],['lb',2,'LB',268,70],['db',1,'CB',430,70],['db',2,'S',168,110],['db',3,'S',268,110]]};
 const luEnt=(f,i)=>{const R=CFG.ros,v=R&&R[f],e=Array.isArray(v)?v[i]:v;if(e&&!e.walk&&String(e.key||'').startsWith('f:'))e.walk=1;return e};
-const luSlot=f=>({qb:'QB',rb:'RB',wr:'WR',te:'TE',k:'K',dl:'DL',lb:'LB',db:'DB'})[f];
+const luSlot=f=>({qb:'QB',rb:'RB',wr:'WR',te:'TE',k:'K',dl:'DL',lb:'LB',db:'DB',ot:'OT',og:'OG',c:'C',hc:'HC',kr:'KR',pr:'PR'})[f],slotOk=(f,s)=>luSlot(f)===s||(s==='OL'&&(f==='ot'||f==='og'||f==='c'));
 /* a small player chip: rarity frame, OVR, position, school logo, last name */
 function chip(x,y,e,o){o=o||{};const walk=!e||e.walk,ov=walk?(e&&e.o)||WALK:ovrOf(e),rr=walk?'c':rOf(ov),rc=walk?'#4a5568':RARC[rr],lift=o.sel?-2:0;y+=lift;
  if(o.back&&!walk){LU.bf={x,y,e,rc,ov};return}
@@ -143,7 +144,7 @@ function chip(x,y,e,o){o=o||{};const walk=!e||e.walk,ov=walk?(e&&e.o)||WALK:ovrO
  rect(x+2,y+CH+1-lift,CW-2,2,'rgba(0,0,0,.45)');rect(x-1,y-1,CW+2,CH+2,'#000');rect(x,y,CW,CH,rc);rect(x,y,CW,1,sh(rc,.5));
  rect(x+2,y+2,CW-4,CH-4,walk?'#20262f':sh(lum(tc)<30?sh(tc,.25):tc,-.55));rect(x+2,y+2,CW-4,1,'rgba(255,255,255,.12)');
  txt(String(ov),x+4,y+4,walk?'#8a93a6':ovC(ov),1,'l');
- if(!walk)abBadge(x+3,y+13,abT(e));
+ if(!walk&&!SPS.has(e.slot))abBadge(x+3,y+13,abT(e));
  const pp=o.pos||(e&&e.slot)||'',pc=walk?'#59627a':posCol(['CB','S'].includes(pp)?'DB':pp==='SLOT'?'WR':pp),pw=tw3(pp)+4;rect(x+CW-pw-3,y+4,pw,7,pc);txt3(pp,x+CW-pw-1,y+5,'#000');
  if(!walk&&sc&&lgKey(sc))lgo(sc,x+CW/2-7,y+13,14);else{rect(x+CW/2-6,y+14,12,10,walk?'#2c3440':'#2a3346');txt(walk?'?':'',x+CW/2,y+15,'#8a93a6',1,'c',true)}
  const nm=walk?'WALK-ON':lastNm(e.n),mx=Math.floor((CW-4)/4);rect(x+2,y+CH-11,CW-4,9,'#000');txt3(nm.length>mx?nm.slice(0,mx):nm,x+CW/2-Math.floor(tw3(nm.length>mx?nm.slice(0,mx):nm)/2),y+CH-9,walk?'#8a93a6':'#fff');
@@ -205,14 +206,15 @@ function luPut(b,spot){/* put bench player b in at spot ([f,i,label]) */
 /* owner Nov 26: a flipped card shows a full player stat card, anchored on his own spot and drawn on top (its size grows only while it is flipped) */
 function lineBack(){const f=LU.bf;if(!f)return;const e=f.e,p=e.slot,rc=f.rc;
  /* owner Nov 27: the back of the card shows attributes (speed, strength, catching...), not yards */
- const ks=AT[grp(p)],at=rawAt(e);
+ const sps=SPS.has(p),ks=sps?[]:AT[grp(p)],at=sps?{}:rawAt(e);
  const rows=ks.map(k=>[ALAB[k],Math.round(at[k])]);
  /* owner Nov 27: ELUSIVENESS for ball carriers; signature moves (JUKE, JUMP BALL, TRUCK) shown as 1-5 stars */
  if(['QB','RB','WR','SLOT','TE'].includes(p))rows.push(['ELUSIVE',elusOf(at,e.o)]);
- {const sp=specAt(e);if(sp)rows.push([sp[0],sp[1],1])}
+ if(sps){rows.push([p==='HC'?'COACH':p==='KR'||p==='PR'?'RETURN RTG':'LINE RTG',e.o]);if(p==='HC'&&HC_N[e.sp])rows.push([HC_N[e.sp],'+'+(HC_BOOST[e.cr]||1)+'%'])}
+ else{const sp=specAt(e);if(sp)rows.push([sp[0],sp[1],1])}
  /* owner Nov 27: SUPERSTAR / X-FACTOR ability under the ratings */
- jokeAt(e).forEach(j=>rows.push([j.l,j.v,2]));
- const ab=abOf(e),al=[];if(ab){al.push(['SUPERSTAR: '+ab.ss[0],'#ffd23f'],[ab.ss[1],'#cfd6e0']);if(ab.xf)al.push(['X-FACTOR: '+ab.xf[0],'#ff9a3f'],[ab.xf[1],'#cfd6e0'],['ZONE: '+ab.xf[2],'#9fd8ff'],['OUT: '+ab.xf[3],'#9fb7a0'])}
+ if(!sps)jokeAt(e).forEach(j=>rows.push([j.l,j.v,2]));
+ const ab=sps?null:abOf(e),al=[];if(ab){al.push(['SUPERSTAR: '+ab.ss[0],'#ffd23f'],[ab.ss[1],'#cfd6e0']);if(ab.xf)al.push(['X-FACTOR: '+ab.xf[0],'#ff9a3f'],[ab.xf[1],'#cfd6e0'],['ZONE: '+ab.xf[2],'#9fd8ff'],['OUT: '+ab.xf[3],'#9fb7a0'])}
  const BW=Math.max(100,...al.map(a=>tw(a[0],1)+12),...rows.map(r=>tw(r[0],1)+36)),BH=34+rows.length*13+(al.length?al.length*10+6:0),bx=clamp(f.x-4,2,W-BW-2),by=clamp(f.y-4,22,222-BH);
  rect(bx-1,by-1,BW+2,BH+2,'#000');rect(bx,by,BW,BH,f.rc);rect(bx+2,by+2,BW-4,BH-4,'#0b1220');
  txt(String(f.ov),bx+6,by+5,ovC(f.ov),2,'l');
@@ -224,7 +226,7 @@ function lineBack(){const f=LU.bf;if(!f)return;const e=f.e,p=e.slot,rc=f.rc;
  LU.bfRect={x:bx,y:by,w:BW,h:BH}}
 /* owner Nov 27: TRAIN tab next to OFFENSE / DEFENSE. Spend coach points (CP, the same currency as My Team's TRAIN button and the facilities) to raise any one attribute of any player by 1.
    Each +1 adds 1 point to his attribute total (`car().bo[key]`, max TRAIN_MAX) and puts it straight into the attribute you picked, so his OVR rises as the total does. */
-function luTabs(T){[['O','OFFENSE'],['D','DEFENSE'],['T','TRAIN']].forEach(([k,l],i)=>btn(44+i*76,3,72,16,l,()=>{LU.tab=k;LU.sel=null;LU.flip=null;LU.bx=0},{c:T===k?(k==='T'?'#7dff7d':'#f2c230'):'#2a3346',tc:T===k?'#14110a':'#cfd6e0'}))}
+function luTabs(T){[['O','OFFENSE'],['D','DEFENSE'],['S','LINE+'],['T','TRAIN']].forEach(([k,l],i)=>btn(44+i*60,3,57,16,l,()=>{LU.tab=k;LU.sel=null;LU.flip=null;LU.bx=0},{c:T===k?(k==='T'?'#7dff7d':'#f2c230'):'#2a3346',tc:T===k?'#14110a':'#cfd6e0'}))}
 function trainBoost(e,k){const cc=car(),bo=cc.bo[e.key]||0;if(!e.key||cc.cp<trCP()||bo>=trMax())return;const b=Object.assign({},rawAt(e));if(b[k]>=AMAX)return;
  cc.cp-=trCP();cc.bo[e.key]=bo+1;b[k]+=1;CFG.build[e.key]=b;saveJ(BKEY,CFG.build);carSave();applyTeam();luSay(lastNm(e.n)+' +1 '+ALAB[k])}
 function drawTrain(){
@@ -410,10 +412,10 @@ function drawLineup(){
  if(LU.tab==='T'){drawTrain();return}
  LU.bf=null;LU.bfRect=null;
  bgPlain();const T=LU.tab,cap=luCap(),L=fullPool(),act=curLineup(),on=new Set(act),spots=LUF[T].map(q=>({f:q[0],i:q[1],lab:q[2],x:q[3],y:q[4],e:luEnt(q[0],q[1])}));
- const side=T==='O'?['QB','RB','WR','TE','K']:['DL','LB','DB'];
+ const side=T==='O'?['QB','RB','WR','TE','K']:T==='S'?['OL','OT','OG','C','HC','KR','PR']:['DL','LB','DB'];
  btn(4,4,36,14,'BACK',()=>{SCR=LU.back||'title';LU.back=null;LU.sw=null;LU.sel=null;LU.flip=null},{c:'#4a5a4c',tc:'#cfe8cf'});
  luTabs(T);
- if(CFG.mode!=='cards')btn(274,4,122,14,CFG.school.slice(0,19),()=>{LU.sw=null;LU.flip=null;TS.pf=false;TS.back='lineup';SCR='pick'},{c:'#9fd8ff'});else txt(CFG.real?'YOUR CARDS':'SAMPLE CARDS',280,8,'#9fb7a0',1,'l',true);
+ if(CFG.mode!=='cards')btn(292,4,104,14,CFG.school.slice(0,16),()=>{LU.sw=null;LU.flip=null;TS.pf=false;TS.back='lineup';SCR='pick'},{c:'#9fd8ff'});else txt(CFG.real?'YOUR CARDS':'SAMPLE CARDS',296,8,'#9fb7a0',1,'l',true);
  txt('ACTIVE '+act.length+'/'+cap,W-8,8,act.length<cap?'#ffd23f':'#7dff7d',1,'r');
  /* the field */
  rect(0,24,W,130,'#1d5025');for(let i=0;i<W;i+=40)rect(i,24,20,130,'rgba(255,255,255,.035)');for(let y=24;y<154;y+=22)rect(0,y,W,1,'rgba(255,255,255,.08)');
@@ -422,9 +424,8 @@ function drawLineup(){
   txt3('LINE '+rosOl(),226,63,'#9fb7a0')}
  const flipE=LU.flip?L.find(r=>r.key===LU.flip)||null:null,flipOn=!!flipE&&on.has(flipE.key),selS=LU.sel?spots.find(q=>q.f+q.i===LU.sel)||null:null;
  /* a spot to put a bench player into: the spot you picked if it is his position, else his own position */
- const benchSpot=b=>{if(selS&&luSlot(selS.f)===b.slot)return selS;const own=spots.filter(q=>luSlot(q.f)===b.slot);return own.find(q=>!q.e||q.e.walk)||own[0]||spots.find(q=>!q.e||q.e.walk)||spots[0]};
+ const benchSpot=b=>{if(selS&&slotOk(selS.f,b.slot))return selS;const own=spots.filter(q=>slotOk(q.f,b.slot));return own.find(q=>!q.e||q.e.walk)||own[0]||spots.find(q=>!q.e||q.e.walk)||spots[0]};
  spots.forEach(q=>{const hit=!!LU.sw&&q.e&&!q.e.walk,sel=!!flipE&&!!q.e&&q.e.key===flipE.key;chip(q.x,q.y,q.e,{pos:q.lab,sel,back:sel,hint:hit});
-  if(q.e&&!q.e.walk&&car().kr===q.e.key){rect(q.x+CW-14,q.y+CH-20,12,7,'#ffd23f');txt3('KR',q.x+CW-12,q.y+CH-19,'#14110a')}
   btns.push({dk:(q.e&&!q.e.walk&&q.e.key)||('spot:'+q.f+q.i),kd:'spot',sq:q,x:q.x-4,y:q.y-4,w:CW+8,h:CH+8,fn:()=>{
    if(LU.sw){if(q.e&&!q.e.walk&&q.e.key&&on.has(q.e.key)){const b=L.find(r=>r.key===LU.sw),k=act.slice();k[k.indexOf(q.e.key)]=LU.sw;setLineup(k);luSay((b?lastNm(b.n):'PLAYER')+' IN, '+lastNm(q.e.n)+' TO THE BENCH');LU.sw=null;LU.sel=null;LU.flip=null}else luSay('PICK A REAL STARTER, NOT A WALK-ON');return}
    LU.msg='';
@@ -476,7 +477,7 @@ addEventListener('pointerup',()=>{LU.bdx=null});addEventListener('pointercancel'
 addEventListener('pointermove',e=>{if(G||SCR!=='lineup'||LU.tab!=='T'||!ptr.down||!LU.tl)return;const p=toC(e);if(ptr.sx<LU.tl.x||ptr.sx>LU.tl.x+LU.tl.w||ptr.sy<LU.tl.y||ptr.sy>LU.tl.y+LU.tl.h)return;if(LU.ty!=null)LU.ts=(LU.ts||0)-(p.y-LU.ty);LU.ty=p.y});
 addEventListener('pointerup',()=>{LU.ty=null});addEventListener('pointercancel',()=>{LU.ty=null});
 addEventListener('wheel',e=>{if(!G&&SCR==='lineup'&&LU.tab==='T'){LU.ts=(LU.ts||0)+e.deltaY*.5;e.preventDefault();return}if(!G&&SCR==='lineup'){LU.bx+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*.6;e.preventDefault()}},{passive:false});
-function luOpen(back,key){LU.back=back;LU.sw=null;LU.sel=null;LU.flip=null;LU.drag=null;LU.bx=0;LU.msg='';if(key){for(const t of ['O','D']){const q=LUF[t].find(q=>{const e=luEnt(q[0],q[1]);return e&&e.key===key});if(q){LU.tab=t;LU.sel=q[0]+q[1];LU.flip=key;break}}}SCR='lineup'}
+function luOpen(back,key){LU.back=back;LU.sw=null;LU.sel=null;LU.flip=null;LU.drag=null;LU.bx=0;LU.msg='';if(key){for(const t of ['O','D','S']){const q=LUF[t].find(q=>{const e=luEnt(q[0],q[1]);return e&&e.key===key});if(q){LU.tab=t;LU.sel=q[0]+q[1];LU.flip=key;break}}}SCR='lineup'}
 function drawPick(){
  bgPlain();const L=schoolList(),RH=22,vis=8,max=Math.max(0,L.length*RH-vis*RH);TS.pk=clamp(TS.pk,0,max);
  btn(4,4,36,14,'BACK',()=>{if(QMP){QMP=false;SCR='qm';return}SCR=TS.pf?'home':TS.back==='lineup'?'lineup':'team';TS.pf=false},{c:'#4a5a4c',tc:'#cfe8cf'});txt(QMP?'QUICK MATCH: PLAY AS WHICH SCHOOL?':'PICK YOUR SCHOOL',W/2,8,'#f2c230',1,'c');txt(L.length+' SCHOOLS · DRAG TO SCROLL',W-8,8,'#7f9a80',1,'r',true);

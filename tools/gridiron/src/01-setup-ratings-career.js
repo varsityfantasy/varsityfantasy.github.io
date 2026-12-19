@@ -46,7 +46,8 @@ const sfx={hit:()=>{beep(90,.14,.08,'sawtooth')},td:()=>{[523,659,784,1046].forE
 let CFG={team:{n:'VARSITY',c1:'#1d4ed8',c2:'#ffffff'},opps:[{n:'RIVALS',c1:'#c8102e',c2:'#ffffff'},{n:'TITANS',c1:'#0b6e4f',c2:'#ffd23f'},{n:'ROYALS',c1:'#5b2a86',c2:'#ffffff'},{n:'COUGARS',c1:'#e07a10',c2:'#101010'}],
  ros:{qb:{n:'J.Walker',o:72},rb:{n:'M.Reyes',o:70},wr:[{n:'D.Mills',o:72},{n:'T.Hart',o:68},{n:'K.Lee',o:66}],te:{n:'C.Price',o:64},k:{n:'A.Cruz',o:65},df:64},real:false,ql:150,lvl:1};
 const LVL=[{n:'ROOKIE',o:58},{n:'PRO',o:78},{n:'VARSITY',o:92}];
-const rosOl=()=>70;/* the offensive line is the same for every team */
+/* owner Dec 18: the line's average rating (an empty spot counts 70) moves blocking: 92 is about 83 here; The Wall coach adds a little */
+const rosOl=()=>{const R=CFG.ros,a=R&&R.olAll;if(!a||!a.length)return 70;const m=a.reduce((t,e)=>t+e.o,0)/a.length;return clamp(70+(m-70)*.6,58,86)*(1+hcB('wall'))};
 
 
 /* ---------- attributes: each is 40 to 99, and a player's four always average his OVR ----------
@@ -153,21 +154,26 @@ function carMod(e){if(!e.key||String(e.key).startsWith('f:'))return;const c=car(
    rating is at least his natural one (`natAt`); trained and drill points only ever add. */
 function buildOk(e,c){if(!c)return false;const ks=AT[grp(e.slot)],n=natAt(e.slot,e.o,e.g,e.s);return ks.every(k=>c[k]>=AMIN&&c[k]<=AMAX&&c[k]>=Math.min(n[k],AMAX))&&ks.reduce((a,k)=>a+c[k],0)<=atTot(e)}
 /* owner Nov 28: OVR follows training and upgrades: his whole attribute total (trained + drill points) plus the facility upgrades, over 4 */
-function ovrOf(r){if(!r||r.walk||!r.key||String(r.key).startsWith('f:'))return Math.round(r?r.o:WALK);const e=r.at?r:{slot:r.slot,o:Math.round(r.o),key:r.key,g:r.g||0,s:r.s||{}},ks=AT[grp(e.slot)],c=car();
+function ovrOf(r){if(r&&SPS.has(r.slot))return Math.round(r.o);if(!r||r.walk||!r.key||String(r.key).startsWith('f:'))return Math.round(r?r.o:WALK);const e=r.at?r:{slot:r.slot,o:Math.round(r.o),key:r.key,g:r.g||0,s:r.s||{}},ks=AT[grp(e.slot)],c=car();
  let fb=0;for(const f of FAC)for(const a of f.a)if(ks.includes(a))fb+=2*(c.fac[f.k]||0);return Math.round(clamp((atTot(e)+fb)/4,AMIN,AMAX))}
 function getAt(e){const tot=atTot(e),ks=AT[grp(e.slot)],c=e.key&&CFG.build[e.key];
  if(c&&buildOk(e,c)){const sum=ks.reduce((a,k)=>a+c[k],0);if(sum<=tot){const v=sum===tot?ks.map(k=>c[k]):fit(ks.map(k=>c[k]),tot),r={};ks.forEach((k,i)=>r[k]=v[i]);return r}}
  const n=natAt(e.slot,e.o,e.g,e.s),sum=ks.reduce((a,k)=>a+n[k],0);if(tot>sum){const v=fit(ks.map(k=>n[k]),tot),r={};ks.forEach((k,i)=>r[k]=v[i]);return r}return n}
 const scAb=n=>String(n||'').replace(' Country Day',' CD').replace(' Academy','').replace(' Catholic',' Cath.').replace('Rancho ','Rch ').replace('Ranch','Rnch').replace(' Canyon',' Cyn').replace(' Christian',' Chr.').slice(0,12);
-function mkEnt(r){const e={slot:r.slot,n:r.n,o:Math.round(r.o),key:r.key||null,g:r.g||0,s:r.s||{},sc:r.sc||''};e.at=getAt(e);e.ov=ovrOf(e);return e}
+function mkEnt(r){const e={slot:r.slot,n:r.n,o:Math.round(r.o),key:r.key||null,g:r.g||0,s:r.s||{},sc:r.sc||''};if(r.sp){e.sp=r.sp;e.cr=r.r}const sp=SPS.has(r.slot);e.at=sp?{}:getAt(e);e.ov=sp?e.o:ovrOf(e);return e}
 /* lineup (owner, Nov 25): you pick who plays. My Team and School: up to 9 active players, any positions (owner Nov 25: same rule for both).
    Each spot on the field takes an active player of that position; extra active players fill other spots on the same side of the ball
    (out of position: -6 OVR, -15 at QB); any spot still open is a walk-on (OVR 50, kicker 45). Stack the defense and it gets better, and so on. */
 /* owner Nov 27: every rostered player is in the school pools, so linemen (OL) and players whose roster lists no position (ATH) sit on the bench too;
    nothing needs them, but either can sub in and play out of position */
-const NEED={QB:1,RB:1,WR:3,TE:1,K:1,DL:4,LB:3,DB:4,OL:0,ATH:0},SORD=['QB','RB','WR','TE','K','DL','LB','DB','OL','ATH'],WALK=50;
-const sideOf=sl=>sl==='K'?'K':(sl==='DL'||sl==='LB'||sl==='DB')?'D':'O';
-function autoKeys(list){const by={};list.forEach(r=>(by[r.slot]=by[r.slot]||[]).push(r));const out=[];SORD.forEach(sl=>(by[sl]||[]).slice().sort((x,y)=>y.o-x.o).slice(0,NEED[sl]).forEach(r=>out.push(r.key)));return out}
+const NEED={QB:1,RB:1,WR:3,TE:1,K:1,DL:4,LB:3,DB:4,OL:0,ATH:0,OT:2,OG:2,C:1,HC:1,KR:1,PR:1},SORD=['QB','RB','WR','TE','K','DL','LB','DB','OL','ATH','OT','OG','C','HC','KR','PR'],WALK=50;
+/* owner Dec 18: eight new lineup spots: 2 OT, 2 OG, 1 C (O-line), head coach, KR, PR. An empty spot is neutral (70), never a penalty. Coach boost size by rarity (%). */
+const SPS=new Set(['OT','OG','C','HC','KR','PR']),NEUT=70,HC_BOOST={c:1,u:1.5,r:2,e:3,l:4,m:5};
+const HC_N={ground:'Ground & Pound',air:'Air Raid',iron:'Iron Curtain',blitz:'Blitz Happy',hawk:'Ballhawk',wall:'The Wall',st:'Special Teams Guru',twomin:'Two-Minute Drill',sling:'Gunslinger',turn:'Turnover Machine',old:'Old School'};
+const hbf=(h,k)=>h&&!h.walk&&h.sp===k?(HC_BOOST[h.cr]||1)/100:0,hcB=k=>hbf(CFG.ros&&CFG.ros.hc,k);
+const sideOf=sl=>SPS.has(sl)?'X':sl==='K'?'K':(sl==='DL'||sl==='LB'||sl==='DB')?'D':'O';
+function autoKeys(list){const by={};list.forEach(r=>(by[r.slot]=by[r.slot]||[]).push(r));const out=[];SORD.forEach(sl=>(by[sl]||[]).slice().sort((x,y)=>y.o-x.o).slice(0,NEED[sl]).forEach(r=>out.push(r.key)));
+ const has=['OT','OG','C'].reduce((n,s)=>n+Math.min((by[s]||[]).length,NEED[s]),0);(by.OL||[]).slice().sort((x,y)=>y.o-x.o).slice(0,Math.max(0,5-has)).forEach(r=>out.push(r.key));return out}
 function buildRoster(list,keys,mod){
  if(!keys)keys=autoKeys(list);const act=[];keys.forEach(k=>{const r=list.find(x=>x.key===k);if(r&&!act.includes(r))act.push(r)});
  const by={},left=[];act.forEach(r=>(by[r.slot]=by[r.slot]||[]).push(r));
@@ -175,22 +181,25 @@ function buildRoster(list,keys,mod){
  const srt=sl=>(by[sl]||[]).slice().sort((x,y)=>y.o-x.o),xRB=srt('RB').length>1?1:0,xTE=srt('TE').length>1?1:0,N=Object.assign({},NEED,{WR:3-xRB-xTE});
  const pick={},ex={rb:null,te:null};SORD.forEach(sl=>{const a=srt(sl);pick[sl]=a.slice(0,N[sl]);left.push(...a.slice(pick[sl].length))});
  if(xRB){ex.rb=srt('RB')[1];left.splice(left.indexOf(ex.rb),1)}if(xTE){ex.te=srt('TE')[1];left.splice(left.indexOf(ex.te),1)}
+ {const ol=left.filter(r=>r.slot==='OL').sort((x,y)=>y.o-x.o);['C','OT','OG'].forEach(sl=>{while(pick[sl].length<N[sl]&&ol.length){const r=ol.shift();left.splice(left.indexOf(r),1);pick[sl].push(Object.assign({},r,{slot:sl}))}})}
  left.sort((x,y)=>y.o-x.o);
  ['DB','LB','DL','WR','TE','RB','QB'].forEach(sl=>{while(pick[sl].length<N[sl]){const i=left.findIndex(r=>sideOf(r.slot)===sideOf(sl));if(i<0)break;const r=left.splice(i,1)[0];pick[sl].push(Object.assign({},r,{slot:sl,o:Math.max(AMIN,r.o-(sl==='QB'?15:6)),oop:r.slot}))}});
- const get=(sl,i0)=>{const a=pick[sl].map(mkEnt);while(a.length<N[sl])a.push(mkEnt({slot:sl,n:FILLN[(i0+a.length)%FILLN.length],o:sl==='K'?45:WALK,key:'f:'+sl+a.length,walk:1}));a.forEach((e,i)=>{if(pick[sl][i]&&pick[sl][i].oop)e.oop=pick[sl][i].oop;if(mod)mod(e)});return a};
- const ros={qb:get('QB',0)[0],rb:get('RB',1)[0],wr:get('WR',2),te:get('TE',5)[0],k:get('K',6)[0],dl:get('DL',1),lb:get('LB',3),db:get('DB',5)};
+ const get=(sl,i0)=>{const a=pick[sl].map(mkEnt);while(a.length<N[sl])a.push(mkEnt({slot:sl,n:FILLN[(i0+a.length)%FILLN.length],o:SPS.has(sl)?NEUT:sl==='K'?45:WALK,key:'f:'+sl+a.length,walk:1}));a.forEach((e,i)=>{if(pick[sl][i]&&pick[sl][i].oop)e.oop=pick[sl][i].oop;if(mod)mod(e)});return a};
+ const ros={qb:get('QB',0)[0],rb:get('RB',1)[0],wr:get('WR',2),te:get('TE',5)[0],k:get('K',6)[0],dl:get('DL',1),lb:get('LB',3),db:get('DB',5),ot:get('OT',0),og:get('OG',1),c:get('C',2)[0],hc:get('HC',3)[0],kr:get('KR',4)[0],pr:get('PR',5)[0]};
+ ros.olAll=[...ros.ot,...ros.og,ros.c];
  if(ex.rb||ex.te){const mk=r=>{const e=mkEnt(r);if(mod)mod(e);return e};
   if(ex.rb){const b=mk(ex.rb);ros.wr.push(ros.te);ros.te=b}
   if(ex.te)ros.wr.push(mk(ex.te));
   ros.twoBack=!!ex.rb}
  const av=(a,w)=>a.reduce((t,e)=>t+AT.DF.reduce((x,k,i)=>x+(w[k]||0)*e.at[k],0),0)/a.length;
  ros.dsub={dl:av(ros.dl,{str:.4,tkl:.35,spd:.25}),lb:av(ros.lb,{tkl:.5,str:.2,spd:.15,sta:.15}),db:av(ros.db,{spd:.45,tkl:.3,sta:.15,str:.1})};
+ {const h=ros.hc,I=hbf(h,'iron'),bl=hbf(h,'blitz'),tu=hbf(h,'turn'),hk=hbf(h,'hawk');ros.dsub.dl*=1+I+bl;ros.dsub.lb*=1+I+tu;ros.dsub.db*=1+I+hk}/* coach: defence specialties lift the matching unit a little */
  ros.df=Math.round(ros.dsub.dl*.3+ros.dsub.lb*.3+ros.dsub.db*.4);return ros}
 /* owner Dec 2: QUICK MATCH = your best possible team (no injuries, no morale) or any school. QMB: use the best lineup; QMP: picking a school for a quick match; QMR: what to put back afterwards */
 let QMB=false,QMP=false,QMR=null;
 const LKEY='vs-vb-lineup';CFG.lu=loadJ(LKEY);
 /* owner Nov 26: every spot on the field can be filled now (7 offense incl. K + 11 defense = 18); it was 9 active players */
-const luCap=()=>18,luId=()=>CFG.mode==='cards'?'cards':'s:'+CFG.school;
+const luCap=()=>26,luId=()=>CFG.mode==='cards'?'cards':'s:'+CFG.school;
 const fullPool=()=>CFG.mode==='cards'?(CFG.pool.length?CFG.pool:demoPool()):schoolPool(CFG.school);
 function defKeys(list){const used=new Set(),out=[];
  ['QB','RB','WR','WR','DL','LB','DB','DB','K'].forEach(sl=>{const r=list.filter(x=>x.slot===sl&&!used.has(x.key)).sort((x,y)=>y.o-x.o)[0];if(r){used.add(r.key);out.push(r.key)}});
@@ -199,9 +208,11 @@ function defKeys(list){const used=new Set(),out=[];
 /* owner Dec 7: the saved lineup must survive reopening. It used to be pruned IN MEMORY against whatever pool was loaded, and the game runs once
    before the app sends your cards (demo pool), so every saved card was dropped and you got walk-ons. Now the saved list is never changed here:
    cards you don't have right now are skipped, and only their spots are refilled with your best unused players (defKeys order: QB first). */
-function curLineup(){const list=fullPool(),id=luId(),sv=CFG.lu[id];if(!Array.isArray(sv))return defKeys(list);
+function curLineup(){const list=fullPool(),id=luId(),sv=CFG.lu[id];if(!Array.isArray(sv))return defKeys(list);const sl=new Map(list.map(r=>[r.key,r.slot])),isL=x=>{const s=sl.get(x);return SPS.has(s)||s==='OL'};
  const has=new Set(list.map(r=>r.key)),k=[...new Set(sv)].filter(x=>has.has(x)).slice(0,luCap()),want=Math.min(luCap(),sv.length);
- if(k.length<want)for(const x of defKeys(list)){if(k.length>=want)break;if(!k.includes(x))k.push(x)}return k}
+ if(k.length<want)for(const x of defKeys(list)){if(k.length>=want)break;if(!k.includes(x))k.push(x)}
+ /* an older saved lineup has none of the new line/coach/returner spots: fill them with your best (in memory only, like the refill above) */
+ if(!k.some(isL))autoKeys(list).forEach(x=>{if(isL(x)&&!k.includes(x)&&k.length<luCap())k.push(x)});return k}
 function setLineup(k){CFG.lu[luId()]=k.slice(0,luCap());saveJ(LKEY,CFG.lu);applyTeam()}
 const schoolList=()=>VBD?Object.keys(VBD.schools):[];
 const schoolPool=sc=>{const d=VBD&&VBD.schools[sc];return d?d.r.map(x=>({slot:x[0],n:x[1],o:x[2],g:x[3],s:x[4],sc,key:'s:'+sc+'|'+x[0]+'|'+x[1]})):[]};

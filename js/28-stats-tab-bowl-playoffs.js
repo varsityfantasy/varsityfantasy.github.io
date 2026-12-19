@@ -80,7 +80,7 @@ function t2VsTeam(n,cl,q){const u=n&&logoFor(n),c=n&&schCol(n)||cl,nm=String(n||
 /* owner Dec 8: the Bowl card is the matchup on a field (your school vs the next opponent), each side's team OVR, and your record. No explanation text.
    Team = open Bowl season > the Bowl's picked school > profile school > Carlsbad (the Bowl's own default). OVR = average of the 18 best players, like the Bowl's TEAM OVR. */
 const T2POS=['QB','RB','WR','TE','K','DEF'];
-function t2Ovr(sc,cards){try{let a;if(cards){a=vbRoster().pool.map(r=>r.o)}else{if(!sc)return 0;a=players().filter(p=>p&&p.school===sc&&T2POS.includes(p.pos)).map(p=>ovrOf(p.key)||0).filter(Boolean)}
+function t2Ovr(sc,cards){try{let a;if(cards){a=vbRoster().pool.filter(r=>!['HC','KR','PR'].includes(r.slot)).map(r=>r.o)}else{if(!sc)return 0;a=players().filter(p=>p&&p.school===sc&&T2POS.includes(p.pos)).map(p=>ovrOf(p.key)||0).filter(Boolean)}
   if(a.length<9)return 0;a.sort((x,y)=>y-x);a=a.slice(0,18);return Math.round(a.reduce((x,y)=>x+y,0)/a.length)}catch(_){return 0}}
 function t2Bowl(){const r=vbRec(),s=vbSeason();let cf={};try{cf=JSON.parse(localStorage.getItem('vs-vb-cfg')||'{}')||{}}catch(_){}
   const me=(myProfile()||{}).school||'',cards=s?s.team==='':cf.mode==='cards',tm=s?(s.team||cf.cardSchool||me):(cf.mode==='school'&&cf.school)||me||'Carlsbad';

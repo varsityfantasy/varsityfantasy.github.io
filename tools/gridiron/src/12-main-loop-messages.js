@@ -198,7 +198,7 @@ const viOvr=P=>{const a=P.map(p=>p.o).sort((x,y)=>y-x).slice(0,11);return a.leng
 function viWeek(){try{if(G.playoff)return 'Playoffs';if(G.ssn&&typeof ssIdx==='function')return 'Week '+(ssIdx()+1)}catch(_){}return G.vs||NETV.opp?'1 v 1':'Quick Match'}
 function viCol(t){try{const Ap=viApp(),J=Ap&&Ap.eval('typeof JER_COL!=="undefined"?JER_COL:null'),c=J&&J[t.lg];if(c&&/^#[0-9a-f]{6}$/i.test(c[0]))return Object.assign({},t,{e:c[0]})}catch(_){}return t}   /* inside the app: the same team colour as the prop jerseys (Cathedral red) */
 function viStart(){const D=VI.d,v=VI.v,HI=G.home===0?1:0,T=viCol(TEAMS[HI]),A=viCol(TEAMS[1-HI]),lg=t=>{const k=lgKey(t.lg);return k&&VBD&&VBD.logos[k]||''};
- const O=G.opp||{},P=[fullPool(),O.tp&&O.tp.length?O.tp:(O.s?schoolPool(O.s):[])].map(viMap),PH=P[HI],PA=P[1-HI],OV=[viOvr(P[0]),Math.round(O.ov||viOvr(P[1]))];   /* 1v1: the friend's 3 best come with their hello */
+ const O=G.opp||{},P=[fullPool().filter(r=>!SPS.has(r.slot)),O.tp&&O.tp.length?O.tp:(O.s?schoolPool(O.s):[])].map(viMap),PH=P[HI],PA=P[1-HI],OV=[viOvr(P[0]),Math.round(O.ov||viOvr(P[1]))];   /* 1v1: the friend's 3 best come with their hello */
  const wrap=document.createElement('div');wrap.style.cssText='position:fixed;inset:0;background:#000;z-index:50;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none';
  const st=document.createElement('div');st.style.cssText=`position:absolute;left:50%;top:50%;width:${D.w}px;height:${D.h}px;overflow:hidden;transform-origin:center`;
  const fit=()=>{st.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/D.w,innerHeight/D.h)})`};fit();wrap.fit=fit;addEventListener('resize',fit);
@@ -281,7 +281,7 @@ function vbFix(who){if(!who)return;let done={};try{done=JSON.parse(localStorage.
  if(ch){try{localStorage.setItem('vs-vb-fix',JSON.stringify(done))}catch(_){}applyTeam()}}
 /* ---------- messages from the app ---------- */
 addEventListener('message',e=>{const d=e.data;if(!d||!d.vb)return;
- if(d.vb==='init'){ADMIN=!!d.admin;try{vbFix(d.who)}catch(_){}if(d.team)CFG.cardTeam=d.team;if(d.school)CFG.cardSchool=d.school;if(Array.isArray(d.pool)&&d.pool.length){CFG.pool=d.pool.filter(x=>x&&x.slot&&x.n).map(x=>({slot:x.slot,n:x.n,o:+x.o||55,g:+x.g||0,s:x.s||{},sc:x.sc||'',key:x.key}));CFG.real=true;
+ if(d.vb==='init'){ADMIN=!!d.admin;try{vbFix(d.who)}catch(_){}if(d.team)CFG.cardTeam=d.team;if(d.school)CFG.cardSchool=d.school;if(Array.isArray(d.pool)&&d.pool.length){CFG.pool=d.pool.filter(x=>x&&x.slot&&x.n).map(x=>({slot:x.slot,n:x.n,o:+x.o||55,g:+x.g||0,s:x.s||{},sc:x.sc||'',key:x.key,sp:x.sp,r:x.r}));CFG.real=true;
    if(!CFG.chosen)CFG.mode='cards'}
   if(!VBD&&d.opps&&d.opps.length)CFG.opps=d.opps;
   applyTeam()}});

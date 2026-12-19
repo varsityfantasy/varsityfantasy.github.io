@@ -1,5 +1,12 @@
 /* ---------- play setup ---------- */
 /* owner Nov 28: line tightened (17 px apart, was 24) so receivers have room; TE, slot and DL moved to match */
+/* owner Dec 18: head coach specialties on offense are small speed / accuracy nudges (size = HC_BOOST by rarity); defence ones are in buildRoster, The Wall in rosOl */
+function hcApply(S,pl){if(pl.k==='ret')return;let m;
+ if(m=hcB('ground'))P.rb.spd*=1+m;
+ if(m=hcB('air'))P.rc.forEach(r=>{if(r.key!=='rb')r.spd*=1+m});
+ if(m=hcB('sling'))P.qb.q.acc=Math.min(1,P.qb.q.acc*(1+m));
+ if(m=hcB('old'))P.rb.q.str=Math.min(1,P.rb.q.str*(1+m));
+ if((m=hcB('twomin'))&&G.clock<=CFG.ql/6&&(G.q===2||G.q>=4))P.off.forEach(p=>{if(p.spd)p.spd*=1+m})}
 function setupPlay(pl){
  G.tags={};G.slow=0;   /* owner Nov 26: tags you tapped on show for this play only; the next play goes back to the default (85+) */
  const los=G.los,R=CFG.ros,dO=G.oppO,S={pl,t:0,thrown:false,carrier:null,ball:null,done:false,qbRan:false,rush:false,blitz:false,hoT:pl.draw?.55:.3,handed:false,pressure:0,land:null,res:null,end:0,flo:0};
@@ -42,6 +49,7 @@ function setupPlay(pl){
  else{cb0.man=P.wr0;cb1.man=P.wr1;s0.man=P.wr2;LB[0].man=P.te;LB[2].man=P.rb;Z(s1,110,CY);Z(LB[1],46,CY)}
  const mans=[cb0,cb1,s0,s1,...LB].filter(d=>d.man);mans.forEach(d=>{d.cush=rnd(6,12)*S.dp.cu});mans.sort(()=>Math.random()-.5);/* one blown assignment: always on ROOKIE, rarer the smarter the defense */if(Math.random()<S.dp.late)mans.slice(0,1).forEach(d=>{d.cush=rnd(18,28);d.spd*=.85;d.late=1});
  P.def=[...P.dl,...P.lb,...P.cb,...P.s];P.off=[P.qb,...P.ol,...P.rc];P.all=[...P.off,...P.def];
+ hcApply(S,pl);
  const olA=A(olo);
  P.dl.forEach(d=>{d.fr=Math.max(2.3,(2.7+3.0*olA-.8*d.a)*1.1+rnd(-.9,1.4))});
  /* owner Nov 28: in a drawn play, every extra blocker gives the QB about .4 s more */
@@ -65,8 +73,9 @@ function setupPlay(pl){
 function startReturn(r){
  setupPlay({k:'ret',n:'RETURN',r:{}});const S=G.pl,cx=EZ+r.yl*YD;S.ret=r;S.snapT=.6;S.t=0;G.camOpp=0;
  /* owner Nov 26: your chosen kick returner (an RB, TE or WR in the lineup) takes the kick; whoever it is swaps places with the RB */
- {const kr=car().kr,t=kr&&P.rb.ekey!==kr&&[P.te,P.wr0,P.wr1,P.wr2].find(p=>p&&p.ekey===kr);if(t)['name','o','a','q','ekey','real','skin'].forEach(f=>{const v=P.rb[f];P.rb[f]=t[f];t[f]=v})}
- const rb=P.rb;rb.x=rb.x0=cx;rb.y=rb.y0=CY;rb.f=1;rb.vx=rb.vy=0;rb.ball=true;rb.manual=false;rb.rt=[];rb.ri=0;rb.spd=(64+32*rb.q.spd)*SPD;S.carrier=rb;S.catchX=undefined;
+ /* owner Dec 18: the KR spot (kicks) or PR spot (punts) takes it back; his rating sets his speed and tackle breaking. A returner already on the field swaps places with the RB */
+ {const e=r.k==='kick'?CFG.ros.kr:CFG.ros.pr;if(e&&!e.walk&&e.key){const bk=String(e.key).replace(/^(kr|pr):/,''),t=[P.rb,P.te,P.wr0,P.wr1,P.wr2].find(p=>p&&p.ekey===bk);if(t&&t!==P.rb)['name','o','a','q','ekey','real','skin'].forEach(f=>{const v=P.rb[f];P.rb[f]=t[f];t[f]=v});P.rb.name=e.n;P.rb.o=e.o;P.rb.ekey=bk;P.rb.real=true;setQ(P.rb,{slot:'RB',o:e.o,key:bk,n:e.n})}}
+ const rb=P.rb;rb.x=rb.x0=cx;rb.y=rb.y0=CY;rb.f=1;rb.vx=rb.vy=0;rb.ball=true;rb.manual=false;rb.rt=[];rb.ri=0;rb.spd=(64+32*rb.q.spd)*SPD*(1+hcB('st'));S.carrier=rb;S.catchX=undefined;
  const bl=[...P.ol,P.qb,P.te,P.wr0,P.wr1,P.wr2];S.bl=bl;
  bl.forEach((b,i)=>{const front=i<5,k=front?i:i-5;b.x=b.x0=cx+(front?150:96)+rnd(-8,8);b.y=b.y0=clamp(FH*(k+.5)/5+rnd(-10,10),10,FH-10);b.f=1;b.vx=b.vy=0;b.eng=null;b.tg=null;b.dead=0;b.et=0;b.spd=72*SPD});
  const ys=P.def.map((d,i)=>FH*(i+.5)/P.def.length).sort(()=>Math.random()-.5);

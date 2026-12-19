@@ -58,7 +58,8 @@ const sfx={hit:()=>{beep(90,.14,.08,'sawtooth')},td:()=>{[523,659,784,1046].forE
 let CFG={team:{n:'VARSITY',c1:'#1d4ed8',c2:'#ffffff'},opps:[{n:'RIVALS',c1:'#c8102e',c2:'#ffffff'},{n:'TITANS',c1:'#0b6e4f',c2:'#ffd23f'},{n:'ROYALS',c1:'#5b2a86',c2:'#ffffff'},{n:'COUGARS',c1:'#e07a10',c2:'#101010'}],
  ros:{qb:{n:'J.Walker',o:72},rb:{n:'M.Reyes',o:70},wr:[{n:'D.Mills',o:72},{n:'T.Hart',o:68},{n:'K.Lee',o:66}],te:{n:'C.Price',o:64},k:{n:'A.Cruz',o:65},df:64},real:false,ql:150,lvl:1};
 const LVL=[{n:'ROOKIE',o:58},{n:'PRO',o:78},{n:'VARSITY',o:92}];
-const rosOl=()=>70;/* the offensive line is the same for every team */
+/* owner Dec 18: the line's average rating (an empty spot counts 70) moves blocking: 92 is about 83 here; The Wall coach adds a little */
+const rosOl=()=>{const R=CFG.ros,a=R&&R.olAll;if(!a||!a.length)return 70;const m=a.reduce((t,e)=>t+e.o,0)/a.length;return clamp(70+(m-70)*.6,58,86)*(1+hcB('wall'))};
 
 
 /* ---------- attributes: each is 40 to 99, and a player's four always average his OVR ----------
@@ -165,21 +166,26 @@ function carMod(e){if(!e.key||String(e.key).startsWith('f:'))return;const c=car(
    rating is at least his natural one (`natAt`); trained and drill points only ever add. */
 function buildOk(e,c){if(!c)return false;const ks=AT[grp(e.slot)],n=natAt(e.slot,e.o,e.g,e.s);return ks.every(k=>c[k]>=AMIN&&c[k]<=AMAX&&c[k]>=Math.min(n[k],AMAX))&&ks.reduce((a,k)=>a+c[k],0)<=atTot(e)}
 /* owner Nov 28: OVR follows training and upgrades: his whole attribute total (trained + drill points) plus the facility upgrades, over 4 */
-function ovrOf(r){if(!r||r.walk||!r.key||String(r.key).startsWith('f:'))return Math.round(r?r.o:WALK);const e=r.at?r:{slot:r.slot,o:Math.round(r.o),key:r.key,g:r.g||0,s:r.s||{}},ks=AT[grp(e.slot)],c=car();
+function ovrOf(r){if(r&&SPS.has(r.slot))return Math.round(r.o);if(!r||r.walk||!r.key||String(r.key).startsWith('f:'))return Math.round(r?r.o:WALK);const e=r.at?r:{slot:r.slot,o:Math.round(r.o),key:r.key,g:r.g||0,s:r.s||{}},ks=AT[grp(e.slot)],c=car();
  let fb=0;for(const f of FAC)for(const a of f.a)if(ks.includes(a))fb+=2*(c.fac[f.k]||0);return Math.round(clamp((atTot(e)+fb)/4,AMIN,AMAX))}
 function getAt(e){const tot=atTot(e),ks=AT[grp(e.slot)],c=e.key&&CFG.build[e.key];
  if(c&&buildOk(e,c)){const sum=ks.reduce((a,k)=>a+c[k],0);if(sum<=tot){const v=sum===tot?ks.map(k=>c[k]):fit(ks.map(k=>c[k]),tot),r={};ks.forEach((k,i)=>r[k]=v[i]);return r}}
  const n=natAt(e.slot,e.o,e.g,e.s),sum=ks.reduce((a,k)=>a+n[k],0);if(tot>sum){const v=fit(ks.map(k=>n[k]),tot),r={};ks.forEach((k,i)=>r[k]=v[i]);return r}return n}
 const scAb=n=>String(n||'').replace(' Country Day',' CD').replace(' Academy','').replace(' Catholic',' Cath.').replace('Rancho ','Rch ').replace('Ranch','Rnch').replace(' Canyon',' Cyn').replace(' Christian',' Chr.').slice(0,12);
-function mkEnt(r){const e={slot:r.slot,n:r.n,o:Math.round(r.o),key:r.key||null,g:r.g||0,s:r.s||{},sc:r.sc||''};e.at=getAt(e);e.ov=ovrOf(e);return e}
+function mkEnt(r){const e={slot:r.slot,n:r.n,o:Math.round(r.o),key:r.key||null,g:r.g||0,s:r.s||{},sc:r.sc||''};if(r.sp){e.sp=r.sp;e.cr=r.r}const sp=SPS.has(r.slot);e.at=sp?{}:getAt(e);e.ov=sp?e.o:ovrOf(e);return e}
 /* lineup (owner, Nov 25): you pick who plays. My Team and School: up to 9 active players, any positions (owner Nov 25: same rule for both).
    Each spot on the field takes an active player of that position; extra active players fill other spots on the same side of the ball
    (out of position: -6 OVR, -15 at QB); any spot still open is a walk-on (OVR 50, kicker 45). Stack the defense and it gets better, and so on. */
 /* owner Nov 27: every rostered player is in the school pools, so linemen (OL) and players whose roster lists no position (ATH) sit on the bench too;
    nothing needs them, but either can sub in and play out of position */
-const NEED={QB:1,RB:1,WR:3,TE:1,K:1,DL:4,LB:3,DB:4,OL:0,ATH:0},SORD=['QB','RB','WR','TE','K','DL','LB','DB','OL','ATH'],WALK=50;
-const sideOf=sl=>sl==='K'?'K':(sl==='DL'||sl==='LB'||sl==='DB')?'D':'O';
-function autoKeys(list){const by={};list.forEach(r=>(by[r.slot]=by[r.slot]||[]).push(r));const out=[];SORD.forEach(sl=>(by[sl]||[]).slice().sort((x,y)=>y.o-x.o).slice(0,NEED[sl]).forEach(r=>out.push(r.key)));return out}
+const NEED={QB:1,RB:1,WR:3,TE:1,K:1,DL:4,LB:3,DB:4,OL:0,ATH:0,OT:2,OG:2,C:1,HC:1,KR:1,PR:1},SORD=['QB','RB','WR','TE','K','DL','LB','DB','OL','ATH','OT','OG','C','HC','KR','PR'],WALK=50;
+/* owner Dec 18: eight new lineup spots: 2 OT, 2 OG, 1 C (O-line), head coach, KR, PR. An empty spot is neutral (70), never a penalty. Coach boost size by rarity (%). */
+const SPS=new Set(['OT','OG','C','HC','KR','PR']),NEUT=70,HC_BOOST={c:1,u:1.5,r:2,e:3,l:4,m:5};
+const HC_N={ground:'Ground & Pound',air:'Air Raid',iron:'Iron Curtain',blitz:'Blitz Happy',hawk:'Ballhawk',wall:'The Wall',st:'Special Teams Guru',twomin:'Two-Minute Drill',sling:'Gunslinger',turn:'Turnover Machine',old:'Old School'};
+const hbf=(h,k)=>h&&!h.walk&&h.sp===k?(HC_BOOST[h.cr]||1)/100:0,hcB=k=>hbf(CFG.ros&&CFG.ros.hc,k);
+const sideOf=sl=>SPS.has(sl)?'X':sl==='K'?'K':(sl==='DL'||sl==='LB'||sl==='DB')?'D':'O';
+function autoKeys(list){const by={};list.forEach(r=>(by[r.slot]=by[r.slot]||[]).push(r));const out=[];SORD.forEach(sl=>(by[sl]||[]).slice().sort((x,y)=>y.o-x.o).slice(0,NEED[sl]).forEach(r=>out.push(r.key)));
+ const has=['OT','OG','C'].reduce((n,s)=>n+Math.min((by[s]||[]).length,NEED[s]),0);(by.OL||[]).slice().sort((x,y)=>y.o-x.o).slice(0,Math.max(0,5-has)).forEach(r=>out.push(r.key));return out}
 function buildRoster(list,keys,mod){
  if(!keys)keys=autoKeys(list);const act=[];keys.forEach(k=>{const r=list.find(x=>x.key===k);if(r&&!act.includes(r))act.push(r)});
  const by={},left=[];act.forEach(r=>(by[r.slot]=by[r.slot]||[]).push(r));
@@ -187,22 +193,25 @@ function buildRoster(list,keys,mod){
  const srt=sl=>(by[sl]||[]).slice().sort((x,y)=>y.o-x.o),xRB=srt('RB').length>1?1:0,xTE=srt('TE').length>1?1:0,N=Object.assign({},NEED,{WR:3-xRB-xTE});
  const pick={},ex={rb:null,te:null};SORD.forEach(sl=>{const a=srt(sl);pick[sl]=a.slice(0,N[sl]);left.push(...a.slice(pick[sl].length))});
  if(xRB){ex.rb=srt('RB')[1];left.splice(left.indexOf(ex.rb),1)}if(xTE){ex.te=srt('TE')[1];left.splice(left.indexOf(ex.te),1)}
+ {const ol=left.filter(r=>r.slot==='OL').sort((x,y)=>y.o-x.o);['C','OT','OG'].forEach(sl=>{while(pick[sl].length<N[sl]&&ol.length){const r=ol.shift();left.splice(left.indexOf(r),1);pick[sl].push(Object.assign({},r,{slot:sl}))}})}
  left.sort((x,y)=>y.o-x.o);
  ['DB','LB','DL','WR','TE','RB','QB'].forEach(sl=>{while(pick[sl].length<N[sl]){const i=left.findIndex(r=>sideOf(r.slot)===sideOf(sl));if(i<0)break;const r=left.splice(i,1)[0];pick[sl].push(Object.assign({},r,{slot:sl,o:Math.max(AMIN,r.o-(sl==='QB'?15:6)),oop:r.slot}))}});
- const get=(sl,i0)=>{const a=pick[sl].map(mkEnt);while(a.length<N[sl])a.push(mkEnt({slot:sl,n:FILLN[(i0+a.length)%FILLN.length],o:sl==='K'?45:WALK,key:'f:'+sl+a.length,walk:1}));a.forEach((e,i)=>{if(pick[sl][i]&&pick[sl][i].oop)e.oop=pick[sl][i].oop;if(mod)mod(e)});return a};
- const ros={qb:get('QB',0)[0],rb:get('RB',1)[0],wr:get('WR',2),te:get('TE',5)[0],k:get('K',6)[0],dl:get('DL',1),lb:get('LB',3),db:get('DB',5)};
+ const get=(sl,i0)=>{const a=pick[sl].map(mkEnt);while(a.length<N[sl])a.push(mkEnt({slot:sl,n:FILLN[(i0+a.length)%FILLN.length],o:SPS.has(sl)?NEUT:sl==='K'?45:WALK,key:'f:'+sl+a.length,walk:1}));a.forEach((e,i)=>{if(pick[sl][i]&&pick[sl][i].oop)e.oop=pick[sl][i].oop;if(mod)mod(e)});return a};
+ const ros={qb:get('QB',0)[0],rb:get('RB',1)[0],wr:get('WR',2),te:get('TE',5)[0],k:get('K',6)[0],dl:get('DL',1),lb:get('LB',3),db:get('DB',5),ot:get('OT',0),og:get('OG',1),c:get('C',2)[0],hc:get('HC',3)[0],kr:get('KR',4)[0],pr:get('PR',5)[0]};
+ ros.olAll=[...ros.ot,...ros.og,ros.c];
  if(ex.rb||ex.te){const mk=r=>{const e=mkEnt(r);if(mod)mod(e);return e};
   if(ex.rb){const b=mk(ex.rb);ros.wr.push(ros.te);ros.te=b}
   if(ex.te)ros.wr.push(mk(ex.te));
   ros.twoBack=!!ex.rb}
  const av=(a,w)=>a.reduce((t,e)=>t+AT.DF.reduce((x,k,i)=>x+(w[k]||0)*e.at[k],0),0)/a.length;
  ros.dsub={dl:av(ros.dl,{str:.4,tkl:.35,spd:.25}),lb:av(ros.lb,{tkl:.5,str:.2,spd:.15,sta:.15}),db:av(ros.db,{spd:.45,tkl:.3,sta:.15,str:.1})};
+ {const h=ros.hc,I=hbf(h,'iron'),bl=hbf(h,'blitz'),tu=hbf(h,'turn'),hk=hbf(h,'hawk');ros.dsub.dl*=1+I+bl;ros.dsub.lb*=1+I+tu;ros.dsub.db*=1+I+hk}/* coach: defence specialties lift the matching unit a little */
  ros.df=Math.round(ros.dsub.dl*.3+ros.dsub.lb*.3+ros.dsub.db*.4);return ros}
 /* owner Dec 2: QUICK MATCH = your best possible team (no injuries, no morale) or any school. QMB: use the best lineup; QMP: picking a school for a quick match; QMR: what to put back afterwards */
 let QMB=false,QMP=false,QMR=null;
 const LKEY='vs-vb-lineup';CFG.lu=loadJ(LKEY);
 /* owner Nov 26: every spot on the field can be filled now (7 offense incl. K + 11 defense = 18); it was 9 active players */
-const luCap=()=>18,luId=()=>CFG.mode==='cards'?'cards':'s:'+CFG.school;
+const luCap=()=>26,luId=()=>CFG.mode==='cards'?'cards':'s:'+CFG.school;
 const fullPool=()=>CFG.mode==='cards'?(CFG.pool.length?CFG.pool:demoPool()):schoolPool(CFG.school);
 function defKeys(list){const used=new Set(),out=[];
  ['QB','RB','WR','WR','DL','LB','DB','DB','K'].forEach(sl=>{const r=list.filter(x=>x.slot===sl&&!used.has(x.key)).sort((x,y)=>y.o-x.o)[0];if(r){used.add(r.key);out.push(r.key)}});
@@ -211,9 +220,11 @@ function defKeys(list){const used=new Set(),out=[];
 /* owner Dec 7: the saved lineup must survive reopening. It used to be pruned IN MEMORY against whatever pool was loaded, and the game runs once
    before the app sends your cards (demo pool), so every saved card was dropped and you got walk-ons. Now the saved list is never changed here:
    cards you don't have right now are skipped, and only their spots are refilled with your best unused players (defKeys order: QB first). */
-function curLineup(){const list=fullPool(),id=luId(),sv=CFG.lu[id];if(!Array.isArray(sv))return defKeys(list);
+function curLineup(){const list=fullPool(),id=luId(),sv=CFG.lu[id];if(!Array.isArray(sv))return defKeys(list);const sl=new Map(list.map(r=>[r.key,r.slot])),isL=x=>{const s=sl.get(x);return SPS.has(s)||s==='OL'};
  const has=new Set(list.map(r=>r.key)),k=[...new Set(sv)].filter(x=>has.has(x)).slice(0,luCap()),want=Math.min(luCap(),sv.length);
- if(k.length<want)for(const x of defKeys(list)){if(k.length>=want)break;if(!k.includes(x))k.push(x)}return k}
+ if(k.length<want)for(const x of defKeys(list)){if(k.length>=want)break;if(!k.includes(x))k.push(x)}
+ /* an older saved lineup has none of the new line/coach/returner spots: fill them with your best (in memory only, like the refill above) */
+ if(!k.some(isL))autoKeys(list).forEach(x=>{if(isL(x)&&!k.includes(x)&&k.length<luCap())k.push(x)});return k}
 function setLineup(k){CFG.lu[luId()]=k.slice(0,luCap());saveJ(LKEY,CFG.lu);applyTeam()}
 const schoolList=()=>VBD?Object.keys(VBD.schools):[];
 const schoolPool=sc=>{const d=VBD&&VBD.schools[sc];return d?d.r.map(x=>({slot:x[0],n:x[1],o:x[2],g:x[3],s:x[4],sc,key:'s:'+sc+'|'+x[0]+'|'+x[1]})):[]};
@@ -949,6 +960,13 @@ const covOn=()=>SET.cov!==false;/* Settings: SHOW THEIR COVERAGE */
 /*@file src/04-play-setup-returns-moves.js*/
 /* ---------- play setup ---------- */
 /* owner Nov 28: line tightened (17 px apart, was 24) so receivers have room; TE, slot and DL moved to match */
+/* owner Dec 18: head coach specialties on offense are small speed / accuracy nudges (size = HC_BOOST by rarity); defence ones are in buildRoster, The Wall in rosOl */
+function hcApply(S,pl){if(pl.k==='ret')return;let m;
+ if(m=hcB('ground'))P.rb.spd*=1+m;
+ if(m=hcB('air'))P.rc.forEach(r=>{if(r.key!=='rb')r.spd*=1+m});
+ if(m=hcB('sling'))P.qb.q.acc=Math.min(1,P.qb.q.acc*(1+m));
+ if(m=hcB('old'))P.rb.q.str=Math.min(1,P.rb.q.str*(1+m));
+ if((m=hcB('twomin'))&&G.clock<=CFG.ql/6&&(G.q===2||G.q>=4))P.off.forEach(p=>{if(p.spd)p.spd*=1+m})}
 function setupPlay(pl){
  G.tags={};G.slow=0;   /* owner Nov 26: tags you tapped on show for this play only; the next play goes back to the default (85+) */
  const los=G.los,R=CFG.ros,dO=G.oppO,S={pl,t:0,thrown:false,carrier:null,ball:null,done:false,qbRan:false,rush:false,blitz:false,hoT:pl.draw?.55:.3,handed:false,pressure:0,land:null,res:null,end:0,flo:0};
@@ -991,6 +1009,7 @@ function setupPlay(pl){
  else{cb0.man=P.wr0;cb1.man=P.wr1;s0.man=P.wr2;LB[0].man=P.te;LB[2].man=P.rb;Z(s1,110,CY);Z(LB[1],46,CY)}
  const mans=[cb0,cb1,s0,s1,...LB].filter(d=>d.man);mans.forEach(d=>{d.cush=rnd(6,12)*S.dp.cu});mans.sort(()=>Math.random()-.5);/* one blown assignment: always on ROOKIE, rarer the smarter the defense */if(Math.random()<S.dp.late)mans.slice(0,1).forEach(d=>{d.cush=rnd(18,28);d.spd*=.85;d.late=1});
  P.def=[...P.dl,...P.lb,...P.cb,...P.s];P.off=[P.qb,...P.ol,...P.rc];P.all=[...P.off,...P.def];
+ hcApply(S,pl);
  const olA=A(olo);
  P.dl.forEach(d=>{d.fr=Math.max(2.3,(2.7+3.0*olA-.8*d.a)*1.1+rnd(-.9,1.4))});
  /* owner Nov 28: in a drawn play, every extra blocker gives the QB about .4 s more */
@@ -1014,8 +1033,9 @@ function setupPlay(pl){
 function startReturn(r){
  setupPlay({k:'ret',n:'RETURN',r:{}});const S=G.pl,cx=EZ+r.yl*YD;S.ret=r;S.snapT=.6;S.t=0;G.camOpp=0;
  /* owner Nov 26: your chosen kick returner (an RB, TE or WR in the lineup) takes the kick; whoever it is swaps places with the RB */
- {const kr=car().kr,t=kr&&P.rb.ekey!==kr&&[P.te,P.wr0,P.wr1,P.wr2].find(p=>p&&p.ekey===kr);if(t)['name','o','a','q','ekey','real','skin'].forEach(f=>{const v=P.rb[f];P.rb[f]=t[f];t[f]=v})}
- const rb=P.rb;rb.x=rb.x0=cx;rb.y=rb.y0=CY;rb.f=1;rb.vx=rb.vy=0;rb.ball=true;rb.manual=false;rb.rt=[];rb.ri=0;rb.spd=(64+32*rb.q.spd)*SPD;S.carrier=rb;S.catchX=undefined;
+ /* owner Dec 18: the KR spot (kicks) or PR spot (punts) takes it back; his rating sets his speed and tackle breaking. A returner already on the field swaps places with the RB */
+ {const e=r.k==='kick'?CFG.ros.kr:CFG.ros.pr;if(e&&!e.walk&&e.key){const bk=String(e.key).replace(/^(kr|pr):/,''),t=[P.rb,P.te,P.wr0,P.wr1,P.wr2].find(p=>p&&p.ekey===bk);if(t&&t!==P.rb)['name','o','a','q','ekey','real','skin'].forEach(f=>{const v=P.rb[f];P.rb[f]=t[f];t[f]=v});P.rb.name=e.n;P.rb.o=e.o;P.rb.ekey=bk;P.rb.real=true;setQ(P.rb,{slot:'RB',o:e.o,key:bk,n:e.n})}}
+ const rb=P.rb;rb.x=rb.x0=cx;rb.y=rb.y0=CY;rb.f=1;rb.vx=rb.vy=0;rb.ball=true;rb.manual=false;rb.rt=[];rb.ri=0;rb.spd=(64+32*rb.q.spd)*SPD*(1+hcB('st'));S.carrier=rb;S.catchX=undefined;
  const bl=[...P.ol,P.qb,P.te,P.wr0,P.wr1,P.wr2];S.bl=bl;
  bl.forEach((b,i)=>{const front=i<5,k=front?i:i-5;b.x=b.x0=cx+(front?150:96)+rnd(-8,8);b.y=b.y0=clamp(FH*(k+.5)/5+rnd(-10,10),10,FH-10);b.f=1;b.vx=b.vy=0;b.eng=null;b.tg=null;b.dead=0;b.et=0;b.spd=72*SPD});
  const ys=P.def.map((d,i)=>FH*(i+.5)/P.def.length).sort(()=>Math.random()-.5);
@@ -2137,12 +2157,12 @@ function homeHtml(){
  else{const live=SS&&SS.sl&&!SS.done&&SS.res.some(r=>!r.bye),over=SS&&SS.done,nx=!over&&SS&&SS.sl?SS.sl.findIndex((q,i)=>i>=SS.res.length&&!q.bye):-1,opp=nx>=0?SS.sl[nx].o:null,fresh=!SS||!SS.sl||(!SS.res.some(r=>!r.bye)&&!SS.lk);
   const go=SS&&SS.done&&SS.wd&&SS.wd.nx?'Offseason':live?'Continue season':over?'New season':'Start season';
   h+=head(sch?(CFG.school||'My school'):'My team · '+(SS&&SS.wd?SS.wd.yr:'')+' season',sch?{html:'<span class="chg" data-a="chg">Change school</span>'}:live?'Week '+(nx+1)+' of '+SS.reg:'New season');
-  const mp=hmPos(fullPool()),op=opp?hmPos(schoolPool(opp.s||opp.n)):null;
+  const mp=hmPos(fullPool().filter(r=>!SPS.has(r.slot))),op=opp?hmPos(schoolPool(opp.s||opp.n)):null;
   h+=`<div class="vs">${hmTeam(tm.n||'My team',tm.s,(live?SS.sl[nx]&&SS.sl[nx].h===false?'Away · ':'Home · ':'')+(live?ssWins()+'-'+ssLoss():'OVR '+ovr))}<div class="mid"><div class="ov"><b>${ovr}</b><span>Team OVR</span><b>${opp?Math.round(opp.ov||0):'--'}</b></div>${op?hmBars(mp,op):''}</div>${opp?hmTeam(opp.n,opp.s||opp.n,'OVR '+Math.round(opp.ov||0)):hmTeam(over?(SS.champ?'Champions':'Season over'):'First opponent',null,'',1)}</div>`+hmRoad()+(fresh?chips:'')+cta('season',go,null,sch?'':'<div class="sc" data-a="lineup">Lineup</div>')}
  return h+'</div></div>'}
 let LTU='Offense';
-const LT_ROWS={Offense:[['OL','TE','WR','ATH'],['QB'],['RB']],Defense:[['DL'],['LB'],['DB']],Special:[['K']]};
-const LT_Y={Offense:[.27,.56,.84],Defense:[.25,.54,.83],Special:[.5]};
+const LT_ROWS={Offense:[['TE','WR','ATH'],['QB'],['RB']],Line:[['OT','OG','C','OL']],Defense:[['DL'],['LB'],['DB']],Special:[['HC'],['K','KR','PR']]};
+const LT_Y={Offense:[.27,.56,.84],Line:[.5],Defense:[.25,.54,.83],Special:[.3,.7]},LT_UN=['Offense','Line','Defense','Special'];
 function hmJersey(c1,c2,lab){lab=String(lab);const dk=sh(c1,-.5),lt=sh(c1,.18),ink=lum(c1)>150?'#14110a':'#fff',cc=lum(c2)>20&&c2!==c1?c2:sh(c1,.55),fs=lab.length>2?28:lab.length>1?44:50;
  return `<svg viewBox="0 0 100 112"><ellipse cx="50" cy="108" rx="34" ry="4.5" fill="#000" opacity=".35"/><path d="M30 8 L9 20 L1 47 L18 53 L22 41 L22 104 L78 104 L78 41 L82 53 L99 47 L91 20 L70 8 Q60 20 50 20 Q40 20 30 8Z" fill="${c1}" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 41 L22 104 L32 104 L32 44Z M78 41 L78 104 L68 104 L68 44Z" fill="${dk}" opacity=".38"/><path d="M30 8 L9 20 L12 27 Q30 22 38 12Z M70 8 L91 20 L88 27 Q70 22 62 12Z" fill="${lt}" opacity=".7"/><path d="M3 38 L19 44 L18 49 L2 43Z M5 28 L20 34 L19 38 L3 33Z M97 38 L81 44 L82 49 L98 43Z M95 28 L80 34 L81 38 L97 33Z" fill="${cc}"/><path d="M31 9 Q50 32 69 9" fill="none" stroke="${cc}" stroke-width="5"/><text x="50" y="82" text-anchor="middle" font-family="HMB,Barlow Condensed,Impact,sans-serif" font-weight="900" font-style="italic" font-size="${fs}" fill="${ink}" stroke="${dk}" stroke-width="3" paint-order="stroke">${lab}</text></svg>`}
 let JN=0;const jnK=x=>String(x||'').trim().toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ');
@@ -2151,7 +2171,7 @@ function jnum(r){if(JN===0){JN=1;const e=document.createElement('script');e.src=
 const ltCol=o=>o>=94?'#ff5a5f':o>=87?'#ffb02f':o>=80?'#b072ff':o>=73?'#4da3ff':'#9aa6bd';
 function ltHtml(){
  const tm=CFG.team||{},c1=tm.c1||'#8d1230',c2=tm.c2||'#ffffff',R=lineupRows().filter(Boolean),ovr=teamOvr(),sch=CFG.mode==='school';
- const grp=r=>['QB','RB','WR','TE','OL','ATH'].includes(r.slot)?'Offense':['DL','LB','DB'].includes(r.slot)?'Defense':'Special',U=R.filter(r=>grp(r)===LTU);
+ const grp=r=>['QB','RB','WR','TE','ATH'].includes(r.slot)?'Offense':['OL','OT','OG','C'].includes(r.slot)?'Line':['DL','LB','DB'].includes(r.slot)?'Defense':'Special',U=R.filter(r=>grp(r)===LTU);
  const av=u=>{const a=R.filter(r=>grp(r)===u).map(r=>r.o);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0};
  const nameCol=lum(sh(c1,-.45))>150?'#14110a':'#fff',plate=sh(c1,-.45),W0=830,H0=590,T=44,tl=215,tr=615;
  const X=(t,l,r)=>l+(r-l)*t,rows=[];for(let i=0;i<10;i++){const f0=i/10,f1=(i+1)/10;rows.push(`<polygon points="${X(f0,tl,tr)},${T} ${X(f1,tl,tr)},${T} ${X(f1,0,W0)},${H0} ${X(f0,0,W0)},${H0}" fill="${i%2?'#1a6f37':'#15602d'}"/>`)}
@@ -2159,14 +2179,14 @@ function ltHtml(){
  const lg=(()=>{const k=lgKey(tm.s),u=k&&VBD&&VBD.logos[k];return u?`<clipPath id="lc"><circle cx="415" cy="318" r="82"/></clipPath><ellipse cx="415" cy="326" rx="98" ry="36" fill="#000" opacity=".25"/><g transform="translate(415 318) scale(1 .62) translate(-415 -318)"><circle cx="415" cy="318" r="84" fill="#f4f1e6" opacity=".92"/><image href="${u}" x="335" y="238" width="160" height="160" clip-path="url(#lc)" preserveAspectRatio="xMidYMid meet"/></g>`:''})();
  const nm=String(tm.n||'').toUpperCase().slice(0,14);
  let f=`<div class="fld" style="border-top-color:${c1}"><svg viewBox="0 0 ${W0} ${H0}" width="${W0}" height="${H0}" style="position:absolute;left:0;top:0"><rect width="${W0}" height="${H0}" fill="#0c1a12"/><rect width="${W0}" height="${T}" fill="${plate}"/><text x="${W0/2}" y="33" text-anchor="middle" font-family="HMB,Barlow Condensed,Impact,sans-serif" font-weight="900" font-style="italic" font-size="34" letter-spacing="10" fill="${nameCol}">${hmEsc(nm)}</text>${rows.join('')}${yl.join('')}${LTU==='Special'?'':lg}</svg>`;
- LT_ROWS[LTU].forEach((row,i)=>{const y=LT_Y[LTU][i],P=U.filter(r=>row.includes(r.slot)),k=.78+.3*y,fx=.58+.42*y;
+ LT_ROWS[LTU].forEach((row,i)=>{const y=LT_Y[LTU][i],P=U.filter(r=>row.includes(r.slot));if(LTU==='Line'){const R2=CFG.ros,o=['OT','OG','C','OG','OT'],en=[R2.ot[0],R2.og[0],R2.c,R2.og[1],R2.ot[1]];P.length=0;en.forEach((e,n)=>{const r=e&&!e.walk&&U.find(x=>x.key===e.key);if(r)P.push(Object.assign({},r,{slot:o[n]}))})}const k=.78+.3*y,fx=.58+.42*y;
   P.forEach((r,j)=>{const x=415+((j+1)/(P.length+1)*W0-415)*fx,nu=jnum(r);f+=`<div class="pl" data-a="pl" data-v="${hmEsc(r.key)}" style="left:${Math.round(x)}px;top:${Math.round(y*H0-84*k)}px;transform:scale(${k.toFixed(2)});transform-origin:50% 0">${hmJersey(c1,c2,nu||r.slot)}<div class="ov" style="background:${ltCol(r.o)}">${Math.round(r.o)}</div><div><span class="nm" style="background:${plate};color:${nameCol}"><i class="ps">${r.slot}</i>${hmEsc(String(r.n).trim().split(/\s+/).pop())}</span></div></div>`})});
  f+='</div>';
  const best=U.slice().sort((a,b)=>b.o-a.o)[0],bar=(u)=>{const v=av(u);return `<div style="margin-top:12px;opacity:${LTU===u?1:.55}"><div style="display:flex;justify-content:space-between;font-size:20px;font-weight:700;letter-spacing:.06em"><span>${u}</span><b>${v}</b></div><div style="height:10px;background:#ffffff18;margin-top:4px"><div style="height:10px;width:${v}%;background:${LTU===u?'var(--ac)':'#fff'}"></div></div></div>`};
  return `<div class="st"><div class="top" style="border-bottom:4px solid ${c1}"><span class="lg it"><b>Varsity</b><i style="background:var(--ac);color:var(--ink)">Bowl</i></span><span style="margin-left:30px;font-size:22px;color:#b3a4a8;letter-spacing:.08em;font-weight:700">${sch?'My school':'My team'} · Starting lineup</span><span class="set" data-a="back">Back</span></div>${f}
  <div class="side"><div style="display:flex;align-items:flex-end;gap:22px"><div><div class="k">Team OVR</div><div class="big">${ovr}</div></div><div style="padding-bottom:6px"><div class="k">Active</div><div class="it" style="font-size:36px;line-height:1">${R.length}<span style="color:#b3a4a8"> / ${luCap()}</span></div></div></div>
- <div style="margin-top:18px">${bar('Offense')}${bar('Defense')}${bar('Special')}</div>
- <div class="un">${['Offense','Defense','Special'].map(u=>`<span class="${LTU===u?'on':''}" data-a="unit" data-v="${u}">${u}</span>`).join('')}</div>
+ <div style="margin-top:18px">${LT_UN.map(bar).join('')}</div>
+ <div class="un">${LT_UN.map(u=>`<span class="${LTU===u?'on':''}" data-a="unit" data-v="${u}">${u}</span>`).join('')}</div>
  <div class="bt pr" data-a="edit">Edit lineup</div><div style="display:flex;gap:10px"><div class="bt" style="flex:1;text-align:center" data-a="fac">Facilities</div><div class="bt" style="flex:1;text-align:center" data-a="pbook">Playbook</div></div></div></div>`}
 function homeShow(){
  if(!HM){const st=document.createElement('style');st.textContent=HM_CSS;document.head.appendChild(st);HM=document.createElement('div');HM.id='hm';document.body.appendChild(HM);
@@ -2190,7 +2210,7 @@ function ssInfoFor(id){return hsInfo(SSALL[id])}
 /* ---------- 1v1: drive by drive against a friend ---------- */
 const NETV={role:'',code:'',ch:null,bc:null,sb:null,st:'',err:'',last:0,opp:null,tm:0},SB_URL='https://urdkamhsdjhzhrjwzyoq.supabase.co',SB_KEY='sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb';
 const VQ=new URLSearchParams(location.search),LOCALNET=VQ.get('local')==='1';
-function vHello(){let tp=[],ov=0;try{const L=viMap(fullPool());tp=viTop3(L).map(p=>({key:viKey(p)||p.key||'',n:p.n,sc:p.sc||'',o:Math.round(p.o),slot:p.slot||''}));ov=viOvr(L)}catch(_){}
+function vHello(){let tp=[],ov=0;try{const L=viMap(fullPool().filter(r=>!SPS.has(r.slot)));tp=viTop3(L).map(p=>({key:viKey(p)||p.key||'',n:p.n,sc:p.sc||'',o:Math.round(p.o),slot:p.slot||''}));ov=viOvr(L)}catch(_){}
  return{n:String(CFG.team.n||'MY TEAM').slice(0,14),s:CFG.team.s||'',c1:CFG.team.c1,c2:CFG.team.c2,df:Math.round(CFG.ros.df||64),tp,ov}}   /* owner Dec 15: tp/ov = my 3 best players and team OVR, for the friend's matchup screen */
 function vTx(o){try{if(NETV.bc)NETV.bc.postMessage(o);else if(NETV.ch)NETV.ch.send({type:'broadcast',event:'v',payload:o})}catch(_){}}
 function vClose(){clearInterval(NETV.tm);clearInterval(NETV.sp);try{if(NETV.bc)NETV.bc.close()}catch(_){}try{if(NETV.sb&&NETV.ch)NETV.sb.removeChannel(NETV.ch)}catch(_){}Object.assign(NETV,{bc:null,ch:null,sb:null,st:'',err:'',opp:null,rdy:null,role:''})}
@@ -2371,7 +2391,7 @@ function drawTitle(){rect(0,0,W,H,'#0b0508');if(SCR==='title')homeShow()}   /* t
 /* ---------- team screen (School / My Team) and the school picker ---------- */
 const TS={sel:0,pk:0,ly:null,back:null,pf:false};
 /* team OVR (owner Nov 25, second ask) = average of the 18 best players you own / on the roster (not just the active 9) */
-const top18=L=>{const a=L.map(r=>r.o).sort((x,y)=>y-x).slice(0,18);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):WALK};
+const top18=L=>{const a=L.filter(r=>!SPS.has(r.slot)).map(r=>r.o).sort((x,y)=>y-x).slice(0,18);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):WALK};
 const teamOvr=()=>top18(fullPool());
 function setMode(m){if(STANDALONE)m='school';CFG.mode=m;CFG.chosen=true;applyTeam()}
 /* the numbers the screen shows and edits: your own draft (it may have points left over) or the natural spread */
@@ -2433,7 +2453,7 @@ function drawTeam(){
   btns.push({x:4,y:y-1,w:236,h:10,fn:()=>{if(TS.sw&&isOn){const k=act.slice(),ix=k.indexOf(r.key);k[ix]=TS.sw;TS.cur=TS.sw;TS.sw=null;setLineup(k)}else{TS.sw=null;TS.cur=r.key}}});
   if(sel){rect(5,y-1,234,10,'rgba(242,194,48,.3)');rect(5,y-1,1,10,'#f2c230')}else if(TS.sw&&isOn)rect(5,y-1,234,10,'rgba(159,216,255,.16)');
   rect(7,y+1,4,4,isOn?'#7dff7d':'#3a463c');
-  if(car().kr===r.key&&isOn){rect(196,y-1,18,9,'#ffd23f');txt('KR',205,y,'#14110a',1,'c',true)}txt(r.slot,14,y,grp(r.slot)==='DF'?'#ff9a8a':r.slot==='K'?'#5fb4ff':'#f2c230',1);if(cards)lgo(r.sc,34,y-1,9);txt(String(r.n).slice(0,cards?15:22),cards?46:34,y,isOn?'#fff':'#b9c4ba',1);if(cards)txt(scAb(r.sc),144,y,'#8fa592',1,'l',true);{const ro=ovrOf(r);txt(String(ro),234,y,ro>=85?'#ffd23f':ro>=72?'#7dff7d':'#fff',1,'r')}});
+  txt(r.slot,14,y,grp(r.slot)==='DF'?'#ff9a8a':r.slot==='K'?'#5fb4ff':'#f2c230',1);if(cards)lgo(r.sc,34,y-1,9);txt(String(r.n).slice(0,cards?15:22),cards?46:34,y,isOn?'#fff':'#b9c4ba',1);if(cards)txt(scAb(r.sc),144,y,'#8fa592',1,'l',true);{const ro=ovrOf(r);txt(String(ro),234,y,ro>=85?'#ffd23f':ro>=72?'#7dff7d':'#fff',1,'r')}});
  if(max>0){const h=Math.max(14,vh*vh/(rows.length*RH)),yy=top+(vh-h)*TS.ts/max;rect(236,top,2,vh,'#0b0f18');rect(236,yy,2,h,'#9fd8ff')}
  const e0=L.find(r=>r.key===TS.cur);panel(246,26,230,192,'rgba(8,13,24,.94)');if(!e0)return;
  const e=mkEnt(e0),isOn=on.has(e.key);
@@ -2449,7 +2469,7 @@ function drawTeam(){
  if(isOn)btn(312,167,154,13,'TAKE OUT OF LINEUP',()=>{TS.sw=null;setLineup(act.filter(k=>k!==e.key))},{c:'#ff8b5a'});
  else if(act.length<cap)btn(312,167,154,13,'ADD TO LINEUP',()=>{TS.sw=null;setLineup(act.concat([e.key]))},{c:'#7dff7d'});
  else btn(312,167,154,13,TS.sw===e.key?'CANCEL':'SUB IN',()=>{TS.sw=TS.sw===e.key?null:e.key},{c:TS.sw===e.key?'#4a5a4c':'#7dff7d',tc:TS.sw===e.key?'#fff':'#14110a'});
- if(isOn&&['RB','TE','WR'].includes(e.slot)){const kr=car().kr===e.key;btn(386,184,80,13,kr?'KICK RETURNER':'SET AS KR',()=>{const c=car();c.kr=kr?null:e.key;carSave()},{c:kr?'#ffd23f':'#9fd8ff'})}
+ 
  if(TS.sw)txt('TAP A BLUE ACTIVE PLAYER TO SWAP OUT',254,188,'#9fd8ff',1,'l',true);
  else txt(isOn?'ACTIVE':'ON THE BENCH',254,188,isOn?'#7dff7d':'#9fb7a0',1,'l',true);
  txt('EMPTY SPOTS ARE WALK-ONS, OVR '+WALK,8,224,'#7f9a80',1,0,true);
@@ -2464,9 +2484,10 @@ addEventListener('wheel',e=>{if(!G&&SCR==='team'){TS.ts=(TS.ts||0)+e.deltaY*.5;e
 const LU={tab:'O',sel:null,bx:0,sw:null,msg:'',back:null,flip:null,drag:null};
 const CW=44,CH=40;
 const LUF={O:[['wr',0,'WR',6,30],['wr',2,'SLOT',58,30],['te',0,'TE',330,30],['wr',1,'WR',430,30],['qb',0,'QB',218,70],['rb',0,'RB',218,110],['k',0,'K',430,110]],
+ S:[['ot',0,'OT',118,30],['og',0,'OG',168,30],['c',0,'C',218,30],['og',1,'OG',268,30],['ot',1,'OT',318,30],['hc',0,'COACH',168,70],['kr',0,'KR',218,70],['pr',0,'PR',268,70]],
  D:[['dl',0,'DL',143,30],['dl',1,'DL',193,30],['dl',2,'DL',243,30],['dl',3,'DL',293,30],['db',0,'CB',6,70],['lb',0,'LB',168,70],['lb',1,'LB',218,70],['lb',2,'LB',268,70],['db',1,'CB',430,70],['db',2,'S',168,110],['db',3,'S',268,110]]};
 const luEnt=(f,i)=>{const R=CFG.ros,v=R&&R[f],e=Array.isArray(v)?v[i]:v;if(e&&!e.walk&&String(e.key||'').startsWith('f:'))e.walk=1;return e};
-const luSlot=f=>({qb:'QB',rb:'RB',wr:'WR',te:'TE',k:'K',dl:'DL',lb:'LB',db:'DB'})[f];
+const luSlot=f=>({qb:'QB',rb:'RB',wr:'WR',te:'TE',k:'K',dl:'DL',lb:'LB',db:'DB',ot:'OT',og:'OG',c:'C',hc:'HC',kr:'KR',pr:'PR'})[f],slotOk=(f,s)=>luSlot(f)===s||(s==='OL'&&(f==='ot'||f==='og'||f==='c'));
 /* a small player chip: rarity frame, OVR, position, school logo, last name */
 function chip(x,y,e,o){o=o||{};const walk=!e||e.walk,ov=walk?(e&&e.o)||WALK:ovrOf(e),rr=walk?'c':rOf(ov),rc=walk?'#4a5568':RARC[rr],lift=o.sel?-2:0;y+=lift;
  if(o.back&&!walk){LU.bf={x,y,e,rc,ov};return}
@@ -2474,7 +2495,7 @@ function chip(x,y,e,o){o=o||{};const walk=!e||e.walk,ov=walk?(e&&e.o)||WALK:ovrO
  rect(x+2,y+CH+1-lift,CW-2,2,'rgba(0,0,0,.45)');rect(x-1,y-1,CW+2,CH+2,'#000');rect(x,y,CW,CH,rc);rect(x,y,CW,1,sh(rc,.5));
  rect(x+2,y+2,CW-4,CH-4,walk?'#20262f':sh(lum(tc)<30?sh(tc,.25):tc,-.55));rect(x+2,y+2,CW-4,1,'rgba(255,255,255,.12)');
  txt(String(ov),x+4,y+4,walk?'#8a93a6':ovC(ov),1,'l');
- if(!walk)abBadge(x+3,y+13,abT(e));
+ if(!walk&&!SPS.has(e.slot))abBadge(x+3,y+13,abT(e));
  const pp=o.pos||(e&&e.slot)||'',pc=walk?'#59627a':posCol(['CB','S'].includes(pp)?'DB':pp==='SLOT'?'WR':pp),pw=tw3(pp)+4;rect(x+CW-pw-3,y+4,pw,7,pc);txt3(pp,x+CW-pw-1,y+5,'#000');
  if(!walk&&sc&&lgKey(sc))lgo(sc,x+CW/2-7,y+13,14);else{rect(x+CW/2-6,y+14,12,10,walk?'#2c3440':'#2a3346');txt(walk?'?':'',x+CW/2,y+15,'#8a93a6',1,'c',true)}
  const nm=walk?'WALK-ON':lastNm(e.n),mx=Math.floor((CW-4)/4);rect(x+2,y+CH-11,CW-4,9,'#000');txt3(nm.length>mx?nm.slice(0,mx):nm,x+CW/2-Math.floor(tw3(nm.length>mx?nm.slice(0,mx):nm)/2),y+CH-9,walk?'#8a93a6':'#fff');
@@ -2536,14 +2557,15 @@ function luPut(b,spot){/* put bench player b in at spot ([f,i,label]) */
 /* owner Nov 26: a flipped card shows a full player stat card, anchored on his own spot and drawn on top (its size grows only while it is flipped) */
 function lineBack(){const f=LU.bf;if(!f)return;const e=f.e,p=e.slot,rc=f.rc;
  /* owner Nov 27: the back of the card shows attributes (speed, strength, catching...), not yards */
- const ks=AT[grp(p)],at=rawAt(e);
+ const sps=SPS.has(p),ks=sps?[]:AT[grp(p)],at=sps?{}:rawAt(e);
  const rows=ks.map(k=>[ALAB[k],Math.round(at[k])]);
  /* owner Nov 27: ELUSIVENESS for ball carriers; signature moves (JUKE, JUMP BALL, TRUCK) shown as 1-5 stars */
  if(['QB','RB','WR','SLOT','TE'].includes(p))rows.push(['ELUSIVE',elusOf(at,e.o)]);
- {const sp=specAt(e);if(sp)rows.push([sp[0],sp[1],1])}
+ if(sps){rows.push([p==='HC'?'COACH':p==='KR'||p==='PR'?'RETURN RTG':'LINE RTG',e.o]);if(p==='HC'&&HC_N[e.sp])rows.push([HC_N[e.sp],'+'+(HC_BOOST[e.cr]||1)+'%'])}
+ else{const sp=specAt(e);if(sp)rows.push([sp[0],sp[1],1])}
  /* owner Nov 27: SUPERSTAR / X-FACTOR ability under the ratings */
- jokeAt(e).forEach(j=>rows.push([j.l,j.v,2]));
- const ab=abOf(e),al=[];if(ab){al.push(['SUPERSTAR: '+ab.ss[0],'#ffd23f'],[ab.ss[1],'#cfd6e0']);if(ab.xf)al.push(['X-FACTOR: '+ab.xf[0],'#ff9a3f'],[ab.xf[1],'#cfd6e0'],['ZONE: '+ab.xf[2],'#9fd8ff'],['OUT: '+ab.xf[3],'#9fb7a0'])}
+ if(!sps)jokeAt(e).forEach(j=>rows.push([j.l,j.v,2]));
+ const ab=sps?null:abOf(e),al=[];if(ab){al.push(['SUPERSTAR: '+ab.ss[0],'#ffd23f'],[ab.ss[1],'#cfd6e0']);if(ab.xf)al.push(['X-FACTOR: '+ab.xf[0],'#ff9a3f'],[ab.xf[1],'#cfd6e0'],['ZONE: '+ab.xf[2],'#9fd8ff'],['OUT: '+ab.xf[3],'#9fb7a0'])}
  const BW=Math.max(100,...al.map(a=>tw(a[0],1)+12),...rows.map(r=>tw(r[0],1)+36)),BH=34+rows.length*13+(al.length?al.length*10+6:0),bx=clamp(f.x-4,2,W-BW-2),by=clamp(f.y-4,22,222-BH);
  rect(bx-1,by-1,BW+2,BH+2,'#000');rect(bx,by,BW,BH,f.rc);rect(bx+2,by+2,BW-4,BH-4,'#0b1220');
  txt(String(f.ov),bx+6,by+5,ovC(f.ov),2,'l');
@@ -2555,7 +2577,7 @@ function lineBack(){const f=LU.bf;if(!f)return;const e=f.e,p=e.slot,rc=f.rc;
  LU.bfRect={x:bx,y:by,w:BW,h:BH}}
 /* owner Nov 27: TRAIN tab next to OFFENSE / DEFENSE. Spend coach points (CP, the same currency as My Team's TRAIN button and the facilities) to raise any one attribute of any player by 1.
    Each +1 adds 1 point to his attribute total (`car().bo[key]`, max TRAIN_MAX) and puts it straight into the attribute you picked, so his OVR rises as the total does. */
-function luTabs(T){[['O','OFFENSE'],['D','DEFENSE'],['T','TRAIN']].forEach(([k,l],i)=>btn(44+i*76,3,72,16,l,()=>{LU.tab=k;LU.sel=null;LU.flip=null;LU.bx=0},{c:T===k?(k==='T'?'#7dff7d':'#f2c230'):'#2a3346',tc:T===k?'#14110a':'#cfd6e0'}))}
+function luTabs(T){[['O','OFFENSE'],['D','DEFENSE'],['S','LINE+'],['T','TRAIN']].forEach(([k,l],i)=>btn(44+i*60,3,57,16,l,()=>{LU.tab=k;LU.sel=null;LU.flip=null;LU.bx=0},{c:T===k?(k==='T'?'#7dff7d':'#f2c230'):'#2a3346',tc:T===k?'#14110a':'#cfd6e0'}))}
 function trainBoost(e,k){const cc=car(),bo=cc.bo[e.key]||0;if(!e.key||cc.cp<trCP()||bo>=trMax())return;const b=Object.assign({},rawAt(e));if(b[k]>=AMAX)return;
  cc.cp-=trCP();cc.bo[e.key]=bo+1;b[k]+=1;CFG.build[e.key]=b;saveJ(BKEY,CFG.build);carSave();applyTeam();luSay(lastNm(e.n)+' +1 '+ALAB[k])}
 function drawTrain(){
@@ -2741,10 +2763,10 @@ function drawLineup(){
  if(LU.tab==='T'){drawTrain();return}
  LU.bf=null;LU.bfRect=null;
  bgPlain();const T=LU.tab,cap=luCap(),L=fullPool(),act=curLineup(),on=new Set(act),spots=LUF[T].map(q=>({f:q[0],i:q[1],lab:q[2],x:q[3],y:q[4],e:luEnt(q[0],q[1])}));
- const side=T==='O'?['QB','RB','WR','TE','K']:['DL','LB','DB'];
+ const side=T==='O'?['QB','RB','WR','TE','K']:T==='S'?['OL','OT','OG','C','HC','KR','PR']:['DL','LB','DB'];
  btn(4,4,36,14,'BACK',()=>{SCR=LU.back||'title';LU.back=null;LU.sw=null;LU.sel=null;LU.flip=null},{c:'#4a5a4c',tc:'#cfe8cf'});
  luTabs(T);
- if(CFG.mode!=='cards')btn(274,4,122,14,CFG.school.slice(0,19),()=>{LU.sw=null;LU.flip=null;TS.pf=false;TS.back='lineup';SCR='pick'},{c:'#9fd8ff'});else txt(CFG.real?'YOUR CARDS':'SAMPLE CARDS',280,8,'#9fb7a0',1,'l',true);
+ if(CFG.mode!=='cards')btn(292,4,104,14,CFG.school.slice(0,16),()=>{LU.sw=null;LU.flip=null;TS.pf=false;TS.back='lineup';SCR='pick'},{c:'#9fd8ff'});else txt(CFG.real?'YOUR CARDS':'SAMPLE CARDS',296,8,'#9fb7a0',1,'l',true);
  txt('ACTIVE '+act.length+'/'+cap,W-8,8,act.length<cap?'#ffd23f':'#7dff7d',1,'r');
  /* the field */
  rect(0,24,W,130,'#1d5025');for(let i=0;i<W;i+=40)rect(i,24,20,130,'rgba(255,255,255,.035)');for(let y=24;y<154;y+=22)rect(0,y,W,1,'rgba(255,255,255,.08)');
@@ -2753,9 +2775,8 @@ function drawLineup(){
   txt3('LINE '+rosOl(),226,63,'#9fb7a0')}
  const flipE=LU.flip?L.find(r=>r.key===LU.flip)||null:null,flipOn=!!flipE&&on.has(flipE.key),selS=LU.sel?spots.find(q=>q.f+q.i===LU.sel)||null:null;
  /* a spot to put a bench player into: the spot you picked if it is his position, else his own position */
- const benchSpot=b=>{if(selS&&luSlot(selS.f)===b.slot)return selS;const own=spots.filter(q=>luSlot(q.f)===b.slot);return own.find(q=>!q.e||q.e.walk)||own[0]||spots.find(q=>!q.e||q.e.walk)||spots[0]};
+ const benchSpot=b=>{if(selS&&slotOk(selS.f,b.slot))return selS;const own=spots.filter(q=>slotOk(q.f,b.slot));return own.find(q=>!q.e||q.e.walk)||own[0]||spots.find(q=>!q.e||q.e.walk)||spots[0]};
  spots.forEach(q=>{const hit=!!LU.sw&&q.e&&!q.e.walk,sel=!!flipE&&!!q.e&&q.e.key===flipE.key;chip(q.x,q.y,q.e,{pos:q.lab,sel,back:sel,hint:hit});
-  if(q.e&&!q.e.walk&&car().kr===q.e.key){rect(q.x+CW-14,q.y+CH-20,12,7,'#ffd23f');txt3('KR',q.x+CW-12,q.y+CH-19,'#14110a')}
   btns.push({dk:(q.e&&!q.e.walk&&q.e.key)||('spot:'+q.f+q.i),kd:'spot',sq:q,x:q.x-4,y:q.y-4,w:CW+8,h:CH+8,fn:()=>{
    if(LU.sw){if(q.e&&!q.e.walk&&q.e.key&&on.has(q.e.key)){const b=L.find(r=>r.key===LU.sw),k=act.slice();k[k.indexOf(q.e.key)]=LU.sw;setLineup(k);luSay((b?lastNm(b.n):'PLAYER')+' IN, '+lastNm(q.e.n)+' TO THE BENCH');LU.sw=null;LU.sel=null;LU.flip=null}else luSay('PICK A REAL STARTER, NOT A WALK-ON');return}
    LU.msg='';
@@ -2807,7 +2828,7 @@ addEventListener('pointerup',()=>{LU.bdx=null});addEventListener('pointercancel'
 addEventListener('pointermove',e=>{if(G||SCR!=='lineup'||LU.tab!=='T'||!ptr.down||!LU.tl)return;const p=toC(e);if(ptr.sx<LU.tl.x||ptr.sx>LU.tl.x+LU.tl.w||ptr.sy<LU.tl.y||ptr.sy>LU.tl.y+LU.tl.h)return;if(LU.ty!=null)LU.ts=(LU.ts||0)-(p.y-LU.ty);LU.ty=p.y});
 addEventListener('pointerup',()=>{LU.ty=null});addEventListener('pointercancel',()=>{LU.ty=null});
 addEventListener('wheel',e=>{if(!G&&SCR==='lineup'&&LU.tab==='T'){LU.ts=(LU.ts||0)+e.deltaY*.5;e.preventDefault();return}if(!G&&SCR==='lineup'){LU.bx+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*.6;e.preventDefault()}},{passive:false});
-function luOpen(back,key){LU.back=back;LU.sw=null;LU.sel=null;LU.flip=null;LU.drag=null;LU.bx=0;LU.msg='';if(key){for(const t of ['O','D']){const q=LUF[t].find(q=>{const e=luEnt(q[0],q[1]);return e&&e.key===key});if(q){LU.tab=t;LU.sel=q[0]+q[1];LU.flip=key;break}}}SCR='lineup'}
+function luOpen(back,key){LU.back=back;LU.sw=null;LU.sel=null;LU.flip=null;LU.drag=null;LU.bx=0;LU.msg='';if(key){for(const t of ['O','D','S']){const q=LUF[t].find(q=>{const e=luEnt(q[0],q[1]);return e&&e.key===key});if(q){LU.tab=t;LU.sel=q[0]+q[1];LU.flip=key;break}}}SCR='lineup'}
 function drawPick(){
  bgPlain();const L=schoolList(),RH=22,vis=8,max=Math.max(0,L.length*RH-vis*RH);TS.pk=clamp(TS.pk,0,max);
  btn(4,4,36,14,'BACK',()=>{if(QMP){QMP=false;SCR='qm';return}SCR=TS.pf?'home':TS.back==='lineup'?'lineup':'team';TS.pf=false},{c:'#4a5a4c',tc:'#cfe8cf'});txt(QMP?'QUICK MATCH: PLAY AS WHICH SCHOOL?':'PICK YOUR SCHOOL',W/2,8,'#f2c230',1,'c');txt(L.length+' SCHOOLS · DRAG TO SCROLL',W-8,8,'#7f9a80',1,'r',true);
@@ -3898,7 +3919,7 @@ const viOvr=P=>{const a=P.map(p=>p.o).sort((x,y)=>y-x).slice(0,11);return a.leng
 function viWeek(){try{if(G.playoff)return 'Playoffs';if(G.ssn&&typeof ssIdx==='function')return 'Week '+(ssIdx()+1)}catch(_){}return G.vs||NETV.opp?'1 v 1':'Quick Match'}
 function viCol(t){try{const Ap=viApp(),J=Ap&&Ap.eval('typeof JER_COL!=="undefined"?JER_COL:null'),c=J&&J[t.lg];if(c&&/^#[0-9a-f]{6}$/i.test(c[0]))return Object.assign({},t,{e:c[0]})}catch(_){}return t}   /* inside the app: the same team colour as the prop jerseys (Cathedral red) */
 function viStart(){const D=VI.d,v=VI.v,HI=G.home===0?1:0,T=viCol(TEAMS[HI]),A=viCol(TEAMS[1-HI]),lg=t=>{const k=lgKey(t.lg);return k&&VBD&&VBD.logos[k]||''};
- const O=G.opp||{},P=[fullPool(),O.tp&&O.tp.length?O.tp:(O.s?schoolPool(O.s):[])].map(viMap),PH=P[HI],PA=P[1-HI],OV=[viOvr(P[0]),Math.round(O.ov||viOvr(P[1]))];   /* 1v1: the friend's 3 best come with their hello */
+ const O=G.opp||{},P=[fullPool().filter(r=>!SPS.has(r.slot)),O.tp&&O.tp.length?O.tp:(O.s?schoolPool(O.s):[])].map(viMap),PH=P[HI],PA=P[1-HI],OV=[viOvr(P[0]),Math.round(O.ov||viOvr(P[1]))];   /* 1v1: the friend's 3 best come with their hello */
  const wrap=document.createElement('div');wrap.style.cssText='position:fixed;inset:0;background:#000;z-index:50;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none';
  const st=document.createElement('div');st.style.cssText=`position:absolute;left:50%;top:50%;width:${D.w}px;height:${D.h}px;overflow:hidden;transform-origin:center`;
  const fit=()=>{st.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/D.w,innerHeight/D.h)})`};fit();wrap.fit=fit;addEventListener('resize',fit);
@@ -3981,7 +4002,7 @@ function vbFix(who){if(!who)return;let done={};try{done=JSON.parse(localStorage.
  if(ch){try{localStorage.setItem('vs-vb-fix',JSON.stringify(done))}catch(_){}applyTeam()}}
 /* ---------- messages from the app ---------- */
 addEventListener('message',e=>{const d=e.data;if(!d||!d.vb)return;
- if(d.vb==='init'){ADMIN=!!d.admin;try{vbFix(d.who)}catch(_){}if(d.team)CFG.cardTeam=d.team;if(d.school)CFG.cardSchool=d.school;if(Array.isArray(d.pool)&&d.pool.length){CFG.pool=d.pool.filter(x=>x&&x.slot&&x.n).map(x=>({slot:x.slot,n:x.n,o:+x.o||55,g:+x.g||0,s:x.s||{},sc:x.sc||'',key:x.key}));CFG.real=true;
+ if(d.vb==='init'){ADMIN=!!d.admin;try{vbFix(d.who)}catch(_){}if(d.team)CFG.cardTeam=d.team;if(d.school)CFG.cardSchool=d.school;if(Array.isArray(d.pool)&&d.pool.length){CFG.pool=d.pool.filter(x=>x&&x.slot&&x.n).map(x=>({slot:x.slot,n:x.n,o:+x.o||55,g:+x.g||0,s:x.s||{},sc:x.sc||'',key:x.key,sp:x.sp,r:x.r}));CFG.real=true;
    if(!CFG.chosen)CFG.mode='cards'}
   if(!VBD&&d.opps&&d.opps.length)CFG.opps=d.opps;
   applyTeam()}});

@@ -5063,6 +5063,9 @@ p.empty{border:0}
 .phv{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(5,12,26,.92);padding:max(16px,env(safe-area-inset-top,0px)) 16px}
 .phv img{width:min(86vw,420px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid var(--accent);box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .phv-x{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:400 28px/1 var(--f-body);cursor:pointer}
+#wr-o{position:fixed;inset:0;z-index:600;background:#000}
+#wr-o iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#wr-o .wr-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font:400 24px/1 sans-serif;z-index:2}
 </style>
 <style>/* v1003 minigame screens in the current Play look (viewMini wraps every game screen in .mg-v2): flat surfaces, left-set jersey titles,
    one flat gold action, stats on lines instead of boxed tiles, t2-style mode tabs. Only the look: no markup the games read is changed. */
@@ -5709,7 +5712,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1210 · Dec 19';</script>
+<script>const APP_BUILD='v1211 · Dec 19';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -7681,7 +7684,7 @@ const betsOf=u=>((S.picks[u]||{}).bets)||{};
 const gameMap=()=>{const m={};((GAMES&&GAMES.games)||[]).forEach(g=>{m[gid(g)]=g});return m};
 function betResult(b,g){if(!g||!gDone(g))return'open';if(g.hs===g.as)return'push';return((b.s==='h')===(g.hs>g.as))?'won':'lost'}
 function bank(u){
-  const gm=gameMap();let t=TOK0+adBonus(u)+rwBonus(u)+lbtBonus(u)+dlyBonus(u)+bndBonus(u)+FG_DAY_PAY*(+fgRec(u).days||0)+invBonus(u)+arcBonus(u)+(+rcRec(u).wn||0)+(+hbRec(u).wn||0)+shBonus(u)+refBonus(u)+dtBonus(u)+lgBank(u);
+  const gm=gameMap();let t=TOK0+adBonus(u)+rwBonus(u)+lbtBonus(u)+dlyBonus(u)+bndBonus(u)+FG_DAY_PAY*(+fgRec(u).days||0)+invBonus(u)+arcBonus(u)+(+rcRec(u).wn||0)+(+hbRec(u).wn||0)+shBonus(u)+wrBonus(u)+refBonus(u)+dtBonus(u)+lgBank(u);
   Object.entries(betsOf(u)).forEach(([id,b])=>{const st=+b.stake||0,res=betResult(b,gm[id]);t-=st;if(res==='won')t+=st+(st*b.odds-st)*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100);else if(res==='push'||(res==='lost'&&b.bx==='i'))t+=st});
   Object.entries(atsOf(u)).forEach(([id,b])=>{const st=+b.stake||0,res=atsResult(b,gm[id]);t-=st;if(res==='won')t+=st*b.odds;else if(res==='push')t+=st});
   Object.values(parlOf(u)).forEach(b=>{const st=+b.stake||0,res=parlResult(b,gm);t-=st;if(res==='won')t+=st+parlWin(b,gm);else if(res==='push')t+=st});
@@ -7711,7 +7714,7 @@ const rwOf=u=>((S.picks[u]||{}).rw)||{};
    challenge, minigame pay, duplicate refunds, gifts received, and winnings on picks and props). Spending tokens or
    losing a wager never lowers it. The current balance (bank) shows next to it and does not affect rank. */
 function earned(u){
-  const gm=gameMap(),v=invOf(u);let t=TOK0+adBonus(u)+rwBonus(u)+lbtBonus(u)+dlyBonus(u)+bndBonus(u)+FG_DAY_PAY*(+fgRec(u).days||0)+(+v.dup||0)+(+v.tpb||0)+arcBonus(u)+(+rcRec(u).wn||0)+(+hbRec(u).wn||0)+shBonus(u)+refBonus(u)+dtBonus(u)+lgEarn(u);
+  const gm=gameMap(),v=invOf(u);let t=TOK0+adBonus(u)+rwBonus(u)+lbtBonus(u)+dlyBonus(u)+bndBonus(u)+FG_DAY_PAY*(+fgRec(u).days||0)+(+v.dup||0)+(+v.tpb||0)+arcBonus(u)+(+rcRec(u).wn||0)+(+hbRec(u).wn||0)+shBonus(u)+wrBonus(u)+refBonus(u)+dtBonus(u)+lgEarn(u);
   for(const x of giftsIn(u))t+=+x.a||0;
   const win=b=>{const st=+b.stake||0;return (st*b.odds-st)*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100)};
   Object.entries(betsOf(u)).forEach(([id,b])=>{if(betResult(b,gm[id])==='won')t+=win(b)});
@@ -12072,6 +12075,70 @@ function rcHTML(){
   }
   return `<section class="card rc-card"><div class="qh"><h3>Ring Chaser</h3><span class="muted">${RC_SLOTS.length-open.length} of ${RC_SLOTS.length} filled</span></div>${score}${aiNote}${pick}</section>`+teams;
 }
+/* Season Wrapped (Zed Hornby sample card). Tokens: +1,000 once for a first story share; +1,500 for each friend who claims your gifted link (max 10) and +1,500 for the friend who claims.
+   Data: picks/<uid>.wr = {s:when, g:{code:when}, c:{code,by,at}}. The page itself lives in wrapped/ and talks to this file by postMessage (same origin only). */
+const WR_SHARE=1000,WR_GIFT=1500,WR_MAX=10,WR_SENT_MAX=20;
+const wrRec=u=>(S.picks&&S.picks[u]&&S.picks[u].wr)||{};
+let _wrX=null,_wrRev=-1;
+function wrIx(){
+  if(_wrX&&_wrRev===_rev)return _wrX;
+  const by={},ok={},n={},cl=[];
+  for(const [u,p] of Object.entries(S.picks||{})){const w=p&&p.wr;if(!w)continue;for(const c of Object.keys(w.g||{}))by[c]=u;if(w.c&&w.c.code)cl.push([u,w.c])}
+  cl.sort((a,b)=>(+a[1].at||0)-(+b[1].at||0));
+  for(const [u,c] of cl){const s=by[c.code];if(!s||s===u||(n[s]||0)>=WR_MAX)continue;n[s]=(n[s]||0)+1;ok[u]=1}
+  _wrRev=_rev;return _wrX={by,ok,n};
+}
+function wrBonus(u){try{const x=wrIx();return(wrRec(u).s?WR_SHARE:0)+(x.ok[u]?WR_GIFT:0)+WR_GIFT*(x.n[u]||0)}catch(_){return 0}}
+const wrOn=()=>{try{const p=myProfile();return !!(ME.uid&&p&&ZH.test(p.name||'')&&claimOf(p)==='yes')}catch(_){return false}};
+(()=>{try{const w=new URLSearchParams(location.search).get('w');if(w&&/^[0-9a-f]{8}-[0-9a-z]{3}$/.test(w))localStorage.setItem('vs-wr',w)}catch(_){}})();
+let _wrF=null;
+function wrSend(m){try{_wrF&&_wrF.contentWindow.postMessage(Object.assign({wr:'state'},m),location.origin)}catch(_){}}
+function wrClose(){const o=document.getElementById('wr-o');if(o)o.remove();_wrF=null;try{render()}catch(_){}}
+function wrOpen(code){
+  wrClose();const o=document.createElement('div');o.id='wr-o';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Season Wrapped');
+  const q='?app=1&b='+bank(ME.uid)+'&sh='+(wrRec(ME.uid).s?1:0)+(code?'&mode=recv&w='+encodeURIComponent(code):'');
+  o.innerHTML=`<iframe title="Season Wrapped" src="wrapped/index.html${q}" allow="autoplay"></iframe><button type="button" class="wr-x" aria-label="Close">&times;</button>`;
+  document.body.appendChild(o);_wrF=o.querySelector('iframe');o.querySelector('.wr-x').onclick=wrClose;
+}
+function wrPut(patch){const w=wrRec(ME.uid);const nw=Object.assign({},w,patch);if(patch.g)nw.g=Object.assign({},w.g,patch.g);
+  S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{wr:nw});_rev++;return upsert('picks/'+ME.uid,{wr:patch})}
+function wrText(url){return `Zed Hornby's 2026 Wrapped card on Varsity, the free fantasy game for high school sports: ${url}`}
+function wrShareOut(title,text,url){return navigator.share?navigator.share({title,text,url}):Promise.reject(0)}
+window.addEventListener('message',async e=>{
+  if(e.origin!==location.origin||!_wrF||e.source!==_wrF.contentWindow)return;const d=e.data;if(!d||typeof d!=='object'||!d.wr)return;
+  try{
+    if(d.wr==='close'){wrClose();return}
+    if(ME.mode!=='live'){if(d.wr==='claim')wrSend({claim:'login'});else say('Sign in to use this.');return}
+    if(d.wr==='share'){
+      if(!navigator.share){say('Sharing is not available on this device.');return}
+      try{await wrShareOut('Zed Hornby 2026 Wrapped',wrText(location.origin+'/'),location.origin+'/')}catch(_){return}
+      if(!wrRec(ME.uid).s){await wrPut({s:NOW()});say(`+${WR_SHARE.toLocaleString()} tokens for sharing`)}
+      wrSend({shared:1,bal:bank(ME.uid)});return}
+    if(d.wr==='gift'){
+      const w=wrRec(ME.uid);if(Object.keys(w.g||{}).length>=WR_SENT_MAX){say('That is a lot of gifts. Wait for your friends to open them.');return}
+      const code=refCode(ME.uid)+'-'+Math.random().toString(36).slice(2,5).padEnd(3,'x'),url=location.origin+'/?w='+code;
+      await wrPut({g:{[code]:NOW()}});wrSend({link:url});
+      const t=`I sent you my Varsity Wrapped card. Open it and we each get ${WR_GIFT.toLocaleString()} tokens: ${url}`;
+      try{await wrShareOut('A gift from '+((myProfile()||{}).name||'a friend'),t,url)}catch(_){try{await navigator.clipboard.writeText(url);say('Link copied')}catch(_){}}
+      return}
+    if(d.wr==='claim'){
+      const code=String(d.code||'').toLowerCase(),x=wrIx(),by=x.by[code];
+      if(!by){wrSend({claim:'bad'});return}
+      if(by===ME.uid){wrSend({claim:'own'});return}
+      if(wrRec(ME.uid).c){wrSend({claim:'used'});return}
+      if((x.n[by]||0)>=WR_MAX){wrSend({claim:'full'});return}
+      await wrPut({c:{code,by,at:NOW()}});try{localStorage.removeItem('vs-wr')}catch(_){}
+      wrSend({claim:'ok',bal:bank(ME.uid)});return}
+  }catch(_){say('Something went wrong. Try again.')}
+});
+/* a friend opened a gift link: show it once they are signed in and set up */
+let _wrDone=false;
+function wrLinkRun(){
+  if(_wrDone||ME.mode!=='live'||!ME.uid||!S.loaded.picks||!S.loaded.profiles)return;let c='';try{c=localStorage.getItem('vs-wr')||''}catch(_){}if(!c)return;
+  if(typeof mustSetup==='function'&&mustSetup())return;_wrDone=true;
+  try{localStorage.removeItem('vs-wr')}catch(_){}
+  if(wrRec(ME.uid).c||wrIx().by[c]===ME.uid||!wrIx().by[c])return;wrOpen(c);
+}
 /* ---- Ring Chaser online: you against a real person, same draft as against the AI.
    Find an opponent = join the oldest open public match, or open one and wait for someone.
    Create a party = a private match with a 5-letter code a friend types in (Join a party).
@@ -14833,6 +14900,7 @@ function viewMe0(){
       pkN?`${pkN} ${pkN===1?'pack':'packs'}`:lkB?`${lkB} new`:'')}
     ${row('#shop','','<span class="me5-gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>','Shop',
       fp?`${fp===1?'A free pack is':fp+' free packs are'} waiting`:'Packs and gear for tokens',fp?`${fp} free`:'')}
+    ${(()=>{try{return live&&wrOn()?row('','wrOpen','<span class="me5-gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>','Season Wrapped','Your 2026 card, gifts and share rewards',wrRec(ME.uid).s?'':'+1,000'):''}catch(_){return ''}})()}
     </ul>`;
   const rwc=(()=>{if(!live)return '';const Lr=rwList(),have=rwOf(ME.uid),left=Lr.filter(([k])=>!have[k]),done=Lr.length-left.length;if(!left.length)return '';
     const open=!!UI.meRw,show=open?left:left.slice(0,2);
@@ -16239,7 +16307,7 @@ function needJoin(what){if(myProfile())return false;openGate();return true}
 function touch(){
   _rev++;
   if(ME.early){if(!rq){rq=true;requestAnimationFrame(()=>{rq=false;render(true)})}return}   /* v-quick: account shown from the saved copy: redraw only, no claims or writes yet */
-  maybeInitSeen();stWatchNew();rwClaim();try{refClaim()}catch(_){}try{pushSync()}catch(_){}try{lbTokClaim()}catch(_){}try{lgClaim()}catch(_){}try{banCheck()}catch(_){}try{pcSync()}catch(_){}try{if(ME.admin&&AD.rows===null&&!AD.loading)adLoad();if(ME.admin&&DASH.use===null&&!DASH.loading)dashLoad()}catch(_){}try{secLand()}catch(_){}try{profileFix()}catch(_){}if(window.__pfx===1&&!(myProfile()||{}).fx)return;try{redoCheck()}catch(_){}if(window.__redo)return;try{landCheck()}catch(_){}try{phMaybe()}catch(_){}try{setupCheck()}catch(_){}if(!window.__landGo&&!mustSetup()){try{tutMaybe()}catch(_){}if(!window.__tutOpen){try{giftPopup()}catch(_){}try{anPopup()}catch(_){}try{annPopup()}catch(_){}try{tpPromoMaybe()}catch(_){}try{spRevoke()}catch(_){}try{cardFix()}catch(_){}try{wpMaybe()}catch(_){}}}if(!window.__tutOpen){try{pushAskMaybe()}catch(_){}}try{bndClaim()}catch(_){}
+  maybeInitSeen();stWatchNew();rwClaim();try{refClaim()}catch(_){}try{wrLinkRun()}catch(_){}try{pushSync()}catch(_){}try{lbTokClaim()}catch(_){}try{lgClaim()}catch(_){}try{banCheck()}catch(_){}try{pcSync()}catch(_){}try{if(ME.admin&&AD.rows===null&&!AD.loading)adLoad();if(ME.admin&&DASH.use===null&&!DASH.loading)dashLoad()}catch(_){}try{secLand()}catch(_){}try{profileFix()}catch(_){}if(window.__pfx===1&&!(myProfile()||{}).fx)return;try{redoCheck()}catch(_){}if(window.__redo)return;try{landCheck()}catch(_){}try{phMaybe()}catch(_){}try{setupCheck()}catch(_){}if(!window.__landGo&&!mustSetup()){try{tutMaybe()}catch(_){}if(!window.__tutOpen){try{giftPopup()}catch(_){}try{anPopup()}catch(_){}try{annPopup()}catch(_){}try{tpPromoMaybe()}catch(_){}try{spRevoke()}catch(_){}try{cardFix()}catch(_){}try{wpMaybe()}catch(_){}}}if(!window.__tutOpen){try{pushAskMaybe()}catch(_){}}try{bndClaim()}catch(_){}
   if(ME.mode==='guest'){if(AUTH.mode==='admin'&&!AUTH.step)AUTH.mode='in';guestGate()}
   if(!gateChecked&&S.loaded.profiles){gateChecked=true;if((ME.mode==='demo'&&!browsing()||ME.mode==='live')&&!myProfile())openGate()}
   if(rq)return;rq=true;
@@ -16545,6 +16613,7 @@ document.addEventListener('click',async e=>{
   else if(a==='meSide'){UI.meSide=t.dataset.v;render()}
   else if(a==='meEdit'){UI.meEdit=!UI.meEdit;render()}
   else if(a==='meRw'){UI.meRw=!UI.meRw;render()}
+  else if(a==='wrOpen')wrOpen()
   else if(a==='lkBets'){const b=lkUnseen(ME.uid);UI.mtab=b.pp.length?'props':'picks';UI.mgRes=false;location.hash='#minigames';render();
     /* v700 (owner: "See results isn't working"): Your results is at the bottom of Pick 'em / Player props, so the button looked like it did nothing. Scroll to it and flash it. */
     let n=0;const go=()=>{const e=document.querySelector('.bt-res');if(e&&location.hash==='#minigames'){e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.remove('bt-flash');void e.offsetWidth;e.classList.add('bt-flash')}else if(++n<15)setTimeout(go,80)};setTimeout(go,120)}

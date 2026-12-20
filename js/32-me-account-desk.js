@@ -24,6 +24,7 @@ function viewMe0(){
       pkN?`${pkN} ${pkN===1?'pack':'packs'}`:lkB?`${lkB} new`:'')}
     ${row('#shop','','<span class="me5-gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>','Shop',
       fp?`${fp===1?'A free pack is':fp+' free packs are'} waiting`:'Packs and gear for tokens',fp?`${fp} free`:'')}
+    ${(()=>{try{return live&&wrOn()?row('','wrOpen','<span class="me5-gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>','Season Wrapped','Your 2026 card, gifts and share rewards',wrRec(ME.uid).s?'':'+1,000'):''}catch(_){return ''}})()}
     </ul>`;
   const rwc=(()=>{if(!live)return '';const Lr=rwList(),have=rwOf(ME.uid),left=Lr.filter(([k])=>!have[k]),done=Lr.length-left.length;if(!left.length)return '';
     const open=!!UI.meRw,show=open?left:left.slice(0,2);

@@ -5747,7 +5747,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1213 · Dec 19';</script>
+<script>const APP_BUILD='v1214 · Dec 19';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -11099,12 +11099,12 @@ function ppChest(n){n=String(n||'');if(PPJ_SHORT[n])return PPJ_SHORT[n];
   let w=n.replace(/\b(High|School|HS|Academy|Christian|Catholic|Charter|Prep|Preparatory|Memorial|The|for|of)\b/gi,' ').replace(/\s+/g,' ').trim().toUpperCase();
   if(!w)w=n.toUpperCase();if(w.length<=13)return w;return w.split(/[\s-]+/).filter(Boolean).map(v=>v[0]).join('').slice(0,4)}
 const ppJerKey=(sp,kit,c,c2,num,nm)=>[sp,kit,c,c2,num,nm].join('|');
-function ppJerImg(school,num,cls,g){
+function ppJerImg(school,num,cls,g,nm){
   /* owner Dec 14: a school with no colour at all gets a blank jersey (white body, grey trim and number) */
-  const own=JER_COL[school]||JER_COL[LOGO_ALIAS[school]]||schCol(school),col=own||['#8b94a7','#ffffff'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,own?ppKit(school,g,col[0]):'w',col[0],col[1],n,(sp==='bb'?ppChest(school):''));
+  const own=JER_COL[school]||JER_COL[LOGO_ALIAS[school]]||schCol(school),col=own||['#8b94a7','#ffffff'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,own?ppKit(school,g,col[0]):'w',col[0],col[1],n,(sp==='bb'||nm?ppChest(school):''));
   if(!PPJ[k]&&!PPJ_Q.includes(k)){PPJ_Q.push(k);ppJerRun()}
   return `<img class="${cls||'ppj'} pj-${sp}" data-jk="${esc(k)}" alt="" aria-hidden="true"${PPJ[k]?` src="${PPJ[k]}"`:''}>`}
-async function ppJerData(school,num){const d=document.createElement('div');d.innerHTML=ppJerImg(school,num,'x');const k=d.firstChild.dataset.jk;for(let i=0;i<80&&!PPJ[k];i++)await new Promise(r=>setTimeout(r,50));return PPJ[k]||''}
+async function ppJerData(school,num,nm){const d=document.createElement('div');d.innerHTML=ppJerImg(school,num,'x',null,nm);const k=d.firstChild.dataset.jk;for(let i=0;i<80&&!PPJ[k];i++)await new Promise(r=>setTimeout(r,50));return PPJ[k]||''}
 function ppJerBase(sp){if(PPJ_BASE[sp])return PPJ_BASE[sp];
   return PPJ_BASE[sp]=new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src='art/jersey-'+sp+'.webp'})}
 let _ppjBusy=0;
@@ -13148,7 +13148,7 @@ function avCard(sc,nat){
   const tabs=`<div class="chips avc-tabs" role="group" aria-label="Team">${AV_T.map((n,i)=>`<button type="button" class="chip" data-act="avt" data-v="${i}" aria-pressed="${(UI.avt|0)===i}">${i+1}${['st','nd','rd'][i]} Team</button>`).join('')}</div>`;
   if(!L.length)return `<section class="avc ${nat?'nat':'sec'}">${head}${tabs}<p class="avc-wait">No players on this team yet.</p></section>`;
   const mx=Math.max(...L.map(x=>x.v));
-  const nodes=L.map((x,i)=>{const q=bb?AV_SPOT[x.pos]||[50,50]:(AV_FB[x.pos]||[])[x.s|0]||[50,50];return `<button type="button" class="avc-n${x.v===mx?' top':''}" style="left:clamp(${bb?54:40}px,${q[0]}%,calc(100% - ${bb?54:40}px));top:${bb?q[1]+'%':`calc(80px + (100% - 265px)*${(q[1]/79).toFixed(4)})`};--i:${i}" data-act="player" data-id="${esc(x.p.key)}"><span class="avc-jr">${ppJerImg(x.p.school,x.p.jn,'avc-jy')}<i>${x.pos}</i></span><u class="avc-gs"></u><b>${esc(bb?x.p.name:avShort(x.p.name))}</b>${bb?`<small>${esc(x.p.school)}</small>`:''}<em>${f1(x.v)}</em></button>`}).join('');
+  const nodes=L.map((x,i)=>{const q=bb?AV_SPOT[x.pos]||[50,50]:(AV_FB[x.pos]||[])[x.s|0]||[50,50];return `<button type="button" class="avc-n${x.v===mx?' top':''}" style="left:clamp(${bb?54:40}px,${q[0]}%,calc(100% - ${bb?54:40}px));top:${bb?q[1]+'%':`calc(80px + (100% - 265px)*${(q[1]/79).toFixed(4)})`};--i:${i}" data-act="player" data-id="${esc(x.p.key)}"><span class="avc-jr">${ppJerImg(x.p.school,x.p.jn,'avc-jy',null,1)}<i>${x.pos}</i></span><u class="avc-gs"></u><b>${esc(bb?x.p.name:avShort(x.p.name))}</b>${bb?`<small>${esc(x.p.school)}</small>`:''}<em>${f1(x.v)}</em></button>`}).join('');
   return `<section class="avc ${nat?'nat':'sec'} ${bb?'':'fb'} tm${UI.avt|0}">${head}${tabs}<div class="avc-f${bb?' bb':''}" aria-label="${AV_T[UI.avt|0]} Team">${bb?'<i class="avc-arc"></i>':'<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="avgp" x1="0" x2="1"><stop offset="0" stop-color="#F2B800"/><stop offset=".45" stop-color="#FFE45C"/><stop offset="1" stop-color="#E6A800"/></linearGradient></defs></svg><i class="avc-ez t"><img src="logo.png" alt=""><svg class="avc-gp" viewBox="0 0 48 44"><path d="M4 4V32H44V4M24 32V44" fill="none" stroke="url(#avgp)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Varsity</span></i><i class="avc-ez b"><img src="logo.png" alt=""><svg class="avc-gp" viewBox="0 0 48 44"><path d="M4 4V32H44V4M24 32V44" fill="none" stroke="url(#avgp)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Varsity</span></i><i class="avc-los"></i>'}${nodes}</div><p class="avc-ft">${['Best','Second best','Third best'][UI.avt|0]} season fantasy total at each spot${nat?' across every section':''}</p><button type="button" class="btn ghost avc-sh" data-act="avshare" data-sc="${esc(sc)}" data-nat="${nat?1:0}">Share ${AV_T[UI.avt|0]} Team as a photo</button></section>`}
 /* v515 (owner): share the selected team as a 1080x1920 picture (same preview/save sheet as the rank card) */
 async function avCardBlob(sc,nat,ti){const AVLOGO=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='logo.png'});
@@ -13189,7 +13189,7 @@ async function avCardBlob(sc,nat,ti){const AVLOGO=await new Promise(r=>{const i=
   const mx=Math.max(0,...L.map(x=>x.v));
   for(const x of L){
     const fq=bb?null:(AV_FB[x.pos]||[])[x.s|0]||[50,50],q=bb?SP[x.pos]||[50,600]:fq,cx=bb?Math.min(fx+fw-135,Math.max(fx+135,fx+fw*q[0]/100)):Math.min(fx+fw-95,Math.max(fx+95,fx+fw*q[0]/100)),cy=bb?fy+q[1]:fy+126+q[1]*(fh-362)/79,R=bb?58:40,p=x.p;
-    {const J=bb?132:88,u=await ppJerData(p.school,p.jn);if(u){try{const im=new Image();im.src=u;await im.decode();g.save();if(x.v===mx){g.shadowColor=gold;g.shadowBlur=40}else{g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.shadowOffsetY=8}g.drawImage(im,cx-J/2,cy-J/2,J,J);g.restore()}catch(_){}}}
+    {const J=bb?132:88,u=await ppJerData(p.school,p.jn,1);if(u){try{const im=new Image();im.src=u;await im.decode();g.save();if(x.v===mx){g.shadowColor=gold;g.shadowBlur=40}else{g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.shadowOffsetY=8}g.drawImage(im,cx-J/2,cy-J/2,J,J);g.restore()}catch(_){}}}
     if(!bb){g.font=F(900,26,1);const bw=g.measureText(x.pos).width+22;g.fillStyle=gold;g.beginPath();g.roundRect(cx-bw/2,cy+R-12,bw,30,7);g.fill();g.fillStyle='#070D1F';g.fillText(x.pos,cx,cy+R+11);
       let nf=32;const nm=avShort(p.name);g.font=B(700,nf);while(g.measureText(nm).width>170&&nf>20){nf-=2;g.font=B(700,nf)}g.fillStyle='#fff';g.fillText(nm,cx,cy+R+46);
       g.font=F(800,36);g.fillStyle=avMetal(g,cy+R+80-30,30,ti);g.fillText(f1(x.v),cx,cy+R+80);continue}

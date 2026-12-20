@@ -19,12 +19,12 @@ function ppChest(n){n=String(n||'');if(PPJ_SHORT[n])return PPJ_SHORT[n];
   let w=n.replace(/\b(High|School|HS|Academy|Christian|Catholic|Charter|Prep|Preparatory|Memorial|The|for|of)\b/gi,' ').replace(/\s+/g,' ').trim().toUpperCase();
   if(!w)w=n.toUpperCase();if(w.length<=13)return w;return w.split(/[\s-]+/).filter(Boolean).map(v=>v[0]).join('').slice(0,4)}
 const ppJerKey=(sp,kit,c,c2,num,nm)=>[sp,kit,c,c2,num,nm].join('|');
-function ppJerImg(school,num,cls,g){
+function ppJerImg(school,num,cls,g,nm){
   /* owner Dec 14: a school with no colour at all gets a blank jersey (white body, grey trim and number) */
-  const own=JER_COL[school]||JER_COL[LOGO_ALIAS[school]]||schCol(school),col=own||['#8b94a7','#ffffff'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,own?ppKit(school,g,col[0]):'w',col[0],col[1],n,(sp==='bb'?ppChest(school):''));
+  const own=JER_COL[school]||JER_COL[LOGO_ALIAS[school]]||schCol(school),col=own||['#8b94a7','#ffffff'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,own?ppKit(school,g,col[0]):'w',col[0],col[1],n,(sp==='bb'||nm?ppChest(school):''));
   if(!PPJ[k]&&!PPJ_Q.includes(k)){PPJ_Q.push(k);ppJerRun()}
   return `<img class="${cls||'ppj'} pj-${sp}" data-jk="${esc(k)}" alt="" aria-hidden="true"${PPJ[k]?` src="${PPJ[k]}"`:''}>`}
-async function ppJerData(school,num){const d=document.createElement('div');d.innerHTML=ppJerImg(school,num,'x');const k=d.firstChild.dataset.jk;for(let i=0;i<80&&!PPJ[k];i++)await new Promise(r=>setTimeout(r,50));return PPJ[k]||''}
+async function ppJerData(school,num,nm){const d=document.createElement('div');d.innerHTML=ppJerImg(school,num,'x',null,nm);const k=d.firstChild.dataset.jk;for(let i=0;i<80&&!PPJ[k];i++)await new Promise(r=>setTimeout(r,50));return PPJ[k]||''}
 function ppJerBase(sp){if(PPJ_BASE[sp])return PPJ_BASE[sp];
   return PPJ_BASE[sp]=new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src='art/jersey-'+sp+'.webp'})}
 let _ppjBusy=0;

@@ -381,3 +381,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1205: daily scores run: 1 new SD basketball box score (11 player lines) added; no new final scores found online
 - v1211: Season Wrapped in the app: Me tab entry for Zed Hornby, +1,000 tokens first story share, +1,500 each for gifted card links (max 10), accolade cards
 - v1212: All-Team formation board: floating jerseys, 11-man defense and full offense, tier colors, blueprint field with gold hash marks, metallic tilt-glare points, Varsity end zones with yellow goal posts; missing jersey numbers (kicker) filled from player data
+- v1213: Wrapped page rebased onto latest design (sound effects, six-song picker); gift wording

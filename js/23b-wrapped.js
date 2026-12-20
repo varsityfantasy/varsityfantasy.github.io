@@ -1,6 +1,6 @@
-/* Season Wrapped (Zed Hornby sample card). Tokens: +1,000 once for a first story share; +1,500 for each friend who claims your gifted link (max 10) and +1,500 for the friend who claims.
+/* Season Wrapped (Zed Hornby sample card). Tokens: +1,500 once for a first story share; +100 for each friend who claims your gifted link (max 10) and +100 for the friend who claims.
    Data: picks/<uid>.wr = {s:when, g:{code:when}, c:{code,by,at}}. The page itself lives in wrapped/ and talks to this file by postMessage (same origin only). */
-const WR_SHARE=1000,WR_GIFT=1500,WR_MAX=10,WR_SENT_MAX=20;
+const WR_SHARE=1500,WR_GIFT=100,WR_MAX=10,WR_SENT_MAX=20;
 const wrRec=u=>(S.picks&&S.picks[u]&&S.picks[u].wr)||{};
 let _wrX=null,_wrRev=-1;
 function wrIx(){

@@ -384,3 +384,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1213: Wrapped page rebased onto latest design (sound effects, six-song picker); gift wording
 - v1214: All-Team board: school name across the chest of football jerseys, like basketball
 - v1217: Daily scores: 15 SD basketball finals (Dec 19), new box scores
+- v1219: Wrapped: lock-breaking tunnel walkout with doors and field, crowd cheer, music build and explosion, card why-lines with real weeks; +1,500 tokens first story share, +100 per gifted card (both sides)

@@ -5101,6 +5101,13 @@ p.empty{border:0}
 #wr-o{position:fixed;inset:0;z-index:600;background:#000}
 #wr-o iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #wr-o .wr-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font:400 24px/1 sans-serif;z-index:2}
+.wr-bn{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border:1px solid var(--accent);border-radius:16px;background:linear-gradient(100deg,#000 55%,#2a1f00);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.wr-bn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wr-bn b{font:900 22px/1 var(--f-display);text-transform:uppercase;color:var(--accent);letter-spacing:.02em}
+.wr-bn small{font-size:13px;color:var(--muted)}
+.wr-bn-go{flex:none;padding:8px 16px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:800 15px/1 var(--f-display);text-transform:uppercase}
+.wr-lock{border-color:var(--line);background:var(--surface)}
+.wr-lock b{color:var(--ink)}
 </style>
 <style>/* v1003 minigame screens in the current Play look (viewMini wraps every game screen in .mg-v2): flat surfaces, left-set jersey titles,
    one flat gold action, stats on lines instead of boxed tiles, t2-style mode tabs. Only the look: no markup the games read is changed. */
@@ -5747,7 +5754,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1221 · Dec 20';</script>
+<script>const APP_BUILD='v1222 · Dec 20';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -12112,26 +12119,38 @@ function rcHTML(){
   }
   return `<section class="card rc-card"><div class="qh"><h3>Ring Chaser</h3><span class="muted">${RC_SLOTS.length-open.length} of ${RC_SLOTS.length} filled</span></div>${score}${aiNote}${pick}</section>`+teams;
 }
-/* Season Wrapped (Zed Hornby sample card). Tokens: +1,500 once for a first story share; +100 for each friend who claims your gifted link (max 10) and +100 for the friend who claims.
+/* Season Wrapped (every verified football player gets their own card). Tokens: +1,500 once for a first story share; +100 for the friend who claims your gifted link (max 10) and +100 for that friend. A gift code pays ONE claimer: the earliest claim by `at` wins.
    Data: picks/<uid>.wr = {s:when, g:{code:when}, c:{code,by,at}}. The page itself lives in wrapped/ and talks to this file by postMessage (same origin only). */
 const WR_SHARE=1500,WR_GIFT=100,WR_MAX=10,WR_SENT_MAX=20;
 const wrRec=u=>(S.picks&&S.picks[u]&&S.picks[u].wr)||{};
 let _wrX=null,_wrRev=-1;
 function wrIx(){
   if(_wrX&&_wrRev===_rev)return _wrX;
-  const by={},ok={},n={},cl=[];
+  const by={},ok={},n={},win={},cl=[];
   for(const [u,p] of Object.entries(S.picks||{})){const w=p&&p.wr;if(!w)continue;for(const c of Object.keys(w.g||{}))by[c]=u;if(w.c&&w.c.code)cl.push([u,w.c])}
-  cl.sort((a,b)=>(+a[1].at||0)-(+b[1].at||0));
-  for(const [u,c] of cl){const s=by[c.code];if(!s||s===u||(n[s]||0)>=WR_MAX)continue;n[s]=(n[s]||0)+1;ok[u]=1}
-  _wrRev=_rev;return _wrX={by,ok,n};
+  cl.sort((a,b)=>((+a[1].at||0)-(+b[1].at||0))||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  for(const [u,c] of cl){const s=by[c.code];if(!s||s===u||win[c.code]||(n[s]||0)>=WR_MAX)continue;win[c.code]=u;n[s]=(n[s]||0)+1;ok[u]=1}
+  _wrRev=_rev;return _wrX={by,ok,n,win};
 }
 function wrBonus(u){try{const x=wrIx();return(wrRec(u).s?WR_SHARE:0)+(x.ok[u]?WR_GIFT:0)+WR_GIFT*(x.n[u]||0)}catch(_){return 0}}
-const wrOn=()=>{try{const p=myProfile();return !!(ME.uid&&p&&ZH.test(p.name||'')&&claimOf(p)==='yes')}catch(_){return false}};
+/* Eligible = live account, football player profile, fully claimed (claimOf) AND verified: the same rule as the blue check (verOf: box-score match + profile photo), with Wrapped data. */
+function wrElig(){
+  try{const p=myProfile();if(ME.mode!=='live'||!ME.uid||!p||p.role!=='player'||FG_SPORT!=='fb'||(p.sport||'fb')!=='fb'||claimOf(p)!=='yes')return {ok:false};
+    if(!verOf(p.name,p.school))return {ok:false,hint:photoOk(p.photo)?'':'Add a profile photo to verify and unlock your Wrapped.'};
+    return typeof wrData==='function'&&wrData(p)?{ok:true,p}:{ok:false}}catch(_){return {ok:false}}
+}
+const wrOn=()=>wrElig().ok;
+function wrBanner(){
+  const e=wrElig();
+  if(e.ok)return `<button type="button" class="wr-bn" data-act="wrOpen"><span class="wr-bn-t"><b>Your 2026 Wrapped</b><small>Your season card is ready. Open it and share it.</small></span><span class="wr-bn-go">Open</span></button>`;
+  return e.hint?`<button type="button" class="wr-bn wr-lock" data-act="consent"><span class="wr-bn-t"><b>Your 2026 Wrapped</b><small>${e.hint}</small></span><span class="wr-bn-go">Add photo</span></button>`:'';
+}
 (()=>{try{const w=new URLSearchParams(location.search).get('w');if(w&&/^[0-9a-f]{8}-[0-9a-z]{3}$/.test(w))localStorage.setItem('vs-wr',w)}catch(_){}})();
 let _wrF=null;
 function wrSend(m){try{_wrF&&_wrF.contentWindow.postMessage(Object.assign({wr:'state'},m),location.origin)}catch(_){}}
 function wrClose(){const o=document.getElementById('wr-o');if(o)o.remove();_wrF=null;try{render()}catch(_){}}
 function wrOpen(code){
+  if(!code&&!wrElig().ok)return;
   wrClose();const o=document.createElement('div');o.id='wr-o';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Season Wrapped');
   const q='?app=1&b='+bank(ME.uid)+'&sh='+(wrRec(ME.uid).s?1:0)+(code?'&mode=recv&w='+encodeURIComponent(code):'');
   o.innerHTML=`<iframe title="Season Wrapped" src="wrapped/index.html${q}" allow="autoplay"></iframe><button type="button" class="wr-x" aria-label="Close">&times;</button>`;
@@ -12139,16 +12158,18 @@ function wrOpen(code){
 }
 function wrPut(patch){const w=wrRec(ME.uid);const nw=Object.assign({},w,patch);if(patch.g)nw.g=Object.assign({},w.g,patch.g);
   S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{wr:nw});_rev++;return upsert('picks/'+ME.uid,{wr:patch})}
-function wrText(url){return `Zed Hornby's 2026 Wrapped card on Varsity, the free fantasy game for high school sports: ${url}`}
+function wrText(url){return `${(myProfile()||{}).name||'My'}${(myProfile()||{}).name?'\'s':''} 2026 Wrapped card on Varsity, the free fantasy game for high school sports: ${url}`}
 function wrShareOut(title,text,url){return navigator.share?navigator.share({title,text,url}):Promise.reject(0)}
 window.addEventListener('message',async e=>{
   if(e.origin!==location.origin||!_wrF||e.source!==_wrF.contentWindow)return;const d=e.data;if(!d||typeof d!=='object'||!d.wr)return;
   try{
     if(d.wr==='close'){wrClose();return}
+    if(d.wr==='ready'){const e=wrElig();_wrF.contentWindow.postMessage({wr:'player',p:e.ok?wrData(e.p):null},location.origin);return}
     if(ME.mode!=='live'){if(d.wr==='claim')wrSend({claim:'login'});else say('Sign in to use this.');return}
+    if((d.wr==='share'||d.wr==='gift')&&!wrElig().ok){say('Wrapped is for verified players.');return}
     if(d.wr==='share'){
       if(!navigator.share){say('Sharing is not available on this device.');return}
-      try{await wrShareOut('Zed Hornby 2026 Wrapped',wrText(location.origin+'/'),location.origin+'/')}catch(_){return}
+      try{await wrShareOut(((myProfile()||{}).name||'My')+' 2026 Wrapped',wrText(location.origin+'/'),location.origin+'/')}catch(_){return}
       if(!wrRec(ME.uid).s){await wrPut({s:NOW()});say(`+${WR_SHARE.toLocaleString()} tokens for sharing`)}
       wrSend({shared:1,bal:bank(ME.uid)});return}
     if(d.wr==='gift'){
@@ -12163,6 +12184,7 @@ window.addEventListener('message',async e=>{
       if(!by){wrSend({claim:'bad'});return}
       if(by===ME.uid){wrSend({claim:'own'});return}
       if(wrRec(ME.uid).c){wrSend({claim:'used'});return}
+      if(x.win[code]&&x.win[code]!==ME.uid){wrSend({claim:'taken'});return}
       if((x.n[by]||0)>=WR_MAX){wrSend({claim:'full'});return}
       await wrPut({c:{code,by,at:NOW()}});try{localStorage.removeItem('vs-wr')}catch(_){}
       wrSend({claim:'ok',bal:bank(ME.uid)});return}
@@ -12175,6 +12197,48 @@ function wrLinkRun(){
   if(typeof mustSetup==='function'&&mustSetup())return;_wrDone=true;
   try{localStorage.removeItem('vs-wr')}catch(_){}
   if(wrRec(ME.uid).c||wrIx().by[c]===ME.uid||!wrIx().by[c])return;wrOpen(c);
+}
+/* Season Wrapped data: wrData(profile) turns a claimed player's real box-score lines into what the Wrapped page renders. Nothing is invented:
+   every card comes from a week in p.games (stats.js / section weekly files) or from the app's own honors (Player of the Week rule, All-Section / All-Varsity teams).
+   Honors with no data source (All-State) are left out. Returns null when the profile matches no player with a game line. */
+const WR_LAB={passYd:'PASS YDS',passTD:'PASS TD',int:'INT THROWN',rushYd:'RUSH YDS',rushTD:'RUSH TD',rec:'REC',recYd:'REC YDS',recTD:'REC TD',fumLost:'FUM LOST',retTD:'RET TD',
+  tkl:'TKL',tfl:'TFL',sack:'SACK',dInt:'INT',pbu:'PBU',ff:'FF',fr:'FR',dTD:'DEF TD',fgm:'FG',xpm:'XP',puntYd:'PUNT YDS'};
+/* stat order per position group (headline stats take the first 3 that the player has; a week or honor card shows the ones he has, in this order) */
+const WR_ORD={QB:['passYd','passTD','rushYd','int','rushTD'],RB:['rushYd','rushTD','recYd','rec','recTD'],WR:['rec','recYd','recTD','rushYd','rushTD'],TE:['rec','recYd','recTD','rushYd','rushTD'],
+  DB:['tkl','dInt','pbu','tfl','ff','fr','dTD'],DL:['tkl','sack','tfl','ff','fr','dTD','pbu'],LB:['tkl','tfl','sack','dInt','pbu','ff','fr','dTD'],K:['fgm','xpm','puntYd'],ATH:['rushYd','recYd','tkl']};
+const wrGroup=p=>{const s=p.pos==='DEF'?(p.sub||''):p.pos;return ['QB','RB','WR','TE','K','DL','LB','DB'].includes(s)?s:s==='OL'?'OL':'ATH'};
+const wrLines=(st,g,all)=>(WR_ORD[g]||WR_ORD.ATH).filter(k=>st[k]).map(k=>({label:WR_LAB[k],val:st[k],k}));
+function wrData(pr){
+  try{
+    if(!pr||pr.role!=='player'||!pr.name||!pr.school||(pr.sport||'fb')!=='fb'||typeof mpFind!=='function')return null;
+    const nm=mpFind(pr),k=nmKey(nm||pr.name,pr.school),sc=pr.sec&&SECTIONS[pr.sec]?pr.sec:HOME_SEC;
+    let pool=players().filter(p=>p.mp),X=null;
+    if(sc!==HOME_SEC){X=secPl(sc);if(X)pool=X.list.filter(p=>p.mp)}
+    const sides=pool.filter(p=>nmKey(p.name,p.school)===k);if(!sides.length)return null;
+    const p=sides.find(x=>x.pos===pr.pos)||sides[0],g=wrGroup(p),ws=[];
+    p.games.forEach((x,i)=>{if(x&&x.stat)ws.push(i+1)});if(!ws.length)return null;
+    const tot={},add=(o,st)=>Object.keys(st).forEach(q=>o[q]=(o[q]||0)+(+st[q]||0));ws.forEach(w=>add(tot,p.games[w-1].stat));
+    if(!KEYS.some(q=>tot[q]))return null;
+    const GM=((window.VARSITY_GAMES||{}).games||[]),sch=[p.school,SCH_PL[p.school],SCH_CAN[p.school]].filter(Boolean);
+    const gameOf=w=>{const gl=p.games[w-1],d0=gl&&gl.gl&&gl.gl[0];if(d0&&(d0.o||d0.d))return{opp:d0.o||'',date:d0.d||''};
+      const m=GM.find(q=>q.w===w&&(sch.includes(q.h)||sch.includes(q.a)));return m?{opp:sch.includes(m.h)?m.a:m.h,date:m.d}:{opp:'',date:''}};
+    const sOf=w=>p.games[w-1].stat,top=(st,n)=>wrLines(st,g).slice(0,n).map(x=>({label:x.label,val:x.val}));
+    const head=top(tot,3);
+    let bw=ws[0];ws.forEach(w=>{if(pts(sOf(w))>pts(sOf(bw)))bw=w});
+    const bg=gameOf(bw),big={week:bw,weekLabel:WKL(bw),opp:bg.opp,lines:wrLines(sOf(bw),g).map(x=>x.val+' '+x.label)};
+    const secName=SECTIONS[sc]&&SECTIONS[sc].name||'';
+    const cards=[{kind:'season',title:'Season Wrapped',week:null,date:'',opp:'',why:`${ws.length} ${ws.length===1?'game':'games'}, Week ${ws[0]} to Week ${ws[ws.length-1]}.`,stats:head}];
+    /* Player of the Week: the app's rule (top 3 fantasy scorers of the week in his section), checked for every week he played */
+    const potw=[];ws.forEach(w=>{const L=pool.map(q=>{const x=q.games[w-1];return x&&x.stat?{q,v:pts(x.stat)}:null}).filter(Boolean).sort((a,b)=>b.v-a.v).slice(0,3),i=L.findIndex(x=>x.q===p);
+      if(i<0||L[i].v<=0)return;const gm=gameOf(w);
+      potw.push({kind:'potw',title:i===0?'Player of the Week':'Top 3 Player of the Week',week:w,weekLabel:WKL(w),date:gm.date,opp:gm.opp,why:`#${i+1} fantasy scorer in ${secName||'the section'} in ${WKL(w)} (${L[i].v} points).`,stats:top(sOf(w),3)})});
+    /* All-Section and All-Varsity (the All-Team board): season fantasy points, best at each position; a team number 1 to 3 */
+    const tn=T=>{const i=(T||[]).findIndex(t=>t.some(x=>x.p===p));return i<0?0:i+1},ORD=['First','Second','Third'];
+    const sT=tn((avSec(sc)||{}).teams);if(sT)cards.push({kind:'section',title:ORD[sT-1]+' Team All-Section',week:null,date:'',opp:'',why:`Ranked among the best ${g} in ${secName||'his section'} by season fantasy points.`,stats:head});
+    const nT=avReady()?tn(avNat().teams):0;if(nT)cards.push({kind:'american',title:ORD[nT-1]+' Team All-Varsity',week:null,date:'',opp:'',why:`Ranked among the best ${g} in the country by season fantasy points.`,stats:head});
+    return{name:p.name,school:p.school,num:p.jn||'',pos:p.pos==='DEF'?g:p.pos,posGroup:g,photo:photoOk(pr.photo)?pr.photo:'',
+      season:{games:ws.length,weeks:[ws[0],ws[ws.length-1]],stats:head,biggest:big},cards:cards.concat(potw)}
+  }catch(e){return null}
 }
 /* ---- Ring Chaser online: you against a real person, same draft as against the AI.
    Find an opponent = join the oldest open public match, or open one and wait for someone.
@@ -14949,11 +15013,10 @@ function viewMe0(){
   const fp=freePacks(ME.uid),wp=live&&spCan(),pkW=live?lkPacksWaiting(ME.uid):0,lkB=live?(b=>b.pk.length+b.pp.length)(lkUnseen(ME.uid)):0,pkN=(wp?1:0)+pkW;
   const lkSub=wp?(pkW?`Your Welcome pack and ${pkW} more ${pkW===1?'pack':'packs'} to open`:'Your Welcome pack is waiting'):pkW?`${pkW} ${pkW===1?'pack':'packs'} to open`:lkB?`${lkB} ${lkB===1?'bet has':'bets have'} a result`
       :lkN&&(lkN.c||lkN.o)?`${lkN.c.toLocaleString()} ${lkN.c===1?'card':'cards'}, ${lkN.o} ${lkN.o===1?'cosmetic':'cosmetics'}`:'Your cards and gear';
-  const lks=`<ul class="me5-gl me5-ls">${row('#locker','','<span class="me5-fan" aria-hidden="true"><i></i><i></i><i></i></span>','Locker',lkSub,
+  const lks=`${live?wrBanner():''}<ul class="me5-gl me5-ls">${row('#locker','','<span class="me5-fan" aria-hidden="true"><i></i><i></i><i></i></span>','Locker',lkSub,
       pkN?`${pkN} ${pkN===1?'pack':'packs'}`:lkB?`${lkB} new`:'')}
     ${row('#shop','','<span class="me5-gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>','Shop',
       fp?`${fp===1?'A free pack is':fp+' free packs are'} waiting`:'Packs and gear for tokens',fp?`${fp} free`:'')}
-    ${(()=>{try{return live&&wrOn()?row('','wrOpen','<span class="me5-gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>','Season Wrapped','Your 2026 card, gifts and share rewards',wrRec(ME.uid).s?'':'+1,000'):''}catch(_){return ''}})()}
     </ul>`;
   const rwc=(()=>{if(!live)return '';const Lr=rwList(),have=rwOf(ME.uid),left=Lr.filter(([k])=>!have[k]),done=Lr.length-left.length;if(!left.length)return '';
     const open=!!UI.meRw,show=open?left:left.slice(0,2);

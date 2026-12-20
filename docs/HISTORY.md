@@ -383,3 +383,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1212: All-Team formation board: floating jerseys, 11-man defense and full offense, tier colors, blueprint field with gold hash marks, metallic tilt-glare points, Varsity end zones with yellow goal posts; missing jersey numbers (kicker) filled from player data
 - v1213: Wrapped page rebased onto latest design (sound effects, six-song picker); gift wording
 - v1214: All-Team board: school name across the chest of football jerseys, like basketball
+- v1217: Daily scores: 15 SD basketball finals (Dec 19), new box scores

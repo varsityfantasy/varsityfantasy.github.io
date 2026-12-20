@@ -24,8 +24,8 @@ classes: .mast* (35), .mt* (10), .rn* (8), .brand* (2), .tabs* (2), .sch* (1), .
 ## css/06-scoreboard-teams-compare.css (46 KB)
 classes: .tm* (151), .cmp* (87), .brx* (47), .bt* (46), .bd* (46), .sl* (40), .sm* (39), .sbr* (30), .co* (24), .usm* (22), .al* (19), .br* (16), .nt* (15), .act* (12)
 
-## css/07-picks-locker-cards.css (36 KB)
-classes: .pkl* (66), .lk* (63), .pc2* (52), .pc* (48), .avc* (37), .cmp* (32), .cv* (18), .bnd* (14), .ia* (13), .tcard* (10), .ti* (9), .me* (7), .sx* (6), .cup* (6)
+## css/07-picks-locker-cards.css (41 KB)
+classes: .avc* (95), .pkl* (66), .lk* (63), .pc2* (52), .pc* (48), .cmp* (32), .cv* (18), .bnd* (14), .ia* (13), .tcard* (10), .ti* (9), .me* (7), .sx* (6), .cup* (6)
 
 ## css/08-rewards-pickem-admin.css (40 KB)
 classes: .pp* (50), .ppt* (45), .bt* (33), .me* (31), .fc* (28), .ia* (23), .ppd* (22), .tok* (17), .nc* (16), .rw* (14), .ppr* (14), .bn* (13), .pko* (11), .av* (10)
@@ -143,7 +143,7 @@ tcGo, advisorHTML, propsHTML, AI_NAMES, MK_ST, MK_CLOCK, mkMe, mkBench, mkSlots,
 
 ## js/20b-props-jersey.js (22 KB)
 _owner Dec 13: player props show the player's school jersey with his number printed into the fabric._
-PPJ, PPJ_WHT, ppIsHome, ppBlk, ppKit, PPJ_SHORT, ppChest, ppJerKey, ppJerImg, ppJerBase, _ppjBusy, ppJerRun, ppJerDraw, ppArr, PP_UP, ppGT, ppHist, ppSpark, ppAvg, ppOU, ppNote, ppTm, ppMu, ppWm, ppTile, ppDetail, ppFullHTML
+PPJ, PPJ_WHT, ppIsHome, ppBlk, ppKit, PPJ_SHORT, ppChest, ppJerKey, ppJerImg, ppJerData, ppJerBase, _ppjBusy, ppJerRun, ppJerDraw, ppArr, PP_UP, ppGT, ppHist, ppSpark, ppAvg, ppOU, ppNote, ppTm, ppMu, ppWm, ppTile, ppDetail, ppFullHTML
 
 ## js/21-daily-games-cup.js (32 KB)
 _the description under each page title lives behind a small "i" button_
@@ -170,9 +170,9 @@ vbTeams, vbHTML, VBS, vbSkip, vbKeys, vbDeep, vbMgPb, vbMerge, vbLoc, vbSync, vb
 ## js/26-scoreboard-section-hub.js (42 KB)
 sbStand, SB_SORTS, sbTeamsBody, sbTeams, sbSecStats, sbOverall, TM_TABS, tmTab, tmTabs, tmPRow, tmSh, _sos, tmSos, tmTile, tmSosCard, tmOverview, _tmr, tmRanks, tmSheet, tmGbg, tmLeaders, tmMakeup, openTeam, drawTeam, tmStatsCard, tmInjList, tmInjCard, secTeamId, secTlk, sbTeamPage, sbRealPlayers, sbBrackets, sbPlayoffs, viewSection, viewGames, viewTeam, viewHub
 
-## js/27-leaders-stats-tab.js (29 KB)
+## js/27-leaders-stats-tab.js (33 KB)
 _---------- league ----------_
-leagueRows, rowHTML, AV_SPOT, AV_T, avCard, avCardBlob, leadersHTML, listHTML, pwShut, hotHTML, SX_DEF, _sx, sxData, sxFields, sxFmt, sxSpark, sxWho, sxLeaders, sxPG, sxForm, sxBest, sxTeams, statsHTML, T2P, t2ic, t2Bar, t2AreaNm, t2Pill, t2Sheet, t2Starters, t2Day, t2Ini, t2Game, t2Lk, t2T, t2SD, t2SB, t2Days, t2Leg, t2Sel, t2V, t2Lab, t2PC
+leagueRows, rowHTML, AV_SPOT, avMetal, AV_FB, AV_T, avCard, avCardBlob, leadersHTML, listHTML, pwShut, hotHTML, SX_DEF, _sx, sxData, sxFields, sxFmt, sxSpark, sxWho, sxLeaders, sxPG, sxForm, sxBest, sxTeams, statsHTML, T2P, t2ic, t2Bar, t2AreaNm, t2Pill, t2Sheet, t2Starters, t2Day, t2Ini, t2Game, t2Lk, t2T, t2SD, t2SB, t2Days, t2Leg, t2Sel, t2V, t2Lab, t2PC
 
 ## js/28-stats-tab-bowl-playoffs.js (42 KB)
 _every other section (MaxPreps season totals): same cards, from the section's players.json row_

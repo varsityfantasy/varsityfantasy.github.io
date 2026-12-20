@@ -38,6 +38,18 @@ def match(sport, players):
         c = [x for x in by.get(nk(p['n']), []) if sch.get(x[0]) == nk(p['s'])]
         if len({x[1] for x in c}) == 1:
             out[nk(p['n']) + '|' + nk(p['s'])] = c[0][1]
+    # owner Dec 19 (kicker with no number): the crawled player files carry the MaxPreps number too (field j); use it where the roster match found none
+    F = json.load(open(os.path.join(ROOT, 'data', 'players', 'san-diego.%s.json' % sport), encoding='utf-8'))
+    pl = F.get('players', F); pl = pl if isinstance(pl, list) else list(pl.values())
+    num = {nk(q['n']) + '|' + nk(q['s']): str(int(str(q['j']).strip())) for q in pl if str(q.get('j') or '').strip().isdigit()}
+    for p in players:
+        k = nk(p['n']) + '|' + nk(p['s'])
+        if k not in out and k in num:
+            out[k] = num[k]
+        elif k not in out and re.match(r'^[A-Za-z]\. ', p['n']):   # the app shows some players as 'J. Nunez': one 'J... Nunez' on that school's file
+            c = {v for kk, v in num.items() if kk.split('|')[1] == nk(p['s']) and kk.split('|')[0].split(' ')[-1] == nk(p['n']).split(' ')[-1] and kk.split('|')[0][0] == nk(p['n'])[0]}
+            if len(c) == 1:
+                out[k] = c.pop()
     return out, len({nk(p['n']) + '|' + nk(p['s']) for p in players})
 
 

@@ -94,7 +94,7 @@ const POTWT=p=>{const r=potwRank(p);return r===1?'<em class="top10 potw">POTW</e
 /* v503 (owner): All-Varsity. ONE national First Team All-Varsity (the best player in the country at each position) plus a First Team in every section.
    Both give a gold/blue tag that follows the player. A national pick gets ALL-VARSITY only, never the section tag as well. National picks and tags wait until
    every section's players are in (avReady), so nobody is tagged and un-tagged while files load. */
-const AV_POS=['QB','RB','WR','TE','K','DL','LB','DB'];
+const AV_POS=['QB','RB','WR','TE','K','DL','LB','DB'],AV_N={WR:3,DL:4,LB:3,DB:4};   /* Dec 18 (owner): a real lineup, 11 on defense, QB, RB, TE, 3 WR and the kicker (no linemen) */
 let _avC=null;
 /* Dec 8 (owner: national rank slow): allPl() and avNat() only use the current state's sections, so only wait for (and load) those, not every state's files */
 const avIds=()=>{const st=curSt('ALL');return Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&secSt(id)===st)};
@@ -102,9 +102,10 @@ const avReady=()=>avIds().every(id=>SECP[id]||SBR.err['wk:'+id]);
 const avLoad=()=>avIds().forEach(secPl);
 function avBest(list){const cand={};list.forEach(p=>{if(!p.mp||p.sample||!p.key)return;const P=AV_POS.filter(f=>posMatch(p,f));if(!P.length)return;const a=agg(p,'season');if(!(a.n>0&&a.v>0))return;P.forEach(f=>(cand[f]=cand[f]||[]).push({pos:f,p,v:a.v}))});
   AV_POS.forEach(f=>cand[f]&&cand[f].sort((a,b)=>b.v-a.v));
-  /* v512 (owner): 1st team = best at each position (as before, tags use only this); 2nd and 3rd team = next best, nobody on two teams */
-  const nk=x=>x.p.name+'|'+x.p.school,L=AV_POS.map(f=>cand[f]&&cand[f][0]).filter(Boolean),used=new Set(L.map(nk)),teams=[L];
-  for(let t=1;t<3;t++){const T=[],here=new Set();AV_POS.forEach(f=>{const x=(cand[f]||[]).find(y=>!used.has(nk(y))&&!here.has(nk(y)));if(x){T.push(x);here.add(nk(x))}});T.forEach(x=>used.add(nk(x)));teams.push(T)}
+  /* v512 (owner): 1st team = best at each spot (tags use only this); 2nd and 3rd team = next best, nobody on two teams or in two spots */
+  const nk=x=>x.p.name+'|'+x.p.school,used=new Set(),teams=[];
+  for(let t=0;t<3;t++){const T=[],here=new Set();AV_POS.forEach(f=>{let s=0;for(const y of cand[f]||[]){if(s>=(AV_N[f]||1))break;if(used.has(nk(y))||here.has(nk(y)))continue;T.push(Object.assign({s},y));here.add(nk(y));s++}});T.forEach(x=>used.add(nk(x)));teams.push(T)}
+  const L=teams[0];
   return{list:L,set:new Set(L.map(x=>x.p.key)),teams}}
 function avCalc(){const k=_rev+'|'+_apl_k()+'|'+(typeof PRE==='function'&&PRE()?1:0);if(_avC&&_avC.k===k)return _avC;_avC={k,nat:null,sec:{}};return _avC}
 const avNat=()=>{const c=avCalc();if(!c.nat)c.nat=avBest(allPl());return c.nat};

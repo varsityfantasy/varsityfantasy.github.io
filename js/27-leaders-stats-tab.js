@@ -17,8 +17,10 @@ function rowHTML(x,rank){
     <span class="pt">${UI.rank==='ovr'?`<b>${ovrOf(x.p.key)||'-'}</b><small>overall · ${bigV(x.a)} pts</small>`:`<b>${bigV(x.a)}</b><small>${ovrTag(x.p)} ${subV(x.a)} ${trTag(x.p)}</small>`}</span></button>`;
 }
 /* v505 (owner): First Team as an awards-night formation: players stand in their spots on a night field (court in basketball), gold-framed honor plaque header. */
-const AV_SPOT={QB:[50,60],RB:[29,79],WR:[13,47],TE:[87,47],K:[71,79],DL:[82,15],LB:[50,9],DB:[18,15],PG:[50,16],SG:[17,40],SF:[83,40],PF:[29,74],C:[71,74]};
-const AV_T=['First','Second','Third'];
+const AV_SPOT={QB:[50,56],RB:[29,80],WR:[13,46],TE:[87,46],K:[71,80],DL:[82,14],LB:[50,6],DB:[18,14],PG:[50,10],SG:[17,38],SF:[83,38],PF:[29,70],C:[71,70]};
+const avMetal=(g,y,h,ti)=>{const c=AV_TC[ti],m=g.createLinearGradient(0,y,0,y+h);[[0,c[1]],[.35,c[0]],[.5,c[2]],[.55,c[0]],[1,c[1]]].forEach(q=>m.addColorStop(q[0],q[1]));return m};
+const AV_FB={K:[[14,80]],DB:[[12,1],[37,1],[63,1],[88,1]],LB:[[25,14],[50,14],[75,14]],DL:[[15,27],[38,27],[62,27],[85,27]],WR:[[9,46],[32,46],[91,46]],TE:[[68,46]],QB:[[50,62]],RB:[[50,79]]},avShort=n=>{const w=String(n).replace(/ Claimed profile$/,'').split(/\s+/);return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):w[0]};
+const AV_T=['First','Second','Third'],AV_TC=[['#FFC23D','#FFF6DA','#E0A21E'],['#C9D3E0','#F5F8FC','#8E9BAF'],['#CF9441','#F2D3A0','#9C6226']];   /* owner Dec 19: 1st team gold, 2nd silver, 3rd goldish bronze */
 function avCard(sc,nat){
   const sn=SECTIONS[sc]||SECTIONS[HOME_SEC],yr=new Date().getFullYear(),bb=typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb';
   const head=`<header class="avc-h"><span class="avc-l" aria-hidden="true"></span><div class="avc-ht"><small>${nat?'The National':'The '+esc(sn.full)}</small><h3>${AV_T[UI.avt|0]} Team</h3><b>${nat?'All-Varsity':'All-'+esc(sn.name)}</b></div><span class="avc-l r" aria-hidden="true"></span></header><p class="avc-yr">${yr} season honors</p>`;
@@ -27,10 +29,10 @@ function avCard(sc,nat){
   const tabs=`<div class="chips avc-tabs" role="group" aria-label="Team">${AV_T.map((n,i)=>`<button type="button" class="chip" data-act="avt" data-v="${i}" aria-pressed="${(UI.avt|0)===i}">${i+1}${['st','nd','rd'][i]} Team</button>`).join('')}</div>`;
   if(!L.length)return `<section class="avc ${nat?'nat':'sec'}">${head}${tabs}<p class="avc-wait">No players on this team yet.</p></section>`;
   const mx=Math.max(...L.map(x=>x.v));
-  const nodes=L.map((x,i)=>{const q=AV_SPOT[x.pos]||[50,50];return `<button type="button" class="avc-n${x.v===mx?' top':''}" style="left:clamp(54px,${q[0]}%,calc(100% - 54px));top:${q[1]}%;--i:${i}" data-act="player" data-id="${esc(x.p.key)}"><span class="avc-ring">${av(x.p.name,x.p.school,46)}<i>${x.pos}</i></span><b>${esc(x.p.name)}</b><small>${esc(x.p.school)}</small><em>${f1(x.v)}</em></button>`}).join('');
-  return `<section class="avc ${nat?'nat':'sec'}">${head}${tabs}<div class="avc-f${bb?' bb':''}" aria-label="${AV_T[UI.avt|0]} Team">${bb?'<i class="avc-arc"></i>':'<i class="avc-los"></i><span class="avc-side d">Defense</span><span class="avc-side o">Offense</span>'}${nodes}</div><p class="avc-ft">${['Best','Second best','Third best'][UI.avt|0]} season fantasy total at each position${nat?' across every section':''}</p><button type="button" class="btn ghost avc-sh" data-act="avshare" data-sc="${esc(sc)}" data-nat="${nat?1:0}">Share ${AV_T[UI.avt|0]} Team as a photo</button></section>`}
+  const nodes=L.map((x,i)=>{const q=bb?AV_SPOT[x.pos]||[50,50]:(AV_FB[x.pos]||[])[x.s|0]||[50,50];return `<button type="button" class="avc-n${x.v===mx?' top':''}" style="left:clamp(${bb?54:40}px,${q[0]}%,calc(100% - ${bb?54:40}px));top:${bb?q[1]+'%':`calc(80px + (100% - 265px)*${(q[1]/79).toFixed(4)})`};--i:${i}" data-act="player" data-id="${esc(x.p.key)}"><span class="avc-jr">${ppJerImg(x.p.school,x.p.jn,'avc-jy')}<i>${x.pos}</i></span><u class="avc-gs"></u><b>${esc(bb?x.p.name:avShort(x.p.name))}</b>${bb?`<small>${esc(x.p.school)}</small>`:''}<em>${f1(x.v)}</em></button>`}).join('');
+  return `<section class="avc ${nat?'nat':'sec'} ${bb?'':'fb'} tm${UI.avt|0}">${head}${tabs}<div class="avc-f${bb?' bb':''}" aria-label="${AV_T[UI.avt|0]} Team">${bb?'<i class="avc-arc"></i>':'<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="avgp" x1="0" x2="1"><stop offset="0" stop-color="#F2B800"/><stop offset=".45" stop-color="#FFE45C"/><stop offset="1" stop-color="#E6A800"/></linearGradient></defs></svg><i class="avc-ez t"><img src="logo.png" alt=""><svg class="avc-gp" viewBox="0 0 48 44"><path d="M4 4V32H44V4M24 32V44" fill="none" stroke="url(#avgp)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Varsity</span></i><i class="avc-ez b"><img src="logo.png" alt=""><svg class="avc-gp" viewBox="0 0 48 44"><path d="M4 4V32H44V4M24 32V44" fill="none" stroke="url(#avgp)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Varsity</span></i><i class="avc-los"></i>'}${nodes}</div><p class="avc-ft">${['Best','Second best','Third best'][UI.avt|0]} season fantasy total at each spot${nat?' across every section':''}</p><button type="button" class="btn ghost avc-sh" data-act="avshare" data-sc="${esc(sc)}" data-nat="${nat?1:0}">Share ${AV_T[UI.avt|0]} Team as a photo</button></section>`}
 /* v515 (owner): share the selected team as a 1080x1920 picture (same preview/save sheet as the rank card) */
-async function avCardBlob(sc,nat,ti){
+async function avCardBlob(sc,nat,ti){const AVLOGO=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='logo.png'});
   const sn=SECTIONS[sc]||SECTIONS[HOME_SEC],bb=typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb',AVB=nat?avNat():avSec(sc),L=(AVB.teams&&AVB.teams[ti])||[];
   const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   try{await document.fonts.ready}catch(_){}
@@ -40,30 +42,38 @@ async function avCardBlob(sc,nat,ti){
   let rg=g.createRadialGradient(W/2,0,0,W/2,0,W);rg.addColorStop(0,nat?'rgba(233,196,106,.28)':'rgba(201,214,234,.2)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.fillRect(0,0,W,H);
   g.textAlign='center';g.fillStyle='#fff';g.font=F(900,50,1);g.fillText('VARSITY',W/2,90);
   g.fillStyle=gold;g.font=B(500,32);g.fillText(nat?'The National':'The '+sn.full,W/2,150);   /* owner Dec 8: app fonts only, no serif */
-  g.font=F(800,44,1);g.fillStyle='#F5ECD7';g.fillText((AV_T[ti]+' Team').toUpperCase(),W/2,205);
+  g.font=F(800,44,1);g.fillStyle=AV_TC[ti][0];g.fillText((AV_T[ti]+' Team').toUpperCase(),W/2,205);
   let fs=124;const t1=nat?'ALL-VARSITY':'ALL-'+String(sn.name).toUpperCase();g.font=F(900,fs,1);while(g.measureText(t1).width>W-160&&fs>60){fs-=6;g.font=F(900,fs,1)}
-  let tg=g.createLinearGradient(0,230,0,230+fs);tg.addColorStop(0,'#FFF6DA');tg.addColorStop(.55,gold);tg.addColorStop(1,gold2);g.fillStyle=tg;g.fillText(t1,W/2,230+fs*.9);
+  let tg=g.createLinearGradient(0,230,0,230+fs);tg.addColorStop(0,AV_TC[ti][1]);tg.addColorStop(.55,AV_TC[ti][0]);tg.addColorStop(1,AV_TC[ti][2]);g.fillStyle=tg;g.fillText(t1,W/2,230+fs*.9);
   g.fillStyle='rgba(245,236,215,.6)';g.font=B(500,28);g.fillText(new Date().getFullYear()+' season: '+['best','second best','third best'][ti]+' at each position',W/2,230+fs+46);
-  const fx=40,fy=430,fw=W-80,fh=1270;
+  const fx=40,fy=430,fw=W-80,fh=bb?1270:1342;
   /* spots (x %, y px inside the field): rows are 300px apart so no two players touch */
   const SP=bb?{PG:[50,110],SG:[20,480],SF:[80,480],PF:[28,880],C:[72,880]}:{LB:[50,110],DL:[80,400],DB:[20,400],WR:[15,720],TE:[85,720],QB:[50,760],RB:[28,1050],K:[72,1050]};
   g.save();g.beginPath();g.roundRect(fx,fy,fw,fh,36);g.clip();
-  let fg=g.createLinearGradient(0,fy,0,fy+fh);if(bb){fg.addColorStop(0,'#2A1A0E');fg.addColorStop(1,'#1C120A')}else{fg.addColorStop(0,'#0E2A1C');fg.addColorStop(.5,'#0A2016');fg.addColorStop(1,'#0E2A1C')}g.fillStyle=fg;g.fillRect(fx,fy,fw,fh);
-  if(!bb){g.fillStyle='rgba(255,255,255,.04)';for(let y=fy+110;y<fy+fh;y+=110)g.fillRect(fx,y,fw,2);
-    const ly=fy+612;g.fillStyle=gold;g.globalAlpha=.5;g.fillRect(fx,ly,fw,5);g.globalAlpha=1;
-    g.fillStyle='rgba(245,236,215,.55)';g.font=B(700,24);g.fillText('DEFENSE',W/2,ly-14);g.fillText('OFFENSE',W/2,ly+38)}
+  let fg=g.createLinearGradient(0,fy,0,fy+fh);if(bb){fg.addColorStop(0,'#2A1A0E');fg.addColorStop(1,'#1C120A')}else{fg.addColorStop(0,'#071B3A');fg.addColorStop(1,'#05122A')}g.fillStyle=fg;g.fillRect(fx,fy,fw,fh);
+  if(!bb){g.fillStyle='rgba(47,107,255,.1)';for(let y=fy;y<fy+fh;y+=56)g.fillRect(fx,y,fw,2);for(let x=fx;x<fx+fw;x+=56)g.fillRect(x,fy,2,fh);
+    g.fillStyle='rgba(90,150,255,.45)';for(let y=fy+136;y<fy+fh;y+=136)g.fillRect(fx,y,fw,2);
+    /* blueprint field, metallic gold hash marks (owner Dec 19) */
+    for(const hx of [.03,.3,.7,.97]){const x0=fx+fw*hx,gg=g.createLinearGradient(x0,0,x0+18,0);gg.addColorStop(0,'#7A520A');gg.addColorStop(.38,'#FFE9A8');gg.addColorStop(.55,'#FFC23D');gg.addColorStop(1,'#A8750F');g.fillStyle=gg;for(let y=fy+8;y<fy+fh-8;y+=22)g.fillRect(x0,y,18,4)}
+    const ly=fy+126+41*(fh-362)/79-44;g.fillStyle='#5A96FF';g.fillRect(fx,ly,fw,5);
+    for(const top of [1,0]){const ey=top?fy:fy+fh-80,eg=g.createLinearGradient(0,ey,0,ey+80);eg.addColorStop(0,top?'#0B2A66':'#0A2250');eg.addColorStop(1,top?'#0A2250':'#0B2A66');g.fillStyle=eg;g.fillRect(fx,ey,fw,80);const sp=g.createRadialGradient(W/2,ey+40,4,W/2,ey+40,fw*.42);sp.addColorStop(0,'rgba(60,130,255,.42)');sp.addColorStop(1,'rgba(60,130,255,0)');g.fillStyle=sp;g.fillRect(fx,ey,fw,80);
+      if(AVLOGO){g.globalAlpha=.34;g.drawImage(AVLOGO,W/2-72,ey-32,144,144);g.globalAlpha=1}
+      /* yellow goal post planted on the back line, uprights opening toward the field */
+      {const by=top?ey:ey+80,d=top?1:-1,gp=g.createLinearGradient(W/2-18,0,W/2+18,0);gp.addColorStop(0,'#F2B800');gp.addColorStop(.45,'#FFE45C');gp.addColorStop(1,'#E6A800');g.save();g.strokeStyle=gp;g.lineCap='round';g.lineJoin='round';g.lineWidth=5;g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=6;g.beginPath();g.moveTo(W/2,by+d*1);g.lineTo(W/2,by+d*14);g.moveTo(W/2-22,by+d*40);g.lineTo(W/2-22,by+d*14);g.lineTo(W/2+22,by+d*14);g.lineTo(W/2+22,by+d*40);g.stroke();g.restore()}
+      const gl=g.createLinearGradient(fx,0,fx+fw,0);gl.addColorStop(0,'#7A520A');gl.addColorStop(.3,'#FFE9A8');gl.addColorStop(.5,'#FFC23D');gl.addColorStop(.75,'#FFE9A8');gl.addColorStop(1,'#A8750F');g.fillStyle=gl;g.fillRect(fx,top?fy+77:fy+fh-80,fw,3);
+      g.save();g.font=F(900,44,1);g.textAlign='center';g.textBaseline='middle';if('letterSpacing' in g)g.letterSpacing='22px';g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=6;g.fillText('VARSITY',W/2+11,top?ey+56:ey+24);g.restore()}
+
+    g.fillStyle='rgba(245,236,215,.55)';g.font=B(700,24);}
   else{g.strokeStyle='rgba(245,236,215,.18)';g.lineWidth=3;g.beginPath();g.arc(W/2,fy+fh+120,330,0,7);g.stroke()}
   g.restore();
-  g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=2;g.beginPath();g.roundRect(fx,fy,fw,fh,36);g.stroke();
+  g.strokeStyle=bb?'rgba(255,255,255,.1)':'rgba(90,150,255,.5)';g.lineWidth=2;g.beginPath();g.roundRect(fx,fy,fw,fh,36);g.stroke();
   const mx=Math.max(0,...L.map(x=>x.v));
   for(const x of L){
-    const q=SP[x.pos]||[50,600],cx=Math.min(fx+fw-135,Math.max(fx+135,fx+fw*q[0]/100)),cy=fy+q[1],R=58,p=x.p;
-    g.beginPath();g.arc(cx,cy,R+7,0,7);let rgc=g.createLinearGradient(cx-R,cy-R,cx+R,cy+R);rgc.addColorStop(0,gold2);rgc.addColorStop(.4,'#FFF6DA');rgc.addColorStop(.7,gold);rgc.addColorStop(1,gold2);g.fillStyle=rgc;
-    if(x.v===mx){g.save();g.shadowColor=gold;g.shadowBlur=36}g.fill();if(x.v===mx)g.restore();
-    g.beginPath();g.arc(cx,cy,R,0,7);g.fillStyle='hsl('+(hash(p.school||p.name)%360)+' 45% 38%)';g.fill();
-    const src=(window.SCHOOL_LOGOS||{})[p.school];let drew=false;
-    if(src){try{const im=new Image();im.src=src;await im.decode();g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.fillStyle='#fff';g.fill();g.clip();const k=Math.min(R*1.6/im.width,R*1.6/im.height);g.drawImage(im,cx-im.width*k/2,cy-im.height*k/2,im.width*k,im.height*k);g.restore();drew=true}catch(_){}}
-    if(!drew){g.fillStyle='#fff';g.font=F(800,54);g.textBaseline='middle';g.fillText(String(p.name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(),cx,cy+3);g.textBaseline='alphabetic'}
+    const fq=bb?null:(AV_FB[x.pos]||[])[x.s|0]||[50,50],q=bb?SP[x.pos]||[50,600]:fq,cx=bb?Math.min(fx+fw-135,Math.max(fx+135,fx+fw*q[0]/100)):Math.min(fx+fw-95,Math.max(fx+95,fx+fw*q[0]/100)),cy=bb?fy+q[1]:fy+126+q[1]*(fh-362)/79,R=bb?58:40,p=x.p;
+    {const J=bb?132:88,u=await ppJerData(p.school,p.jn);if(u){try{const im=new Image();im.src=u;await im.decode();g.save();if(x.v===mx){g.shadowColor=gold;g.shadowBlur=40}else{g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=18;g.shadowOffsetY=8}g.drawImage(im,cx-J/2,cy-J/2,J,J);g.restore()}catch(_){}}}
+    if(!bb){g.font=F(900,26,1);const bw=g.measureText(x.pos).width+22;g.fillStyle=gold;g.beginPath();g.roundRect(cx-bw/2,cy+R-12,bw,30,7);g.fill();g.fillStyle='#070D1F';g.fillText(x.pos,cx,cy+R+11);
+      let nf=32;const nm=avShort(p.name);g.font=B(700,nf);while(g.measureText(nm).width>170&&nf>20){nf-=2;g.font=B(700,nf)}g.fillStyle='#fff';g.fillText(nm,cx,cy+R+46);
+      g.font=F(800,36);g.fillStyle=avMetal(g,cy+R+80-30,30,ti);g.fillText(f1(x.v),cx,cy+R+80);continue}
     g.font=F(900,32,1);const bw=g.measureText(x.pos).width+30;g.fillStyle=gold;g.beginPath();g.roundRect(cx-bw/2,cy+R-6,bw,38,8);g.fill();g.fillStyle='#070D1F';g.fillText(x.pos,cx,cy+R+23);
     let nf=36;const nm=String(p.name).replace(/ Claimed profile$/,'');g.font=B(700,nf);while(g.measureText(nm).width>250&&nf>24){nf-=2;g.font=B(700,nf)}
     g.fillStyle='#fff';g.fillText(nm,cx,cy+R+76);
@@ -71,13 +81,13 @@ async function avCardBlob(sc,nat,ti){
     /* points + overall on one line */
     const pt=f1(x.v),ov=(typeof ovrOf==='function'&&ovrOf(p.key))||'';
     g.font=F(800,38);const pw=g.measureText(pt).width;g.font=F(800,28);const ot=ov?'OVR '+ov:'',ow=ov?g.measureText(ot).width+26:0,gap=ov?16:0,tot=pw+gap+ow,x0=cx-tot/2,yy=cy+R+152;
-    g.textAlign='left';g.fillStyle=gold;g.font=F(800,38);g.fillText(pt,x0,yy);
+    g.textAlign='left';g.fillStyle=avMetal(g,yy-34,34,ti);g.font=F(800,38);g.fillText(pt,x0,yy);
     if(ov){const bx=x0+pw+gap;g.strokeStyle=gold;g.lineWidth=2;g.fillStyle='rgba(7,13,31,.85)';g.beginPath();g.roundRect(bx,yy-30,ow,38,10);g.fill();g.stroke();g.fillStyle='#fff';g.font=F(800,28);g.fillText(ot,bx+13,yy-2)}
     g.textAlign='center';
   }
-  g.fillStyle='rgba(255,255,255,.14)';g.fillRect(90,H-170,W-180,2);
-  g.textAlign='left';g.fillStyle='#98A8BA';g.font=F(800,36);g.fillText(String(window.MAXPREPS&&MAXPREPS.through||'').split(' (')[0].toUpperCase()+'  ·  SEASON FANTASY POINTS',90,H-105);
-  g.textAlign='right';g.fillStyle='#fff';g.font=F(900,40,1);g.fillText('VARSITY',W-90,H-105);
+  g.fillStyle='rgba(255,255,255,.14)';g.fillRect(90,H-138,W-180,2);
+  g.textAlign='left';g.fillStyle='#98A8BA';g.font=F(800,36);g.fillText(String(window.MAXPREPS&&MAXPREPS.through||'').split(' (')[0].toUpperCase()+'  ·  SEASON FANTASY POINTS',90,H-72);
+  g.textAlign='right';g.fillStyle='#fff';g.font=F(900,40,1);g.fillText('VARSITY',W-90,H-72);
   return await new Promise(r=>c.toBlob(r,'image/png'));
 }
 
@@ -235,3 +245,9 @@ const t2Sel=(act,opts,cur,all,lab)=>`<label class="t2-sel"><select data-act="${a
 const t2V=x=>UI.rank==='ovr'?(ovrOf(x.p.key)||'-'):bigV(x.a);
 const t2Lab=()=>UI.rank==='ovr'?'overall':UI.rank==='prev'?(GAME_L==='Game'?'last game pts':'last week pts'):UI.rank==='pg'&&GAME_L==='Game'?'pts per game':'fantasy pts';
 const t2PC=p=>({QB:'var(--qb)',RB:'var(--rb)',WR:'var(--wr)',TE:'var(--te)',K:'var(--accent)'})[p.pos]||'var(--bar,#3D7BFF)';
+
+/* owner Dec 19: the gold numbers on the football board catch a glare as the phone tilts (mouse on desktop, a slow sweep with no sensor) */
+(()=>{if(window._avTilt)return;window._avTilt=1;const R=document.documentElement,set=v=>{R.style.setProperty('--gl',Math.max(0,Math.min(1,v)).toFixed(3));R.classList.add('av-tilt')};
+  addEventListener('deviceorientation',e=>{if(e.gamma!=null)set((e.gamma+35)/70)},{passive:true});
+  addEventListener('pointermove',e=>{if(e.pointerType==='mouse')set(e.clientX/innerWidth)},{passive:true});
+  document.addEventListener('click',e=>{if(!window._avPerm&&e.target.closest&&e.target.closest('.avc')&&typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){window._avPerm=1;DeviceOrientationEvent.requestPermission().catch(()=>0)}})})();

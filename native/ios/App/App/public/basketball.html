@@ -5101,14 +5101,28 @@ p.empty{border:0}
 #wr-o{position:fixed;inset:0;z-index:600;background:#000}
 #wr-o iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #wr-o .wr-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font:400 24px/1 sans-serif;z-index:2}
-.wr-bn{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px 16px;border:1px solid var(--accent);border-radius:16px;background:linear-gradient(100deg,#000 55%,#2a1f00);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
-.wr-bn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.wr-bn b{font:900 22px/1 var(--f-display);text-transform:uppercase;color:var(--accent);letter-spacing:.02em}
-.wr-bn small{font-size:13px;color:var(--muted)}
-.wr-bn-go{flex:none;padding:8px 16px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:800 15px/1 var(--f-display);text-transform:uppercase}
-.wr-lock{border-color:var(--line);background:var(--surface)}
-.wr-lock b{color:var(--ink)}
-</style>
+
+/* v1234 Wrapped top banner (owner: big, at the top of every screen). Stadium beam, foil pack, jersey type. */
+#wrTop{margin:6px 0 14px}
+.wrt{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;min-height:118px;padding:16px 18px 16px 14px;border:0;border-radius:20px;cursor:pointer;text-align:left;color:#F6EBCB;
+  background:radial-gradient(120% 140% at 85% -30%,rgba(255,214,120,.42),rgba(255,214,120,0) 55%),linear-gradient(115deg,#0B0B0E 0%,#17130A 48%,#2A1E07 100%);
+  box-shadow:inset 0 0 0 1.5px rgba(233,196,106,.75),inset 0 0 0 4px rgba(0,0,0,.5),0 12px 30px rgba(0,0,0,.45)}
+.wrt::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 22px,rgba(255,236,180,.05) 22px 23px);pointer-events:none}
+.wrt-beam{position:absolute;top:-60%;left:52%;width:46%;height:220%;transform:rotate(24deg);background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,240,200,.16),rgba(255,240,200,0));animation:wrtSweep 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes wrtSweep{0%,60%{transform:translateX(-160%) rotate(24deg)}100%{transform:translateX(160%) rotate(24deg)}}
+.wrt-pk{flex:none;position:relative;width:62px;height:86px;border-radius:5px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;transform:rotate(-7deg);
+  background:linear-gradient(160deg,#2B2C31,#0E0F11 60%,#1C1D21);box-shadow:0 8px 18px rgba(0,0,0,.6),inset 0 0 0 1px rgba(233,196,106,.55)}
+.wrt-pk i{display:block;width:100%;height:11px;background:repeating-linear-gradient(90deg,#F3DA8C 0 3px,#B8862B 3px 5px);border-radius:3px}
+.wrt-pk b{font:900 italic 34px/1 var(--f-display);color:#F3DA8C;text-shadow:0 2px 0 #6B4A10}
+.wrt-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;position:relative}
+.wrt-k{font:700 11px/1 var(--f-display);letter-spacing:.28em;white-space:nowrap;overflow:hidden;text-overflow:clip;text-transform:uppercase;color:#C9A659}
+.wrt-h{font:900 italic 44px/.9 var(--f-display);text-transform:uppercase;letter-spacing:-.01em;background:linear-gradient(180deg,#FFF6D8 0%,#F3DA8C 45%,#C99A2E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.55))}
+.wrt small{font-size:13px;line-height:1.3;color:#D9CDA8}
+.wrt-go{flex:none;position:relative;padding:10px 18px;border-radius:999px;background:linear-gradient(180deg,#F3DA8C,#C99A2E);color:#14110A;font:800 16px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;box-shadow:0 6px 16px rgba(201,154,46,.35)}
+.wrt-lk .wrt-go{background:transparent;color:#F3DA8C;box-shadow:inset 0 0 0 1.5px #E9C46A}
+.wrt:active{transform:scale(.99)}
+@media (max-width:380px){.wrt{min-height:104px;gap:10px;padding:14px 14px 14px 10px}.wrt-pk{width:50px;height:70px}.wrt-h{font-size:36px}.wrt small{font-size:12px}.wrt-go{padding:9px 13px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.wrt-beam{animation:none;display:none}}</style>
 <style>/* v1003 minigame screens in the current Play look (viewMini wraps every game screen in .mg-v2): flat surfaces, left-set jersey titles,
    one flat gold action, stats on lines instead of boxed tiles, t2-style mode tabs. Only the look: no markup the games read is changed. */
 .mg-v2{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -5765,7 +5779,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1234 · Dec 21';</script>
+<script>const APP_BUILD='v1235 · Dec 21';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -12157,11 +12171,18 @@ function wrElig(){
 const wrOn=()=>wrElig().ok;
 const wrLockOn=()=>{try{return ME.mode==='live'&&!!ME.uid&&FG_SPORT==='fb'}catch(_){return false}};
 function wrPrev(){try{const p=myProfile();return p&&p.role==='player'&&typeof wrData==='function'?wrData(p)||null:null}catch(_){return null}}
+/* Owner (Dec 21): one big Wrapped banner at the top of every screen in the football app (replaces the small Me-tab card). */
 function wrBanner(){
-  const e=wrElig();
-  if(e.ok)return `<button type="button" class="wr-bn" data-act="wrOpen"><span class="wr-bn-t"><b>Your 2026 Wrapped</b><small>Your season card is ready. Open it and share it.</small></span><span class="wr-bn-go">Open</span></button>`;
-  return wrLockOn()?`<button type="button" class="wr-bn wr-lock" data-act="wrOpen"><span class="wr-bn-t"><b>Your 2026 Wrapped</b><small>Your season pack is here. Claim your player profile to open it.</small></span><span class="wr-bn-go">See it</span></button>`:'';
+  const e=wrElig(),ok=e.ok;if(!ok&&!wrLockOn())return '';
+  return `<button type="button" class="wrt${ok?'':' wrt-lk'}" data-act="wrOpen" aria-label="${ok?'Open your 2026 Wrapped':'Your 2026 Wrapped: claim your player profile to open it'}">`+
+    `<span class="wrt-beam" aria-hidden="true"></span><span class="wrt-pk" aria-hidden="true"><i></i><b>W</b><i></i></span>`+
+    `<span class="wrt-t"><span class="wrt-k">2026 season</span><b class="wrt-h">Wrapped</b>`+
+    `<small>${ok?'Your season is in the pack. Tear it open.':'Your season pack is here. Claim your player profile to open it.'}</small></span>`+
+    `<span class="wrt-go">${ok?'Open':'See it'}</span></button>`;
 }
+function wrTop(){try{let el=document.getElementById('wrTop');const h=wrBanner();
+  if(!el){if(!h)return;const b=document.getElementById('banner');if(!b)return;el=document.createElement('div');el.id='wrTop';b.parentNode.insertBefore(el,b)}
+  if(el.innerHTML!==h)el.innerHTML=h}catch(_){}}
 (()=>{try{const w=new URLSearchParams(location.search).get('w');if(w&&/^[0-9a-f]{8}-[0-9a-z]{3}$/.test(w))localStorage.setItem('vs-wr',w)}catch(_){}})();
 let _wrF=null,_wrLk=false;
 function wrSend(m){try{_wrF&&_wrF.contentWindow.postMessage(Object.assign({wr:'state'},m),location.origin)}catch(_){}}
@@ -15031,7 +15052,7 @@ function viewMe0(){
   const fp=freePacks(ME.uid),wp=live&&spCan(),pkW=live?lkPacksWaiting(ME.uid):0,lkB=live?(b=>b.pk.length+b.pp.length)(lkUnseen(ME.uid)):0,pkN=(wp?1:0)+pkW;
   const lkSub=wp?(pkW?`Your Welcome pack and ${pkW} more ${pkW===1?'pack':'packs'} to open`:'Your Welcome pack is waiting'):pkW?`${pkW} ${pkW===1?'pack':'packs'} to open`:lkB?`${lkB} ${lkB===1?'bet has':'bets have'} a result`
       :lkN&&(lkN.c||lkN.o)?`${lkN.c.toLocaleString()} ${lkN.c===1?'card':'cards'}, ${lkN.o} ${lkN.o===1?'cosmetic':'cosmetics'}`:'Your cards and gear';
-  const lks=`${live?wrBanner():''}<ul class="me5-gl me5-ls">${row('#locker','','<span class="me5-fan" aria-hidden="true"><i></i><i></i><i></i></span>','Locker',lkSub,
+  const lks=`<ul class="me5-gl me5-ls">${row('#locker','','<span class="me5-fan" aria-hidden="true"><i></i><i></i><i></i></span>','Locker',lkSub,
       pkN?`${pkN} ${pkN===1?'pack':'packs'}`:lkB?`${lkB} new`:'')}
     ${row('#shop','','<span class="me5-gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span>','Shop',
       fp?`${fp===1?'A free pack is':fp+' free packs are'} waiting`:'Packs and gear for tokens',fp?`${fp} free`:'')}
@@ -16457,6 +16478,7 @@ function render(bg){
   document.querySelectorAll('#main .gm-wks,#main .wks,#main .gm-tabs').forEach(c=>{const b=c.querySelector('[aria-pressed="true"]');if(b&&c.scrollWidth>c.clientWidth)c.scrollLeft=Math.max(0,b.offsetLeft-c.offsetLeft-(c.clientWidth-b.offsetWidth)/2)});
   if(v==='minigames'&&ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'){try{if(UI.mtab==='picks')lkMarkSeen('pk');else if(UI.mtab==='props'||UI.mtab==='spread')lkMarkSeen('pp')}catch(_){}}
   chrome(v);
+  try{wrTop()}catch(_){}
   try{bhMount()}catch(_){}
   try{dxMount()}catch(e){console.error(e)}
 }

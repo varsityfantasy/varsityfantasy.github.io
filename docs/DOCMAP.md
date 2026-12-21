@@ -10,7 +10,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | `docs/ROUTING.md` | 2 KB | Which agent fixes which problem | Before sending agents | Read whole (small) |
 | `docs/DOCMAP.md` | 7 KB | This index | Before opening any other doc or big file | Read whole |
 | `docs/NOTES.md` | 10 KB | Accounts, basketball decisions, other sections, MaxPreps, marketing, owner to-dos | Background on one topic | Pick a section below, read only its lines |
-| `docs/HISTORY.md` | 86 KB | One note per version (why things are the way they are) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
+| `docs/HISTORY.md` | 87 KB | One note per version (why things are the way they are) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
 | `docs/SCORES_TASK.md` | 4 KB | Daily scores scheduled-task prompt | Recreating the scores task | Read whole (small) |
 | `docs/API.md` | 2 KB | Read-only public API v1 | API work only | Read whole (small) |
 | `README.md` | 3 KB | Repo overview | Rarely | Read whole (small) |
@@ -53,7 +53,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-257 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+258 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v1212 (L383), v1166 (L355), v1122 (L323), v1021 (L232), v924 (L85), v923 (L84), v911 (L58)
 - **Bowl run game:** v1205 (L381), v1166 (L355), v1110 (L313), v1028 (L238), v1017 (L228), v1006 (L217), v1004 (L215), v997 (L208)
@@ -73,12 +73,12 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Schedules:** v992 (L203), v991 (L202), v990 (L201), v927 (L88), v918 (L78)
 - **Logos & schools:** v1214 (L385), v1193 (L370), v1191 (L368), v1186 (L362), v1185 (L361), v1160 (L354), v1145 (L346), v1143 (L344)
 - **Accounts/Supabase:** v1233 (L391), v1232 (L390), v1222 (L388), v1199 (L376), v1197 (L374), v1187 (L363), v1144 (L345), v1143 (L344)
-- **Notifications:** v1021 (L232)
-- **iOS/OTA:** v963 (L139)
+- **Notifications:** v1235 (L393), v1021 (L232)
+- **iOS/OTA:** v1235 (L393), v963 (L139)
 - **Performance:** v1072 (L276), v1002 (L213), v1001 (L212), v997 (L208), v912 (L65)
 - **Service worker/PWA:** v1004 (L215), v1003 (L214), v979 (L167), v965 (L141), v947 (L112)
 
-Latest 10 notes: v1234 (L392), v1233 (L391), v1232 (L390), v1227 (L389), v1222 (L388), v1219 (L387), v1217 (L386), v1214 (L385), v1213 (L384), v1212 (L383)
+Latest 10 notes: v1235 (L393), v1234 (L392), v1233 (L391), v1232 (L390), v1227 (L389), v1222 (L388), v1219 (L387), v1217 (L386), v1214 (L385), v1213 (L384)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

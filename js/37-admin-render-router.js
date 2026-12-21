@@ -158,6 +158,7 @@ function updateVA(){
 }
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#va-exit')){try{sessionStorage.removeItem('varsity-viewas')}catch(_){}location.hash='#admin';location.reload()}});
 function chrome(v){
+  try{wrTop()}catch(_){}   /* Wrapped top banner: every redraw, including the quick ones that skip #main */
   document.body.dataset.view=v;
   updateTicker();updateVA();
 
@@ -209,7 +210,6 @@ function render(bg){
   document.querySelectorAll('#main .gm-wks,#main .wks,#main .gm-tabs').forEach(c=>{const b=c.querySelector('[aria-pressed="true"]');if(b&&c.scrollWidth>c.clientWidth)c.scrollLeft=Math.max(0,b.offsetLeft-c.offsetLeft-(c.clientWidth-b.offsetWidth)/2)});
   if(v==='minigames'&&ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'){try{if(UI.mtab==='picks')lkMarkSeen('pk');else if(UI.mtab==='props'||UI.mtab==='spread')lkMarkSeen('pp')}catch(_){}}
   chrome(v);
-  try{wrTop()}catch(_){}
   try{bhMount()}catch(_){}
   try{dxMount()}catch(e){console.error(e)}
 }

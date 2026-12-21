@@ -391,3 +391,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1233: Wrapped: Ari Borkar's admin account opens it with no claim (own card if matched, else the Zed Hornby sample)
 - v1234: Wrapped: one big banner at the top of every football screen (pack art, gold Wrapped type, Open or See it); replaces the small Me-tab card
 - v1235: iOS binary work for App Review 4.3(a): native share + push plugin (APNs), launch screen, privacy manifest, vendored AdMob path, portrait iPhone, build 6; push-send sends APNs; web push unchanged
+- v1236: Wrapped top banner draws on every redraw (it could miss accounts that finished signing in after the first draw)

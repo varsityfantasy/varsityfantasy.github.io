@@ -5722,6 +5722,17 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
 }catch(_){}})();
 </script>
 <script>
+/* iOS app only: if the web view has no share sheet, or it fails, open the phone's own through our VarsityNative plugin. Website unaffected. */
+(function(){try{
+  var C=window.Capacitor,N=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.VarsityNative;if(!N)return;
+  var web=navigator.share&&navigator.share.bind(navigator);
+  function nat(d){return N.share({title:d.title||'',text:d.text||'',url:d.url||''})}
+  Object.defineProperty(navigator,'share',{configurable:true,writable:true,value:function(d){d=d||{};if(!web)return nat(d);
+    return new Promise(function(ok){ok(web(d))}).catch(function(e){
+      if((d.files&&d.files.length)||(e&&(e.name==='AbortError'||e.name==='InvalidStateError')))throw e;return nat(d)})}});/* closing the sheet is not a failure; pictures can't go through the plugin */
+}catch(_){}})();
+</script>
+<script>
 /* v855 OTA (owner: "always update the app without needing a new build"). iOS/Android app only. 6 s after launch: if the website's build
    (sw.js CACHE) is newer than what this phone runs, download the app's code files and store them in IndexedDB 'vs-ota'; native/launcher.html
    runs them on the next launch. ota-files.txt lists the files. Sanity-checked before saving; any failure keeps the current copy. */
@@ -15427,12 +15438,14 @@ const NT_KINDS=[
   ['sound','Draft sounds','The chime when a pick is in and when you are on the clock.']
 ];
 /* v294 phone notifications: shows each new note as a system notification (lock screen / notification centre) while Varsity is open
-   or running in the background. On iPhone it needs Varsity on the Home Screen (iOS 16.4+); the App Store wrapper cannot get web push.
+   or running in the background. On iPhone it needs Varsity on the Home Screen (iOS 16.4+); the App Store app uses Apple's own push instead (natPush below).
    v720 (Nov 26) turned them off because the old GitHub sender failed every 5 minutes (its secrets were never added) and emailed the owner.
    Dec 2026: back, for league events only (draft clock, trades, waiver results, matchup final, empty lineup spot), sent by the Supabase edge function
    tools/functions/push-send (setup: tools/push/README.md). PUSH_OFF=true switches everything off again and unsubscribes phones once. */
 const PUSH_OFF=false;   /* Dec 9 2026: push is live (push-send + push-scan on Supabase, keys in push_cfg) */
-const ntPhoneOK=()=>!PUSH_OFF&&'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('vs-push')!=='off';
+/* App Store app: our VarsityNative plugin gets Apple's push token (null on the website and in app builds without the plugin). There 'vs-push' is 'on' once allowed. */
+const natPush=()=>{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.VarsityNative)||null};
+const ntPhoneOK=()=>!PUSH_OFF&&(natPush()?localStorage.getItem('vs-push')==='on':'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('vs-push')!=='off');
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isHome=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(_){return false}};
 const iosNeedsHome=()=>isIOS()&&!isHome()&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -15440,32 +15453,57 @@ const IOS_HOME='On iPhone, alerts only work from the Home Screen: tap Share, the
 let VAPID_PUB='';   /* Dec 9 2026: the server makes its key pair; the app asks for the public half (push_vapid) */
 const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const pushSrv=()=>{try{return NOW()-(+localStorage.getItem('vs-pushsrv')||0)<36*36e5}catch(_){return false}};
+let _natReg=false,_natTry=0;
+const natClean=t=>String(t||'').replace(/[^0-9a-f]/gi,'').toLowerCase();
+/* a new token replaces the old one, so the phone never has two rows */
+async function natKeep(t){const old=localStorage.getItem('vs-pushtok');localStorage.setItem('vs-pushtok',t);
+  if(old&&old!==t&&SB&&ME.uid)try{await SB.rpc('push_remove',{p_endpoint:'apns:'+old})}catch(_){}}
+/* this phone's Apple token. Once per launch it registers again (no prompt when already allowed), which also notices alerts switched off in iPhone Settings */
+async function natTok(N){
+  if(!_natReg){_natReg=true;try{const r=await N.requestPush();if(r&&r.granted===false){localStorage.removeItem('vs-push');await pushOff();return ''}}catch(_){}}
+  let t='';try{t=natClean(((await N.getPushToken())||{}).token)}catch(_){}
+  if(t)await natKeep(t);return t||localStorage.getItem('vs-pushtok')||''}
 async function pushSync(force){if(PUSH_OFF){try{if(!localStorage.getItem('vs-pushgone')){localStorage.setItem('vs-pushgone','1');localStorage.setItem('vs-push','off');pushOff()}}catch(_){}return}
   try{
-    if(!SB||!ME.uid||ME.mode!=='live'||!ntPhoneOK()||!('serviceWorker' in navigator)||!('PushManager' in window)||location.protocol!=='https:')return;
+    const N=natPush();
+    if(!SB||!ME.uid||ME.mode!=='live'||!ntPhoneOK()||(!N&&(!('serviceWorker' in navigator)||!('PushManager' in window)||location.protocol!=='https:')))return;
     try{pushLeagueSync()}catch(_){}
     if(!force&&NOW()-(+localStorage.getItem('vs-pushsync')||0)<6*36e5)return;
+    const about={p_sport:FG_SPORT,p_school:(myProfile()||{}).school||'',p_tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'America/Los_Angeles',p_cats:pushCats(),p_quiet:quietOf()};
+    if(N){if(!force&&NOW()-_natTry<6e4)return;_natTry=NOW();   /* no token yet or a failed save: try again in a minute, not on every redraw */
+      const t=await natTok(N);if(!t||!ntPhoneOK())return;const {data,error}=await SB.rpc('push_save_apns',{p_token:t,...about});if(error)throw error;pushSaved(data);return}
     const reg=await navigator.serviceWorker.ready;
     let sub=await reg.pushManager.getSubscription();
     if(!sub){if(!VAPID_PUB){const r=await SB.rpc('push_vapid');VAPID_PUB=(r&&r.data)||''}if(!VAPID_PUB)return;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)})}
     const j=sub.toJSON();
-    const {data,error}=await SB.rpc('push_save',{p_endpoint:j.endpoint,p_sport:FG_SPORT,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_school:(myProfile()||{}).school||'',
-      p_tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'America/Los_Angeles',p_cats:pushCats(),p_quiet:quietOf()});
+    const {data,error}=await SB.rpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,...about});
     if(error)throw error;
-    localStorage.setItem('vs-pushsync',String(NOW()));
-    if(data&&NOW()-Date.parse(data)<45*6e4)localStorage.setItem('vs-pushsrv',String(NOW()));else localStorage.removeItem('vs-pushsrv');
+    pushSaved(data);
   }catch(_){}
 }
+function pushSaved(last){localStorage.setItem('vs-pushsync',String(NOW()));
+  if(last&&NOW()-Date.parse(last)<45*6e4)localStorage.setItem('vs-pushsrv',String(NOW()));else localStorage.removeItem('vs-pushsrv')}
 async function pushOff(){
-  try{if('serviceWorker' in navigator&&'PushManager' in window){const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  const N=natPush();
+  if(N)try{let t=localStorage.getItem('vs-pushtok')||'';if(!t)t=natClean(((await N.getPushToken())||{}).token);if(t&&SB&&ME.uid)await SB.rpc('push_remove',{p_endpoint:'apns:'+t})}catch(_){}
+  else try{if('serviceWorker' in navigator&&'PushManager' in window){const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
     if(sub){const ep=sub.endpoint;if(SB&&ME.uid)try{await SB.rpc('push_remove',{p_endpoint:ep})}catch(_){}try{await sub.unsubscribe()}catch(_){}}}}catch(_){}
   try{localStorage.removeItem('vs-pushsrv');localStorage.removeItem('vs-pushsync')}catch(_){}
 }
-async function ntPhoneAsk(){if(PUSH_OFF)return;if(!('Notification' in window)){say(iosNeedsHome()?IOS_HOME:'This browser can’t show notifications.');return}
+async function ntPhoneAsk(){if(PUSH_OFF)return;const N=natPush();
+  if(N){let ok=false;try{ok=!!((await N.requestPush())||{}).granted}catch(_){}
+    if(!ok){say('Notifications stay off. To allow them, open iPhone Settings, then Varsity, then Notifications.');return}
+    _natReg=true;localStorage.setItem('vs-push','on');ntPhoneOn();return}
+  if(!('Notification' in window)){say(iosNeedsHome()?IOS_HOME:'This browser can’t show notifications.');return}
   if(Notification.permission==='denied'){say('Notifications are blocked. Allow them for Varsity in your phone or browser settings.');return}
   if(localStorage.getItem('vs-push')==='off'&&Notification.permission==='granted'){localStorage.removeItem('vs-push')}
   else{const r=await Notification.requestPermission();if(r!=='granted'){say('Notifications stay off.');return}}
-  localStorage.removeItem('vs-pushed');ntPush(true);pushSync(true);say('Phone notifications are on');if(UI.notifView==='settings')openNotes()}
+  ntPhoneOn()}
+function ntPhoneOn(){localStorage.removeItem('vs-pushed');ntPush(true);pushSync(true);say('Phone notifications are on');if(UI.notifView==='settings')openNotes()}
+/* Apple hands the token over a moment after the prompt, and again if it ever changes */
+{const N=natPush();if(N&&!PUSH_OFF)try{
+  N.addListener('pushToken',async e=>{const t=natClean(e&&e.token);if(!t)return;const same=localStorage.getItem('vs-pushtok')===t&&localStorage.getItem('vs-pushsync');await natKeep(t);if(!same)pushSync(true)});
+  N.addListener('pushError',e=>console.warn('push registration failed',e))}catch(_){}}
 /* phone alerts: one switch per kind (saved with the subscription, so the sender respects them), plus quiet hours.
    Quiet hours hold alerts back; a draft alert that is still held after 10 minutes is dropped. 'results' also picks which in-app notes show while open. */
 const PUSH_CATS=[['clock','Draft','When your draft starts and when you’re on the clock.'],['trade','Trades','A trade offer for you, and when yours is accepted.'],['waiver','Waivers','Whether your waiver claim won, after the 3am run.'],
@@ -15511,7 +15549,7 @@ async function pushLeagueSync(){
 /* we ask only at a moment that makes the alerts obvious: right after you join (or make) a league, or while your league's draft is waiting
    or live. Never on first open, once per device. It only opens the settings: the phone's own prompt comes from the Turn on button there. */
 function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode!=='live'||!S.loaded.groups||!$('#cfm').hidden||!$('#gate').hidden)return;
-  if(!iosNeedsHome()&&(!('Notification' in window)||Notification.permission!=='default'))return;
+  if(natPush()?ntPhoneOK():!iosNeedsHome()&&(!('Notification' in window)||Notification.permission!=='default'))return;
   try{if(localStorage.getItem('vs-pushasked')||localStorage.getItem('vs-push')==='off')return}catch(_){return}
   const gs=myGroups(),justJoined=gs.some(g=>NOW()-(+g.members[ME.uid]||0)<30*6e4),cg=UI.view==='groups'&&typeof curGroup==='function'&&curGroup(),
     draftOpen=!!(cg&&cg.members&&cg.members[ME.uid]&&lgMode(cg)==='draft'&&['pending','live'].includes(draftInfo(cg).status));
@@ -15522,7 +15560,7 @@ function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode!=='live'||!S.loaded.groups
   confirmBox(draftOpen?'Don’t miss your pick':'Turn on alerts?',(draftOpen?'Get a phone alert when the draft starts and when you’re on the clock. ':'Your picks and props results, your school’s games, free packs, trades and your league. ')+
     (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'All alerts start on. You can turn any of them off in Settings.'),iosNeedsHome()?'Show me how':'Turn on alerts',()=>{if(iosNeedsHome()){UI.notifView='settings';openNotes()}else ntPhoneAsk()});
   const y=$('#cfm [data-c=yes]');if(y)y.className='btn ok'}
-function ntPush(seedOnly){try{if(seedOnly!==true)pushAskMaybe()}catch(_){}if(!ntPhoneOK()||!ME.uid)return;if(seedOnly!==true&&(inQuiet()||pushSrv()))return;const p=ntPrefs(),pc=pushCats(),notes=computeNotes().filter(x=>x.c&&p[x.c]!==false&&pc[x.c]===true),key=n=>n.c+'|'+n.text;
+function ntPush(seedOnly){try{if(seedOnly!==true)pushAskMaybe()}catch(_){}if(!ntPhoneOK()||!ME.uid||natPush())return;if(seedOnly!==true&&(inQuiet()||pushSrv()))return;const p=ntPrefs(),pc=pushCats(),notes=computeNotes().filter(x=>x.c&&p[x.c]!==false&&pc[x.c]===true),key=n=>n.c+'|'+n.text;
   let had=null;try{had=JSON.parse(localStorage.getItem('vs-pushed')||'null')}catch(_){}
   if(!had||seedOnly===true){try{localStorage.setItem('vs-pushed',JSON.stringify(notes.map(key).slice(-300)))}catch(_){}return}
   const fresh=notes.filter(n=>!had.includes(key(n)));if(!fresh.length)return;
@@ -15536,7 +15574,7 @@ function ntPrefs(){let o={};try{o=JSON.parse(localStorage.getItem('vs-notif')||'
 function ntSave(p){const o={};NT_KINDS.forEach(([k])=>{if(k!=='sound')o[k]=!!p[k]});try{localStorage.setItem('vs-notif',JSON.stringify(o));localStorage.setItem('vs-snd',p.sound?'on':'off')}catch(_){}}
 function ntSettingsHTML(){const p=ntPrefs();
   return `<div class="dh"><h2>Notification settings</h2><button class="btn ghost sm" data-act="ntBack">Back</button></div>
-    ${PUSH_OFF?'':`<div class="nt-phone"><div><b>League alerts on your phone</b><small class="muted">${ntPhoneOK()?(pushSrv()?'On. Alerts reach your lock screen even when Varsity is closed.':'On. New alerts show on your lock screen while Varsity is open or in the background.'):iosNeedsHome()?esc(IOS_HOME):'Draft clock, trades, waivers, results and empty lineup spots. Off until you turn them on.'}</small></div>${ntPhoneOK()?`<button class="btn ghost sm" data-act="ntPhoneOff">Turn off</button>`:iosNeedsHome()?'':`<button class="btn sm" data-act="ntPhone">Turn on</button>`}</div>`}
+    ${PUSH_OFF?'':`<div class="nt-phone"><div><b>League alerts on your phone</b><small class="muted">${ntPhoneOK()?(pushSrv()||natPush()?'On. Alerts reach your lock screen even when Varsity is closed.':'On. New alerts show on your lock screen while Varsity is open or in the background.'):iosNeedsHome()?esc(IOS_HOME):'Draft clock, trades, waivers, results and empty lineup spots. Off until you turn them on.'}</small></div>${ntPhoneOK()?`<button class="btn ghost sm" data-act="ntPhoneOff">Turn off</button>`:iosNeedsHome()?'':`<button class="btn sm" data-act="ntPhone">Turn on</button>`}</div>`}
     ${ntPhoneOK()?`<div class="nt-pc"><h3>Phone alerts</h3><ul class="nt-set">${PUSH_CATS.map(([k,label,hint])=>`<li><span><b>${esc(label)}</b><small class="muted">${esc(hint)}</small></span><button class="nt-sw" role="switch" aria-checked="${pushCats()[k]}" data-act="ptToggle" data-v="${k}"><i></i><span class="sr">${esc(label)}</span></button></li>`).join('')}
       <li><span><b>Quiet hours</b><small class="muted">No phone alerts from ${hr12(quietOf().from)} to ${hr12(quietOf().to)}.</small></span><button class="nt-sw" role="switch" aria-checked="${quietOf().on}" data-act="ptQuiet"><i></i><span class="sr">Quiet hours</span></button></li></ul>
       ${quietOf().on?`<div class="nt-q"><label class="fld"><span>From</span><select data-act="ptQ" data-w="from">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===quietOf().from?'selected':''}>${hr12(h)}</option>`).join('')}</select></label><label class="fld"><span>To</span><select data-act="ptQ" data-w="to">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===quietOf().to?'selected':''}>${hr12(h)}</option>`).join('')}</select></label></div>`:''}</div>`:''}

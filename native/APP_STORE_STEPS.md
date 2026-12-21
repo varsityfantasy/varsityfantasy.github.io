@@ -5,6 +5,8 @@ You need a Mac with Xcode, Node 20+, and the Apple Developer account that owns t
 ## 1. Open the iPhone project (no Node needed)
 The Xcode project is already generated and committed in `native/ios`. Get the repo (Code > Download ZIP on GitHub, or `git pull`), then double-click `native/ios/App/App.xcodeproj`. Xcode opens and downloads the Swift packages by itself the first time (needs internet, takes a minute).
 
+No `npm install` is needed to build: the AdMob and Haptics plugins are stored in `native/ios/Plugins` and `CapApp-SPM/Package.swift` points at them. If you ever run `npm run sync`, it rewrites that file: afterwards set both plugin paths back to `../../Plugins/...` before building.
+
 (Only if the web app changed and you want those changes in the iPhone app: with Node installed, run `cd native && npm install && npm run sync`, then commit `native/ios`.)
 
 ## 2. In Xcode

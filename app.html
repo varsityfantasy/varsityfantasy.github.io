@@ -93,6 +93,17 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
 }catch(_){}})();
 </script>
 <script>
+/* iOS app only: if the web view has no share sheet, or it fails, open the phone's own through our VarsityNative plugin. Website unaffected. */
+(function(){try{
+  var C=window.Capacitor,N=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.VarsityNative;if(!N)return;
+  var web=navigator.share&&navigator.share.bind(navigator);
+  function nat(d){return N.share({title:d.title||'',text:d.text||'',url:d.url||''})}
+  Object.defineProperty(navigator,'share',{configurable:true,writable:true,value:function(d){d=d||{};if(!web)return nat(d);
+    return new Promise(function(ok){ok(web(d))}).catch(function(e){
+      if((d.files&&d.files.length)||(e&&(e.name==='AbortError'||e.name==='InvalidStateError')))throw e;return nat(d)})}});/* closing the sheet is not a failure; pictures can't go through the plugin */
+}catch(_){}})();
+</script>
+<script>
 /* v855 OTA (owner: "always update the app without needing a new build"). iOS/Android app only. 6 s after launch: if the website's build
    (sw.js CACHE) is newer than what this phone runs, download the app's code files and store them in IndexedDB 'vs-ota'; native/launcher.html
    runs them on the next launch. ota-files.txt lists the files. Sanity-checked before saving; any failure keeps the current copy. */

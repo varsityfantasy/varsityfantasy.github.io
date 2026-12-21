@@ -280,6 +280,32 @@ for face_k, nk in (('front', 'jNameF'), ('back', 'jNameB')):
 # loading state (app mode, before the player arrives): plain black, never a sample player
 rep("</sc-if>\n</div>\n</x-dc>", "</sc-if>\n<div style=\"position: absolute; left: 0; top: 0; width: 405px; height: 720px; z-index: 50; align-items: center; justify-content: center; background: #000; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 0.3em; font-size: 12px; color: #5C5640; {{ loadStyle }}\">LOADING</div>\n</div>\n</x-dc>")
 
+# ---------------- step 3: locked pack (owner, Dec 21) ----------------
+# Anyone in the football app can open the pack; it only tears for a claimed player. The app sends {wr:'player', p (or null), lock:true};
+# the hint becomes CLAIM YOUR PROFILE TO UNLOCK with a button that asks the app to open profile setup ({wr:'unlock'}).
+rep("if (d && d.wr === 'player' && d.p) { this._P = d.p; this._got = true;",
+    "if (d && d.wr === 'player' && (d.p || d.lock)) { if (d.p) this._P = d.p; this._lock = !!d.lock; this._got = true;")
+rep("      if (st.torn) return;\n      const r = e.currentTarget.getBoundingClientRect();",
+    "      if (st.torn) return;\n      if (this._lock) { this.setState({ lockNudge: Date.now() }); return; }\n      const r = e.currentTarget.getBoundingClientRect();")
+rep("letter-spacing: 0.3em; color: #E9D49A\">SWIPE ACROSS THE TOP TO TEAR<svg",
+    "letter-spacing: 0.3em; color: #E9D49A; {{ hint1Style }}\">SWIPE ACROSS THE TOP TO TEAR<svg")
+rep("color: #9C927A\">CLAIM YOUR PROFILE TO UNLOCK</div>\n</div>\n",
+    "color: #9C927A; {{ hint2Style }}\">{{ hint2 }}</div>\n</div>\n"
+    "<div style=\"position: absolute; left: 0; right: 0; top: 646px; justify-content: center; {{ lockStyle }}\">"
+    "<button type=\"button\" onClick=\"{{ goClaim }}\" style=\"appearance: none; border: 0; cursor: pointer; padding: 13px 26px; border-radius: 999px; "
+    "background: linear-gradient(180deg, #F3DA8C, #C99A2E); color: #14110A; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; "
+    "letter-spacing: 0.18em; box-shadow: 0 8px 22px rgba(201,154,46,0.35)\">CLAIM MY PROFILE</button></div>\n")
+rep("  out.recvHdr = this._app ?",
+    "  const lk = !!this._lock;\n"
+    "  out.hint1Style = lk ? 'display: none;' : '';\n"
+    "  out.hint2 = lk ? 'CLAIM YOUR PROFILE TO UNLOCK' : (this._app ? 'YOUR 2026 SEASON IS INSIDE' : 'CLAIM YOUR PROFILE TO UNLOCK');\n"
+    "  out.hint2Style = lk ? 'font-size: 15px; font-weight: 700; letter-spacing: 0.22em; color: #E9D49A;' : '';\n"
+    "  out.lockStyle = lk && !st.torn ? 'display: flex;' : 'display: none;';\n"
+    "  out.goClaim = () => this.post({ wr: 'unlock' });\n"
+    "  out.recvHdr = this._app ?")
+
+rep("      document.body.style.overflow = 'hidden';", "      document.body.style.overflow = 'hidden';\n      document.body.style.userSelect = 'none'; document.body.style.webkitUserSelect = 'none';")
+
 # no leftovers of the sample
 assert not re.search(r'Zed|HORNBY|Hornby|BISHOP|Bishop', s[:s.index('<script type="text/x-dc"')]), re.findall(r'.{30}(?:Zed|HORNBY|Hornby|BISHOP|Bishop).{30}', s[:s.index('<script type="text/x-dc"')])[:5]
 

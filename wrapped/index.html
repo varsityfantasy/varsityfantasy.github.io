@@ -127,9 +127,10 @@
 <div onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" aria-label="Swipe across the top to tear the pack open" style="position: absolute; left: -20px; top: -24px; width: 310px; height: 110px; touch-action: none; cursor: grab; {{ zoneStyle }}"></div>
 </div>
 <div style="position: absolute; left: 0; right: 0; top: 600px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; {{ hintStyle }}">
-<div style="display: flex; align-items: center; gap: 10px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.3em; color: #E9D49A">SWIPE ACROSS THE TOP TO TEAR<svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M0 5h19M15 1l4 4-4 4" fill="none" stroke="#E9D49A" stroke-width="1.6"/></svg></div>
-<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 500; font-size: 13px; letter-spacing: 0.12em; color: #9C927A">CLAIM YOUR PROFILE TO UNLOCK</div>
+<div style="display: flex; align-items: center; gap: 10px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.3em; color: #E9D49A; {{ hint1Style }}">SWIPE ACROSS THE TOP TO TEAR<svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M0 5h19M15 1l4 4-4 4" fill="none" stroke="#E9D49A" stroke-width="1.6"/></svg></div>
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 500; font-size: 13px; letter-spacing: 0.12em; color: #9C927A; {{ hint2Style }}">{{ hint2 }}</div>
 </div>
+<div style="position: absolute; left: 0; right: 0; top: 646px; justify-content: center; {{ lockStyle }}"><button type="button" onClick="{{ goClaim }}" style="appearance: none; border: 0; cursor: pointer; padding: 13px 26px; border-radius: 999px; background: linear-gradient(180deg, #F3DA8C, #C99A2E); color: #14110A; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.18em; box-shadow: 0 8px 22px rgba(201,154,46,0.35)">CLAIM MY PROFILE</button></div>
 <div style="position: absolute; left: 0; top: 0; width: 405px; height: 720px; pointer-events: none; background: radial-gradient(ellipse at 50% 16%, rgba(240,247,255,0.92) 0%, rgba(150,192,255,0.62) 30%, rgba(40,82,200,0.5) 62%, rgba(6,10,26,0.82) 100%); {{ floodStyle }}"></div>
 </div>
 </div>
@@ -833,7 +834,7 @@ componentDidMount() {
     this._onMsg = (e) => {
       if (e.origin !== location.origin) return;
       const d = e.data;
-      if (d && d.wr === 'player' && d.p) { this._P = d.p; this._got = true; this.setState({ pv: Date.now() }); return; }
+      if (d && d.wr === 'player' && (d.p || d.lock)) { if (d.p) this._P = d.p; this._lock = !!d.lock; this._got = true; this.setState({ pv: Date.now() }); return; }
       if (!d || d.wr !== 'state') return;
       const p = {};
       if (d.bal != null) { p.bal = d.bal; p.rbal = d.bal; }
@@ -850,6 +851,7 @@ componentDidMount() {
       if (root) root.style.cssText = 'position: fixed; left: 50%; top: 50%; width: 405px; height: 720px; transform-origin: 0 0; transform: translate(' + (-202.5 * k) + 'px, ' + (-360 * k) + 'px) scale(' + k + ')';
       document.body.style.background = '#000';
       document.body.style.overflow = 'hidden';
+      document.body.style.userSelect = 'none'; document.body.style.webkitUserSelect = 'none';
     };
     this._fit();
     window.addEventListener('resize', this._fit);
@@ -1021,6 +1023,7 @@ packVals() {
     down: (e) => {
       const st = this.state || {};
       if (st.torn) return;
+      if (this._lock) { this.setState({ lockNudge: Date.now() }); return; }
       const r = e.currentTarget.getBoundingClientRect();
       const scale = r.width / 310;
       const xIn = (e.clientX - r.left) / scale - 20;
@@ -1753,6 +1756,12 @@ uiVals() {
   out.dots = list.map((c, i) => ({ id: i, style: i === ci ? 'background: #F3DE9A;' : 'background: rgba(255,255,255,0.3);' }));
   out.stCards = st.stage === 'cards'; out.stRecv = st.stage === 'recv';
   out.sheetOpen = !!sheet; out.sheetShare = sheet === 'share'; out.sheetGift = sheet === 'gift';
+  const lk = !!this._lock;
+  out.hint1Style = lk ? 'display: none;' : '';
+  out.hint2 = lk ? 'CLAIM YOUR PROFILE TO UNLOCK' : (this._app ? 'YOUR 2026 SEASON IS INSIDE' : 'CLAIM YOUR PROFILE TO UNLOCK');
+  out.hint2Style = lk ? 'font-size: 15px; font-weight: 700; letter-spacing: 0.22em; color: #E9D49A;' : '';
+  out.lockStyle = lk && !st.torn ? 'display: flex;' : 'display: none;';
+  out.goClaim = () => this.post({ wr: 'unlock' });
   out.recvHdr = this._app ? 'A GIFT FOR YOU' : 'WHAT YOUR FRIEND SEES';
   out.balTxt = fmt(bal); out.rbalTxt = fmt(rbal);
   out.shareTop = st.shared ? 'POSTED' : 'SHARE TO STORY';

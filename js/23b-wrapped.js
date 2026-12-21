@@ -12,26 +12,28 @@ function wrIx(){
   _wrRev=_rev;return _wrX={by,ok,n,win};
 }
 function wrBonus(u){try{const x=wrIx();return(wrRec(u).s?WR_SHARE:0)+(x.ok[u]?WR_GIFT:0)+WR_GIFT*(x.n[u]||0)}catch(_){return 0}}
-/* Eligible = live account, football player profile, fully claimed (claimOf) AND verified: the same rule as the blue check (verOf: box-score match + profile photo), with Wrapped data. */
+/* Eligible = live account, football player profile, claimed (claimOf: the profile matches a box-score player) and has Wrapped data (owner, Dec 21: claimed is enough, no photo needed).
+   Everyone else in the football app still sees the banner and the pack, locked; the pack's button opens profile setup (openGate) to claim. */
 function wrElig(){
   try{const p=myProfile();if(ME.mode!=='live'||!ME.uid||!p||p.role!=='player'||FG_SPORT!=='fb'||(p.sport||'fb')!=='fb'||claimOf(p)!=='yes')return {ok:false};
-    if(!verOf(p.name,p.school))return {ok:false,hint:photoOk(p.photo)?'':'Add a profile photo to verify and unlock your Wrapped.'};
     return typeof wrData==='function'&&wrData(p)?{ok:true,p}:{ok:false}}catch(_){return {ok:false}}
 }
 const wrOn=()=>wrElig().ok;
+const wrLockOn=()=>{try{return ME.mode==='live'&&!!ME.uid&&FG_SPORT==='fb'}catch(_){return false}};
+function wrPrev(){try{const p=myProfile();return p&&p.role==='player'&&typeof wrData==='function'?wrData(p)||null:null}catch(_){return null}}
 function wrBanner(){
   const e=wrElig();
   if(e.ok)return `<button type="button" class="wr-bn" data-act="wrOpen"><span class="wr-bn-t"><b>Your 2026 Wrapped</b><small>Your season card is ready. Open it and share it.</small></span><span class="wr-bn-go">Open</span></button>`;
-  return e.hint?`<button type="button" class="wr-bn wr-lock" data-act="consent"><span class="wr-bn-t"><b>Your 2026 Wrapped</b><small>${e.hint}</small></span><span class="wr-bn-go">Add photo</span></button>`:'';
+  return wrLockOn()?`<button type="button" class="wr-bn wr-lock" data-act="wrOpen"><span class="wr-bn-t"><b>Your 2026 Wrapped</b><small>Your season pack is here. Claim your player profile to open it.</small></span><span class="wr-bn-go">See it</span></button>`:'';
 }
 (()=>{try{const w=new URLSearchParams(location.search).get('w');if(w&&/^[0-9a-f]{8}-[0-9a-z]{3}$/.test(w))localStorage.setItem('vs-wr',w)}catch(_){}})();
-let _wrF=null;
+let _wrF=null,_wrLk=false;
 function wrSend(m){try{_wrF&&_wrF.contentWindow.postMessage(Object.assign({wr:'state'},m),location.origin)}catch(_){}}
 function wrClose(){const o=document.getElementById('wr-o');if(o)o.remove();_wrF=null;try{render()}catch(_){}}
 function wrOpen(code){
-  if(!code&&!wrElig().ok)return;
-  wrClose();const o=document.createElement('div');o.id='wr-o';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Season Wrapped');
-  const q='?app=1&b='+bank(ME.uid)+'&sh='+(wrRec(ME.uid).s?1:0)+(code?'&mode=recv&w='+encodeURIComponent(code):'');
+  const lock=!code&&!wrElig().ok;if(lock&&!wrLockOn())return;
+  wrClose();_wrLk=lock;const o=document.createElement('div');o.id='wr-o';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Season Wrapped');
+  const q='?app=1&b='+bank(ME.uid)+'&sh='+(wrRec(ME.uid).s?1:0)+(code?'&mode=recv&w='+encodeURIComponent(code):'')+(lock?'&lock=1':'');
   o.innerHTML=`<iframe title="Season Wrapped" src="wrapped/index.html${q}" allow="autoplay"></iframe><button type="button" class="wr-x" aria-label="Close">&times;</button>`;
   document.body.appendChild(o);_wrF=o.querySelector('iframe');o.querySelector('.wr-x').onclick=wrClose;
 }
@@ -43,9 +45,10 @@ window.addEventListener('message',async e=>{
   if(e.origin!==location.origin||!_wrF||e.source!==_wrF.contentWindow)return;const d=e.data;if(!d||typeof d!=='object'||!d.wr)return;
   try{
     if(d.wr==='close'){wrClose();return}
-    if(d.wr==='ready'){const e=wrElig();_wrF.contentWindow.postMessage({wr:'player',p:e.ok?wrData(e.p):null},location.origin);return}
+    if(d.wr==='ready'){const e=wrElig();_wrF.contentWindow.postMessage(e.ok?{wr:'player',p:wrData(e.p)}:_wrLk?{wr:'player',p:wrPrev(),lock:true}:{wr:'player',p:null},location.origin);return}
+    if(d.wr==='unlock'){wrClose();try{openGate()}catch(_){}return}
     if(ME.mode!=='live'){if(d.wr==='claim')wrSend({claim:'login'});else say('Sign in to use this.');return}
-    if((d.wr==='share'||d.wr==='gift')&&!wrElig().ok){say('Wrapped is for verified players.');return}
+    if((d.wr==='share'||d.wr==='gift')&&!wrElig().ok){say('Claim your player profile to unlock Wrapped.');return}
     if(d.wr==='share'){
       if(!navigator.share){say('Sharing is not available on this device.');return}
       try{await wrShareOut(((myProfile()||{}).name||'My')+' 2026 Wrapped',wrText(location.origin+'/'),location.origin+'/')}catch(_){return}

@@ -27,6 +27,7 @@ async function adNative(rv){
 async function adPlay(rv,claim){   /* rv: a function to run when the video is finished instead of paying tokens (Field Goal / Hoops revive) */
   if(typeof rv!=='function')rv=null;const KP=claim?'Claim reward':'Keep playing';
   if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||document.getElementById('adov'))return;
+  if(!adsOn()){say('Sponsor videos are off right now.');return}
   if(!rv&&!adLeft(ME.uid)){say('You have used today’s sponsor spots. Back tomorrow.');return}
   useAdStart();
   if(await adNative(rv))return;

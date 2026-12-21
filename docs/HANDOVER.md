@@ -9,7 +9,7 @@ Read `CLAUDE.md` first (rules, workflow, owner preferences). This file is the ex
 - Varsity Bowl (the football mini game) = `tools/gridiron/varsity-bowl.html`, a 480x250 canvas game. Its own globals: G, P, CFG, YD=12, FL, FT, FH, CY.
 
 ## Every change checklist
-1. Edit. 2. Bump `const CACHE='varsity-vNN'` in `sw.js` AND `const APP_BUILD='vNN · Mon D'` in index.html (line ~4182; it is a STRING, do not turn it into a number; line ~3438 uses `'APP_BUILD='`). 3. `python3 tools/make_basketball.py`. 4. `python3 tools/preview/check_syntax.py`. 5. `grep -c "<<<<<<<" basketball.html tools/make_basketball.py sw.js index.html`, `wc -c sw.js`. 6. Append a line to `docs/HISTORY.md`. 7. `git add` explicit paths (never `ovr/*.json` or `tools/data/ovr_state.json`: uncommitted 20/10/70 overall rebuild, do NOT commit), commit, `git pull --rebase --autostash`, push.
+1. Edit. 2. Bump `const CACHE='varsity-vNN'` in `sw.js` AND `const APP_BUILD='vNN · Mon D'` in index.html (line ~4182; it is a STRING, do not turn it into a number). 3. `python3 tools/make_basketball.py`. 4. `python3 tools/preview/check_syntax.py`. 5. `grep -c "<<<<<<<" basketball.html tools/make_basketball.py sw.js index.html`, `wc -c sw.js`. 6. Append a line to `docs/HISTORY.md`. 7. `git add` explicit paths (never `ovr/*.json` or `tools/data/ovr_state.json`: uncommitted 20/10/70 overall rebuild, do NOT commit), commit, `git pull --rebase --autostash`, push.
 - Another contributor also pushes: take max+1 for the version on conflicts.
 - Never print big files (index.html 1.6 MB, stats.js, games.js, ovr.js, cardfonts.css). Use grep -n / sed -n with `| cut -c1-200`.
 

@@ -59,9 +59,9 @@ const B=[
  {id:'sb',n:'Supabase',w:['accounts, profiles, leagues','tools/sql','api/','tools/functions'],x:['lg','onb'],g:['Never touch accounts or Supabase data from automated tasks'],a:'Backend agent'},
  {id:'prof',n:'Profiles',w:['myProfile','profileFix','secLand','docs/NOTES.md accounts section'],x:['onb'],g:['Orphaned handlers gschool / cupGo still in code'],a:'Backend agent'},
  {id:'priv',n:'Privacy & minors',w:['13+ checkbox','no real-money features','data minimization'],x:['biz'],g:['Many users are minors: keep data collection minimal'],a:'Legal-prep'}]},
-{id:'rel',n:'Release & platform',c:'#0f8fa8',ag:'Release agent',file:'sw.js, ota-files.txt, native/',L:[
+{id:'rel',n:'Release & platform',c:'#0f8fa8',ag:'Release agent',file:'sw.js, native/',L:[
  {id:'ship',n:'Ship checklist',w:['bump sw.js CACHE','bump APP_BUILD (a STRING)','make_basketball.py','check_syntax.py','conflict grep','wc -c sw.js','HISTORY.md note','pull --rebase, push'],x:['mkbb'],g:['APP_BUILD is const APP_BUILD=\'v925 · Dec 4\' : keep the quotes','Another contributor pushes: take max+1 on version conflict','Never commit ovr/*.json'],a:'Release agent'},
- {id:'ios',n:'iOS / OTA',w:['ota-files.txt','native/launcher.html','OTA block in index.html'],x:['ship'],g:['A NEW code file must be added to ota-files.txt or the app never gets it'],a:'iOS agent'},
+ {id:'ios',n:'iOS live data',w:['native/build-www.sh','native/launcher.html','Live data block in app.html'],x:['ship'],g:['Only data files update live; code needs a new App Store build','A NEW file must be added to native/build-www.sh'],a:'iOS agent'},
  {id:'pwa',n:'PWA / hosting',w:['sw.js','manifest.webmanifest','CNAME (varsityfantasy.com)','fonts / cardfonts.css'],x:['ship'],g:['Repo must stay named varsityfantasy.github.io for Pages','cardfonts.css is 250 KB: never open']},
  {id:'prev',n:'Previews',w:['tools/preview/make_previews.py','make_newuser_preview.py','check_syntax.py'],x:['qa'],g:['Do NOT send previews after app changes unless the owner asks']}]},
 {id:'q',n:'Quality: no mistakes',c:'#c23a6f',ag:'QA agent',file:'process',L:[

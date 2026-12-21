@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset=utf8><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5098298733842025" crossorigin="anonymous"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{var _q=new URLSearchParams(location.search),_r=(_q.get('ref')||'').toLowerCase();if(/^[0-9a-f]{8}$/.test(_r)){var _sp=_q.get('sp');localStorage.setItem('vs-ref',_r);localStorage.setItem('vs-ref-sp',_sp==='bb'||_sp==='fb'?_sp:/basketball/.test(location.pathname)?'bb':'fb');_q.delete('ref');_q.delete('sp');var _s=_q.toString();history.replaceState(null,'',location.pathname+(_s?'?'+_s:'')+location.hash)}}catch(e){}try{if(sessionStorage.getItem('vsCut')){sessionStorage.removeItem('vsCut');var d=document.documentElement;d.classList.add('cutin');setTimeout(function(){d.classList.remove('cutin')},700)}}catch(e){}</script><link rel="preload" href="logo.png" as="image"><link rel="stylesheet" href="css/01-head.css">
+<!doctype html><html lang="en"><head><meta charset=utf8><script>if(location.protocol==="https:"){var a=document.createElement("script");a.async=true;a.crossOrigin="anonymous";a.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5098298733842025";document.head.appendChild(a)}</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{var _q=new URLSearchParams(location.search),_r=(_q.get('ref')||'').toLowerCase();if(/^[0-9a-f]{8}$/.test(_r)){var _sp=_q.get('sp');localStorage.setItem('vs-ref',_r);localStorage.setItem('vs-ref-sp',_sp==='bb'||_sp==='fb'?_sp:/basketball/.test(location.pathname)?'bb':'fb');_q.delete('ref');_q.delete('sp');var _s=_q.toString();history.replaceState(null,'',location.pathname+(_s?'?'+_s:'')+location.hash)}}catch(e){}try{if(sessionStorage.getItem('vsCut')){sessionStorage.removeItem('vsCut');var d=document.documentElement;d.classList.add('cutin');setTimeout(function(){d.classList.remove('cutin')},700)}}catch(e){}</script><link rel="preload" href="logo.png" as="image"><link rel="stylesheet" href="css/01-head.css">
 <title>Varsity</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-title" content="Varsity"><meta name="application-name" content="Varsity"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0A1E55"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v2.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-v2.png"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="stylesheet" href="fonts.css">
@@ -104,48 +104,52 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
 }catch(_){}})();
 </script>
 <script>
-/* v855 OTA (owner: "always update the app without needing a new build"). iOS/Android app only. 6 s after launch: if the website's build
-   (sw.js CACHE) is newer than what this phone runs, download the app's code files and store them in IndexedDB 'vs-ota'; native/launcher.html
-   runs them on the next launch. ota-files.txt lists the files. Sanity-checked before saving; any failure keeps the current copy. */
-(function(){try{
-  var C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform())||location.protocol==='https:'||!window.indexedDB)return;
-  var LIVE='https://varsityfantasy.github.io/',DB='vs-ota',ST='f',num=function(v){return parseInt(String(v||'').replace(/\D/g,''),10)||0};
-  var mine=num((window.VS_OTA&&VS_OTA.ver)||(typeof APP_BUILD!=='undefined'?APP_BUILD:'')||'');
-  function idb(){return new Promise(function(res,rej){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST)};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
-  function get(k){return idb().then(function(d){return new Promise(function(res){var x=d.transaction(ST).objectStore(ST).get(k);x.onsuccess=function(){res(x.result)};x.onerror=function(){res(null)}})})}
-  function put(k,v){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
-  function check(){if(navigator.onLine===false)return;
-    fetch(LIVE+'sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-      var m=/CACHE\s*=\s*'(varsity-v\d+)'/.exec(t);if(!m)return;
-      return get('pk').then(function(pk){
-        var have=Math.max(num(pk&&pk.ver),mine);if(num(m[1])<=have)return;
-        return fetch(LIVE+'ota-files.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(l){
-          var L=l.split(/\s+/).filter(function(x){return /^[a-zA-Z][a-zA-Z0-9\/._-]*\.(html|js|css)$/.test(x)});if(L.indexOf('index.html')<0)return;
-          return Promise.all(L.map(function(f){return fetch(LIVE+f+'?v='+m[1],{cache:'no-store'}).then(function(r){if(!r.ok)throw f;return r.text()}).then(function(t){if(!t||t.length<20)throw f;if(!/\.html$/.test(f)&&/^\s*</.test(t))throw f;return t})})).then(function(x){
-            var files={};L.forEach(function(f,i){files[f]=x[i]});
-            if(L.some(function(f){return typeof files[f]!=='string'||!files[f]}))return;/* v-ota: every listed file must have arrived whole, or nothing is swapped */
-            for(var f in files)if(/\.html$/.test(f)&&files[f].indexOf('</html>')<0)return;
-            if(files['index.html'].indexOf('APP_BUILD=')<0)return;
-            return put('pk',{ver:m[1],files:files});
-          })})})}).catch(function(){})}
-  setTimeout(check,6000);
-}catch(_){}})();
-</script>
-<script>
-/* v500: iOS/Android app only. The app bundles games.js and ovr.js, so scores used to need an App Store release. Now the app keeps the
-   newest copy from the website (data only, parsed as JSON, never run as code): a saved copy is used at launch, then a fresh copy is
-   fetched; if it differs it is saved and the app reloads once. The bundled files are the offline fallback. The website is unaffected. */
+/* Live data, iOS/Android app only. The app's code is fixed when it ships; only data (scores, stats, overalls, rosters, maps) comes from the
+   website. A data file is one line `window.NAME=<JSON>;`: that line is cut out and read with JSON.parse, never run, and a file that does not
+   parse or lacks the parts this build needs is ignored. Copies are kept in IndexedDB 'vs-data'. The files the app reads while it starts (store
+   'start') are put in sessionStorage by native/launcher.html before this page opens. The bundled files are the offline fallback. */
 (function(){try{
   var C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform())||location.protocol==='https:')return;/* https = the live website inside the app: already fresh */
-  var BASE='https://varsityfantasy.github.io/',F=[['ovr.js','OVR_ALL']];if(document.querySelector('script[src="games.js"]'))F.unshift(['games.js','VARSITY_GAMES']);/* basketball bakes its own games */
-  function body(t,n){var m=new RegExp('(^|\\n)window\\.'+n+'\\s*=').exec(t);if(!m)return null;var a=t.indexOf('=',m.index)+1,b=t.lastIndexOf(';');return JSON.parse(t.slice(a,b))}
-  F.forEach(function(f){try{var c=localStorage.getItem('vlive:'+f[0]);if(c)window[f[1]]=body(c,f[1])||window[f[1]]}catch(_){}});
-  F.forEach(function(f){
-    fetch(BASE+f[0]+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():Promise.reject(r.status)}).then(function(t){
-      if(!body(t,f[1]))return;var k='vlive:'+f[0],old=null;try{old=localStorage.getItem(k)}catch(_){}
-      if(old===t)return;try{localStorage.setItem(k,t)}catch(_){return}
-      try{if(sessionStorage.getItem('vlive:r'))return;sessionStorage.setItem('vlive:r','1')}catch(_){return}
-      location.reload()}).catch(function(){})})
+  var BASE='https://varsityfantasy.github.io/',FB=!!document.querySelector('script[src="games.js"]');/* basketball has its schedule and stats baked in; bb-data.js is the same data as a file */
+  /* section schedules, coaches and card lists are JSON files on the website, not in the app */
+  var net=window.fetch;window.fetch=function(u,o){return net.call(window,typeof u==='string'&&/^(api\/v1|data|ovr|cardidx)\/[\w\/.-]+\.json$/.test(u)?BASE+u:u,o)};
+  /* [file, name, parts it must have, what to do with it (default: window[name]=data)] */
+  var START=[['ovr.js','OVR_ALL',['fb','bb']],['jerseys.js','JERSEYS',['fb','bb']],
+    ['logos.js','SCHOOL_LOGOS',[],function(d){for(var k in d)if(/^logos\//.test(d[k]))d[k]=BASE+d[k];window.SCHOOL_LOGOS=d}]].concat(FB?[['games.js','VARSITY_GAMES',['games']],
+    ['stats.js','MAXPREPS',['players'],function(d){d.players.forEach(function(x){if(x.n==='Amaree Maye'&&x.s==="Bishop's"&&x.p!=='DEF')x.p=x.u='QB'});window.MAXPREPS=d}]/* same position fix as the end of stats.js */]:
+    [['bb-data.js','BB_DATA',['MAXPREPS','VARSITY_GAMES','BB_PRIOR','BB_RANK','BB_TOP10','BB_NOSTAT','BB_PST'],function(d,parts){parts.forEach(function(k){window[k]=d[k]})}]]),
+    LATER=[['usmap.js','US_MAP',['CA']],['secmap.js','SEC_MAP',['CA']],['claimidx.js','CLAIMIDX',['fb','bb']]].concat(FB?[['tools/gridiron/vb-data.js','VB_DATA',['schools','logos','lg','sched']]]:[]);
+  function read(t,f){var m=new RegExp('(?:^|\\n)window\\.'+f[1]+'\\s*=([^\\n]*)').exec(t),d=m&&JSON.parse(m[1].replace(/;\s*$/,''));
+    if(!d||typeof d!=='object'||!f[2].every(function(k){return d[k]&&typeof d[k]==='object'}))throw 'bad data';return d}
+  function use(f,d){if(f[3])f[3](d,f[2]);else window[f[1]]=d}
+  START.forEach(function(f){try{var t=sessionStorage.getItem('vlive:'+f[0]);if(t)use(f,read(t,f))}catch(_){}});
+
+  var build=function(){return APP_BUILD.split(' ')[0]},db=null;
+  function store(name,mode,fn){db=db||new Promise(function(ok,no){var r=indexedDB.open('vs-data',1);r.onupgradeneeded=function(){r.result.createObjectStore('start',{keyPath:'n'});r.result.createObjectStore('later',{keyPath:'n'})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}});
+    return db.then(function(d){return new Promise(function(ok,no){var x=d.transaction(name,mode),q=fn(x.objectStore(name));x.oncomplete=function(){ok(q.result)};x.onerror=x.onabort=function(){no(x.error)}})})}
+  function text(r){return r.ok?r.text():Promise.reject(r.status)}
+  function later(f){return store('later','readonly',function(s){return s.get(f[0])}).then(function(r){return r&&r.b===build()?r.t:null},function(){return null})}
+  /* one file: true when a newer copy of a start-up file is ready for the next open, null when it could not be read */
+  function pull(f,start){
+    return net.call(window,BASE+f[0],{cache:'no-cache'}).then(text).then(function(t){
+      return (start?Promise.resolve(sessionStorage.getItem('vlive:'+f[0])):later(f)).then(function(have){return have||net.call(window,f[0]).then(text).catch(function(){return ''})}).then(function(have){
+        if(have===t)return false;var d=read(t,f);
+        return store(start?'start':'later','readwrite',function(s){return s.put({n:f[0],b:build(),t:t})}).then(function(){
+          if(!start){use(f,d);return false}
+          try{sessionStorage.setItem('vlive:'+f[0],t);return true}catch(_){sessionStorage.removeItem('vlive:'+f[0]);return false}})})}).catch(function(){return null})}
+  /* new start-up data shows after a reload: only while nobody has touched the app since it opened (or came back), never over a game, a pack, a form or any open window */
+  var at=0,used=false,away=0,want=false;
+  function free(){var a=document.activeElement;return !(a&&/^(INPUT|SELECT|TEXTAREA|IFRAME)$/.test(a.tagName))&&![].some.call(document.querySelectorAll('[role="dialog"],.fgx,.pk-bg,.gate'),function(e){return e.getClientRects().length})}
+  function show(){if(!want||used||document.hidden||!free())return;
+    try{if(Date.now()-(+sessionStorage.getItem('vlive:r')||0)<6e5)return;sessionStorage.setItem('vlive:r',Date.now())}catch(_){return}
+    want=false;location.reload()}
+  function check(){if(navigator.onLine===false||Date.now()-at<18e5)return;at=Date.now();
+    Promise.all(START.map(function(f){return pull(f,true)})).then(function(r){if(r.every(function(x){return x===null}))at=0;/* no connection: try again next time */if(r.some(Boolean))want=true;show();
+      return LATER.reduce(function(p,f){return p.then(function(){return pull(f,false)})},Promise.resolve())})}
+  ['pointerdown','keydown'].forEach(function(e){addEventListener(e,function(){used=true},{capture:true,passive:true})});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){away=Date.now();return}if(Date.now()-away>3e5)used=false;show();check()});
+  setInterval(show,2000);
+  addEventListener('load',function(){LATER.forEach(function(f){later(f).then(function(t){if(t)use(f,read(t,f))}).catch(function(){})});setTimeout(check,500)});
 }catch(_){}})();
 </script>
 <script>const APP_BUILD='v1237 · Dec 21';</script>
@@ -195,6 +199,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
 <script src="js/39-groups-profile-boot.js"></script>
 <script src="js/40-ads-start.js"></script>
 <script src="js/41-coach-cards.js"></script>
+<script src="js/42-remote-config.js"></script>
 
 <script src="js/90-dropdowns.js"></script>
 <script src="js/91-school-pickers.js"></script>

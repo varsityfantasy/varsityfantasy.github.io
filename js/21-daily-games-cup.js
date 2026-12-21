@@ -165,7 +165,7 @@ const dgSeg=g=>`<div class="chips fg-seg" role="group" aria-label="${dgNm(g)} mo
 function dgCard(g){
   const can=dgOk(),left=can?dgLeft(g):DG_TRIES,d=can?dgDay(ME.uid,g):null,sk=can?fgStreak(ME.uid):0,pz=can&&dgPrizes(ME.uid).some(x=>x.g===g);
   const rows=dgRank(g,TODAY()).map(x=>({u:x.u,v:f1(x.d.best)+(g==='sim'?' pts':' pts/game')}));
-  const more=can&&!left&&d&&!d.adt?'<button type="button" class="btn fgm-ad" data-act="dgAd" data-v="'+g+'">▶ Watch an ad for 1 more try</button>':'';
+  const more=can&&!left&&d&&!d.adt&&adsOn()?'<button type="button" class="btn fgm-ad" data-act="dgAd" data-v="'+g+'">▶ Watch an ad for 1 more try</button>':'';
   return `<section class="card fg-card">${mgHd(g,dgNm(g))}${dgSeg(g)}
     ${mgPrz('Daily prizes',pz)}
     <div class="fc-bar" style="grid-template-columns:repeat(3,1fr)"><div><small>Your best today</small><b>${d&&d.best?f1(d.best):'–'}</b></div><div><small>Tries left</small><b>${left} of ${DG_TRIES}</b></div><div><small>Streak</small><b>${sk} ${sk===1?'day':'days'}</b></div></div>
@@ -221,9 +221,9 @@ function dtMark(keys){
   add.forEach(x=>{k[x]=1});const pay=add.reduce((a,x)=>a+dtPay(x),0);const nx={d:t,k,t:(+o.t||0)+pay};
   S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{dt:nx});
   upsert('picks/'+ME.uid,{dt:nx}).then(()=>{say(`+${pay} tokens · daily task${add.length>1?'s':''}: ${add.map(x=>DT_TASKS.find(y=>y[0]===x)[1]).join(', ')}`);render(true)},()=>{S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{dt:o})})}
-function dtHTML(){const d=dtDone(ME.uid),dl=dlyOf(ME.uid).d===TODAY(),ig1=(k=>`<li class="${d[k]?'ok':''}"><span class="rw-c" aria-hidden="true">${d[k]?'✓':''}</span><span>${esc(DT_TASKS.find(x=>x[0]===k)[1])}</span><b>+${dtPay(k)}</b></li>`)('ig'),n=DT_TASKS.filter(x=>d[x[0]]).length+(dl?1:0);
-  return `<div class="rw"><div class="rw-h"><b>Daily tasks</b><small class="muted">${n} of ${DT_TASKS.length+1} today · resets daily</small></div>
-    <ul>${ig1}<li class="${dl?'ok':''}"><span class="rw-c" aria-hidden="true">${dl?'✓':''}</span><span>Daily bonus: play any game</span><b>+${DLY_PAY}</b></li>${DT_TASKS.filter(x=>x[0]!=='ig').map(([k,l])=>`<li class="${d[k]?'ok':''}"><span class="rw-c" aria-hidden="true">${d[k]?'✓':''}</span><span>${esc(l)}</span><b>+${dtPay(k)}</b></li>`).join('')}</ul></div>`}
+function dtHTML(){const L=DT_TASKS.filter(x=>x[0]!=='ad'||adsOn()),d=dtDone(ME.uid),dl=dlyOf(ME.uid).d===TODAY(),ig1=(k=>`<li class="${d[k]?'ok':''}"><span class="rw-c" aria-hidden="true">${d[k]?'✓':''}</span><span>${esc(DT_TASKS.find(x=>x[0]===k)[1])}</span><b>+${dtPay(k)}</b></li>`)('ig'),n=L.filter(x=>d[x[0]]).length+(dl?1:0);
+  return `<div class="rw"><div class="rw-h"><b>Daily tasks</b><small class="muted">${n} of ${L.length+1} today · resets daily</small></div>
+    <ul>${ig1}<li class="${dl?'ok':''}"><span class="rw-c" aria-hidden="true">${dl?'✓':''}</span><span>Daily bonus: play any game</span><b>+${DLY_PAY}</b></li>${L.filter(x=>x[0]!=='ig').map(([k,l])=>`<li class="${d[k]?'ok':''}"><span class="rw-c" aria-hidden="true">${d[k]?'✓':''}</span><span>${esc(l)}</span><b>+${dtPay(k)}</b></li>`).join('')}</ul></div>`}
 function dlyOf(u){return ((S.picks[u]||{}).dly)||{}}
 function dlyBonus(u){const d=dlyOf(u);return d.t!=null?+d.t||0:50*(+d.n||0)}
 let dlyPend='';

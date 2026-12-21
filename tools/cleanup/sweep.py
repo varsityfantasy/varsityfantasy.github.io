@@ -45,7 +45,7 @@ def js():
 def files():
     tracked = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True).stdout.split('\n')
     # where references can live: code, config, docs, tools, agents/skills (not the big data folders)
-    corpus_files = [f for f in tracked if f and re.match(r'(app\.html|sw\.js|manifest\.webmanifest|ota-files\.txt|[^/]+\.(js|css|md|html)$|css/|js/|native/|tools/|docs/|\.claude/|\.github/|api/|bowl|flyover)', f)
+    corpus_files = [f for f in tracked if f and re.match(r'(app\.html|sw\.js|manifest\.webmanifest|[^/]+\.(js|css|md|html)$|css/|js/|native/|tools/|docs/|\.claude/|\.github/|api/|bowl|flyover)', f)
                     and not f.startswith(('logos/', 'data/', 'ovr/')) and os.path.getsize(os.path.join(ROOT, f)) < 4e6]
     text = {}
     for f in corpus_files:

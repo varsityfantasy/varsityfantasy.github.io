@@ -7,7 +7,7 @@ The Xcode project is already generated and committed in `native/ios`. Get the re
 
 No `npm install` is needed to build: the AdMob and Haptics plugins are stored in `native/ios/Plugins` and `CapApp-SPM/Package.swift` points at them. If you ever run `npm run sync`, it rewrites that file: afterwards set both plugin paths back to `../../Plugins/...` before building.
 
-(Only if the web app changed and you want those changes in the iPhone app: with Node installed, run `cd native && npm install && npm run sync`, then commit `native/ios`.)
+Scores, stats, overalls and other data refresh in the app by themselves. Any change to screens or code needs a new build: run `cd native && sh build-www.sh && cp -r www/. ios/App/App/public/`, commit `native/ios`, raise the Build number and submit (list in README.md).
 
 ## 2. In Xcode
 1. Click **App** (blue icon, top of the left list), then **Signing & Capabilities**. Choose your Team. (Xcode menu > Settings > Accounts > + to add the Apple ID first.)
@@ -21,6 +21,7 @@ No `npm install` is needed to build: the AdMob and Haptics plugins are stored in
 - Age rating: answer the questions honestly. Tokens and picks count as simulated gambling, which pushes the rating to 17+.
 - App Privacy: collects email and account info (Supabase), uses AdMob ads.
 - App Review notes: give a **demo login** (a real test account), since the app requires sign-in.
+- Say in the review notes, and keep the screenshots in line with it: "Scores, schedules, player stats and overalls refresh live from our server as JSON data. All app code and features are contained in this build; the app does not download or run code." Screenshots show real screens from this build; scores in them may differ from what the reviewer sees.
 - Apple requires an **in-app way to delete the account** for apps with sign-up. Check Settings has it before submitting.
 - Select the build, then **Submit for Review**.
 

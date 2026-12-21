@@ -25,7 +25,7 @@ for f in basketball.html tools/make_basketball.py sw.js index.html app.html tool
 done
 V=$(grep -o 'varsity-v[0-9]*' sw.js | head -1 | sed 's/varsity-v//')
 echo "- v$V: $MSG" >> docs/HISTORY.md
-git add sw.js index.html app.html basketball.html docs/HISTORY.md tools/gridiron/varsity-bowl.html tools/gridiron/bowl.html tools/gridiron/src "$@"
+git add sw.js index.html app.html basketball.html bb-data.js docs/HISTORY.md tools/gridiron/varsity-bowl.html tools/gridiron/bowl.html tools/gridiron/src "$@"
 git commit -q -m "v$V: $MSG" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 for f in "$@"; do git diff --quiet HEAD~1 HEAD -- "$f" && { echo "ABORT: the commit does not contain $f"; exit 1; }; done
 git pull --rebase --autostash

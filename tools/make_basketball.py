@@ -424,12 +424,12 @@ GAMES_JS = """<script>
 /* Real 2026-27 San Diego Section boys basketball schedule (MaxPreps). Final scores are added by tools/add_scores.py as games are played.
    Week %(first)d is the week of %(start)s (weeks before it, if any, carry last season's averages). */
 (function(){
-  var G=%(games)s, P=%(prior)d, W=%(weeks)d, st=new Date(%(sy)d,%(sm)d,%(sd)d), now=new Date();
+  var P=%(prior)d, W=%(weeks)d, st=new Date(%(sy)d,%(sm)d,%(sd)d), now=new Date();
   var wk=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-st)/604800000);
   window.BB_CUR=Math.max(P+1,Math.min(W,P+1+wk));
   window.BB_PRIOR=%(prior_ratings)s;
   window.BB_RANK=%(rank)s; window.BB_TOP10=%(top10)s; window.BB_NOSTAT=%(nostat)s; window.BB_PST=%(pst)s;
-  window.VARSITY_GAMES={games:G,brackets:[],bracketName:'Playoffs'};
+  window.VARSITY_GAMES=%(games)s;
 })();
 </script>"""
 
@@ -460,6 +460,15 @@ def rep(s, a, b, count=1):
     return s.replace(a, b)
 
 
+def live_data(mp, games, prior):
+    """the schedule, scores and stats the page starts with, by their window names: baked into basketball.html, and written to bb-data.js for the iOS app"""
+    mp = dict(mp)
+    rank, pst, nostat = mp.pop('rank', {}), mp.pop('pst', {}), mp.pop('nostat', [])
+    g2 = [dict(w=g['w'], d=g['d'], h=g['h'], a=g['a'], hs=g['hs'], **{'as': g['as']}, **({'t': g['t']} if g.get('t') else {})) for g in games]
+    return {'MAXPREPS': mp, 'VARSITY_GAMES': {'games': g2, 'brackets': [], 'bracketName': 'Playoffs'}, 'BB_PRIOR': prior, 'BB_RANK': rank,
+            'BB_TOP10': [k for k, _ in sorted(rank.items(), key=lambda kv: -kv[1])[:10]], 'BB_NOSTAT': nostat, 'BB_PST': pst}
+
+
 def transform(s, mp, games, seeds, teams, prior):
     # --- identity ---------------------------------------------------------------------------------------------
     s = rep(s, '<title>Varsity</title>', '<title>Varsity Basketball</title>')
@@ -469,19 +478,14 @@ def transform(s, mp, games, seeds, teams, prior):
     s = rep(s, '<a class="sport-opt" href="basketball.html', '<a class="sport-opt on" href="basketball.html')
 
     # --- data: baked-in placeholder players and games ------------------------------------------------------------
-    mp = dict(mp)
-    rank = mp.pop('rank', {})
-    pst = mp.pop('pst', {})
-    nostat = mp.pop('nostat', [])
-    top10 = [k for k, _ in sorted(rank.items(), key=lambda kv: -kv[1])[:10]]
+    live = {k: json.dumps(v, separators=(',', ':')) for k, v in live_data(mp, games, prior).items()}
     # v364: football's stats live in stats.js; basketball bakes its own stats in place of that script tag
-    s = rep(s, '<script src="stats.js" onerror="void 0"></script>', '<script>\nwindow.MAXPREPS=' + json.dumps(mp, separators=(',', ':')) + ';\n</script>')
+    s = rep(s, '<script src="stats.js" onerror="void 0"></script>', '<script>\nwindow.MAXPREPS=' + live['MAXPREPS'] + ';\n</script>')
     weeks = max(g['w'] for g in games)
-    g2 = [dict(w=g['w'], d=g['d'], h=g['h'], a=g['a'], hs=g['hs'], **{'as': g['as']}, **({'t': g['t']} if g.get('t') else {})) for g in games]
     s = rep(s, '<script src="games.js" onerror="void 0"></script>',
-            GAMES_JS % dict(games=json.dumps(g2, separators=(',', ':')), prior=PRIOR, first=PRIOR + 1, weeks=weeks,
+            GAMES_JS % dict(games=live['VARSITY_GAMES'], prior=PRIOR, first=PRIOR + 1, weeks=weeks,
                             start=START.isoformat(), sy=START.year, sm=START.month - 1, sd=START.day,
-                            prior_ratings=json.dumps(prior, separators=(',', ':')), rank=json.dumps(rank, separators=(',', ':')), top10=json.dumps(top10), nostat=json.dumps(nostat), pst=json.dumps(pst, separators=(',', ':'))))
+                            prior_ratings=live['BB_PRIOR'], rank=live['BB_RANK'], top10=live['BB_TOP10'], nostat=live['BB_NOSTAT'], pst=live['BB_PST']))
     s = rep(s, '<span class="muted">Playoffs</span></div>${bracketHTML(d)}', '<span class="muted">Projected from last season</span></div>${bracketHTML(d)}')
     s = rep(s, 'const WEEKS=12;', 'const WEEKS=%d;' % weeks)
     s = rep(s, 'const PO_FROM=12;', 'const PO_FROM=99;')
@@ -811,4 +815,7 @@ if __name__ == '__main__':
         return {k: [[n, ps] for n, ps in v.items()] for k, v in d.items()}
     open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'claimidx.js'), 'w', encoding='utf-8').write(
         '/* Varsity: player names per school for football and basketball (admin Claimed / Not claimed). Written by tools/make_basketball.py. */\nwindow.CLAIMIDX=' + _j.dumps({'fb': _idx(_fb['players']), 'bb': _idx(mp['players'])}, separators=(',', ':')) + ';\n')
+    # bb-data.js: the data above as a file. The iOS app refreshes it from the website (data only, 'Live data' in app.html); the website does not load it
+    open(os.path.join(ROOT, 'bb-data.js'), 'w', encoding='utf-8').write(
+        '/* Varsity basketball: schedule, scores and stats for the iOS app. Written by tools/make_basketball.py. */\nwindow.BB_DATA=' + _j.dumps(live_data(mp, games, prior), separators=(',', ':')) + ';\n')
     print('wrote', OUT, len(out) // 1024, 'KB;', len(mp['players']), 'players,', len(games), 'games')

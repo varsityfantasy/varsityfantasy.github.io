@@ -178,7 +178,7 @@ function viewPortal(){
   else if(tab==='browse'){
     const CP=cardPools(),inSec=new Set(CP.pl.concat(CP.tm));   /* owner (Dec 9): you only see cards from your own section */
     const rows=TP.rows.filter(l=>l.status==='open'&&tpEnd(l)>now&&(inSec.has(l.card)||!/^(pc|tc):/.test(l.card))).sort((a,b)=>tpEnd(a)-tpEnd(b));
-    body=trOfferHTML()+(rows.length?rows.map(l=>tpCardRow(l)).join(''):'<p class="empty">No cards listed right now. List one of yours.</p>')}
+    body=trOfferHTML()+(rows.length?rows.map(l=>tpCardRow(l)).join(''):'<p class="empty">'+esc(cfgTxt('empty_portal','No cards listed right now. List one of yours.'))+'</p>')}
   else if(tab==='mine'){
     const rows=TP.rows.filter(l=>l.seller===ME.uid||l.bidder===ME.uid).sort((a,b)=>(b.status==='open')-(a.status==='open')||tpEnd(a)-tpEnd(b));
     body=trHTML()+(rows.length?rows.map(l=>tpCardRow(l)).join(''):'<p class="empty">Nothing yet. Bid on a card or list one of yours.</p>')}

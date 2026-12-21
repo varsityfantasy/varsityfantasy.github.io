@@ -26,12 +26,12 @@ const wrOn=()=>wrElig().ok;
 const wrLockOn=()=>{try{return ME.mode==='live'&&!!ME.uid&&FG_SPORT==='fb'}catch(_){return false}};
 function wrPrev(){try{const p=myProfile();return p&&p.role==='player'&&typeof wrData==='function'?wrData(p)||null:null}catch(_){return null}}
 /* Owner (Dec 21): one big Wrapped banner at the top of every screen in the football app (replaces the small Me-tab card). */
-function wrBanner(){
+function wrBanner(){if(!cfgOn('wrapped'))return '';
   const e=wrElig(),ok=e.ok;if(!ok&&!wrLockOn())return '';
   return `<button type="button" class="wrt${ok?'':' wrt-lk'}" data-act="wrOpen" aria-label="${ok?'Open your 2026 Wrapped':'Your 2026 Wrapped: claim your player profile to open it'}">`+
     `<span class="wrt-beam" aria-hidden="true"></span><span class="wrt-pk" aria-hidden="true"><i></i><b>W</b><i></i></span>`+
     `<span class="wrt-t"><span class="wrt-k">2026 season</span><b class="wrt-h">Wrapped</b>`+
-    `<small>${ok?'Your season is in the pack. Tear it open.':'Your season pack is here. Claim your player profile to open it.'}</small></span>`+
+    `<small>${esc(ok?cfgTxt('wrapped_line','Your season is in the pack. Tear it open.'):cfgTxt('wrapped_locked_line','Your season pack is here. Claim your player profile to open it.'))}</small></span>`+
     `<span class="wrt-go">${ok?'Open':'See it'}</span></button>`;
 }
 function wrTop(){try{let el=document.getElementById('wrTop');const h=wrBanner();

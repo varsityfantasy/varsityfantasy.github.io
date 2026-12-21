@@ -9,4 +9,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 <script src="bowl-ads.js"></script>
 <script>/* v755: the rosters file carries the app build (?b=) so a phone never keeps an old copy (v753 added every San Diego player) */
 document.write('<script src="vb-data.js?b='+encodeURIComponent(new URLSearchParams(location.search).get('b')||'v755')+'"><\/script>')</script>
+<script>/* iOS app: the parent page may hold newer rosters (data only, see 'Live data' in app.html); copied so a game never changes the parent's */
+try{if(parent!==window&&parent.VB_DATA)window.VB_DATA=JSON.parse(JSON.stringify(parent.VB_DATA))}catch(_){}</script>
 <script>/*@bowl-src*/</script></body></html>

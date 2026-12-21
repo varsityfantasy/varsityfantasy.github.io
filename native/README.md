@@ -21,5 +21,10 @@ Test ad units are built in, so nothing earns money or breaks policy until you sw
 3. Apple Developer ($99/yr) and Google Play Console ($25 once) accounts, then archive and upload (Xcode: Product > Archive; Android Studio: Build > Generate Signed Bundle).
 4. Store listing needs a privacy policy URL. Say you use AdMob, set the age rating to include teens, and answer the "ads" and "data safety" questions honestly.
 
-## After every change to the web app
-`npm run sync` re-copies the web files into the native projects (run it before building a new release).
+## What updates live, and what needs a new App Store build
+- **Live (data only):** schedules, scores, stats, overalls, jersey numbers, logos, section maps, Bowl rosters (`games.js`, `stats.js`, `bb-data.js`, `ovr.js`, `jerseys.js`, `logos.js`, `usmap.js`, `secmap.js`, `claimidx.js`, `tools/gridiron/vb-data.js`), section/coach/card-list JSON, and `config.json`. Push to `main` and phones get it: checked at launch and when the app is opened again after 30 minutes. It is read as JSON and never run ('Live data' in `app.html`); offline, the app uses the last saved copy or the bundled one. New scores show at once if nobody has touched the app yet, otherwise the next time it is opened.
+- **New App Store build:** everything else. Screens, text in the code, features, fixes, styles, Varsity Bowl, Hoops Battle, bobbleheads, Wrapped, pictures and sounds (HTML, JS, CSS). Apple does not allow an app to download code (Guideline 2.5.2).
+- Old builds stay on people's phones and keep reading today's data files: add fields, never rename or remove them.
+
+## Before every new build
+`npm run sync` copies the web app into the native projects. Without npm: `cd native && sh build-www.sh && cp -r www/. ios/App/App/public/`. A new file the app loads must be added to `build-www.sh`.

@@ -7,7 +7,7 @@ description: Find and safely delete unused code, CSS, files and docs (owner rule
    - CSS overridden or unused (cssdead.py), JS top-level names nothing uses (jsdead.js), files nothing mentions, tools/ scripts nothing mentions.
 2. Prove each candidate is really unused before removing it:
    - JS name: `grep -rn "NAME" js/ app.html tools/make_basketball.py | head` (make_basketball.py patches code by text; a name used only there must stay).
-   - File: `grep -rln "filename" --exclude-dir=.git . | head` (also check sw.js, ota-files.txt, manifest, native/).
+   - File: `grep -rln "filename" --exclude-dir=.git . | head` (also check sw.js, manifest, native/).
    - Something used by something you are removing: remove both or neither (vbKey looked unused but vbCutPx needed it).
 3. Remove:
    - CSS: `python3 tools/cleanup/cssdead.py --apply` (writes the css/ files), then `python3 tools/build_index.py`.

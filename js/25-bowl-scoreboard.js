@@ -63,7 +63,7 @@ function vbOpen(){
 function vbOpen2(){
   if(FG_SPORT==='bb'||document.querySelector('.vbx'))return;   /* v762 (owner): open to everyone (was admin only since v721) */
   const el=document.createElement('div');el.className='fgx vbx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Varsity Bowl');
-  el.innerHTML=`<iframe class="vbf" title="Varsity Bowl" allow="autoplay" style="position:absolute;border:0;background:#000" src="tools/gridiron/varsity-bowl.html?embed=1&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="width:36px;height:36px;font-size:16px">✕</button>`;{const fr=el.querySelector('iframe.vbf'),oh=window.VS_OTA&&VS_OTA.bowl&&VS_OTA.bowl();if(fr&&oh){fr.removeAttribute('src');fr.srcdoc=oh}}
+  el.innerHTML=`<iframe class="vbf" title="Varsity Bowl" allow="autoplay" style="position:absolute;border:0;background:#000" src="tools/gridiron/varsity-bowl.html?embed=1&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="width:36px;height:36px;font-size:16px">✕</button>`;
   document.body.appendChild(el);document.body.classList.add('fg-on');
   const fr=el.querySelector('iframe');
   /* v688: arrow keys pressed while the parent page has focus are passed into the game (jukes) */

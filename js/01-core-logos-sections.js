@@ -2,6 +2,8 @@
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* remote config (js/42, config.json): is this feature on, what text to show, are sponsor videos on. Always the built-in answer if the config is not there */
+const cfgOn=n=>{try{return vsFlag(n,true)}catch(_){return true}},cfgTxt=(k,d)=>{try{return vsCopy(k,d)}catch(_){return d}},adsOn=()=>{try{return !vsKill('ads')}catch(_){return true}};
 const f1=n=>(Math.round(n*10)/10).toFixed(1);
 const fmtK=n=>Number(n).toLocaleString('en-US');
 /* v-display (owner): one display name per school. Data keeps both spellings (schedule vs box scores) so every lookup still works; only the text on screen is unified: Army-Navy, Christian, Mount Carmel, Southwest San Diego. */

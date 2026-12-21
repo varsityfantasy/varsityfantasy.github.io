@@ -22,7 +22,7 @@ async function cupRcWin(){
 const fgAdUsed=()=>!!((fgDay(ME.uid)||{}).adt);
 function fgAdTry(after){if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline')return;const d=fgDay(ME.uid)||{d:TODAY(),tries:0,best:0,t:0};if(d.adt)return;
   const dd=Object.assign({},d,{d:TODAY(),x:(+d.x||0)+1,adt:1}),my=fgRec(ME.uid);S.picks[ME.uid]={...(S.picks[ME.uid]||{}),fg:{...my,dd}};upsert('picks/'+ME.uid,{fg:{dd}}).catch(()=>{});say('+1 try for today’s challenge');if(after)after()}
-const fgMoreBtns=()=>fgAdUsed()?'':`<button type="button" class="btn fgm-ad" data-act="fgAdTry">▶ Watch an ad for 1 more try</button>`;
+const fgMoreBtns=()=>fgAdUsed()||!adsOn()?'':`<button type="button" class="btn fgm-ad" data-act="fgAdTry">▶ Watch an ad for 1 more try</button>`;
 const fgTriesLeft=()=>{const d=fgDay(ME.uid)||{};return Math.max(0,FG_TRIES+(+d.x||0)-(+d.tries||0))};
 function fgHTML(){
   const my=ME.uid?fgRec(ME.uid):{},can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',bb=FG_SPORT==='bb',M=UI.fgm==='free'?'free':'daily';
@@ -252,14 +252,14 @@ function fgOver(){
   const my=ME.uid?fgRec(ME.uid):{},d=ME.uid?fgDay(ME.uid):null;
   g.newBest=g.mode==='daily'?g.score>(+(d||{}).best||0):g.score>(+my.best||0);
   /* one revive a run: watch a short ad and keep going from where you were */
-  if((!g.revived||invLeft(ME.uid,'p_revive')>0)&&ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'){g.offer=true;fgOffer(true);return}
+  if(((!g.revived&&adsOn())||invLeft(ME.uid,'p_revive')>0)&&ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'){g.offer=true;fgOffer(true);return}
   fgSave(g);
 }
 function fgOut(){const g=FG;if(!g)return;let o=g.el.querySelector('.fgx-more');
   const want=g.st==='over'&&!g.offer&&g.mode==='daily'&&ME.uid&&ME.mode!=='guest'&&!fgTriesLeft()&&performance.now()-g.tEnd>300;
   if(!want){if(o)o.remove();return}if(o)return;
   o=document.createElement('div');o.className='fgx-rv fgx-more';
-  o.innerHTML=(fgAdUsed()?'':'<button type="button" class="rvw">▶ Watch an ad for 1 more try</button>')+'<button type="button" class="rve">Play Unlimited</button>';
+  o.innerHTML=(fgAdUsed()||!adsOn()?'':'<button type="button" class="rvw">▶ Watch an ad for 1 more try</button>')+'<button type="button" class="rve">Play Unlimited</button>';
   g.el.appendChild(o);o.style.top=(g.H*.3+160*g.s)+'px';
   const w=o.querySelector('.rvw');if(w)w.onclick=()=>adPlay(()=>fgAdTry(()=>{o.remove();fgReset()}));
   o.querySelector('.rve').onclick=()=>{o.remove();g.mode='free';UI.fgm='free';fgReset()}}
@@ -268,7 +268,7 @@ function fgOffer(on){
   if(!on){if(o)o.remove();return}
   if(o)o.remove();
   {const nx=invLeft(ME.uid,'p_revive');o=document.createElement('div');o.className='fgx-rv';
-    o.innerHTML=(g.revived?'':'<button type="button" class="rvw">▶ Watch an ad to keep going</button>')+(nx?`<button type="button" class="rvx">Use an extra revive (${nx})</button>`:'')+'<button type="button" class="rve">End run</button>';g.el.appendChild(o);
+    o.innerHTML=(g.revived||!adsOn()?'':'<button type="button" class="rvw">▶ Watch an ad to keep going</button>')+(nx?`<button type="button" class="rvx">Use an extra revive (${nx})</button>`:'')+'<button type="button" class="rve">End run</button>';g.el.appendChild(o);
     const w=o.querySelector('.rvw');if(w)w.onclick=()=>adPlay(()=>fgRevive());
     const x=o.querySelector('.rvx');if(x)x.onclick=()=>{invUse('p_revive');fgRevive()};
     o.querySelector('.rve').onclick=()=>{g.offer=false;fgOffer(false);fgSave(g);g.tEnd=performance.now()}}

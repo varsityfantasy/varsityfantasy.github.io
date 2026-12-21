@@ -147,7 +147,7 @@ async function pushLeagueSync(){
 }
 /* we ask only at a moment that makes the alerts obvious: right after you join (or make) a league, or while your league's draft is waiting
    or live. Never on first open, once per device. It only opens the settings: the phone's own prompt comes from the Turn on button there. */
-function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode!=='live'||!S.loaded.groups||!$('#cfm').hidden||!$('#gate').hidden)return;
+function pushAskMaybe(){if(PUSH_OFF||(window.VS_CFG&&VS_CFG.kill.push_promo)||!ME.uid||ME.mode!=='live'||!S.loaded.groups||!$('#cfm').hidden||!$('#gate').hidden)return;
   if(natPush()?ntPhoneOK():!iosNeedsHome()&&(!('Notification' in window)||Notification.permission!=='default'))return;
   try{if(localStorage.getItem('vs-pushasked')||localStorage.getItem('vs-push')==='off')return}catch(_){return}
   const gs=myGroups(),justJoined=gs.some(g=>NOW()-(+g.members[ME.uid]||0)<30*6e4),cg=UI.view==='groups'&&typeof curGroup==='function'&&curGroup(),
@@ -156,7 +156,7 @@ function pushAskMaybe(){if(PUSH_OFF||!ME.uid||ME.mode!=='live'||!S.loaded.groups
   /* owner (Dec 9): alerts start on. Right after you sign in (and after the guide, if it's showing) the phone asks once; you choose Don't allow to opt out */
   if(typeof TUT!=='undefined'&&TUT.el)return;void justJoined;void draftOpen;
   try{localStorage.setItem('vs-pushasked',String(NOW()))}catch(_){}
-  confirmBox(draftOpen?'Don’t miss your pick':'Turn on alerts?',(draftOpen?'Get a phone alert when the draft starts and when you’re on the clock. ':'Your picks and props results, your school’s games, free packs, trades and your league. ')+
+  confirmBox(draftOpen?'Don’t miss your pick':'Turn on alerts?',(draftOpen?'Get a phone alert when the draft starts and when you’re on the clock. ':esc(cfgTxt('alerts_ask_line','Your picks and props results, your school’s games, free packs, trades and your league.'))+' ')+
     (iosNeedsHome()?'On iPhone, add Varsity to your Home Screen first (Share, then Add to Home Screen).':'All alerts start on. You can turn any of them off in Settings.'),iosNeedsHome()?'Show me how':'Turn on alerts',()=>{if(iosNeedsHome()){UI.notifView='settings';openNotes()}else ntPhoneAsk()});
   const y=$('#cfm [data-c=yes]');if(y)y.className='btn ok'}
 function ntPush(seedOnly){try{if(seedOnly!==true)pushAskMaybe()}catch(_){}if(!ntPhoneOK()||!ME.uid||natPush())return;if(seedOnly!==true&&(inQuiet()||pushSrv()))return;const p=ntPrefs(),pc=pushCats(),notes=computeNotes().filter(x=>x.c&&p[x.c]!==false&&pc[x.c]===true),key=n=>n.c+'|'+n.text;

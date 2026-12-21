@@ -178,7 +178,7 @@ function bracketHTML(b){const cur=brCur(b),d0=((b.rounds[cur]||{}).games||[{}])[
    it opens on the most recent day that has final scores. */
 UI.gday=null;
 function viewSchedDays(head){
-  const gs=(GAMES&&GAMES.games)||[];if(!gs.length)return head+`<p class="empty">The schedule and scores are being loaded. Check back soon.</p>`;
+  const gs=(GAMES&&GAMES.games)||[];if(!gs.length)return head+`<p class="empty">${esc(cfgTxt('empty_games','The schedule and scores are being loaded. Check back soon.'))}</p>`;
   const today=TODAY(),mine=(myProfile()||{}).school,schools=[...new Set(gs.flatMap(g=>[g.h,g.a]))].filter(n=>SD_SCHOOLS.includes(n)).sort();
   const fl=UI.gschool!=='ALL'?gs.filter(g=>g.h===UI.gschool||g.a===UI.gschool):gs;
   const past=[...new Set(fl.filter(g=>g.d<=today).map(g=>g.d))].sort().reverse(),lastScored=[...past].find(d=>fl.some(g=>g.d===d&&gDone(g)));
@@ -198,7 +198,7 @@ function viewSchedDays(head){
 }
 function viewSched(head){
   if(GAME_L==='Game')return viewSchedDays(head);
-  if(!GAMES||!GAMES.games||!GAMES.games.length)return head+`<p class="empty">The schedule and scores are being loaded. Check back soon.</p>`;
+  if(!GAMES||!GAMES.games||!GAMES.games.length)return head+`<p class="empty">${esc(cfgTxt('empty_games','The schedule and scores are being loaded. Check back soon.'))}</p>`;
   const gs=GAMES.games,weeks=[...new Set(gs.map(g=>g.w))].sort((a,b)=>a-b);
   const today=TODAY();
   const cur=(gs.filter(g=>g.d>=today).sort((a,b)=>a.d<b.d?-1:1)[0]||{}).w||weeks[weeks.length-1];
@@ -294,8 +294,8 @@ function refCard(){if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode=
     <button type="button" class="btn refc-s" data-act="refShare">Share my invite link</button></div>`}
 /* Invite card right under the profile on Me (owner, Dec 8: "invite players for rewards need to be louder"): what you have earned so far, what each
    friend is worth, and Share as the screen's one gold button. */
-function refBanner(){if(!refOn())return '';const k=refKids(ME.uid),got=k.reduce((a,x)=>a+refAmt(x),0),n=k.length;
-  return `<section class="inv6" aria-label="Invite friends"><div class="inv6-art" aria-hidden="true">${lkArt(REF_PK,PACKS[REF_PK].c,'cards')}</div><div class="inv6-tx">${n?`<b>You've earned ${got.toLocaleString()} tokens</b><small>from ${n} ${n===1?'friend':'friends'} so far. Every new friend gets you both ${refPayTxt()}.</small>`:`<b>${REF_PAY2.toLocaleString()} tokens per friend</b><small>Invite friends. When one signs up with your link, you both get ${refPayTxt()}.</small>`}</div>
+function refBanner(){if(!refOn()||!cfgOn('invite_card'))return '';const k=refKids(ME.uid),got=k.reduce((a,x)=>a+refAmt(x),0),n=k.length;
+  return `<section class="inv6" aria-label="Invite friends"><div class="inv6-art" aria-hidden="true">${lkArt(REF_PK,PACKS[REF_PK].c,'cards')}</div><div class="inv6-tx">${n?`<b>You've earned ${got.toLocaleString()} tokens</b><small>from ${n} ${n===1?'friend':'friends'} so far. Every new friend gets you both ${refPayTxt()}.</small>`:`<b>${REF_PAY2.toLocaleString()} tokens per friend</b><small>${esc(cfgTxt('invite_line','Invite friends. When one signs up with your link, you both get '+refPayTxt()+'.'))}</small>`}</div>
     <div class="inv6-acts"><button type="button" class="inv6-go" data-act="refShare">Share invite link</button><button type="button" class="inv6-cp" data-act="refCopy">Copy link</button></div></section>`}
 /* Rewarded sponsor spots: watch a short sponsor message, earn tokens. Sponsors are plain data below (no ad network, no tracking).
    Swap the placeholder for a real sponsor: name, a line, an optional image and an optional link. */

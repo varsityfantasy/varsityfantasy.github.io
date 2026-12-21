@@ -5754,7 +5754,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
       location.reload()}).catch(function(){})})
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1232 · Dec 21';</script>
+<script>const APP_BUILD='v1233 · Dec 21';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -12135,8 +12135,12 @@ function wrIx(){
 function wrBonus(u){try{const x=wrIx();return(wrRec(u).s?WR_SHARE:0)+(x.ok[u]?WR_GIFT:0)+WR_GIFT*(x.n[u]||0)}catch(_){return 0}}
 /* Eligible = live account, football player profile, claimed (claimOf: the profile matches a box-score player) and has Wrapped data (owner, Dec 21: claimed is enough, no photo needed).
    Everyone else in the football app still sees the banner and the pack, locked; the pack's button opens profile setup (openGate) to claim. */
+/* Owner (Dec 21): Ari Borkar's admin account opens Wrapped with no claim needed (his own card if his profile matches a player, else the Zed Hornby sample). Only that account: server admin flag + his name or email. */
+function wrAri(){try{if(ME.mode!=='live'||!ME.uid||!ME.admin||FG_SPORT!=='fb')return null;const p=myProfile()||{};
+  if(!/ari\s*borkar/i.test(p.name||'')&&!/borkar/i.test(ME.email||''))return null;
+  const own=p.role==='player'&&wrData(p);if(own)return {ok:true,p};const z={role:'player',sport:'fb',name:'Zed Hornby',school:"Bishop's"};return wrData(z)?{ok:true,p:z}:null}catch(_){return null}}
 function wrElig(){
-  try{const p=myProfile();if(ME.mode!=='live'||!ME.uid||!p||p.role!=='player'||FG_SPORT!=='fb'||(p.sport||'fb')!=='fb'||claimOf(p)!=='yes')return {ok:false};
+  try{const a=wrAri();if(a)return a;const p=myProfile();if(ME.mode!=='live'||!ME.uid||!p||p.role!=='player'||FG_SPORT!=='fb'||(p.sport||'fb')!=='fb'||claimOf(p)!=='yes')return {ok:false};
     return typeof wrData==='function'&&wrData(p)?{ok:true,p}:{ok:false}}catch(_){return {ok:false}}
 }
 const wrOn=()=>wrElig().ok;

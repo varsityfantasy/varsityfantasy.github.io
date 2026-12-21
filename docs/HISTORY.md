@@ -388,3 +388,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1222: Wrapped for every player: Me-tab banner (claimed + verified accounts only), cards/stats from real box scores, one claim per gift link, song list scrolls vertically only, calmer lock-break audio with crowd swell
 - v1227: Daily scores: 1 SD basketball final (Dec 19), 53 new box-score team-games
 - v1232: Wrapped banner for everyone in the football app: the pack opens for all, tears only for a claimed player (claim button opens profile setup); claimed unlocks without the photo check
+- v1233: Wrapped: Ari Borkar's admin account opens it with no claim (own card if matched, else the Zed Hornby sample)

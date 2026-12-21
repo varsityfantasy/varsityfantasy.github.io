@@ -394,3 +394,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1236: Wrapped top banner draws on every redraw (it could miss accounts that finished signing in after the first draw)
 - v1237: Photo crop: big pictures shrunk before dragging (was laggy), pinch to zoom, 'Saving your photo' note
 - v1238: App Review safe updates: app code ships only in the build, only data files refresh live (ota-files.txt and code swapping removed); new remote config.json (banner, flags, copy, update strip); AdSense script website-only
+- v1239: Wrapped: music plays with iPhone silent switch on and is less muffled; songs without audio hidden from the picker; jersey name and number no longer overlap

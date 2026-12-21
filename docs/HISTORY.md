@@ -386,3 +386,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1217: Daily scores: 15 SD basketball finals (Dec 19), new box scores
 - v1219: Wrapped: lock-breaking tunnel walkout with doors and field, crowd cheer, music build and explosion, card why-lines with real weeks; +1,500 tokens first story share, +100 per gifted card (both sides)
 - v1222: Wrapped for every player: Me-tab banner (claimed + verified accounts only), cards/stats from real box scores, one claim per gift link, song list scrolls vertically only, calmer lock-break audio with crowd swell
+- v: Daily scores: 1 SD basketball final (Dec 19), 53 new box-score team-games

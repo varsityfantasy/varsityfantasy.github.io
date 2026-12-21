@@ -57,8 +57,8 @@ classes: .fz* (145), .mast* (31), .hdr* (20), .fzp* (9), .tp* (6), .fzr* (6), .l
 ## css/17-stats-tab.css (36 KB)
 classes: .t2* (324), .t2c* (64), .pwk* (20), .hb* (15), .bw* (13), .lg* (11), .ou* (10), .tkp* (10), .ft* (9), .hd* (7), .tkb* (7), .tkr* (7), .pos* (6), .tm* (5)
 
-## css/18-me-tab.css (49 KB)
-classes: .me5* (116), .lg5* (78), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), .lad* (23), .bxs* (21), .btn* (19), .chip* (17), .mdc* (17), .card* (15), .tm* (14), .mepc* (13)
+## css/18-me-tab.css (51 KB)
+classes: .me5* (116), .lg5* (78), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), .lad* (23), .bxs* (21), .btn* (19), .wrt* (18), .chip* (17), .mdc* (17), .card* (15), .tm* (14)
 
 ## css/19-minigames-shop-polish.css (34 KB)
 classes: .mg* (203), .fc* (87), .bt* (44), .fh* (32), .rc* (27), .lk* (25), .mk* (21), .bnd* (19), .bx* (18), .me* (17), .card* (16), .sim* (15), .row* (15), .chip* (14)
@@ -156,9 +156,9 @@ cupE, cupMatches, cupRewards, cupPrizes, cupRcWin, fgAdUsed, fgAdTry, fgMoreBtns
 _dim the field a little so the screen reads_
 fgReady, fgDraw, RC_SLOTS, rcRec, SH_PAY, shPay, hbRec, rcAvg, _rcP, rcPool, rcOpen, rcUsed, rcFits, rcSlotFor, rcSchools, rcSum, rcLine, rcSpin, rcAiTurn, rcStart, rcFinish, rcPick, rcSlots, rcHTML
 
-## js/23b-wrapped.js (7 KB)
-_a friend opened a gift link: show it once they are signed in and set up_
-WR_SHARE, wrRec, _wrX, wrIx, wrBonus, wrElig, wrOn, wrLockOn, wrPrev, wrBanner, _wrF, wrSend, wrClose, wrOpen, wrPut, wrText, wrShareOut, _wrDone, wrLinkRun
+## js/23b-wrapped.js (8 KB)
+_Owner (Dec 21): one big Wrapped banner at the top of every screen in the football app (replaces the small Me-tab card)._
+WR_SHARE, wrRec, _wrX, wrIx, wrBonus, wrAri, wrElig, wrOn, wrLockOn, wrPrev, wrBanner, wrTop, _wrF, wrSend, wrClose, wrOpen, wrPut, wrText, wrShareOut, _wrDone, wrLinkRun
 
 ## js/23c-wrapped-data.js (5 KB)
 _Player of the Week: the app's rule (top 3 fantasy scorers of the week in his section), checked for every week he played_

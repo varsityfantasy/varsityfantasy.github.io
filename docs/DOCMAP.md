@@ -10,7 +10,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | `docs/ROUTING.md` | 2 KB | Which agent fixes which problem | Before sending agents | Read whole (small) |
 | `docs/DOCMAP.md` | 8 KB | This index | Before opening any other doc or big file | Read whole |
 | `docs/NOTES.md` | 10 KB | Accounts, basketball decisions, other sections, MaxPreps, marketing, owner to-dos | Background on one topic | Pick a section below, read only its lines |
-| `docs/HISTORY.md` | 87 KB | One note per version (why things are the way they are) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
+| `docs/HISTORY.md` | 88 KB | One note per version (why things are the way they are) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
 | `docs/SCORES_TASK.md` | 4 KB | Daily scores scheduled-task prompt | Recreating the scores task | Read whole (small) |
 | `docs/API.md` | 2 KB | Read-only public API v1 | API work only | Read whole (small) |
 | `README.md` | 3 KB | Repo overview | Rarely | Read whole (small) |

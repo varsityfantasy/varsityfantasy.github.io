@@ -156,7 +156,7 @@ cupE, cupMatches, cupRewards, cupPrizes, cupRcWin, fgAdUsed, fgAdTry, fgMoreBtns
 _dim the field a little so the screen reads_
 fgReady, fgDraw, RC_SLOTS, rcRec, SH_PAY, shPay, hbRec, rcAvg, _rcP, rcPool, rcOpen, rcUsed, rcFits, rcSlotFor, rcSchools, rcSum, rcLine, rcSpin, rcAiTurn, rcStart, rcFinish, rcPick, rcSlots, rcHTML
 
-## js/23b-wrapped.js (8 KB)
+## js/23b-wrapped.js (9 KB)
 _Owner (Dec 21): one big Wrapped banner at the top of every screen in the football app (replaces the small Me-tab card)._
 WR_SHARE, wrRec, _wrX, wrIx, wrBonus, wrAri, wrElig, wrOn, wrLockOn, wrPrev, wrBanner, wrTop, _wrF, wrSend, wrClose, wrOpen, wrPut, wrText, wrShareOut, _wrDone, wrLinkRun
 

@@ -37,6 +37,8 @@ function wrBanner(){if(!cfgOn('wrapped'))return '';
 function wrTop(){try{let el=document.getElementById('wrTop');const h=wrBanner();
   if(!el){if(!h)return;const b=document.getElementById('banner');if(!b)return;el=document.createElement('div');el.id='wrTop';b.parentNode.insertBefore(el,b)}
   if(el.innerHTML!==h)el.innerHTML=h}catch(_){}}
+/* /?w=me (the Wrapped email): opens the signed-in player's OWN Wrapped. One link for everyone: it holds no account or token, so a forwarded email opens the reader's own. Kept through login, then used once. */
+(()=>{try{const q=new URLSearchParams(location.search);if(q.get('w')!=='me')return;localStorage.setItem('vs-wr-me','1');q.delete('w');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash)}catch(_){}})();
 (()=>{try{const w=new URLSearchParams(location.search).get('w');if(w&&/^[0-9a-f]{8}-[0-9a-z]{3}$/.test(w))localStorage.setItem('vs-wr',w)}catch(_){}})();
 let _wrF=null,_wrLk=false;
 function wrSend(m){try{_wrF&&_wrF.contentWindow.postMessage(Object.assign({wr:'state'},m),location.origin)}catch(_){}}
@@ -86,8 +88,9 @@ window.addEventListener('message',async e=>{
 /* a friend opened a gift link: show it once they are signed in and set up */
 let _wrDone=false;
 function wrLinkRun(){
-  if(_wrDone||ME.mode!=='live'||!ME.uid||!S.loaded.picks||!S.loaded.profiles)return;let c='';try{c=localStorage.getItem('vs-wr')||''}catch(_){}if(!c)return;
+  if(_wrDone||ME.mode!=='live'||!ME.uid||!S.loaded.picks||!S.loaded.profiles)return;let c='',me='';try{c=localStorage.getItem('vs-wr')||'';me=localStorage.getItem('vs-wr-me')||''}catch(_){}if(!c&&!me)return;
   if(typeof mustSetup==='function'&&mustSetup())return;_wrDone=true;
+  if(me){try{localStorage.removeItem('vs-wr-me')}catch(_){}if(cfgOn('wrapped')){wrOpen();return}if(!c)return}
   try{localStorage.removeItem('vs-wr')}catch(_){}
   if(wrRec(ME.uid).c||wrIx().by[c]===ME.uid||!wrIx().by[c])return;wrOpen(c);
 }

@@ -1,11 +1,12 @@
 """Final scores for the states the old Supabase crawler used to fill (it cannot read MaxPreps' page format since Dec 8, 2026).
 
-    python3 tools/sections/state_scores.py [ST ...] [--days 5] [--max-minutes 300] [--delay 2] [--dry-run]
+    python3 tools/sections/state_scores.py [ST ...] [--days 5] [--max-minutes 300] [--delay 2] [--only-missing] [--dry-run]
 
 Looks in data/sections/<id>.json for games of the last --days days that have no score, picks the fewest team pages that cover them (one
 schedule page has a team's whole season, so one page often settles many games), reads those pages with maxpreps.py (robots.txt, one request
 at a time, stops at the first 403/429/503) and writes into the section files: scores, moved dates, missing game links, and games that are new
-on those pages. It never blanks or removes anything. Pages that settle the most games come first and the files are saved as it goes, so a run
+on those pages. It never blanks or removes anything. --only-missing leaves every game that already has a score or a date as it is (for the
+states crawl_state.py owns): only empty scores are filled and new games added. Pages that settle the most games come first and the files are saved as it goes, so a run
 cut short by --max-minutes keeps its work and the next run does the rest. It only writes data/sections/<id>.json: box scores are read later by
 players.py, and upload_storage.py puts the result where the app reads it. Exit code 1 = MaxPreps refused us or its format changed."""
 import argparse, collections, datetime, heapq, json, os, sys, time
@@ -59,7 +60,7 @@ def pages(secs, games):
     return out, bare
 
 
-def apply(secs, found, today):
+def apply(secs, found, today, only_missing=False):
     """Put the games read from MaxPreps into the section files. -> (counts, section ids that changed)."""
     n, changed = collections.Counter(), set()
     for sid, d in secs.items():
@@ -76,13 +77,15 @@ def apply(secs, found, today):
                     n['added'] += 1; changed.add(sid)
                 continue
             new = {}
+            if only_missing and g.get('hs') is not None:
+                continue
             if scored:
                 # home and away can be swapped on MaxPreps after the game was first saved: match the score to the team, not the slot
                 same = g.get('home_id') == x['home_id']
                 new.update(hs=x['hs'] if same else x['as'], **{'as': x['as'] if same else x['hs']})
                 if x.get('forfeit'):
                     new['forfeit'] = True
-            for k in ('date', 'time'):
+            for k in (() if only_missing else ('date', 'time')):
                 if x.get(k) not in (None, '', '00:00') and g.get('hs') is None:   # 00:00 = MaxPreps has no time yet
                     new[k] = x[k]
             if x.get('url') and not g.get('url'):
@@ -125,7 +128,7 @@ def run(a, fetcher=None, today=None, log=print):
             urls = byp[sp][i:i + BATCH]
             # names=set(): read exactly these pages, follow no opponents. All of crawl()'s checks (format, stale copy, refusal) apply.
             _, found, rep = M.crawl(urls, sp, names=set(), max_teams=len(urls), fetcher=fetcher, log=lambda m: log(m) if 'STOPPED' in m or 'trouble' in m or 'REJECTED' in m else None)
-            n, changed = apply(secs, found, today.isoformat())
+            n, changed = apply(secs, found, today.isoformat(), getattr(a, 'only_missing', False))
             tot.update(n); read += rep['pages']
             dirty |= changed
             if dirty and not a.dry_run and time.time() - saved > 300:   # every 5 minutes, and once more at the end
@@ -138,6 +141,10 @@ def run(a, fetcher=None, today=None, log=print):
             break
     if dirty and not a.dry_run:
         save(a.data, secs, dirty)
+    st = {sid: e.get('state') for sid, e in json.load(open(os.path.join(a.data, 'index.json'), encoding='utf-8'))['sections'].items() if isinstance(e, dict)}
+    for s in sorted({st[sid] for sid in secs}):   # of the games that were waiting: how many have a score now
+        ids = {g['id']: g.get('hs') is not None for sid, d in secs.items() if st[sid] == s for g in d['games'] if g['id'] in games}
+        log('  %s: %d of %d filled' % (s, sum(ids.values()), len(ids)))
     log('done%s: read %d pages; %d scores filled, %d corrected, %d games moved, %d new games%s' % (
         ' (%s)' % stop if stop else '', read, tot['scored'], tot['corrected'], tot['moved'], tot['added'], ' (dry run, nothing saved)' if a.dry_run else ''))
     return 1 if (stop or '').startswith('STOPPED') else 0
@@ -152,6 +159,7 @@ def main(argv=None):
     ap.add_argument('--max-minutes', type=float, default=0)
     ap.add_argument('--cache', default=None)
     ap.add_argument('--max-age-h', type=float, default=6)
+    ap.add_argument('--only-missing', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args(argv)
     a.states = a.states or STATES

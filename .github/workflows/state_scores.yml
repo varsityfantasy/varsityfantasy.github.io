@@ -17,6 +17,13 @@ on:
       days:
         description: 'How many days back to look for games without a score'
         default: '5'
+      only_missing:
+        description: 'Fill empty scores only, change nothing else (states crawl_state.py owns)'
+        type: boolean
+        default: false
+      lane:
+        description: 'Runs in the same lane wait for each other; different lanes run side by side (never put one state in two lanes)'
+        default: 'manual'
       dry:
         description: 'Test run: read MaxPreps, save and upload nothing'
         type: boolean
@@ -29,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     concurrency:
-      group: varsity-state-scores
+      group: varsity-state-scores-${{ inputs.lane || 'nightly' }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +57,8 @@ jobs:
           STATES: ${{ inputs.states }}
           DAYS: ${{ inputs.days || '5' }}
           DRY: ${{ inputs.dry && '--dry-run' || '' }}
-        run: python3 -u -I tools/sections/state_scores.py $STATES --days "$DAYS" --max-minutes 300 $DRY
+          ONLY: ${{ inputs.only_missing && '--only-missing' || '' }}
+        run: python3 -u -I tools/sections/state_scores.py $STATES --days "$DAYS" --max-minutes 300 $ONLY $DRY
       - name: Commit the section files
         if: ${{ !inputs.dry }}
         run: |

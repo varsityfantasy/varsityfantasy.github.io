@@ -73,7 +73,7 @@ def setup(games, schools=(1, 2, 3, 4)):
 
 def go(d, fake, **k):
     out = []
-    rc = S.run(SimpleNamespace(**dict(dict(states=['TX'], data=d, days=14, delay=0, cache=None, max_age_h=0, max_minutes=0, dry_run=False), **k)), fetcher=fake, today=TODAY, log=out.append)
+    rc = S.run(SimpleNamespace(**dict(dict(states=['TX'], data=d, days=14, delay=0, cache=None, max_age_h=0, max_minutes=0, only_missing=False, dry_run=False), **k)), fetcher=fake, today=TODAY, log=out.append)
     f = json.load(open(os.path.join(d, 'tx-a.json')))
     return rc, {g['id']: g for g in f['games']}, f, out
 
@@ -102,6 +102,15 @@ check(not S.waiting(S.load(d, {'TX'}), '2026-12-15', '2026-12-17'), 'nothing lef
 notime = row(13, '2026-12-28', 2, 3); notime[11] = '2026-12-28T00:00:00'
 d = setup([dict(x) for x in G]); rc, g, f, out = go(d, Fake({turl(1): one[:3] + one[4:] + [notime]}))
 check(g[gid(13)]['time'] == '18:00', 'a game MaxPreps has no time for keeps the time we have')
+
+# a state crawl_state.py owns: only empty scores are filled, nothing it has is changed
+own = [dict(x) for x in G]; own[4].update(hs=51)
+fix = one[:4] + [row(14, '2026-12-01', 2, 3, 50, 40)] + one[5:]
+d = setup(own); rc, g, f, out = go(d, Fake({turl(1): fix}), only_missing=True)
+check(g[gid(14)]['hs'] == 51 and g[gid(13)]['date'] == '2026-12-28' and g[gid(10)]['hs'] == 61 and g[gid(20)]['hs'] == 80, 'only_missing keeps scores and dates already there')
+check('  TX: 3 of 4 filled' in out, 'per-state count: %s' % out[-3:])
+d = setup([dict(x) for x in own]); rc, g, f, out = go(d, Fake({turl(1): fix}))
+check(g[gid(14)]['hs'] == 50, 'without it a corrected score is taken')
 
 # dry run, refusal
 d = setup([dict(x) for x in G]); rc, g, f, out = go(d, Fake({turl(1): one}), dry_run=True)

@@ -1,0 +1,91 @@
+# Scores for the 16 states the old Supabase crawler used to fill, plus the only step that puts non-California data where the app reads it
+# (Supabase Storage). Replaces texas.yml, which must stay off: it would write the old crawler's scoreless copy over these files.
+#   scores: tools/sections/state_scores.py -> commits only data/sections/<id>.json (no other job writes those files)
+#   upload: rebuild api/v1 from main, upload the files that changed. Also runs after player stats and overalls, whose results need it too.
+name: State scores
+on:
+  schedule:
+    - cron: '17 8 * * *'   # after midnight Pacific, once late games are in
+  workflow_run:
+    workflows: ['Collect section players', 'Rebuild overalls']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      states:
+        description: 'States, e.g. TX GA (empty = all 16)'
+        default: ''
+      days:
+        description: 'How many days back to look for games without a score'
+        default: '5'
+      dry:
+        description: 'Test run: read MaxPreps, save and upload nothing'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+jobs:
+  scores:
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    concurrency:
+      group: varsity-state-scores
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline tests
+        run: |
+          python3 -I tools/sections/test_maxpreps.py
+          python3 -I tools/sections/test_state_scores.py
+      - name: Read scores from MaxPreps
+        id: read
+        continue-on-error: true   # a refusal or format change part way still commits the scores read before it; the last step fails the run
+        env:
+          VARSITY_CONTACT: https://github.com/varsityfantasy/varsityfantasy.github.io
+          STATES: ${{ inputs.states }}
+          DAYS: ${{ inputs.days || '5' }}
+          DRY: ${{ inputs.dry && '--dry-run' || '' }}
+        run: python3 -u -I tools/sections/state_scores.py $STATES --days "$DAYS" --max-minutes 300 $DRY
+      - name: Commit the section files
+        if: ${{ !inputs.dry }}
+        run: |
+          git config user.name "varsity-states"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/sections
+          git diff --cached --quiet && echo "no new scores" && exit 0
+          git commit -q -m "State scores update"
+          for try in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 20
+          done
+          echo "could not push"; exit 1
+      - name: Fail the run if MaxPreps refused us or changed its format
+        if: steps.read.outcome == 'failure'
+        run: exit 1
+  upload:
+    needs: scores
+    if: ${{ !cancelled() && !inputs.dry }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: varsity-storage-upload
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild the API files and upload what changed
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          python3 -I tools/sections/build_api.py
+          python3 -I tools/sections/upload_storage.py

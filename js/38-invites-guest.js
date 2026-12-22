@@ -78,6 +78,7 @@ document.addEventListener('click',async e=>{
   else if(a==='toTop')window.scrollTo({top:0,behavior:'smooth'});
   else if(a==='closeNotes')sheetClose();
   else if(a==='bell'){UI.notifView=null;openNotes()}
+  else if(a==='emTog'){const p=myProfile();if(!p||!ME.uid||ME.mode!=='live')return;const v=p.em?0:NOW();if(await act(()=>upsert('profiles/'+ME.uid,{em:v}),v?'Emails are on':'Emails are off')){S.profiles[ME.uid]=Object.assign({},S.profiles[ME.uid],{em:v});render()}}
   else if(a==='ntSettings'){UI.notifView='settings';openNotes()}
   else if(a==='tutOpen')tutOpen(true);
   else if(a==='ntBack'){UI.notifView=null;openNotes()}

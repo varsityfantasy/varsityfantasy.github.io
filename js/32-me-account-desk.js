@@ -31,7 +31,7 @@ function viewMe0(){
       <div class="me5-bar" role="progressbar" aria-label="Starter rewards done" aria-valuemin="0" aria-valuemax="${Lr.length}" aria-valuenow="${done}"><i style="width:${(done/Lr.length*100).toFixed(1)}%"></i></div>
       <ul>${show.map(([k,l])=>`<li><span class="me5-cb" aria-hidden="true"></span><span>${esc(l)}</span><em>+${RW_PAY}</em></li>`).join('')}</ul>
       ${left.length>2?`<button type="button" class="me5-more" data-act="meRw" aria-expanded="${open}">${open?'Show less':`Show ${left.length-2} more`}</button>`:''}</section>`})();
-  const sets=`<div class="me5-sh"><h2>Settings</h2></div><ul class="me5-gl me5-set">${row('#account','','','Account information','')}${row('','ntSettings','','Notification settings','')}${row('','tutOpen','','How Varsity works','')}${row('#privacy','','','Privacy &amp; terms','')}</ul>`;
+  const sets=`<div class="me5-sh"><h2>Settings</h2></div><ul class="me5-gl me5-set">${row('#account','','','Account information','')}${row('','ntSettings','','Notification settings','')}${live&&pr?row('','emTog','','Emails from Varsity',pr.em?'On. Tap to turn off':'Off. Tap to turn on'):''}${row('','tutOpen','','How Varsity works','')}${row('#privacy','','','Privacy &amp; terms','')}</ul>`;
   const inv=refBanner(),tail=lks+rwc;   /* owner, Dec 8: the invite card sits right under the profile card */
   const bnK=pr&&eqOf(ME.uid,'banner'),bnH=bnK?`<div class="me-bn bn ${bnK}" style="${cosStyle(bnK)}" aria-hidden="true"></div>`:'';
   const ROLE={player:'Athlete',coach:'Coach or scorekeeper',fan:'Fan'};

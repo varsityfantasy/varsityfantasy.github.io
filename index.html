@@ -6475,7 +6475,7 @@ document.addEventListener('submit',async e=>{
 /* ---------- no sign-up: a name is all it takes ----------
    The first time someone starts or joins a league, they pick the name friends will see.
    Behind the scenes this makes an anonymous Supabase account that stays on this device. */
-const NM={busy:false,err:'',role:'',sport:'',photo:null};
+const NM={busy:false,err:'',role:'',sport:'',photo:null,em:null};
 /* v370 (owner): signing in is required, and so is the profile step right after it: a logged-in account with no profile,
    no Player/Fan role or no school can't close it, and it reopens whenever the app draws (touch/route). */
 /* v371 (owner): everyone already in the app redoes the whole process once: devices logged in before REAUTH_AT are logged out
@@ -6522,17 +6522,18 @@ function nameHTML(){
       <div class="nm-play${R==='fan'?' fan':''}">
         <label class="fld"><span>${R==='fan'?'School you’re a fan of':'Your school'}</span><select id="nm-school"><option value="">Pick a school</option>${nmSchoolOpts(NM.school!=null?NM.school:sch,NM.sec!=null?NM.sec:(pr.sec||''))}</select></label>
         ${R==='player'?`<label class="fld"><span>Position</span><select id="nm-pos">${nmPosOpts(SP,NM.pos!=null?NM.pos:(pr.posLabel||pos||''))}</select></label>`:''}
-      </div>`:''}
+      </div>
+      <label class="gck"><input type="checkbox" id="nm-em" ${(NM.em!=null?NM.em:!!pr.em)?'checked':''}><span>Email me about Varsity, like new features and Wrapped. Optional. Turn it off any time in the Me tab.</span></label>`:''}
       ${NM.err?`<p class="au-err" role="alert">${esc(NM.err)}</p>`:''}
       <div class="btns" id="nm-btns">${nmReady(R,SP,pr,sch,pos)?nmBtn():''}${mustSetup()?'':'<button class="btn ghost" type="button" data-nm="close">Close</button>'}</div>
     </form>
   </div>`;
 }
 /* keep what was typed when the form is drawn again */
-function nmKeep(){const v=id=>{const e=$('#'+id);return e?e.value:null};const n=v('nm-name'),sc=v('nm-school'),po=v('nm-pos');if(n!=null)NM.name=n;if(sc!=null){NM.school=sc;const o=$('#nm-school'),op=o&&o.selectedOptions&&o.selectedOptions[0];NM.sec=op&&op.dataset.sec||HOME_SEC}if(po!=null)NM.pos=po}
+function nmKeep(){const v=id=>{const e=$('#'+id);return e?e.value:null};const n=v('nm-name'),sc=v('nm-school'),po=v('nm-pos');if(n!=null)NM.name=n;if(sc!=null){NM.school=sc;const o=$('#nm-school'),op=o&&o.selectedOptions&&o.selectedOptions[0];NM.sec=op&&op.dataset.sec||HOME_SEC}if(po!=null)NM.pos=po;const em=$('#nm-em');if(em)NM.em=em.checked}
 function openName(){const g=$('#gate');g.innerHTML=nameHTML();g.hidden=false;document.body.style.overflow='hidden';const f=$('#nm-name');if(f&&!f.value&&matchMedia('(pointer:fine)').matches)f.focus()}
 document.addEventListener('click',e=>{if(!e.target.closest)return;
-  if(e.target.closest('[data-nm=close]')){if(mustSetup())return;NM.err='';NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=null;closeGate();return}
+  if(e.target.closest('[data-nm=close]')){if(mustSetup())return;NM.err='';NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=NM.em=null;closeGate();return}
   const r=e.target.closest('[data-nm-role]');if(r){nmKeep();NM.role=r.dataset.nmRole;NM.err='';openName();return}
   const sp=e.target.closest('[data-nm-sport]');if(sp){nmKeep();if(NM.sport!==sp.dataset.nmSport)NM.pos=null;NM.sport=sp.dataset.nmSport;NM.err='';openName()}});
 document.addEventListener('submit',async e=>{
@@ -6553,6 +6554,7 @@ document.addEventListener('submit',async e=>{
     const prev=myProfile()||{};
     const profile=Object.assign({},prev,{name,school,role,v:2,ob:OB_V,joinedAt:prev.joinedAt||NOW(),joined:prev.joined||FG_SPORT});
     if(NM.photo!=null){if(photoOk(NM.photo))profile.photo=NM.photo;else delete profile.photo}
+    if(NM.em!=null){if(!NM.em)delete profile.em;else if(!profile.em)profile.em=NOW()}   /* em = when they said yes to emails (missing or 0 = no). Never set it for anyone: only the person's own tick counts */
     if(fresh)profile.wp5=1;   /* v1004: brand-new account: its Welcome pack unlocks after 5 minutes in the app (wpTick, js/16) */
     /* v497: the section of the team you picked; San Diego stores nothing */
     {const sc=NM.sec!=null?NM.sec:(prev.school===school?prev.sec||HOME_SEC:HOME_SEC);if(sc&&sc!==HOME_SEC&&SECTIONS[sc])profile.sec=sc;else delete profile.sec}
@@ -6561,7 +6563,7 @@ document.addEventListener('submit',async e=>{
     let fixedName='';if(role==='player'&&sport===FG_SPORT){const mn=mpFind(profile);if(mn&&mn!==profile.name){profile.name=mn;fixedName=mn}}
     await setDoc('profiles/'+ME.uid,profile);
     S.profiles[ME.uid]=Object.assign({},profile,{id:ME.uid});_vrRev=-1;   /* v-fast: use the saved profile now; before, the form stayed up until the whole profiles list re-downloaded */
-    NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=null;
+    NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=NM.em=null;
     closeGate();say(fixedName?'Found you: '+fixedName+', '+profile.school:fresh?'Welcome to Varsity, '+name.split(' ')[0]:'Saved');
     if(role==='player'&&sport!==FG_SPORT)landGo();
   }catch(err){
@@ -11185,11 +11187,11 @@ function mockHTML(){
 const meBack=()=>ME.mode==='guest'?'':`<div class="t2-back"><a href="#me">${t2ic('back',2.4)}<span>Me</span></a></div>`;
 function viewPrivacy(){
   const sec=(h,b)=>`<section class="card pvs"><h3>${h}</h3>${b}</section>`;
-  return (ME.mode==='guest'?`<p><a class="btn sm" href="#me">← Back to log in</a></p>`:meBack())+`<div class="head"><h2>Privacy policy &amp; terms of use</h2><p>Last updated December 1, 2026.</p></div>`+
+  return (ME.mode==='guest'?`<p><a class="btn sm" href="#me">← Back to log in</a></p>`:meBack())+`<div class="head"><h2>Privacy policy &amp; terms of use</h2><p>Last updated December 22, 2026.</p></div>`+
   sec('Who we are','<p>Varsity is a free fantasy sports app for high school football and basketball. It has no purchases and no cash prizes. Tokens in the app have no cash value.</p>')+
   sec('What we collect from you','<ul><li><b>Account:</b> your email address and a password (stored by our login provider, Supabase, never in plain text).</li><li><b>Profile:</b> the display name you pick, and if you choose to add them, your school, position and grade.</li><li><b>What you do in the app:</b> leagues you create or join, draft picks, lineups, trades, league chat messages, predictions and token balances.</li><li><b>Device storage and cookies:</b> Varsity itself sets no tracking cookies. It saves a few small settings on your device (for example, which sport you last viewed, sound and notification choices, and your login session) so the app works. These are needed to run the app, so there is no cookie banner. You can clear them any time in your browser or phone settings.</li><li><b>Notifications:</b> if you turn on push notifications, your device\u2019s notification address is saved so we can send them. You can turn them off at any time.</li><li><b>Ads:</b> Varsity may show ads, including an optional rewarded video in the iPhone app (Google AdMob) and ads on the website (Google AdSense). Google and its partners may use cookies or your device\u2019s advertising ID and basic device data to show and measure ads, under Google\u2019s privacy policy. On iPhone you choose whether to allow tracking, and you can limit ad personalization in your Google ad settings. Apart from ads, Varsity does not set tracking cookies.</li></ul>')+
   sec('Player stats','<p>Player names, schools, positions, grades and game statistics come from publicly reported high school box scores. If you are a player and want your name or stat line removed, use Request removal while signed in. Parents and guardians can email varsityfantasysupport@gmail.com and we will remove it.</p>'+(remMine()?'<p><button class="btn sm" type="button" data-act="remOpen">Request removal</button></p>':''))+
-  sec('How we use it','<p>Only to run the app: to sign you in, show your leagues and standings, score games and keep leaderboards. We do not sell or rent your information. We do not give advertisers your name, email or league activity; the only data an ad provider receives is what its ad tool collects from your device, as described above.</p>')+
+  sec('How we use it','<p>To run the app: to sign you in, show your leagues and standings, score games and keep leaderboards. If you turn on emails from Varsity, we also use your email address to send you news about the app. Emails are off unless you turn them on, and you can turn them off any time in the Me tab or by replying to one. We do not sell or rent your information. We do not give advertisers your name, email or league activity; the only data an ad provider receives is what its ad tool collects from your device, as described above.</p>')+
   sec('Who can see what','<p>Your display name, your leagues’ rosters, standings and chat are visible to the other members of those leagues. Leaderboards show display names. Your email address is never shown to other users. Please do not share personal details (phone number, address) in league chat or your display name.</p>')+
   sec('Where it is stored','<p>Data is stored with Supabase, our database and login provider, in the United States, and protected by access rules so each person can only change their own data and the leagues they belong to.</p>')+
   sec('Deleting your account','<p>You can delete your account at any time from Settings → <b>Delete my account</b>. This permanently removes your login, profile, picks, lineups and league memberships. Leagues you created pass to another member, or are removed if you were the only one.</p>')+
@@ -15169,7 +15171,7 @@ function viewMe0(){
       <div class="me5-bar" role="progressbar" aria-label="Starter rewards done" aria-valuemin="0" aria-valuemax="${Lr.length}" aria-valuenow="${done}"><i style="width:${(done/Lr.length*100).toFixed(1)}%"></i></div>
       <ul>${show.map(([k,l])=>`<li><span class="me5-cb" aria-hidden="true"></span><span>${esc(l)}</span><em>+${RW_PAY}</em></li>`).join('')}</ul>
       ${left.length>2?`<button type="button" class="me5-more" data-act="meRw" aria-expanded="${open}">${open?'Show less':`Show ${left.length-2} more`}</button>`:''}</section>`})();
-  const sets=`<div class="me5-sh"><h2>Settings</h2></div><ul class="me5-gl me5-set">${row('#account','','','Account information','')}${row('','ntSettings','','Notification settings','')}${row('','tutOpen','','How Varsity works','')}${row('#privacy','','','Privacy &amp; terms','')}</ul>`;
+  const sets=`<div class="me5-sh"><h2>Settings</h2></div><ul class="me5-gl me5-set">${row('#account','','','Account information','')}${row('','ntSettings','','Notification settings','')}${live&&pr?row('','emTog','','Emails from Varsity',pr.em?'On. Tap to turn off':'Off. Tap to turn on'):''}${row('','tutOpen','','How Varsity works','')}${row('#privacy','','','Privacy &amp; terms','')}</ul>`;
   const inv=refBanner(),tail=lks+rwc;   /* owner, Dec 8: the invite card sits right under the profile card */
   const bnK=pr&&eqOf(ME.uid,'banner'),bnH=bnK?`<div class="me-bn bn ${bnK}" style="${cosStyle(bnK)}" aria-hidden="true"></div>`:'';
   const ROLE={player:'Athlete',coach:'Coach or scorekeeper',fan:'Fan'};
@@ -16427,6 +16429,8 @@ async function adLoad(){
   AD.loading=false;if((UI.view==='admin'&&!ADMR.busy)||UI.view==='controls')render();
 }
 const adWhen=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
+/* emails of the people who said yes (profile.em) and confirmed their address; fb = football players only. Nobody else is ever in this list */
+const admMails=fb=>[...new Set((AD.rows||[]).filter(r=>{const p=S.profiles[r.uid];return r.email&&r.confirmed&&p&&p.em&&(!fb||p.role==='player'&&(p.sport||'fb')==='fb')}).map(r=>r.email))];
 function viewAdmin(){
   if(ME.mode==='demo'&&ME.admin&&AD.rows===null)AD.rows=[];
   if(!ME.uid||(ME.mode!=='live'&&ME.mode!=='demo'))return `<div class="head"><h2>Admin systems</h2><p>Log in, then use Settings → Admin log in.</p></div>`;
@@ -16453,6 +16457,7 @@ function viewAdmin(){
   ${VA?'':`<section class="card"><div class="qh"><h3>Test the games</h3><span class="muted">Your account only</span></div><p class="muted">Wipe your own game progress so you can play it again from the start. Nobody else's hands, picks or tokens are touched.</p>
     <div class="btns"><button class="btn sm" data-ad="rstFc">Replay 5 Card Draw</button><button class="btn sm" data-ad="rstBets">Replay Pick ’em</button><button class="btn sm" data-ad="rstAts">Replay Player props</button><button class="btn sm ghost" data-ad="rstAll">Reset all three</button></div></section>`}
   <section class="card"><div class="qh"><h3>Accounts (${rows.length})</h3><label class="fld" style="max-width:260px"><input id="ad-q" type="search" placeholder="Search name, email, school" value="${esc(AD.q)}"></label></div>
+    <div class="btns"><button class="btn sm" data-ad="mails">Copy emails: everyone who said yes (${admMails().length})</button><button class="btn sm" data-ad="mailsFb">Copy emails: football players who said yes (${admMails(1).length})</button></div>
     ${AD.err?`<p class="au-err">${esc(AD.err)}</p>`:''}${AD.rows===null?'<p class="muted">Loading…</p>':''}
     ${list.map(r=>`<button class="ad-row" data-ad="open" data-id="${esc(r.uid)}"><span><b>${esc((r.p&&r.p.name)||r.email||'Account')}${r.is_admin?' <span class="ad-tag">Admin</span>':''}</b><small>${esc(r.email||'')} · ${esc((r.p&&r.p.role)||'no profile')}${r.p&&r.p.school?' · '+esc(r.p.school):''}</small></span><span class="ad-meta">${r.confirmed?'':'Unconfirmed · '}${adWhen(r.created_at)}</span></button>`).join('')||'<p class="muted">No matches.</p>'}</section>`;
 }
@@ -16485,6 +16490,7 @@ document.addEventListener('click',async e=>{
   if(a==='open'){AD.sel=id;UI.adtab='accounts';render();window.scrollTo(0,0)}
   else if(a==='viewas'){const r=(AD.rows||[]).find(x=>x.uid===id),p=S.profiles[id];try{sessionStorage.setItem('varsity-viewas',JSON.stringify({uid:id,name:(p&&p.name)||(r&&r.email)||'this member'}))}catch(_){say('Could not start view-as.');return}location.hash='#league';location.reload()}
   else if(a==='close'){AD.sel=null;render()}
+  else if(a==='mails'||a==='mailsFb'){const l=admMails(a==='mailsFb');if(!l.length){say('Nobody has said yes to emails yet.');return}copyText(l.join(', '),l.length+(l.length===1?' email':' emails')+' copied. Paste them in Bcc.')}
   else if(a==='reload'){AD.rows=null;render()}
   else if(a==='rstFc'||a==='rstBets'||a==='rstAts'||a==='rstAll'){
     if(VA||!ME.uid)return;const all=a==='rstAll',what=all?'all three games':a==='rstFc'?'5 Card Draw':a==='rstBets'?'Pick ’em':'Player props';
@@ -16719,6 +16725,7 @@ document.addEventListener('click',async e=>{
   else if(a==='toTop')window.scrollTo({top:0,behavior:'smooth'});
   else if(a==='closeNotes')sheetClose();
   else if(a==='bell'){UI.notifView=null;openNotes()}
+  else if(a==='emTog'){const p=myProfile();if(!p||!ME.uid||ME.mode!=='live')return;const v=p.em?0:NOW();if(await act(()=>upsert('profiles/'+ME.uid,{em:v}),v?'Emails are on':'Emails are off')){S.profiles[ME.uid]=Object.assign({},S.profiles[ME.uid],{em:v});render()}}
   else if(a==='ntSettings'){UI.notifView='settings';openNotes()}
   else if(a==='tutOpen')tutOpen(true);
   else if(a==='ntBack'){UI.notifView=null;openNotes()}

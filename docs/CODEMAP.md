@@ -213,8 +213,8 @@ TAB_NAMES, TAB_MORE, admWhere, tabName, useAdStart, ERRQ, logErr, dashLoadExtra,
 _v1000 (owner): nudge a commissioner whose league has needed players for 3+ days (Admin > Leagues)_
 AGL_FROM, ctlSave, admPages, dashWeekly
 
-## js/37-admin-render-router.js (31 KB)
-dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, viewAdmin, VIEWS, FIT_C, fitTtl, TAB_ALIAS, TAB_TTL, viewOK, bannerHTML, _tickRev, tickLine, updateTicker, updateVA, chrome, HOLD, LAST_HTML, render, typing, rq, browsing, needJoin, touch, FINGER, pdown, ADM_LEAVE, route
+## js/37-admin-render-router.js (32 KB)
+dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, admMails, viewAdmin, VIEWS, FIT_C, fitTtl, TAB_ALIAS, TAB_TTL, viewOK, bannerHTML, _tickRev, tickLine, updateTicker, updateVA, chrome, HOLD, LAST_HTML, render, typing, rq, browsing, needJoin, touch, FINGER, pdown, ADM_LEAVE, route
 
 ## js/38-invites-guest.js (39 KB)
 _v311: logged-out visitors only see the login screen (and the privacy policy)_

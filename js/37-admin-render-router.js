@@ -43,6 +43,8 @@ async function adLoad(){
   AD.loading=false;if((UI.view==='admin'&&!ADMR.busy)||UI.view==='controls')render();
 }
 const adWhen=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'never';
+/* emails of the people who said yes (profile.em) and confirmed their address; fb = football players only. Nobody else is ever in this list */
+const admMails=fb=>[...new Set((AD.rows||[]).filter(r=>{const p=S.profiles[r.uid];return r.email&&r.confirmed&&p&&p.em&&(!fb||p.role==='player'&&(p.sport||'fb')==='fb')}).map(r=>r.email))];
 function viewAdmin(){
   if(ME.mode==='demo'&&ME.admin&&AD.rows===null)AD.rows=[];
   if(!ME.uid||(ME.mode!=='live'&&ME.mode!=='demo'))return `<div class="head"><h2>Admin systems</h2><p>Log in, then use Settings → Admin log in.</p></div>`;
@@ -69,6 +71,7 @@ function viewAdmin(){
   ${VA?'':`<section class="card"><div class="qh"><h3>Test the games</h3><span class="muted">Your account only</span></div><p class="muted">Wipe your own game progress so you can play it again from the start. Nobody else's hands, picks or tokens are touched.</p>
     <div class="btns"><button class="btn sm" data-ad="rstFc">Replay 5 Card Draw</button><button class="btn sm" data-ad="rstBets">Replay Pick ’em</button><button class="btn sm" data-ad="rstAts">Replay Player props</button><button class="btn sm ghost" data-ad="rstAll">Reset all three</button></div></section>`}
   <section class="card"><div class="qh"><h3>Accounts (${rows.length})</h3><label class="fld" style="max-width:260px"><input id="ad-q" type="search" placeholder="Search name, email, school" value="${esc(AD.q)}"></label></div>
+    <div class="btns"><button class="btn sm" data-ad="mails">Copy emails: everyone who said yes (${admMails().length})</button><button class="btn sm" data-ad="mailsFb">Copy emails: football players who said yes (${admMails(1).length})</button></div>
     ${AD.err?`<p class="au-err">${esc(AD.err)}</p>`:''}${AD.rows===null?'<p class="muted">Loading…</p>':''}
     ${list.map(r=>`<button class="ad-row" data-ad="open" data-id="${esc(r.uid)}"><span><b>${esc((r.p&&r.p.name)||r.email||'Account')}${r.is_admin?' <span class="ad-tag">Admin</span>':''}</b><small>${esc(r.email||'')} · ${esc((r.p&&r.p.role)||'no profile')}${r.p&&r.p.school?' · '+esc(r.p.school):''}</small></span><span class="ad-meta">${r.confirmed?'':'Unconfirmed · '}${adWhen(r.created_at)}</span></button>`).join('')||'<p class="muted">No matches.</p>'}</section>`;
 }
@@ -101,6 +104,7 @@ document.addEventListener('click',async e=>{
   if(a==='open'){AD.sel=id;UI.adtab='accounts';render();window.scrollTo(0,0)}
   else if(a==='viewas'){const r=(AD.rows||[]).find(x=>x.uid===id),p=S.profiles[id];try{sessionStorage.setItem('varsity-viewas',JSON.stringify({uid:id,name:(p&&p.name)||(r&&r.email)||'this member'}))}catch(_){say('Could not start view-as.');return}location.hash='#league';location.reload()}
   else if(a==='close'){AD.sel=null;render()}
+  else if(a==='mails'||a==='mailsFb'){const l=admMails(a==='mailsFb');if(!l.length){say('Nobody has said yes to emails yet.');return}copyText(l.join(', '),l.length+(l.length===1?' email':' emails')+' copied. Paste them in Bcc.')}
   else if(a==='reload'){AD.rows=null;render()}
   else if(a==='rstFc'||a==='rstBets'||a==='rstAts'||a==='rstAll'){
     if(VA||!ME.uid)return;const all=a==='rstAll',what=all?'all three games':a==='rstFc'?'5 Card Draw':a==='rstBets'?'Pick ’em':'Player props';

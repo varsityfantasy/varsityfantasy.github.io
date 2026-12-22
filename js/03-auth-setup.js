@@ -248,7 +248,7 @@ document.addEventListener('submit',async e=>{
 /* ---------- no sign-up: a name is all it takes ----------
    The first time someone starts or joins a league, they pick the name friends will see.
    Behind the scenes this makes an anonymous Supabase account that stays on this device. */
-const NM={busy:false,err:'',role:'',sport:'',photo:null};
+const NM={busy:false,err:'',role:'',sport:'',photo:null,em:null};
 /* v370 (owner): signing in is required, and so is the profile step right after it: a logged-in account with no profile,
    no Player/Fan role or no school can't close it, and it reopens whenever the app draws (touch/route). */
 /* v371 (owner): everyone already in the app redoes the whole process once: devices logged in before REAUTH_AT are logged out
@@ -295,17 +295,18 @@ function nameHTML(){
       <div class="nm-play${R==='fan'?' fan':''}">
         <label class="fld"><span>${R==='fan'?'School you’re a fan of':'Your school'}</span><select id="nm-school"><option value="">Pick a school</option>${nmSchoolOpts(NM.school!=null?NM.school:sch,NM.sec!=null?NM.sec:(pr.sec||''))}</select></label>
         ${R==='player'?`<label class="fld"><span>Position</span><select id="nm-pos">${nmPosOpts(SP,NM.pos!=null?NM.pos:(pr.posLabel||pos||''))}</select></label>`:''}
-      </div>`:''}
+      </div>
+      <label class="gck"><input type="checkbox" id="nm-em" ${(NM.em!=null?NM.em:!!pr.em)?'checked':''}><span>Email me about Varsity, like new features and Wrapped. Optional. Turn it off any time in the Me tab.</span></label>`:''}
       ${NM.err?`<p class="au-err" role="alert">${esc(NM.err)}</p>`:''}
       <div class="btns" id="nm-btns">${nmReady(R,SP,pr,sch,pos)?nmBtn():''}${mustSetup()?'':'<button class="btn ghost" type="button" data-nm="close">Close</button>'}</div>
     </form>
   </div>`;
 }
 /* keep what was typed when the form is drawn again */
-function nmKeep(){const v=id=>{const e=$('#'+id);return e?e.value:null};const n=v('nm-name'),sc=v('nm-school'),po=v('nm-pos');if(n!=null)NM.name=n;if(sc!=null){NM.school=sc;const o=$('#nm-school'),op=o&&o.selectedOptions&&o.selectedOptions[0];NM.sec=op&&op.dataset.sec||HOME_SEC}if(po!=null)NM.pos=po}
+function nmKeep(){const v=id=>{const e=$('#'+id);return e?e.value:null};const n=v('nm-name'),sc=v('nm-school'),po=v('nm-pos');if(n!=null)NM.name=n;if(sc!=null){NM.school=sc;const o=$('#nm-school'),op=o&&o.selectedOptions&&o.selectedOptions[0];NM.sec=op&&op.dataset.sec||HOME_SEC}if(po!=null)NM.pos=po;const em=$('#nm-em');if(em)NM.em=em.checked}
 function openName(){const g=$('#gate');g.innerHTML=nameHTML();g.hidden=false;document.body.style.overflow='hidden';const f=$('#nm-name');if(f&&!f.value&&matchMedia('(pointer:fine)').matches)f.focus()}
 document.addEventListener('click',e=>{if(!e.target.closest)return;
-  if(e.target.closest('[data-nm=close]')){if(mustSetup())return;NM.err='';NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=null;closeGate();return}
+  if(e.target.closest('[data-nm=close]')){if(mustSetup())return;NM.err='';NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=NM.em=null;closeGate();return}
   const r=e.target.closest('[data-nm-role]');if(r){nmKeep();NM.role=r.dataset.nmRole;NM.err='';openName();return}
   const sp=e.target.closest('[data-nm-sport]');if(sp){nmKeep();if(NM.sport!==sp.dataset.nmSport)NM.pos=null;NM.sport=sp.dataset.nmSport;NM.err='';openName()}});
 document.addEventListener('submit',async e=>{
@@ -326,6 +327,7 @@ document.addEventListener('submit',async e=>{
     const prev=myProfile()||{};
     const profile=Object.assign({},prev,{name,school,role,v:2,ob:OB_V,joinedAt:prev.joinedAt||NOW(),joined:prev.joined||FG_SPORT});
     if(NM.photo!=null){if(photoOk(NM.photo))profile.photo=NM.photo;else delete profile.photo}
+    if(NM.em!=null){if(!NM.em)delete profile.em;else if(!profile.em)profile.em=NOW()}   /* em = when they said yes to emails (missing or 0 = no). Never set it for anyone: only the person's own tick counts */
     if(fresh)profile.wp5=1;   /* v1004: brand-new account: its Welcome pack unlocks after 5 minutes in the app (wpTick, js/16) */
     /* v497: the section of the team you picked; San Diego stores nothing */
     {const sc=NM.sec!=null?NM.sec:(prev.school===school?prev.sec||HOME_SEC:HOME_SEC);if(sc&&sc!==HOME_SEC&&SECTIONS[sc])profile.sec=sc;else delete profile.sec}
@@ -334,7 +336,7 @@ document.addEventListener('submit',async e=>{
     let fixedName='';if(role==='player'&&sport===FG_SPORT){const mn=mpFind(profile);if(mn&&mn!==profile.name){profile.name=mn;fixedName=mn}}
     await setDoc('profiles/'+ME.uid,profile);
     S.profiles[ME.uid]=Object.assign({},profile,{id:ME.uid});_vrRev=-1;   /* v-fast: use the saved profile now; before, the form stayed up until the whole profiles list re-downloaded */
-    NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=null;
+    NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=NM.em=null;
     closeGate();say(fixedName?'Found you: '+fixedName+', '+profile.school:fresh?'Welcome to Varsity, '+name.split(' ')[0]:'Saved');
     if(role==='player'&&sport!==FG_SPORT)landGo();
   }catch(err){

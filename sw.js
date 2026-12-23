@@ -1,7 +1,7 @@
 /* Varsity service worker: lets the app open from the home screen, and offline.
    The page is always fetched fresh when there is a connection, so updates show up right away;
    the saved copy is only used offline. League data from Supabase is never cached. */
-const CACHE='varsity-v1249';
+const CACHE='varsity-v1250';
 const RUNTIME = 'varsity-data';   // NOT versioned: schedules, stats, overalls, section data and images stay cached across app updates; they are re-checked on the network each time they are used, so changes still show up
 const CORE = ['./', 'vendor/supabase.min.js', 'manifest.webmanifest', 'logo.png'];   // the app cannot open offline without these: install fails if one is missing
 const OPTIONAL = ['basketball.html', 'bh.js', 'vendor/three-bh.min.js', 'logos.js', 'usmap.js', 'secmap.js', 'flyover.js', 'games.js', 'ovr.js', 'jerseys.js', 'fonts.css', 'art/jersey-fb.webp', 'art/jersey-bb.webp', 'cardfonts.css', 'icons/icon-192-v2.png', 'icons/icon-512-v2.png', 'icons/apple-touch-icon-v2.png'];   // one failing here does not stop the install. stats.js (1 MB) is cached the first time it is used, not at install
@@ -21,11 +21,13 @@ self.addEventListener('fetch', e => {
   const same = url.origin === self.location.origin;
   if (!same) return;                                            // v314: other sites (CDN backups, Supabase) go straight to the network; an opaque cached copy of the login library could stay broken for good
   if (same && /\.mp4$/.test(url.pathname)) return;                // sponsor video: straight to the network (range requests can't be cached)                                     // Supabase and everything else: straight to the network
+  if (/\/data\/(players|wrapped)\//.test(url.pathname)) return;     // Season Wrapped's per-game files (up to 10 MB): straight to the network, never stored on the phone
   if (/\/tools\//.test(url.pathname)) return;                    // v458: prototypes under tools/ (Hoops Battle) go straight to the network and never touch the app's cached pages
   if (req.mode === 'navigate' || (same && /\/(index|basketball)\.html$/.test(url.pathname))) {
-    const key = /basketball\.html$/.test(url.pathname) ? req : './';       // football lives at ./ ; basketball keeps its own copy
+    const key = /basketball\.html$|\/wrapped\//.test(url.pathname) ? (/\/wrapped\//.test(url.pathname) ? 'wrapped/index.html' : req) : './';   // Wrapped is a page inside the app: it must never replace the saved home page
+          // football lives at ./ ; basketball keeps its own copy
     e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { put(CACHE, key, r); return r; })
-      .catch(() => caches.match(key).then(h => h || caches.match('./'))));
+      .catch(() => caches.match(key).then(h => h || (/\/wrapped\//.test(url.pathname) ? Response.error() : caches.match('./')))));
     return;
   }
   if (same && /\/((games|stats|ovr)\.js|config\.json)$/.test(url.pathname)) {   // schedule and stats data: always try the network first so new games and stats show up right away

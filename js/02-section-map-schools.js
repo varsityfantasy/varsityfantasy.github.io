@@ -32,7 +32,9 @@ function allPl(){const st=curSt('ALL'),ids=Object.keys(SECTIONS).filter(id=>id!=
 const allLoading=()=>Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&secSt(id)===curSt('ALL')&&!SECP[id]&&secState(id)==='loading').length;
 /* sign-up school list = the team list plus every school name the box-score data uses (v412: 11 schools such as Mt. Carmel, Central and San Diego were missing, so their players and fans could not pick them) */
 /* v497: sign-up school picker grouped by section (San Diego first); each option carries its section */
-function nmSchoolOpts(sel,selSec){secSchools();sel=SCH_CAN[sel]||sel;const grp=[[HOME_SEC,nmSchools()]];for(const id in SECTIONS)if(id!==HOME_SEC&&(SEC_SCH[id]||[]).length)grp.push([id,SEC_SCH[id]]);
+/* the sign-up form's school list, refilled in place as section files arrive (161 of them): only the hidden select changes, so typing is never interrupted */
+let _nmFT=0;function nmSchFill(){if(_nmFT)return;_nmFT=setTimeout(()=>{_nmFT=0;try{const s=$('#nm-school');if($('#gate').hidden||!s)return;nmKeep();const o=s.options[0],h=o&&o.value===''?o.outerHTML:'';const p=myProfile()||{};s.innerHTML=h+nmSchoolOpts(NM.school!=null?NM.school:p.school||'',NM.sec!=null?NM.sec:p.sec||'');s.dispatchEvent(new Event('refill'));nmSync()}catch(_){}},250)}
+function nmSchoolOpts(sel,selSec){sbIdx();secSchools();sel=SCH_CAN[sel]||sel;const grp=[[HOME_SEC,nmSchools()]];for(const id in SECTIONS)if(id!==HOME_SEC&&(SEC_SCH[id]||[]).length)grp.push([id,SEC_SCH[id]]);
   const pickSec=grp.some(g=>g[0]===selSec&&g[1].includes(sel))?selSec:(grp.find(g=>g[1].includes(sel))||[HOME_SEC])[0];
   /* owner (Dec 9): two different schools with the same name show their state, "Mandarin (FL)"; same name in the same state adds the city */
   const cnt={},cst={};grp.forEach(([id,l])=>l.forEach(x=>{cnt[x]=(cnt[x]||0)+1;const k=x+'|'+secSt(id);cst[k]=(cst[k]||0)+1}));

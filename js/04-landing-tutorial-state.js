@@ -205,9 +205,16 @@ function nmLev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let v=Array.fr
   for(let i=1;i<=m;i++){let pv=v[0];v[0]=i;for(let j=1;j<=n;j++){const t=v[j];v[j]=Math.min(v[j]+1,v[j-1]+1,pv+(a[i-1]===b[j-1]?0:1));pv=t}}return v[n]}
 let _mpS=null;
 function mpFind(pr){
-  if(!pr||pr.role!=='player'||!pr.school||!pr.name)return null;
+  if(!pr||pr.role!=='player'||!pr.school||!pr.name||(pr.sec&&pr.sec!==HOME_SEC))return null;   /* a profile in another section is never matched to a San Diego player with the same school name */
   if(!_mpS){_mpS={};mpP.forEach(p=>{(_mpS[nmNorm(p.school)]=_mpS[nmNorm(p.school)]||[]).push(p)})}
   const pool=_mpS[nmNorm(SCH_PL[pr.school]||pr.school)]||_mpS[nmNorm(pr.school)];if(!pool)return null;return mpMatch(pr,pool)}
+/* a profile's section: the one picked at sign-up; my own older profile saved without one is looked up by school, unless San Diego's stats have me */
+const prSec=pr=>pr&&pr.sec?pr.sec:pr&&pr===myProfile()&&!mpFind(pr)?mySec():HOME_SEC;
+/* the same match for a player outside San Diego, against that section's players (school names repeat across states). undefined = that section is not loaded yet */
+function secPlFind(pr,sc){if(!pr||pr.role!=='player'||!pr.school||!pr.name)return null;const b=SECP[sc];if(!b)return undefined;
+  if(!b.bySch){b.bySch={};b.list.forEach(p=>{if(p.mp)(b.bySch[nmNorm(p.school)]=b.bySch[nmNorm(p.school)]||[]).push(p)})}
+  const pool=b.bySch[nmNorm(pr.school)];return pool?mpMatch(pr,pool):null}
+const plFind=pr=>{const sc=prSec(pr);return sc===HOME_SEC?mpFind(pr):secPlFind(pr,sc)};
 /* v596: the matching itself, on any pool of {name,pos} (the admin page also checks the other sport's names from claimidx.js) */
 function mpMatch(pr,pool){const n=nmNorm(pr.name);
   const ex=pool.find(p=>nmNorm(p.name)===n);if(ex)return ex.name;
@@ -223,7 +230,9 @@ function mpMatch(pr,pool){const n=nmNorm(pr.name);
 /* v596 (owner): Claimed = a player profile that matches a player in our data (stats or a roster spot). claimidx.js holds both sports' names; admins load it on demand. */
 let _ciS=null,_ciLoad=false;
 function claimIdx(){if(window.CLAIMIDX)return window.CLAIMIDX;if(!_ciLoad){_ciLoad=true;const e=document.createElement('script');e.src='claimidx.js';e.onload=()=>{try{render(true)}catch(_){}};document.head.appendChild(e)}return null}
-function claimOf(pr){if(!pr||pr.role!=='player')return '';const sp=pr.sport||'fb',ci=claimIdx();
+function claimOf(pr){if(!pr||pr.role!=='player')return '';const sp=pr.sport||'fb';
+  if(prSec(pr)!==HOME_SEC){if(sp!==FG_SPORT)return '';const m=plFind(pr);return m===undefined?'':m?'yes':'no'}   /* claimidx.js only lists San Diego */
+  const ci=claimIdx();
   if(ci&&ci[sp]){_ciS=_ciS||{};const m=_ciS[sp]||(_ciS[sp]=(()=>{const o={};for(const [sc,l] of Object.entries(ci[sp]))o[nmNorm(sc)]=l.map(x=>({name:x[0],pos:x[1]}));return o})());
     const pool=m[nmNorm(pr.school||'')];return pool&&pr.name&&mpMatch(pr,pool)?'yes':'no'}
   return sp===FG_SPORT?(mpFind(pr)?'yes':'no'):''}

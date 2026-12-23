@@ -119,7 +119,7 @@ const stSecs=st=>Object.keys(SECTIONS).filter(id=>secSt(id)===st);
 const allSec=()=>{const st=curSt('ALL');if(st===secSt(HOME_SEC))return HOME_SEC;const ids=secFirst(stSecs(st).sort((a,b)=>/-(private|other)$/.test(a)-/-(private|other)$/.test(b)));return ids.find(secLive)||ids[0]||HOME_SEC};
 function secAdd(ix){let n=0;for(const id in(ix&&ix.sections)||{}){const x=ix.sections[id];if(SECTIONS[id]||!x||!x.state||x.status==='off')continue;   /* 'off' = the crawler is still on that state */
   if(!STATES[x.state])STATES[x.state]=x.state_name&&x.state_name.length>2?x.state_name:(ST_NAMES[x.state]||x.state_name||x.state);
-  SECTIONS[id]={id,name:x.name||id,full:x.full||x.name||id,state:x.state,status:x.status||'off',schools:[]};n++}if(n){_apl=null;try{render()}catch(_){}}}
+  SECTIONS[id]={id,name:x.name||id,full:x.full||x.name||id,state:x.state,status:x.status||'off',schools:[]};n++}if(n){_apl=null;nmSchFill();try{render()}catch(_){}}}
 const secOfSchool=n=>{for(const k in SECTIONS)if(SECTIONS[k].schools.includes(n))return k;return null};
 const secOfProfile=p=>p&&p.sec&&SECTIONS[p.sec]?p.sec:HOME_SEC;
 const secLive=id=>!!SECTIONS[id]&&SECTIONS[id].status==='live';
@@ -179,7 +179,7 @@ function areaSync(id){const f=document.getElementById(id+'-f');if(!f)return;cons
 const SEC_SCH={},SEC_SCH_BUSY={},SEC_CITY={};
 function secSchools(){for(const id in SECTIONS){if(id===HOME_SEC||SEC_SCH[id]||SEC_SCH_BUSY[id])continue;SEC_SCH_BUSY[id]=1;
   sxfetch('api/v1/sections/'+id+'/'+FG_SPORT+'/teams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const T0=(j.teams||[]).filter(t=>t&&t.name),TH=T0.filter(t=>t.league||t.division||t.city);   /* owner (Dec 9): teams.json also lists out-of-section opponents (no league/city); only a section's own schools go in its list */
-  SEC_SCH[id]=[...new Set((TH.length?TH:T0).map(t=>t.name))].sort((a,b)=>a.localeCompare(b));(TH.length?TH:T0).forEach(t=>{if(t.city)SEC_CITY[id+'|'+t.name]=t.city});_nmSch=null;try{if(!$('#gate').hidden&&$('#nm-form')){nmKeep();openName()}}catch(_){}render()}).catch(()=>{SEC_SCH[id]=[]})}}
+  SEC_SCH[id]=[...new Set((TH.length?TH:T0).map(t=>t.name))].sort((a,b)=>a.localeCompare(b));(TH.length?TH:T0).forEach(t=>{if(t.city)SEC_CITY[id+'|'+t.name]=t.city});_nmSch=null;nmSchFill();secRender()}).catch(()=>{SEC_SCH[id]=[]})}}
 /* the section of the logged-in person's team: the one picked at sign-up (profile.sec), else the section whose team list has their school */
 const mySec=()=>{const p=myProfile();if(!p)return HOME_SEC;if(p.sec&&SECTIONS[p.sec])return p.sec;if(p.school&&!SD_SCHOOLS.includes(p.school)){for(const k in SEC_SCH)if(SEC_SCH[k].includes(p.school))return k}return HOME_SEC};
 /* section chips: your section first */

@@ -10,7 +10,7 @@
     if(up){pop.style.top='';pop.style.bottom=(vh-r.top+6)+'px'}else{pop.style.bottom='';pop.style.top=(r.bottom+6)+'px'}};
   const paint=()=>[...pop.querySelectorAll('li')].forEach((li,i)=>{li.classList.toggle('act',i===act);if(i===act)li.scrollIntoView({block:'nearest'})});
   const pick=o=>{const c=cur;closePop();if(!c)return;const s=c.s;c.picked=true;c.inp.value=isDef(o)?'':o.textContent;
-    if(s.value!==o.value){s.value=o.value;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}};
+    let i=[...s.options].indexOf(o);if(i<0)i=[...s.options].findIndex(x=>x.value===o.value&&x.dataset.sec===o.dataset.sec);if(i>=0&&s.selectedIndex!==i){s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}};
   const show=c=>{const cur0=c.s.options[c.s.selectedIndex],sameAsPicked=!!cur0&&c.inp.value.trim().toLowerCase()===cur0.textContent.trim().toLowerCase();
     const q=sameAsPicked?'':c.inp.value.trim().toLowerCase();
     if(c.inp.disabled){closePop();return}
@@ -29,6 +29,7 @@
     inp.value=isDef(o)?'':(o?o.textContent:'');inp.placeholder=isDef(o)&&o?(/^all /i.test(o.textContent)?'Search '+o.textContent.toLowerCase():o.textContent):'Search schools';   /* short enough not to cut off on phones */
     s.style.display='none';s.after(inp);const c={s,inp,picked:false};
     inp.disabled=!!s.disabled;
+    s.addEventListener('refill',()=>{if(pop&&cur===c)show(c);else if(document.activeElement!==inp){const o1=s.options[s.selectedIndex];inp.value=isDef(o1)?'':o1.textContent}});
     inp.addEventListener('input',()=>show(c));
     /* tapping or clicking a filter opens the full list straight away; typing narrows it */
     inp.addEventListener('focus',()=>{inp.select();show(c)});

@@ -26,15 +26,25 @@ def rx(pat, b, n=1, flags=re.S):
     s = re.sub(pat, (lambda m: b) if isinstance(b, str) else b, s, flags=flags)
 
 
-def drop_slide(k):
-    """Delete the <sc-if value="{{ sK }}"> block (slides that need data the player object does not carry)."""
+def slide(k, fn):
+    """Edit the <sc-if value="{{ sK }}"> block of one story slide with fn(text) -> text."""
     global s
     L = s.split('\n')
     i = next(j for j, l in enumerate(L) if l.startswith('<sc-if value="{{ s%d }}"' % k))
     e = next(j for j in range(i + 1, len(L)) if L[j] == '</sc-if>')
-    assert not any(l.startswith('<sc-if') for l in L[i + 1:e])
-    del L[i:e + 1]
-    s = '\n'.join(L)
+    s = '\n'.join(L[:i] + fn('\n'.join(L[i:e + 1])).split('\n') + L[e + 1:])
+
+
+def sub1(t, a, b, n=1):
+    assert t.count(a) == n, (t.count(a), a[:90])
+    return t.replace(a, b)
+
+
+def marq(t, word, key):
+    """a scrolling background line: '<word> • ' repeated -> {{ key }}"""
+    t, n = re.subn(r'>(?:%s • )+<' % re.escape(word), '>{{ %s }}<' % key, t)
+    assert n >= 1, word
+    return t
 
 
 # ---------------- step 1: app mode (balance / share / gift / claim over postMessage) ----------------
@@ -74,13 +84,19 @@ rep("  out.doShare = () => { const s2 = this.state || {}; if (s2.shared) return;
 rep("  out.sendGift = () => { if ((this.state || {}).giftSent) return;", "  out.sendGift = () => { if ((this.state || {}).giftSent) return; if (this._app) { this.post({ wr: 'gift' }); return; }")
 rep("  out.claimGift = () => { const s2 = this.state || {}; if (s2.claimed) return;", "  out.claimGift = () => { const s2 = this.state || {}; if (this._app) { this.post(s2.claimed ? { wr: 'close' } : { wr: 'claim', code: this._wcode }); return; } if (s2.claimed) return;")
 rep("  out.backToGift = () => this.setState({ stage: 'story', sheet: 'gift' });", "  out.backToGift = () => { if (this._app) { this.post({ wr: 'close' }); return; } this.setState({ stage: 'story', sheet: 'gift' }); };")
-rep("out.recvMsg = st.claimed ?", "const claimErr = { own: 'That is your own link.', used: 'You already claimed a gift.', bad: 'That link is not valid.', login: 'Sign in first, then open the link again.', full: 'This gift has hit its limit.' };\n  out.recvMsg = (st.claimRes && st.claimRes !== 'ok') ? (claimErr[st.claimRes] || 'Could not claim this gift.') : st.claimed ?")
+rep("out.recvMsg = st.claimed ?", "const claimErr = { own: 'That is your own link.', used: 'You already claimed a gift.', bad: 'That link is not valid.', taken: 'Someone already claimed this gift.', login: 'Sign in first, then open the link again.', full: 'This gift has hit its limit.' };\n  out.recvMsg = (st.claimRes && st.claimRes !== 'ok') ? (claimErr[st.claimRes] || 'Could not claim this gift.') : st.claimed ?")
 rep("  out.giftSent = !!st.giftSent;", "  out.giftSent = !!st.giftSent; out.canPreview = !!st.giftSent && !this._app;")
 rep('<sc-if value="{{ giftSent }}" hint-placeholder-val="{{ false }}">\n<button onClick="{{ previewRecv }}"', '<sc-if value="{{ canPreview }}" hint-placeholder-val="{{ false }}">\n<button onClick="{{ previewRecv }}"')
 rep("cardList() {", "post(m) { try { parent.postMessage(m, location.origin); } catch (e) {} }\ncardList() {")
-rep("out.linkTxt = st.link || 'varsityfantasy.com/?w=ZED8K2Q';", "out.linkTxt = st.link || (this._app ? 'Your link is made when you send' : 'varsityfantasy.com/?w=ZED8K2Q');")
+rep("out.linkTxt = st.link || 'varsityfantasy.com/?w=ZED8K2Q';", "out.linkTxt = (st.link || '').replace(/^https?:\\/\\//, '') || (this._app ? 'Your link is made when you send' : 'varsityfantasy.com/?w=ZED8K2Q');")
 # copy link: only after a link exists in app mode
-rep("out.copyLink = () => { try {", "out.copyLink = () => { if (this._app && !st.link) return; try {")
+rx(r"  out\.copyLink = \(\) => \{ try \{ if \(navigator\.clipboard\).*?\n", """  out.copyLink = () => {
+    if (this._app && !st.link) return;
+    const t = 'https://' + (st.link || 'varsityfantasy.com/?w=ZED8K2Q').replace(/^https?:\\/\\//, ''), ok = () => this.setState({ copied: true });
+    const old = () => { try { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position: fixed; left: 0; top: 0; opacity: 0'; document.body.appendChild(a); a.select(); const y = document.execCommand('copy'); a.remove(); if (y) ok(); } catch (e) {} };
+    try { navigator.clipboard.writeText(t).then(ok, old); } catch (e) { old(); }
+  };
+""")
 rep("WHAT YOUR FRIEND SEES</div>", "{{ recvHdr }}</div>")
 rep("  out.balTxt = fmt(bal);", "  out.recvHdr = this._app ? 'A GIFT FOR YOU' : 'WHAT YOUR FRIEND SEES';\n  out.balTxt = fmt(bal);")
 rep("<title>Varsity Wrapped: full flow</title>", "<title>Varsity Wrapped</title>")
@@ -89,16 +105,18 @@ rep("<title>Varsity Wrapped: full flow</title>", "<title>Varsity Wrapped</title>
 # ---------------- step 2: render any player ----------------
 rep('class Component extends DCLogic {', open(os.path.join(HERE, 'player.js')).read() + 'class Component extends DCLogic {')
 
-# slides that need data the player object does not carry (archetype, quiz, connections, stat twins, game log...) are removed
-for k in (1, 2, 4, 5, 7, 8, 9, 10, 11, 12):
-    drop_slide(k)
-
 # protocol: ask for the player, wait for it, show a black loading state meanwhile
 rep("    this._onMsg = (e) => {\n      if (e.origin !== location.origin) return;\n      const d = e.data;\n      if (!d || d.wr !== 'state') return;",
-    "    this._onMsg = (e) => {\n      if (e.origin !== location.origin) return;\n      const d = e.data;\n      if (d && d.wr === 'player' && d.p) { this._P = d.p; this._got = true; this.setState({ pv: Date.now() }); return; }\n      if (!d || d.wr !== 'state') return;")
+    "    this._onMsg = (e) => {\n      if (e.origin !== location.origin) return;\n      const d = e.data;\n      if (d && d.wr === 'player' && d.p) { this.gotPlayer(d); return; }\n      if (!d || d.wr !== 'state') return;")
 rep("    window.addEventListener('message', this._onMsg);\n", "    window.addEventListener('message', this._onMsg);\n    this.post({ wr: 'ready' });\n")
 rep("post(m) { try { parent.postMessage(m, location.origin); } catch (e) {} }\n",
 """post(m) { try { parent.postMessage(m, location.origin); } catch (e) {} }
+// the app sends the player twice: at once (cards, season line) and again when his whole story is ready. A story that is already playing never changes under him: the new one is used on REPLAY.
+gotPlayer(d) {
+  this._lock = !!d.lock; this._why = d.why || ''; this._got = true; this._pend = !!(d.p && !d.p.full && !d.lock && !d.gift);
+  if (d.p) { if (((this.state || {}).stage) === 'story' && this._P && !this._P.wait) this._next = d.p; else this._P = d.p; }
+  this._shots = {}; this.setState({ pv: Date.now() });
+}
 P() { if (!this._P) this._P = new URLSearchParams(location.search).get('app') === '1' ? WR_EMPTY : WR_SAMPLE; return this._P; }
 V() { const p = this.P(); if (this._Vp !== p) { this._Vp = p; this._V = wrView(p); } return this._V; }
 txt() {
@@ -107,12 +125,12 @@ txt() {
   return {
     fullName: V.full, lastName: V.last, number: V.num, school: V.schoolUp, schoolName: V.schoolUp, firstUp: V.firstUp,
     ttlStyle: 'font-size: ' + wrFit(V.firstUp + '.', 345, 120) + 'px;',
-    ttlPill: [V.schoolUp, V.num ? '#' + V.num : '', V.pos].filter(Boolean).join(' '),
+    ttlPill: [[V.schoolUp, V.num ? '#' + V.num : ''].filter(Boolean).join(' '), V.pos].filter(Boolean).join(' · '),
+    clsTop: V.classOf ? 'CLASS OF' : 'NUMBER', clsTxt: V.classOf || (V.num ? '#' + V.num : '–'), jerseyAlt: V.full + ' jersey',
     posName: V.posName, posA: V.posA, posB: V.posB, posFit: 'font-size: ' + wrFit('x'.repeat(ln), 350, 84) + 'px;',
     schFit: 'font-size: ' + wrFit(V.schoolUp, 350, 80) + 'px;',
     nameFit: 'font-size: ' + wrFit(V.full, 370, 76) + 'px; white-space: nowrap;',
     fieldSub: [V.num ? '#' + V.num : '', V.schoolUp].filter(Boolean).join(' · '),
-    numTxt: V.num ? '#' + V.num : '–', seasonHdr: V.gl || 'YOUR SEASON IN NUMBERS',
     loadStyle: this._app && !this._got ? 'display: flex;' : 'display: none;'
   };
 }
@@ -137,15 +155,15 @@ def keep(kind):
         t = re.sub(r"\b%s: '(?:[^'\\]|\\.)*',? ?" % key, '', t, count=1)
     t = re.sub(r"stats: \[.*?\], (?=\w+:)", '', t, count=1, flags=re.S)
     return t.rstrip(',\n')
-kinds = ['season', 'section', 'state', 'american', 'potw']
+kinds = ['season', 'section', 'state', 'potw']
 new_card = """cardList() {
   const A = (o) => Object.assign({ numGrad: 'linear-gradient(160deg, #FFFFFF, #E8E8EE 40%, #A9AEBD 72%, #F4F4F8)', holo: 'linear-gradient(115deg, rgba(255,255,255,0) 25%, rgba(255,255,255,0.6) 40%, rgba(255,255,255,0.85) 46%, rgba(255,255,255,0.45) 54%, rgba(255,255,255,0) 66%)' }, o);
   const rays = (c) => 'repeating-conic-gradient(from 0deg at 55% 38%, ' + c + ' 0deg 5deg, rgba(0,0,0,0) 5deg 20deg)';
   const K = {
 """ + ',\n'.join('    %s: %s' % (k, keep(k)) for k in kinds) + """
   };
-  const V = this.V(), line = [V.schoolUp, V.pos].filter(Boolean).join(' · ');
-  return V.cards.map((c, i) => Object.assign({}, K[c.kind], c, { id: c.kind + i, no: 'NO. 000' + (i + 1), num: V.num, pos: V.pos, last: V.last, full: V.full, line: line, photoBg: 'url("' + V.photo + '")', logoBg: 'url("' + V.logo + '")', school: V.school, lastFit: 'font-size: ' + wrFit(V.last, 320, 38) + 'px', lineFit: 'font-size: ' + wrFit(line, 205, 9, 0.62) + 'px', nameFit: 'font-size: ' + wrFit(V.full, 200, 23, 0.46) + 'px' }));
+  const V = this.V();
+  return V.cards.map((c, i) => Object.assign({}, K[c.kind], c, { id: c.kind + i, titleFit: 'font-size: ' + wrFit(c.title, 196, 21, 0.56) + 'px', whyFit: 'font-size: ' + (c.why.length > 62 ? 8 : 9) + 'px', no: 'NO. 000' + (i + 1), last: V.last, full: V.full, line: [V.schoolUp, c.line || c.pos].filter(Boolean).join(' · '), bigFit: 'font-size: ' + wrFit(c.big, 96, 58, 0.52) + 'px', photoCss: V.photoCss, shine: V.shine, grade: V.grade, isDef: c.side === 'def', logoBg: 'url("' + V.logo + '")', school: V.school, lastFit: 'font-size: ' + wrFit(V.last, 320, 38) + 'px', lineFit: 'font-size: ' + Math.max(5.5, Math.min(9, 190 / (Math.max(1, [V.schoolUp, c.line || c.pos].filter(Boolean).join(' · ').length) * 0.62))) + 'px', nameFit: 'font-size: ' + wrFit(V.full, 194, 23, 0.51) + 'px' }));
 }
 """
 s = s[:a] + new_card + s[b:]
@@ -154,78 +172,66 @@ s = s[:a] + new_card + s[b:]
 rep("  out.recvFine = st.claimed ? 'Zed got 100 tokens too.' : 'One gift per account.';",
     "  out.recvFine = st.claimed ? (this.V().first || 'They') + ' got 100 tokens too.' : 'One gift per account.';")
 rep("  const out = {};\n  out.cards = list;", "  const out = Object.assign({}, this.txt());\n  out.cards = list;")
-rep("  out.giftCards = [list[0]];", "  out.giftCards = [list[0]];\n  out.finCards = [list[0]];\n  out.finCap = list.length > 1 ? list.length + ' CARDS ADDED' : '1 CARD ADDED';\n  out.finSub = list.length > 1 ? 'All added to your locker. Forever.' : 'Added to your locker. Forever.';\n  out.hasMore = list.length > 1;\n  out.moreSub = (list.length - 1) + (list.length > 2 ? ' MORE' : ' MORE CARD');")
+rep("  out.balTxt = fmt(bal);", "  out.balTxt = fmt(bal);\n  const fin = list.filter((c) => c.kind === 'season'), two = fin.length > 1, more = list.length - fin.length;\n  out.finA = fin.slice(0, 1); out.finB = fin.slice(1, 2);\n  out.finCap = two ? '2-WAY PLAYER · 2 CARDS · TAP TO SWITCH' : 'YOUR 2026 SEASON CARD';\n  out.finSub = two ? 'Both yours to keep. Save them, post them.' : 'Yours to keep. Save it, post it.';\n  out.finHdr = two ? 'YOUR 2026 SEASON CARDS' : 'YOUR 2026 SEASON CARD';\n  out.finCur = two ? 'cursor: pointer;' : '';\n  out.hasMore = more > 0;\n  out.moreSub = more + (more === 1 ? ' HONOR' : ' HONORS');\n  const front = st.stage === 'cards' ? cur : (two && st.bFront ? fin[1] : fin[0]) || cur;\n  out.curCard = [front]; out.curName = front.name; out.giftCards = this.V().name ? [st.stage === 'recv' ? list[0] : front] : [];\n  this._front = front;\n  out.saveCard = () => this.saveCard(); out.saveTop = st.saving ? 'SAVING' : 'SAVE';")
 rep("'varsityfantasy.com/?w=ZED8K2Q'", "'varsityfantasy.com/?w=' + (this.V().init || 'VW') + (this.V().num || '8') + 'K2Q'", 2)
+rep("if (d.link) { p.link = d.link; p.giftSent = true; }", "if (d.link) p.link = d.link;\n      if (d.sent) p.giftSent = true;")
+rep("if (this._app) { this.post({ wr: 'share' }); return; }", "if (this._app) { this.withShot(true, (b) => this.post({ wr: 'share', blob: b })); return; }")
+rep("if (this._app) { this.post({ wr: 'gift' }); return; }", "if (this._app) { this.post({ wr: 'gift', link: (this.state || {}).link || '' }); return; }")
+rep("  out.doShare = () => { const s2 = this.state || {}; if (s2.shared) return;", "  out.doShare = () => { const s2 = this.state || {}; if (s2.shared && !this._app) return;")
+rep("  out.openShare = () => this.setState({ sheet: 'share' });", "  out.openShare = () => { this.setState({ sheet: 'share' }); this.withShot(true, () => {}); };")
+rep("  out.sharePost = st.shared ? 'POSTED TO INSTAGRAM' : 'POST TO INSTAGRAM STORY';", "  out.sharePost = st.shared ? 'SHARE IT AGAIN' : 'SHARE TO MY STORY';")
+rep("as a full-screen story, tagged to Varsity.</div>", "as a full-screen picture. Pick Instagram when the share menu opens.</div>")
 
 # --- story: only the slides the player object can fill (title, season numbers, best game, cards) ---
-rep("  for (let i = 0; i < 14; i++) out['s' + i] = si === i;\n  const onGold = si === 2;\n  out.hdrInk = onGold ? 'color: #1A1406;' : '';\n  out.segs = [];\n  for (let i = 0; i < 14; i++) out.segs.push(",
-    "  const V = this.V(), ORD = V.ord;\n  [0, 3, 6, 13].forEach((k) => { out['s' + k] = ORD[si] === k; });\n  out.segs = [];\n  for (let i = 0; i < ORD.length; i++) out.segs.push(")
-rep("track: onGold ? 'background: rgba(26,20,6,0.25);' : '', style: 'width: '", "track: '', style: 'width: '")
-rep("+ '%;' + (onGold ? ' background: #1A1406;' : '') + (i === si", "+ '%;' + (i === si")
-rx(r"  out\.cYds = Math\.round\(614 \* e\);.*?out\.qMsgStyle = [^\n]*\n",
-"""  const fmt = (n) => String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',');
-  const cnt = (v) => { const m = /^(\\D*)(\\d[\\d,]*)(\\D*)$/.exec(String(v)); return m ? m[1] + fmt(Math.round(+m[2].replace(/,/g, '') * e)) + m[3] : String(v); };
-  const st3 = V.stats;
-  out.c0 = st3[0] ? cnt(st3[0].v) : ''; out.c0l = st3[0] ? st3[0].l : '';
-  out.cRest = st3.slice(1).map((t, i) => ({ v: cnt(t.v), l: t.l, d: (0.85 + 0.14 * i).toFixed(2), fs: wrFit(t.v, 100, 52, 0.5) }));
-  out.cCols = 'grid-template-columns: repeat(' + Math.max(1, st3.length - 1) + ', minmax(0, 1fr));';
-  const mq = (a) => Array(16).fill(a.join(' ')).join(' • ') + ' • ';
-  out.mq3 = mq(st3.map((t) => t.v)); 
-  const B = V.best || { head: '', big: { v: '', l: '' }, rest: [] };
-  out.mq6 = mq([B.big.v].concat(B.rest.map((t) => t.v)));
-  out.bgHead = B.head; out.bgBig = B.big.v; out.bgLabel = B.big.l;
-  out.bgBigStyle = 'font-size: ' + wrFit(B.big.v, 345, 92, 0.5) + 'px;';
-  out.bgRest = B.rest.map((t, i) => ({ v: t.v, l: t.l, d: (0.99 + 0.14 * i).toFixed(2), fs: wrFit(t.v, 330 / Math.max(1, B.rest.length), 50, 0.5) }));
-  out.bgCols = 'grid-template-columns: repeat(' + Math.max(1, B.rest.length) + ', minmax(0, 1fr));';
-""")
-rep("    const BARS = [2, 0, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 0];\n    let dur = (BARS[st.si] || 3) * bar;\n    if (st.si === 1) dur = st.qa ? (this._qaAt - this._slideStart) + 2 * bar : 8 * bar;\n    if (st.si === 13) dur = 1e9;",
-    "    const ORD = this.V().ord, BARS = { 0: 2, 3: 3, 6: 4, 13: 0 };\n    let dur = (BARS[ORD[st.si]] || 3) * bar;\n    if (st.si === ORD.length - 1) dur = 1e9;")
+rep("  for (let i = 0; i < 14; i++) out['s' + i] = si === i;\n  const onGold = si === 2;",
+    "  const V = this.V(), S = V.S, ORD = V.ord, now = ORD[si];\n  for (let i = 0; i < 14; i++) out['s' + i] = now === i;\n  const onGold = now === 2;")
+rep("  for (let i = 0; i < 14; i++) out.segs.push(", "  for (let i = 0; i < ORD.length; i++) out.segs.push(")
+rx(r"  out\.cYds = Math\.round\(614 \* e\);.*?out\.qMsgStyle = [^\n]*\n", open(os.path.join(HERE, 'slides.js')).read())
+rep("    let dur = (BARS[st.si] || 3) * bar;\n    if (st.si === 1) dur = st.qa ? (this._qaAt - this._slideStart) + 2 * bar : 8 * bar;\n    if (st.si === 13) dur = 1e9;",
+    "    const ORD = this.V().ord, k = ORD[st.si];\n    let dur = (BARS[k] || 3) * bar;\n    if (k === 1) dur = st.qa == null ? 8 * bar : this._qaAt >= this._slideStart ? (this._qaAt - this._slideStart) + 2 * bar : 3 * bar;\n    if (k === 13) dur = 1e9;")
 rep("if (st.si < 13) this.toSlide(st.si + 1); }", "if (st.si < this.V().ord.length - 1) this.toSlide(st.si + 1); }")
-rep("  this.setState({ si: i, sp: 0, paused: false, qa: null });", "  this.setState({ si: i, sp: 0, paused: false });")
-rep("  const big = { 0: 550, 2: 550, 3: 500, 4: 550, 6: 600, 9: 1450, 13: 900 };\n  if (big[i] != null) {", "  const k = this.V().ord[i], big = { 0: 550, 3: 500, 6: 600, 13: 900 };\n  if (big[k] != null) {")
-rep("navigator.vibrate(i === 2 || i === 6 || i === 13 ? [40, 30, 90] : 35)", "navigator.vibrate(k === 6 || k === 13 ? [40, 30, 90] : 35)")
+rep("  if (big[i] != null) {", "  const k = this.V().ord[i];\n  if (big[k] != null) {")
+rep("navigator.vibrate(i === 2 || i === 6 || i === 13 ? [40, 30, 90] : 35)", "navigator.vibrate(k === 2 || k === 6 || k === 13 ? [40, 30, 90] : 35)")
+rep("    }, big[i]);", "    }, big[k]);")
+rep("  out.replay = () => { this._storyAt = null;", "  out.replay = () => { if (this._next) { this._P = this._next; this._next = null; } this._storyAt = null;")
 rep("    else if (i < 13) this.toSlide(i + 1);", "    else if (i < this.V().ord.length - 1) this.toSlide(i + 1);")
 rep("this.setState({ si: 13, sp: 1, sheet: sa });", "this.setState({ si: this.V().ord.length - 1, sp: 1, sheet: sa });")
-rep("  out.swapCards = () => { this.setState({ bFront: !(this.state || {}).bFront }); try { this.sfx('hit'); } catch (e) {} };\n", "")
-rx(r"  const bf = !!st\.bFront;\n  const fr = [^\n]*\n  out\.cardA = [^\n]*\n  out\.cardB = [^\n]*\n", "")
+rep("  out.swapCards = () => { this.setState(", "  out.swapCards = () => { if (V.cards.filter((c) => c.kind === 'season').length < 2) return; this.setState(")
+# the field scene waits a little longer when the whole story is still loading (never more than 20 s)
+rep("  this._ft = setTimeout(() => { this.go('story'); }, wait * 1000);", """  const t0 = Date.now(), next = () => {
+    if (this._pend && Date.now() - t0 < 20000) { this._ft = setTimeout(next, 150); if (Date.now() - t0 > 5000 && !(this.state || {}).slow) this.setState({ slow: true }); return; }
+    if (Date.now() - t0 > wait * 1000 + 300) this._storyAt = null;
+    this.go('story');
+  };
+  this._ft = setTimeout(next, wait * 1000);""")
 
 # ---------------- template ----------------
-rx(r"\{\{ hdrInk \}\}", "", 2)
 
 # title slide
 rep('font-size: 120px; line-height: 0.9; color: #FFFFFF">OK<br>ZED.</div>', 'font-size: 120px; line-height: 0.9; color: #FFFFFF; {{ ttlStyle }}">OK<br>{{ firstUp }}.</div>')
 rep("BISHOP&#39;S #8 · WR + FREE SAFETY</div>", "{{ ttlPill }}</div>")
-# season numbers slide
-rx(r"YOUR SEASON IN NUMBERS</div>", "{{ seasonHdr }}</div>")
-rx(r"(>\{\{ cYds \}\}</div>)(<div class=\"rise\" style=\"[^\"]*\">)RECEIVING YARDS</div>(<div style=\"[^\"]*?)grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);([^\"]*\">)<div class=\"pop\" style=\"([^\"]*)\"><div style=\"([^\"]*)\">\{\{ cRec \}\}</div><div style=\"([^\"]*)\">CATCHES</div></div>.*?<div class=\"rise\" style=\"[^\"]*\">Offense\. Defense\. Did you ever actually sit down\?</div>",
-   lambda m: m.group(1).replace('cYds', 'c0') + m.group(2) + '{{ c0l }}</div>' + m.group(3) + '{{ cCols }}' + m.group(4)
-   + '<sc-for list="{{ cRest }}" as="t" hint-placeholder-count="2"><div class="pop" style="' + re.sub(r'animation-delay: [\d.]+s', 'animation-delay: {{ t.d }}s', m.group(5)) + '"><div style="' + m.group(6) + '; font-size: {{ t.fs }}px">{{ t.v }}</div><div style="' + m.group(7) + '">{{ t.l }}</div></div></sc-for></div>')
-# best game slide
-rx(r'(37-36 37-36 • )+', '{{ mq6 }}', None)
-rx(r'(614 48 8 37 • )+', '{{ mq3 }}', None)
-rx(r"OCT 2 · VS COASTAL ACADEMY</div>", "{{ bgHead }}</div>")
-rep("white-space: nowrap; color: #FFFFFF\">W 37–36</div>", "white-space: nowrap; color: #FFFFFF; {{ bgBigStyle }}\">{{ bgBig }}</div>")
-rx(r"(<div class=\"rise\" style=\"[^\"]*max-width: 320px; color: #FFFFFF\">)Won by ONE\..*?</div>(<div style=\"[^\"]*?)grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);([^\"]*\">)<div class=\"pop\" style=\"([^\"]*)\"><div style=\"([^\"]*)\">10</div><div style=\"([^\"]*)\">CATCHES</div></div>.*?<div style=\"[^\"]*\">LONG</div></div></div>",
-   lambda m: m.group(1) + '{{ bgLabel }}</div>' + m.group(2) + '{{ bgCols }}' + m.group(3)
-   + '<sc-for list="{{ bgRest }}" as="t" hint-placeholder-count="3"><div class="pop" style="' + re.sub(r'animation-delay: [\d.]+s', 'animation-delay: {{ t.d }}s', m.group(4)) + '"><div style="' + m.group(5) + '; font-size: {{ t.fs }}px">{{ t.v }}</div><div style="' + m.group(6) + '">{{ t.l }}</div></div></sc-for></div>')
-
-# finale: one card (the first), no swap
+exec(open(os.path.join(HERE, 'slides.py')).read())
+# finale: the purple card, and for a two-way player the blue defense card behind it (tap to switch)
 L = s.split('\n')
 iB = next(i for i, l in enumerate(L) if '{{ cardB }}' in l)
 iA = next(i for i, l in enumerate(L) if '{{ cardA }}' in l)
 iC = next(i for i, l in enumerate(L) if '2-WAY PLAYER' in l)
 assert iB < iA < iC and L[iC - 1] == '</div>' and 'swapCards' in L[iB - 1]
-L[iB - 1] = L[iB - 1].replace(' onClick="{{ swapCards }}"', '').replace('; cursor: pointer', '')
-L[iA] = '<sc-for list="{{ finCards }}" as="c" hint-placeholder-count="1">' + L[iA].replace('; {{ cardA }}"', '"', 1)
-L[iC - 2] = L[iC - 2] + '</sc-for>'
-del L[iB:iA]
+L[iB - 1] = L[iB - 1].replace('; cursor: pointer', '; {{ finCur }}')
+L[iB] = '<sc-for list="{{ finB }}" as="c" hint-placeholder-count="1">' + L[iB]
+L[iA - 1] += '</sc-for>'
+L[iA] = '<sc-for list="{{ finA }}" as="c" hint-placeholder-count="1">' + L[iA]
+L[iC - 2] += '</sc-for>'
 s = '\n'.join(L)
-rx(r'<div style="flex: 1; display: flex; flex-direction: column; align-items: center"><div style="font-family: Anton, sans-serif; font-size: 18px; line-height: 1; color: #FFFFFF">614</div>.*?BALL HAWK</span>\n</div>',
-   '<sc-for list="{{ c.stats }}" as="t" hint-placeholder-count="3"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; {{ t.sep }}"><div style="font-family: Anton, sans-serif; font-size: 18px; line-height: 1; color: #FFFFFF">{{ t.v }}</div><div style="font-family: \'Barlow Condensed\', sans-serif; font-weight: 700; letter-spacing: 0.24em; font-size: 7.5px; letter-spacing: 0.16em; color: rgba(255,255,255,0.65)">{{ t.l }}</div></div></sc-for>\n</div>')
+STAT = ('<sc-for list="{{ c.stats }}" as="t" hint-placeholder-count="3"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; {{ t.sep }}"><div style="font-family: Anton, sans-serif; font-size: 18px; line-height: 1; color: #FFFFFF">{{ t.v }}</div><div style="font-family: \'Barlow Condensed\', sans-serif; font-weight: 700; font-size: 7.5px; letter-spacing: 0.16em; color: rgba(255,255,255,0.65)">{{ t.l }}</div></div></sc-for>\n</div>\n')
+rx(r'<div style="flex: 1; display: flex; flex-direction: column; align-items: center"><div style="font-family: Anton, sans-serif; font-size: 18px; line-height: 1; color: #FFFFFF">(?:4|614)</div>.*?(<div style="display: flex; gap: 4px; margin-top: 6px">)\n(<span style="[^"]*">)#1 SD INT</span>.*?BALL HAWK</span>\n</div>',
+   lambda m: STAT + m.group(1) + '<sc-for list="{{ c.tags }}" as="g" hint-placeholder-count="3">' + m.group(2).replace('style="', 'style="white-space: nowrap; ') + '{{ g.t }}</span></sc-for>\n</div>', 2)
 rx(r'(<div style="display: flex; gap: 8px; width: 300px">\n<button onClick="\{\{ openShare \}\}".*?</div>\n)\1', lambda m: m.group(1))  # the design file has the share row twice
-rep("&#9670; 2026 WRAPPED &middot; HOLO &#9670;", "&#9670; 2026 WRAPPED &#9670;")
 rep("2-WAY PLAYER &middot; 2 CARDS &middot; TAP TO SWITCH</div>", "{{ finCap }}</div>")
 rep("Both added to your locker. Forever.</div>", "{{ finSub }}</div>")
+rep("YOUR 2026 SEASON CARDS</div>", "{{ finHdr }}</div>")
+rx(r'<button onClick="\{\{ noop \}\}"([^>]*)>SAVE</button>', lambda m: '<button onClick="{{ saveCard }}"' + m.group(1) + '>{{ saveTop }}</button>', 1)
+rep("HE SENT YOU HIS CARD</div>", "SENT YOU A CARD</div>")
 rx(r'(<button onClick="\{\{ openCards \}\}" class="pop" style="animation-delay: 1\.48s.*?)MORE CARDS</span>(<span [^>]*>)4 ACCOLADES</span></button>',
    lambda m: '<sc-if value="{{ hasMore }}" hint-placeholder-val="{{ true }}">' + m.group(1) + 'MORE CARDS</span>' + m.group(2) + '{{ moreSub }}</span></button></sc-if>')
 
@@ -233,14 +239,19 @@ rx(r'(<button onClick="\{\{ openCards \}\}" class="pop" style="animation-delay: 
 def bgdiv(src, w, h, alt, key, pos, n):
     rx(r'<img src="%s" width="%d" height="%d" alt="[^"]*" style="([^"]*)">' % (src, w, h),
        lambda m: '<div role="img" aria-label="%s" style="width: %dpx; height: %dpx; background: {{ %s }} no-repeat %s / contain; %s"></div>' % (alt, w, h, key, pos, m.group(1)), n)
-bgdiv(r'img/player\.png', 189, 250, '{{ c.full }}', 'c.photoBg', '50% 100%', 4)
-bgdiv(r'img/school\.webp', 230, 230, '', 'c.logoBg', '50% 50%', 4)
-bgdiv(r'img/school\.webp', 40, 40, '{{ c.school }}', 'c.logoBg', '50% 50%', 4)
-rx(r'">HORNBY</div>', '; {{ c.lastFit }}">{{ c.last }}</div>', 4)
-rx(r'letter-spacing: 0\.03em; color: #FFFFFF">ZED HORNBY</div>', 'letter-spacing: 0.03em; color: #FFFFFF; white-space: nowrap; {{ c.nameFit }}">{{ c.full }}</div>', 4)
-rx(r'color: #E9D49A">BISHOP&#39;S &middot; THE BALL HAWK</div>', 'color: #E9D49A; white-space: nowrap; {{ c.lineFit }}">{{ c.line }}</div>', 4)
-rx(r'drop-shadow\(0 2px 4px rgba\(0,0,0,0\.5\)\)">86</div>', 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))">{{ c.num }}</div>', 4)
-rx(r'(<span style="[^"]*">)WR</span><span style="[^"]*">SO</span>', lambda m: m.group(1) + '{{ c.pos }}</span>', 4)
+rx(r'<img src="img/player\.png" width="189" height="250" alt="[^"]*" style="([^"]*)">', lambda m: '<div role="img" aria-label="{{ c.full }}" style="width: 189px; height: 250px; %s"><div style="width: 189px; height: 250px; {{ c.photoCss }}"></div></div>' % m.group(1), 5)
+rx(r'-webkit-mask-image: url\(img/player\.png\);[^"]*"', '{{ c.shine }}"', 2)
+bgdiv(r'img/school\.webp', 230, 230, '', 'c.logoBg', '50% 50%', 5)
+bgdiv(r'img/school\.webp', 40, 40, '{{ c.school }}', 'c.logoBg', '50% 50%', 5)
+rx(r'">HORNBY</div>', '; {{ c.lastFit }}">{{ c.last }}</div>', 5)
+rx(r'letter-spacing: 0\.03em; color: #FFFFFF">ZED HORNBY</div>', 'letter-spacing: 0.03em; color: #FFFFFF; white-space: nowrap; {{ c.nameFit }}">{{ c.full }}</div>', 5)
+rx(r'color: #E9D49A">BISHOP&#39;S &middot; (?:THE BALL HAWK|DEFENSE)</div>', 'color: #E9D49A; white-space: nowrap; {{ c.lineFit }}">{{ c.line }}</div>', 5)
+rx(r'drop-shadow\(0 2px 4px rgba\(0,0,0,0\.5\)\)">8[46]</div>', 'drop-shadow(0 2px 4px rgba(0,0,0,0.5)); {{ c.bigFit }}">{{ c.big }}</div>', 5)
+rep('letter-spacing: 0.06em; color: {{ c.ribbonInk }}">{{ c.title }}</div>', 'letter-spacing: 0.06em; white-space: nowrap; color: {{ c.ribbonInk }}; {{ c.titleFit }}">{{ c.title }}</div>', 3)
+rep('letter-spacing: 0.12em; color: #E9D49A">{{ c.why }}</div>', 'letter-spacing: 0.08em; color: #E9D49A; {{ c.whyFit }}">{{ c.why }}</div>', 3)
+rx(r'(<span style="[^"]*">)(?:WR|FS)</span>(<span style="[^"]*">)SO</span>', lambda m: m.group(1) + '{{ c.pos }}</span>' + m.group(2) + '{{ c.grade }}</span>', 5)
+# the label sits on the jersey's sleeve, so it needs a dark edge to stay readable on yellow and white jerseys
+rx(r'<div style="display: flex; align-items: baseline; gap: 5px">(?=<span style="[^"]*">\{\{ c\.pos \}\})', lambda m: '<div style="display: flex; align-items: baseline; gap: 5px; text-shadow: 0 1px 3px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.8)">', 5)
 
 # gift screen + header + field + wall + position / school slams
 rep(">A GIFT FROM ZED HORNBY</div>", ">A GIFT FROM {{ fullName }}</div>")
@@ -252,8 +263,8 @@ rep("text-align: center\">WIDE<br>RECEIVER</div>", "text-align: center; {{ posFi
 rep("text-align: center\">BISHOP&#39;S</div>", "text-align: center; {{ schFit }}\">{{ schoolName }}</div>")
 rep("color: transparent\">WIDE RECEIVER</div>", "color: transparent\">{{ posName }}</div>", 2)
 rep("color: #FFFFFF\">BISHOP&#39;S</div>", "color: #FFFFFF\">{{ schoolName }}</div>")
-rep(">CLASS OF</div>", ">NUMBER</div>")
-rep("color: transparent\">2029</div>", "color: transparent\">{{ numTxt }}</div>")
+rep(">CLASS OF</div>", ">{{ clsTop }}</div>")
+rep("color: transparent\">2029</div>", "color: transparent\">{{ clsTxt }}</div>")
 
 # jersey: the art is blank (blank_jerseys.py); the player's own school / name / number are printed live on it
 def jtxt(top_n, top_t, glow):
@@ -266,15 +277,15 @@ def face(src_tag, alt, nameKey, numTop, nameTop, glow):
     inner = ('<div style="%stop: %spx; letter-spacing: 0.08em; {{ %sStyle }}">{{ %s }}</div>' % (jtxt(0, 0, glow), nameTop, nameKey, nameKey)
              + '<div style="%stop: %spx; {{ jNumStyle }}">{{ jNum }}</div>' % (jtxt(0, 0, glow), numTop))
     return src_tag + '\n' + wrap + inner + '</div>'
-for face_k, nk, nameTop in (('front', 'jNameF', 88.7), ('back', 'jNameB', 88.7)):
+for face_k, nk, nameTop in (('front', 'jNameF', 86), ('back', 'jNameB', 86)):
     old = '<img src="img/jersey-%s.webp" width="300" height="300" alt="Zed Hornby\'s Bishop\'s jersey, %s, %s" style="position: absolute; left: -10px; top: -6px; display: block">' % (
         face_k, face_k, 'number 8' if face_k == 'front' else 'HORNBY 8')
     new = '<img src="img/jersey-%s.webp" width="300" height="300" alt="{{ fullName }} jersey, %s" style="position: absolute; left: -10px; top: -6px; display: block">' % (face_k, face_k)
-    rep(old, face(new, '', nk, 138.5, nameTop, False))
+    rep(old, face(new, '', nk, 146, nameTop, False))
 for face_k, nk in (('front', 'jNameF'), ('back', 'jNameB')):
     old = '<img src="img/glow-%s.png" width="300" height="300" alt="" style="position: absolute; left: -10px; top: -6px; display: block; {{ glowStyle }}">' % face_k
     wrap = '<div style="position: absolute; left: 0; top: 0; width: 280px; height: 320px; pointer-events: none; {{ glowStyle }}">'
-    inner = ('<div style="%stop: 88.7px; letter-spacing: 0.08em; {{ %sStyle }}">{{ %s }}</div><div style="%stop: 138.5px; {{ jNumStyle }}">{{ jNum }}</div>' % (jtxt(0, 0, True), nk, nk, jtxt(0, 0, True)))
+    inner = ('<div style="%stop: 86px; letter-spacing: 0.08em; {{ %sStyle }}">{{ %s }}</div><div style="%stop: 146px; {{ jNumStyle }}">{{ jNum }}</div>' % (jtxt(0, 0, True), nk, nk, jtxt(0, 0, True)))
     rep(old, wrap + inner + '</div>')
 
 # loading state (app mode, before the player arrives): plain black, never a sample player
@@ -283,8 +294,7 @@ rep("</sc-if>\n</div>\n</x-dc>", "</sc-if>\n<div style=\"position: absolute; lef
 # ---------------- step 3: locked pack (owner, Dec 21) ----------------
 # Anyone in the football app can open the pack; it only tears for a claimed player. The app sends {wr:'player', p (or null), lock:true};
 # the hint becomes CLAIM YOUR PROFILE TO UNLOCK with a button that asks the app to open profile setup ({wr:'unlock'}).
-rep("if (d && d.wr === 'player' && d.p) { this._P = d.p; this._got = true;",
-    "if (d && d.wr === 'player' && (d.p || d.lock)) { if (d.p) this._P = d.p; this._lock = !!d.lock; this._got = true;")
+rep("if (d && d.wr === 'player' && d.p) { this.gotPlayer(d);", "if (d && d.wr === 'player' && (d.p || d.lock || d.gift)) { this.gotPlayer(d);")
 rep("      if (st.torn) return;\n      const r = e.currentTarget.getBoundingClientRect();",
     "      if (st.torn) return;\n      if (this._lock) { this.setState({ lockNudge: Date.now() }); return; }\n      const r = e.currentTarget.getBoundingClientRect();")
 rep("letter-spacing: 0.3em; color: #E9D49A\">SWIPE ACROSS THE TOP TO TEAR<svg",
@@ -294,19 +304,43 @@ rep("color: #9C927A\">CLAIM YOUR PROFILE TO UNLOCK</div>\n</div>\n",
     "<div style=\"position: absolute; left: 0; right: 0; top: 646px; justify-content: center; {{ lockStyle }}\">"
     "<button type=\"button\" onClick=\"{{ goClaim }}\" style=\"appearance: none; border: 0; cursor: pointer; padding: 13px 26px; border-radius: 999px; "
     "background: linear-gradient(180deg, #F3DA8C, #C99A2E); color: #14110A; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; "
-    "letter-spacing: 0.18em; box-shadow: 0 8px 22px rgba(201,154,46,0.35)\">CLAIM MY PROFILE</button></div>\n")
+    "letter-spacing: 0.18em; box-shadow: 0 8px 22px rgba(201,154,46,0.35)\">{{ lockBtn }}</button></div>\n")
 rep("  out.recvHdr = this._app ?",
     "  const lk = !!this._lock;\n"
     "  out.hint1Style = lk ? 'display: none;' : '';\n"
-    "  out.hint2 = lk ? 'CLAIM YOUR PROFILE TO UNLOCK' : (this._app ? 'YOUR 2026 SEASON IS INSIDE' : 'CLAIM YOUR PROFILE TO UNLOCK');\n"
+    "  const LK = { load: ['YOUR STATS DID NOT LOAD', 'TRY AGAIN'], stats: ['NO 2026 GAME STATS FOR YOU YET', 'CHECK MY PROFILE'], fan: ['WRAPPED IS FOR PLAYERS', 'I AM A PLAYER'] }[this._why] || ['CLAIM YOUR PROFILE TO UNLOCK', 'CLAIM MY PROFILE'];\n"
+    "  out.lockBtn = LK[1];\n"
+    "  out.hint2 = lk ? LK[0] : (this._app ? 'YOUR 2026 SEASON IS INSIDE' : 'CLAIM YOUR PROFILE TO UNLOCK');\n"
     "  out.hint2Style = lk ? 'font-size: 15px; font-weight: 700; letter-spacing: 0.22em; color: #E9D49A;' : '';\n"
     "  out.lockStyle = lk && !st.torn ? 'display: flex;' : 'display: none;';\n"
-    "  out.goClaim = () => this.post({ wr: 'unlock' });\n"
+    "  out.goClaim = () => { if (this._why === 'load') { this._got = false; this._lock = false; this.setState({ pv: Date.now() }); this.post({ wr: 'ready', retry: 1 }); return; } this.post({ wr: 'unlock' }); };\n"
     "  out.recvHdr = this._app ?")
 
 rep("      document.body.style.overflow = 'hidden';", "      document.body.style.overflow = 'hidden';\n      document.body.style.userSelect = 'none'; document.body.style.webkitUserSelect = 'none';")
 
 # no leftovers of the sample
+T_ = re.sub(r'<style>.*?</style>', '', s[:s.index('<script type="text/x-dc"')], flags=re.S)
+left = [t for t in re.findall(r'>([^<>{}]*[A-Za-z0-9][^<>{}]*)<', T_) if re.search(r'\d|MAYE|PFISTER|CALIFORNIA|NEVADA|SAN DIEGO|HAWK|INTERCEPT|RECEIV', t) and 'cashed out' not in t]
+assert all(re.search(r'^\+100$|2026 (?:SEASON|WRAPPED)|^1/1$|^NO\. 0001$|DOOR|2 CHAINZ|RAGS', t) for t in left), left
+# v1239 (owner, Dec 21): the three songs that have a file, a clearer sound before the drop, and sound with the iPhone's silent switch on
+for k in range(6):
+    rx(r'<button onClick="\{\{ pick%d \}\}".*?</button>\n' % k, '', 1)
+for k, d in ((6, '0.90'), (7, '1.02'), (8, '1.14')):
+    rx(r'(<button onClick="\{\{ pick%d \}\}" class="pop" style="animation-delay: )[\d.]+s' % k, lambda m: m.group(1) + d + 's', 1)
+rep("this.setLp(380 + 320 * w, 0.2)", "this.setLp(2200 + 1200 * w, 0.2)")
+rep("dk ? 0.03 : 0.7", "dk ? 0.25 : 0.7")
+rep("lp.type = 'lowpass'; lp.frequency.value = 380;", "lp.type = 'lowpass'; lp.frequency.value = 2200;")
+rep("this.setLp(320 + dmg * 800, 0.1)", "this.setLp(2200 + dmg * 3000, 0.1)")
+rep("this.setLp(1100, 0.1)", "this.setLp(8000, 0.1)")
+rep("audioInit() {\n", "audioInit() {\n  // iPhone silent switch mutes Web Audio unless the page asks for playback (iOS 16.4+)\n  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}\n")
+
+# the fonts come with the app instead of from Google
+rx(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\n<link href="https://fonts\.googleapis\.com[^>]*>', '<style>' + ''.join(
+    "@font-face{font-family:'%s';font-style:normal;font-weight:%d;font-display:block;src:url(%s) format('woff2')}" % f for f in (
+        ('Anton', 400, 'fonts/anton-latin-400-normal.woff2'), ('Barlow Condensed', 500, 'fonts/barlow-condensed-latin-500-normal.woff2'),
+        ('Barlow Condensed', 600, '../fonts/barlow-condensed-latin-600-normal.woff2'), ('Barlow Condensed', 700, '../fonts/barlow-condensed-latin-700-normal.woff2'))) + '</style>')
+rep("cardList() {", open(os.path.join(HERE, 'shot.js')).read() + "cardList() {")
+
 assert not re.search(r'Zed|HORNBY|Hornby|BISHOP|Bishop', s[:s.index('<script type="text/x-dc"')]), re.findall(r'.{30}(?:Zed|HORNBY|Hornby|BISHOP|Bishop).{30}', s[:s.index('<script type="text/x-dc"')])[:5]
 
 open(os.path.join(HERE, '..', '..', 'wrapped', 'index.html'), 'w').write(s)

@@ -12,22 +12,31 @@ function wrIx(){
   _wrRev=_rev;return _wrX={by,ok,n,win};
 }
 function wrBonus(u){try{const x=wrIx();return(wrRec(u).s?WR_SHARE:0)+(x.ok[u]?WR_GIFT:0)+WR_GIFT*(x.n[u]||0)}catch(_){return 0}}
-/* Eligible = live account, football player profile, claimed (claimOf: the profile matches a box-score player) and has Wrapped data (owner, Dec 21: claimed is enough, no photo needed).
-   Everyone else in the football app still sees the banner and the pack, locked; the pack's button opens profile setup (openGate) to claim. */
+/* Eligible = live account, football player profile, claimed (plFind: the profile matches a box-score player of his own section) and has a 2026 game line (owner, Dec 21: claimed is enough, no photo needed).
+   Everyone else in the football app still sees the banner and the pack, locked; the pack's button opens profile setup (openGate) to claim.
+   A player outside San Diego can only be matched once his section's file is loaded (up to 1 MB), so the banner never loads it: until then the state is 'wait', and opening the pack loads it. */
 /* Owner (Dec 21): Ari Borkar's admin account opens Wrapped with no claim needed (his own card if his profile matches a player, else the Zed Hornby sample). Only that account: server admin flag + his name or email. */
 function wrAri(){try{if(ME.mode!=='live'||!ME.uid||!ME.admin||FG_SPORT!=='fb')return null;const p=myProfile()||{};
   if(!/ari\s*borkar/i.test(p.name||'')&&!/borkar/i.test(ME.email||''))return null;
-  const own=p.role==='player'&&wrData(p);if(own)return {ok:true,p};const z={role:'player',sport:'fb',name:'Zed Hornby',school:"Bishop's"};return wrData(z)?{ok:true,p:z}:null}catch(_){return null}}
+  const own=p.role==='player'&&wrSides(p);if(own)return {ok:true,p};const z={role:'player',sport:'fb',sec:HOME_SEC,name:'Zed Hornby',school:"Bishop's"};return wrSides(z)?{ok:true,p:z}:null}catch(_){return null}}
+/* {ok, p} or {ok:false, why}: 'wait' (section not loaded yet), 'maybe' (San Diego: not in stats.js, the section file is checked when he opens the pack), 'load' (it could not be loaded), 'claim', 'stats' (claimed, no game line this season), 'fan' */
 function wrElig(){
-  try{const a=wrAri();if(a)return a;const p=myProfile();if(ME.mode!=='live'||!ME.uid||!p||p.role!=='player'||FG_SPORT!=='fb'||(p.sport||'fb')!=='fb'||claimOf(p)!=='yes')return {ok:false};
-    return typeof wrData==='function'&&wrData(p)?{ok:true,p}:{ok:false}}catch(_){return {ok:false}}
+  try{const a=wrAri();if(a)return a;const p=myProfile();if(ME.mode!=='live'||!ME.uid||FG_SPORT!=='fb')return {ok:false,why:'claim'};if(!p)return {ok:false,why:'claim'};if(p.role!=='player')return {ok:false,why:p.role==='fan'?'fan':'claim'};if((p.sport||'fb')!=='fb')return {ok:false,why:'claim'};
+    const sc=prSec(p);if(sc!==HOME_SEC&&!SECP[sc])return {ok:false,why:SBR.err['wk:'+sc]||SBR.err.idx||(SBR.idx&&SBR.idx.sections&&_wrIdx&&!SECTIONS[sc])?'load':'wait',p};
+    if(sc!==HOME_SEC&&SECP[sc].tot)return {ok:false,why:'load',p};
+    if(wrSides(p))return {ok:true,p};if(sc===HOME_SEC&&!_wrSD)return {ok:false,why:'maybe',p};return {ok:false,why:plFind(p)||sc===HOME_SEC&&wrSDFind(p)?'stats':'claim',p}}catch(_){return {ok:false,why:'claim'}}
 }
+/* load what is needed to answer for one profile: the national section list, then his section's players. Resolves when wrSides() can answer, or when loading failed */
+let _wrIdx=false;
+async function wrLoad(p,again){const sc=prSec(p);if(!p)return;if(sc===HOME_SEC){if(!wrSides(p))await wrSD();return}if(SECP[sc])return;
+  if(again){delete SBR.err['wk:'+sc];delete SBR.err.idx}
+  if(!SECTIONS[sc]){sbIdx();await wrTil(()=>SECTIONS[sc]||SBR.err.idx,15000);if(!SECTIONS[sc]){_wrIdx=true;return}}
+  secPl(sc);await wrTil(()=>SECP[sc]||SBR.err['wk:'+sc],30000)}
 const wrOn=()=>wrElig().ok;
 const wrLockOn=()=>{try{return ME.mode==='live'&&!!ME.uid&&FG_SPORT==='fb'}catch(_){return false}};
-function wrPrev(){try{const p=myProfile();return p&&p.role==='player'&&typeof wrData==='function'?wrData(p)||null:null}catch(_){return null}}
 /* Owner (Dec 21): one big Wrapped banner at the top of every screen in the football app (replaces the small Me-tab card). */
 function wrBanner(){if(!cfgOn('wrapped'))return '';
-  const e=wrElig(),ok=e.ok;if(!ok&&!wrLockOn())return '';
+  const e=wrElig(),ok=e.ok||e.why==='wait'||e.why==='load';if(!ok&&!wrLockOn())return '';
   return `<button type="button" class="wrt${ok?'':' wrt-lk'}" data-act="wrOpen" aria-label="${ok?'Open your 2026 Wrapped':'Your 2026 Wrapped: claim your player profile to open it'}">`+
     `<span class="wrt-beam" aria-hidden="true"></span><span class="wrt-pk" aria-hidden="true"><i></i><b>W</b><i></i></span>`+
     `<span class="wrt-t"><span class="wrt-k">2026 season</span><b class="wrt-h">Wrapped</b>`+
@@ -40,40 +49,61 @@ function wrTop(){try{let el=document.getElementById('wrTop');const h=wrBanner();
 /* /?w=me (the Wrapped email): opens the signed-in player's OWN Wrapped. One link for everyone: it holds no account or token, so a forwarded email opens the reader's own. Kept through login, then used once. */
 (()=>{try{const q=new URLSearchParams(location.search);if(q.get('w')!=='me')return;localStorage.setItem('vs-wr-me','1');q.delete('w');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash)}catch(_){}})();
 (()=>{try{const w=new URLSearchParams(location.search).get('w');if(w&&/^[0-9a-f]{8}-[0-9a-z]{3}$/.test(w))localStorage.setItem('vs-wr',w)}catch(_){}})();
-let _wrF=null,_wrLk=false;
+let _wrF=null,_wrLk=false,_wrCd='';
+/* links always point at the website: inside the iPhone app location.origin is the app's own address, which nobody else can open */
+const wrSite=()=>WEB_HOME;
 function wrSend(m){try{_wrF&&_wrF.contentWindow.postMessage(Object.assign({wr:'state'},m),location.origin)}catch(_){}}
-function wrClose(){const o=document.getElementById('wr-o');if(o)o.remove();_wrF=null;try{render()}catch(_){}}
+function wrPlayer(m){try{_wrF&&_wrF.contentWindow.postMessage(Object.assign({wr:'player',p:null},m),location.origin)}catch(_){}}
+function wrClose(){const o=document.getElementById('wr-o');if(o)o.remove();document.documentElement.classList.remove('wr-on');_wrF=null;try{render()}catch(_){}}
 function wrOpen(code){
-  const lock=!code&&!wrElig().ok;if(lock&&!wrLockOn())return;
-  wrClose();_wrLk=lock;const o=document.createElement('div');o.id='wr-o';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Season Wrapped');
-  const q='?app=1&b='+bank(ME.uid)+'&sh='+(wrRec(ME.uid).s?1:0)+(code?'&mode=recv&w='+encodeURIComponent(code):'')+(lock?'&lock=1':'');
-  o.innerHTML=`<iframe title="Season Wrapped" src="wrapped/index.html${q}" allow="autoplay"></iframe><button type="button" class="wr-x" aria-label="Close">&times;</button>`;
-  document.body.appendChild(o);_wrF=o.querySelector('iframe');o.querySelector('.wr-x').onclick=wrClose;
+  if(!code&&!wrOn()&&!wrLockOn())return;
+  wrClose();_wrCd=code||'';const o=document.createElement('div');o.id='wr-o';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Season Wrapped');
+  const q='?app=1&b='+bank(ME.uid)+'&sh='+(wrRec(ME.uid).s?1:0)+(code?'&mode=recv&w='+encodeURIComponent(code):'');
+  o.innerHTML=`<iframe title="Season Wrapped" src="wrapped/index.html${q}" allow="autoplay; web-share; clipboard-write; accelerometer; gyroscope"></iframe><button type="button" class="wr-x" aria-label="Close">&times;</button>`;
+  document.body.appendChild(o);document.documentElement.classList.add('wr-on');_wrF=o.querySelector('iframe');o.querySelector('.wr-x').onclick=wrClose;
 }
+/* the page is ready: answer with the player. First what is known at once, then (a moment later, while he opens the pack) his whole story */
+async function wrReady(again){
+  const F=_wrF,still=()=>_wrF===F;
+  if(_wrCd){const by=wrIx().by[_wrCd],p=by&&S.profiles&&S.profiles[by];if(p)await wrLoad(p,again);if(!still())return;   /* a gift shows the SENDER's card */
+    const d=p&&wrData(p);wrPlayer({p:d||null,gift:1});if(!d)return;const f=await wrFull(p);if(f&&still())wrPlayer({p:f,gift:1});return}
+  let e=wrElig();if(!e.ok&&e.p&&(e.why==='wait'||e.why==='maybe'||(again&&e.why==='load'))){await wrLoad(e.p,again);if(!still())return;e=wrElig();if(!e.ok&&(e.why==='wait'||e.why==='maybe'))e.why='load'}
+  if(!e.ok){_wrLk=true;const p=myProfile();wrPlayer({lock:true,why:e.why,p:p&&p.name&&p.school?{name:p.name,school:p.school,num:'',pos:p.pos||'',posGroup:p.pos||'ATH',cards:[],story:{},logo:wrLogoUrl(prSec(p),p.school)}:null});return}
+  _wrLk=false;const b=wrData(e.p);if(!b){wrPlayer({lock:true,why:'stats'});return}
+  wrPlayer({p:b});let f=null;try{f=await wrFull(e.p)}catch(_){}if(still())wrPlayer({p:f||Object.assign({},b,{full:1})})}
 function wrPut(patch){const w=wrRec(ME.uid);const nw=Object.assign({},w,patch);if(patch.g)nw.g=Object.assign({},w.g,patch.g);
-  S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{wr:nw});_rev++;return upsert('picks/'+ME.uid,{wr:patch})}
-function wrText(url){return `${(myProfile()||{}).name||'My'}${(myProfile()||{}).name?'\'s':''} 2026 Wrapped card on Varsity, the free fantasy game for high school sports: ${url}`}
-function wrShareOut(title,text,url){return navigator.share?navigator.share({title,text,url}):Promise.reject(0)}
+  S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{wr:nw});_rev++;return upsert('picks/'+ME.uid,{wr:patch}).catch(e=>{S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{wr:w});_rev++;throw e})}   /* not saved: take it back, so no tokens or link that only this phone knows about */
+const wrMe=()=>(wrAri()&&wrElig().p||myProfile()||{}).name||'';
+function wrText(url){const n=wrMe();return `${n?n+'\'s':'My'} 2026 Wrapped card on Varsity, the free fantasy game for high school sports: ${url}`}
+const wrFile=(b,n)=>{try{return b?new File([b],n||'varsity-wrapped.png',{type:'image/png'}):null}catch(_){return null}};
+/* true = shared, false = the person closed the share menu, null = this device cannot share */
+async function wrShareOut(o,file){if(!navigator.share)return null;const f=file&&navigator.canShare&&navigator.canShare({files:[file]})?Object.assign({},o,{files:[file]}):o;
+  try{await navigator.share(f);return true}catch(e){if(e&&(e.name==='AbortError'))return false;if(f!==o&&e&&e.name!=='NotAllowedError'){try{await navigator.share(o);return true}catch(_){}}return e&&e.name==='NotAllowedError'?null:false}}
+const wrCopy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(a);a.select();const y=document.execCommand('copy');a.remove();return y}catch(_){return false}}};
+function wrDown(b,n){const l=document.createElement('a'),u=URL.createObjectURL(b);l.href=u;l.download=n;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 window.addEventListener('message',async e=>{
   if(e.origin!==location.origin||!_wrF||e.source!==_wrF.contentWindow)return;const d=e.data;if(!d||typeof d!=='object'||!d.wr)return;
   try{
     if(d.wr==='close'){wrClose();return}
-    if(d.wr==='ready'){const e=wrElig();_wrF.contentWindow.postMessage(e.ok?{wr:'player',p:wrData(e.p)}:_wrLk?{wr:'player',p:wrPrev(),lock:true}:{wr:'player',p:null},location.origin);return}
+    if(d.wr==='ready'){await wrReady(!!d.retry);return}
     if(d.wr==='unlock'){wrClose();try{openGate()}catch(_){}return}
     if(ME.mode!=='live'){if(d.wr==='claim')wrSend({claim:'login'});else say('Sign in to use this.');return}
-    if((d.wr==='share'||d.wr==='gift')&&!wrElig().ok){say('Claim your player profile to unlock Wrapped.');return}
-    if(d.wr==='share'){
-      if(!navigator.share){say('Sharing is not available on this device.');return}
-      try{await wrShareOut(((myProfile()||{}).name||'My')+' 2026 Wrapped',wrText(location.origin+'/'),location.origin+'/')}catch(_){return}
-      if(!wrRec(ME.uid).s){await wrPut({s:NOW()});say(`+${WR_SHARE.toLocaleString()} tokens for sharing`)}
+    if((d.wr==='share'||d.wr==='gift'||d.wr==='save')&&!wrOn()){say('Claim your player profile to unlock Wrapped.');return}
+    if(d.wr==='save'){if(!(d.blob instanceof Blob)){say('That picture did not work. Try again.');return}cardPreview(d.blob,d.name||'varsity-wrapped.png','Varsity Wrapped card');return}
+    if(d.wr==='share'){const url=wrSite(),file=wrFile(d.blob instanceof Blob?d.blob:null),ok=await wrShareOut({title:(wrMe()||'My')+' 2026 Wrapped',text:wrText(url)},file);
+      if(ok===false)return;
+      if(ok===null){const c=await wrCopy(wrText(url));if(d.blob instanceof Blob)wrDown(d.blob,'varsity-wrapped.png');say(d.blob?(c?'Picture saved and link copied. Post it from your phone for the tokens.':'Picture saved. Post it from your phone for the tokens.'):c?'Link copied':'Sharing is not available here.');return}
+      if(!wrRec(ME.uid).s){try{await wrPut({s:NOW()});say(`+${WR_SHARE.toLocaleString()} tokens for sharing`)}catch(_){say('Shared, but your tokens did not save. Share again to get them.');return}}
       wrSend({shared:1,bal:bank(ME.uid)});return}
     if(d.wr==='gift'){
-      const w=wrRec(ME.uid);if(Object.keys(w.g||{}).length>=WR_SENT_MAX){say('That is a lot of gifts. Wait for your friends to open them.');return}
-      const code=refCode(ME.uid)+'-'+Math.random().toString(36).slice(2,5).padEnd(3,'x'),url=location.origin+'/?w='+code;
-      await wrPut({g:{[code]:NOW()}});wrSend({link:url});
-      const t=`I sent you my Varsity Wrapped card. Open it and we each get ${WR_GIFT.toLocaleString()} tokens: ${url}`;
-      try{await wrShareOut('A gift from '+((myProfile()||{}).name||'a friend'),t,url)}catch(_){try{await navigator.clipboard.writeText(url);say('Link copied')}catch(_){}}
-      return}
+      const w=wrRec(ME.uid),had=/[?&]w=([0-9a-f]{8}-[0-9a-z]{3})$/.exec(String(d.link||'')),again=!!(had&&(w.g||{})[had[1]]);
+      if(!again&&Object.keys(w.g||{}).length>=WR_SENT_MAX){say('That is a lot of gifts. Wait for your friends to open them.');return}
+      const code=again?had[1]:refCode(ME.uid)+'-'+Math.random().toString(36).slice(2,5).padEnd(3,'x'),url=wrSite()+'?w='+code;
+      const put=again?Promise.resolve():wrPut({g:{[code]:NOW()}});put.catch(()=>{});   /* the share menu must open straight from the tap, so the save runs beside it */
+      const ok=await wrShareOut({title:'A gift from '+(wrMe()||'a friend'),text:`I sent you my Varsity Wrapped card. Open it and we each get ${WR_GIFT.toLocaleString()} tokens: ${url}`});
+      try{await put}catch(_){say('That link did not save. Tap send again for a new one.');return}
+      if(ok===null){const c=await wrCopy(url);say(c?'Link copied. Paste it in a message.':'Your link is ready to copy.')}
+      wrSend({link:url,sent:ok===false?0:1});return}
     if(d.wr==='claim'){
       const code=String(d.code||'').toLowerCase(),x=wrIx(),by=x.by[code];
       if(!by){wrSend({claim:'bad'});return}

@@ -57,7 +57,7 @@ classes: .fz* (145), .mast* (31), .hdr* (20), .fzp* (9), .tp* (6), .fzr* (6), .l
 ## css/17-stats-tab.css (36 KB)
 classes: .t2* (324), .t2c* (64), .pwk* (20), .hb* (15), .bw* (13), .lg* (11), .ou* (10), .tkp* (10), .ft* (9), .hd* (7), .tkb* (7), .tkr* (7), .pos* (6), .tm* (5)
 
-## css/18-me-tab.css (51 KB)
+## css/18-me-tab.css (52 KB)
 classes: .me5* (116), .lg5* (78), .lg* (58), .wkc* (49), .t2* (37), .avb* (26), .lad* (23), .bxs* (21), .btn* (19), .wrt* (18), .chip* (17), .mdc* (17), .card* (15), .tm* (14)
 
 ## css/19-minigames-shop-polish.css (34 KB)
@@ -70,16 +70,16 @@ __introScene
 ## js/01-core-logos-sections.js (32 KB)
 $, esc, cfgOn, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALIAS, SCH_PL, SECLOGO, secLogos, logoSec, logoFor, secCol, _chK, champOf, CH, slogo, _pwRim, av, FILTERS, FLABEL, posMatch, posK, pb, NOW, WEEKS, PTS, KEYS, ypc, BEST_L, KM, LABEL, FIELDS, POSITIONS, POS_ALL, POS_MAP, POS_PICK, posOptions, blank, S0, pts, sum, same, line, SD_SCHOOLS, SECTIONS, HOME_SEC, STATES, ST_NAMES, secSt, stHas, curSt, stSecs, allSec, secAdd, secOfSchool, secOfProfile, secLive, secOfPlayer, lgSec, areaMulti, lgArea, areaSecs, areaStNm, areaNm, _arP, areaLeft, areaPool, areaAll, lgPool, secSel, newSec, areaSel, areaOpts, areaNote, areaSync, SEC_SCH, secSchools, mySec, secFirst, flyLoad, flyGo, usMapLoad, usMapHTML, stGo, stBadge, secMapLoad
 
-## js/02-section-map-schools.js (33 KB)
+## js/02-section-map-schools.js (34 KB)
 _every player in the country: San Diego plus each section loaded so far_
-secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avIds, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad, AL_TILES, areaLoad
+secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, _nmFT, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avIds, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad, AL_TILES, areaLoad
 
-## js/03-auth-setup.js (43 KB)
+## js/03-auth-setup.js (44 KB)
 secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, IN_APP, NOBET, WEB_HOME, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admTO, admFn, admReady, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName, photoCrop, nmPhoto, phView, phNeed, phCard, phMaybe, phClose, phSave
 
-## js/04-landing-tutorial-state.js (33 KB)
+## js/04-landing-tutorial-state.js (34 KB)
 _v497 (owner): after login the Players, Stats and Games pages open on the section of the team you picked_
-secLand, landGo, REDO, PROFILE_FIX, profileFix, redoCheck, setupCheck, landCheck, champPop, champShow, TUT_V, TUT, tutSvg, tutSteps, tpTutSteps, tpTutMaybe, tpPromoMaybe, tutNeed, tutMaybe, tutOpen, tutGo, tutDraw, tutKey, tutClose, signOut, DB, VA, ME, S, UI, _rev, CURW, CALW, myProfile, canDesk, nm, wq, wr, PLAY_K, playHook, vaBlock, upsert, setDoc, delDoc, effGames, _nsR, mgOk, _pl, nmNorm, nmKey, nmLev, _mpS, mpFind, mpMatch, _ciS, claimIdx, claimOf, _vrS, verOf, VCK_SVG, VCK, phRing, photoOk, players, _goneP, cardAlias, pByKey, scoped, agg
+secLand, landGo, REDO, PROFILE_FIX, profileFix, redoCheck, setupCheck, landCheck, champPop, champShow, TUT_V, TUT, tutSvg, tutSteps, tpTutSteps, tpTutMaybe, tpPromoMaybe, tutNeed, tutMaybe, tutOpen, tutGo, tutDraw, tutKey, tutClose, signOut, DB, VA, ME, S, UI, _rev, CURW, CALW, myProfile, canDesk, nm, wq, wr, PLAY_K, playHook, vaBlock, upsert, setDoc, delDoc, effGames, _nsR, mgOk, _pl, nmNorm, nmKey, nmLev, _mpS, mpFind, prSec, secPlFind, plFind, mpMatch, _ciS, claimIdx, claimOf, _vrS, verOf, VCK_SVG, VCK, phRing, photoOk, players, _goneP, cardAlias, pByKey, scoped, agg
 
 ## js/05-roster-leagues-trades.js (41 KB)
 metric, lastAgg, bestG, gamesP, pgAgg, aggR, trend, SLOTS_DRAFT, slotOk, ROSTER_V, ROSTER_DEFAULT, ROSTER_OLD, ROSTER_SLOTS_DRAFT, ROSTER_LEGACY, ROSTER_ORDER, ROSTER_DEF, ROSTER_MAX, rosterUp, rosterSize0, cleanRoster, _rosterCache, slotsFromRoster, rosterText, rosterCount, rosterPickerHTML, readRoster, slotsOf, draftRounds, luMig, autoVal, AF_DAY, _afS, afSched, afOldKeys, _afK, afLeague, afSaved, afFill, slotsFor, SLOTS, trTeam, lhTop, TR_DAY, trW0, trIn, applyTrades, lineupRaw, lineupOf0, lineupOf, lineupHist, lineupAt, _ptF, ptWall, ptMs, ptDay, koHM, _ko, koIdx, koWeek, koPast, statsIn, LOCK_MSG, LOCK_IC, WV_DAY, wvNext, wvWhen, wvOn, wvDoc, _wvW0, wvW0, _wvP, wvPrio0, _wvR, wvRuns, wvApply, wvUntil, saveLineup, k_in, slotPts, lineupProj, lgPTS, lgPts, lineupWeek, pairings, W1, startWeek, records, myGroups, myFGroups, curGroup, parseCSV, csvRecords, matchRows, CSV_TEMPLATE, pendingItems, hasApproved, mySubmissions, fgRanks, memberSets, computeNotes
@@ -156,13 +156,17 @@ cupE, cupMatches, cupRewards, cupPrizes, cupRcWin, fgAdUsed, fgAdTry, fgMoreBtns
 _dim the field a little so the screen reads_
 fgReady, fgDraw, RC_SLOTS, rcRec, SH_PAY, shPay, hbRec, rcAvg, _rcP, rcPool, rcOpen, rcUsed, rcFits, rcSlotFor, rcSchools, rcSum, rcLine, rcSpin, rcAiTurn, rcStart, rcFinish, rcPick, rcSlots, rcHTML
 
-## js/23b-wrapped.js (9 KB)
+## js/23b-wrapped.js (14 KB)
 _Owner (Dec 21): one big Wrapped banner at the top of every screen in the football app (replaces the small Me-tab card)._
-WR_SHARE, wrRec, _wrX, wrIx, wrBonus, wrAri, wrElig, wrOn, wrLockOn, wrPrev, wrBanner, wrTop, _wrF, wrSend, wrClose, wrOpen, wrPut, wrText, wrShareOut, _wrDone, wrLinkRun
+WR_SHARE, wrRec, _wrX, wrIx, wrBonus, wrAri, wrElig, _wrIdx, wrLoad, wrOn, wrLockOn, wrBanner, wrTop, _wrF, wrSite, wrSend, wrPlayer, wrClose, wrOpen, wrReady, wrPut, wrMe, wrText, wrFile, wrShareOut, wrCopy, wrDown, _wrDone, wrLinkRun
 
-## js/23c-wrapped-data.js (5 KB)
-_Player of the Week: the app's rule (top 3 fantasy scorers of the week in his section), checked for every week he played_
-WR_LAB, WR_ORD, wrGroup, wrLines, wrData
+## js/23c-wrapped-data.js (15 KB)
+_stat order per position group (a card shows the first 3 the player has)_
+WR_LAB, WR_ORD, wrGroup, wrNum, wrLines, wrWk, wrBase, wrKick, wrPart, wrKickCards, _wrS, _wrSD, wrSD, wrSDFind, wrSides, wrLogoUrl, wrTil, wrLogo, WR_ORDN, wrCards, wrTot, wrPosTxt, wrData, _wrFull, wrFull
+
+## js/23d-wrapped-story.js (21 KB)
+_lines dated before this belong to last season_
+WS_FROM, WS_S, WS_OFF, WS_MO, wsN, wsDay, wsOf, wsHash, wsSum, wsLast, wsAbb, wsGr, wsPts, wsRow, wsEff, wsRes, wsType, wrStory
 
 ## js/24-recruit-online-hoops.js (32 KB)
 _---- Ring Chaser online: you against a real person, same draft as against the AI._
@@ -239,7 +243,7 @@ VS_CFG_FLAGS, VS_CFG_COPY, VS_CFG_KILL, vsCfgClean, vsFlag, vsCopy, vsKill, vsSe
 _Themed dropdowns. The real <select> stays in place for forms, keyboard and screen readers;_
 (no top-level names)
 
-## js/91-school-pickers.js (4 KB)
+## js/91-school-pickers.js (5 KB)
 _School and team pickers are search boxes: type a few letters and matching schools pop up. No long dropdown lists._
 (no top-level names)
 

@@ -321,6 +321,17 @@ rep("      if (xIn > 110) return;", "      if (xIn > 180) return;")
 rep("      this._w = 270 * scale;", "      this._w = Math.min(270, Math.max(110, 280 - Math.max(0, xIn))) * scale;")
 rep("      document.body.style.overflow = 'hidden';", "      document.body.style.overflow = 'hidden';\n      document.body.style.userSelect = 'none'; document.body.style.webkitUserSelect = 'none';")
 
+# seen in a real browser on the live page (Dec 23): label boxes had their text pushed to the left edge, the second card covered its caption,
+# and the lock dropped off at 97% while the door still said LOCKED
+def _pad(m):
+    b = re.search(r'padding: \d+(?:px)? (\d+)px;', m.group(0))
+    return re.sub(r'padding-left: (0?\.\d+em)', r'padding-left: calc(%spx + \1)' % b.group(1), m.group(0)) if b else m.group(0)
+s, n_ = re.sub(r'style="[^"]*"', _pad, s), len(re.findall(r'style="[^"]*padding: \d+(?:px)? \d+px;[^"]*padding-left: 0?\.\d+em', s))
+assert n_ == 5, n_
+rep("'px, 10px) rotate(' + r + 'deg) scale(0.9)", "'px, -6px) rotate(' + r + 'deg) scale(0.9)")
+rep("  if (dmg >= 1) this.breakWall();", "  if (dmg >= 0.97) this.breakWall();")
+rx(r'EVERY HERO NEEDS<br>(<span style="[^"]*">)HIS THEME MUSIC', lambda m: 'EVERY HERO NEEDS<br>' + m.group(1) + 'THEME MUSIC', 1)
+
 # no leftovers of the sample
 T_ = re.sub(r'<style>.*?</style>', '', s[:s.index('<script type="text/x-dc"')], flags=re.S)
 left = [t for t in re.findall(r'>([^<>{}]*[A-Za-z0-9][^<>{}]*)<', T_) if re.search(r'\d|MAYE|PFISTER|CALIFORNIA|NEVADA|SAN DIEGO|HAWK|INTERCEPT|RECEIV', t) and 'cashed out' not in t]

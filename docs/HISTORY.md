@@ -404,3 +404,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - (data, Dec 23): The nightly state scores run now covers every state but California, crawl_state.py's too (there it only fills empty scores and adds new games). Mondays it looks back 14 days instead of 5. Pull main before running crawl_state.py by hand, or an older copy of a state replaces the nightly scores.
 - v1251: Wrapped pack tears from a swipe that starts anywhere on its left two thirds (it needed the far left before)
 - v1252: daily scores: 2 basketball scores added (Helix 63-54 Mission Hills, Southwest SD 69-57 Crawford)
+- v1253: Wrapped polish seen on the live page: label boxes centered, the door opens as soon as the lock drops, second card no longer covers its caption, song screen says EVERY HERO NEEDS THEME MUSIC

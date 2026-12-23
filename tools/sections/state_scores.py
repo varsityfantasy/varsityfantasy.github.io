@@ -1,12 +1,13 @@
-"""Final scores for the states the old Supabase crawler used to fill (it cannot read MaxPreps' page format since Dec 8, 2026).
+"""Final scores for every state except California (collect.yml does that one). Needed since Dec 8, 2026, when the old Supabase crawler stopped
+reading MaxPreps' page format; crawl_state.py's states only got new scores when someone re-ran it by hand.
 
-    python3 tools/sections/state_scores.py [ST ...] [--days 5] [--max-minutes 300] [--delay 2] [--only-missing] [--dry-run]
+    python3 tools/sections/state_scores.py [ST ...] [--days 5] [--max-minutes 300] [--delay 2] [--dry-run]
 
 Looks in data/sections/<id>.json for games of the last --days days that have no score, picks the fewest team pages that cover them (one
 schedule page has a team's whole season, so one page often settles many games), reads those pages with maxpreps.py (robots.txt, one request
 at a time, stops at the first 403/429/503) and writes into the section files: scores, moved dates, missing game links, and games that are new
-on those pages. It never blanks or removes anything. --only-missing leaves every game that already has a score or a date as it is (for the
-states crawl_state.py owns): only empty scores are filled and new games added. Pages that settle the most games come first and the files are saved as it goes, so a run
+on those pages. It never blanks or removes anything. In a section crawl_state.py owns (source
+'varsity-crawler') a game that already has a score or a date keeps it: only empty scores are filled and new games added. Pages that settle the most games come first and the files are saved as it goes, so a run
 cut short by --max-minutes keeps its work and the next run does the rest. It only writes data/sections/<id>.json: box scores are read later by
 players.py, and upload_storage.py puts the result where the app reads it. Exit code 1 = MaxPreps refused us or its format changed."""
 import argparse, collections, datetime, heapq, json, os, sys, time
@@ -16,18 +17,18 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import maxpreps as M  # noqa: E402
 
-STATES = ['AL', 'AZ', 'FL', 'GA', 'IL', 'LA', 'MI', 'NC', 'NV', 'NY', 'OH', 'OK', 'PA', 'TN', 'TX', 'UT']
+OWNED = 'varsity-crawler'
 SEASON_START = '2026-08-01'
 BATCH = 50
 
 
 def load(data, states):
-    """{section id: section file} for these states."""
+    """{section id: section file} for these states (none given = every state but California)."""
     idx = json.load(open(os.path.join(data, 'index.json'), encoding='utf-8'))['sections']
     out = {}
     for sid, e in sorted(idx.items()):
         p = os.path.join(data, sid + '.json')
-        if isinstance(e, dict) and e.get('state') in states and os.path.exists(p):
+        if isinstance(e, dict) and (e.get('state') in states if states else e.get('state') not in (None, 'CA')) and os.path.exists(p):
             out[sid] = json.load(open(p, encoding='utf-8'))
     return out
 
@@ -60,12 +61,13 @@ def pages(secs, games):
     return out, bare
 
 
-def apply(secs, found, today, only_missing=False):
+def apply(secs, found, today):
     """Put the games read from MaxPreps into the section files. -> (counts, section ids that changed)."""
     n, changed = collections.Counter(), set()
     for sid, d in secs.items():
         mine = {s['id'] for s in d.get('schools', [])}
         have = {g['id']: g for g in d.get('games', [])}
+        owned = d.get('source') == OWNED
         for i, x in found.items():
             if x['home_id'] not in mine and x['away_id'] not in mine:
                 continue
@@ -77,7 +79,7 @@ def apply(secs, found, today, only_missing=False):
                     n['added'] += 1; changed.add(sid)
                 continue
             new = {}
-            if only_missing and g.get('hs') is not None:
+            if owned and g.get('hs') is not None:
                 continue
             if scored:
                 # home and away can be swapped on MaxPreps after the game was first saved: match the score to the team, not the slot
@@ -85,7 +87,7 @@ def apply(secs, found, today, only_missing=False):
                 new.update(hs=x['hs'] if same else x['as'], **{'as': x['as'] if same else x['hs']})
                 if x.get('forfeit'):
                     new['forfeit'] = True
-            for k in (() if only_missing else ('date', 'time')):
+            for k in (() if owned else ('date', 'time')):
                 if x.get(k) not in (None, '', '00:00') and g.get('hs') is None:   # 00:00 = MaxPreps has no time yet
                     new[k] = x[k]
             if x.get('url') and not g.get('url'):
@@ -113,7 +115,7 @@ def run(a, fetcher=None, today=None, log=print):
     today = today or datetime.date.today()
     secs = load(a.data, set(a.states))
     if not secs:
-        log('no section files for %s in %s' % (' '.join(a.states), a.data)); return 1
+        log('no section files for %s in %s' % (' '.join(a.states) or 'any state', a.data)); return 1
     games = waiting(secs, (today - datetime.timedelta(days=a.days)).isoformat(), today.isoformat())
     todo, bare = pages(secs, games)
     log('%d games without a score in the last %d days; %d team pages cover them (%d games have no team page)' % (len(games), a.days, len(todo), bare))
@@ -128,7 +130,7 @@ def run(a, fetcher=None, today=None, log=print):
             urls = byp[sp][i:i + BATCH]
             # names=set(): read exactly these pages, follow no opponents. All of crawl()'s checks (format, stale copy, refusal) apply.
             _, found, rep = M.crawl(urls, sp, names=set(), max_teams=len(urls), fetcher=fetcher, log=lambda m: log(m) if 'STOPPED' in m or 'trouble' in m or 'REJECTED' in m else None)
-            n, changed = apply(secs, found, today.isoformat(), getattr(a, 'only_missing', False))
+            n, changed = apply(secs, found, today.isoformat())
             tot.update(n); read += rep['pages']
             dirty |= changed
             if dirty and not a.dry_run and time.time() - saved > 300:   # every 5 minutes, and once more at the end
@@ -159,10 +161,8 @@ def main(argv=None):
     ap.add_argument('--max-minutes', type=float, default=0)
     ap.add_argument('--cache', default=None)
     ap.add_argument('--max-age-h', type=float, default=6)
-    ap.add_argument('--only-missing', action='store_true')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args(argv)
-    a.states = a.states or STATES
     return run(a)
 
 

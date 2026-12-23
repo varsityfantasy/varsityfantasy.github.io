@@ -63,17 +63,17 @@ class Fake:
 TODAY = datetime.date(2026, 12, 22)
 
 
-def setup(games, schools=(1, 2, 3, 4)):
+def setup(games, schools=(1, 2, 3, 4), source='supabase'):
     d = tempfile.mkdtemp()
     json.dump({'sections': {'tx-a': {'state': 'TX'}, 'or-a': {'state': 'OR'}}}, open(os.path.join(d, 'index.json'), 'w'))
-    json.dump({'section': 'tx-a', 'source': 'supabase', 'synced': 'old', 'schools': [school(n) for n in schools], 'games': games}, open(os.path.join(d, 'tx-a.json'), 'w'))
+    json.dump({'section': 'tx-a', 'source': source, 'synced': 'old', 'schools': [school(n) for n in schools], 'games': games}, open(os.path.join(d, 'tx-a.json'), 'w'))
     json.dump({'section': 'or-a', 'source': 'varsity-crawler', 'synced': 'old', 'schools': [school(9)], 'games': [game(90, '2026-12-20', 9, 1)]}, open(os.path.join(d, 'or-a.json'), 'w'))
     return d
 
 
 def go(d, fake, **k):
     out = []
-    rc = S.run(SimpleNamespace(**dict(dict(states=['TX'], data=d, days=14, delay=0, cache=None, max_age_h=0, max_minutes=0, only_missing=False, dry_run=False), **k)), fetcher=fake, today=TODAY, log=out.append)
+    rc = S.run(SimpleNamespace(**dict(dict(states=['TX'], data=d, days=14, delay=0, cache=None, max_age_h=0, max_minutes=0, dry_run=False), **k)), fetcher=fake, today=TODAY, log=out.append)
     f = json.load(open(os.path.join(d, 'tx-a.json')))
     return rc, {g['id']: g for g in f['games']}, f, out
 
@@ -106,11 +106,16 @@ check(g[gid(13)]['time'] == '18:00', 'a game MaxPreps has no time for keeps the 
 # a state crawl_state.py owns: only empty scores are filled, nothing it has is changed
 own = [dict(x) for x in G]; own[4].update(hs=51)
 fix = one[:4] + [row(14, '2026-12-01', 2, 3, 50, 40)] + one[5:]
-d = setup(own); rc, g, f, out = go(d, Fake({turl(1): fix}), only_missing=True)
-check(g[gid(14)]['hs'] == 51 and g[gid(13)]['date'] == '2026-12-28' and g[gid(10)]['hs'] == 61 and g[gid(20)]['hs'] == 80, 'only_missing keeps scores and dates already there')
+d = setup(own, source='varsity-crawler'); rc, g, f, out = go(d, Fake({turl(1): fix}))
+check(g[gid(14)]['hs'] == 51 and g[gid(13)]['date'] == '2026-12-28' and g[gid(10)]['hs'] == 61 and g[gid(20)]['hs'] == 80, 'a section crawl_state.py owns keeps the scores and dates it has')
 check('  TX: 3 of 4 filled' in out, 'per-state count: %s' % out[-3:])
 d = setup([dict(x) for x in own]); rc, g, f, out = go(d, Fake({turl(1): fix}))
 check(g[gid(14)]['hs'] == 50, 'without it a corrected score is taken')
+
+# no state named: every state in the index but California
+d = setup([dict(x) for x in G]); ix = os.path.join(d, 'index.json'); j = json.load(open(ix)); j['sections']['los-angeles'] = {'status': 'live'}; j['sections']['ca-x'] = {'state': 'CA'}
+json.dump(j, open(ix, 'w')); [json.dump({'schools': [], 'games': []}, open(os.path.join(d, k + '.json'), 'w')) for k in ('los-angeles', 'ca-x')]
+check(sorted(S.load(d, set())) == ['or-a', 'tx-a'], 'default states: all but California')
 
 # dry run, refusal
 d = setup([dict(x) for x in G]); rc, g, f, out = go(d, Fake({turl(1): one}), dry_run=True)

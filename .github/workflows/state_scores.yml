@@ -1,26 +1,24 @@
-# Scores for the 16 states the old Supabase crawler used to fill, plus the only step that puts non-California data where the app reads it
+# Scores for every state except California (collect.yml), plus the only step that puts non-California data where the app reads it
 # (Supabase Storage). Replaces texas.yml, which must stay off: it would write the old crawler's scoreless copy over these files.
-#   scores: tools/sections/state_scores.py -> commits only data/sections/<id>.json (no other job writes those files)
+#   scores: tools/sections/state_scores.py -> commits only data/sections/<id>.json (crawl_state.py, run by hand, writes some too:
+#           pull main before running it, or its older copy of a state replaces these scores)
 #   upload: rebuild api/v1 from main, upload the files that changed. Also runs after player stats and overalls, whose results need it too.
 name: State scores
 on:
   schedule:
-    - cron: '17 8 * * *'   # after midnight Pacific, once late games are in
+    - cron: '17 8 * * 0,2-6'   # after midnight Pacific, once late games are in: the last 5 days
+    - cron: '17 8 * * 1'       # Mondays the last 14 days, for scores coaches post late
   workflow_run:
     workflows: ['Collect section players', 'Rebuild overalls']
     types: [completed]
   workflow_dispatch:
     inputs:
       states:
-        description: 'States, e.g. TX GA (empty = all 16)'
+        description: 'States, e.g. TX GA (empty = all but CA)'
         default: ''
       days:
         description: 'How many days back to look for games without a score'
         default: '5'
-      only_missing:
-        description: 'Fill empty scores only, change nothing else (states crawl_state.py owns)'
-        type: boolean
-        default: false
       lane:
         description: 'Runs in the same lane wait for each other; different lanes run side by side (never put one state in two lanes)'
         default: 'manual'
@@ -55,10 +53,9 @@ jobs:
         env:
           VARSITY_CONTACT: https://github.com/varsityfantasy/varsityfantasy.github.io
           STATES: ${{ inputs.states }}
-          DAYS: ${{ inputs.days || '5' }}
+          DAYS: ${{ inputs.days || (github.event.schedule == '17 8 * * 1' && '14' || '5') }}
           DRY: ${{ inputs.dry && '--dry-run' || '' }}
-          ONLY: ${{ inputs.only_missing && '--only-missing' || '' }}
-        run: python3 -u -I tools/sections/state_scores.py $STATES --days "$DAYS" --max-minutes 300 $ONLY $DRY
+        run: python3 -u -I tools/sections/state_scores.py $STATES --days "$DAYS" --max-minutes 300 $DRY
       - name: Commit the section files
         if: ${{ !inputs.dry }}
         run: |

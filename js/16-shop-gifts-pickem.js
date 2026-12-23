@@ -53,7 +53,7 @@ function giftSheet(){const c=$('#cfm'),fr=giftFriends(),q=GF.q.trim().toLowerCas
   const mine=ITEMS.filter(x=>!x.ex&&COS_K.includes(x.k)&&invHas(ME.uid,x.id)>0).sort((a,b)=>RAR_ORD.indexOf(b.r)-RAR_ORD.indexOf(a.r));
   const left=Math.max(0,Math.floor(bank(ME.uid))),who=u=>`<button type="button" class="chip gf-who" data-act="gfTo" data-v="${esc(u)}" aria-pressed="${GF.to===u}">${av(nm(u),u,22,u)}${esc(nm(u))}</button>`;
   const sent=giftsOut(ME.uid).sort((a,b)=>b.at-a.at).slice(0,4),got=giftsIn(ME.uid).sort((a,b)=>b.at-a.at).slice(0,4);
-  const ln=x=>x.a?`${x.a} tokens`:`${ITEM[x.i]?`<span class="gf-mini">${itemArt(x.i,22)}</span>`:''}${esc((ITEM[x.i]||{}).n||'an item')}`;
+  const ln=x=>x.a?`${(+x.a||0).toLocaleString()} tokens`:`${ITEM[x.i]?`<span class="gf-mini">${itemArt(x.i,22)}</span>`:''}${esc((ITEM[x.i]||{}).n||'an item')}`;
   c.innerHTML=`<div class="gcard tok-sheet gf-sheet" role="dialog" aria-modal="true" aria-labelledby="gf-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="gf-t">Send a gift</h2>
     <div class="gf-sec"><b>To</b>${fr.length?`<div class="chips gf-ppl">${fr.map(who).join('')}</div>`:'<small class="muted">Your league mates show here.</small>'}
       <label class="fld"><span>Or find someone by name</span><input id="gf-q" type="search" value="${esc(GF.q)}" placeholder="Name" autocomplete="off"></label>${found.length?`<div class="chips gf-ppl">${found.map(who).join('')}</div>`:''}</div>

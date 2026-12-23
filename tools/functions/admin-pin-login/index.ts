@@ -1,7 +1,7 @@
 // Admin sign-in with only the PIN. Deploy with verify_jwt = false (the PIN is the credential).
 // POST {pin}            -> {r:'ok'|'wrong'|'locked'}              (checks the PIN only)
 // POST {pin, username}  -> {r:'ok', token_hash} | wrong | locked  (client then calls auth.verifyOtp({token_hash,type:'magiclink'}), then rpc admin_unlock)
-// Shares the 5-wrong-tries-per-15-minutes lockout (admin_attempts) with admin_verify_pin.
+// Signed-out tries are counted on their own (admin_attempts, the all-zero uid), apart from tries by listed admins who are signed in.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const NAMES = ["ZH_VARSITY_ADMIN", "AB_VARSITY_ADMIN"];
@@ -27,18 +27,10 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-  // the lockout count and the PIN check run together (one round trip instead of two); a locked state still wins
-  const [{ count }, { data: ok, error: e1 }] = await Promise.all([
-    sb.from("admin_attempts").select("id", { count: "exact", head: true }).gt("at", since),
-    sb.rpc("admin_pin_ok", { p_pin: pin }),
-  ]);
-  if ((count ?? 0) >= 5) return out({ r: "locked" });
+  // admin_pin_try counts and checks in one step, one try at a time: 5 wrong tries per 15 minutes, 10 per day (tools/sql/security_lockdown.sql)
+  const { data: r, error: e1 } = await sb.rpc("admin_pin_try", { p_pin: pin, p_who: NIL });
   if (e1) return out({ r: "error" }, 500);
-  if (!ok) {
-    await sb.from("admin_attempts").insert({ uid: NIL });
-    return out({ r: "wrong" });
-  }
+  if (r !== "ok") return out({ r: r === "locked" ? "locked" : "wrong" });
   if (!name) return out({ r: "ok" });
 
   const email = name.toLowerCase().replace(/_/g, "-") + "@admin.varsity.invalid";

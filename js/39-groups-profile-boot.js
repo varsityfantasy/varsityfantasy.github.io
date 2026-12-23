@@ -361,7 +361,7 @@ function vbAppStart(){
 async function boot(){
   /* v314: if the login library did not load with the page, try each source again here (8 s each) before calling the app offline */
   if(NEEDS_SERVER&&!(window.supabase&&window.supabase.createClient)){
-    for(const u of ['vendor/supabase.min.js?r='+Date.now(),'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js']){
+    for(const u of ['vendor/supabase.min.js?r='+Date.now(),'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'].filter(u=>location.hostname!=='localhost'||!/^https:/.test(u))){   /* localhost = the iPhone app: it only runs code that shipped inside it */
       await new Promise(r=>{const el=document.createElement('script');el.src=u;el.onload=el.onerror=()=>r();document.head.appendChild(el);setTimeout(r,8000)});
       if(window.supabase&&window.supabase.createClient)break}}
   DL={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};

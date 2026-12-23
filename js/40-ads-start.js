@@ -8,7 +8,7 @@ async function adGrant(){
   if(ok){S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{ad:nx});useAd();try{dtMark(['ad'])}catch(_){}}
   return !!ok}
 /* Native app only (Capacitor + AdMob): real rewarded video. iOS uses the real Varsity Fantasy rewarded unit; Android still has the Google test id (no Android unit yet).
-   Teen-safe: ads are tagged under-age-of-consent and capped at Teen content. Returns true if it handled the tap. */
+   Teen-safe: ads are non-personalized, tagged under-age-of-consent and capped at Teen content. Returns true if it handled the tap. */
 const ADMOB={android:'ca-app-pub-3940256099942544/5224354917',ios:'ca-app-pub-5098298733842025/3124255039',test:false};
 let _amInit=null;
 async function adNative(rv){
@@ -17,7 +17,7 @@ async function adNative(rv){
     if(!_amInit)_amInit=am.initialize({initializeForTesting:ADMOB.test,tagForUnderAgeOfConsent:true,tagForChildDirectedTreatment:false,maxAdContentRating:'Teen'});
     await _amInit;
     let rewarded=false;const h=await am.addListener('onRewardedVideoAdReward',()=>{rewarded=true});
-    try{await am.prepareRewardVideoAd({adId:C.getPlatform()==='ios'?ADMOB.ios:ADMOB.android,isTesting:ADMOB.test});
+    try{await am.prepareRewardVideoAd({adId:C.getPlatform()==='ios'?ADMOB.ios:ADMOB.android,isTesting:ADMOB.test,npa:true});   /* npa: non-personalized, so the app never needs Apple's tracking question */
         await am.showRewardVideoAd()}finally{try{h.remove()}catch(_){}}
     if(rewarded){if(rv)rv();else if(await adGrant())render()}
     else say(rv?(claim?'Watch the full video to claim your reward.':'Watch the full video to keep playing.'):'Watch the full video to earn tokens.');

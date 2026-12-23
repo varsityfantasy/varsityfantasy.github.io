@@ -223,7 +223,7 @@ function vHello(){let tp=[],ov=0;try{const L=viMap(fullPool().filter(r=>!SPS.has
 function vTx(o){try{if(NETV.bc)NETV.bc.postMessage(o);else if(NETV.ch)NETV.ch.send({type:'broadcast',event:'v',payload:o})}catch(_){}}
 function vClose(){clearInterval(NETV.tm);clearInterval(NETV.sp);try{if(NETV.bc)NETV.bc.close()}catch(_){}try{if(NETV.sb&&NETV.ch)NETV.sb.removeChannel(NETV.ch)}catch(_){}Object.assign(NETV,{bc:null,ch:null,sb:null,st:'',err:'',opp:null,rdy:null,role:''})}
 async function vLib(){if(window.supabase&&window.supabase.createClient)return true;
- for(const u of ['../../vendor/supabase.min.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js']){
+ for(const u of ['../../vendor/supabase.min.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'].filter(u=>location.hostname!=='localhost'||!/^https:/.test(u))){
   const ok=await new Promise(r=>{const x=document.createElement('script');x.src=u;x.onload=()=>r(true);x.onerror=()=>r(false);document.head.appendChild(x)});if(ok&&window.supabase&&window.supabase.createClient)return true}return false}
 async function vOpen(role,code){vClose();Object.assign(NETV,{role,code,st:'connecting',err:'',last:performance.now()});
  if(LOCALNET){NETV.bc=new BroadcastChannel('vb-room-'+code);NETV.bc.onmessage=e=>vMsg(e.data);NETV.st='waiting';if(role==='guest')vTx({k:'join',h:vHello()});return}

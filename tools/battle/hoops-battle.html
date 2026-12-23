@@ -746,7 +746,7 @@ function netOpen(find=true,room){el('menu').hidden=true;el('net').hidden=false;i
     if(mine){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('room',room);el('n-link').value=u.toString()}
     netFind(room)}}
 async function sbLib(){if(window.supabase&&window.supabase.createClient)return true;
-  for(const u of ['../../vendor/supabase.min.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js']){
+  for(const u of ['../../vendor/supabase.min.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'].filter(u=>location.hostname!=='localhost'||!/^https:/.test(u))){
     const ok=await new Promise(r=>{const x=document.createElement('script');x.src=u;x.onload=()=>r(true);x.onerror=()=>r(false);document.head.appendChild(x)});if(ok&&window.supabase&&window.supabase.createClient)return true}return false}
 async function netFind(room){const msg=t=>{el('n-msg').textContent=t};msg('Connecting...');
   if(!await sbLib()){msg('Could not load the matchmaking library. Check your connection.');return}

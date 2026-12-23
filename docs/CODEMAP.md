@@ -137,7 +137,7 @@ invUse, bxChips, activeCard, MG_ART, mgHd, mgPrz, mgBoard, n1, resCard, wkOrder,
 _search text and the chosen school live in UI, so a background redraw can't wipe them_
 simChamp, simSeasonHTML, simPickHTML, viewSim, ATS_PAY, atsOf, atsResult, propsOf, BBPP, PP_MK, PP_ALWAYS, PP_TOP, _erf, _phi, _pOver, _dec, _ppC, addDay, dayLab, bbWin, bbHist, bbStat, _ppFirst, propCands, propMap, _mpThrough, propActual, propResult, fmtN, bfOK, pausedHTML, ppDvOK, bfBar, abbr, SL_MAX, slipLegs, SL_BONUS, slipCalc, slMoved, SL_SHORT, slShort, slNm, frCb, slipFreeHTML, slipFreeGo, slipHTML, slipGo, topCardsList
 
-## js/20-props-mock-draft.js (29 KB)
+## js/20-props-mock-draft.js (30 KB)
 _owner Dec 13: tapping a card under Top Player Card Boosts goes to that player's game and opens his lines_
 tcGo, advisorHTML, propsHTML, AI_NAMES, MK_ST, MK_CLOCK, mkMe, mkBench, mkSlots, mkRounds, mkGet, mkName, mkInfo, mkTaken, mkRoster, mkArea, mkLeft, _mkP, mkPool, _rng, mkChoice, mkWrite, mkTick, mkSetChips, mkHome, mkBoard, mkTeamHTML, mkRoomHTML, mockHTML, meBack, viewPrivacy
 
@@ -224,7 +224,7 @@ dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, 
 _v311: logged-out visitors only see the login screen (and the privacy policy)_
 guestGate, invText, smsOpen, smsInvite, copyText, DL
 
-## js/39-groups-profile-boot.js (43 KB)
+## js/39-groups-profile-boot.js (44 KB)
 makeCode, lgStep, lgKeep, newSize, createGroup, lgBuyAsk, lgAfterJoin, joinGroup, cfmFn, confirmBox, stakeOk, remMine, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, setupWait, meFirst, meSave, meQuick, meQuickUndo, EARLY_MS, earlyEnd, gCacheEnd, lgTrim, SUB_LAST, subscribe, VBAPP, vbAppBack, vbAppStart, boot
 
 ## js/40-ads-start.js (10 KB)

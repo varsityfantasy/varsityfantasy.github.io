@@ -154,7 +154,7 @@ function authHTML(){
 }
 /* v322 (owner): no "couldn't open login" popups. If the login library never loaded, quietly try to load it again and reload once it is there. */
 function libRetry(){if(SB||!NEEDS_SERVER||window.__lr||ME.mode!=='offline')return;let n=0;try{n=+sessionStorage.getItem('vs-lr')||0}catch(_){}if(n>=3)return;window.__lr=true;
-  (async()=>{for(const u of ['vendor/supabase.min.js?r='+Date.now(),'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js']){
+  (async()=>{for(const u of ['vendor/supabase.min.js?r='+Date.now(),'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'].filter(u=>location.hostname!=='localhost'||!/^https:/.test(u))){
     await new Promise(r=>{const el=document.createElement('script');el.src=u;el.onload=el.onerror=()=>r();document.head.appendChild(el);setTimeout(r,8000)});
     const ok=!!(window.supabase&&window.supabase.createClient);if(ok){try{sessionStorage.setItem('vs-lr',String(n+1))}catch(_){}location.reload();return}}
     window.__lr=false})()}

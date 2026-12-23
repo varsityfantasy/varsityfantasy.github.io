@@ -26,7 +26,7 @@ Every launch the app checks varsityfantasy.com/sw.js for a newer build number. T
 - Support URL: https://varsityfantasy.com/bowl/support.html
 - Category: Games > Sports. Age rating: answer honestly (ads on, no gambling, no user-generated content). 
 - App Privacy: "Data Used to Track You" none if you keep non-personalized ads, but "Device ID" and "Advertising Data" are collected by AdMob for third-party advertising: declare them.
-- Review notes (important after the first app's spam rejection): "Varsity Bowl is a separate, original football game with its own gameplay, icon and listing. It is not a copy of or a wrapper around another app of ours. It works offline; online 1v1 is optional. No login required. Player data is used with approval from the schools."
+- Review notes (important after the first app's spam rejection): "Varsity Bowl is a separate, original football game with its own gameplay, icon and listing. It is not a copy of or a wrapper around another app of ours. It works offline; online 1v1 is optional. No login required. Player names and stats come from publicly reported high school results."
 - Screenshots: landscape iPhone screenshots.
 
 ## Online mode (login with your Varsity Fantasy account)

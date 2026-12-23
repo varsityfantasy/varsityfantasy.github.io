@@ -160,9 +160,9 @@ fgReady, fgDraw, RC_SLOTS, rcRec, SH_PAY, shPay, hbRec, rcAvg, _rcP, rcPool, rcO
 _Owner (Dec 21): one big Wrapped banner at the top of every screen in the football app (replaces the small Me-tab card)._
 WR_SHARE, wrRec, _wrX, wrIx, wrBonus, wrAri, wrElig, _wrIdx, wrLoad, wrOn, wrLockOn, wrBanner, wrTop, _wrF, wrSite, wrSend, wrPlayer, wrClose, wrOpen, wrReady, wrPut, wrMe, wrText, wrFile, wrShareOut, wrCopy, wrDown, _wrDone, wrLinkRun
 
-## js/23c-wrapped-data.js (15 KB)
+## js/23c-wrapped-data.js (16 KB)
 _stat order per position group (a card shows the first 3 the player has)_
-WR_LAB, WR_ORD, wrGroup, wrNum, wrLines, wrWk, wrBase, wrKick, wrPart, wrKickCards, _wrS, _wrSD, wrSD, wrSDFind, wrSides, wrLogoUrl, wrTil, wrLogo, WR_ORDN, wrCards, wrTot, wrPosTxt, wrData, _wrFull, wrFull
+WR_LAB, WR_ORD, wrGroup, wrNum, wrLines, wrWk, wrBase, wrKick, wrPart, wrKickCards, _wrS, _wrSD, wrSD, wrSDFind, WR_NK, wrTk, wrNick, wrSides, wrLogoUrl, wrTil, wrLogo, WR_ORDN, wrCards, wrTot, wrPosTxt, wrData, _wrFull, wrFull
 
 ## js/23d-wrapped-story.js (21 KB)
 _lines dated before this belong to last season_

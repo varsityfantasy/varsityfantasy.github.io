@@ -406,3 +406,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1252: daily scores: 2 basketball scores added (Helix 63-54 Mission Hills, Southwest SD 69-57 Crawford)
 - v1253: Wrapped polish seen on the live page: label boxes centered, the door opens as soon as the lock drops, second card no longer covers its caption, song screen says EVERY HERO NEEDS THEME MUSIC
 - v1254: safety for App Store 1.2: report profile/chat, block users, word filter, photos wait for admin approval (tools/sql/safety.sql, applied)
+- v1255: Wrapped: a failed stats download now says so and offers TRY AGAIN (it passed three slides off as the whole Wrapped); the iPhone app reads its data from varsityfantasy.com directly instead of the old github.io address, which redirects; players who signed up with a short first name, Jr/III or half a double last name are matched (6 more real accounts open)

@@ -26,7 +26,14 @@ let _wrS=null;
 /* about 1 in 20 San Diego players with a game line is missing from stats.js: when a profile matches nobody there, opening the pack also looks in San Diego's own section file */
 let _wrSD=null;
 const wrSD=async()=>{if(_wrSD)return;try{const r=await fetch('api/v1/sections/'+HOME_SEC+'/fb/weekly.json'),b=r.ok&&secBuild(await r.json(),HOME_SEC);_wrSD=b||{list:[],bad:1}}catch(_){_wrSD=null}};
-const wrSDFind=pr=>{if(!_wrSD||!pr.school)return null;const s=nmNorm(SCH_CAN[pr.school]||pr.school);return mpMatch(pr,_wrSD.list.filter(p=>p.mp&&nmNorm(SCH_CAN[p.school]||p.school)===s))};
+const wrSDFind=pr=>{if(!_wrSD||!pr.school)return null;const s=nmNorm(SCH_CAN[pr.school]||pr.school);const L=_wrSD.list.filter(p=>p.mp&&nmNorm(SCH_CAN[p.school]||p.school)===s);return mpMatch(pr,L)||wrNick(pr.name,L)};
+/* the same person written another way: 'III' or 'Jr' added, half of a double last name, or a short first name (Nate / Nathan, Xander / Alexander). Same school, and only when exactly one player fits */
+const WR_NK=[['nate','nathan','nathaniel'],['nick','nicholas','nicolas'],['robby','robbie','rob','robert','roberto','bobby'],['mike','michael','micheal'],['will','william','billy'],['jake','jacob'],['zach','zack','zachary'],['tony','anthony'],['jim','jimmy','james'],['joe','joey','joseph'],['alex','alejandro','alexander'],['matt','matthew','mateo']];
+const wrTk=x=>nmNorm(x).replace(/\b(jr|sr|ii|iii|iv)\b\.?/g,' ').split(/[\s-]+/).filter(Boolean);
+function wrNick(name,L){const a=wrTk(name),f=a[0],l=a.slice(1);if(!l.length)return null;
+  const hit=[...new Set(L.map(p=>p.name))].filter(nm=>{const b=wrTk(nm),g=b[0],m=b.slice(1);if(!m.length||!(l[l.length-1]===m[m.length-1]||l[0]===m[0])||Math.min(l[0].length,m[0].length)<3)return false;
+    return f===g||Math.min(f.length,g.length)>=3&&(f.startsWith(g)||g.startsWith(f)||f.endsWith(g)||g.endsWith(f))||WR_NK.some(k=>k.includes(f)&&k.includes(g))});
+  return hit.length===1?hit[0]:null}
 function wrSides(pr){
   if(!pr||pr.role!=='player'||!pr.name||!pr.school||(pr.sport||'fb')!=='fb'||FG_SPORT!=='fb')return null;
   const sc=prSec(pr);if(sc!==HOME_SEC&&!SECP[sc])return null;
@@ -78,7 +85,7 @@ let _wrFull=null;
 async function wrFull(pr){
   const W0=wrSides(pr),B=W0&&wrData(pr);if(!B)return null;const W=Object.assign({},W0);const ph=photoOk(pr.photo)?pr.photo:'',fk=[W.sc,W.id,ph.length].join('|');if(_wrFull&&_wrFull.k===fk&&_wrFull.src===W.src)return _wrFull.v;
   const J=async(u,f)=>{for(let i=0;;i++){try{const r=await (f||fetch)(u);if(!r.ok)throw r.status;return await r.json()}catch(e){if(i||e===404)return null;await new Promise(r=>setTimeout(r,700))}}};
-  const ab=secSt(W.sc),pD=J('data/players/'+W.sc+'.fb.json'),pS=J('data/wrapped/'+ab+'.json'),pL=wrLogo(W.sc,W.school),D=await pD,m=W.off||W.def;
+  const ab=secSt(W.sc),pD=J('data/players/'+W.sc+'.fb.json'),pS=J('data/wrapped/'+ab+'.json'),pL=wrLogo(W.sc,W.school),D=await pD,m=W.off||W.def;if(!(D&&D.players))throw 'load';   /* no per-game file, no story: the page says so and offers to try again, instead of passing three slides off as the whole thing */
   const roster=D&&D.players?Object.entries(D.players).map(([id,p])=>Object.assign(p,{id})):[],kOf=r=>nmKey(r.n,r.s);
   let me=null;if(W.ids)me=D&&D.players&&D.players[W.id.slice(1)]||null;
   if(!me){const k=nmKey(W.name,W.school),c=roster.filter(r=>r.n===W.name||nmNorm(r.n)===nmNorm(W.name)).filter(r=>kOf(r)===k||nmNorm(SCH_CAN[r.s]||r.s)===nmNorm(SCH_CAN[W.school]||W.school));

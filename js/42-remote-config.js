@@ -69,7 +69,7 @@ async function vsCfgLoad(){
   if(Date.now()-_cfgAt<10*6e4||!/^(https?|capacitor):$/.test(location.protocol))return;_cfgAt=Date.now();
   const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw r.status;const t=await r.text();if(t.length>2e4)throw 'too big';const j=JSON.parse(t);if(!j||typeof j!=='object'||Array.isArray(j))throw 'not a config';return j};
   const local=vsNative()&&location.protocol!=='https:';let j=null;
-  try{j=await get(local?'https://varsityfantasy.github.io/config.json':'config.json')}
+  try{j=await get(local?'https://varsityfantasy.com/config.json':'config.json')}
   catch(_){_cfgAt=0;let had=true;try{had=!!localStorage.getItem('vs-cfg')}catch(_){}if(local&&!had)try{j=await get('config.json')}catch(_){}}
   if(!j)return;
   VS_CFG=vsCfgClean(j);try{localStorage.setItem('vs-cfg',JSON.stringify(VS_CFG))}catch(_){}

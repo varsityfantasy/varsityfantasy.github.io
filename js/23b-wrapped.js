@@ -66,11 +66,11 @@ function wrOpen(code){
 async function wrReady(again){
   const F=_wrF,still=()=>_wrF===F;
   if(_wrCd){const by=wrIx().by[_wrCd],p=by&&S.profiles&&S.profiles[by];if(p)await wrLoad(p,again);if(!still())return;   /* a gift shows the SENDER's card */
-    const d=p&&wrData(p);wrPlayer({p:d||null,gift:1});if(!d)return;const f=await wrFull(p);if(f&&still())wrPlayer({p:f,gift:1});return}
+    const d=p&&wrData(p);wrPlayer({p:d||null,gift:1});if(!d)return;let f=null;try{f=await wrFull(p)}catch(_){}if(f&&still())wrPlayer({p:f,gift:1});return}
   let e=wrElig();if(!e.ok&&e.p&&(e.why==='wait'||e.why==='maybe'||(again&&e.why==='load'))){await wrLoad(e.p,again);if(!still())return;e=wrElig();if(!e.ok&&(e.why==='wait'||e.why==='maybe'))e.why='load'}
   if(!e.ok){_wrLk=true;const p=myProfile();wrPlayer({lock:true,why:e.why,p:p&&p.name&&p.school?{name:p.name,school:p.school,num:'',pos:p.pos||'',posGroup:p.pos||'ATH',cards:[],story:{},logo:wrLogoUrl(prSec(p),p.school)}:null});return}
   _wrLk=false;const b=wrData(e.p);if(!b){wrPlayer({lock:true,why:'stats'});return}
-  wrPlayer({p:b});let f=null;try{f=await wrFull(e.p)}catch(_){}if(still())wrPlayer({p:f||Object.assign({},b,{full:1})})}
+  wrPlayer({p:b});let f=null,bad=0;try{f=await wrFull(e.p)}catch(x){bad=x==='load';try{if(!bad)logErr('Wrapped: '+(x&&x.message||x),'23c-wrapped-data.js',0)}catch(_){}}if(still())wrPlayer(bad?{lock:true,why:'load',p:Object.assign({},b,{story:{},cards:[],full:1})}:{p:f||Object.assign({},b,{full:1})})}
 function wrPut(patch){const w=wrRec(ME.uid);const nw=Object.assign({},w,patch);if(patch.g)nw.g=Object.assign({},w.g,patch.g);
   S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{wr:nw});_rev++;return upsert('picks/'+ME.uid,{wr:patch}).catch(e=>{S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{wr:w});_rev++;throw e})}   /* not saved: take it back, so no tokens or link that only this phone knows about */
 const wrMe=()=>(wrAri()&&wrElig().p||myProfile()||{}).name||'';

@@ -5118,6 +5118,7 @@ p.empty{border:0}
 .phv img{width:min(86vw,420px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid var(--accent);box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .phv-x{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:400 28px/1 var(--f-body);cursor:pointer}
 #wr-o{position:fixed;inset:0;z-index:600;background:#000}
+html.wr-on #toast{z-index:700}html.wr-on .shp{z-index:690}   /* messages and the saved picture show over Wrapped */
 #wr-o iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #wr-o .wr-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font:400 24px/1 sans-serif;z-index:2}
 
@@ -5781,7 +5782,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
   addEventListener('load',function(){LATER.forEach(function(f){later(f).then(function(t){if(t)use(f,read(t,f))}).catch(function(){})});setTimeout(check,500)});
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1249 · Dec 22';</script>
+<script>const APP_BUILD='v1251 · Dec 22';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -5904,7 +5905,7 @@ const stSecs=st=>Object.keys(SECTIONS).filter(id=>secSt(id)===st);
 const allSec=()=>{const st=curSt('ALL');if(st===secSt(HOME_SEC))return HOME_SEC;const ids=secFirst(stSecs(st).sort((a,b)=>/-(private|other)$/.test(a)-/-(private|other)$/.test(b)));return ids.find(secLive)||ids[0]||HOME_SEC};
 function secAdd(ix){let n=0;for(const id in(ix&&ix.sections)||{}){const x=ix.sections[id];if(SECTIONS[id]||!x||!x.state||x.status==='off')continue;   /* 'off' = the crawler is still on that state */
   if(!STATES[x.state])STATES[x.state]=x.state_name&&x.state_name.length>2?x.state_name:(ST_NAMES[x.state]||x.state_name||x.state);
-  SECTIONS[id]={id,name:x.name||id,full:x.full||x.name||id,state:x.state,status:x.status||'off',schools:[]};n++}if(n){_apl=null;try{render()}catch(_){}}}
+  SECTIONS[id]={id,name:x.name||id,full:x.full||x.name||id,state:x.state,status:x.status||'off',schools:[]};n++}if(n){_apl=null;nmSchFill();try{render()}catch(_){}}}
 const secOfSchool=n=>{for(const k in SECTIONS)if(SECTIONS[k].schools.includes(n))return k;return null};
 const secOfProfile=p=>p&&p.sec&&SECTIONS[p.sec]?p.sec:HOME_SEC;
 const secLive=id=>!!SECTIONS[id]&&SECTIONS[id].status==='live';
@@ -5964,7 +5965,7 @@ function areaSync(id){const f=document.getElementById(id+'-f');if(!f)return;cons
 const SEC_SCH={},SEC_SCH_BUSY={},SEC_CITY={};
 function secSchools(){for(const id in SECTIONS){if(id===HOME_SEC||SEC_SCH[id]||SEC_SCH_BUSY[id])continue;SEC_SCH_BUSY[id]=1;
   sxfetch('api/v1/sections/'+id+'/'+FG_SPORT+'/teams.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const T0=(j.teams||[]).filter(t=>t&&t.name),TH=T0.filter(t=>t.league||t.division||t.city);   /* owner (Dec 9): teams.json also lists out-of-section opponents (no league/city); only a section's own schools go in its list */
-  SEC_SCH[id]=[...new Set((TH.length?TH:T0).map(t=>t.name))].sort((a,b)=>a.localeCompare(b));(TH.length?TH:T0).forEach(t=>{if(t.city)SEC_CITY[id+'|'+t.name]=t.city});_nmSch=null;try{if(!$('#gate').hidden&&$('#nm-form')){nmKeep();openName()}}catch(_){}render()}).catch(()=>{SEC_SCH[id]=[]})}}
+  SEC_SCH[id]=[...new Set((TH.length?TH:T0).map(t=>t.name))].sort((a,b)=>a.localeCompare(b));(TH.length?TH:T0).forEach(t=>{if(t.city)SEC_CITY[id+'|'+t.name]=t.city});_nmSch=null;nmSchFill();secRender()}).catch(()=>{SEC_SCH[id]=[]})}}
 /* the section of the logged-in person's team: the one picked at sign-up (profile.sec), else the section whose team list has their school */
 const mySec=()=>{const p=myProfile();if(!p)return HOME_SEC;if(p.sec&&SECTIONS[p.sec])return p.sec;if(p.school&&!SD_SCHOOLS.includes(p.school)){for(const k in SEC_SCH)if(SEC_SCH[k].includes(p.school))return k}return HOME_SEC};
 /* section chips: your section first */
@@ -6032,7 +6033,9 @@ function allPl(){const st=curSt('ALL'),ids=Object.keys(SECTIONS).filter(id=>id!=
 const allLoading=()=>Object.keys(SECTIONS).filter(id=>id!==HOME_SEC&&secSt(id)===curSt('ALL')&&!SECP[id]&&secState(id)==='loading').length;
 /* sign-up school list = the team list plus every school name the box-score data uses (v412: 11 schools such as Mt. Carmel, Central and San Diego were missing, so their players and fans could not pick them) */
 /* v497: sign-up school picker grouped by section (San Diego first); each option carries its section */
-function nmSchoolOpts(sel,selSec){secSchools();sel=SCH_CAN[sel]||sel;const grp=[[HOME_SEC,nmSchools()]];for(const id in SECTIONS)if(id!==HOME_SEC&&(SEC_SCH[id]||[]).length)grp.push([id,SEC_SCH[id]]);
+/* the sign-up form's school list, refilled in place as section files arrive (161 of them): only the hidden select changes, so typing is never interrupted */
+let _nmFT=0;function nmSchFill(){if(_nmFT)return;_nmFT=setTimeout(()=>{_nmFT=0;try{const s=$('#nm-school');if($('#gate').hidden||!s)return;nmKeep();const o=s.options[0],h=o&&o.value===''?o.outerHTML:'';const p=myProfile()||{};s.innerHTML=h+nmSchoolOpts(NM.school!=null?NM.school:p.school||'',NM.sec!=null?NM.sec:p.sec||'');s.dispatchEvent(new Event('refill'));nmSync()}catch(_){}},250)}
+function nmSchoolOpts(sel,selSec){sbIdx();secSchools();sel=SCH_CAN[sel]||sel;const grp=[[HOME_SEC,nmSchools()]];for(const id in SECTIONS)if(id!==HOME_SEC&&(SEC_SCH[id]||[]).length)grp.push([id,SEC_SCH[id]]);
   const pickSec=grp.some(g=>g[0]===selSec&&g[1].includes(sel))?selSec:(grp.find(g=>g[1].includes(sel))||[HOME_SEC])[0];
   /* owner (Dec 9): two different schools with the same name show their state, "Mandarin (FL)"; same name in the same state adds the city */
   const cnt={},cst={};grp.forEach(([id,l])=>l.forEach(x=>{cnt[x]=(cnt[x]||0)+1;const k=x+'|'+secSt(id);cst[k]=(cst[k]||0)+1}));
@@ -6520,7 +6523,7 @@ function nameHTML(){
     <h2 id="nm-t">${mustSetup()?'Are you a player or a fan?':'Your profile'}</h2>
     <p class="muted">${mustSetup()?'Last step. Pick one, then add your name and school.':'Change your name, school or position.'}</p>
     <form id="nm-form" class="au-form">
-      ${(()=>{const ph=NM.photo!=null?NM.photo:pr.photo,has=photoOk(ph),cl=R==='player'&&obDone(pr)&&pr.role==='player'&&(pr.sport||'fb')===FG_SPORT?(mpFind(pr)?'<span class="nm-cl ok">✓ Claimed: you are linked to your stats'+(photoOk(ph)?' · blue check on':' · add a photo for the blue check')+'</span>':'<span class="nm-cl">Not linked to stats yet: check your name and school spelling</span>'):'';
+      ${(()=>{const ph=NM.photo!=null?NM.photo:pr.photo,has=photoOk(ph),cl=R==='player'&&obDone(pr)&&pr.role==='player'&&(pr.sport||'fb')===FG_SPORT?(plFind(pr)?'<span class="nm-cl ok">✓ Claimed: you are linked to your stats'+(photoOk(ph)?' · blue check on':' · add a photo for the blue check')+'</span>':plFind(pr)===undefined?'':'<span class="nm-cl">Not linked to stats yet: check your name and school spelling</span>'):'';
         return `<div class="nm-ph"><span class="nm-pa">${has?`<img src="${ph}" alt="Your photo">`:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 8c0-4 3.6-6 8-6s8 2 8 6z"/></svg>'}</span><div><button type="button" class="btn sm" data-nm-ph="pick">${has?'Change photo':'Add a photo'}</button>${has?'<button type="button" class="btn sm ghost" data-nm-ph="del">Remove</button>':''}<small class="muted">Shows on your player card and in player search.</small>${cl}</div><input type="file" id="nm-file" accept="image/*" hidden></div>`})()}
       <div class="nm-roles" role="group" aria-label="Player or fan">${rb('player','Player','I play high school sports','<svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg>')}${rb('fan','Fan','I root for a school','<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>')}</div>
       ${R==='player'?`<div class="nm-sp"><span class="nm-spl">Main sport</span><div class="nm-sps" role="group" aria-label="Main sport">${Object.entries(NM_SP).map(([k,x])=>`<button type="button" class="nm-spb${SP===k?' on':''}" data-nm-sport="${k}" aria-pressed="${SP===k}">${x.t}</button>`).join('')}</div><small class="muted">The app opens on this sport.</small></div>`:''}
@@ -6535,7 +6538,7 @@ function nameHTML(){
   </div>`;
 }
 /* keep what was typed when the form is drawn again */
-function nmKeep(){const v=id=>{const e=$('#'+id);return e?e.value:null};const n=v('nm-name'),sc=v('nm-school'),po=v('nm-pos');if(n!=null)NM.name=n;if(sc!=null){NM.school=sc;const o=$('#nm-school'),op=o&&o.selectedOptions&&o.selectedOptions[0];NM.sec=op&&op.dataset.sec||HOME_SEC}if(po!=null)NM.pos=po}
+function nmKeep(){const v=id=>{const e=$('#'+id);return e?e.value:null};const n=v('nm-name'),sc=v('nm-school'),po=v('nm-pos');if(n!=null)NM.name=n;if(sc!=null&&(sc||NM.school!=null||!(myProfile()||{}).school)){NM.school=sc;const o=$('#nm-school'),op=o&&o.selectedOptions&&o.selectedOptions[0];NM.sec=op&&op.dataset.sec||HOME_SEC}if(po!=null)NM.pos=po}
 function openName(){const g=$('#gate');g.innerHTML=nameHTML();g.hidden=false;document.body.style.overflow='hidden';const f=$('#nm-name');if(f&&!f.value&&matchMedia('(pointer:fine)').matches)f.focus()}
 document.addEventListener('click',e=>{if(!e.target.closest)return;
   if(e.target.closest('[data-nm=close]')){if(mustSetup())return;NM.err='';NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=null;closeGate();return}
@@ -6842,9 +6845,16 @@ function nmLev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let v=Array.fr
   for(let i=1;i<=m;i++){let pv=v[0];v[0]=i;for(let j=1;j<=n;j++){const t=v[j];v[j]=Math.min(v[j]+1,v[j-1]+1,pv+(a[i-1]===b[j-1]?0:1));pv=t}}return v[n]}
 let _mpS=null;
 function mpFind(pr){
-  if(!pr||pr.role!=='player'||!pr.school||!pr.name)return null;
+  if(!pr||pr.role!=='player'||!pr.school||!pr.name||(pr.sec&&pr.sec!==HOME_SEC))return null;   /* a profile in another section is never matched to a San Diego player with the same school name */
   if(!_mpS){_mpS={};mpP.forEach(p=>{(_mpS[nmNorm(p.school)]=_mpS[nmNorm(p.school)]||[]).push(p)})}
   const pool=_mpS[nmNorm(SCH_PL[pr.school]||pr.school)]||_mpS[nmNorm(pr.school)];if(!pool)return null;return mpMatch(pr,pool)}
+/* a profile's section: the one picked at sign-up; my own older profile saved without one is looked up by school, unless San Diego's stats have me */
+const prSec=pr=>pr&&pr.sec?pr.sec:pr&&pr===myProfile()&&!mpFind(pr)?mySec():HOME_SEC;
+/* the same match for a player outside San Diego, against that section's players (school names repeat across states). undefined = that section is not loaded yet */
+function secPlFind(pr,sc){if(!pr||pr.role!=='player'||!pr.school||!pr.name)return null;const b=SECP[sc];if(!b)return undefined;
+  if(!b.bySch){b.bySch={};b.list.forEach(p=>{if(p.mp)(b.bySch[nmNorm(p.school)]=b.bySch[nmNorm(p.school)]||[]).push(p)})}
+  const pool=b.bySch[nmNorm(pr.school)];return pool?mpMatch(pr,pool):null}
+const plFind=pr=>{const sc=prSec(pr);return sc===HOME_SEC?mpFind(pr):secPlFind(pr,sc)};
 /* v596: the matching itself, on any pool of {name,pos} (the admin page also checks the other sport's names from claimidx.js) */
 function mpMatch(pr,pool){const n=nmNorm(pr.name);
   const ex=pool.find(p=>nmNorm(p.name)===n);if(ex)return ex.name;
@@ -6860,7 +6870,9 @@ function mpMatch(pr,pool){const n=nmNorm(pr.name);
 /* v596 (owner): Claimed = a player profile that matches a player in our data (stats or a roster spot). claimidx.js holds both sports' names; admins load it on demand. */
 let _ciS=null,_ciLoad=false;
 function claimIdx(){if(window.CLAIMIDX)return window.CLAIMIDX;if(!_ciLoad){_ciLoad=true;const e=document.createElement('script');e.src='claimidx.js';e.onload=()=>{try{render(true)}catch(_){}};document.head.appendChild(e)}return null}
-function claimOf(pr){if(!pr||pr.role!=='player')return '';const sp=pr.sport||'fb',ci=claimIdx();
+function claimOf(pr){if(!pr||pr.role!=='player')return '';const sp=pr.sport||'fb';
+  if(prSec(pr)!==HOME_SEC){if(sp!==FG_SPORT)return '';const m=plFind(pr);return m===undefined?'':m?'yes':'no'}   /* claimidx.js only lists San Diego */
+  const ci=claimIdx();
   if(ci&&ci[sp]){_ciS=_ciS||{};const m=_ciS[sp]||(_ciS[sp]=(()=>{const o={};for(const [sc,l] of Object.entries(ci[sp]))o[nmNorm(sc)]=l.map(x=>({name:x[0],pos:x[1]}));return o})());
     const pool=m[nmNorm(pr.school||'')];return pool&&pr.name&&mpMatch(pr,pool)?'yes':'no'}
   return sp===FG_SPORT?(mpFind(pr)?'yes':'no'):''}
@@ -12280,22 +12292,31 @@ function wrIx(){
   _wrRev=_rev;return _wrX={by,ok,n,win};
 }
 function wrBonus(u){try{const x=wrIx();return(wrRec(u).s?WR_SHARE:0)+(x.ok[u]?WR_GIFT:0)+WR_GIFT*(x.n[u]||0)}catch(_){return 0}}
-/* Eligible = live account, football player profile, claimed (claimOf: the profile matches a box-score player) and has Wrapped data (owner, Dec 21: claimed is enough, no photo needed).
-   Everyone else in the football app still sees the banner and the pack, locked; the pack's button opens profile setup (openGate) to claim. */
+/* Eligible = live account, football player profile, claimed (plFind: the profile matches a box-score player of his own section) and has a 2026 game line (owner, Dec 21: claimed is enough, no photo needed).
+   Everyone else in the football app still sees the banner and the pack, locked; the pack's button opens profile setup (openGate) to claim.
+   A player outside San Diego can only be matched once his section's file is loaded (up to 1 MB), so the banner never loads it: until then the state is 'wait', and opening the pack loads it. */
 /* Owner (Dec 21): Ari Borkar's admin account opens Wrapped with no claim needed (his own card if his profile matches a player, else the Zed Hornby sample). Only that account: server admin flag + his name or email. */
 function wrAri(){try{if(ME.mode!=='live'||!ME.uid||!ME.admin||FG_SPORT!=='fb')return null;const p=myProfile()||{};
   if(!/ari\s*borkar/i.test(p.name||'')&&!/borkar/i.test(ME.email||''))return null;
-  const own=p.role==='player'&&wrData(p);if(own)return {ok:true,p};const z={role:'player',sport:'fb',name:'Zed Hornby',school:"Bishop's"};return wrData(z)?{ok:true,p:z}:null}catch(_){return null}}
+  const own=p.role==='player'&&wrSides(p);if(own)return {ok:true,p};const z={role:'player',sport:'fb',sec:HOME_SEC,name:'Zed Hornby',school:"Bishop's"};return wrSides(z)?{ok:true,p:z}:null}catch(_){return null}}
+/* {ok, p} or {ok:false, why}: 'wait' (section not loaded yet), 'maybe' (San Diego: not in stats.js, the section file is checked when he opens the pack), 'load' (it could not be loaded), 'claim', 'stats' (claimed, no game line this season), 'fan' */
 function wrElig(){
-  try{const a=wrAri();if(a)return a;const p=myProfile();if(ME.mode!=='live'||!ME.uid||!p||p.role!=='player'||FG_SPORT!=='fb'||(p.sport||'fb')!=='fb'||claimOf(p)!=='yes')return {ok:false};
-    return typeof wrData==='function'&&wrData(p)?{ok:true,p}:{ok:false}}catch(_){return {ok:false}}
+  try{const a=wrAri();if(a)return a;const p=myProfile();if(ME.mode!=='live'||!ME.uid||FG_SPORT!=='fb')return {ok:false,why:'claim'};if(!p)return {ok:false,why:'claim'};if(p.role!=='player')return {ok:false,why:p.role==='fan'?'fan':'claim'};if((p.sport||'fb')!=='fb')return {ok:false,why:'claim'};
+    const sc=prSec(p);if(sc!==HOME_SEC&&!SECP[sc])return {ok:false,why:SBR.err['wk:'+sc]||SBR.err.idx||(SBR.idx&&SBR.idx.sections&&_wrIdx&&!SECTIONS[sc])?'load':'wait',p};
+    if(sc!==HOME_SEC&&SECP[sc].tot)return {ok:false,why:'load',p};
+    if(wrSides(p))return {ok:true,p};if(sc===HOME_SEC&&!_wrSD)return {ok:false,why:'maybe',p};return {ok:false,why:plFind(p)||sc===HOME_SEC&&wrSDFind(p)?'stats':'claim',p}}catch(_){return {ok:false,why:'claim'}}
 }
+/* load what is needed to answer for one profile: the national section list, then his section's players. Resolves when wrSides() can answer, or when loading failed */
+let _wrIdx=false;
+async function wrLoad(p,again){const sc=prSec(p);if(!p)return;if(sc===HOME_SEC){if(!wrSides(p))await wrSD();return}if(SECP[sc])return;
+  if(again){delete SBR.err['wk:'+sc];delete SBR.err.idx}
+  if(!SECTIONS[sc]){sbIdx();await wrTil(()=>SECTIONS[sc]||SBR.err.idx,15000);if(!SECTIONS[sc]){_wrIdx=true;return}}
+  secPl(sc);await wrTil(()=>SECP[sc]||SBR.err['wk:'+sc],30000)}
 const wrOn=()=>wrElig().ok;
 const wrLockOn=()=>{try{return ME.mode==='live'&&!!ME.uid&&FG_SPORT==='fb'}catch(_){return false}};
-function wrPrev(){try{const p=myProfile();return p&&p.role==='player'&&typeof wrData==='function'?wrData(p)||null:null}catch(_){return null}}
 /* Owner (Dec 21): one big Wrapped banner at the top of every screen in the football app (replaces the small Me-tab card). */
 function wrBanner(){if(!cfgOn('wrapped'))return '';
-  const e=wrElig(),ok=e.ok;if(!ok&&!wrLockOn())return '';
+  const e=wrElig(),ok=e.ok||e.why==='wait'||e.why==='load';if(!ok&&!wrLockOn())return '';
   return `<button type="button" class="wrt${ok?'':' wrt-lk'}" data-act="wrOpen" aria-label="${ok?'Open your 2026 Wrapped':'Your 2026 Wrapped: claim your player profile to open it'}">`+
     `<span class="wrt-beam" aria-hidden="true"></span><span class="wrt-pk" aria-hidden="true"><i></i><b>W</b><i></i></span>`+
     `<span class="wrt-t"><span class="wrt-k">2026 season</span><b class="wrt-h">Wrapped</b>`+
@@ -12308,40 +12329,61 @@ function wrTop(){try{let el=document.getElementById('wrTop');const h=wrBanner();
 /* /?w=me (the Wrapped email): opens the signed-in player's OWN Wrapped. One link for everyone: it holds no account or token, so a forwarded email opens the reader's own. Kept through login, then used once. */
 (()=>{try{const q=new URLSearchParams(location.search);if(q.get('w')!=='me')return;localStorage.setItem('vs-wr-me','1');q.delete('w');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash)}catch(_){}})();
 (()=>{try{const w=new URLSearchParams(location.search).get('w');if(w&&/^[0-9a-f]{8}-[0-9a-z]{3}$/.test(w))localStorage.setItem('vs-wr',w)}catch(_){}})();
-let _wrF=null,_wrLk=false;
+let _wrF=null,_wrLk=false,_wrCd='';
+/* links always point at the website: inside the iPhone app location.origin is the app's own address, which nobody else can open */
+const wrSite=()=>WEB_HOME;
 function wrSend(m){try{_wrF&&_wrF.contentWindow.postMessage(Object.assign({wr:'state'},m),location.origin)}catch(_){}}
-function wrClose(){const o=document.getElementById('wr-o');if(o)o.remove();_wrF=null;try{render()}catch(_){}}
+function wrPlayer(m){try{_wrF&&_wrF.contentWindow.postMessage(Object.assign({wr:'player',p:null},m),location.origin)}catch(_){}}
+function wrClose(){const o=document.getElementById('wr-o');if(o)o.remove();document.documentElement.classList.remove('wr-on');_wrF=null;try{render()}catch(_){}}
 function wrOpen(code){
-  const lock=!code&&!wrElig().ok;if(lock&&!wrLockOn())return;
-  wrClose();_wrLk=lock;const o=document.createElement('div');o.id='wr-o';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Season Wrapped');
-  const q='?app=1&b='+bank(ME.uid)+'&sh='+(wrRec(ME.uid).s?1:0)+(code?'&mode=recv&w='+encodeURIComponent(code):'')+(lock?'&lock=1':'');
-  o.innerHTML=`<iframe title="Season Wrapped" src="wrapped/index.html${q}" allow="autoplay"></iframe><button type="button" class="wr-x" aria-label="Close">&times;</button>`;
-  document.body.appendChild(o);_wrF=o.querySelector('iframe');o.querySelector('.wr-x').onclick=wrClose;
+  if(!code&&!wrOn()&&!wrLockOn())return;
+  wrClose();_wrCd=code||'';const o=document.createElement('div');o.id='wr-o';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Season Wrapped');
+  const q='?app=1&b='+bank(ME.uid)+'&sh='+(wrRec(ME.uid).s?1:0)+(code?'&mode=recv&w='+encodeURIComponent(code):'');
+  o.innerHTML=`<iframe title="Season Wrapped" src="wrapped/index.html${q}" allow="autoplay; web-share; clipboard-write; accelerometer; gyroscope"></iframe><button type="button" class="wr-x" aria-label="Close">&times;</button>`;
+  document.body.appendChild(o);document.documentElement.classList.add('wr-on');_wrF=o.querySelector('iframe');o.querySelector('.wr-x').onclick=wrClose;
 }
+/* the page is ready: answer with the player. First what is known at once, then (a moment later, while he opens the pack) his whole story */
+async function wrReady(again){
+  const F=_wrF,still=()=>_wrF===F;
+  if(_wrCd){const by=wrIx().by[_wrCd],p=by&&S.profiles&&S.profiles[by];if(p)await wrLoad(p,again);if(!still())return;   /* a gift shows the SENDER's card */
+    const d=p&&wrData(p);wrPlayer({p:d||null,gift:1});if(!d)return;const f=await wrFull(p);if(f&&still())wrPlayer({p:f,gift:1});return}
+  let e=wrElig();if(!e.ok&&e.p&&(e.why==='wait'||e.why==='maybe'||(again&&e.why==='load'))){await wrLoad(e.p,again);if(!still())return;e=wrElig();if(!e.ok&&(e.why==='wait'||e.why==='maybe'))e.why='load'}
+  if(!e.ok){_wrLk=true;const p=myProfile();wrPlayer({lock:true,why:e.why,p:p&&p.name&&p.school?{name:p.name,school:p.school,num:'',pos:p.pos||'',posGroup:p.pos||'ATH',cards:[],story:{},logo:wrLogoUrl(prSec(p),p.school)}:null});return}
+  _wrLk=false;const b=wrData(e.p);if(!b){wrPlayer({lock:true,why:'stats'});return}
+  wrPlayer({p:b});let f=null;try{f=await wrFull(e.p)}catch(_){}if(still())wrPlayer({p:f||Object.assign({},b,{full:1})})}
 function wrPut(patch){const w=wrRec(ME.uid);const nw=Object.assign({},w,patch);if(patch.g)nw.g=Object.assign({},w.g,patch.g);
-  S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{wr:nw});_rev++;return upsert('picks/'+ME.uid,{wr:patch})}
-function wrText(url){return `${(myProfile()||{}).name||'My'}${(myProfile()||{}).name?'\'s':''} 2026 Wrapped card on Varsity, the free fantasy game for high school sports: ${url}`}
-function wrShareOut(title,text,url){return navigator.share?navigator.share({title,text,url}):Promise.reject(0)}
+  S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{wr:nw});_rev++;return upsert('picks/'+ME.uid,{wr:patch}).catch(e=>{S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{wr:w});_rev++;throw e})}   /* not saved: take it back, so no tokens or link that only this phone knows about */
+const wrMe=()=>(wrAri()&&wrElig().p||myProfile()||{}).name||'';
+function wrText(url){const n=wrMe();return `${n?n+'\'s':'My'} 2026 Wrapped card on Varsity, the free fantasy game for high school sports: ${url}`}
+const wrFile=(b,n)=>{try{return b?new File([b],n||'varsity-wrapped.png',{type:'image/png'}):null}catch(_){return null}};
+/* true = shared, false = the person closed the share menu, null = this device cannot share */
+async function wrShareOut(o,file){if(!navigator.share)return null;const f=file&&navigator.canShare&&navigator.canShare({files:[file]})?Object.assign({},o,{files:[file]}):o;
+  try{await navigator.share(f);return true}catch(e){if(e&&(e.name==='AbortError'))return false;if(f!==o&&e&&e.name!=='NotAllowedError'){try{await navigator.share(o);return true}catch(_){}}return e&&e.name==='NotAllowedError'?null:false}}
+const wrCopy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(a);a.select();const y=document.execCommand('copy');a.remove();return y}catch(_){return false}}};
+function wrDown(b,n){const l=document.createElement('a'),u=URL.createObjectURL(b);l.href=u;l.download=n;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 window.addEventListener('message',async e=>{
   if(e.origin!==location.origin||!_wrF||e.source!==_wrF.contentWindow)return;const d=e.data;if(!d||typeof d!=='object'||!d.wr)return;
   try{
     if(d.wr==='close'){wrClose();return}
-    if(d.wr==='ready'){const e=wrElig();_wrF.contentWindow.postMessage(e.ok?{wr:'player',p:wrData(e.p)}:_wrLk?{wr:'player',p:wrPrev(),lock:true}:{wr:'player',p:null},location.origin);return}
+    if(d.wr==='ready'){await wrReady(!!d.retry);return}
     if(d.wr==='unlock'){wrClose();try{openGate()}catch(_){}return}
     if(ME.mode!=='live'){if(d.wr==='claim')wrSend({claim:'login'});else say('Sign in to use this.');return}
-    if((d.wr==='share'||d.wr==='gift')&&!wrElig().ok){say('Claim your player profile to unlock Wrapped.');return}
-    if(d.wr==='share'){
-      if(!navigator.share){say('Sharing is not available on this device.');return}
-      try{await wrShareOut(((myProfile()||{}).name||'My')+' 2026 Wrapped',wrText(location.origin+'/'),location.origin+'/')}catch(_){return}
-      if(!wrRec(ME.uid).s){await wrPut({s:NOW()});say(`+${WR_SHARE.toLocaleString()} tokens for sharing`)}
+    if((d.wr==='share'||d.wr==='gift'||d.wr==='save')&&!wrOn()){say('Claim your player profile to unlock Wrapped.');return}
+    if(d.wr==='save'){if(!(d.blob instanceof Blob)){say('That picture did not work. Try again.');return}cardPreview(d.blob,d.name||'varsity-wrapped.png','Varsity Wrapped card');return}
+    if(d.wr==='share'){const url=wrSite(),file=wrFile(d.blob instanceof Blob?d.blob:null),ok=await wrShareOut({title:(wrMe()||'My')+' 2026 Wrapped',text:wrText(url)},file);
+      if(ok===false)return;
+      if(ok===null){const c=await wrCopy(wrText(url));if(d.blob instanceof Blob)wrDown(d.blob,'varsity-wrapped.png');say(d.blob?(c?'Picture saved and link copied. Post it from your phone for the tokens.':'Picture saved. Post it from your phone for the tokens.'):c?'Link copied':'Sharing is not available here.');return}
+      if(!wrRec(ME.uid).s){try{await wrPut({s:NOW()});say(`+${WR_SHARE.toLocaleString()} tokens for sharing`)}catch(_){say('Shared, but your tokens did not save. Share again to get them.');return}}
       wrSend({shared:1,bal:bank(ME.uid)});return}
     if(d.wr==='gift'){
-      const w=wrRec(ME.uid);if(Object.keys(w.g||{}).length>=WR_SENT_MAX){say('That is a lot of gifts. Wait for your friends to open them.');return}
-      const code=refCode(ME.uid)+'-'+Math.random().toString(36).slice(2,5).padEnd(3,'x'),url=location.origin+'/?w='+code;
-      await wrPut({g:{[code]:NOW()}});wrSend({link:url});
-      const t=`I sent you my Varsity Wrapped card. Open it and we each get ${WR_GIFT.toLocaleString()} tokens: ${url}`;
-      try{await wrShareOut('A gift from '+((myProfile()||{}).name||'a friend'),t,url)}catch(_){try{await navigator.clipboard.writeText(url);say('Link copied')}catch(_){}}
-      return}
+      const w=wrRec(ME.uid),had=/[?&]w=([0-9a-f]{8}-[0-9a-z]{3})$/.exec(String(d.link||'')),again=!!(had&&(w.g||{})[had[1]]);
+      if(!again&&Object.keys(w.g||{}).length>=WR_SENT_MAX){say('That is a lot of gifts. Wait for your friends to open them.');return}
+      const code=again?had[1]:refCode(ME.uid)+'-'+Math.random().toString(36).slice(2,5).padEnd(3,'x'),url=wrSite()+'?w='+code;
+      const put=again?Promise.resolve():wrPut({g:{[code]:NOW()}});put.catch(()=>{});   /* the share menu must open straight from the tap, so the save runs beside it */
+      const ok=await wrShareOut({title:'A gift from '+(wrMe()||'a friend'),text:`I sent you my Varsity Wrapped card. Open it and we each get ${WR_GIFT.toLocaleString()} tokens: ${url}`});
+      try{await put}catch(_){say('That link did not save. Tap send again for a new one.');return}
+      if(ok===null){const c=await wrCopy(url);say(c?'Link copied. Paste it in a message.':'Your link is ready to copy.')}
+      wrSend({link:url,sent:ok===false?0:1});return}
     if(d.wr==='claim'){
       const code=String(d.code||'').toLowerCase(),x=wrIx(),by=x.by[code];
       if(!by){wrSend({claim:'bad'});return}
@@ -12363,48 +12405,243 @@ function wrLinkRun(){
   if(wrRec(ME.uid).c||wrIx().by[c]===ME.uid||!wrIx().by[c])return;wrOpen(c);
 }
 /*@file js/23c-wrapped-data.js*/
-/* Season Wrapped data: wrData(profile) turns a claimed player's real box-score lines into what the Wrapped page renders. Nothing is invented:
-   every card comes from a week in p.games (stats.js / section weekly files) or from the app's own honors (Player of the Week rule, All-Section / All-Varsity teams).
-   Honors with no data source (All-State) are left out. Returns null when the profile matches no player with a game line. */
-const WR_LAB={passYd:'PASS YDS',passTD:'PASS TD',int:'INT THROWN',rushYd:'RUSH YDS',rushTD:'RUSH TD',rec:'REC',recYd:'REC YDS',recTD:'REC TD',fumLost:'FUM LOST',retTD:'RET TD',
-  tkl:'TKL',tfl:'TFL',sack:'SACK',dInt:'INT',pbu:'PBU',ff:'FF',fr:'FR',dTD:'DEF TD',fgm:'FG',xpm:'XP',puntYd:'PUNT YDS'};
-/* stat order per position group (headline stats take the first 3 that the player has; a week or honor card shows the ones he has, in this order) */
-const WR_ORD={QB:['passYd','passTD','rushYd','int','rushTD'],RB:['rushYd','rushTD','recYd','rec','recTD'],WR:['rec','recYd','recTD','rushYd','rushTD'],TE:['rec','recYd','recTD','rushYd','rushTD'],
-  DB:['tkl','dInt','pbu','tfl','ff','fr','dTD'],DL:['tkl','sack','tfl','ff','fr','dTD','pbu'],LB:['tkl','tfl','sack','dInt','pbu','ff','fr','dTD'],K:['fgm','xpm','puntYd'],ATH:['rushYd','recYd','tkl']};
-const wrGroup=p=>{const s=p.pos==='DEF'?(p.sub||''):p.pos;return ['QB','RB','WR','TE','K','DL','LB','DB'].includes(s)?s:s==='OL'?'OL':'ATH'};
-const wrLines=(st,g,all)=>(WR_ORD[g]||WR_ORD.ATH).filter(k=>st[k]).map(k=>({label:WR_LAB[k],val:st[k],k}));
+/* Season Wrapped data. wrSides(profile) finds the claimed player's box-score record (both sides of a two-way player), wrData(profile) turns it into what the
+   Wrapped page renders at once (cards, season line, best game), and wrFull(profile) then loads his section's per-game file and adds the whole story (js/23d).
+   Nothing is invented: every number comes from a game line, a posted score or the app's own honors (Player of the Week rule, All-Section / All-Varsity boards).
+   A card shows ONLY its own side's stats. Honors with no data source (All-State, All-American) are left out. */
+const WR_LAB={passYd:'PASS YDS',passTD:'PASS TD',int:'INT THROWN',rushYd:'RUSH YDS',rushTD:'RUSH TD',rec:'CATCHES',recYd:'REC YDS',recTD:'REC TD',retTD:'RET TD',
+  tkl:'TACKLES',tfl:'TFL',sack:'SACKS',dInt:'INT',pbu:'PBU',ff:'FF',fr:'FR',dTD:'DEF TD',fgm:'FG',xpm:'XP',puntYd:'PUNT YDS'};
+/* stat order per position group (a card shows the first 3 the player has) */
+const WR_ORD={QB:['passYd','passTD','rushYd','rushTD','int'],RB:['rushYd','rushTD','recYd','rec','recTD'],WR:['recYd','recTD','rec','rushYd','rushTD'],TE:['recYd','recTD','rec','rushYd','rushTD'],
+  DB:['dInt','tkl','pbu','tfl','ff','fr','dTD','sack'],DL:['sack','tkl','tfl','ff','fr','dTD','pbu'],LB:['tkl','tfl','sack','dInt','pbu','ff','fr','dTD'],K:['fgm','xpm','puntYd']};
+const wrGroup=p=>p.pos==='DEF'?(/^(DL|LB|DB)$/.test(p.sub||'')?p.sub:/^(CB|S|FS|SS)$/.test(p.sub||'')?'DB':'LB'):WR_ORD[p.pos]?p.pos:'RB';
+const wrNum=v=>(Math.round((+v||0)*10)/10).toLocaleString('en-US');
+const wrLines=(st,g)=>WR_ORD[g].filter(k=>st[k]>0).map(k=>({label:WR_LAB[k],val:wrNum(st[k]),k}));
+/* one week of a card without any game from an earlier season (a few section files still hold 2025 games, which land in Week 1) */
+const wrWk=x=>{if(!x||!x.stat)return null;const L=x.gl||(x.d?[x]:null);if(!L||L.every(g=>!g.d||g.d>=WS_FROM))return x;const k=L.filter(g=>!g.d||g.d>=WS_FROM);
+  return k.length?{stat:k.length>1?sum(k.map(g=>g.stat)):k[0].stat,gl:k.length>1?k:null,o:k[0].o,d:k[0].d}:null};
+/* both cards of a two-way player share one id */
+const wrBase=p=>p.twin?[p.key,p.twin].sort((a,b)=>a.length-b.length||(a<b?-1:1))[0]:p.key;
+/* a listed kicker often plays a position too (the app keeps all his numbers on one kicker card). What he mostly did decides: {o, d} position groups */
+function wrKick(p,T){const t=T||wrTot(p),v=q=>+t[q]||0,sc=ks=>ks.reduce((a,q)=>a+v(q)*(PTS[q]||0),0),k=sc(['fgm','xpm']),o=sc(OFFK),d=sc(DEFK);
+  if(k>0&&k>=o&&k>=d)return {o:'K',d:''};return {o:o>0?offGuess(v):k>0&&!(d>0)?'K':'',d:d>0?defGuess(v):''}}
+const wrPart=(p,pos,sub,ks)=>({...p,pos,sub,key:'',base:p,games:p.games.map(g=>g&&g.stat?{...g,stat:keepOnly(g.stat,ks)}:null)});
+function wrKickCards(p){const x=wrKick(p),part=(...a)=>wrPart(p,...a);if(x.o==='K')return [p];
+  return [x.o?part(x.o,x.o,OFFK):null,x.d?part('DEF',x.d,DEFK):null].filter(Boolean)}
+/* one entry per person: {sc, pool, off, def} where off / def are that person's card for each side (null when he has none). Kept until the player data or the profile changes. */
+let _wrS=null;
+/* about 1 in 20 San Diego players with a game line is missing from stats.js: when a profile matches nobody there, opening the pack also looks in San Diego's own section file */
+let _wrSD=null;
+const wrSD=async()=>{if(_wrSD)return;try{const r=await fetch('api/v1/sections/'+HOME_SEC+'/fb/weekly.json'),b=r.ok&&secBuild(await r.json(),HOME_SEC);_wrSD=b||{list:[],bad:1}}catch(_){_wrSD=null}};
+const wrSDFind=pr=>{if(!_wrSD||!pr.school)return null;const s=nmNorm(SCH_CAN[pr.school]||pr.school);return mpMatch(pr,_wrSD.list.filter(p=>p.mp&&nmNorm(SCH_CAN[p.school]||p.school)===s))};
+function wrSides(pr){
+  if(!pr||pr.role!=='player'||!pr.name||!pr.school||(pr.sport||'fb')!=='fb'||FG_SPORT!=='fb')return null;
+  const sc=prSec(pr);if(sc!==HOME_SEC&&!SECP[sc])return null;
+  const alt=sc===HOME_SEC&&!mpFind(pr)?wrSDFind(pr):null,src=alt?_wrSD.list:sc===HOME_SEC?players():SECP[sc].list,k=[sc,pr.name,pr.school,pr.pos||'',src.length].join('|');if(_wrS&&_wrS.k===k&&_wrS.src===src)return _wrS.v;
+  const nm=alt||plFind(pr),cs=s=>nmNorm(SCH_CAN[s]||s),ky=nm?nmNorm(nm)+'|'+cs(pr.school):'',by={};let v=null;
+  if(nm)src.forEach(p=>{if(!p.mp||p.sample||nmNorm(p.name)+'|'+cs(p.school)!==ky)return;const b=wrBase(p);(by[b]=by[b]||[]).push(...(p.pos==='K'?wrKickCards(p):[p]))});
+  /* two players with one name at one school: the one at the profile's position, else the one with more games */
+  const has=p=>p.games.map(wrWk).some(g=>g&&WR_ORD[wrGroup(p)].some(q=>g.stat[q]>0)),L=Object.entries(by).map(([id,a])=>({id,a:a.filter(has)})).filter(x=>x.a.length)
+    .sort((x,y)=>(y.a.some(p=>p.pos===pr.pos)-x.a.some(p=>p.pos===pr.pos))||(Math.max(...y.a.map(p=>p.games.filter(Boolean).length))-Math.max(...x.a.map(p=>p.games.filter(Boolean).length))));
+  if(L.length){const a=L[0].a;v={sc,src,ids:sc!==HOME_SEC||!!alt,id:L[0].id,name:a[0].name,school:a[0].school,off:a.find(p=>p.pos!=='DEF')||null,def:a.find(p=>p.pos==='DEF')||null}}
+  _wrS={k,src,v};return v}
+/* the school's real logo as a full address (San Diego: logos/, everyone else: the section's MaxPreps list) */
+function wrLogoUrl(sc,s){const L=window.SCHOOL_LOGOS||{},u=sc===HOME_SEC?L[s]||L[LOGO_ALIAS[s]]||L[SCH_PL[s]]||L[SCH_CAN[s]]||'':((SECLOGO[sc]||{})[s]||'').replace('width=96&height=96','width=256&height=256');
+  try{return u?new URL(u,document.baseURI).href:''}catch(_){return ''}}
+const wrTil=async(f,ms)=>{const t=Date.now();for(;;){const v=f();if(v)return v;if(Date.now()-t>ms)return null;await new Promise(r=>setTimeout(r,80))}};
+async function wrLogo(sc,s){if(sc!==HOME_SEC&&!SECLOGO[sc]){secLogos(sc);await wrTil(()=>SECLOGO[sc],5000)}
+  const u=wrLogoUrl(sc,s);if(!u)return '';try{cutLogo(s,u);const c=await wrTil(()=>_cut[u]&&_cut[u]!==1?_cut[u]:'',2500);return c||u}catch(_){return u}}
+const WR_ORDN=['First','Second','Third'];
+function wrCards(W,x){   /* x = {tot:{off,def} (that side's totals), from, to, n, tags:{off,def}, line:{off,def}} */
+  const secNm=(SECTIONS[W.sc]||{}).name||'the section',GM=((window.VARSITY_GAMES||{}).games||[]),sch=[W.school,SCH_PL[W.school],SCH_CAN[W.school]].filter(Boolean),two=!!(W.off&&W.def);
+  const gameOf=(p,w)=>{const g=wrWk(p.games[w-1]),a=g&&g.gl&&g.gl.length?g.gl:g&&(g.o||g.d)?[g]:null;if(a)return a.length>1?{opp:'',date:''}:{opp:a[0].o||'',date:a[0].d||''};
+    const m=W.sc===HOME_SEC?GM.filter(q=>q.w===w&&(sch.includes(q.h)||sch.includes(q.a))):[];return m.length===1?{opp:sch.includes(m[0].h)?m[0].a:m[0].h,date:m[0].d||''}:{opp:'',date:''}};
+  const day=d=>/^\d{4}-\d\d-\d\d/.test(d||'')?wsDay(d):'',season=[],extra=[];
+  for(const s of ['off','def']){const p=W[s];if(!p)continue;const g=wrGroup(p),ovr=p.key&&ovrOf(p.key)||0,st=wrLines(x.tot[s],wsEff(x.tot[s],g)).sort((a,b)=>(b.k===x.lead)-(a.k===x.lead)).slice(0,3).map(q=>({label:q.label,val:q.val})),me={side:s,ovr,pos:p.pos==='DEF'?g:p.pos,line:x.line[s]||''};
+    if(!st.length)continue;
+    season.push({...me,kind:'season',title:'2026 SEASON',sub:two?(s==='off'?'OFFENSE':'DEFENSE')+' · WRAPPED':'FOOTBALL · WRAPPED',week:x.n+(x.n===1?' GAME':' GAMES'),date:x.from?(x.from===x.to?day(x.from):day(x.from)+' – '+day(x.to)):'',opp:'',why:'Every '+(two?(s==='off'?'offensive':'defensive')+' ':'')+'number from the 2026 season',stats:st,tags:x.tags[s]||[]});
+    /* All-Section and All-Varsity: the app's own boards (season fantasy points, best at each position). All-Varsity covers the state on screen, so it only counts when that is his state */
+    const tn=T=>{const i=(T||[]).findIndex(t=>t.some(q=>q.p===(p.base||p)));return i<0?0:i+1};
+    const sT=tn((avSec(W.sc)||{}).teams);if(sT)extra.push({...me,kind:'section',title:'ALL-SECTION',sub:wsUp(WR_ORDN[sT-1]+' team · '+secNm),week:'2026',date:'SEASON',opp:'',why:'Varsity’s '+WR_ORDN[sT-1].toLowerCase()+' team at '+me.pos+' by fantasy points',stats:st});
+    const stt=secSt(W.sc),nT=curSt('ALL')===stt&&avReady()?tn(avNat().teams):0;if(nT)extra.push({...me,kind:'state',title:'ALL-VARSITY',sub:wsUp(WR_ORDN[nT-1]+' team · '+areaStNm(stt)),week:'2026',date:'SEASON',opp:'',why:'Varsity’s '+WR_ORDN[nT-1].toLowerCase()+' team in '+areaStNm(stt)+' at '+me.pos+' by fantasy points',stats:st});
+    /* Player of the Week: the app's rule (top 3 fantasy scorers of the week in his section) */
+    p.games.forEach((g0,i)=>{const gm=wrWk(g0),all=p.base?wrWk(p.base.games[i]):gm,mine=gm&&wrLines(gm.stat,g).length&&all?pts(all.stat):0;if(!(mine>0))return;let up=0;for(const q of W.src){const y=q.mp&&!q.sample&&q!==(p.base||p)&&wrWk(q.games[i]);if(y&&pts(y.stat)>mine&&++up>2)return}
+      const w=i+1,go=gameOf(p,w);extra.push({...me,kind:'potw',r:up,title:up?'TOP 3 OF THE WEEK':'PLAYER OF THE WEEK',sub:wsUp(secNm)+' · 2026',week:wsUp(WKL(w)),date:day(go.date),opp:go.opp,why:'#'+(up+1)+' fantasy scorer in '+secNm+' ('+f1(mine)+' points)',stats:wrLines(gm.stat,wsEff(gm.stat,g)).slice(0,3).map(q=>({label:q.label,val:q.val}))})})}
+  const K={state:0,section:1,potw:2};extra.sort((a,b)=>K[a.kind]-K[b.kind]||(a.r||0)-(b.r||0));
+  return season.concat(extra.slice(0,8))}
+const wrTot=p=>{const t={};if(p)p.games.map(wrWk).forEach(g=>{if(g)for(const k in g.stat)t[k]=(t[k]||0)+(+g.stat[k]||0)});return t};
+function wrPosTxt(W){const o=W.off&&W.off.pos,d=W.def&&wrGroup(W.def);return [o,d].filter(Boolean).join('/')}
+/* what the page can show at once, before the per-game file is in */
 function wrData(pr){
-  try{
-    if(!pr||pr.role!=='player'||!pr.name||!pr.school||(pr.sport||'fb')!=='fb'||typeof mpFind!=='function')return null;
-    const nm=mpFind(pr),k=nmKey(nm||pr.name,pr.school),sc=pr.sec&&SECTIONS[pr.sec]?pr.sec:HOME_SEC;
-    let pool=players().filter(p=>p.mp),X=null;
-    if(sc!==HOME_SEC){X=secPl(sc);if(X)pool=X.list.filter(p=>p.mp)}
-    const sides=pool.filter(p=>nmKey(p.name,p.school)===k);if(!sides.length)return null;
-    const p=sides.find(x=>x.pos===pr.pos)||sides[0],g=wrGroup(p),ws=[];
-    p.games.forEach((x,i)=>{if(x&&x.stat)ws.push(i+1)});if(!ws.length)return null;
-    const tot={},add=(o,st)=>Object.keys(st).forEach(q=>o[q]=(o[q]||0)+(+st[q]||0));ws.forEach(w=>add(tot,p.games[w-1].stat));
-    if(!KEYS.some(q=>tot[q]))return null;
-    const GM=((window.VARSITY_GAMES||{}).games||[]),sch=[p.school,SCH_PL[p.school],SCH_CAN[p.school]].filter(Boolean);
-    const gameOf=w=>{const gl=p.games[w-1],d0=gl&&gl.gl&&gl.gl[0];if(d0&&(d0.o||d0.d))return{opp:d0.o||'',date:d0.d||''};
-      const m=GM.find(q=>q.w===w&&(sch.includes(q.h)||sch.includes(q.a)));return m?{opp:sch.includes(m.h)?m.a:m.h,date:m.d}:{opp:'',date:''}};
-    const sOf=w=>p.games[w-1].stat,top=(st,n)=>wrLines(st,g).slice(0,n).map(x=>({label:x.label,val:x.val}));
-    const head=top(tot,3);
-    let bw=ws[0];ws.forEach(w=>{if(pts(sOf(w))>pts(sOf(bw)))bw=w});
-    const bg=gameOf(bw),big={week:bw,weekLabel:WKL(bw),opp:bg.opp,lines:wrLines(sOf(bw),g).map(x=>x.val+' '+x.label)};
-    const secName=SECTIONS[sc]&&SECTIONS[sc].name||'';
-    const cards=[{kind:'season',title:'Season Wrapped',week:null,date:'',opp:'',why:`${ws.length} ${ws.length===1?'game':'games'}, Week ${ws[0]} to Week ${ws[ws.length-1]}.`,stats:head}];
-    /* Player of the Week: the app's rule (top 3 fantasy scorers of the week in his section), checked for every week he played */
-    const potw=[];ws.forEach(w=>{const L=pool.map(q=>{const x=q.games[w-1];return x&&x.stat?{q,v:pts(x.stat)}:null}).filter(Boolean).sort((a,b)=>b.v-a.v).slice(0,3),i=L.findIndex(x=>x.q===p);
-      if(i<0||L[i].v<=0)return;const gm=gameOf(w);
-      potw.push({kind:'potw',title:i===0?'Player of the Week':'Top 3 Player of the Week',week:w,weekLabel:WKL(w),date:gm.date,opp:gm.opp,why:`#${i+1} fantasy scorer in ${secName||'the section'} in ${WKL(w)} (${L[i].v} points).`,stats:top(sOf(w),3)})});
-    /* All-Section and All-Varsity (the All-Team board): season fantasy points, best at each position; a team number 1 to 3 */
-    const tn=T=>{const i=(T||[]).findIndex(t=>t.some(x=>x.p===p));return i<0?0:i+1},ORD=['First','Second','Third'];
-    const sT=tn((avSec(sc)||{}).teams);if(sT)cards.push({kind:'section',title:ORD[sT-1]+' Team All-Section',week:null,date:'',opp:'',why:`Ranked among the best ${g} in ${secName||'his section'} by season fantasy points.`,stats:head});
-    const nT=avReady()?tn(avNat().teams):0;if(nT)cards.push({kind:'american',title:ORD[nT-1]+' Team All-Varsity',week:null,date:'',opp:'',why:`Ranked among the best ${g} in the country by season fantasy points.`,stats:head});
-    return{name:p.name,school:p.school,num:p.jn||'',pos:p.pos==='DEF'?g:p.pos,posGroup:g,photo:photoOk(pr.photo)?pr.photo:'',
-      season:{games:ws.length,weeks:[ws[0],ws[ws.length-1]],stats:head,biggest:big},cards:cards.concat(potw)}
+  try{const W=wrSides(pr);if(!W)return null;const m=W.off||W.def,g=wrGroup(m),both=[W.off,W.def].filter(Boolean),tot={off:wrTot(W.off),def:wrTot(W.def)},wk=[];both.forEach(p=>p.games.map(wrWk).forEach((x,i)=>{if(x&&!wk.includes(i))wk.push(i)}));
+    const cards=wrCards(W,{tot,n:wk.length,tags:{},line:W.off&&W.def?{off:'OFFENSE',def:'DEFENSE'}:{}});if(!cards.length)return null;
+    const all=[...(W.off?wrLines(tot.off,wrGroup(W.off)):[]),...(W.def?wrLines(tot.def,wrGroup(W.def)):[])],a=all[0];
+    return {name:W.name,school:W.school,num:m.jn||(W.def&&W.def.jn)||'',pos:wrPosTxt(W),posGroup:g,photo:photoOk(pr.photo)?pr.photo:'',logo:wrLogoUrl(W.sc,W.school),grade:m.gr>=1&&m.gr<=4?GRL[m.gr].toUpperCase():'',classOf:gYr(m.gr)||'',cards,
+      story:{season:{head:wk.length+(wk.length===1?' GAME':' GAMES'),v:+String(a.val).replace(/,/g,''),l:WS_S[a.k]?WS_S[a.k][0]:a.label,rest:all.slice(1,4).map(q=>({v:+q.val.replace(/,/g,''),l:q.label})),txt:''}}}
   }catch(e){return null}
 }
+/* the whole story. Loads the section's per-game file, his team's scores and the state's stat-twin lists; whatever cannot be loaded leaves its slides out */
+let _wrFull=null;
+async function wrFull(pr){
+  const W0=wrSides(pr),B=W0&&wrData(pr);if(!B)return null;const W=Object.assign({},W0);const ph=photoOk(pr.photo)?pr.photo:'',fk=[W.sc,W.id,ph.length].join('|');if(_wrFull&&_wrFull.k===fk&&_wrFull.src===W.src)return _wrFull.v;
+  const J=async(u,f)=>{for(let i=0;;i++){try{const r=await (f||fetch)(u);if(!r.ok)throw r.status;return await r.json()}catch(e){if(i||e===404)return null;await new Promise(r=>setTimeout(r,700))}}};
+  const ab=secSt(W.sc),pD=J('data/players/'+W.sc+'.fb.json'),pS=J('data/wrapped/'+ab+'.json'),pL=wrLogo(W.sc,W.school),D=await pD,m=W.off||W.def;
+  const roster=D&&D.players?Object.entries(D.players).map(([id,p])=>Object.assign(p,{id})):[],kOf=r=>nmKey(r.n,r.s);
+  let me=null;if(W.ids)me=D&&D.players&&D.players[W.id.slice(1)]||null;
+  if(!me){const k=nmKey(W.name,W.school),c=roster.filter(r=>r.n===W.name||nmNorm(r.n)===nmNorm(W.name)).filter(r=>kOf(r)===k||nmNorm(SCH_CAN[r.s]||r.s)===nmNorm(SCH_CAN[W.school]||W.school));
+    me=c.length>1?c.filter(r=>m.jn&&String(r.j)===String(m.jn))[0]||c.sort((a,b)=>Object.keys(b.gl).length-Object.keys(a.gl).length)[0]:c[0]||null}
+  /* stats.js can spell him differently than the per-game file: same school, then the app's own name matching or his jersey number, and only when the numbers are really his */
+  if(!me){const cs=s=>nmNorm(SCH_CAN[s]||s),T=roster.filter(r=>cs(r.s)===cs(W.school)&&!/^Player #/.test(r.n)),n=mpMatch({name:pr.name,pos:pr.pos},T.map(r=>({name:r.n})))||mpMatch({name:W.name,pos:pr.pos},T.map(r=>({name:r.n}))),
+      c=n?T.filter(r=>r.n===n):T.filter(r=>m.jn&&String(r.j)===String(m.jn)&&nmNorm(wsLast(r.n))===nmNorm(wsLast(W.name))),t0=Object.assign({},wrTot(W.def),wrTot(W.off)),big=Object.keys(t0).filter(q=>PTS[q]&&t0[q]>0).sort((a,b)=>t0[b]*Math.abs(PTS[b])-t0[a]*Math.abs(PTS[a]))[0];
+    me=c.find(r=>{const v=wsSum(r)[big]||0;return big&&v>=t0[big]*.9})||null}
+  const P=Object.assign({},B,{logo:await pL||B.logo});
+  if(me){wsSum(me);const ix={},id=p=>!W.ids?nmKey(p.name,p.school):wrBase(p).slice(1);
+    W.src.forEach(p=>{if(!p.mp||p.sample)return;const x=ix[id(p)]=ix[id(p)]||{n:p.name};if(p.pos==='K')x.k=1;else if(p.pos==='DEF')x.d=wrGroup(p);else x.o=p.pos});
+    const posOf=r=>{const t=wsSum(r),x0=ix[!W.ids?kOf(r):r.id]||{},x=x0.k?wrKick(null,t):x0,ho=['passYd','rushYd','recYd','rec','rushTD','recTD','passTD'].some(q=>t[q]),hd=DEFK.some(q=>t[q]);
+      return {o:x.o||(ho?((t.passYd||0)>(t.rushYd||0)+(t.recYd||0)?'QB':(t.rushYd||0)>=(t.recYd||0)?'RB':'WR'):''),d:x.d||(hd?'LB':'')}};
+    if(W.ids)roster.forEach(r=>{const x=ix[r.id];if(x)r.n=x.n});   /* the per-game file often has only a first initial */
+    const q=posOf(me),g=q.o||q.d,mb=m.base||m,any=ks=>ks.some(z=>wsSum(me)[z]>0);
+    if(mb.pos==='K'){W.off=q.o==='K'?mb:q.o?wrPart(mb,q.o,q.o,OFFK):null;W.def=q.o!=='K'&&q.d?wrPart(mb,'DEF',q.d,DEFK):null}   /* the per-game file has the fuller season, so it decides which cards he gets */
+    else{if(!W.off&&q.o&&any(OFFK.filter(z=>z!=='int'&&z!=='fumLost')))W.off=wrPart(mb,q.o,q.o,OFFK);if(!W.def&&q.d&&any(DEFK))W.def=wrPart(mb,'DEF',q.d,DEFK)}
+    P.pos=wrPosTxt(W)||P.pos;P.posGroup=wrGroup(W.off||W.def||m);const st=await pS,nb=((st&&st.nb)||[]).slice(0,3);
+    const [team,tin,...tout]=await Promise.all([J('api/v1/sections/'+W.sc+'/fb/teams/'+String(me.i).replace(':','-')+'.json',sxfetch),J('data/wrapped/'+ab+'-'+g+'.json'),...nb.map(n=>J('data/wrapped/'+n+'-'+g+'.json'))]);
+    const nm=(SECTIONS[W.sc]||{}).name||'',sn=areaStNm(ab);
+    if(me._g.length){const R=wrStory({me,roster,posOf,team,city:team&&team.team&&team.team.city,sec:{name:nm,label:ab==='CA'?nm+' section':nm===sn?nm:nm+', '+ab},st:st||null,tin,tout:tout.map((d,i)=>({name:areaStNm(nb[i]),d}))}),S=R.slides;
+      const side=s=>{const o={};for(const k in R.t)if((s==='def')===DEFK.includes(k))o[k]=R.t[k];return o},on=(k,s)=>(s==='def')===DEFK.includes(k),two=!!(W.off&&W.def),ty=S.type?S.type.n.join(' '):'';
+      const tags=s=>{const a=[S.rank&&S.rank.r<=10&&on(S.rank.k,s)?'#'+S.rank.r+' SECTION '+WS_S[S.rank.k][1]:'',s==='def'&&two?'2-WAY':'',S.type&&S.type.lead.some(l=>on(l.k,s))?'TEAM LEADER':'',ty].filter(Boolean),o=[];let n=0;for(const x of a)if((n+=x.length+3)<=42)o.push(x);return o.slice(0,3)};
+      P.cards=wrCards(W,{tot:{off:side('off'),def:side('def')},from:me._g[0].d,to:me._g[me._g.length-1].d,n:me._g.length,lead:S.rank&&S.rank.k,tags:{off:tags('off'),def:tags('def')},line:{off:ty?'THE '+ty:two?'OFFENSE':'',def:two?'DEFENSE':ty?'THE '+ty:''}});
+      P.story=S;P.skip=R.skip;P.num=P.num||me.j||'';P.grade=P.grade||wsGr(me.c).replace('.','');const gi={FR:1,SO:2,JR:3,SR:4}[P.grade];P.classOf=P.classOf||(gi?gYr(gi):'')}}
+  /* no photo yet: his school's jersey with his number instead of a blank silhouette */
+  if(!P.photo){try{P.jersey=await ppJerData(W.school,P.num,1)||''}catch(_){}}
+  P.full=1;if(me)_wrFull={k:fk,src:W.src,v:P};return P}
+/*@file js/23d-wrapped-story.js*/
+/* Season Wrapped story: turns one player's real games into the 14 slides of the design. wrStory() is a pure function (no app state), so it can be run over every player in the country (tools/wrapped/check_story.js).
+   In: o = {me, roster (every player of the section file, id added), posOf(rec) -> {o,d} position groups, team (api .../teams/<id>.json), sec {name,label}, st (data/wrapped/<ST>.json), tin, tout:[{name,d}] (data/wrapped/<ST>-<GROUP>.json)}
+   Out: {slides:{...}, skip:[[slide, why], ...]}. A slide with no real data behind it is left out, never filled with a guess. */
+const WS_FROM='2026-07';   /* lines dated before this belong to last season */
+const WS_S={   /* stat: long title, short label, one, many, "N players ...", quiz question */
+  passYd:['PASSING YARDS','PASS YDS','passing yard','passing yards','threw for yards'],passTD:['TD PASSES','PASS TD','TD pass','TD passes','threw a touchdown','How many touchdown passes did you throw?'],
+  rushYd:['RUSHING YARDS','RUSH YDS','rushing yard','rushing yards','ran for yards'],rushTD:['RUSHING TDS','RUSH TD','rushing TD','rushing TDs','ran one in','How many rushing touchdowns did you have?'],
+  rec:['CATCHES','CATCHES','catch','catches','caught a pass','How many catches did you have?'],recYd:['RECEIVING YARDS','REC YDS','receiving yard','receiving yards','had receiving yards'],recTD:['TD CATCHES','REC TD','TD catch','TD catches','caught a touchdown','How many touchdown catches did you have?'],
+  tkl:['TACKLES','TACKLES','tackle','tackles','made a tackle','How many tackles did you have?'],tfl:['TACKLES FOR LOSS','TFL','tackle for loss','tackles for loss','made a tackle for loss','How many tackles for loss did you have?'],
+  sack:['SACKS','SACKS','sack','sacks','got a sack','How many sacks did you have?'],dInt:['INTERCEPTIONS','INT','interception','interceptions','picked one off','How many interceptions did you have?'],
+  pbu:['PASS BREAKUPS','PBU','pass breakup','pass breakups','broke up a pass','How many passes did you break up?'],ff:['FORCED FUMBLES','FF','forced fumble','forced fumbles','forced a fumble','How many fumbles did you force?'],
+  fr:['FUMBLE RECOVERIES','FR','fumble recovery','fumble recoveries','recovered a fumble','How many fumbles did you recover?'],dTD:['DEFENSIVE TDS','DEF TD','defensive TD','defensive TDs','scored on defense','How many times did you score on defense?'],
+  fgm:['FIELD GOALS','FG','field goal','field goals','made a field goal','How many field goals did you make?'],xpm:['EXTRA POINTS','XP','extra point','extra points','made an extra point','How many extra points did you make?'],retTD:['RETURN TDS','RET TD','return TD','return TDs','took a kick back']};
+const WS_OFF={QB:['passYd','passTD','rushYd','rushTD'],RB:['rushYd','rushTD','rec','recYd','recTD'],WR:['recYd','rec','recTD','rushYd','rushTD'],TE:['recYd','rec','recTD','rushYd','rushTD'],K:['fgm','xpm']},WS_DEF=['tkl','dInt','sack','tfl','pbu','ff','fr','dTD'];
+const WS_MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const wsN=v=>Math.round((+v||0)*10)/10,wsF=v=>wsN(v).toLocaleString('en-US'),wsUp=s=>String(s==null?'':s).toUpperCase();
+const wsDay=(d,t)=>{const m=WS_MO[+d.slice(5,7)-1]||'';return (t?m[0]+m.slice(1).toLowerCase():m)+' '+(+d.slice(8,10))};
+const wsOf=(k,v)=>`${wsF(v)} ${WS_S[k][wsN(v)===1?2:3]}`;   /* "7 interceptions" */
+const wsHash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const wsSum=r=>{if(r._t)return r._t;const t={},L=[];for(const id in r.gl){const [d,o,s]=r.gl[id];if(d<WS_FROM)continue;L.push({id,d,o,s});for(const k in s)t[k]=(t[k]||0)+(+s[k]||0)}L.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);for(const k in t)t[k]=wsN(t[k]);r._t=t;r._g=L;return t};
+const wsLast=n=>{const w=String(n||'').trim().split(/\s+/).filter(x=>!/^(jr|sr|ii|iii|iv|v)\.?$/i.test(x));return w[w.length-1]||''},wsFirst=n=>String(n||'').trim().split(/\s+/)[0]||'';
+/* two or three letters for a bar label: Valley Center -> VC, Coronado -> COR */
+const wsAbb=o=>{const w=String(o||'').replace(/[.'()]/g,'').split(/[\s\/-]+/).filter(x=>/[a-z0-9]/i.test(x)&&!/^(high|school|of|the|and)$/i.test(x));return wsUp(w.length>1?w.map(x=>x[0]).join('').slice(0,3):(w[0]||'').slice(0,3))};
+const wsGr=c=>({'Fr.':'FR.','So.':'SO.','Jr.':'JR.','Sr.':'SR.',1:'FR.',2:'SO.',3:'JR.',4:'SR.'}[c]||'');
+const wsPts=s=>['passYd',.04,'passTD',4,'int',-2,'rushYd',.1,'rushTD',6,'rec',1,'recYd',.1,'recTD',6,'fumLost',-2,'tkl',1.25,'sack',3,'dInt',5.5,'ff',4,'fr',3,'dTD',6,'retTD',6,'xpm',1,'xpMiss',-1,'fgm',3,'fgMiss',-1,'tfl',2,'pbu',2].reduce((a,x,i,A)=>i%2?a:a+(+s[x]||0)*A[i+1],0);   /* the app's fantasy points (PTS, js/01) */
+const wsRow=(k,a,b)=>({l:WS_S[k][1],a:wsF(a),b:wsF(b),x:wsN(a),y:wsN(b)});
+
+/* which numbers lead: a listed receiver who mostly ran the ball (or a back who mostly caught it) leads with what he did */
+const wsEff=(t,g)=>{const r=+t.rushYd||0,c=+t.recYd||0;return (g==='WR'||g==='TE')&&r>=20&&r>2*c?'RB':g==='RB'&&c>=20&&c>2*r?'WR':g};
+/* result of the player's team in one game: {r:'W'|'L'|'T', f, a} or null when the score is not in */
+function wsRes(team,id,tid){const g=team&&(team.games||[]).find(x=>x.id===id);if(!g||g.hs==null||g.as==null)return null;const home=g.home_id===tid;if(!home&&g.away_id!==tid)return null;
+  const f=home?g.hs:g.as,a=home?g.as:g.hs;return {r:f>a?'W':f<a?'L':'T',f,a}}
+
+/* the player type on slide 5, only from what the numbers say */
+function wsType(t,g,o,d,two){const v=k=>t[k]||0,pg=k=>wsN(v(k)/g),all=wsPts(t);
+  const top=[...(WS_OFF[o]||[]),...(d?WS_DEF:[])].filter(k=>v(k)>0).slice(0,2).map(k=>wsOf(k,v(k))).join(' and ');
+  if(g<2||all<12)return [['SPARK','PLUG'],top?`${g===1?'One game':g+' games'}: ${top}. You made it count.`:''];
+  if(two&&v('dInt')>=3)return [['BALL','HAWK'],o==='QB'?'Throws it on offense. Takes it away on defense. Kinda unfair, honestly.':o==='RB'?'Runs it on offense. Takes it away on defense. Kinda unfair, honestly.':'Catches it on offense. Takes it away on defense. Kinda unfair, honestly.'];
+  if(two)return [['TWO-WAY','THREAT'],'Offense. Defense. Same jersey, twice the work.'];
+  if(o==='QB'){if(pg('rushYd')>=40&&v('passYd')>=200)return [['DUAL','THREAT'],`${wsF(v('passYd'))} yards through the air, ${wsF(v('rushYd'))} on the ground. Pick your poison.`];
+    if(v('passTD')>=8&&v('passTD')>=3*Math.max(1,v('int')))return [['FIELD','GENERAL'],`${wsOf('passTD',v('passTD'))}, ${v('int')?wsF(v('int'))+(v('int')===1?' pick':' picks'):'zero picks'}. That's control.`];
+    if(pg('passYd')>=180)return [['GUN','SLINGER'],`${wsF(pg('passYd'))} passing yards a game. The ball was always coming.`];
+    if(v('passYd'))return [['SIGNAL','CALLER'],`${wsOf('passYd',v('passYd'))} in ${g} games. Your huddle, your call.`]}
+  if(o==='RB'){if(v('rushTD')>=6&&v('rushTD')/g>=1)return [['TOUCHDOWN','MACHINE'],`${wsOf('rushTD',v('rushTD'))} in ${g} games. The end zone knows you by name.`];
+    if(pg('rushYd')>=90)return [['WORK','HORSE'],`${wsF(pg('rushYd'))} rushing yards a game. The offense ran through you.`];
+    if(v('recYd')>=100&&v('recYd')>=.3*v('rushYd'))return [['SWISS ARMY','KNIFE'],`${wsF(v('rushYd'))} yards running, ${wsF(v('recYd'))} catching. Any way you want it.`];
+    if(v('rushYd')>0)return [['CHAIN','MOVER'],`${wsOf('rushYd',v('rushYd'))}. Every one of them earned.`]}
+  if(o==='WR'||o==='TE'){if(v('rec')>=8&&v('recYd')/v('rec')>=18)return [['DEEP','THREAT'],`${wsF(v('recYd')/v('rec'))} yards a catch. Blink and you're gone.`];
+    if(v('recTD')>=6)return [['TOUCHDOWN','MAGNET'],`${wsOf('recTD',v('recTD'))} on ${wsOf('rec',v('rec'))}. They knew. Didn't matter.`];
+    if(pg('rec')>=4)return [['GO-TO','TARGET'],`${wsF(pg('rec'))} catches a game. When in doubt, throw it to you.`];
+    if(v('rec')>0)return [['PASS','CATCHER'],`${wsOf('rec',v('rec'))} for ${wsF(v('recYd'))} yards. Somebody had to go get it.`]}
+  if(o==='K')return v('fgm')>=5?[['GOLDEN','LEG'],`${wsOf('fgm',v('fgm'))} and ${wsOf('xpm',v('xpm'))}. Free points add up.`]:[['POINT','MAKER'],top?`${top}. Free points add up.`:''];
+  if(d==='DB'){if(v('dInt')>=3)return [['BALL','HAWK'],`${wsOf('dInt',v('dInt'))}. Throwing your way was a mistake.`];if(v('pbu')>=6)return [['NO-FLY','ZONE'],`${wsOf('pbu',v('pbu'))}. Incomplete. Again.`]}
+  if(d){if(v('sack')>=5)return d==='DL'?[['SACK','ARTIST'],`${wsOf('sack',v('sack'))}. QBs heard you coming.`]:[['QB','HUNTER'],`${wsOf('sack',v('sack'))}. QBs heard you coming.`];
+    if(v('tfl')>=8)return [['BACKFIELD','WRECKER'],`${wsOf('tfl',v('tfl'))}. You kept beating the ball there.`];
+    if(pg('tkl')>=7)return [['TACKLE','MACHINE'],`${wsF(pg('tkl'))} tackles a game. Nobody got by for free.`];
+    return d==='DB'?[['LAST','LINE'],`${top}. Nobody behind you, no problem.`]:d==='DL'?[['TRENCH','WARRIOR'],`${top}. All of it in traffic.`]:[['FIRST','RESPONDER'],`${top}. First one to the scene.`]}
+  return [['PLAY','MAKER'],top?`${top}. You found a way.`:'']}
+
+function wrStory(o){
+  const me=o.me,t=wsSum(me),G=me._g,g=G.length,S={},skip=[],no=(k,w)=>skip.push([k,w]);if(!g)return {slides:S,skip:[['all','no games this season']]};
+  const P=o.posOf(me)||{},off=wsEff(t,P.o||''),def=P.d||'',v=k=>t[k]||0;
+  const offK=(WS_OFF[off]||[]),hasO=offK.some(k=>v(k)>0),hasD=!!def&&WS_DEF.some(k=>v(k)>0),two=!!off&&off!=='K'&&hasO&&hasD;
+  const mineK=[...(hasO?offK:[]),...(hasD?WS_DEF:[])].filter(k=>v(k)>0),sch=me.s,schU=wsUp(sch);
+  const poss=sch+(/s$/i.test(sch)&&!/'s$/i.test(sch)?"'":/'s$/i.test(sch)?'':"'s");   /* Bishop's stays Bishop's, Helix -> Helix's */
+  const T=o.roster.filter(r=>r.i===me.i);T.forEach(wsSum);
+  const res={};G.forEach(x=>res[x.id]=wsRes(o.team,x.id,me.i));
+  /* ---- section rank (slide 3), and the quiz about the same stat when it is a count (slide 2) ---- */
+  const cnt={};for(const k of mineK)if(WS_S[k]&&k!=='retTD')cnt[k]={n:0,up:0};
+  for(const r of o.roster){const q=wsSum(r);for(const k in cnt){const x=q[k]||0;if(x>0){cnt[k].n++;if(x>t[k])cnt[k].up++}}}
+  let best=null;for(const k in cnt){const c=cnt[k];if(c.n<10)continue;const pc=c.up/c.n,sc=(c.up?pc:0)-(WS_S[k][5]?.0005:0)-(k==='tkl'||k==='rec'?0:.0002);if(!best||sc<best.sc)best={k,r:c.up+1,n:c.n,sc,pc:(c.up+1)/c.n}}
+  if(best&&best.pc<=.5){const k=best.k,W=WS_S[k],r=best.r,sn=o.sec.name,jk=r>10?'':k==='dInt'||k==='pbu'?` ${sn} QBs: maybe stop throwing your way.`:k==='sack'||k==='tfl'?` ${sn} QBs still check where you are.`:k==='tkl'?` Ball carriers in ${sn} know the feeling.`:/^pass|^rec/.test(k)?` ${sn} corners want a word.`:/^rush/.test(k)?` ${sn} defenses are still chasing.`:'';
+    let pill='';const H=o.st&&!o.st.one&&o.st.rk[k];if(H){let up=0,n=0;for(const [x,c] of H){n+=c;if(x>v(k))up+=c}const sr=up+1;if(sr<=100)pill=`#${sr} IN ALL OF ${wsUp(o.st.name)}`;else if(sr/n<=.3)pill=`TOP ${Math.max(1,Math.ceil(sr/n*100))}% IN ALL OF ${wsUp(o.st.name)}`}
+    S.rank={k,head:`${W[0]} · ${wsUp(o.sec.label)}`,big:'#'+wsF(r),line:r===1?'NOBODY HAD MORE.':r<=50?`ONLY ${r-1} HAD MORE.`:`TOP ${Math.ceil(best.pc*100)}% OF EVERYONE.`,txt:`${wsF(best.n)} players ${W[4]} this year. You had ${wsF(v(k))}.${jk}`,pill,r,n:best.n}}
+  else no('Section rank',best?'not in the top half of the section in any stat':'too few players in the section to rank');
+  {const C=mineK.filter(k=>WS_S[k][5]&&v(k)>=1&&v(k)%1===0),rk=k=>cnt[k]&&cnt[k].n?cnt[k].up/cnt[k].n:1,k=S.rank&&C.includes(S.rank.k)?S.rank.k:C.sort((a,b)=>rk(a)-rk(b))[0];
+    if(k){const a=v(k),d=Math.max(1,Math.round(a*.18)),h=wsHash(me.n+me.s)%3;let w=[[a-2*d,a-d,a],[a-d,a,a+d],[a,a+d,a+2*d]][h];if(w[0]<0||(w[0]===0&&h===0))w=[a,a+d,a+2*d];const m=WS_S[k];
+      S.quiz={k,w:m[1],q:m[5],o:w,a,ok:S.rank&&S.rank.k===k&&S.rank.r===1?`Correct. Obviously. Nobody in ${o.sec.name} had more.`:`Correct. ${wsOf(k,a)}. Obviously.`,no:`It was ${wsF(a)}. How do you forget your own ${m[3]}?`}}
+    else no('Pop quiz','no countable stat to ask about')}
+  /* ---- season numbers (slide 4) ---- */
+  {const L=mineK.filter(k=>!/^(ff|fr|dTD|pbu)$/.test(k)||!hasO),a=L[0]||mineK[0];if(a){let r=L.filter(k=>k!==a);if(two)r=r.filter(k=>offK.includes(k)).slice(0,2).concat(r.filter(k=>!offK.includes(k)).slice(0,1));
+    S.season={head:`${g} ${g===1?'GAME':'GAMES'}`,k:a,v:v(a),l:WS_S[a][0],rest:r.slice(0,3).map(k=>({v:v(k),l:WS_S[k][1]})),txt:two?'Offense. Defense. Did you ever actually sit down?':g===1?'One game. It still counts.':off==='QB'?'Every snap started in your hands.':off==='K'?'All leg.':hasO?'Every yard had somebody trying to stop it.':'Ask the other offense about it.'}}
+    else no('Season numbers','no stats')}
+  /* ---- player type + team leader (slide 5) ---- */
+  {const [nm,tx]=wsType(t,g,hasO?off:'',hasD?def:'',two),lead=T.length>=5?mineK.filter(k=>k!=='retTD'&&v(k)>=2&&!T.some(r=>r!==me&&(r._t[k]||0)>=v(k))).slice(0,4):[];
+    if(tx)S.type={n:nm,txt:tx,lh:lead.length?`${schU} TEAM LEADER IN`:'',lead:lead.map(k=>({k,l:k==='recYd'?'REC YARDS':k==='passYd'?'PASS YARDS':k==='rushYd'?'RUSH YARDS':k==='recTD'?'REC TD':k==='dInt'?'INTERCEPTIONS':WS_S[k][0]}))};else no('Player type','no stats to base it on')}
+  /* ---- every TD, every pick... (slide 6) ---- */
+  {const td=s=>(off==='QB'?+s.passTD||0:0)+(+s.rushTD||0)+(+s.recTD||0)+(+s.retTD||0)+(+s.dTD||0),C=[['TD','EVERY TD.','g',td],['INT','EVERY PICK.','b',s=>+s.dInt||0],['SACK','EVERY SACK.','b',s=>+s.sack||0],['FG','EVERY FIELD GOAL.','g',s=>+s.fgm||0],['FUM','EVERY FUMBLE RECOVERED.','b',s=>+s.fr||0]].map(c=>[...c,G.reduce((a,x)=>a+c[3](x.s),0)]).filter(c=>c[4]>0),U=C.slice(0,2);
+    if(U.length)S.moments={h:U.map(c=>c[1]),rows:G.map(x=>({d:wsDay(x.d),o:wsUp(x.o)||'OPPONENT',r:(res[x.id]||{}).r||'',c:U.flatMap(c=>{const n=wsN(c[3](x.s));return !n?[]:n%1||n>2?[{t:`${c[0]} ×${n}`,k:c[2],w:1}]:Array(n).fill({t:c[0],k:c[2],w:c[0].length>3?1:0})})}))};
+    else no('Biggest moments','no touchdown, pick, sack, field goal or recovery')}
+  /* ---- best game (slide 7) ---- */
+  {let b=G[0];for(const x of G)if(wsPts(x.s)>wsPts(b.s))b=x;const K=[...offK,...WS_DEF].filter(k=>(b.s[k]||0)>0&&(mineK.includes(k))),r=res[b.id];
+    if(K.length&&wsPts(b.s)>0){const m=r?Math.abs(r.f-r.a):0,say=[K[0],K.slice(1).find(k=>/TD$/.test(k))||K[1]].filter(Boolean).map(k=>wsOf(k,b.s[k])).join(' and '),st=(two?[...K.filter(k=>offK.includes(k)).slice(0,3),...K.filter(k=>!offK.includes(k))]:K).slice(0,4);
+      S.best={head:`${wsDay(b.d)}${b.o?' · VS '+wsUp(b.o):''}`,big:r?`${r.r} ${r.f}–${r.a}`:wsF(b.s[K[0]]),txt:(r?(r.r==='T'?'Dead even.':`${r.r==='W'?'Won':'Lost'} by ${m===1?'ONE':m}.`):WS_S[K[0]][3][0].toUpperCase()+WS_S[K[0]][3].slice(1)+'.')+` You had ${say}. `+(r&&r.r==='W'?`So… you're welcome, ${sch}.`:'You still showed up.'),rest:st.map(k=>({v:wsF(b.s[k]),l:WS_S[k][1]}))}}
+    else no('Best game','no scoring line in any game')}
+  /* ---- game by game (slide 8) ---- */
+  {const k=(hasO&&off!=='K'?offK:hasD?['tkl']:off==='K'?['xpm','fgm']:[]).find(k=>/Yd$|^tkl$|^xpm$|^fgm$/.test(k)&&v(k)>0),n=k?G.filter(x=>x.s[k]).length:0;
+    if(k&&n>=2){const mx=Math.max(...G.map(x=>+x.s[k]||0)),hi=G.find(x=>(+x.s[k]||0)===mx),td=s=>(off==='QB'?+s.passTD||0:0)+(+s.rushTD||0)+(+s.recTD||0)+(+s.retTD||0)+(+s.dTD||0),D=[['PICK',s=>+s.dInt||0],['TD',td],['SACK',s=>+s.sack||0]].filter(c=>G.some(x=>c[1](x.s)>0)),dot=(two||!hasO?D:D.filter(c=>c[0]==='TD'))[0];
+      S.bars={h:WS_S[k][0],b:G.map(x=>({v:wsN(x.s[k]),o:wsAbb(x.o),p:dot&&dot[1](x.s)>0?1:0,m:x===hi?1:0})),mx,dot:dot?`GAMES WITH A ${dot[0]}`:'',txt:hi.o?`${hi.o} is still thinking about ${wsDay(hi.d,1)}.`:''}}
+    else no('Game by game',g<2?'only one game':'stats in fewer than two games')}
+  /* ---- the connection (slide 9). The data never says who threw each TD, so only games where it is certain count: one passer on the team, and the catches add up to exactly his yards and TDs ---- */
+  {const by={};T.forEach(r=>r._g.forEach(x=>{const q=by[x.id]||(by[x.id]={p:[],r:[],y:0,t:0});if(x.s.passYd||x.s.passTD||x.s.int)q.p.push([r,x.s]);if(x.s.rec||x.s.recYd||x.s.recTD){q.r.push([r,x.s]);q.y+=+x.s.recYd||0;q.t+=+x.s.recTD||0}}));
+    const pair=new Map();for(const x of G){const q=by[x.id];if(!q||q.p.length!==1)continue;const [p,ps]=q.p[0];if(q.t!==(+ps.passTD||0)||Math.abs(q.y-(+ps.passYd||0))>1)continue;
+      for(const [r,rs] of q.r){if(r===p||(off==='QB'?p!==me:r!==me))continue;const k=p===me?r:p,z=pair.get(k)||{k,t:0,y:0,c:0,n:0,pt:0};z.t+=+rs.recTD||0;z.y+=+rs.recYd||0;z.c+=+rs.rec||0;z.n++;z.pt+=+ps.passTD||0;pair.set(k,z)}}
+    const z=[...pair.values()].filter(a=>a.t>=1||a.y>=100).sort((a,b)=>b.t-a.t||b.y-a.y)[0];
+    if(z){const up=!!(by[G[0].id]&&(t.passTD||t.passYd)&&off==='QB'),ln=wsLast(z.k.n),gm=z.n===1?'one game':`${z.n} of your games`,tds=z.pt===1?'1 TD':`${wsF(z.pt)} TDs`;
+      S.link={a:wsUp(up?me.n:z.k.n),b:wsUp(up?z.k.n:me.n),v:[{v:wsF(z.t),l:z.t===1?'TD CATCH':'TD CATCHES'},{v:wsF(z.y),l:'YARDS'}],txt:(up?`You threw every pass in ${gm} together: ${tds}. ${ln} caught ${z.t===z.pt&&z.t?'all of them':wsF(z.t)}.`:`${ln} threw every pass in ${gm}: ${tds}. You caught ${z.t===z.pt&&z.t?(z.t===1?'it':'all of them'):wsF(z.t)}.`)+' Group chat MVPs.'};if(!z.t)S.link.txt=(up?`You threw every pass in ${gm} together. ${ln} caught ${wsF(z.c)} for ${wsF(z.y)} yards.`:`${ln} threw every pass in ${gm}. You caught ${wsF(z.c)} for ${wsF(z.y)} yards.`)+' Group chat MVPs.';if(!z.t)S.link.v[0]={v:wsF(z.c),l:'CATCHES'}}
+    else no('The connection',!hasO||off==='K'?'not a passer or receiver':'the data cannot prove who threw to whom')}
+  /* ---- team record + share of the team's stat (slide 10) ---- */
+  {const L=G.map(x=>(res[x.id]||{}).r||''),kn=L.filter(Boolean),c=r=>kn.filter(x=>x===r).length;let sh=null;const k=mineK.find(k=>/Yd$|^tkl$/.test(k));
+    for(const q of [...new Set([k,...mineK.filter(k=>/Yd$|^tkl$|^sack$|^dInt$/.test(k))])]){if(!q)continue;const all=wsN(T.reduce((a,r)=>a+(r._t[q]||0),0)),pc=all?v(q)/all:0;if(all>=(/Yd$/.test(q)?100:/tkl/.test(q)?50:5)&&T.filter(r=>(r._t[q]||0)>0).length>=2&&pc>=.1&&pc<=1&&(!sh||(sh.q!==k&&pc>sh.pc)))sh={q,pc,all};if(sh&&sh.q===k)break}
+    if(kn.length||sh)S.team={h:schU,rec:kn.length?`${c('W')}–${c('L')}${c('T')?'–'+c('T'):''}`:'',sub:kn.length===g?(g===1?'IN YOUR 1 GAME':`IN YOUR ${g} GAMES`):`IN ${kn.length} OF YOUR ${g} GAMES`,wl:kn.length?L.map(r=>r||'?'):[],pc:sh?Math.round(sh.pc*100)+'%':'',txt:sh?`of ${poss} ${WS_S[sh.q][3]} were yours. ${wsF(v(sh.q))} of ${wsF(sh.all)}. ${sh.pc>=.35?(/tkl|sack|dInt/.test(sh.q)?'The defense':'The offense')+' basically had your name on it.':sh.pc>=.2?'That is a lot of one team.':'Somebody had to do it.'}`:''};
+    else no('Team record','no scores in for these games')}
+  /* ---- teammate check and stat twins (slides 11 to 13) ---- */
+  const oR=/^(WR|TE)$/.test(off)?['rec','recYd','recTD','rushYd','rushTD']:offK;
+  const R=(two?[...oR.filter(k=>v(k)>0).slice(0,3),...['dInt','sack','pbu','tfl'].filter(k=>v(k)>0).sort((a,b)=>(cnt[a]?cnt[a].up/cnt[a].n:1)-(cnt[b]?cnt[b].up/cnt[b].n:1)).slice(0,1),'tkl']:[...(hasO?oR:[]),...(hasD?WS_DEF:[])].filter(k=>v(k)>0&&!/^(ff|fr|dTD)$/.test(k)).slice(0,5)).filter(k=>v(k)>0);
+  const FL={passYd:150,rushYd:60,recYd:60,rec:5,tkl:8,passTD:3,rushTD:2,recTD:2,sack:2,tfl:3,dInt:2,pbu:3,fgm:3,xpm:8};   /* small totals: a gap of 1 is not a big difference */
+  const dist=f=>R.reduce((a,k)=>{const x=v(k),y=+f(k)||0;return a+Math.abs(x-y)/Math.max(x,y,FL[k]||1)},0)/R.length,near=f=>R.every(k=>{const x=v(k),y=+f(k)||0,m=Math.max(x,y,FL[k]||1);return Math.abs(x-y)/m<=(x>=3*(FL[k]||1)?.33:.5)}),   /* a twin has to be close on every line, not just on average */
+    ok=n=>/\s/.test(String(n).trim())&&!(typeof isFakeName==='function'&&isFakeName(n,''));
+  {let b=null;const same=q=>two?q.o&&q.o===P.o||q.d===def:hasO?q.o===P.o:q.d===def;for(const r of T){if(r===me||!ok(r.n)||R.filter(k=>(r._t[k]||0)>0).length<Math.min(2,R.length)||!r._g.length)continue;const q=o.posOf(r)||{};if(!same(q))continue;const x=dist(k=>r._t[k])-(two&&q.o===P.o?.15:0);if(x<=.65&&(!b||x<b.x))b={x,r,q}}   /* a starter against a backup is no contest, so it is left out */
+    if(b&&R.length>=2)S.mate={h:'TEAMMATE CHECK',a:wsUp(wsFirst(me.n)),b:wsUp(b.r.n),sub:[b.r.j?'#'+b.r.j:'',[b.q.o,b.q.d].filter(Boolean).join(' / '),wsGr(b.r.c)].filter(Boolean).join(' · '),txt:'Friendly competition. Emphasis on competition.',rows:R.map(k=>wsRow(k,v(k),b.r._t[k]))};else no('Teammate check',R.length<2?'only one stat to compare':'no teammate at the same position with close numbers')}
+  const twin=(d,max)=>{if(!d||R.length<2||g<3)return null;const ix=Object.fromEntries(d.k.map((k,i)=>[k,i]));let b=null;for(const r of d.p){const L=r[5],f=k=>{for(let i=0;i<L.length;i+=2)if(L[i]===ix[k])return L[i+1];return 0};const s=d.s[r[1]];if((s[0]===me.s&&(!o.city||!s[1]||s[1]===o.city))||r[0]===me.n||!ok(r[0])||/^\w\.?\s/.test(r[0]))continue;const x=dist(f);if(x<=max&&near(f)&&(!b||x<b.x))b={x,r,f,s}}return b};
+  const show=(b,h,txt)=>({h,a:wsUp(wsFirst(me.n)),b:wsUp(b.r[0]),sub:[b.r[2]?'#'+b.r[2]:'',wsUp(b.s[0]),wsGr(b.r[3])].filter(Boolean).join(' · '),txt,rows:R.map(k=>wsRow(k,v(k),b.f(k))),x:b.x});
+  {const b=twin(o.tin,.25);if(b)S.twinIn=show(b,`YOUR STAT TWIN · ${wsUp(o.st&&o.st.name)}`,b.s[1]?`Somewhere in ${b.s[1]}, there's another you.`:`Over at ${b.s[0]}, there's another you.`);else no('In-state stat twin',g<3||R.length<2?'season too short to match':'nobody in the state is close enough')}
+  {let b=null,w=null;for(const x of o.tout||[]){const q=twin(x.d,.25);if(q&&(!b||q.x<b.x-.03)){b=q;w=x}}if(b)S.twinOut=show(b,`YOUR STAT TWIN · ${wsUp(w.name)}`,'Same energy. Different state.');else no('Out-of-state stat twin',g<3||R.length<2?'season too short to match':'nobody nearby is close enough')}
+  return {slides:S,skip,two,t,g}}
+if(typeof module!=='undefined')module.exports={wrStory,wsSum,wsEff};
 /*@file js/24-recruit-online-hoops.js*/
 /* ---- Ring Chaser online: you against a real person, same draft as against the AI.
    Find an opponent = join the oldest open public match, or open one and wait for someone.
@@ -17790,7 +18027,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){vsStrip()
     if(up){pop.style.top='';pop.style.bottom=(vh-r.top+6)+'px'}else{pop.style.bottom='';pop.style.top=(r.bottom+6)+'px'}};
   const paint=()=>[...pop.querySelectorAll('li')].forEach((li,i)=>{li.classList.toggle('act',i===act);if(i===act)li.scrollIntoView({block:'nearest'})});
   const pick=o=>{const c=cur;closePop();if(!c)return;const s=c.s;c.picked=true;c.inp.value=isDef(o)?'':o.textContent;
-    if(s.value!==o.value){s.value=o.value;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}};
+    let i=[...s.options].indexOf(o);if(i<0)i=[...s.options].findIndex(x=>x.value===o.value&&x.dataset.sec===o.dataset.sec);if(i>=0&&s.selectedIndex!==i){s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}};
   const show=c=>{const cur0=c.s.options[c.s.selectedIndex],sameAsPicked=!!cur0&&c.inp.value.trim().toLowerCase()===cur0.textContent.trim().toLowerCase();
     const q=sameAsPicked?'':c.inp.value.trim().toLowerCase();
     if(c.inp.disabled){closePop();return}
@@ -17809,6 +18046,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){vsStrip()
     inp.value=isDef(o)?'':(o?o.textContent:'');inp.placeholder=isDef(o)&&o?(/^all /i.test(o.textContent)?'Search '+o.textContent.toLowerCase():o.textContent):'Search schools';   /* short enough not to cut off on phones */
     s.style.display='none';s.after(inp);const c={s,inp,picked:false};
     inp.disabled=!!s.disabled;
+    s.addEventListener('refill',()=>{if(pop&&cur===c)show(c);else if(document.activeElement!==inp){const o1=s.options[s.selectedIndex];inp.value=isDef(o1)?'':o1.textContent}});
     inp.addEventListener('input',()=>show(c));
     /* tapping or clicking a filter opens the full list straight away; typing narrows it */
     inp.addEventListener('focus',()=>{inp.select();show(c)});

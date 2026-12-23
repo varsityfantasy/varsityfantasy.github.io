@@ -1,5 +1,5 @@
--- Varsity safety, part 2 (App Store guideline 1.2): admins are told about reports and waiting photos, notes are filtered, blocks also stop
--- phone alerts, leagues and gift notes can be reported. Run AFTER safety.sql and push_more.sql. Additive; safe to run more than once.
+-- Varsity safety, part 2 (App Store guideline 1.2): notes are filtered, blocks also stop phone alerts, leagues and gift notes can be reported.
+-- Run AFTER safety.sql, push_more.sql, security_lockdown.sql and mod_alerts.sql. Additive; safe to run more than once.
 
 -- 1. two more things can be reported: a league (its name and notice) and a gift note. One open report per person and thing.
 do $$ begin
@@ -26,28 +26,7 @@ end $$;
 drop trigger if exists report_source on public.content_reports;
 create trigger report_source before insert on public.content_reports for each row execute function public.report_source();
 
--- 2. admins get a phone alert (if they turned alerts on) for each report and each waiting photo. No player name or text in it.
-create or replace function public.safety_alert() returns trigger language plpgsql security definer set search_path to 'public' as $$
-declare a record; k text; ti text; bo text; s text;
-begin
-  if tg_table_name = 'photo_queue' then
-    k := 'sp|'||new.uid||'|'||(extract(epoch from new.created_at))::bigint; ti := 'Photo to approve'; bo := 'A player added a photo. It stays hidden until an admin approves it.';
-  else
-    k := 'sr|'||new.id; ti := 'New report'; bo := 'A player reported a '||case new.kind when 'chat' then 'chat message' when 'gift' then 'gift note' else new.kind end||'. Please review it within 24 hours.';
-  end if;
-  for a in select uid from public.admin_sessions where expires_at > now() loop
-    foreach s in array array['fb','bb'] loop
-      perform public.push_q(a.uid::text, s, k, 'admin', ti, bo, case when s = 'bb' then 'basketball.html#admin' else '#admin' end, now(), now() + interval '2 days');
-    end loop;
-  end loop;
-  perform public.push_wake();
-  return new;
-exception when others then return new;   -- an alert can never block a report or a photo
-end $$;
-drop trigger if exists safety_alert on public.content_reports;
-create trigger safety_alert after insert on public.content_reports for each row execute function public.safety_alert();
-drop trigger if exists safety_alert on public.photo_queue;
-create trigger safety_alert after insert or update of photo on public.photo_queue for each row execute function public.safety_alert();
+-- 2. phone alerts to admins are in mod_alerts.sql (live since Dec 23); nothing here adds a second one
 
 -- 3. somebody you blocked cannot reach your lock screen: chat mentions, gifts, wagers, league trades and card trades from them are not sent
 create or replace function public.push_block_guard() returns trigger language plpgsql security definer set search_path to 'public' as $$
@@ -113,7 +92,7 @@ begin
 end $$;
 revoke all on function public.mod_clear(text,text,text,text) from public, anon;
 grant execute on function public.mod_clear(text,text,text,text) to authenticated;
-revoke all on function public.safety_alert(), public.report_source(), public.push_block_guard(), public.photo_queue_cleanup(), public.word_filter() from public, anon, authenticated;
+revoke all on function public.report_source(), public.push_block_guard(), public.photo_queue_cleanup(), public.word_filter() from public, anon, authenticated;
 
 -- 6. deleting an account also removes other people's blocks and reports about it, its waiting photo, and its name from leagues' moves lists
 create or replace function public.photo_queue_cleanup() returns trigger language plpgsql security definer set search_path to 'public' as $$

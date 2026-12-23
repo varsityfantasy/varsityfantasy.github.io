@@ -56,5 +56,5 @@ a = await apnsSend(phone, r, jwt, now, apple([403, 'InvalidProviderToken'])); as
 assert.equal(appBody('Week 3 in Ballers: you beat Al, 90 to 80. You won the 50-token wager.'), 'Week 3 in Ballers: you beat Al, 90 to 80.');
 assert.equal(appBody('Week 3: you tied Al, 9 to 9. Wager returned.'), 'Week 3: you tied Al, 9 to 9.'); assert.equal(appBody('You won.'), 'You won.');
 // an admin alert (new report, photo to approve) goes to an admin's phone like any other
-p = pick([row({ cat: 'admin', key: 'sr|1' })], [phone], new Set(), now); assert.equal(p.send.length, 1);
+p = pick([row({ cat: 'mod', key: 'mod-report-1' })], [phone], new Set(), now); assert.equal(p.send.length, 1);
 console.log('apple push: all checks passed');

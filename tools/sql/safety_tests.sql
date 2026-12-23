@@ -1,4 +1,4 @@
--- Checks for safety.sql + safety_alerts.sql on an empty LOCAL database with made-up accounts. Every line should start with PASS. Never run on the live project.
+-- Checks for safety.sql + mod_alerts.sql + safety_alerts.sql on an empty LOCAL database with made-up accounts. Every line should start with PASS. Never run on the live project.
 \set QUIET on
 \pset tuples_only on
 \pset format unaligned
@@ -41,7 +41,7 @@ select ok('a second open report of the same thing is refused', fails($$insert in
 select ok('a report of something that is gone is refused', fails($$insert into public.content_reports(target_uid,kind,ref) values ('c','chat','groups/g/none')$$));
 select ok('nobody files a report as someone else', fails($$insert into public.content_reports(reporter,target_uid,kind,ref) values ('aaaaaaaa-0000-4000-8000-000000000001','c','league','groups/g')$$));
 select ok('player cannot read reports', (select count(*)=0 from public.content_reports));
-select ok('admin gets one phone alert per report', t_q(:Z,'sr|%')=4), ok('players get none', t_q(:B,'sr|%')=0);
+select ok('admin gets one phone alert per report and sport', t_q(:Z,'mod-report-%')=8 and t_q(:Z,'%')=8), ok('players get none', t_q(:B,'mod-%')=0);
 -- block
 insert into public.user_blocks(blocker,blocked) values (:B,:C),(:B,:A);
 set request.uid = :C;
@@ -58,7 +58,7 @@ select ok('unblocked: alerts come back', t_q(:B,'gf|%n3')=1);
 -- photos
 set request.uid = :C;
 select merge_doc('profiles',:C,'{"photo":"data:image/jpeg;base64,AAAA"}') is null \g /dev/null
-select ok('photo hidden until approved', not t_doc('profiles',:C) ? 'photo'), ok('admin gets a photo alert', t_q(:Z,'sp|%')=1);
+select ok('photo hidden until approved', not t_doc('profiles',:C) ? 'photo'), ok('admin gets one photo alert per sport', t_q(:Z,'mod-photo-%')=2);
 select ok('player cannot approve', fails($$select photo_review('cccccccc-0000-4000-8000-000000000003',true)$$)), ok('player cannot take things down', fails($$select mod_clear('league','groups','g')$$));
 set request.uid = :Z;
 select photo_review(:C,true) \g /dev/null

@@ -14,6 +14,7 @@ def s1(t):
 
 def s2(t):
     t = sub1(t, 'INTERCEPTIONS · SAN DIEGO SECTION', '{{ rkHead }}')
+    t = sub1(t, '">{{ rkHead }}', '; {{ rkHeadStyle }}">{{ rkHead }}')
     t = sub1(t, 'line-height: 0.85; color: #0B0B0D">#1</div>', 'line-height: 0.85; color: #0B0B0D; {{ rkBigStyle }}">{{ rkBig }}</div>')
     t = sub1(t, 'NOBODY HAD MORE.', '{{ rkLine }}')
     t = re.sub(r'449 players picked one off[^<]*', '{{ rkTxt }}', t)

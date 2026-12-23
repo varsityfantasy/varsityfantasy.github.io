@@ -78,15 +78,15 @@ function wrStory(o){
       S.quiz={k,w:m[1],q:m[5],o:w,a,ok:S.rank&&S.rank.k===k&&S.rank.r===1?`Correct. Obviously. Nobody in ${o.sec.name} had more.`:`Correct. ${wsOf(k,a)}. Obviously.`,no:`It was ${wsF(a)}. How do you forget your own ${m[3]}?`}}
     else no('Pop quiz','no countable stat to ask about')}
   /* ---- season numbers (slide 4) ---- */
-  {const L=mineK.filter(k=>!/^(ff|fr|dTD|pbu)$/.test(k)||!hasO),a=L[0]||mineK[0];if(a){let r=L.filter(k=>k!==a);if(two)r=r.filter(k=>offK.includes(k)).slice(0,2).concat(r.filter(k=>!offK.includes(k)).slice(0,1));
-    S.season={head:`${g} ${g===1?'GAME':'GAMES'}`,k:a,v:v(a),l:WS_S[a][0],rest:r.slice(0,3).map(k=>({v:v(k),l:WS_S[k][1]})),txt:two?'Offense. Defense. Did you ever actually sit down?':g===1?'One game. It still counts.':off==='QB'?'Every snap started in your hands.':off==='K'?'All leg.':hasO?'Every yard had somebody trying to stop it.':'Ask the other offense about it.'}}
+  {const L=mineK.filter(k=>!/^(ff|fr|dTD|pbu)$/.test(k)||!hasO),a=off==='K'&&!two&&v('xpm')>3*v('fgm')?'xpm':L[0]||mineK[0];if(a){let r=L.filter(k=>k!==a);if(two)r=r.filter(k=>offK.includes(k)).slice(0,2).concat(r.filter(k=>!offK.includes(k)).slice(0,1));
+    S.season={head:`${g} ${g===1?'GAME':'GAMES'}`,k:a,v:v(a),l:v(a)===1?wsUp(WS_S[a][2]):WS_S[a][0],rest:r.slice(0,3).map(k=>({v:v(k),l:WS_S[k][1]})),txt:two?'Offense. Defense. Did you ever actually sit down?':g===1?'One game. It still counts.':off==='QB'?'Every snap started in your hands.':off==='K'?'All leg.':hasO?'Every yard had somebody trying to stop it.':'Ask the other offense about it.'}}
     else no('Season numbers','no stats')}
   /* ---- player type + team leader (slide 5) ---- */
   {const [nm,tx]=wsType(t,g,hasO?off:'',hasD?def:'',two),lead=T.length>=5?mineK.filter(k=>k!=='retTD'&&v(k)>=2&&!T.some(r=>r!==me&&(r._t[k]||0)>=v(k))).slice(0,4):[];
     if(tx)S.type={n:nm,txt:tx,lh:lead.length?`${schU} TEAM LEADER IN`:'',lead:lead.map(k=>({k,l:k==='recYd'?'REC YARDS':k==='passYd'?'PASS YARDS':k==='rushYd'?'RUSH YARDS':k==='recTD'?'REC TD':k==='dInt'?'INTERCEPTIONS':WS_S[k][0]}))};else no('Player type','no stats to base it on')}
   /* ---- every TD, every pick... (slide 6) ---- */
   {const td=s=>(off==='QB'?+s.passTD||0:0)+(+s.rushTD||0)+(+s.recTD||0)+(+s.retTD||0)+(+s.dTD||0),C=[['TD','EVERY TD.','g',td],['INT','EVERY PICK.','b',s=>+s.dInt||0],['SACK','EVERY SACK.','b',s=>+s.sack||0],['FG','EVERY FIELD GOAL.','g',s=>+s.fgm||0],['FUM','EVERY FUMBLE RECOVERED.','b',s=>+s.fr||0]].map(c=>[...c,G.reduce((a,x)=>a+c[3](x.s),0)]).filter(c=>c[4]>0),U=C.slice(0,2);
-    if(U.length)S.moments={h:U.map(c=>c[1]),rows:G.map(x=>({d:wsDay(x.d),o:wsUp(x.o)||'OPPONENT',r:(res[x.id]||{}).r||'',c:U.flatMap(c=>{const n=wsN(c[3](x.s));return !n?[]:n%1||n>2?[{t:`${c[0]} ×${n}`,k:c[2],w:1}]:Array(n).fill({t:c[0],k:c[2],w:c[0].length>3?1:0})})}))};
+    if(U.length===1&&U[0][0]==='FG'&&U[0][4]<2)no('Biggest moments','only one field goal');else if(U.length)S.moments={h:U.map(c=>c[1]),rows:G.map(x=>({d:wsDay(x.d),o:wsUp(x.o)||'OPPONENT',r:(res[x.id]||{}).r||'',c:U.flatMap(c=>{const n=wsN(c[3](x.s));return !n?[]:n%1||n>2?[{t:`${c[0]} ×${n}`,k:c[2],w:1}]:Array(n).fill({t:c[0],k:c[2],w:c[0].length>3?1:0})})}))};
     else no('Biggest moments','no touchdown, pick, sack, field goal or recovery')}
   /* ---- best game (slide 7) ---- */
   {let b=G[0];for(const x of G)if(wsPts(x.s)>wsPts(b.s))b=x;const K=[...offK,...WS_DEF].filter(k=>(b.s[k]||0)>0&&(mineK.includes(k))),r=res[b.id];
@@ -114,7 +114,7 @@ function wrStory(o){
   /* ---- teammate check and stat twins (slides 11 to 13) ---- */
   const oR=/^(WR|TE)$/.test(off)?['rec','recYd','recTD','rushYd','rushTD']:offK;
   const R=(two?[...oR.filter(k=>v(k)>0).slice(0,3),...['dInt','sack','pbu','tfl'].filter(k=>v(k)>0).sort((a,b)=>(cnt[a]?cnt[a].up/cnt[a].n:1)-(cnt[b]?cnt[b].up/cnt[b].n:1)).slice(0,1),'tkl']:[...(hasO?oR:[]),...(hasD?WS_DEF:[])].filter(k=>v(k)>0&&!/^(ff|fr|dTD)$/.test(k)).slice(0,5)).filter(k=>v(k)>0);
-  const FL={passYd:150,rushYd:60,recYd:60,rec:5,tkl:8,passTD:3,rushTD:2,recTD:2,sack:2,tfl:3,dInt:2,pbu:3,fgm:3,xpm:8};   /* small totals: a gap of 1 is not a big difference */
+  const FL={passYd:60,rushYd:40,recYd:40,rec:5,tkl:8,passTD:3,rushTD:2,recTD:2,sack:2,tfl:3,dInt:2,pbu:3,fgm:3,xpm:8};   /* small totals: a gap of 1 is not a big difference */
   const dist=f=>R.reduce((a,k)=>{const x=v(k),y=+f(k)||0;return a+Math.abs(x-y)/Math.max(x,y,FL[k]||1)},0)/R.length,near=f=>R.every(k=>{const x=v(k),y=+f(k)||0,m=Math.max(x,y,FL[k]||1);return Math.abs(x-y)/m<=(x>=3*(FL[k]||1)?.33:.5)}),   /* a twin has to be close on every line, not just on average */
     ok=n=>/\s/.test(String(n).trim())&&!(typeof isFakeName==='function'&&isFakeName(n,''));
   {let b=null;const same=q=>two?q.o&&q.o===P.o||q.d===def:hasO?q.o===P.o:q.d===def;for(const r of T){if(r===me||!ok(r.n)||R.filter(k=>(r._t[k]||0)>0).length<Math.min(2,R.length)||!r._g.length)continue;const q=o.posOf(r)||{};if(!same(q))continue;const x=dist(k=>r._t[k])-(two&&q.o===P.o?.15:0);if(x<=.65&&(!b||x<b.x))b={x,r,q}}   /* a starter against a backup is no contest, so it is left out */

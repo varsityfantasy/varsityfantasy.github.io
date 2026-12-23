@@ -15,7 +15,7 @@
     out.qMsg = qa == null ? '' : qa === Q.a ? Q.ok : Q.no;
     out.qMsgStyle = 'opacity: ' + (qa == null ? 0 : 1) + '; transition: opacity 0.3s; font-size: ' + (Math.max(Q.ok.length, Q.no.length) > 56 ? 24 : 30) + 'px;';
   }
-  if (now === 2) { const R = S.rank; out.rkHead = R.head; out.rkBig = R.big; out.rkBigStyle = fit(R.big, 353, 210, 0.52); out.rkLine = R.line; out.rkTxt = R.txt; out.rkPill = R.pill; out.rkPillStyle = R.pill ? '' : gone; }
+  if (now === 2) { const R = S.rank; out.rkHead = R.head; { const n = R.head.length; out.rkHeadStyle = n > 33 ? 'max-width: 365px; text-align: center; line-height: 1.35; font-size: ' + (n > 46 ? 11 : 12) + 'px; padding-left: 0; letter-spacing: ' + (n > 40 ? 0.1 : 0.16) + 'em;' : ''; } out.rkBig = R.big; out.rkBigStyle = fit(R.big, 353, 210, 0.52); out.rkLine = R.line; out.rkTxt = R.txt; out.rkPill = R.pill; out.rkPillStyle = R.pill ? '' : gone; }
   if (now === 3) {
     const N = S.season, r = N.rest;
     out.snHead = ['YOUR SEASON IN NUMBERS', N.head].filter(Boolean).join(' · '); out.sn0 = cnt(wrFmt(N.v)); out.sn0Style = fit(wrFmt(N.v), 353, 150, 0.52); out.sn0l = N.l;

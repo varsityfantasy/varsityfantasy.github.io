@@ -217,7 +217,7 @@
 /* a player card pull shows the real card itself, big, with no frame around it (owner, Dec 13) */
 .wko-card.wko-real{width:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:0}.wko.wk-big .wko-card.wko-real{box-shadow:none}.wko-real>.tcard{filter:drop-shadow(0 0 26px var(--rc))}
 /* owner Dec 13: slip = small bar above the nav while you build it; tap it for the full-screen entry sheet. Night theme (design skill): bg #050C1A, surfaces #0B1730/#0F1E3B, lines #1A2D52; gold only on the win number and Lock in; blue = selected */
-.slb{position:fixed;left:10px;right:10px;bottom:80px;z-index:40;max-width:540px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 9px;border:1px solid #1A2D52;border-radius:16px;background:#0B1730;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.6);cursor:pointer;text-align:left}
+.slb{position:fixed;left:10px;right:10px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:40;max-width:540px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 9px;border:1px solid #1A2D52;border-radius:16px;background:#0B1730;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.6);cursor:pointer;text-align:left}
 .slb-av{display:flex;flex:none}.slb-av i{width:42px;height:42px;border-radius:12px;background:#142748;border:2px solid #0B1730;overflow:hidden;place-items:center}.slb-av i+i{margin-left:-12px}
 .slb-j{margin-top:14px}
 .slb-t{flex:1;min-width:0}.slb-t b{display:block;font:700 19px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase}

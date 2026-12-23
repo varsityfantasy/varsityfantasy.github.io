@@ -65,7 +65,7 @@ function vbOpen2(){
   const el=document.createElement('div');el.className='fgx vbx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Varsity Bowl');
   el.innerHTML=`<iframe class="vbf" title="Varsity Bowl" allow="autoplay" style="position:absolute;border:0;background:#000" src="tools/gridiron/varsity-bowl.html?embed=1&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="width:36px;height:36px;font-size:16px">✕</button>`;
   document.body.appendChild(el);document.body.classList.add('fg-on');
-  const fr=el.querySelector('iframe');
+  const fr=el.querySelector('iframe');gameSide(el,fr);
   /* v688: arrow keys pressed while the parent page has focus are passed into the game (jukes) */
   const kf=e=>{if(!document.querySelector('.vbx')){removeEventListener('keydown',kf);return}if(/^(Arrow(Up|Down|Left|Right)|[wasdWASDfFqQpPeEtT ]|Enter|Shift)$/.test(e.key)&&document.activeElement!==fr){e.preventDefault();try{fr.contentWindow.postMessage({vb:'key',k:e.key},'*')}catch(_){}}};addEventListener('keydown',kf);
   const send=()=>{try{const r=vbRoster(),t=vbTeams();fr.contentWindow.postMessage({vb:'init',team:t.team,opps:t.opps,school:t.school,pool:r.pool,real:r.real,admin:!!ME.admin,who:String((myProfile()||{}).name||'')},'*')}catch(_){}};
@@ -201,8 +201,8 @@ function sbPlBody(id){
 }
 function sbPlayersHTML(id){
   const D=sbPlayers(id),sec=SECTIONS[id];
-  if(!D)return SBR.err['pl:'+id]?`<p class="empty">Player stats for the ${esc(sec.full)} are coming soon.</p>`:secLoad('Rounding up players',id);
-  if(!D.players.length)return `<p class="empty">Player stats for the ${esc(sec.full)} are coming soon.</p>`;
+  if(!D)return SBR.err['pl:'+id]?`<p class="empty">Player stats for the ${esc(sec.full)} could not load. Try again in a minute.</p>`:secLoad('Rounding up players',id);
+  if(!D.players.length)return `<p class="empty">No player stats are posted for the ${esc(sec.full)} yet.</p>`;
   const schools=[...new Set(D.players.map(r=>r[1]))].sort((a,b)=>a.localeCompare(b)),sr=!!(UI.srch||UI.sbq.trim()),fN=UI.sbsch!=='ALL'?1:0;
   return `<div class="t2-flt"><div class="t2-pos" role="group" aria-label="Position">${SB_POS.map(x=>`<button type="button" data-act="sbpos" data-v="${x}" aria-pressed="${UI.sbpos===x}">${x==='ALL'?'All':x}</button>`).join('')}</div><button type="button" class="t2-ib" data-act="t2srch" aria-expanded="${sr}" aria-label="Search and filters">${t2ic('search')}${fN?`<b>${fN}</b>`:''}</button></div>
   <div class="tools lite t2-tools"${sr?'':' hidden'}>

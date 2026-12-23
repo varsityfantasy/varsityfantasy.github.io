@@ -1,7 +1,7 @@
 /* the picked state split into its sections (secmap.js: SEC_MAP[state][section] = {d: path, c: label point} or {pin: [x,y]} for city sections); tap a region to pick it. A state with no entry in SEC_MAP keeps the Section dropdown. */
 const secMapHTML=(act,st,L,cur)=>{secMapLoad();const SM=window.SEC_MAP&&SEC_MAP[st],M=window.US_MAP&&US_MAP[st];if(!M||!window.SEC_MAP)return '';if(!SM||!L.some(x=>SM[x[0]]))return stWholeHTML(act,st,L,cur,M);
   const bb=M[2],pad=Math.max(bb[2],bb[3])*.05,vb=(SM._v||[bb[0]-pad,bb[1]-pad,bb[2]+2*pad,bb[3]+2*pad]).map(v=>+v.toFixed(1)).join(' '),anim=window.__smSt!==st;window.__smSt=st;
-  const ids=L.map(x=>x[0]).filter(v=>SM[v]),tt=id=>esc(SECTIONS[id].full)+(secLive(id)?'':' · coming soon'),cls=id=>(secLive(id)?' live':'')+(cur===id?' sel':'');let n=0;
+  const ids=L.map(x=>x[0]).filter(v=>SM[v]),tt=id=>esc(SECTIONS[id].full)+(secLive(id)?'':' · not in Varsity yet'),cls=id=>(secLive(id)?' live':'')+(cur===id?' sel':'');let n=0;
   const regs=ids.filter(id=>SM[id].d).map(id=>`<path d="${SM[id].d}" style="--i:${n++}" class="${cls(id).trim()}" data-secpick="${id}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(SECTIONS[id].name)}"><title>${tt(id)}</title></path>`).join('');
   const labs=ids.filter(id=>SM[id].d&&SM[id].c&&!SM[id].co).map(id=>`<text x="${SM[id].c[0]}" y="${SM[id].c[1]}"${SM[id].f||SM._f?` style="font-size:${SM[id].f||SM._f}px"`:''}>${esc(SECTIONS[id].name)}</text>`).join('');
   /* small or narrow sections (city sections, coastal strips) get a big tappable label in the open space beside the state, joined to their spot by a thin line */
@@ -13,7 +13,7 @@ const secMapHTML=(act,st,L,cur)=>{secMapLoad();const SM=window.SEC_MAP&&SEC_MAP[
 const stWhole=(st,L)=>{const ids=L.map(x=>x[0]).filter(v=>v!=='ALL');return ids.length===1?ids[0]:L.some(x=>x[0]==='ALL')?'ALL':''};
 function stWholeHTML(act,st,L,cur,M){const v=stWhole(st,L);if(!v)return '';const bb=M[2],pad=Math.max(bb[2],bb[3])*.05,vb=[bb[0]-pad,bb[1]-pad,bb[2]+2*pad,bb[3]+2*pad].map(x=>+x.toFixed(1)).join(' '),anim=window.__smSt!==st;window.__smSt=st;
   const nm=v==='ALL'?'All of '+STATES[st]:SECTIONS[v].name,fs=(Math.max(bb[2],bb[3])/16).toFixed(1),live=v==='ALL'||secLive(v);
-  return `<div class="sm"><svg class="sm-svg whole${anim?' in':''}" viewBox="${vb}" aria-label="${esc(STATES[st])}"><path d="${M[1]}" style="--i:0" class="${(live?'live':'')+(cur===v?' sel':'')}" data-secpick="${v}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(nm)}"><title>${esc(nm)}${live?'':' · coming soon'}</title></path><text x="${(bb[0]+bb[2]/2).toFixed(1)}" y="${(bb[1]+bb[3]/2).toFixed(1)}" style="font-size:${fs}px">${esc(nm)}</text></svg></div>`}
+  return `<div class="sm"><svg class="sm-svg whole${anim?' in':''}" viewBox="${vb}" aria-label="${esc(STATES[st])}"><path d="${M[1]}" style="--i:0" class="${(live?'live':'')+(cur===v?' sel':'')}" data-secpick="${v}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(nm)}"><title>${esc(nm)}${live?'':' · not in Varsity yet'}</title></path><text x="${(bb[0]+bb[2]/2).toFixed(1)}" y="${(bb[1]+bb[3]/2).toFixed(1)}" style="font-size:${fs}px">${esc(nm)}</text></svg></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-secpick]');if(!t)return;const act=t.dataset.sa,v=t.dataset.secpick,svg=t.closest('svg');
   const go=()=>{UI.rv=1;const b=document.createElement('button');b.hidden=true;b.dataset.act=act;b.dataset.v=v;document.body.appendChild(b);b.click();b.remove()};
   if(v!=='ALL'&&SECTIONS[v])UI.pst=secSt(v);

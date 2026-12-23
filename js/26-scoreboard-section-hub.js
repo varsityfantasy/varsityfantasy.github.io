@@ -29,8 +29,8 @@ function sbTeams(D){
 /* Stats tab for a section: built from its players.json, same cards as the San Diego Stats tab (no weekly trends: the API has season totals) */
 function sbSecStats(id){
   const P=sbPlayers(id),sec=SECTIONS[id];
-  if(!P)return SBR.err['pl:'+id]?`<p class="empty">Stats for the ${esc(secFullNm(id))} are coming soon.</p>`:secLoad('Crunching the stats',id);
-  if(!P.players.length)return `<p class="empty">Stats for the ${esc(secFullNm(id))} are coming soon.</p>`;
+  if(!P)return SBR.err['pl:'+id]?`<p class="empty">Stats for the ${esc(secFullNm(id))} could not load. Try again in a minute.</p>`:secLoad('Crunching the stats',id);
+  if(!P.players.length)return `<p class="empty">No stats are posted for the ${esc(secFullNm(id))} yet.</p>`;
   const keys=P.columns.slice(5),rows=P.players.map(r=>({r,s:Object.fromEntries(keys.map((k,j)=>[k,r[5+j]||0])),fp:r[4],n:r[3]||1}));
   const POS=['QB','RB','WR','K','DEF'],pos=POS.includes(UI.sbx.pos)?UI.sbx.pos:'QB',per=UI.sbx.per;
   const ft=POS.map(ps=>{const x=rows.find(y=>y.r[2]===ps);return x?{ps,x}:null}).filter(Boolean);
@@ -53,9 +53,9 @@ function sbSecStats(id){
 function sbOverall(id){
   const sec=SECTIONS[id],ix=sbIdx();
   if(!ix)return secLoad('Tallying the numbers',id);
-  if(id[0]!=='*'&&!(ix.sections[id]||{}).games&&!SBR.data[id]&&id!==HOME_SEC)return `<p class="empty">Overall numbers for the ${esc(secFullNm(id))} are coming soon.</p>`;
+  if(id[0]!=='*'&&!(ix.sections[id]||{}).games&&!SBR.data[id]&&id!==HOME_SEC)return `<p class="empty">There are no overall numbers for the ${esc(secFullNm(id))} yet.</p>`;
   const D=sbData(id);
-  if(!D)return SBR.err[id]?`<p class="empty">Overall numbers for the ${esc(secFullNm(id))} are coming soon.</p>`:secLoad('Tallying the numbers',id);
+  if(!D)return SBR.err[id]?`<p class="empty">Overall numbers for the ${esc(secFullNm(id))} could not load. Try again in a minute.</p>`:secLoad('Tallying the numbers',id);
   const fin=D.games.filter(g=>g.hs!=null&&g.as!=null);
   if(!fin.length)return `<section class="card sx-empty"><b>Overall numbers start after the first games.</b><span>Top teams, best offense and defense and the biggest games fill in here as scores come in.</span></section>`;
   const gp=t=>t.w+t.l+t.t,min=Object.values(D.teams).filter(t=>!t.eight&&gp(t)>=3).length>=8?3:1;
@@ -260,7 +260,7 @@ function sbPlayoffs(D){
 }
 function viewSection(id,pill){
   const s=SECTIONS[id],ix=sbIdx(),b0=t2Bar([],'',null,pill||'');
-  const soon=`<section class="card"><div class="qh"><h3>${esc(s.full)}</h3></div><p class="muted">${ix?'Games and scores for this section are coming soon.':'Loading...'}</p></section>`;
+  const soon=`<section class="card"><div class="qh"><h3>${esc(s.full)}</h3></div><p class="muted">${ix?'No games or scores are posted for this section yet.':'Loading...'}</p></section>`;
   if(!ix)return b0+secLoad('Loading games and scores',id);
   if(!(ix.sections[id]||{}).games&&!SBR.data[id])return b0+soon;
   const D=sbData(id);

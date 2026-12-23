@@ -97,7 +97,7 @@ function leadersHTML(rows){
 }
 function listHTML(){
   const rows=leagueRows();
-  if(!rows.length&&UI.psec!=='ALL'&&!(UI.psec==='ALL'?allPl():vpl()).some(p=>secOfPlayer(p)===UI.psec))return `<p class="empty">Players for the ${esc(SECTIONS[UI.psec].full)} are coming soon. Pick All of ${esc(STATES[secSt(UI.psec)])} to see everyone.</p>`;
+  if(!rows.length&&UI.psec!=='ALL'&&!(UI.psec==='ALL'?allPl():vpl()).some(p=>secOfPlayer(p)===UI.psec))return `<p class="empty">No players are posted for the ${esc(SECTIONS[UI.psec].full)} yet. Pick All of ${esc(STATES[secSt(UI.psec)])} to see everyone.</p>`;
   if(!rows.length)return `<p class="empty">No players match these filters yet. Players appear here after they join and their games are reported.</p>`;
   const shown=UI.more?Math.max(8,+UI.more||8):8,vis=rows.slice(0,shown),q=UI.q.trim();
   const hero=!q&&vis.length?vis.slice(0,4):null,rest=vis;   /* Dec 13 (owner): the top 4 are trading cards on top; the list still starts at #1 */

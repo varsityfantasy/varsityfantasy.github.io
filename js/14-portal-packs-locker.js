@@ -37,9 +37,9 @@ function trHTML(){
 setInterval(()=>{if(UI.view!=='portal'||document.hidden)return;const n=Date.now();let end=0;document.querySelectorAll('.tp-left').forEach(e=>{const ms=+e.dataset.e-n;e.textContent=tpLeft(ms);if(ms<=0)end=1});if(end)tpLoad(true);else if(n-TP.t>15000)tpLoad(true)},1000);
 const cardTag=(u,id)=>{const p=cardPct(u,id);return p?`<span class="cb-tag" title="You own this card">Card +${p}%</span>`:''};
 function rollGear(r){let i=RAR_ORD.indexOf(r);for(;i>=0;i--){const pool=ITEMS.filter(x=>x.r===RAR_ORD[i]&&BH_K.includes(x.k));if(pool.length)return pool[fcRnd(pool.length)].id}return 'bhs_black'}
-function rollUse(r){const L=ITEMS.filter(x=>(x.k==='perk'||x.k==='tboost')&&!x.ex&&itemSp(x)),i0=Math.max(0,RAR_ORD.indexOf(r));   /* a perk or token boost at rarity r, else the nearest */
+function rollUse(r){const L=ITEMS.filter(x=>(x.k==='perk'||x.k==='tboost')&&!x.ex&&itemSp(x)&&!(NOBET&&x.id==='t_insure')),i0=Math.max(0,RAR_ORD.indexOf(r));   /* a perk or token boost at rarity r, else the nearest */
   for(let d=0;d<RAR_ORD.length;d++)for(const j of d?[i0-d,i0+d]:[i0]){const c=L.filter(x=>x.r===RAR_ORD[j]);if(c.length)return c[fcRnd(c.length)].id}return L.length?L[0].id:''}
-function rollItem(r,cosOnly){const at=q=>ITEMS.filter(x=>x.r===q&&!x.ex&&itemSp(x)&&!BH_K.includes(x.k)),isU=x=>x.k==='perk'||x.k==='tboost';
+function rollItem(r,cosOnly){const at=q=>ITEMS.filter(x=>x.r===q&&!x.ex&&itemSp(x)&&!BH_K.includes(x.k)&&!(NOBET&&x.id==='t_insure')),isU=x=>x.k==='perk'||x.k==='tboost';
   if(cosOnly){const i0=Math.max(0,RAR_ORD.indexOf(r));for(let d=0;d<RAR_ORD.length;d++)for(const j of d?[i0-d,i0+d]:[i0]){const c=RAR_ORD[j]?at(RAR_ORD[j]).filter(x=>!isU(x)):[];if(c.length)return c[fcRnd(c.length)].id}}   /* cosmetics-only packs never give a perk or boost: none at this rarity, the nearest rarity (lower first) */
   const pool=at(r),use=pool.filter(isU),cos=pool.filter(x=>!isU(x)),P=use.length&&(!cos.length||fcRnd(100)<18)?use:cos;return P[fcRnd(P.length)].id}
 /* v571 (owner): the admin dashboard counts opened packs. Each open adds to inv.pk (by pack), inv.ph (by where it came from: tokens, free, ad, gift, prize...) and inv.pd (by day). Opens before v571 are only in inv.n. */

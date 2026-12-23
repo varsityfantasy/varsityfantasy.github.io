@@ -98,7 +98,7 @@ function drawMovesKey(){const T=SET.ctl==='touch',ix=T?1:2;rect(0,0,W,H,'rgba(0,
   let x=24;txt('STARS:',x,52,'#f2c230',1,'l',true);x+=42;STAR_OVR.forEach(s=>{star(x+3,55,3.5,'#ffd23f','#ffd23f');txt(s[0]+' '+s[2],x+9,52,'#e8eef0',1,'l',true);x+=tw(s[0]+' '+s[2],1)+20});
   const c0=8,c1=54,c2=138,c3=288,y0=64;txt('NEEDS',c0,y0,'#f2c230',1,'l',true);txt('MOVE',c1,y0,'#f2c230',1,'l',true);txt('HOW',c2,y0,'#f2c230',1,'l',true);txt('WHEN TO USE IT',c3,y0,'#f2c230',1,'l',true);rect(c0,y0+9,W-16,1,'rgba(242,194,48,.5)');
   STARMV.forEach((m,i)=>{const y=y0+13+i*12;if(i%2)rect(c0-3,y-3,W-10,12,'rgba(255,255,255,.05)');starRow(c0-4,y,m[1]);txt(m[0],c1,y,'#fff',1,'l',true);txt(m[ix+1],c2,y,'#e8eef0',1,'l',true);txt(m[4],c3,y,'#cfd6e0',1,'l',true)});
-  txt('A 5-STAR CAN DO EVERY MOVE. THE 9 BASIC MOVES ARE FOR EVERYONE.',W/2,197,'#9fb7a0',1,'c',true);txt('STAR MOVES COMING SOON',W/2,207,'#ffd23f',1,'c',true)}
+  txt('A 5-STAR CAN DO EVERY MOVE. THE 9 BASIC MOVES ARE FOR EVERYONE.',W/2,197,'#9fb7a0',1,'c',true);}
  btn(W/2-50,222,100,20,'BACK',()=>{SETPG='';MKP=0},{c:'#f2c230'})}
 /* v761 owner: Superstar / X-Factor details. Tap a badge (lineup legend, zone chip, zone banner, QB/carrier tag before the snap) or STARS + X-FACTORS
    in the pause menu. ABI = {l: roster entries, i: one being shown (-1 = the list), g: opened in a game (pauses it), p: opened from the pause menu} */

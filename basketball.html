@@ -3648,7 +3648,7 @@ section.card.sh-top{gap:0;padding:16px 16px 14px;border:0;border-radius:16px;bac
 /* a player card pull shows the real card itself, big, with no frame around it (owner, Dec 13) */
 .wko-card.wko-real{width:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:0}.wko.wk-big .wko-card.wko-real{box-shadow:none}.wko-real>.tcard{filter:drop-shadow(0 0 26px var(--rc))}
 /* owner Dec 13: slip = small bar above the nav while you build it; tap it for the full-screen entry sheet. Night theme (design skill): bg #050C1A, surfaces #0B1730/#0F1E3B, lines #1A2D52; gold only on the win number and Lock in; blue = selected */
-.slb{position:fixed;left:10px;right:10px;bottom:80px;z-index:40;max-width:540px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 9px;border:1px solid #1A2D52;border-radius:16px;background:#0B1730;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.6);cursor:pointer;text-align:left}
+.slb{position:fixed;left:10px;right:10px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:40;max-width:540px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 9px;border:1px solid #1A2D52;border-radius:16px;background:#0B1730;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.6);cursor:pointer;text-align:left}
 .slb-av{display:flex;flex:none}.slb-av i{width:42px;height:42px;border-radius:12px;background:#142748;border:2px solid #0B1730;overflow:hidden;place-items:center}.slb-av i+i{margin-left:-12px}
 .slb-j{margin-top:14px}
 .slb-t{flex:1;min-width:0}.slb-t b{display:block;font:700 19px/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase}
@@ -5932,7 +5932,7 @@ function areaLeft(a){if(!areaMulti(a))return a===HOME_SEC||secPl(a)||secState(a)
 const areaPool=a=>(_arP[a]&&_arP[a].list)||[];
 const areaAll=a=>(_arP[a]&&_arP[a].all)||[];   /* every player of the area, uncapped: the draft room search finds anyone, not just the capped pool */
 const lgPool=g=>{const a=lgArea(g);if(a===HOME_SEC)return players();if(areaMulti(a))return areaLeft(a)?[]:areaPool(a);const S_=secPl(a);return S_?S_.list:[]};
-const secSel=(id,cur)=>`<label class="fld lg-sec"><span>Section</span><select id="${id}" aria-label="League section">${stHas().map(st=>`<optgroup label="${esc(STATES[st])}">${Object.values(SECTIONS).filter(x=>secSt(x.id)===st).map(x=>`<option value="${x.id}" ${secLive(x.id)?'':'disabled'} ${x.id===cur?'selected':''}>${esc(x.name)}${secLive(x.id)?'':' (coming soon)'}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">A league plays in one section only: its players, games and standings. You cannot change it later.</small></label>`;
+const secSel=(id,cur)=>`<label class="fld lg-sec"><span>Section</span><select id="${id}" aria-label="League section">${stHas().map(st=>`<optgroup label="${esc(STATES[st])}">${Object.values(SECTIONS).filter(x=>secSt(x.id)===st).map(x=>`<option value="${x.id}" ${secLive(x.id)?'':'disabled'} ${x.id===cur?'selected':''}>${esc(x.name)}${secLive(x.id)?'':' (not in Varsity yet)'}</option>`).join('')}</optgroup>`).join('')}</select><small class="muted">A league plays in one section only: its players, games and standings. You cannot change it later.</small></label>`;
 const newSec=id=>{const e=document.getElementById(id),v=e&&e.value;return v&&(secLive(v)||(areaMulti(v)&&areaSecs(v).length))?v:secOfProfile(myProfile())};
 /* v978 (owner): New league step 2 'Players from': one section (as before), a whole state, or all US. The answer sits in the hidden
    #<id> so newSec / lgKeep / createGroup read it as they did; areaSync keeps the two selects and the note in step */
@@ -5973,13 +5973,13 @@ function usMapLoad(){if(window.US_MAP||window.__usm)return;window.__usm=1;const 
    /* step 2: the map only shows inside the section sheet (pill), the pages open on your section */
 function usMapHTML(act){usMapLoad();flyLoad();secMapLoad();const M=window.US_MAP,on=stHas(),anim=M&&!window.__usmSeen;if(M)window.__usmSeen=1;
   const live=on.map(k=>`<button class="btn sm" data-usm="${k}" data-sa="${act}">${esc(STATES[k])}</button>`).join('');
-  return `<section class="card usm"><h3>Pick your state</h3><p class="muted">Tap a state to open its sections, players and games. More states are on the way.</p>${M?`<svg class="usm-svg${anim?' in':''}" viewBox="0 0 975 610" aria-label="Map of the United States">${Object.entries(M).map(([k,m])=>`<path d="${m[1]}" style="--i:${Math.round(m[2][0]/40)}" class="${on.includes(k)?'on':'off'}" data-usm="${k}" data-sa="${act}"${on.includes(k)?` role="button" tabindex="0" aria-label="${esc(m[0])}"`:''}><title>${esc(m[0])}${on.includes(k)?'':' · coming soon'}</title></path>`).join('')}</svg>`:'<p class="muted">Loading the map…</p>'}<div class="usm-keys">${live}</div></section>`}
+  return `<section class="card usm"><h3>Pick your state</h3><p class="muted">Tap a state to open its sections, players and games.</p>${M?`<svg class="usm-svg${anim?' in':''}" viewBox="0 0 975 610" aria-label="Map of the United States">${Object.entries(M).map(([k,m])=>`<path d="${m[1]}" style="--i:${Math.round(m[2][0]/40)}" class="${on.includes(k)?'on':'off'}" data-usm="${k}" data-sa="${act}"${on.includes(k)?` role="button" tabindex="0" aria-label="${esc(m[0])}"`:''}><title>${esc(m[0])}${on.includes(k)?'':' · not in Varsity yet'}</title></path>`).join('')}</svg>`:'<p class="muted">Loading the map…</p>'}<div class="usm-keys">${live}</div></section>`}
 /* a picked state: the Players page opens "All of California" for the home state, everything else opens the state's first live section (yours first) */
 function stGo(act,st){UI.pst=st;UI.stMap=0;UI.rv=1;window.__smSt='';try{localStorage.setItem('vs-st',st)}catch(_){}const ids=secFirst(Object.keys(SECTIONS).filter(id=>secSt(id)===st));UI.t2keep=UI.t2a&&ids.length>1?1:0;const v=act==='psec'&&(st===secSt(HOME_SEC)||ids.length>1)?'ALL':(ids.find(secLive)||ids[0]);if(!v)return render();
   const b=document.createElement('button');b.hidden=true;b.dataset.act=act;b.dataset.v=v;document.body.appendChild(b);b.click();b.remove()}
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-usmchg]');if(c){UI.stMap=1;window.__usmSeen=0;window.__smSt='';render();scrollTo(0,0);return}
   const t=e.target.closest&&e.target.closest('[data-usm]');if(!t)return;const st=t.dataset.usm,act=t.dataset.sa;
-  if(!stHas().includes(st)){try{say((window.US_MAP&&US_MAP[st]?US_MAP[st][0]:st)+' is coming soon.')}catch(_){}return}
+  if(!stHas().includes(st)){try{say((window.US_MAP&&US_MAP[st]?US_MAP[st][0]:st)+' isn’t in Varsity yet.')}catch(_){}return}
   const fly=window.FLY&&FLY.has(st);if(fly)FLY.prime(st);
   const svg=t.closest('.usm')&&t.closest('.usm').querySelector('svg'),pth=svg&&svg.querySelector('path[data-usm="'+st+'"]');
   if(!pth||!svg.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return fly?flyGo(act,st):stGo(act,st);
@@ -5993,7 +5993,7 @@ function secMapLoad(){if(window.SEC_MAP||window.__scm)return;window.__scm=1;cons
 /* the picked state split into its sections (secmap.js: SEC_MAP[state][section] = {d: path, c: label point} or {pin: [x,y]} for city sections); tap a region to pick it. A state with no entry in SEC_MAP keeps the Section dropdown. */
 const secMapHTML=(act,st,L,cur)=>{secMapLoad();const SM=window.SEC_MAP&&SEC_MAP[st],M=window.US_MAP&&US_MAP[st];if(!M||!window.SEC_MAP)return '';if(!SM||!L.some(x=>SM[x[0]]))return stWholeHTML(act,st,L,cur,M);
   const bb=M[2],pad=Math.max(bb[2],bb[3])*.05,vb=(SM._v||[bb[0]-pad,bb[1]-pad,bb[2]+2*pad,bb[3]+2*pad]).map(v=>+v.toFixed(1)).join(' '),anim=window.__smSt!==st;window.__smSt=st;
-  const ids=L.map(x=>x[0]).filter(v=>SM[v]),tt=id=>esc(SECTIONS[id].full)+(secLive(id)?'':' · coming soon'),cls=id=>(secLive(id)?' live':'')+(cur===id?' sel':'');let n=0;
+  const ids=L.map(x=>x[0]).filter(v=>SM[v]),tt=id=>esc(SECTIONS[id].full)+(secLive(id)?'':' · not in Varsity yet'),cls=id=>(secLive(id)?' live':'')+(cur===id?' sel':'');let n=0;
   const regs=ids.filter(id=>SM[id].d).map(id=>`<path d="${SM[id].d}" style="--i:${n++}" class="${cls(id).trim()}" data-secpick="${id}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(SECTIONS[id].name)}"><title>${tt(id)}</title></path>`).join('');
   const labs=ids.filter(id=>SM[id].d&&SM[id].c&&!SM[id].co).map(id=>`<text x="${SM[id].c[0]}" y="${SM[id].c[1]}"${SM[id].f||SM._f?` style="font-size:${SM[id].f||SM._f}px"`:''}>${esc(SECTIONS[id].name)}</text>`).join('');
   /* small or narrow sections (city sections, coastal strips) get a big tappable label in the open space beside the state, joined to their spot by a thin line */
@@ -6005,7 +6005,7 @@ const secMapHTML=(act,st,L,cur)=>{secMapLoad();const SM=window.SEC_MAP&&SEC_MAP[
 const stWhole=(st,L)=>{const ids=L.map(x=>x[0]).filter(v=>v!=='ALL');return ids.length===1?ids[0]:L.some(x=>x[0]==='ALL')?'ALL':''};
 function stWholeHTML(act,st,L,cur,M){const v=stWhole(st,L);if(!v)return '';const bb=M[2],pad=Math.max(bb[2],bb[3])*.05,vb=[bb[0]-pad,bb[1]-pad,bb[2]+2*pad,bb[3]+2*pad].map(x=>+x.toFixed(1)).join(' '),anim=window.__smSt!==st;window.__smSt=st;
   const nm=v==='ALL'?'All of '+STATES[st]:SECTIONS[v].name,fs=(Math.max(bb[2],bb[3])/16).toFixed(1),live=v==='ALL'||secLive(v);
-  return `<div class="sm"><svg class="sm-svg whole${anim?' in':''}" viewBox="${vb}" aria-label="${esc(STATES[st])}"><path d="${M[1]}" style="--i:0" class="${(live?'live':'')+(cur===v?' sel':'')}" data-secpick="${v}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(nm)}"><title>${esc(nm)}${live?'':' · coming soon'}</title></path><text x="${(bb[0]+bb[2]/2).toFixed(1)}" y="${(bb[1]+bb[3]/2).toFixed(1)}" style="font-size:${fs}px">${esc(nm)}</text></svg></div>`}
+  return `<div class="sm"><svg class="sm-svg whole${anim?' in':''}" viewBox="${vb}" aria-label="${esc(STATES[st])}"><path d="${M[1]}" style="--i:0" class="${(live?'live':'')+(cur===v?' sel':'')}" data-secpick="${v}" data-sa="${act}" role="button" tabindex="0" aria-label="${esc(nm)}"><title>${esc(nm)}${live?'':' · not in Varsity yet'}</title></path><text x="${(bb[0]+bb[2]/2).toFixed(1)}" y="${(bb[1]+bb[3]/2).toFixed(1)}" style="font-size:${fs}px">${esc(nm)}</text></svg></div>`}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-secpick]');if(!t)return;const act=t.dataset.sa,v=t.dataset.secpick,svg=t.closest('svg');
   const go=()=>{UI.rv=1;const b=document.createElement('button');b.hidden=true;b.dataset.act=act;b.dataset.v=v;document.body.appendChild(b);b.click();b.remove()};
   if(v!=='ALL'&&SECTIONS[v])UI.pst=secSt(v);
@@ -9435,9 +9435,9 @@ function trHTML(){
 setInterval(()=>{if(UI.view!=='portal'||document.hidden)return;const n=Date.now();let end=0;document.querySelectorAll('.tp-left').forEach(e=>{const ms=+e.dataset.e-n;e.textContent=tpLeft(ms);if(ms<=0)end=1});if(end)tpLoad(true);else if(n-TP.t>15000)tpLoad(true)},1000);
 const cardTag=(u,id)=>{const p=cardPct(u,id);return p?`<span class="cb-tag" title="You own this card">Card +${p}%</span>`:''};
 function rollGear(r){let i=RAR_ORD.indexOf(r);for(;i>=0;i--){const pool=ITEMS.filter(x=>x.r===RAR_ORD[i]&&BH_K.includes(x.k));if(pool.length)return pool[fcRnd(pool.length)].id}return 'bhs_black'}
-function rollUse(r){const L=ITEMS.filter(x=>(x.k==='perk'||x.k==='tboost')&&!x.ex&&itemSp(x)),i0=Math.max(0,RAR_ORD.indexOf(r));   /* a perk or token boost at rarity r, else the nearest */
+function rollUse(r){const L=ITEMS.filter(x=>(x.k==='perk'||x.k==='tboost')&&!x.ex&&itemSp(x)&&!(NOBET&&x.id==='t_insure')),i0=Math.max(0,RAR_ORD.indexOf(r));   /* a perk or token boost at rarity r, else the nearest */
   for(let d=0;d<RAR_ORD.length;d++)for(const j of d?[i0-d,i0+d]:[i0]){const c=L.filter(x=>x.r===RAR_ORD[j]);if(c.length)return c[fcRnd(c.length)].id}return L.length?L[0].id:''}
-function rollItem(r,cosOnly){const at=q=>ITEMS.filter(x=>x.r===q&&!x.ex&&itemSp(x)&&!BH_K.includes(x.k)),isU=x=>x.k==='perk'||x.k==='tboost';
+function rollItem(r,cosOnly){const at=q=>ITEMS.filter(x=>x.r===q&&!x.ex&&itemSp(x)&&!BH_K.includes(x.k)&&!(NOBET&&x.id==='t_insure')),isU=x=>x.k==='perk'||x.k==='tboost';
   if(cosOnly){const i0=Math.max(0,RAR_ORD.indexOf(r));for(let d=0;d<RAR_ORD.length;d++)for(const j of d?[i0-d,i0+d]:[i0]){const c=RAR_ORD[j]?at(RAR_ORD[j]).filter(x=>!isU(x)):[];if(c.length)return c[fcRnd(c.length)].id}}   /* cosmetics-only packs never give a perk or boost: none at this rarity, the nearest rarity (lower first) */
   const pool=at(r),use=pool.filter(isU),cos=pool.filter(x=>!isU(x)),P=use.length&&(!cos.length||fcRnd(100)<18)?use:cos;return P[fcRnd(P.length)].id}
 /* v571 (owner): the admin dashboard counts opened packs. Each open adds to inv.pk (by pack), inv.ph (by where it came from: tokens, free, ad, gift, prize...) and inv.pd (by day). Opens before v571 are only in inv.n. */
@@ -12890,13 +12890,20 @@ async function hbRecord(mid,w,win){
   const ml=(Array.isArray(my.ml)?my.ml:[]).concat([{i:mid,t:NOW(),w}]).slice(-40);
   const o={w:(+my.w||0)+(w>0&&win?1:0),l:(+my.l||0)+(w>0&&!win?1:0),wn:(+my.wn||0)+(w>0?(win?w:-w):0),g:(+my.g||0)+1,gw:(+my.gw||0)+(win?1:0),ml,oid:mid,at:NOW()};
   await act(()=>upsert('picks/'+ME.uid,{hb:o}),w>0?(win?`Hoops Battle win · +${w} tokens`:`Hoops Battle loss · -${w} tokens`):'');render(true)}
+/* The iPhone app stays upright (Info.plist is portrait only), so a game made for a sideways phone gets its frame turned a quarter there: you turn the phone, the
+   game fills the screen, and inside the frame everything (menus, touches, media queries) sees a normal landscape screen. The website is left alone: there the phone itself turns. */
+function gameSide(el,fr){if(!IN_APP)return;const s=fr.style;el.style.paddingBottom='env(safe-area-inset-bottom,0px)';
+  const fit=()=>{if(!el.isConnected){removeEventListener('resize',fit);return}
+    const w=el.clientWidth,h=el.clientHeight,x=el.querySelector('.fgx-x'),top=x?x.offsetTop+x.offsetHeight+6:0,bot=parseFloat(getComputedStyle(el).paddingBottom)||0,H=h-top-bot;if(H<=w)return;
+    s.right=s.bottom='auto';s.left=w/2+'px';s.top=top+H/2+'px';s.width=H+'px';s.height=w+'px';s.transform='translate(-50%,-50%) rotate(90deg)'};
+  addEventListener('resize',fit);fit()}
 async function hbOpen(m){
   if(document.querySelector('.hbx'))return;
   const bal=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'?Math.max(0,Math.floor(bank(ME.uid))):0;
   const el=document.createElement('div');el.className='fgx hbx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Hoops Battle');
   el.innerHTML=`<iframe title="Hoops Battle" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1626" src="tools/battle/hoops-battle.html?embed=1${m==='find'?'&find=1&bal='+(NOBET?'0&nw=1':bal):''}&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="left:12px;right:auto;top:calc(8px + env(safe-area-inset-top,0px));width:36px;height:36px;font-size:16px">✕</button>`;
   document.body.appendChild(el);document.body.classList.add('fg-on');HB.live=null;
-  const fr=el.querySelector('iframe');
+  const fr=el.querySelector('iframe');gameSide(el,fr);
   const done=()=>{removeEventListener('message',on);removeEventListener('keydown',fwd);removeEventListener('keyup',fwd);el.remove();document.body.classList.remove('fg-on');if(dirty&&!typing()){dirty=false;try{render(true)}catch(_){}}},
   close=()=>{const lv=HB.live;HB.live=null;if(lv&&lv.w){try{fr.contentWindow.postMessage({hb:'bye'},'*')}catch(_){}hbRecord(lv.mid,lv.w,false);setTimeout(done,250)}else done()},
   on=e=>{const d=e.data;if(!d||!d.hb||e.source!==fr.contentWindow)return;
@@ -13000,7 +13007,7 @@ function vbOpen2(){
   const el=document.createElement('div');el.className='fgx vbx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Varsity Bowl');
   el.innerHTML=`<iframe class="vbf" title="Varsity Bowl" allow="autoplay" style="position:absolute;border:0;background:#000" src="tools/gridiron/varsity-bowl.html?embed=1&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="width:36px;height:36px;font-size:16px">✕</button>`;
   document.body.appendChild(el);document.body.classList.add('fg-on');
-  const fr=el.querySelector('iframe');
+  const fr=el.querySelector('iframe');gameSide(el,fr);
   /* v688: arrow keys pressed while the parent page has focus are passed into the game (jukes) */
   const kf=e=>{if(!document.querySelector('.vbx')){removeEventListener('keydown',kf);return}if(/^(Arrow(Up|Down|Left|Right)|[wasdWASDfFqQpPeEtT ]|Enter|Shift)$/.test(e.key)&&document.activeElement!==fr){e.preventDefault();try{fr.contentWindow.postMessage({vb:'key',k:e.key},'*')}catch(_){}}};addEventListener('keydown',kf);
   const send=()=>{try{const r=vbRoster(),t=vbTeams();fr.contentWindow.postMessage({vb:'init',team:t.team,opps:t.opps,school:t.school,pool:r.pool,real:r.real,admin:!!ME.admin,who:String((myProfile()||{}).name||'')},'*')}catch(_){}};
@@ -13136,8 +13143,8 @@ function sbPlBody(id){
 }
 function sbPlayersHTML(id){
   const D=sbPlayers(id),sec=SECTIONS[id];
-  if(!D)return SBR.err['pl:'+id]?`<p class="empty">Player stats for the ${esc(sec.full)} are coming soon.</p>`:secLoad('Rounding up players',id);
-  if(!D.players.length)return `<p class="empty">Player stats for the ${esc(sec.full)} are coming soon.</p>`;
+  if(!D)return SBR.err['pl:'+id]?`<p class="empty">Player stats for the ${esc(sec.full)} could not load. Try again in a minute.</p>`:secLoad('Rounding up players',id);
+  if(!D.players.length)return `<p class="empty">No player stats are posted for the ${esc(sec.full)} yet.</p>`;
   const schools=[...new Set(D.players.map(r=>r[1]))].sort((a,b)=>a.localeCompare(b)),sr=!!(UI.srch||UI.sbq.trim()),fN=UI.sbsch!=='ALL'?1:0;
   return `<div class="t2-flt"><div class="t2-pos" role="group" aria-label="Position">${SB_POS.map(x=>`<button type="button" data-act="sbpos" data-v="${x}" aria-pressed="${UI.sbpos===x}">${x==='ALL'?'All':x}</button>`).join('')}</div><button type="button" class="t2-ib" data-act="t2srch" aria-expanded="${sr}" aria-label="Search and filters">${t2ic('search')}${fN?`<b>${fN}</b>`:''}</button></div>
   <div class="tools lite t2-tools"${sr?'':' hidden'}>
@@ -13219,8 +13226,8 @@ function sbTeams(D){
 /* Stats tab for a section: built from its players.json, same cards as the San Diego Stats tab (no weekly trends: the API has season totals) */
 function sbSecStats(id){
   const P=sbPlayers(id),sec=SECTIONS[id];
-  if(!P)return SBR.err['pl:'+id]?`<p class="empty">Stats for the ${esc(secFullNm(id))} are coming soon.</p>`:secLoad('Crunching the stats',id);
-  if(!P.players.length)return `<p class="empty">Stats for the ${esc(secFullNm(id))} are coming soon.</p>`;
+  if(!P)return SBR.err['pl:'+id]?`<p class="empty">Stats for the ${esc(secFullNm(id))} could not load. Try again in a minute.</p>`:secLoad('Crunching the stats',id);
+  if(!P.players.length)return `<p class="empty">No stats are posted for the ${esc(secFullNm(id))} yet.</p>`;
   const keys=P.columns.slice(5),rows=P.players.map(r=>({r,s:Object.fromEntries(keys.map((k,j)=>[k,r[5+j]||0])),fp:r[4],n:r[3]||1}));
   const POS=['QB','RB','WR','K','DEF'],pos=POS.includes(UI.sbx.pos)?UI.sbx.pos:'QB',per=UI.sbx.per;
   const ft=POS.map(ps=>{const x=rows.find(y=>y.r[2]===ps);return x?{ps,x}:null}).filter(Boolean);
@@ -13243,9 +13250,9 @@ function sbSecStats(id){
 function sbOverall(id){
   const sec=SECTIONS[id],ix=sbIdx();
   if(!ix)return secLoad('Tallying the numbers',id);
-  if(id[0]!=='*'&&!(ix.sections[id]||{}).games&&!SBR.data[id]&&id!==HOME_SEC)return `<p class="empty">Overall numbers for the ${esc(secFullNm(id))} are coming soon.</p>`;
+  if(id[0]!=='*'&&!(ix.sections[id]||{}).games&&!SBR.data[id]&&id!==HOME_SEC)return `<p class="empty">There are no overall numbers for the ${esc(secFullNm(id))} yet.</p>`;
   const D=sbData(id);
-  if(!D)return SBR.err[id]?`<p class="empty">Overall numbers for the ${esc(secFullNm(id))} are coming soon.</p>`:secLoad('Tallying the numbers',id);
+  if(!D)return SBR.err[id]?`<p class="empty">Overall numbers for the ${esc(secFullNm(id))} could not load. Try again in a minute.</p>`:secLoad('Tallying the numbers',id);
   const fin=D.games.filter(g=>g.hs!=null&&g.as!=null);
   if(!fin.length)return `<section class="card sx-empty"><b>Overall numbers start after the first games.</b><span>Top teams, best offense and defense and the biggest games fill in here as scores come in.</span></section>`;
   const gp=t=>t.w+t.l+t.t,min=Object.values(D.teams).filter(t=>!t.eight&&gp(t)>=3).length>=8?3:1;
@@ -13450,7 +13457,7 @@ function sbPlayoffs(D){
 }
 function viewSection(id,pill){
   const s=SECTIONS[id],ix=sbIdx(),b0=t2Bar([],'',null,pill||'');
-  const soon=`<section class="card"><div class="qh"><h3>${esc(s.full)}</h3></div><p class="muted">${ix?'Games and scores for this section are coming soon.':'Loading...'}</p></section>`;
+  const soon=`<section class="card"><div class="qh"><h3>${esc(s.full)}</h3></div><p class="muted">${ix?'No games or scores are posted for this section yet.':'Loading...'}</p></section>`;
   if(!ix)return b0+secLoad('Loading games and scores',id);
   if(!(ix.sections[id]||{}).games&&!SBR.data[id])return b0+soon;
   const D=sbData(id);
@@ -13620,7 +13627,7 @@ function leadersHTML(rows){
 }
 function listHTML(){
   const rows=leagueRows();
-  if(!rows.length&&UI.psec!=='ALL'&&!(UI.psec==='ALL'?allPl():vpl()).some(p=>secOfPlayer(p)===UI.psec))return `<p class="empty">Players for the ${esc(SECTIONS[UI.psec].full)} are coming soon. Pick All of ${esc(STATES[secSt(UI.psec)])} to see everyone.</p>`;
+  if(!rows.length&&UI.psec!=='ALL'&&!(UI.psec==='ALL'?allPl():vpl()).some(p=>secOfPlayer(p)===UI.psec))return `<p class="empty">No players are posted for the ${esc(SECTIONS[UI.psec].full)} yet. Pick All of ${esc(STATES[secSt(UI.psec)])} to see everyone.</p>`;
   if(!rows.length)return `<p class="empty">No players match these filters yet. Players appear here after they join and their games are reported.</p>`;
   const shown=UI.more?Math.max(8,+UI.more||8):8,vis=rows.slice(0,shown),q=UI.q.trim();
   const hero=!q&&vis.length?vis.slice(0,4):null,rest=vis;   /* Dec 13 (owner): the top 4 are trading cards on top; the list still starts at #1 */
@@ -13914,7 +13921,7 @@ function t2Minis(MGI){const bb=FG_SPORT==='bb',can=!!ME.uid&&ME.mode!=='guest'&&
   const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,cn=can?coinIc(ME.uid):'<i class="coin-i cn_def" aria-hidden="true">V</i>',pay=`<span class="pay">${cn}+${LB_TOK}</span>`;
   const T=[['fg',bb?'Hoops':'Field Goal',bb?MGI.hoop:MGI.fg,'#FF9A1F','Daily',fg],['rc','Ring Chaser',MGI.rc,'#3DDC84','Daily'],['draw','5 Card Draw',MGI.draw,'#7A4DFF',bb?'Daily':'Weekly'],['sim',bb?'82-0':'82-0',MGI.sim,'#FF4F6D','Daily']].filter(x=>cfgOn('game_'+x[0])),PZ=esc(PACKS.player.n);   /* v1009 (owner): each tile shows its daily/weekly prize */
   return `${t2Props(can,ic('<path d="M7 10l5-5 5 5M7 14l5 5 5-5"/>'))}
-  <button type="button" class="t2-pk" data-act="mtab" data-v="picks" style="--tc:#1D9BF0"><span class="ar">${ic('<path d="M6 21V4M6 4h12l-3 4.5 3 4.5H6"/>')}</span><b>Pick ’em</b><span class="ft"><span class="pay">${cn}Odds</span><small>${esc(pk||(bb?'Next game day':'This week’s games'))}</small></span></button>
+  <button type="button" class="t2-pk" data-act="mtab" data-v="picks" style="--tc:#1D9BF0"><span class="ar">${ic('<path d="M6 21V4M6 4h12l-3 4.5 3 4.5H6"/>')}</span><b>Pick ’em</b><span class="ft"><span class="pay">${NOBET?`+${PICK_PTS} points`:cn+'Odds'}</span><small>${esc(pk||(bb?'Next game day':'This week’s games'))}</small></span></button>
   <div class="t2-tl">${T.map(([v,n,i,c,per,st])=>`<button type="button" data-act="mtab" data-v="${v}" style="--tc:${c}" aria-label="${esc(n)}. ${per} prize: 1st wins a ${PZ}, top half wins ${LB_TOK} tokens.${st?' '+esc(st)+'.':''}"><span class="ar">${i}</span><b>${n}</b><span class="przt"><small>${per} prize</small><em>${PZ}</em></span><span class="ft">${pay}<small>${esc(st||per)}</small></span></button>`).join('')}</div>`}
 function viewLeague(){
   /* v490: another section's weekly file is fetched the first time it is picked; once it is in, everything below runs on its players */
@@ -17627,7 +17634,7 @@ async function adGrant(){
    Teen-safe: ads are non-personalized, tagged under-age-of-consent and capped at Teen content. Returns true if it handled the tap. */
 const ADMOB={android:'ca-app-pub-3940256099942544/5224354917',ios:'ca-app-pub-5098298733842025/3124255039',test:false};
 let _amInit=null;
-async function adNative(rv){
+async function adNative(rv,claim){
   const C=window.Capacitor,am=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AdMob;if(!am)return false;
   try{
     if(!_amInit)_amInit=am.initialize({initializeForTesting:ADMOB.test,tagForUnderAgeOfConsent:true,tagForChildDirectedTreatment:false,maxAdContentRating:'Teen'});
@@ -17653,7 +17660,7 @@ async function adPlay(rv,claim){   /* rv: a function to run when the video is fi
   if(!adsOn()){say('Sponsor videos are off right now.');return}
   if(!rv&&!adLeft(ME.uid)){say('You have used today’s sponsor spots. Back tomorrow.');return}
   useAdStart();
-  if(await adNative(rv))return;
+  if(await adNative(rv,claim))return;
   const sp=ADS.sponsors[Math.floor(Math.random()*ADS.sponsors.length)]||ADS.sponsors[0];
   const o=document.createElement('div');o.id='adov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Sponsor');
   const vid=sp.video||'';

@@ -11,7 +11,7 @@ async function adGrant(){
    Teen-safe: ads are non-personalized, tagged under-age-of-consent and capped at Teen content. Returns true if it handled the tap. */
 const ADMOB={android:'ca-app-pub-3940256099942544/5224354917',ios:'ca-app-pub-5098298733842025/3124255039',test:false};
 let _amInit=null;
-async function adNative(rv){
+async function adNative(rv,claim){
   const C=window.Capacitor,am=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.AdMob;if(!am)return false;
   try{
     if(!_amInit)_amInit=am.initialize({initializeForTesting:ADMOB.test,tagForUnderAgeOfConsent:true,tagForChildDirectedTreatment:false,maxAdContentRating:'Teen'});
@@ -37,7 +37,7 @@ async function adPlay(rv,claim){   /* rv: a function to run when the video is fi
   if(!adsOn()){say('Sponsor videos are off right now.');return}
   if(!rv&&!adLeft(ME.uid)){say('You have used today’s sponsor spots. Back tomorrow.');return}
   useAdStart();
-  if(await adNative(rv))return;
+  if(await adNative(rv,claim))return;
   const sp=ADS.sponsors[Math.floor(Math.random()*ADS.sponsors.length)]||ADS.sponsors[0];
   const o=document.createElement('div');o.id='adov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Sponsor');
   const vid=sp.video||'';

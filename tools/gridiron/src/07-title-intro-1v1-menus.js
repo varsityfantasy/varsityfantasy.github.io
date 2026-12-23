@@ -313,7 +313,7 @@ function drawV1Host(){bgV();btn(4,4,36,14,'BACK',()=>{vClose();SCR='v1'},{c:'#4a
  txt('YOUR GAME CODE',W/2,50,'#9fb7a0',1,'c');txt(NETV.code,W/2,70,'#ffd23f',5,'c');
  if(NETV.st==='error')txt(NETV.err,W/2,130,'#ff8b5a',1,'c');else txt('WAITING FOR YOUR FRIEND'+'...'.slice(0,Math.floor(tNow*2)%4),W/2,130,'#cfe8cf',1,'c');
  txt('YOUR FRIEND TAPS 1V1, THEN JOIN GAME, AND ENTERS THE CODE',W/2,160,'#7f9a80',1,'c',true);
- btn(W/2-60,184,120,16,'COPY INVITE LINK',()=>{try{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('room',NETV.code);if(LOCALNET)u.searchParams.set('local','1');navigator.clipboard.writeText(u.toString())}catch(_){}},{c:'#4a5a4c',tc:'#cfe8cf'})}
+ btn(W/2-60,184,120,16,'COPY INVITE LINK',()=>{try{const u=new URL(location.protocol==='capacitor:'?'https://varsityfantasy.com/tools/gridiron/varsity-bowl.html':location.href);u.search='';u.hash='';u.searchParams.set('room',NETV.code);if(LOCALNET)u.searchParams.set('local','1');navigator.clipboard.writeText(u.toString())}catch(_){}},{c:'#4a5a4c',tc:'#cfe8cf'})}
 function drawV1Join(){bgV();btn(4,4,36,14,'BACK',()=>{vClose();SCR='v1'},{c:'#4a5a4c',tc:'#cfe8cf'});txt('JOIN GAME',W/2,8,'#f2c230',1,'c');
  const c=NETV.code||'';txt('TYPE YOUR FRIEND\'S CODE',W/2,30,'#9fb7a0',1,'c');
  for(let i=0;i<4;i++){rect(W/2-100+i*52,44,44,34,'#000');rect(W/2-99+i*52,45,42,32,'#10201a');txt(c[i]||'',W/2-78+i*52,52,'#ffd23f',3,'c')}

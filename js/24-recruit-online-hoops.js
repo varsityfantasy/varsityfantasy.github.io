@@ -312,13 +312,20 @@ async function hbRecord(mid,w,win){
   const ml=(Array.isArray(my.ml)?my.ml:[]).concat([{i:mid,t:NOW(),w}]).slice(-40);
   const o={w:(+my.w||0)+(w>0&&win?1:0),l:(+my.l||0)+(w>0&&!win?1:0),wn:(+my.wn||0)+(w>0?(win?w:-w):0),g:(+my.g||0)+1,gw:(+my.gw||0)+(win?1:0),ml,oid:mid,at:NOW()};
   await act(()=>upsert('picks/'+ME.uid,{hb:o}),w>0?(win?`Hoops Battle win · +${w} tokens`:`Hoops Battle loss · -${w} tokens`):'');render(true)}
+/* The iPhone app stays upright (Info.plist is portrait only), so a game made for a sideways phone gets its frame turned a quarter there: you turn the phone, the
+   game fills the screen, and inside the frame everything (menus, touches, media queries) sees a normal landscape screen. The website is left alone: there the phone itself turns. */
+function gameSide(el,fr){if(!IN_APP)return;const s=fr.style;el.style.paddingBottom='env(safe-area-inset-bottom,0px)';
+  const fit=()=>{if(!el.isConnected){removeEventListener('resize',fit);return}
+    const w=el.clientWidth,h=el.clientHeight,x=el.querySelector('.fgx-x'),top=x?x.offsetTop+x.offsetHeight+6:0,bot=parseFloat(getComputedStyle(el).paddingBottom)||0,H=h-top-bot;if(H<=w)return;
+    s.right=s.bottom='auto';s.left=w/2+'px';s.top=top+H/2+'px';s.width=H+'px';s.height=w+'px';s.transform='translate(-50%,-50%) rotate(90deg)'};
+  addEventListener('resize',fit);fit()}
 async function hbOpen(m){
   if(document.querySelector('.hbx'))return;
   const bal=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'?Math.max(0,Math.floor(bank(ME.uid))):0;
   const el=document.createElement('div');el.className='fgx hbx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Hoops Battle');
   el.innerHTML=`<iframe title="Hoops Battle" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1626" src="tools/battle/hoops-battle.html?embed=1${m==='find'?'&find=1&bal='+(NOBET?'0&nw=1':bal):''}&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="left:12px;right:auto;top:calc(8px + env(safe-area-inset-top,0px));width:36px;height:36px;font-size:16px">✕</button>`;
   document.body.appendChild(el);document.body.classList.add('fg-on');HB.live=null;
-  const fr=el.querySelector('iframe');
+  const fr=el.querySelector('iframe');gameSide(el,fr);
   const done=()=>{removeEventListener('message',on);removeEventListener('keydown',fwd);removeEventListener('keyup',fwd);el.remove();document.body.classList.remove('fg-on');if(dirty&&!typing()){dirty=false;try{render(true)}catch(_){}}},
   close=()=>{const lv=HB.live;HB.live=null;if(lv&&lv.w){try{fr.contentWindow.postMessage({hb:'bye'},'*')}catch(_){}hbRecord(lv.mid,lv.w,false);setTimeout(done,250)}else done()},
   on=e=>{const d=e.data;if(!d||!d.hb||e.source!==fr.contentWindow)return;

@@ -39,7 +39,7 @@ classes: .adm* (85), .sx* (73), .rc* (57), .rco* (37), .rk* (35), .lg* (23), .co
 ## css/11-locker-shop-avatars.css (41 KB)
 classes: .lk* (157), .pko* (43), .sh* (42), .tok* (39), .pp* (21), .cpx* (21), .sx* (21), .champ* (13), .ia* (12), .btn* (10), .rank* (9), .rk* (8), .adr* (7), .rw* (6)
 
-## css/12-walkout-duos-parlays.css (37 KB)
+## css/12-walkout-duos-parlays.css (38 KB)
 classes: .wko* (95), .slf* (48), .tc* (39), .duo* (34), .wv* (33), .lk* (29), .mg* (24), .pkp* (23), .wks* (23), .mast* (16), .slb* (12), .pr* (10), .hdr* (9), .parl* (8)
 
 ## css/13-card-reveal.css (29 KB)
@@ -168,14 +168,14 @@ WR_LAB, WR_ORD, wrGroup, wrNum, wrLines, wrWk, wrBase, wrKick, wrPart, wrKickCar
 _lines dated before this belong to last season_
 WS_FROM, WS_S, WS_OFF, WS_MO, wsN, wsDay, wsOf, wsHash, wsSum, wsLast, wsAbb, wsGr, wsPts, wsRow, wsEff, wsRes, wsType, wrStory
 
-## js/24-recruit-online-hoops.js (32 KB)
+## js/24-recruit-online-hoops.js (33 KB)
 _---- Ring Chaser online: you against a real person, same draft as against the AI._
-RCO_COLL, RCO_ABC, rcoCode, rcoOpp, rcoWho, rcoView, rcoOut, rcoFirst, RCO_WG, rcoWgOn, rcoWgAsk, rcoFresh, rcoCan, rcoClaim, rcoStop, rcoListen, rcoForget, rcoResume, rcoGot, rcoSpin, rcoMove, rcoTick, fmtWait, rcoNew, rcoJoin, rcoLeave, rcoClaimWin, rcoSave, rcoRecord, rcoWgOffer, rcoWgAnswer, rcoRematch, rcoRematchCancel, rcoRematchAnswer, rcoFollow, rcoWgBar, rcoRmBar, rcoShare, rcoHTML, hbHTML, HB, hbRecord, hbOpen, VB_BUMP, vbRec, VB_RAR_O, retOk, olOvr, vbRoster
+RCO_COLL, RCO_ABC, rcoCode, rcoOpp, rcoWho, rcoView, rcoOut, rcoFirst, RCO_WG, rcoWgOn, rcoWgAsk, rcoFresh, rcoCan, rcoClaim, rcoStop, rcoListen, rcoForget, rcoResume, rcoGot, rcoSpin, rcoMove, rcoTick, fmtWait, rcoNew, rcoJoin, rcoLeave, rcoClaimWin, rcoSave, rcoRecord, rcoWgOffer, rcoWgAnswer, rcoRematch, rcoRematchCancel, rcoRematchAnswer, rcoFollow, rcoWgBar, rcoRmBar, rcoShare, rcoHTML, hbHTML, HB, hbRecord, gameSide, hbOpen, VB_BUMP, vbRec, VB_RAR_O, retOk, olOvr, vbRoster
 
 ## js/25-bowl-scoreboard.js (31 KB)
 vbTeams, vbHTML, VBS, vbSkip, vbKeys, vbDeep, vbMgPb, vbMerge, vbLoc, vbSync, vbOp, vbOpen, vbOpen2, viewMini, MGI, SEC_URL, SX_BASE, sxu, sxfetch, SBR, sbFetch, sbIdx, sbData, sbPrep, SB8, sb8Mark, sbMon, sbDay, sbRec, sbPct, sbChips, secFullNm, stMerge, sbPlayers, SB_POS, sbPlList, sbPlayerSheet, openSbPlayer, sbPlBody, sbPlayersHTML, sbTeamLink, sbLogo, sbTD, sbCard, sbWkN, sbWeeks, sbSchedBody, sbSched, sbStandBody
 
-## js/26-scoreboard-section-hub.js (42 KB)
+## js/26-scoreboard-section-hub.js (43 KB)
 sbStand, SB_SORTS, sbTeamsBody, sbTeams, sbSecStats, sbOverall, TM_TABS, tmTab, tmTabs, tmPRow, tmSh, _sos, tmSos, tmTile, tmSosCard, tmOverview, _tmr, tmRanks, tmSheet, tmGbg, tmLeaders, tmMakeup, openTeam, drawTeam, tmStatsCard, tmInjList, tmInjCard, secTeamId, secTlk, sbTeamPage, sbRealPlayers, sbBrackets, sbPlayoffs, viewSection, viewGames, viewTeam, viewHub
 
 ## js/27-leaders-stats-tab.js (33 KB)

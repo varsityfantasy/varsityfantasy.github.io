@@ -22,7 +22,7 @@ Fantasy-sports PWA for high school sports (San Diego first, now nationwide secti
 - **Several sessions share ~/varsity and the state crawl (`tools/sections/run_states.sh`) pulls with `--autostash`, which has wiped uncommitted work.** For anything bigger than a quick edit while a crawl runs, work in a git worktree (`git worktree add ~/varsity-<task> -b <task> origin/main`), then rebase onto origin/main and push to main from there.
 - Ship with `tools/ship.sh "what changed" <changed css/ js/ files>`: it pulls (`--rebase --autostash`; a collaborator pushes daily, keep both people's work on a conflict), bumps with `tools/ovr/bump.py`, rebuilds basketball + index.html, runs check_syntax and sanity checks, adds the `docs/HISTORY.md` line, commits explicit paths and pushes. Add `.claude/agent-memory` paths when memory changed.
 - The pre-commit hook (`tools/hooks/pre-commit`: conflict markers, stale index.html, empty sw.js) is turned on by the first build. Fix what it reports; never `--no-verify`.
-- iOS app live updates: the app downloads everything in `ota-files.txt` when sw.js CACHE goes up (index.html already holds all css/ js/ code).
+- iOS app: only data refreshes by itself (JSON). It never downloads code: screens and code need a new App Store build (native/APP_STORE_STEPS.md).
 - Test in a browser before shipping (Playwright on a preview from `python3 tools/preview/make_previews.py <dir>`, or serve the repo with `python3 -m http.server` and open index.html; app.html also runs, loading the small files).
 
 ## Standing preferences from the owner

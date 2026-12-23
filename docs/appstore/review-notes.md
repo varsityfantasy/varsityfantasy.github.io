@@ -1,0 +1,32 @@
+# App Review notes
+
+Paste into App Store Connect > App Review Information. Put the demo login only there: this repo is public.
+
+> **Demo login:** [email] / [password]. The account is in a league with a drafted team, chat messages and some cards.
+>
+> Varsity Fantasy is fantasy sports for high school football and basketball. It is free, with ads and no purchases.
+>
+> **Where to look**
+> - Fantasy tab: leagues, draft, lineups, trades, chat
+> - Play tab: Varsity Bowl (football), Hoops Battle (switch to basketball at the top), pick 'em, daily games
+> - Players and Scores tabs: stats, schedules and scores
+> - Me tab: profile, cards
+>
+> **Turn the phone for two games.** Varsity Bowl and Hoops Battle are played sideways. The rest of the app is upright.
+>
+> **User content (1.2).** Every chat message has Report and Block buttons, and so does a player's profile. Leagues and gift notes can be reported too. Names, chat and notes go through a word filter. A new profile photo is hidden until we approve it. Reports go to our admins, and we act within 24 hours. Contact: varsityfantasysupport@gmail.com.
+>
+> **Delete an account (5.1.1(v)).** Settings > Delete my account.
+>
+> **Tokens.** Tokens are earned by playing. They can't be bought, sold or cashed out. Card packs cost tokens, and the chances are shown before you open one. The iPhone app has no token wagers. Our website has an optional token wager feature, also with no cash value, which is not in this app.
+>
+> **Ads.** Google AdMob, non-personalized only. The app doesn't track, so it doesn't show the tracking question.
+>
+> **Live data (2.5.2).** Scores, schedules, player stats and overalls refresh from our server as JSON data. All code and features are in this build. The app does not download or run code.
+>
+> **Notifications are optional.** [Keep this line only if the Apple push key is set up: alerts cover drafts, trades, waivers and results, and are off until the user turns them on.]
+
+## Before you paste
+- Make the demo account yourself, finish its setup, and leave it signed out. Don't use a real player's account.
+- Try the login on a phone that has never had the app.
+- Keep the last line only if alerts work on a TestFlight build.

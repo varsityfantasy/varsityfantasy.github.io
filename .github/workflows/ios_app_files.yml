@@ -1,0 +1,32 @@
+# Keeps the iPhone project (native/ios) on the newest app: after a push that changes screens or code, copies the web app into
+# native/ios/App/App/public, so whoever opens the project in Xcode always builds the current version (owner, Dec 23, 2026).
+# Data (scores, stats, overalls) refreshes live inside the app, so data-only pushes don't start this. It never touches the build number or signing.
+name: Refresh iPhone app files
+on:
+  push:
+    branches: [main]
+    paths: ['app.html', 'js/**', 'css/**', 'art/**', 'fonts/**', 'vendor/**', 'wrapped/**', 'flyover/**', 'tools/battle/**', 'tools/gridiron/**', 'native/build-www.sh', 'native/launcher.html']
+  workflow_dispatch:
+concurrency:
+  group: varsity-ios-files
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Copy the app into the Xcode project
+        run: |
+          sh native/build-www.sh
+          cp -r native/www/. native/ios/App/App/public/
+          git add native/ios/App/App/public
+          if git diff --cached --quiet; then echo "already current"; exit 0; fi
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git commit -qm "iPhone app files: $(grep -o "BUILD='v[0-9]*'" native/www/index.html | head -1)"
+          git pull -q --rebase && git push -q

@@ -28,3 +28,5 @@ Test ad units are built in, so nothing earns money or breaks policy until you sw
 
 ## Before every new build
 `npm run sync` copies the web app into the native projects. Without npm: `cd native && sh build-www.sh && cp -r www/. ios/App/App/public/`. A new file the app loads must be added to `build-www.sh`.
+
+The committed copy in `native/ios/App/App/public` refreshes by itself after every push that changes screens or code (`.github/workflows/ios_app_files.yml`), so opening `native/ios/App/App.xcodeproj` from a current checkout is enough. To keep one Mac folder current, run `sh native/ios/keep-updated.sh` in it once (`off` stops it).

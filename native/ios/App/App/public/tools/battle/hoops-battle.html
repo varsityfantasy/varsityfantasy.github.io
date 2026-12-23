@@ -715,7 +715,7 @@ addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeo
    The host opens a private match channel and tells its partner; from then on every message goes through that channel.
    The host phone runs the whole game (step) and sends a snapshot about 20 times a second; the guest sends its {l,r,j} when it changes (and every 150 ms) and draws the
    snapshots. The host is player 1 (left, attacks right), the guest is player 2. Both use a 1100 wide court. */
-const QP=new URLSearchParams(location.search),HBW=Math.max(0,Math.min(500,+QP.get('w')||0)),HBB=+QP.get('bal')||0,NETW=1100,SNAPK=['bb','P','ball','score','clock','sc','phase','dead','next','hold','pop','fx','shake','net','rd','ot','stat','started','slo','freeze','zm','zx','fl','t','tip','to','tol','court'];
+const QP=new URLSearchParams(location.search),HBW=Math.max(0,Math.min(500,+QP.get('w')||0)),HBB=+QP.get('bal')||0,NW=QP.get('nw')==='1',NETW=1100,SNAPK=['bb','P','ball','score','clock','sc','phase','dead','next','hold','pop','fx','shake','net','rd','ot','stat','started','slo','freeze','zm','zx','fl','t','tip','to','tol','court'];
 const SB_URL='https://urdkamhsdjhzhrjwzyoq.supabase.co',SB_KEY='sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb';
 function netTx(o){try{const ch=o.k==='s'?NET.dSnap:o.k==='i'?NET.dInp:null;if(ch&&ch.readyState==='open'){ch.send(JSON.stringify(o));return}   /* v38: snapshots and inputs go over the direct link when there is one */
   NET.mc&&NET.mc.send({type:'broadcast',event:'g',payload:o})}catch(_){}}
@@ -773,6 +773,7 @@ function wgCap(){return Math.max(0,Math.min(500,Math.floor(NET.bal||0),Math.floo
 function wgHide(){clearInterval(NET.wgt);const b=document.getElementById('n-wg');if(b)b.hidden=true;const c=document.getElementById('n-ch');if(c)c.style.display=''}
 function wgTxt(w){return w?w+' tokens':'free (no tokens)'}
 function wgPaint(){const W=NET.wg;if(!W)return;for(const id of ['menu','end','pause'])el(id).hidden=true;el('net').hidden=false;el('n-inv').hidden=true;el('n-wg').hidden=false;el('n-ch').style.display='none';el('n-msg').textContent='';
+  if(NW){el('n-h').textContent='Opponent found';el('wg-t').textContent='Getting the game ready...';for(const id of ['wg-ch','wg-b'])el(id).innerHTML='';el('wg-n').textContent='';return}   /* the phone app: free games only, nothing to choose */
   const t=el('wg-t'),ch=el('wg-ch'),bx=el('wg-b'),cap=wgCap(),left=Math.max(0,Math.ceil(25-(performance.now()-W.t)/1000));ch.innerHTML='';bx.innerHTML='';
   const btn=(cls,txt,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=txt;b.addEventListener('click',fn);bx.appendChild(b);return b};
   el('wg-n').textContent=W.st==='wait'?'':'You have '+Math.floor(NET.bal||0)+' tokens. '+left+' s to answer.';
@@ -792,23 +793,23 @@ function wgSet(o){NET.wgs=true;NET.wg=Object.assign({t:performance.now(),min:-1}
     if(W.st==='hello'&&age>4){wgDone(0);return}   /* an older version on the other side never answers: play for free */
     if((W.st==='pick'||W.st==='answer')&&age>25){netTx({k:'wg',a:'no'});wgQuit('No answer in time');return}
     if(W.st==='wait'&&age>40){wgQuit('Your opponent did not answer');return}
-    if(W.st!=='wait'&&W.st!=='hello'){const n=el('wg-n');if(n)n.textContent='You have '+Math.floor(NET.bal||0)+' tokens. '+Math.max(0,Math.ceil(25-age))+' s to answer.'}},500);wgPaint()}
+    if(!NW&&W.st!=='wait'&&W.st!=='hello'){const n=el('wg-n');if(n)n.textContent='You have '+Math.floor(NET.bal||0)+' tokens. '+Math.max(0,Math.ceil(25-age))+' s to answer.'}},500);wgPaint()}
 function wgBegin(){clearInterval(NET.cdt);netTx({k:'wg',a:'hi',b:Math.floor(NET.bal||0)});wgSet({st:'hello'})}
 function wgOffer(w){w=Math.max(0,Math.min(wgCap(),+w||0));netTx({k:'wg',a:'offer',w});wgSet({st:'wait',w,mine:1})}
 function wgAccept(w){netTx({k:'wg',a:'ok',w});wgDone(w)}
 function wgDone(w){NET.wg=null;wgHide();NET.w=Math.max(0,+w||0);NET.gn=(NET.gn||0)+1;NET.mid0=NET.mid0||NET.mid;NET.mid=NET.mid0+'-g'+NET.gn+'-'+NET.w;NET.posted=null;
-  el('n-h').textContent='Opponent found'+(NET.w?' · '+NET.w+' tokens':' · free game');if(NET.role==='host')netCountdown();else el('n-msg').textContent='Get ready...'}
+  el('n-h').textContent='Opponent found'+(NW?'':NET.w?' · '+NET.w+' tokens':' · free game');if(NET.role==='host')netCountdown();else el('n-msg').textContent='Get ready...'}
 function wgQuit(why){NET.wg=null;wgHide();NET.mid0=null;NET.gn=0;NET.w=0;g=null;for(const id of ['end','pause','menu'])el(id).hidden=true;for(const id of ['ctl','pz','snd'])el(id).classList.remove('on');
-  netOpen(true,'public');el('n-h').textContent=(why||'Wager declined')+' · searching again'}
+  netOpen(true,'public');el('n-h').textContent=(why||(NW?'Match cancelled':'Wager declined'))+' · searching again'}
 function wgMsg(m){if(!NET.pub)return;
   if(m.a==='hi'&&NET.role==='guest'){NET.ob=+m.b||0;netTx({k:'wg',a:'hi2',b:Math.floor(NET.bal||0)});wgSet({st:'wait'})}
-  else if(m.a==='hi2'&&NET.role==='host'&&NET.wg&&NET.wg.st==='hello'){NET.ob=+m.b||0;wgSet({st:'pick'})}
-  else if(m.a==='offer'&&NET.wg&&NET.wg.st==='wait'){const w=Math.max(0,+m.w||0);if(w>500||(NET.wg.mine&&w<=NET.wg.w)){netTx({k:'wg',a:'no'});wgQuit('That offer was not valid');return}wgSet({st:'answer',w})}
+  else if(m.a==='hi2'&&NET.role==='host'&&NET.wg&&NET.wg.st==='hello'){NET.ob=+m.b||0;if(NW)wgOffer(0);else wgSet({st:'pick'})}
+  else if(m.a==='offer'&&NET.wg&&NET.wg.st==='wait'){const w=Math.max(0,+m.w||0);if(w>500||(NET.wg.mine&&w<=NET.wg.w)){netTx({k:'wg',a:'no'});wgQuit('That offer was not valid');return}if(NW){if(w){netTx({k:'wg',a:'no'});wgQuit()}else wgAccept(0);return}wgSet({st:'answer',w})}
   else if(m.a==='ok'&&NET.wg&&NET.wg.st==='wait'&&NET.wg.mine&&(+m.w||0)===NET.wg.w){wgDone(NET.wg.w)}
   else if(m.a==='no'&&NET.wgs&&NET.wg){wgQuit('Your opponent declined')}}
 function hbPost(o){if(NET.pub&&NET.w&&parent!==window){try{parent.postMessage(o,'*')}catch(_){}}}
 /* v45: a 5 second countdown (both screens) before each online match, so you can still pick your player; the host starts the match when it ends */
-function cdRun(){NET.cd=performance.now();clearInterval(NET.cdt);el('menu').hidden=true;el('end').hidden=true;el('net').hidden=false;el('n-inv').hidden=true;el('n-h').textContent='Opponent found'+(NET.pub?(NET.w?' · '+NET.w+' tokens':' · free game'):'');
+function cdRun(){NET.cd=performance.now();clearInterval(NET.cdt);el('menu').hidden=true;el('end').hidden=true;el('net').hidden=false;el('n-inv').hidden=true;el('n-h').textContent='Opponent found'+(NET.pub&&!NW?(NET.w?' · '+NET.w+' tokens':' · free game'):'');
   const tick=()=>{const left=5-(performance.now()-NET.cd)/1000;if(left<=0){clearInterval(NET.cdt);el('n-msg').textContent='Tip off!';if(NET.role==='host'&&(!NET.on||g&&g.phase==='over'))netStart();return}el('n-msg').textContent='Pick your player. Tip off in '+Math.ceil(left)}
   tick();NET.cdt=setInterval(tick,100)}
 function netCountdown(){netTx({k:'cd'});cdRun()}

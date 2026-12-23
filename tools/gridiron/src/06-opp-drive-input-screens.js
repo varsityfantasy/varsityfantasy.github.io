@@ -113,21 +113,21 @@ function toC(e){const dx=e.clientX-innerWidth/2,dy=e.clientY-innerHeight/2,s=lay
 function hitBtn(p){for(let i=btns.length-1;i>=0;i--){const b=btns[i];if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)return b}return null}
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('pointerdown',e=>{e.preventDefault();try{window.focus()}catch(_){}if(e.pointerType==='touch'&&ptr.down&&e.pointerId!==ptr.id&&G&&G.phase==='play'&&G.pl&&!G.pl.thrown&&!G.pl.carrier&&G.pl.pl.k==='pass'){if(ptr.bullet){ptr.bullet=false;ptr.lob=true}else{ptr.bullet=true;ptr.lob=false}sfx.tap();return}
-if(e.button===2||(e.pointerType==='touch'&&ptr.down&&e.pointerId!==ptr.id)){ptr.multi=true;const S0=G&&G.phase==='play'&&G.pl;if(S0&&S0.carrier&&!S0.done&&!S0.jb)deadLeg(S0.carrier);return}const p=toC(e);ptr.down=true;ptr.bullet=false;ptr.lob=false;ptr.pt=e.pointerType;ptr.id=e.pointerId;ptr.x=ptr.sx=p.x;ptr.y=ptr.sy=p.y;ptr.t0=performance.now();ptr.moved=0;ptr.scr=false;ptr.hitb=hitBtn(p);ptr.still=performance.now();ptr.lx=p.x;ptr.ly=p.y;ptr.pdn=true;try{cv.setPointerCapture&&0}catch(_){}},{passive:false});
-addEventListener('pointermove',e=>{if(!ptr.down||e.pointerId!==ptr.id)return;const p=toC(e);ptr.x=p.x;ptr.y=p.y;ptr.moved=Math.max(ptr.moved,Math.hypot(p.x-ptr.sx,p.y-ptr.sy));if(G&&G.phase==='presnap'&&G.pl&&G.pl.pl.k==='pass'&&!ptr.hitb&&ptr.moved>10)snap();
+if(e.button===2||(e.pointerType==='touch'&&ptr.down&&e.pointerId!==ptr.id)){ptr.multi=true;const S0=G&&G.phase==='play'&&G.pl;if(S0&&S0.carrier&&!S0.done&&!S0.jb)deadLeg(S0.carrier);return}const p=toC(e);ptr.down=true;ptr.bullet=false;ptr.lob=false;ptr.pt=e.pointerType;ptr.id=e.pointerId;ptr.x=ptr.sx=p.x;ptr.y=ptr.sy=p.y;ptr.t0=performance.now();ptr.moved=0;ptr.scr=false;ptr.hitb=hitBtn(p);ptr.still=performance.now();ptr.lx=p.x;ptr.ly=p.y;ptr.pdn=true;ptr.tr=[{t:ptr.t0,x:p.x,y:p.y}];try{cv.setPointerCapture&&0}catch(_){}},{passive:false});
+addEventListener('pointermove',e=>{if(!ptr.down||e.pointerId!==ptr.id)return;const p=toC(e);ptr.x=p.x;ptr.y=p.y;ptr.moved=Math.max(ptr.moved,Math.hypot(p.x-ptr.sx,p.y-ptr.sy));{const t=performance.now();ptr.tr=(ptr.tr||[]).filter(q=>t-q.t<110);ptr.tr.push({t,x:p.x,y:p.y})}if(G&&G.phase==='presnap'&&G.pl&&G.pl.pl.k==='pass'&&!ptr.hitb&&ptr.moved>10)snap();
  /* owner Dec 2: aiming backwards no longer sends the QB running; he scrambles only when you let go of a backward pull (the ball is thrown backwards) */
  if(Math.hypot(p.x-ptr.lx,p.y-ptr.ly)>2){ptr.still=performance.now();ptr.lx=p.x;ptr.ly=p.y}},{passive:false});
 const up=e=>{if(!ptr.down)return;if(e.button===2||e.pointerId!==ptr.id)return;if(ptr.multi){ptr.multi=false;ptr.down=false;return}if(!G&&(SCR==='lineup'||SCR==='lcmp')){lineUp(e);return}const p=toC(e);ptr.x=p.x;ptr.y=p.y;ptr.aim=aimInfo();ptr.down=false;const dt=performance.now()-ptr.t0,dx=p.x-ptr.sx,dy=p.y-ptr.sy,l=Math.hypot(dx,dy);
  const b=ptr.hitb,b2=hitBtn(p);ptr.hitb=null;if(b&&b2&&b.x===b2.x&&b.y===b2.y&&b.w===b2.w&&b.h===b2.h&&l<14){sfx.tap();b2.fn();return}
  if(ptr.scr){ptr.scr=false;return}/* the drag that started a scramble is not a juke or dive */
- gesture(p,dx,dy,l,dt)};
+ const q=(ptr.tr||[]).find(q=>performance.now()-q.t<110);gesture(p,dx,dy,l,dt,q&&{x:p.x-q.x,y:p.y-q.y})};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 /* owner Nov 29 (v845): a lost pointerup (finger lifted off the page, a system swipe, tab switch) left ptr.down stuck, so every later touch counted as a second finger: no throw, no move. When no finger is left on the screen, free it. */
 const ptrFree=()=>{if(ptr.down||ptr.multi){ptr.down=false;ptr.multi=false;ptr.aim=null}};
 for(const ev of['touchend','touchcancel'])addEventListener(ev,e=>{if(e.touches&&e.touches.length===0)setTimeout(()=>{ptrFree()},80)},{passive:true});
 addEventListener('blur',ptrFree);document.addEventListener('visibilitychange',()=>{if(document.hidden)ptrFree()});
 addEventListener('pointerdown',()=>{if(G&&!paused&&G.phase==='play'&&G.pl&&G.pl.jb&&!G.pl.jb.res)jbTap()});
-function gesture(p,dx,dy,l,dt){
+function gesture(p,dx,dy,l,dt,fl){
  if(paused){paused=false;return}
  const ph=G&&G.phase;
  if(ph==='presnap'){const R=P&&P.rb;
@@ -140,7 +140,7 @@ function gesture(p,dx,dy,l,dt){
  if(ph==='play'){const S=G.pl;
   if(S.done)return;
   if(S.jb&&!S.jb.res)return;
-  if(S.carrier){const C=S.carrier;if(l>20&&dt<320){flick(C,dx,dy)}else if(l<12&&dt<300){/* owner Nov 27: double tap = signature move (a single tap still dives, a beat later) */if(C.tapT>0){C.tapT=0;special(C)}else C.tapT=.24}else if(l<12&&dt>=320&&dt<2000){/* owner Nov 27: press and hold, release = TRUCK for anyone (TEs double tap) */truckAny(C)}return}
+  if(S.carrier){const C=S.carrier;if(l>20&&dt<320){flick(C,dx,dy)}else if(dt>=320&&fl&&Math.hypot(fl.x,fl.y)>24){flick(C,fl.x,fl.y)}else if(l<12&&dt<300){/* owner Nov 27: double tap = signature move (a single tap still dives, a beat later) */if(C.tapT>0){C.tapT=0;special(C)}else C.tapT=.28}else if(l<12&&dt>=320&&dt<2000){/* owner Nov 27: press and hold, release = TRUCK for anyone (TEs double tap) */truckAny(C)}return}
   if(!S.thrown&&S.pl.k==='pass'){const a=ptr.aim;ptr.aim=null;if(a){if(a.x<P.qb.x-3)scramble();else throwAt(a.x,a.y,a.lob,a.bul)}}
   return}
  if(ph==='result'&&RP.on){rpEnd();advance();return}

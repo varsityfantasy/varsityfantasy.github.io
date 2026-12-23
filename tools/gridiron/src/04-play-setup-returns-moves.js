@@ -157,7 +157,7 @@ function ptrDir(){if(!ptr.down)return null;const dx=ptr.x-ptr.sx,dy=ptr.y-ptr.sy
 function moveTo(p,tx,ty,spd,dt){const dx=tx-p.x,dy=ty-p.y,l=Math.hypot(dx,dy);if(l<.5){p.vx*=.6;p.vy*=.6;return l}const s=Math.min(spd*dt,l),k=s/l;p.x+=dx*k;p.y+=dy*k;p.vx=dx/l*spd;p.vy=dy/l*spd;p.ph+=s/7;if(Math.abs(dx)>1)p.f=dx>0?1:-1;return l}
 function carrierMove(C,dt){
  const S=G.pl,d=ptrDir();if(C.cOwn!==S){C.cOwn=S;C.cs=0}C.cs+=dt;const stm=1-.27*clamp(C.cs/(4.5+4*(C.q?C.q.sta:.5)),0,1)-(C.tired||0);let sp=C.spd*1.52*stm*(C.slow>0?.75:1);if(C===P.qb&&S.qbRan)sp*=Math.min(1,.45+C.cs*1.4);C.slow=Math.max(0,C.slow-dt);C.imm=Math.max(0,C.imm-dt);C.jcd=Math.max(0,(C.jcd||0)-dt);C.mcd=Math.max(0,(C.mcd||0)-dt);if(C.spinT>0)sp*=.9;sp*=mvTimers(C,dt);
- if(C.tapT>0){C.tapT-=dt;if(C.tapT<=0){C.tapT=0;dive(C);if(C.dive>0)return}}
+ if(C.tapT>0&&!(ptr.down&&ptr.moved<12&&performance.now()-ptr.t0<300)){C.tapT-=dt;if(C.tapT<=0){C.tapT=0;dive(C);if(C.dive>0)return}}
  if(moveStep(C,dt,sp))return;
  if(C.dive>0){C.dive-=dt;C.x+=C.f*95*dt;if(C.dive<=0){S.end=S.end||.01;endPlay('tackle',C.x,'DIVE')}return}
  let hx=1,hy=0;
@@ -278,9 +278,9 @@ function pitch(C,side){if(!canMove(C))return;const S=G.pl;if(S.pl&&S.pl.k==='ret
  if(!ok){C.down=1;fx.push({t:'BAD PITCH!',x:C.x,y:C.y-34,l:1,c:'#ff5a5a'});endPlay('fumble',C.x,null);sfx.bad();return}
  C.ball=false;C.vx*=.5;C.vy*=.5;S.carrier=t;t.ball=true;t.manual=false;t.rt=[];t.ri=0;t.spd=(t.key==='rb'?64+32*t.q.spd:60+32*t.q.spd)*SPD;t.f=1;t.imm=.35;t.mcd=.5;t.cs=0;t.vx=t.vy=0;ptr.sx=ptr.x;ptr.sy=ptr.y;ptr.t0=performance.now();
  fx.push({t:'PITCH!',x:C.x,y:C.y-30,l:.8,c:'#9fd8ff'})}
-/* flick: forward-diagonal = stiff arm, straight forward = dive, up/down = juke (jump cut in a crowd), straight back = cutback, back-diagonal = pitch */
+/* owner Dec 23 (moves kept turning into dives): only a tap dives. flick: forward-diagonal = stiff arm, straight forward = nothing, up/down = juke (jump cut in a crowd), straight back = cutback, back-diagonal = pitch */
 function flick(C,dx,dy){const ay=Math.abs(dy),s=dy>0?1:-1;
- if(dx>0){const r=ay/dx;if(r<.55)dive(C);else if(r<1.4)stiffArm(C,s);else juke(C,dx,dy)}
+ if(dx>0){const r=ay/dx;if(r<.3)return;if(r<1.6)stiffArm(C,s);else juke(C,dx,dy)}
  else{const r=ay/Math.max(.01,-dx);if(r<.6)cutback(C);else if(r<1.8)pitch(C,s);else juke(C,dx,dy)}}
 /* moves that take over the carrier's motion; returns true when it moved him */
 function moveStep(C,dt,sp){const S=G.pl;

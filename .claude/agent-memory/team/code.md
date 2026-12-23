@@ -6,3 +6,4 @@
 - jsdead.js always flags spreadFor, vbKey, vbCutPx, vbCut: the football page does not call them but make_basketball.py patches them into basketball. Keep them.
 - Grep any class name before using it: bare global rules on .live (8px dot), .rk/.pt (grid-area), .sl, .nm, .pv, .t2-pw broke new markup. Prefix new classes (e.g. dx-*).
 - DISP_NM (js/01) rewrites school names in text nodes (e.g. "Christian High" -> "Christian"): expected, not a bug.
+- Bowl: `G.rec` belongs to the replay recorder; the "season result saved" flag is `G.saved`. Sharing one name made every played game unsaved (Dec 23). Never reuse a G field: grep it first.

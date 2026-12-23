@@ -282,8 +282,8 @@ hcApply, setupPlay, startReturn, koStep, blockStep, retStep, retEnd, ptrDir, mov
 ## tools/gridiron/src/05-jump-ball-play-end-4th-down.js (48 KB)
 jbCheck, jbStep, jbTap, drawJB, scramble, throwAt, throwTo, predict, resolveCatch, runRoute, stepPlay, rcSep, tackles, pickStep, stepDef, stepAnim, RUNOFF, burn, qtrEnd, ordn, endPlay, psTo, PSX, psAdd, posL, afterTd, Q0y, kq, kTire, xpKick, xpTwo, halftime, fgDist, puSim, doPunt, KOT, koStart, koPick, koTap, koRes, drawKO, fgMissYl, fgMaxR, doFG, KBLK0, fgTap, kAb, fgArc, aimZone, fgResolve, fgSettle
 
-## tools/gridiron/src/06-opp-drive-input-screens.js (33 KB)
-shortN, ordS, ylS, OPPX, oppSim, oppAb, oppZones, startOpp, oppApply, oppOnside, oppOnsideKick, startOT, toFinal, ptr, lay, layout, toC, hitBtn, up, ptrFree, gesture, MAXTHROW, aimInfo, advance, snap, onKey, btn, panel, draw, GPX, goalpost, drawWorld, drawZones, drawHUD, PXH, homeTile
+## tools/gridiron/src/06-opp-drive-input-screens.js (34 KB)
+shortN, ordS, ylS, OPPX, oppSim, oppAb, oppZones, startOpp, oppApply, oppOnside, oppOnsideKick, startOT, toFinal, ptr, lay, layout, fitStage, toC, hitBtn, up, ptrFree, gesture, MAXTHROW, aimInfo, advance, snap, onKey, btn, panel, draw, GPX, goalpost, drawWorld, drawZones, drawHUD, PXH, homeTile
 
 ## tools/gridiron/src/07-title-intro-1v1-menus.js (48 KB)
 IN, introStart, introEnd, ib, IN_ON, ieo, inBank, inCrowd, drawIntro, qmGo, drawQm, HSEL, hsInfo, hsPick, seasonGo, HM, hmEsc, HM_CSS, hmLogo, hmTeam, hmPos, hmBars, hmRoad, homeHtml, LTU, LT_ROWS, LT_Y, hmJersey, JN, jnum, ltCol, ltHtml, homeShow, homeHide, drawHome, ssInfoFor, NETV, VQ, vHello, vTx, vClose, vLib, vOpen, vMsg, vsSync, startVersus, vsHandoff, vsReceive, vsHalf, spBall, spSend, spIn, spV, drawSpec, drawWait, drawGone, bgV, drawV1, drawV1Host, drawV1Join, PX, GSTAR, pxi, pxw, tile, teamBanner

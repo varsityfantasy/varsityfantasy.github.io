@@ -99,7 +99,7 @@ function oppOnsideKick(){const mo=CFG.ros.df||64,rec=Math.random()<clamp(.14+((G
 
 /* ---------- final ---------- */
 function startOT(){G.ot=1;G.otN=0;G.q=5;G.clock=0;G.over=false;G.phase='banner';G.banner='OVERTIME';G.sub='EACH TEAM GETS THE BALL AT THEIR 25';sfx.whistle();G.next=()=>{G.los=EZ+25*YD;setFD();toSelect()}}
-function toFinal(){dbSave();if(G.vs&&!G.vs.fin){G.vs.fin=1;vTx({k:'end',sc:G.score.slice(),q:G.q,clock:0})}if(G.score[0]===G.score[1]&&!G.ot&&!G.vs)return startOT();G.phase='final';if(G.ssn&&!G.rec){G.rec=1;ssAfter({o:G.opp.n,me:G.score[0],op:G.score[1],ps:G.ps||{},ch:ssChal(SS.res.length).f(G)?1:0});G.rew=SS.press}G.fin=0;const win=G.score[0]>G.score[1],tie=G.score[0]===G.score[1];G.win=win;G.tie=tie;if(win)sfx.td();else sfx.whistle();
+function toFinal(){dbSave();if(G.vs&&!G.vs.fin){G.vs.fin=1;vTx({k:'end',sc:G.score.slice(),q:G.q,clock:0})}if(G.score[0]===G.score[1]&&!G.ot&&!G.vs)return startOT();G.phase='final';if(G.ssn&&!G.saved){G.saved=1;ssAfter({o:G.opp.n,me:G.score[0],op:G.score[1],ps:G.ps||{},ch:ssChal(SS.res.length).f(G)?1:0});G.rew=SS.press}G.fin=0;const win=G.score[0]>G.score[1],tie=G.score[0]===G.score[1];G.win=win;G.tie=tie;if(win)sfx.td();else sfx.whistle();
  try{window.VBADS&&VBADS.end()}catch(_){}
  try{parent.postMessage({vb:'result',vs:!!G.vs,win,tie,me:G.score[0],opp:G.score[1],oppN:G.opp.n,st:G.st},'*')}catch(_){}}
 
@@ -107,6 +107,8 @@ function toFinal(){dbSave();if(G.vs&&!G.vs.fin){G.vs.fin=1;vTx({k:'end',sc:G.sco
 const ptr={down:false,x:0,y:0,sx:0,sy:0,t0:0,id:null,moved:0};
 let lay={s:1,rot:false};
 function layout(){const vw=innerWidth,vh=innerHeight;lay.rot=vh>vw*1.05;const aw=lay.rot?vh:vw,ah=lay.rot?vw:vh;let s=Math.min(aw/W,ah/H);if(s>2)s=Math.floor(s*2)/2;lay.s=s;cv.style.width=Math.round(W*s)+'px';cv.style.height=Math.round(H*s)+'px';cv.style.transform='translate(-50%,-50%)'+(lay.rot?' rotate(90deg)':'')}
+/* owner Dec 23: every screen is landscape. The iPhone app is locked upright, so the menus and the intro are turned sideways like the game is */
+const fitStage=(el,w,h)=>{const vw=innerWidth,vh=innerHeight,rot=vh>vw*1.05;el.style.transform=`translate(-50%,-50%) ${rot?'rotate(90deg) ':''}scale(${Math.min((rot?vh:vw)/w,(rot?vw:vh)/h)})`};
 function toC(e){const dx=e.clientX-innerWidth/2,dy=e.clientY-innerHeight/2,s=lay.s;const u=lay.rot?dy/s:dx/s,v=lay.rot?-dx/s:dy/s;return{x:W/2+u,y:H/2+v}}
 function hitBtn(p){for(let i=btns.length-1;i>=0;i--){const b=btns[i];if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h)return b}return null}
 addEventListener('contextmenu',e=>e.preventDefault());

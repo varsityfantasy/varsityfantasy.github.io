@@ -284,7 +284,7 @@ const TX_L={add:'Add',drop:'Drop',waiver:'Waiver',trade:'Trade',reverse:'Undo',c
 function txLogHTML(g,pre){
   const R=txRows(g);if(pre&&!R.length)return '';
   const N=UI.txAll===g.id?R.length:8,day=t=>{try{return new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'})}catch(_){return ''}};
-  return `<section class="tx-card"><div class="fz-sh"><h2>Transactions</h2><span>${R.length||''}</span></div>${R.length?`<ol class="tx-l">${R.slice(0,N).map(e=>`<li class="tx-${e.k}"><span class="tx-k">${TX_L[e.k]||'Move'}</span><p>${txLine(g,e)}${e.k==='trade'&&e.t.rvId?' <em class="tx-rv">Reversed</em>':''}</p><time>${day(e.at)}</time></li>`).join('')}</ol>
+  return `<section class="tx-card"><div class="fz-sh"><h2>Transactions</h2><span>${R.length||''}</span></div>${R.length?`<ol class="tx-l">${R.slice(0,N).map(e=>`<li class="tx-${esc(e.k)}"><span class="tx-k">${TX_L[e.k]||'Move'}</span><p>${txLine(g,e)}${e.k==='trade'&&e.t.rvId?' <em class="tx-rv">Reversed</em>':''}</p><time>${day(e.at)}</time></li>`).join('')}</ol>
     ${R.length>N?`<button class="tx-more" data-act="txAll" data-v="${esc(g.id)}">Show all ${R.length}</button>`:''}`:'<p class="pd-note">No moves yet. Adds, drops, trades and commissioner changes show up here.</p>'}</section>`;
 }
 function soundToggle(){const on=sndOn();return `<button class="dr-snd" data-act="dSound" aria-pressed="${on}" title="Draft sounds">${on?'🔊 Sound on':'🔇 Sound off'}</button>`}

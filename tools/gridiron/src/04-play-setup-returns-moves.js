@@ -26,7 +26,7 @@ function setupPlay(pl){
  /* block paths (v778): linemen and blockers run them, then block whoever threatens the ball; screen linemen wait first */
  if(pl.bp){OLK.forEach((k,i)=>{const q=pl.bp[k],o=P.ol[i];if(q&&q.length){o.bp=q.map(p=>({x:o.x0+p[0],y:clamp(o.y0+p[1],8,FH-8)}));o.bpi=0;o.bpD=pl.tr==='screen'?.9:0}});
   RK.forEach(k=>{const q=pl.bp[k],r=P[k];if(r&&pl.hold&&pl.hold.includes(k)){r.blkr=1;r.bp=q&&q.length?q.map(p=>({x:r.x0+p[0],y:clamp(r.y0+p[1],8,FH-8)})):null;r.bpi=0;r.bpD=0}})}
- if(pl.mo&&P[pl.mo.k]&&pl.mo.p&&pl.mo.p.length){const r=P[pl.mo.k],e=pl.mo.p[pl.mo.p.length-1];r.mo=pl.mo.p.map(q=>({x:r.x0+q[0],y:clamp(r.y0+q[1],8,FH-8)}));
+ if(pl.mo&&P[pl.mo.k]&&pl.mo.p&&pl.mo.p.length){const r=P[pl.mo.k];/* owner Dec 23: a man in motion never crosses the line of scrimmage */r.mo=pl.mo.p.map(q=>({x:Math.min(r.x0+q[0],los-4),y:clamp(r.y0+q[1],8,FH-8)}));const m=r.mo[r.mo.length-1],e=[m.x-r.x0,pl.mo.p[pl.mo.p.length-1][1]];
   r.rt=(pl.r[r.key]||[]).map(q=>({x:r.x0+e[0]+q[0]*.95,y:clamp(r.y0+e[1]+q[1]*.95,8,FH-8)}));
   let L=0,px=r.x0,py=r.y0;r.mo.forEach(q=>{L+=Math.hypot(q.x-px,q.y-py);px=q.x;py=q.y});
   const v=r.spd*(pl.mo.t==='JET'?1.45:pl.mo.t==='ORBIT'?1.25:1.05);S.mo={r,v,i:0,t:pl.mo.t,T:.25+L/v+(pl.mo.t==='SHIFT'?.4:0)}}

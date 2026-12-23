@@ -71,7 +71,7 @@ create trigger push_block_guard before insert on public.push_queue for each row 
 create or replace function public.clean_text(t text) returns text language sql immutable set search_path to 'public' as $$
   select regexp_replace(regexp_replace(t,
     '\y(f[\W_]*u[\W_]*c[\W_]*k|s[\W_]+h[\W_]+[i1][\W_]+t|n[\W_]*[i1][\W_]*g[\W_]*g[\W_]*(e[\W_]*r|a)|k[\W_]*y[\W_]*s|kill\s+(your\s*self|urself))\y', '***', 'gi'),
-    '\y(f+u+c+k+[a-z]*|motherf[a-z]*|sh[i1]+t+(y|s|head|hole)?|b[i1]tch(es|y)?|cunts?|assholes?|dickheads?|whores?|sluts?|n[i1]gg+(a|as|er|ers)|fag+(s|got|gots)?|retard(s|ed)?|kike[s]?|sp[i1]c[s]?|chink[s]?|tranny|porn[a-z]*|penis|vagina|blowjobs?|dildos?|rapist|raping)\y',
+    '\y(f+u+c+k+[a-z]*|motherf[a-z]*|sh[i1]+t+(y|s|head|hole)?|b[i1]tch(es|y)?|cunts?|assholes?|dickheads?|whores?|sluts?|n[i1]gg+(a|as|er|ers)|fag+(s|got|gots)?|retard(s|ed)?|kikes|sp[i1]c[s]?|chink[s]?|tranny|porn[a-z]*|penis|vagina|blowjobs?|dildos?|rapist|raping)\y',
     '***','gi') $$;
 
 create or replace function public.word_filter() returns trigger language plpgsql set search_path to 'public' as $$

@@ -65,7 +65,7 @@ function vbOpen2(){
   const el=document.createElement('div');el.className='fgx vbx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Varsity Bowl');
   el.innerHTML=`<iframe class="vbf" title="Varsity Bowl" allow="autoplay" style="position:absolute;border:0;background:#000" src="tools/gridiron/varsity-bowl.html?embed=1&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="width:36px;height:36px;font-size:16px">✕</button>`;
   document.body.appendChild(el);document.body.classList.add('fg-on');
-  const fr=el.querySelector('iframe');gameSide(el,fr);
+  const fr=el.querySelector('iframe');
   /* v688: arrow keys pressed while the parent page has focus are passed into the game (jukes) */
   const kf=e=>{if(!document.querySelector('.vbx')){removeEventListener('keydown',kf);return}if(/^(Arrow(Up|Down|Left|Right)|[wasdWASDfFqQpPeEtT ]|Enter|Shift)$/.test(e.key)&&document.activeElement!==fr){e.preventDefault();try{fr.contentWindow.postMessage({vb:'key',k:e.key},'*')}catch(_){}}};addEventListener('keydown',kf);
   const send=()=>{try{const r=vbRoster(),t=vbTeams();fr.contentWindow.postMessage({vb:'init',team:t.team,opps:t.opps,school:t.school,pool:r.pool,real:r.real,admin:!!ME.admin,who:String((myProfile()||{}).name||'')},'*')}catch(_){}};

@@ -75,11 +75,13 @@ def small_logos(schools):
     import re,io,base64
     from PIL import Image
     L=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','logos.js')).read()
-    m=json.loads(re.search(r'window\.SCHOOL_LOGOS\s*=\s*(\{.*\})\s*;?\s*$',L,re.S).group(1));out={}
+    m=json.JSONDecoder().raw_decode(L,re.search(r'window\.SCHOOL_LOGOS\s*=\s*',L).end())[0];out={}
     for sc in schools:
         u=m.get(sc)
         if not u:continue
-        im=Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA');im.thumbnail((48,48),Image.LANCZOS)
+        # logos.js holds file paths since the logos/ split (older copies held data URLs)
+        src=io.BytesIO(base64.b64decode(u.split(',')[1])) if u.startswith('data:') else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..',u)
+        im=Image.open(src).convert('RGBA');im.thumbnail((48,48),Image.LANCZOS)
         b=io.BytesIO();im.save(b,'WEBP',quality=80,method=6);out[sc]='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
     return out
 async def main():

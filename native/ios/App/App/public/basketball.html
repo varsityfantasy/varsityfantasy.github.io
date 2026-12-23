@@ -5784,7 +5784,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
   addEventListener('load',function(){LATER.forEach(function(f){later(f).then(function(t){if(t)use(f,read(t,f))}).catch(function(){})});setTimeout(check,500)});
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1256 · Dec 23';</script>
+<script>const APP_BUILD='v1258 · Dec 23';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -9976,7 +9976,7 @@ function giftSheet(){const c=$('#cfm'),fr=giftFriends(),q=GF.q.trim().toLowerCas
   const mine=ITEMS.filter(x=>!x.ex&&COS_K.includes(x.k)&&invHas(ME.uid,x.id)>0).sort((a,b)=>RAR_ORD.indexOf(b.r)-RAR_ORD.indexOf(a.r));
   const left=Math.max(0,Math.floor(bank(ME.uid))),who=u=>`<button type="button" class="chip gf-who" data-act="gfTo" data-v="${esc(u)}" aria-pressed="${GF.to===u}">${av(nm(u),u,22,u)}${esc(nm(u))}</button>`;
   const sent=giftsOut(ME.uid).sort((a,b)=>b.at-a.at).slice(0,4),got=giftsIn(ME.uid).sort((a,b)=>b.at-a.at).slice(0,4);
-  const ln=x=>x.a?`${x.a} tokens`:`${ITEM[x.i]?`<span class="gf-mini">${itemArt(x.i,22)}</span>`:''}${esc((ITEM[x.i]||{}).n||'an item')}`;
+  const ln=x=>x.a?`${(+x.a||0).toLocaleString()} tokens`:`${ITEM[x.i]?`<span class="gf-mini">${itemArt(x.i,22)}</span>`:''}${esc((ITEM[x.i]||{}).n||'an item')}`;
   c.innerHTML=`<div class="gcard tok-sheet gf-sheet" role="dialog" aria-modal="true" aria-labelledby="gf-t"><button type="button" class="tok-x" data-c="no" aria-label="Close">✕</button><h2 id="gf-t">Send a gift</h2>
     <div class="gf-sec"><b>To</b>${fr.length?`<div class="chips gf-ppl">${fr.map(who).join('')}</div>`:'<small class="muted">Your league mates show here.</small>'}
       <label class="fld"><span>Or find someone by name</span><input id="gf-q" type="search" value="${esc(GF.q)}" placeholder="Name" autocomplete="off"></label>${found.length?`<div class="chips gf-ppl">${found.map(who).join('')}</div>`:''}</div>
@@ -12890,8 +12890,8 @@ async function hbRecord(mid,w,win){
   const ml=(Array.isArray(my.ml)?my.ml:[]).concat([{i:mid,t:NOW(),w}]).slice(-40);
   const o={w:(+my.w||0)+(w>0&&win?1:0),l:(+my.l||0)+(w>0&&!win?1:0),wn:(+my.wn||0)+(w>0?(win?w:-w):0),g:(+my.g||0)+1,gw:(+my.gw||0)+(win?1:0),ml,oid:mid,at:NOW()};
   await act(()=>upsert('picks/'+ME.uid,{hb:o}),w>0?(win?`Hoops Battle win · +${w} tokens`:`Hoops Battle loss · -${w} tokens`):'');render(true)}
-/* The iPhone app stays upright (Info.plist is portrait only), so a game made for a sideways phone gets its frame turned a quarter there: you turn the phone, the
-   game fills the screen, and inside the frame everything (menus, touches, media queries) sees a normal landscape screen. The website is left alone: there the phone itself turns. */
+/* The iPhone app stays upright (Info.plist is portrait only), so Hoops Battle, made for a sideways phone, gets its frame turned a quarter there: you turn the phone, the
+   game fills the screen, and inside the frame everything (menus, touches, media queries) sees a normal landscape screen (Varsity Bowl turns itself, fitStage). The website is left alone: there the phone itself turns. */
 function gameSide(el,fr){if(!IN_APP)return;const s=fr.style;el.style.paddingBottom='env(safe-area-inset-bottom,0px)';
   const fit=()=>{if(!el.isConnected){removeEventListener('resize',fit);return}
     const w=el.clientWidth,h=el.clientHeight,x=el.querySelector('.fgx-x'),top=x?x.offsetTop+x.offsetHeight+6:0,bot=parseFloat(getComputedStyle(el).paddingBottom)||0,H=h-top-bot;if(H<=w)return;
@@ -13007,7 +13007,7 @@ function vbOpen2(){
   const el=document.createElement('div');el.className='fgx vbx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Varsity Bowl');
   el.innerHTML=`<iframe class="vbf" title="Varsity Bowl" allow="autoplay" style="position:absolute;border:0;background:#000" src="tools/gridiron/varsity-bowl.html?embed=1&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="width:36px;height:36px;font-size:16px">✕</button>`;
   document.body.appendChild(el);document.body.classList.add('fg-on');
-  const fr=el.querySelector('iframe');gameSide(el,fr);
+  const fr=el.querySelector('iframe');
   /* v688: arrow keys pressed while the parent page has focus are passed into the game (jukes) */
   const kf=e=>{if(!document.querySelector('.vbx')){removeEventListener('keydown',kf);return}if(/^(Arrow(Up|Down|Left|Right)|[wasdWASDfFqQpPeEtT ]|Enter|Shift)$/.test(e.key)&&document.activeElement!==fr){e.preventDefault();try{fr.contentWindow.postMessage({vb:'key',k:e.key},'*')}catch(_){}}};addEventListener('keydown',kf);
   const send=()=>{try{const r=vbRoster(),t=vbTeams();fr.contentWindow.postMessage({vb:'init',team:t.team,opps:t.opps,school:t.school,pool:r.pool,real:r.real,admin:!!ME.admin,who:String((myProfile()||{}).name||'')},'*')}catch(_){}};
@@ -14947,7 +14947,7 @@ const TX_L={add:'Add',drop:'Drop',waiver:'Waiver',trade:'Trade',reverse:'Undo',c
 function txLogHTML(g,pre){
   const R=txRows(g);if(pre&&!R.length)return '';
   const N=UI.txAll===g.id?R.length:8,day=t=>{try{return new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'})}catch(_){return ''}};
-  return `<section class="tx-card"><div class="fz-sh"><h2>Transactions</h2><span>${R.length||''}</span></div>${R.length?`<ol class="tx-l">${R.slice(0,N).map(e=>`<li class="tx-${e.k}"><span class="tx-k">${TX_L[e.k]||'Move'}</span><p>${txLine(g,e)}${e.k==='trade'&&e.t.rvId?' <em class="tx-rv">Reversed</em>':''}</p><time>${day(e.at)}</time></li>`).join('')}</ol>
+  return `<section class="tx-card"><div class="fz-sh"><h2>Transactions</h2><span>${R.length||''}</span></div>${R.length?`<ol class="tx-l">${R.slice(0,N).map(e=>`<li class="tx-${esc(e.k)}"><span class="tx-k">${TX_L[e.k]||'Move'}</span><p>${txLine(g,e)}${e.k==='trade'&&e.t.rvId?' <em class="tx-rv">Reversed</em>':''}</p><time>${day(e.at)}</time></li>`).join('')}</ol>
     ${R.length>N?`<button class="tx-more" data-act="txAll" data-v="${esc(g.id)}">Show all ${R.length}</button>`:''}`:'<p class="pd-note">No moves yet. Adds, drops, trades and commissioner changes show up here.</p>'}</section>`;
 }
 function soundToggle(){const on=sndOn();return `<button class="dr-snd" data-act="dSound" aria-pressed="${on}" title="Draft sounds">${on?'🔊 Sound on':'🔇 Sound off'}</button>`}

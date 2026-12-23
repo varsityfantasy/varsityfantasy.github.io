@@ -312,8 +312,8 @@ async function hbRecord(mid,w,win){
   const ml=(Array.isArray(my.ml)?my.ml:[]).concat([{i:mid,t:NOW(),w}]).slice(-40);
   const o={w:(+my.w||0)+(w>0&&win?1:0),l:(+my.l||0)+(w>0&&!win?1:0),wn:(+my.wn||0)+(w>0?(win?w:-w):0),g:(+my.g||0)+1,gw:(+my.gw||0)+(win?1:0),ml,oid:mid,at:NOW()};
   await act(()=>upsert('picks/'+ME.uid,{hb:o}),w>0?(win?`Hoops Battle win · +${w} tokens`:`Hoops Battle loss · -${w} tokens`):'');render(true)}
-/* The iPhone app stays upright (Info.plist is portrait only), so a game made for a sideways phone gets its frame turned a quarter there: you turn the phone, the
-   game fills the screen, and inside the frame everything (menus, touches, media queries) sees a normal landscape screen. The website is left alone: there the phone itself turns. */
+/* The iPhone app stays upright (Info.plist is portrait only), so Hoops Battle, made for a sideways phone, gets its frame turned a quarter there: you turn the phone, the
+   game fills the screen, and inside the frame everything (menus, touches, media queries) sees a normal landscape screen (Varsity Bowl turns itself, fitStage). The website is left alone: there the phone itself turns. */
 function gameSide(el,fr){if(!IN_APP)return;const s=fr.style;el.style.paddingBottom='env(safe-area-inset-bottom,0px)';
   const fit=()=>{if(!el.isConnected){removeEventListener('resize',fit);return}
     const w=el.clientWidth,h=el.clientHeight,x=el.querySelector('.fgx-x'),top=x?x.offsetTop+x.offsetHeight+6:0,bot=parseFloat(getComputedStyle(el).paddingBottom)||0,H=h-top-bot;if(H<=w)return;

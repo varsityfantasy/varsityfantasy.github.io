@@ -84,7 +84,7 @@ create trigger photo_queue_cleanup after delete on public.docs for each row when
 -- word filter: blocked words become *** in profile names, league names and chat
 create or replace function public.clean_text(t text) returns text language sql immutable set search_path to 'public' as $$
   select regexp_replace(t,
-    '\y(f+u+c+k+[a-z]*|motherf[a-z]*|sh[i1]+t+(y|s|head|hole)?|b[i1]tch(es|y)?|cunts?|assholes?|whores?|sluts?|n[i1]gg+(a|as|er|ers)|fag+(s|got|gots)?|retard(s|ed)?|kike[s]?|sp[i1]c[s]?|chink[s]?|tranny|porn[a-z]*|penis|vagina|blowjobs?|dildos?|rapist|raping)\y',
+    '\y(f+u+c+k+[a-z]*|motherf[a-z]*|sh[i1]+t+(y|s|head|hole)?|b[i1]tch(es|y)?|cunts?|assholes?|whores?|sluts?|n[i1]gg+(a|as|er|ers)|fag+(s|got|gots)?|retard(s|ed)?|kikes|sp[i1]c[s]?|chink[s]?|tranny|porn[a-z]*|penis|vagina|blowjobs?|dildos?|rapist|raping)\y',
     '***','gi') $$;
 
 create or replace function public.word_filter() returns trigger language plpgsql set search_path to 'public' as $$

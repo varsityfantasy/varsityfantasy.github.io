@@ -134,7 +134,7 @@ function lineupHTML(g,uid){
 const tdlOf=g=>!g?0:g.tdl==null?(typeof LG_PO!=='undefined'&&LG_PO?PO_W0-2:0):(+g.tdl||0);   /* default: 2 weeks before the playoffs; 0 = no deadline */
 const tdlPast=g=>{const d=tdlOf(g);return !!(d&&CURW()>d)};   /* owner (Dec 9): commissioner trade deadline, no trades after that week */
 const tradesOn=g=>lgMode(g)==='draft'&&draftInfo(g).status==='done'&&!tdlPast(g);
-const lgNoteHTML=g=>g&&g.note&&g.note.t?`<section class="card lg-note"><b>From the commissioner</b><p>${esc(g.note.t)}</p></section>`:'';
+const lgNoteHTML=g=>g&&g.note&&g.note.t&&!isBlocked(g.ownerId)?`<section class="card lg-note"><b>From the commissioner</b>${safeLeague(g)}<p>${esc(g.note.t)}</p></section>`:'';
 const trArr=v=>Array.isArray(v)?v:(v?[v]:[]);
 /* where a team's players would sit after a trade: matches each incoming player to a spot that is open, being vacated or being dropped.
    returns the spot changes, or null if somebody has nowhere to go */
@@ -181,7 +181,7 @@ function tradesHTML(g){
   const T=Object.values(g.trades||{}).filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0));
   const who=(u,y,o)=>u===ME.uid?y:o;
   const line=t=>`${esc(who(t.from,'You',nm(t.from)))} ${t.from===ME.uid?'send':'sends'} ${trNames(t.give)} for ${esc(who(t.to,'your',nm(t.to)+'’s'))} ${trNames(t.want)}${trArr(t.fdrop).length?` <small class="muted">(${esc(who(t.from,'You',nm(t.from)))} ${t.from===ME.uid?'drop':'drops'}: ${trNames(t.fdrop).replace(/<[^>]+>/g,'')})</small>`:''}${trArr(t.td).length?` <small class="muted">(${esc(who(t.to,'You',nm(t.to)))} ${t.to===ME.uid?'drop':'drops'}: ${trNames(t.td).replace(/<[^>]+>/g,'')})</small>`:''}`;
-  const inc=T.filter(t=>t.status==='pending'&&t.to===ME.uid),out=T.filter(t=>t.status==='pending'&&t.from===ME.uid),done=T.filter(t=>t.status==='accepted').slice(0,4);
+  const inc=T.filter(t=>t.status==='pending'&&t.to===ME.uid&&!isBlocked(t.from)),out=T.filter(t=>t.status==='pending'&&t.from===ME.uid),done=T.filter(t=>t.status==='accepted').slice(0,4);
   const row=(t,btns)=>`<li><span>${t.ctr?'<small class="tr-ctr">Counter offer</small> ':''}${line(t)}</span><span class="tr-b">${btns}</span></li>`;
   const body=[
     ...inc.map(t=>row(t,`<button class="btn sm" data-act="trAccept" data-id="${esc(t.id)}">Accept</button><button class="btn sm ghost" data-act="trCounter" data-id="${esc(t.id)}">Counter</button><button class="btn sm ghost" data-act="trDecline" data-id="${esc(t.id)}">Decline</button>`)),

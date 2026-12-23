@@ -7442,9 +7442,9 @@ function computeNotes(){
 /* v294: more reasons to come back. Each has its own time so "Mark all as read" clears it until it is new again. */
 function ptAt(h){const d=TODAY();const z=new Date(d+'T12:00:00Z');const off=new Date(z.toLocaleString('en-US',{timeZone:'America/Los_Angeles'}));const diff=z-off;return new Date(d+'T'+String(h).padStart(2,'0')+':00:00Z').getTime()+diff}
 function ptHour(){return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles'})).getHours()}
-function extraNotes(at){const out=[],day0=ptAt(0),gm=FG_SPORT==='bb'?'Hoops':'Field Goal';
+function extraNotes(at){const out=safeAdmNote(at),day0=ptAt(0),gm=FG_SPORT==='bb'?'Hoops':'Field Goal';
   /* gifts */
-  for(const x of giftsIn(ME.uid))if((x.at||0)>at)out.push({c:'gift',t:x.at,k:'up',text:`${nm(x.from)} sent you ${x.a?x.a+' tokens':((ITEM[x.i]||{}).n||'an item')}${x.m?`: “${x.m}”`:''}`});
+  for(const x of giftsIn(ME.uid).map(safeGift))if((x.at||0)>at)out.push({c:'gift',t:x.at,k:'up',text:`${nm(x.from)} sent you ${x.a?x.a+' tokens':((ITEM[x.i]||{}).n||'an item')}${x.m?`: “${x.m}”`:''}`});
   /* prizes waiting */
   const pz=(typeof fgPrizes==='function'?fgPrizes(ME.uid).length+dgPrizes(ME.uid).length:0)+(typeof fcPrizes==='function'?fcPrizes(ME.uid).length:0)+(typeof cupPrizes==='function'?cupPrizes(ME.uid).length:0)+(typeof bkPrizes==='function'?bkPrizes(ME.uid).length:0);
   if(pz&&day0>at)out.push({c:'prize',t:day0,k:'up',text:`You placed on a leaderboard. ${pz} prize ${pz===1?'pack is':'packs are'} waiting in the Shop.`});
@@ -9377,7 +9377,7 @@ function viewPortal(){
   const head=`<div class="head"><h2>Transfer Portal</h2><p>Bid on, buy or trade for listed cards.</p></div>`;
   if(!can)return head+'<p class="empty">Log in to use the Transfer Portal.</p>';
   tpLoad();tpTutMaybe();
-  const bal=bank(ME.uid),tab=['browse','mine','sell'].includes(TP.tab)?TP.tab:'browse',now=Date.now(),inTr=TP.tr.filter(x=>x.to_uid===ME.uid&&x.status==='pending').length;
+  const bal=bank(ME.uid),tab=['browse','mine','sell'].includes(TP.tab)?TP.tab:'browse',now=Date.now(),inTr=TP.tr.filter(x=>x.to_uid===ME.uid&&x.status==='pending'&&!isBlocked(x.from_uid)).length;
   const tabs=`<div class="lk-seg" role="tablist" aria-label="Transfer Portal">${[['browse','Listings'],['mine','My activity'+(inTr?' ('+inTr+')':'')],['sell','List a card']].map(([k,l])=>`<button role="tab" data-act="tpTab" data-v="${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
   const top=`<section class="card lk-top"><div><span class="lbl">Your tokens</span><b class="bt-n">${coinIc(ME.uid)}${Math.round(bal)}</b></div><a class="btn ghost sm" href="#locker">My Locker</a></section>`;
   let body='';
@@ -9425,7 +9425,7 @@ function trOfferHTML(){const l=TRX.lid&&TP.rows.find(x=>x.id===TRX.lid);if(!l)re
     <div class="gbtns"><button class="btn" data-act="trSend" ${TRX.give?'':'disabled'}>Send trade offer</button></div><small class="muted">Your card is held until ${esc(nm(l.seller))} answers. If they decline or the listing ends, it comes back.</small></section>`}
 function trHTML(){
   if(!TP.trOk)return '';
-  const me=ME.uid,P=TP.tr.filter(x=>x.status==='pending'),inc=P.filter(x=>x.to_uid===me),out=P.filter(x=>x.from_uid===me),done=TP.tr.filter(x=>x.status!=='pending').slice(0,8);
+  const me=ME.uid,P=TP.tr.filter(x=>x.status==='pending'),inc=P.filter(x=>x.to_uid===me&&!isBlocked(x.from_uid)),out=P.filter(x=>x.from_uid===me),done=TP.tr.filter(x=>x.status!=='pending').slice(0,8);
   const row=(x,kind)=>{const who=kind==='in'?x.from_uid:x.to_uid;
     return `<article class="card tr-row"><div class="tr-top"><b>${kind==='in'?esc(nm(who))+' offers you a trade':'Your offer to '+esc(nm(who))}</b></div><div class="tr-pair">${trMini(x.give_card,x.give_ver)}<span class="tr-sw" aria-hidden="true">⇄</span>${trMini(x.want_card,x.want_ver)}</div><div class="tr-lb"><small class="muted">${kind==='in'?'You get the first card and give the second.':'You give the first card and get the second.'}</small></div><div class="tp-bt">${kind==='in'?`<button class="btn sm" data-act="trAccept" data-id="${x.id}">Accept</button><button class="btn ghost sm" data-act="trDecline" data-id="${x.id}">Decline</button>`:`<button class="btn ghost sm" data-act="trCancel" data-id="${x.id}">Take it back</button>`}</div></article>`};
   const stl={accepted:'Accepted',declined:'Declined',cancelled:'Cancelled',expired:'Ended with no answer, card returned'};
@@ -10207,7 +10207,7 @@ document.addEventListener('click',async e=>{const x=e.target.closest&&e.target.c
   const ap={t:t.slice(0,500),at:NOW(),st:'open'};x.disabled=true;
   try{await upsert('picks/'+ME.uid,{appeal:ap});S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{appeal:ap});banCheck()}catch(_){x.disabled=false;say('That did not send. Try again.')}});
 function giftPopup(){if(_gPop||!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline'||!S.loaded.picks||!S.loaded.profiles)return;
-  const seen=+((S.picks[ME.uid]||{}).gsn)||0,nw=giftsIn(ME.uid).filter(x=>(+x.at||0)>seen).sort((a,b)=>a.at-b.at);if(!nw.length)return;
+  const seen=+((S.picks[ME.uid]||{}).gsn)||0,nw=giftsIn(ME.uid).filter(x=>(+x.at||0)>seen).map(safeGift).sort((a,b)=>a.at-b.at);if(!nw.length)return;
   const c=$('#cfm');if(!c||!c.hidden)return;_gPop=true;const last=nw[nw.length-1].at;
   const wm=nw.filter(x=>x.m);
   if(wm.length&&!_gRev){   /* v605 (owner): a gift's message opens first, big; the gift itself shows after the tap */
@@ -10216,7 +10216,7 @@ function giftPopup(){if(_gPop||!ME.uid||ME.mode==='guest'||ME.mode==='readonly'|
       <div class="gbtns"><button class="btn" data-act="gpOpen">Open your gift 🎁</button></div></div>`;c.hidden=false;return}
   const ln=x=>x.c?`<b>a ${esc((RAR[x.r]||RAR.l).n)} ${esc(cardInfo(x.c).name)} card</b>`:x.a?`<b>${Math.floor(x.a)} tokens</b>`:`<b>${esc((ITEM[x.i]||{}).n||'an item')}</b>`;
   c.innerHTML=`<div class="gcard tok-sheet gf-pop" role="dialog" aria-modal="true" aria-labelledby="gp-t"><div class="gp-ic">🎁</div><h2 id="gp-t">${nw.length>1?'You got '+nw.length+' gifts!':'You got a gift!'}</h2>
-    <ul class="gp-l">${nw.slice(-6).map(x=>`<li>${av(nm(x.from),x.from,28,x.from)}<span class="gp-tx"><b>${esc(nm(x.from))}</b> sent you ${ln(x)}${x.m?`<small class="muted">“${esc(x.m)}”</small>`:''}</span>${x.c?`<span class="gp-art" style="--rc:${(RAR[x.r]||RAR.l).c}">${cardArt(x.c,x.r||'l',50)}</span>`:''}${x.i&&ITEM[x.i]?`<span class="gp-art" style="--rc:${RAR[ITEM[x.i].r].c}" title="${esc(ITEM[x.i].n)}">${itemArt(x.i,50)}</span>`:''}</li>`).join('')}</ul>
+    <ul class="gp-l">${nw.slice(-6).map(x=>`<li>${av(nm(x.from),x.from,28,x.from)}<span class="gp-tx"><b>${esc(nm(x.from))}</b> sent you ${ln(x)}${x.m?`<small class="muted">“${esc(x.m)}”</small>${x.id?safeRep(x.from,'gift',safeColl('picks')+'/'+x.from+'/'+x.id):''}`:''}</span>${x.c?`<span class="gp-art" style="--rc:${(RAR[x.r]||RAR.l).c}">${cardArt(x.c,x.r||'l',50)}</span>`:''}${x.i&&ITEM[x.i]?`<span class="gp-art" style="--rc:${RAR[ITEM[x.i].r].c}" title="${esc(ITEM[x.i].n)}">${itemArt(x.i,50)}</span>`:''}</li>`).join('')}</ul>
     <div class="gbtns"><button class="btn" data-act="gpOk" data-at="${last}">Awesome!</button></div></div>`;c.hidden=false}
 /* v386 (owner): admin messages. Admin controls can attach a message to a ban, gift or removal: picks/<uid>.an = {id:{m,t,at}} (m = the admin's
    message, t = what happened); shown once as a "Message from Varsity" pop-up, seen time in picks/<uid>.ansn. */
@@ -14229,7 +14229,7 @@ function lineupHTML(g,uid){
 const tdlOf=g=>!g?0:g.tdl==null?(typeof LG_PO!=='undefined'&&LG_PO?PO_W0-2:0):(+g.tdl||0);   /* default: 2 weeks before the playoffs; 0 = no deadline */
 const tdlPast=g=>{const d=tdlOf(g);return !!(d&&CURW()>d)};   /* owner (Dec 9): commissioner trade deadline, no trades after that week */
 const tradesOn=g=>lgMode(g)==='draft'&&draftInfo(g).status==='done'&&!tdlPast(g);
-const lgNoteHTML=g=>g&&g.note&&g.note.t?`<section class="card lg-note"><b>From the commissioner</b><p>${esc(g.note.t)}</p></section>`:'';
+const lgNoteHTML=g=>g&&g.note&&g.note.t&&!isBlocked(g.ownerId)?`<section class="card lg-note"><b>From the commissioner</b>${safeLeague(g)}<p>${esc(g.note.t)}</p></section>`:'';
 const trArr=v=>Array.isArray(v)?v:(v?[v]:[]);
 /* where a team's players would sit after a trade: matches each incoming player to a spot that is open, being vacated or being dropped.
    returns the spot changes, or null if somebody has nowhere to go */
@@ -14276,7 +14276,7 @@ function tradesHTML(g){
   const T=Object.values(g.trades||{}).filter(Boolean).sort((a,b)=>(b.at||0)-(a.at||0));
   const who=(u,y,o)=>u===ME.uid?y:o;
   const line=t=>`${esc(who(t.from,'You',nm(t.from)))} ${t.from===ME.uid?'send':'sends'} ${trNames(t.give)} for ${esc(who(t.to,'your',nm(t.to)+'’s'))} ${trNames(t.want)}${trArr(t.fdrop).length?` <small class="muted">(${esc(who(t.from,'You',nm(t.from)))} ${t.from===ME.uid?'drop':'drops'}: ${trNames(t.fdrop).replace(/<[^>]+>/g,'')})</small>`:''}${trArr(t.td).length?` <small class="muted">(${esc(who(t.to,'You',nm(t.to)))} ${t.to===ME.uid?'drop':'drops'}: ${trNames(t.td).replace(/<[^>]+>/g,'')})</small>`:''}`;
-  const inc=T.filter(t=>t.status==='pending'&&t.to===ME.uid),out=T.filter(t=>t.status==='pending'&&t.from===ME.uid),done=T.filter(t=>t.status==='accepted').slice(0,4);
+  const inc=T.filter(t=>t.status==='pending'&&t.to===ME.uid&&!isBlocked(t.from)),out=T.filter(t=>t.status==='pending'&&t.from===ME.uid),done=T.filter(t=>t.status==='accepted').slice(0,4);
   const row=(t,btns)=>`<li><span>${t.ctr?'<small class="tr-ctr">Counter offer</small> ':''}${line(t)}</span><span class="tr-b">${btns}</span></li>`;
   const body=[
     ...inc.map(t=>row(t,`<button class="btn sm" data-act="trAccept" data-id="${esc(t.id)}">Accept</button><button class="btn sm ghost" data-act="trCounter" data-id="${esc(t.id)}">Counter</button><button class="btn sm ghost" data-act="trDecline" data-id="${esc(t.id)}">Decline</button>`)),
@@ -14741,7 +14741,7 @@ function viewGroups0(){
   const drH=draftRoomHTML(g),drI=draftInfo(g),drDone=drI.status==='done',pre=!drDone&&!!drH;
   const drCard=pre?pdTicket(g,drI,own):'';
   const SL0=slotsOf(g),ST0=SL0.filter(s=>!s.bench),ro0=lineupOf(g.id,ME.uid),nSet=ST0.filter(s=>pByKey(ro0[s.k])).length,hasB=SL0.some(s=>s.bench);
-  const luSec=mem!==ME.uid||UI.luFull?`<section class="card fz-full"><div class="qh"><h3>${mem===ME.uid?'Your lineup':esc(nm(mem))+'’s lineup'}</h3>${mem!==ME.uid?`${own&&!pre?`<button class="btn sm ghost" data-act="cmLu" data-u="${esc(mem)}">Edit lineup</button>`:''}<button class="btn sm ghost" data-act="member" data-m="${esc(ME.uid)}">Back to mine</button>`:`<button class="btn sm ghost" data-act="lgFull">Done</button>`}</div>
+  const luSec=mem!==ME.uid||UI.luFull?`<section class="card fz-full"><div class="qh"><h3>${mem===ME.uid?'Your lineup':esc(nm(mem))+'’s lineup'}</h3>${mem!==ME.uid?`${own&&!pre?`<button class="btn sm ghost" data-act="cmLu" data-u="${esc(mem)}">Edit lineup</button>`:''}<button class="btn sm ghost" data-act="member" data-m="${esc(ME.uid)}">Back to mine</button>${safeOn()?safeBtns(mem,'profile',''):''}`:`<button class="btn sm ghost" data-act="lgFull">Done</button>`}</div>
         <div class="tools bare">${scopeSel('scope2')}</div>${lineupHTML(g,mem)}</section>`
     :`<div class="fz-sh"><h2>Week ${cw}</h2><span>${nSet} of ${ST0.length} set</span></div>${fzLineupHTML(g,ME.uid)}
       <button class="fz-more" data-act="lgFull"><span><b>Manage lineup</b><small>${[lgMode(g)==='budget'?'Budget':'',hasB?'Bench':'','swaps','past weeks'].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase())}</small></span>${FZI.chev}</button>`;
@@ -14765,7 +14765,7 @@ function viewGroups0(){
   const invCard=`<section class="lg5-inv"><div class="lg5-code"><span><small>Invite code</small><code id="code">${esc(g.code)}</code></span><button class="fz-chip" data-act="copy" data-code="${esc(g.code)}">Copy</button></div>
       <p>Friends tap Join with code in Fantasy and type it in. ${ids.length} ${ids.length===1?'team':'teams'} so far, up to ${lgCap(g)}.</p>${g.cb===ME.uid?`<p class="lgt-rew">+${LG_REW} tokens for each friend who joins</p>`:''}${ids.length<lgCap(g)?`<button class="btn fz-go" data-act="smsInv" data-gid="${esc(g.id)}">Text invite</button>`:''}</section>`;
   const setRow=UI.lgSet?lgSettingsHTML(g):`<button class="fz-more" data-act="lgSet" aria-expanded="false"><span><b>League settings</b><small>Format, roster, draft, playoffs and scoring rules</small></span>${FZI.chev}</button>`;
-  const rc=refCard(),foot=`<div class="lg-foot"><span class="muted">${own?'You started '+esc(g.name)+'. Deleting it removes it for every team.':'You can rejoin later with the invite code.'}</span><button class="btn sm danger" data-act="${own?'delGroup':'leaveGroup'}" data-coll="groups" data-id="${esc(g.id)}">${own?'Delete league':'Leave league'}</button></div>`;
+  const rc=refCard(),foot=`<div class="lg-foot"><span class="muted">${own?'You started '+esc(g.name)+'. Deleting it removes it for every team.':'You can rejoin later with the invite code.'}</span><button class="btn sm danger" data-act="${own?'delGroup':'leaveGroup'}" data-coll="groups" data-id="${esc(g.id)}">${own?'Delete league':'Leave league'}</button>${safeLeague(g).replace('>Report<','>Report league<')}</div>`;
   const tx=txLogHTML(g,pre);
   const pane=lgNoteHTML(g)+(pre?(tab==='draft'?pdDraftHTML(g,drI,own):tab==='league'?lgPotHTML(g)+chatHTML(g)+tx+setRow+(rc?`<section class="card refcard">${rc}</section>`:'')+othSec+foot:pdTeamsHTML(g,drI))
     :tab==='lineup'?luSec+tradesHTML(g)
@@ -15652,7 +15652,8 @@ const NT_KINDS=[
    v720 (Nov 26) turned them off because the old GitHub sender failed every 5 minutes (its secrets were never added) and emailed the owner.
    Dec 2026: back, for league events only (draft clock, trades, waiver results, matchup final, empty lineup spot), sent by the Supabase edge function
    tools/functions/push-send (setup: tools/push/README.md). PUSH_OFF=true switches everything off again and unsubscribes phones once. */
-const PUSH_OFF=false;   /* Dec 9 2026: push is live (push-send + push-scan on Supabase, keys in push_cfg) */
+const APP_PUSH=true;   /* App Store app: false hides every phone-alert button in that build (use it when the Apple key isn't on the server yet). The website is not affected */
+const PUSH_OFF=IN_APP&&!APP_PUSH;   /* Dec 9 2026: push is live (push-send + push-scan on Supabase, keys in push_cfg) */
 /* App Store app: our VarsityNative plugin gets Apple's push token (null on the website and in app builds without the plugin). There 'vs-push' is 'on' once allowed. */
 const natPush=()=>{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.VarsityNative)||null};
 const ntPhoneOK=()=>!PUSH_OFF&&(natPush()?localStorage.getItem('vs-push')==='on':'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('vs-push')!=='off');
@@ -17864,8 +17865,8 @@ vsStrip();
 if([VS_CFG.flags,VS_CFG.copy,VS_CFG.kill].some(o=>Object.keys(o).length))try{render(true)}catch(_){}
 setTimeout(vsCfgLoad,1500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){vsStrip();vsCfgLoad()}});
-/* safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql */
-const SAFE={uid:'',blocked:new Set(),pending:false,queue:null,reports:null};
+/* safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql, tools/sql/safety_alerts.sql */
+const SAFE={uid:'',blocked:new Set(),pending:false,queue:null,reports:null,adm:false};
 const safeOn=()=>ME.mode==='live'&&!!ME.uid&&!!SB&&!VA;
 const isBlocked=u=>SAFE.blocked.has(u);
 const blockedPhoto=ph=>SAFE.blocked.size>0&&[...SAFE.blocked].some(u=>S.profiles[u]&&S.profiles[u].photo===ph);
@@ -17874,25 +17875,30 @@ async function safeLoad(){
   const [b,q]=await Promise.all([SB.from('user_blocks').select('blocked').eq('blocker',ME.uid),SB.from('photo_queue').select('uid').eq('uid',ME.uid)]);
   if(b.error||q.error){SAFE.uid='';return}
   SAFE.blocked=new Set(b.data.map(r=>r.blocked));SAFE.pending=q.data.length>0;if(SAFE.blocked.size||SAFE.pending)render(true)}
+const safeColl=c=>(FG_SPORT==='bb'?'bb_':'')+c;
 function safeReport(uid,kind,ref,excerpt){
   confirmBox('Report this?','Varsity reviews reports and removes content that breaks the rules.','Report',async()=>{
     const {error}=await SB.from('content_reports').insert({target_uid:uid,kind,ref:ref||null,excerpt:String(excerpt||'').slice(0,500)});
-    say(error?'Could not send the report. Try again.':'Reported. Thank you.')})}
+    say(!error?'Reported. Thank you.':error.code==='23505'?'You already reported this. We will review it.':error.code==='22023'?'That is already gone.':'Could not send the report. Try again.')})}
 function safeBlock(uid){
-  confirmBox('Block '+nm(uid)+'?','You will no longer see their photo or chat messages. You can unblock them from the menu.','Block',async()=>{
+  confirmBox('Block '+nm(uid)+'?','You will no longer see their photo, messages, notes or trade offers. You can unblock them from the menu.','Block',async()=>{
     const {error}=await SB.from('user_blocks').upsert({blocker:ME.uid,blocked:uid});
     if(error){say('Could not block. Try again.');return}
     SAFE.blocked.add(uid);say('Blocked');refreshChat();render(true)})}
 /* the account behind a player card: its own profile, or the profile that claimed this roster player */
 function safeUidOf(p){if(p.uid)return p.uid;players();const h=Object.entries(_pl.pal||{}).find(([,v])=>v[0].key===p.key);return h?h[0]:''}
 const safeBtns=(uid,kind,ref)=>`<button type="button" class="ch-x" data-safe="report" data-uid="${esc(uid)}" data-kind="${kind}" data-ref="${esc(ref||'')}">Report</button><button type="button" class="ch-x" data-safe="block" data-uid="${esc(uid)}">Block</button>`;
+const safeRep=(uid,kind,ref)=>safeOn()&&uid&&uid!==ME.uid?`<button type="button" class="ch-x" data-safe="report" data-uid="${esc(uid)}" data-kind="${kind}" data-ref="${esc(ref)}">Report</button>`:'';
+const safeLeague=g=>safeRep(g.ownerId,'league',safeColl('groups')+'/'+g.id);
+/* gifts as you should see them: no note from somebody you blocked */
+const safeGift=x=>x.m&&isBlocked(x.from)?Object.assign({},x,{m:''}):x;
 const _safeDrawer=drawerHTML;
 drawerHTML=function(p){const h=_safeDrawer(p);if(!safeOn())return h;const u=safeUidOf(p);if(!u||u===ME.uid)return h;
   return h.replace(/<\/aside>\s*$/,`<div class="btns">${safeBtns(u,'profile',p.key)}</div></aside>`)};
 function safeBlockedList(){
   if(!SAFE.blocked.size){say('You have not blocked anyone');return}
   const u=[...SAFE.blocked][0];
-  confirmBox('Unblock '+nm(u)+'?',SAFE.blocked.size>1?'Open this again to unblock the others.':'You will see their photo and messages again.','Unblock',async()=>{
+  confirmBox('Unblock '+nm(u)+'?',SAFE.blocked.size>1?'Open this again to unblock the others.':'You will see their photo, messages, notes and trade offers again.','Unblock',async()=>{
     const {error}=await SB.from('user_blocks').delete().eq('blocker',ME.uid).eq('blocked',u);
     if(error){say('Could not unblock. Try again.');return}
     SAFE.blocked.delete(u);say('Unblocked');refreshChat();render(true)})}
@@ -17902,30 +17908,38 @@ async function safeAdmLoad(){
   const [q,r]=await Promise.all([SB.from('photo_queue').select('*').order('created_at'),SB.from('content_reports').select('*').is('resolved_at',null).order('created_at')]);
   if(q.error||r.error){say('Could not load reports');return}
   SAFE.queue=q.data;SAFE.reports=r.data;render(true)}
+/* an admin who isn't on the dashboard: look every 10 minutes, and show what waits in the bell */
+function safeAdmWatch(){if(SAFE.adm||!ME.admin||!safeOn())return;SAFE.adm=true;safeAdmLoad();setInterval(()=>{if(ME.admin&&safeOn()&&!document.hidden)safeAdmLoad()},6e5)}
+function safeAdmNote(at){const q=SAFE.queue||[],r=SAFE.reports||[];if(!ME.admin||!(q.length+r.length))return [];
+  const t=Math.max(...[...q,...r].map(x=>Date.parse(x.created_at)||0)),p=[r.length&&r.length+(r.length===1?' report':' reports'),q.length&&q.length+(q.length===1?' photo':' photos')].filter(Boolean).join(' and ');
+  return t>at?[{t,k:'dn',text:p+' waiting for an admin. Review within 24 hours on the admin dashboard.'}]:[]}
+const SAFE_K={chat:['Chat','Delete message'],league:['League','Clear name and notice'],gift:['Gift note','Remove note'],profile:['Profile','Remove photo']};
 function safeAdmHTML(){
   if(!safeOn()||!ME.admin)return '';if(SAFE.queue===null)safeAdmLoad();
   const q=SAFE.queue||[],r=SAFE.reports||[],who=u=>{const p=S.profiles[u]||{};return esc(nm(u))+(p.school?' · '+esc(p.school):'')};
   return `<section class="card"><div class="qh"><h3>Photos to approve (${q.length})</h3><button class="btn sm ghost" data-safe="reload">Refresh</button></div>
   ${q.map(x=>`<div class="btns">${photoOk(x.photo)?`<img src="${x.photo}" alt="Waiting photo" width="96" height="96">`:''}<b>${who(x.uid)}</b><button class="btn sm" data-safe="ok" data-uid="${esc(x.uid)}">Approve</button><button class="btn sm ghost" data-safe="no" data-uid="${esc(x.uid)}">Reject</button></div>`).join('')||'<p class="muted">Nothing waiting.</p>'}</section>
   <section class="card"><div class="qh"><h3>Reports (${r.length})</h3></div>
-  ${r.map(x=>`<div><p><b>${who(x.target_uid)}</b> · ${x.kind==='chat'?'Chat: “'+esc(x.excerpt||'')+'”':'Profile'}</p><div class="btns"><button class="btn sm" data-safe="remove" data-id="${x.id}">${x.kind==='chat'?'Delete message':'Remove photo'}</button><button class="btn sm ghost" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`).join('')||'<p class="muted">No open reports.</p>'}</section>`}
+  ${r.map(x=>{const K=SAFE_K[x.kind]||SAFE_K.profile;return `<div><p><b>${who(x.target_uid)}</b> · ${K[0]}${x.excerpt?': “'+esc(x.excerpt)+'”':''}</p><div class="btns"><button class="btn sm" data-safe="remove" data-id="${x.id}">${K[1]}</button>${x.kind==='profile'?`<button class="btn sm" data-safe="rename" data-id="${x.id}">Remove name</button>`:''}<button class="btn sm ghost" data-ad="open" data-id="${esc(x.target_uid)}">Open account</button><button class="btn sm ghost" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`}).join('')||'<p class="muted">No open reports.</p>'}</section>`}
 async function safeAdmAct(a,d){
   let res={};
   if(a==='ok'||a==='no')res=await SB.rpc('photo_review',{p_uid:d.uid,p_ok:a==='ok'});
   else{const x=(SAFE.reports||[]).find(r=>String(r.id)===d.id);if(!x)return;
-    if(a==='remove'){if(x.kind==='chat'){const [c,g,m]=String(x.ref).split('/');res=await SB.rpc('mod_delete_chat',{p_coll:c,p_group:g,p_msg:m})}else res=await SB.rpc('mod_remove_photo',{p_uid:x.target_uid})}
+    const [c,g,m]=String(x.ref||'').split('/');
+    if(a==='rename')res=await SB.rpc('mod_clear',{p_what:'name',p_coll:'profiles',p_id:x.target_uid});
+    else if(a==='remove')res=await(x.kind==='chat'?SB.rpc('mod_delete_chat',{p_coll:c,p_group:g,p_msg:m}):x.kind==='profile'?SB.rpc('mod_remove_photo',{p_uid:x.target_uid}):SB.rpc('mod_clear',{p_what:x.kind,p_coll:c,p_id:g,p_key:m||null}));
     if(!res.error)res=await SB.from('content_reports').update({resolved_at:new Date().toISOString()}).eq('id',x.id)}
   if(res.error){say('That did not work. Try again.');return}
   say('Done');safeAdmLoad()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-safe]');if(!b)return;e.preventDefault();e.stopPropagation();
   const d=b.dataset,a=d.safe;
   if(a==='report'){const g=curGroup(),m=d.kind==='chat'&&g&&g.chat&&g.chat[d.ref];
-    safeReport(d.uid,d.kind,d.kind==='chat'&&g?[(FG_SPORT==='bb'?'bb_':'')+'groups',g.id,d.ref].join('/'):d.ref,m?m.t:'')}
+    safeReport(d.uid,d.kind,d.kind==='chat'&&g?[safeColl('groups'),g.id,d.ref].join('/'):d.ref,m?m.t:'')}
   else if(a==='block')safeBlock(d.uid);
   else if(a==='reload')safeAdmLoad();
   else safeAdmAct(a,d)},true);
 const _safeChrome=chrome;
-chrome=function(v){safeLoad();return _safeChrome(v)};
+chrome=function(v){safeLoad();safeAdmWatch();return _safeChrome(v)};
 </script>
 
 <script>

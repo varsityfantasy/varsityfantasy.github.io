@@ -205,7 +205,7 @@ dxModel, dxOwner, dxMine, dxRP, dxLeft, dxFull, dxShort, dxOpen, dxFits, _dxR, d
 meP, viewMeAll, viewAccount, viewMe, viewMe0, entryFields, pendHTML, csvPreviewHTML, viewDesk, lineupAction, projCard, noGameWk, endWk, twinOf, drawerHTML
 
 ## js/33-player-sheet-push-gate.js (42 KB)
-openPlayer, SHEET, sheetPush, sheetClose, closePlayer, refreshDrawer, NT_KINDS, PUSH_OFF, natPush, ntPhoneOK, isIOS, isHome, iosNeedsHome, IOS_HOME, VAPID_PUB, b64u, pushSrv, _natReg, natClean, natKeep, natTok, pushSync, pushSaved, pushOff, ntPhoneAsk, ntPhoneOn, PUSH_CATS, pushCats, quietOf, inQuiet, hr12, ptAtMs, pushLeagueSync, pushAskMaybe, ntPush, ntPrefs, ntSave, ntSettingsHTML, openNotes, closeNotes, writeSeen, seenInit, stWatchNew, maybeInitSeen, cardPreview, RKP, rkPvFill, cardBlob, ROLES, OTHER, G, shareHTML, gateHTML, manageHTML, gateSchool, updateGate, openGate, closeGate, onGateInput, gateGo, gateWithdraw, USE, useDay, useOn, useLoad, useSave, useBump, useDev, useLoadTime, useAd, useTab, DASH, admAll, dashLoad, pushMineSync
+openPlayer, SHEET, sheetPush, sheetClose, closePlayer, refreshDrawer, NT_KINDS, APP_PUSH, PUSH_OFF, natPush, ntPhoneOK, isIOS, isHome, iosNeedsHome, IOS_HOME, VAPID_PUB, b64u, pushSrv, _natReg, natClean, natKeep, natTok, pushSync, pushSaved, pushOff, ntPhoneAsk, ntPhoneOn, PUSH_CATS, pushCats, quietOf, inQuiet, hr12, ptAtMs, pushLeagueSync, pushAskMaybe, ntPush, ntPrefs, ntSave, ntSettingsHTML, openNotes, closeNotes, writeSeen, seenInit, stWatchNew, maybeInitSeen, cardPreview, RKP, rkPvFill, cardBlob, ROLES, OTHER, G, shareHTML, gateHTML, manageHTML, gateSchool, updateGate, openGate, closeGate, onGateInput, gateGo, gateWithdraw, USE, useDay, useOn, useLoad, useSave, useBump, useDev, useLoadTime, useAd, useTab, DASH, admAll, dashLoad, pushMineSync
 
 ## js/34-admin-dashboard.js (41 KB)
 dKey, ON_MS, fmtExact, fmtDur, dashData, refAdm, ADM_NAV, ADM_GROUPS, ADM_DESC, ADM_MAIN, admIco, admAgo, admSpark, admBars, admDonut, admHTML
@@ -239,9 +239,9 @@ HC_SPEC, HC_BOOST, HC, hcData, hcSplit, hcInfo, hcSec, hcPool, rollCoach, hcPct,
 _---------- remote config: config.json at the site root (docs/REMOTE_CONFIG.md) ----------_
 VS_CFG_FLAGS, VS_CFG_COPY, VS_CFG_KILL, vsCfgClean, vsFlag, vsCopy, vsKill, vsSeen, vsNative, vsNativeBuild, vsStripPick, vsStrip, _cfgAt, vsCfgLoad
 
-## js/43-safety.js (6 KB)
-_safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql_
-SAFE, safeOn, isBlocked, blockedPhoto, safeLoad, safeReport, safeBlock, safeUidOf, safeBtns, _safeDrawer, safeBlockedList, safeAdmLoad, safeAdmHTML, safeAdmAct, _safeChrome
+## js/43-safety.js (7 KB)
+_safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql, tools/sql/safety_alerts.sql_
+SAFE, safeOn, isBlocked, blockedPhoto, safeLoad, safeColl, safeReport, safeBlock, safeUidOf, safeBtns, safeRep, safeLeague, safeGift, _safeDrawer, safeBlockedList, safeAdmLoad, safeAdmWatch, safeAdmNote, SAFE_K, safeAdmHTML, safeAdmAct, _safeChrome
 
 ## js/90-dropdowns.js (5 KB)
 _Themed dropdowns. The real <select> stays in place for forms, keyboard and screen readers;_

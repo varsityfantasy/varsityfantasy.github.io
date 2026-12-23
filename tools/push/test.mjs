@@ -1,7 +1,7 @@
 /* node tools/push/test.mjs : checks the league push planner (tools/functions/push-send/plan.mjs) with made-up phones and queue rows */
 import assert from 'node:assert/strict';
 import { pick, inQuiet } from '../functions/push-send/plan.mjs';
-import { apnsJwt, apnsSend, isApns, jwtFresh } from '../functions/push-send/apns.mjs';
+import { apnsJwt, apnsSend, appBody, isApns, jwtFresh } from '../functions/push-send/apns.mjs';
 const T = iso => Date.parse(iso);
 const sub = (o = {}) => Object.assign({ endpoint: 'https://push.example/' + Math.random().toString(36).slice(2), uid: 'u1', sport: 'fb', tz: 'America/Los_Angeles', cats: {}, quiet: {} }, o);
 let id = 0;
@@ -53,4 +53,8 @@ a = await apnsSend(phone, r, jwt, now, apple([400, 'BadDeviceToken'], [400, 'Bad
 a = await apnsSend(phone, r, jwt, now, apple([410, 'Unregistered'])); assert.ok(a.gone); assert.equal(calls.length, 1);
 a = await apnsSend(phone, r, jwt, now, apple([400, 'BadDeviceToken'], [403, 'BadEnvironmentKeyInToken'])); assert.ok(!a.ok && !a.gone);   // our setup is wrong, not the phone
 a = await apnsSend(phone, r, jwt, now, apple([403, 'InvalidProviderToken'])); assert.ok(!a.ok && !a.gone);
+assert.equal(appBody('Week 3 in Ballers: you beat Al, 90 to 80. You won the 50-token wager.'), 'Week 3 in Ballers: you beat Al, 90 to 80.');
+assert.equal(appBody('Week 3: you tied Al, 9 to 9. Wager returned.'), 'Week 3: you tied Al, 9 to 9.'); assert.equal(appBody('You won.'), 'You won.');
+// an admin alert (new report, photo to approve) goes to an admin's phone like any other
+p = pick([row({ cat: 'admin', key: 'sr|1' })], [phone], new Set(), now); assert.equal(p.send.length, 1);
 console.log('apple push: all checks passed');

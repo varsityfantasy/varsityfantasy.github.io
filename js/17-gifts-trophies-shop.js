@@ -13,7 +13,7 @@ document.addEventListener('click',async e=>{const x=e.target.closest&&e.target.c
   const ap={t:t.slice(0,500),at:NOW(),st:'open'};x.disabled=true;
   try{await upsert('picks/'+ME.uid,{appeal:ap});S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{appeal:ap});banCheck()}catch(_){x.disabled=false;say('That did not send. Try again.')}});
 function giftPopup(){if(_gPop||!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||ME.mode==='offline'||!S.loaded.picks||!S.loaded.profiles)return;
-  const seen=+((S.picks[ME.uid]||{}).gsn)||0,nw=giftsIn(ME.uid).filter(x=>(+x.at||0)>seen).sort((a,b)=>a.at-b.at);if(!nw.length)return;
+  const seen=+((S.picks[ME.uid]||{}).gsn)||0,nw=giftsIn(ME.uid).filter(x=>(+x.at||0)>seen).map(safeGift).sort((a,b)=>a.at-b.at);if(!nw.length)return;
   const c=$('#cfm');if(!c||!c.hidden)return;_gPop=true;const last=nw[nw.length-1].at;
   const wm=nw.filter(x=>x.m);
   if(wm.length&&!_gRev){   /* v605 (owner): a gift's message opens first, big; the gift itself shows after the tap */
@@ -22,7 +22,7 @@ function giftPopup(){if(_gPop||!ME.uid||ME.mode==='guest'||ME.mode==='readonly'|
       <div class="gbtns"><button class="btn" data-act="gpOpen">Open your gift 🎁</button></div></div>`;c.hidden=false;return}
   const ln=x=>x.c?`<b>a ${esc((RAR[x.r]||RAR.l).n)} ${esc(cardInfo(x.c).name)} card</b>`:x.a?`<b>${Math.floor(x.a)} tokens</b>`:`<b>${esc((ITEM[x.i]||{}).n||'an item')}</b>`;
   c.innerHTML=`<div class="gcard tok-sheet gf-pop" role="dialog" aria-modal="true" aria-labelledby="gp-t"><div class="gp-ic">🎁</div><h2 id="gp-t">${nw.length>1?'You got '+nw.length+' gifts!':'You got a gift!'}</h2>
-    <ul class="gp-l">${nw.slice(-6).map(x=>`<li>${av(nm(x.from),x.from,28,x.from)}<span class="gp-tx"><b>${esc(nm(x.from))}</b> sent you ${ln(x)}${x.m?`<small class="muted">“${esc(x.m)}”</small>`:''}</span>${x.c?`<span class="gp-art" style="--rc:${(RAR[x.r]||RAR.l).c}">${cardArt(x.c,x.r||'l',50)}</span>`:''}${x.i&&ITEM[x.i]?`<span class="gp-art" style="--rc:${RAR[ITEM[x.i].r].c}" title="${esc(ITEM[x.i].n)}">${itemArt(x.i,50)}</span>`:''}</li>`).join('')}</ul>
+    <ul class="gp-l">${nw.slice(-6).map(x=>`<li>${av(nm(x.from),x.from,28,x.from)}<span class="gp-tx"><b>${esc(nm(x.from))}</b> sent you ${ln(x)}${x.m?`<small class="muted">“${esc(x.m)}”</small>${x.id?safeRep(x.from,'gift',safeColl('picks')+'/'+x.from+'/'+x.id):''}`:''}</span>${x.c?`<span class="gp-art" style="--rc:${(RAR[x.r]||RAR.l).c}">${cardArt(x.c,x.r||'l',50)}</span>`:''}${x.i&&ITEM[x.i]?`<span class="gp-art" style="--rc:${RAR[ITEM[x.i].r].c}" title="${esc(ITEM[x.i].n)}">${itemArt(x.i,50)}</span>`:''}</li>`).join('')}</ul>
     <div class="gbtns"><button class="btn" data-act="gpOk" data-at="${last}">Awesome!</button></div></div>`;c.hidden=false}
 /* v386 (owner): admin messages. Admin controls can attach a message to a ban, gift or removal: picks/<uid>.an = {id:{m,t,at}} (m = the admin's
    message, t = what happened); shown once as a "Message from Varsity" pop-up, seen time in picks/<uid>.ansn. */

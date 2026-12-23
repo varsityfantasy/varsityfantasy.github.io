@@ -20,6 +20,9 @@ export function jwtFresh(jwt, kid, team, now) {
   } catch (_) { return false; }
 }
 
+/* the App Store app has no token betting, so a matchup result leaves out how a website wager went */
+export const appBody = t => String(t || '').replace(/ (You (won|lost) the [\d.,]+-token wager|Wager returned)\.$/, '');
+
 /* one alert to one phone. gone = the token is dead, delete the row. Tokens from Xcode builds only work on Apple's test server, so
    BadDeviceToken from the live one is tried there before giving up. */
 export async function apnsSend(sub, row, jwt, now, doFetch = fetch) {
@@ -29,7 +32,7 @@ export async function apnsSend(sub, row, jwt, now, doFetch = fetch) {
       method: 'POST',
       headers: { authorization: 'bearer ' + jwt, 'apns-topic': TOPIC, 'apns-push-type': 'alert', 'apns-priority': '10',
         'apns-expiration': String(Math.floor(now / 1000) + 3600), 'apns-collapse-id': id, 'content-type': 'application/json' },
-      body: JSON.stringify({ aps: { alert: { title: row.title, body: row.body }, sound: 'default', 'thread-id': row.cat }, url: row.url }),
+      body: JSON.stringify({ aps: { alert: { title: row.title, body: appBody(row.body) }, sound: 'default', 'thread-id': row.cat }, url: row.url }),
     });
     const t = await r.text(); let reason = ''; try { reason = JSON.parse(t).reason || ''; } catch (_) { /* success has no body */ }
     return { ok: r.status === 200, status: r.status, reason, gone: r.status === 410 || reason === 'BadDeviceToken' };

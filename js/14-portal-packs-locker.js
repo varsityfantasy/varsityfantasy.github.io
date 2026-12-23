@@ -27,7 +27,7 @@ function trOfferHTML(){const l=TRX.lid&&TP.rows.find(x=>x.id===TRX.lid);if(!l)re
     <div class="gbtns"><button class="btn" data-act="trSend" ${TRX.give?'':'disabled'}>Send trade offer</button></div><small class="muted">Your card is held until ${esc(nm(l.seller))} answers. If they decline or the listing ends, it comes back.</small></section>`}
 function trHTML(){
   if(!TP.trOk)return '';
-  const me=ME.uid,P=TP.tr.filter(x=>x.status==='pending'),inc=P.filter(x=>x.to_uid===me),out=P.filter(x=>x.from_uid===me),done=TP.tr.filter(x=>x.status!=='pending').slice(0,8);
+  const me=ME.uid,P=TP.tr.filter(x=>x.status==='pending'),inc=P.filter(x=>x.to_uid===me&&!isBlocked(x.from_uid)),out=P.filter(x=>x.from_uid===me),done=TP.tr.filter(x=>x.status!=='pending').slice(0,8);
   const row=(x,kind)=>{const who=kind==='in'?x.from_uid:x.to_uid;
     return `<article class="card tr-row"><div class="tr-top"><b>${kind==='in'?esc(nm(who))+' offers you a trade':'Your offer to '+esc(nm(who))}</b></div><div class="tr-pair">${trMini(x.give_card,x.give_ver)}<span class="tr-sw" aria-hidden="true">⇄</span>${trMini(x.want_card,x.want_ver)}</div><div class="tr-lb"><small class="muted">${kind==='in'?'You get the first card and give the second.':'You give the first card and get the second.'}</small></div><div class="tp-bt">${kind==='in'?`<button class="btn sm" data-act="trAccept" data-id="${x.id}">Accept</button><button class="btn ghost sm" data-act="trDecline" data-id="${x.id}">Decline</button>`:`<button class="btn ghost sm" data-act="trCancel" data-id="${x.id}">Take it back</button>`}</div></article>`};
   const stl={accepted:'Accepted',declined:'Declined',cancelled:'Cancelled',expired:'Ended with no answer, card returned'};

@@ -25,7 +25,7 @@ function iconFor(text: string, map: [string, string][]) {
   for (const [n, f] of map) { const k = text.indexOf(n); if (k >= 0 && (!best || k < best[0])) best = [k, f]; }
   return best ? SITE + best[1] : undefined;
 }
-const BTN: Record<string, string> = { clock: "Open draft", trade: "Review trade", waiver: "See roster", wager: "See wager", picks: "Make picks", cards: "Open Locker", school: "See scores", league: "Open league", chat: "Reply" };
+const BTN: Record<string, string> = { clock: "Open draft", trade: "Review trade", waiver: "See roster", wager: "See wager", picks: "Make picks", cards: "Open Locker", school: "See scores", league: "Open league", chat: "Reply", admin: "Review" };
 // Apple's sign-in token is kept in push_cfg and reused for 45 minutes: Apple refuses senders that make new ones too often
 // deno-lint-ignore no-explicit-any
 async function apnsToken(sb: any, now: number): Promise<string> {
@@ -65,7 +65,7 @@ Deno.serve(async (req: Request) => {
   const sent = new Set(sentRows.map((r: { endpoint: string; key: string }) => r.endpoint + "|" + r.key));
   const plan = pick(rows, subs, sent, now);
 
-  if (dry) return out({ dry: true, phones: subs.length, queued: rows.length,
+  if (dry) return out({ dry: true, phones: subs.length, queued: rows.length, apple_key: (await apnsToken(sb, now)) ? "ok" : "missing or bad",
     would_send: plan.send.map(({ sub, row }) => `${row.sport} ${row.cat} -> ${sub.uid}: ${row.title}: ${row.body}`) });
 
   const map = plan.send.length ? await logoMap() : [];

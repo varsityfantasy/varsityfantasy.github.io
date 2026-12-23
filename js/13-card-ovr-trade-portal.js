@@ -169,7 +169,7 @@ function viewPortal(){
   const head=`<div class="head"><h2>Transfer Portal</h2><p>Bid on, buy or trade for listed cards.</p></div>`;
   if(!can)return head+'<p class="empty">Log in to use the Transfer Portal.</p>';
   tpLoad();tpTutMaybe();
-  const bal=bank(ME.uid),tab=['browse','mine','sell'].includes(TP.tab)?TP.tab:'browse',now=Date.now(),inTr=TP.tr.filter(x=>x.to_uid===ME.uid&&x.status==='pending').length;
+  const bal=bank(ME.uid),tab=['browse','mine','sell'].includes(TP.tab)?TP.tab:'browse',now=Date.now(),inTr=TP.tr.filter(x=>x.to_uid===ME.uid&&x.status==='pending'&&!isBlocked(x.from_uid)).length;
   const tabs=`<div class="lk-seg" role="tablist" aria-label="Transfer Portal">${[['browse','Listings'],['mine','My activity'+(inTr?' ('+inTr+')':'')],['sell','List a card']].map(([k,l])=>`<button role="tab" data-act="tpTab" data-v="${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
   const top=`<section class="card lk-top"><div><span class="lbl">Your tokens</span><b class="bt-n">${coinIc(ME.uid)}${Math.round(bal)}</b></div><a class="btn ghost sm" href="#locker">My Locker</a></section>`;
   let body='';

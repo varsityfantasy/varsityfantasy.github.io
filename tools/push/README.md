@@ -9,6 +9,12 @@ Dec 2026. Replaces the Nov GitHub Actions sender (removed v720: it failed every 
 
 - **App Store phones** (`tools/sql/push_apns.sql`, `tools/functions/push-send/apns.mjs`): a `push_subs` row with `kind='apns'` and endpoint `apns:<token>`. Same queue, switches, quiet hours and text as web phones. Sent to Apple's live server, then its test server for Xcode builds. Dead tokens are removed.
 
+- `safety_alert` (`tools/sql/safety_alerts.sql`) queues cat `admin` rows: every unlocked admin with alerts on hears about a new report or a photo to approve. Alerts from somebody you blocked are dropped (`push_block_guard`).
+- **Is the Apple key in?** Run in the SQL Editor, then look at `net._http_response` a few seconds later: `apple_key` says `ok` or `missing or bad`, and nothing is sent.
+  `select net.http_post(url := url, body := '{"dry":true}'::jsonb, headers := jsonb_build_object('Content-Type','application/json','x-push-secret',secret)) from public.push_cfg where id = 1;`
+  `select status_code, content from net._http_response order by id desc limit 1;`
+- **No key at release time:** set `APP_PUSH=false` in `js/33-player-sheet-push-gate.js`, rebuild, and the App Store build shows no alert buttons at all.
+
 ## App Store push: owner steps (once)
 1. developer.apple.com > Certificates, Identifiers & Profiles > Identifiers > `com.varsityfantasy.app`: tick **Push Notifications**, Save.
 2. Same site > Keys > **+**: name it "Varsity push", tick **Apple Push Notifications service (APNs)**, Configure: environment **Sandbox & Production**, Team Scoped. Register, then download the `.p8` file (Apple lets you download it only once). Note the **Key ID**; the **Team ID** is under Membership details.

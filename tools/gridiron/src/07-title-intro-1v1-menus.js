@@ -207,7 +207,7 @@ function homeShow(){
   addEventListener('resize',()=>{HM.dirty=1})}
  if(HM.m!==SCR){HM.m=SCR;HM.dirty=1}if(HM.style.display==='none'||HM.dirty!==0){HM.style.display='block';const tm=CFG.team||{},c1=tm.c1||'#8d1230',ac=lum(c1)<60?sh(c1,.4):lum(c1)>200?sh(c1,-.3):c1;
   HM.style.cssText+=`;--ac:${ac};--ink:${lum(ac)>120?'#14110a':'#fff'};background:${sh(c1,-.72)} repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 46px,transparent 46px 92px)`;
-  HM.innerHTML=SCR==='title'?ltHtml():homeHtml();const stg=HM.firstChild;stg.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`;HM.dirty=0}}
+  HM.innerHTML=SCR==='title'?ltHtml():homeHtml();fitStage(HM.firstChild,1280,720);HM.dirty=0}}
 function homeHide(){if(HM&&HM.style.display!=='none'){HM.style.display='none';HM.dirty=1}}
 function drawHome(){
  if(QMB){QMB=false;if(QMR){CFG.mode=QMR.mode;CFG.school=QMR.school;QMR=null}applyTeam()}/* quick match is over: back to your own team */

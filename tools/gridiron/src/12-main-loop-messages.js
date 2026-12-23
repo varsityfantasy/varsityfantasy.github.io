@@ -181,7 +181,9 @@ let VIK=null,VIS=null;
 /* viKey: the app player key. My Team cards arrive as card ids ('pc:<key>', 'sc:<style>:<key>'); School mode as 's:...' (looked up by name|school) */
 const viCid=p=>{const k=String(p.key||'');return/^(pc|sc):/.test(k)?k:null};
 function viKey(p){const k=String(p.key||'');if(/^(pc|sc):/.test(k))return k.split(':').pop();if(k&&!/^(s|f):/.test(k))return k;const A=viApp();if(!A)return null;
- if(!VIK){VIK={};try{A.players().forEach(x=>{if(x&&x.key&&x.name)VIK[(x.name+'|'+x.school).toLowerCase()]=x.key})}catch(_){}}return VIK[(p.n+'|'+p.sc).toLowerCase()]||null}
+ if(!VIK){VIK={};try{A.players().forEach(x=>{if(x&&x.key&&x.name)(VIK[(x.name+'|'+x.school).toLowerCase()]||(VIK[(x.name+'|'+x.school).toLowerCase()]=[])).push(x)})}catch(_){}}
+ /* a two-way player has one card per side: take the side this roster row is (it used to take whichever came last, so a 98 DL showed as his 65 RB) */
+ const L=VIK[(p.n+'|'+p.sc).toLowerCase()],d=['DL','LB','DB'].includes(p.slot),x=L&&(L.find(q=>(q.pos==='DEF')===d)||L[0]);return x?x.key:null}
 function viAppCss(A){if(VIS!=null)return VIS;let css='',ff='';try{for(const sh of A.document.styleSheets){let R;try{R=sh.cssRules}catch(_){continue}for(const r of R){if(r.type===5)ff+=r.cssText+'\n';else if(r.type!==3)css+=r.cssText+'\n'}}}catch(_){}
  if(ff){const st=document.createElement('style');st.textContent=ff;document.head.appendChild(st)}
  try{VIS=new CSSStyleSheet();VIS.replaceSync(css+':host{display:block}')}catch(_){VIS=css}return VIS}   /* one shared sheet for all six cards */
@@ -201,7 +203,7 @@ function viStart(){const D=VI.d,v=VI.v,HI=G.home===0?1:0,T=viCol(TEAMS[HI]),A=vi
  const O=G.opp||{},P=[fullPool().filter(r=>!SPS.has(r.slot)),O.tp&&O.tp.length?O.tp:(O.s?schoolPool(O.s):[])].map(viMap),PH=P[HI],PA=P[1-HI],OV=[viOvr(P[0]),Math.round(O.ov||viOvr(P[1]))];   /* 1v1: the friend's 3 best come with their hello */
  const wrap=document.createElement('div');wrap.style.cssText='position:fixed;inset:0;background:#000;z-index:50;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none';
  const st=document.createElement('div');st.style.cssText=`position:absolute;left:50%;top:50%;width:${D.w}px;height:${D.h}px;overflow:hidden;transform-origin:center`;
- const fit=()=>{st.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/D.w,innerHeight/D.h)})`};fit();wrap.fit=fit;addEventListener('resize',fit);
+ const fit=()=>fitStage(st,D.w,D.h);fit();wrap.fit=fit;addEventListener('resize',fit);
  v.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';
  const still=new Image();still.src=VI.b+'lit.jpg';still.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:none';
  const pt=document.createElement('div');pt.style.cssText=`position:absolute;left:0;top:0;width:${D.w}px;height:${D.h}px;pointer-events:none`;

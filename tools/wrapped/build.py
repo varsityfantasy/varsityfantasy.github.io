@@ -336,10 +336,11 @@ rx(r'EVERY HERO NEEDS<br>(<span style="[^"]*">)HIS THEME MUSIC', lambda m: 'EVER
 T_ = re.sub(r'<style>.*?</style>', '', s[:s.index('<script type="text/x-dc"')], flags=re.S)
 left = [t for t in re.findall(r'>([^<>{}]*[A-Za-z0-9][^<>{}]*)<', T_) if re.search(r'\d|MAYE|PFISTER|CALIFORNIA|NEVADA|SAN DIEGO|HAWK|INTERCEPT|RECEIV', t) and 'cashed out' not in t]
 assert all(re.search(r'^\+100$|2026 (?:SEASON|WRAPPED)|^1/1$|^NO\. 0001$|DOOR|2 CHAINZ|RAGS', t) for t in left), left
-# v1239 (owner, Dec 21): the three songs that have a file, a clearer sound before the drop, and sound with the iPhone's silent switch on
-for k in range(6):
+# v1239 (owner, Dec 21): only the songs that have a file (Money Longer added Dec 23: owner says they have the rights), a clearer sound before the drop, and sound with the iPhone's silent switch on
+rep('{"url": "", "title": "MONEY LONGER"', '{"url": "audio/money-longer.mp4", "title": "MONEY LONGER"')
+for k in (0, 1, 2, 3, 5):
     rx(r'<button onClick="\{\{ pick%d \}\}".*?</button>\n' % k, '', 1)
-for k, d in ((6, '0.90'), (7, '1.02'), (8, '1.14')):
+for k, d in ((4, '0.90'), (6, '1.02'), (7, '1.14'), (8, '1.26')):
     rx(r'(<button onClick="\{\{ pick%d \}\}" class="pop" style="animation-delay: )[\d.]+s' % k, lambda m: m.group(1) + d + 's', 1)
 rep("this.setLp(380 + 320 * w, 0.2)", "this.setLp(2200 + 1200 * w, 0.2)")
 rep("dk ? 0.03 : 0.7", "dk ? 0.25 : 0.7")

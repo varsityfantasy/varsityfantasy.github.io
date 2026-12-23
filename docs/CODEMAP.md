@@ -75,7 +75,7 @@ _every player in the country: San Diego plus each section loaded so far_
 secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avIds, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad, AL_TILES, areaLoad
 
 ## js/03-auth-setup.js (43 KB)
-secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, IN_APP, WEB_HOME, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admTO, admFn, admReady, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName, photoCrop, nmPhoto, phView, phNeed, phCard, phMaybe, phClose, phSave
+secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, IN_APP, NOBET, WEB_HOME, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admTO, admFn, admReady, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName, photoCrop, nmPhoto, phView, phNeed, phCard, phMaybe, phClose, phSave
 
 ## js/04-landing-tutorial-state.js (33 KB)
 _v497 (owner): after login the Players, Stats and Games pages open on the section of the team you picked_
@@ -88,9 +88,9 @@ metric, lastAgg, bestG, gamesP, pgAgg, aggR, trend, SLOTS_DRAFT, slotOk, ROSTER_
 _v294: more reasons to come back. Each has its own time so "Mark all as read" clears it until it is new again._
 ptAt, ptHour, extraNotes, meKeys, teamKeys, statSig, statSnap, rkNone, rkBy, rkLine, myRanks, _nrk, NRK_LS, natRanks, say, act, bigV, subV, scopeSel, rankSw, INJ, injOf, injTag, vtag, trTag, GAMES, OPP, fmtDate, nextWeek, _pj, oppInfo, proj, projLine, projTag, tlk, gameCard, brCur, bracketHTML, viewSchedDays, viewSched, gid, gDone, fRes, TOK0, REF_PAY, refCode, refLink, refOn, refQ, refTail, refFind, refOk, refV2, _rf, refBuild, refKids, refAmt, refBonus, REF_SPN, refHasSp, refSp, _rfo, refOther, refOtherOk, refPacks, refPayTxt, refPend, refClaim, refShare, refCard, refBanner, ADS, adDay, adOf, adLeft, adBonus, _rt, ratings
 
-## js/07-ratings-standings-brackets.js (33 KB)
+## js/07-ratings-standings-brackets.js (34 KB)
 _home team's win chance. v537 (owner): Open Division game is 50-50, Granite Hills slightly favored (55%) at Torrey Pines_
-_rg, ridgeRatings, ODDS_PIN, oddsFor, betsOf, gameMap, betResult, bank, tk, RW_PAY, rwList, rwOf, earned, tokRows, tokBoardHub, rwBonus, rwPend, rwClaim, standingsHTML, PO_DATES, PO_DEFS, buildBrackets, brBoard, playoffsHTML, BK_ON, bkWt, bkOf, bkId, bkLocked, bkTrees, _bkA, bkActual, bkScore, bkRank, bkPrizes, bkTokDue, bkFav, bkHTML, FC_SIZE, FC_DAILY, dayNo, dayOf, _fgA, fcIdx, fcGamesOf, fcSlotsOf, fcMon, fcMaxW, fcCalW, fcCur, fcWk, fcLabel, fcUnit, fcPts, fcClose, fcOpen, fcNextDay, fcStarted, fcBank, fcX, fcAllow, fcLeft, fcDoc, fcHand, fcSet, fcKeep, fcScore, fcSeason, fcRnd, fcPlays, FC_MIN_OVR, fcPool, fcDraw, _fcBusy, fcDeal
+_rg, ridgeRatings, ODDS_PIN, oddsFor, betsOf, gameMap, betResult, bank, tk, PICK_PTS, frRes, frOnly, RW_PAY, rwList, rwOf, earned, tokRows, tokBoardHub, rwBonus, rwPend, rwClaim, standingsHTML, PO_DATES, PO_DEFS, buildBrackets, brBoard, playoffsHTML, BK_ON, bkWt, bkOf, bkId, bkLocked, bkTrees, _bkA, bkActual, bkScore, bkRank, bkPrizes, bkTokDue, bkFav, bkHTML, FC_SIZE, FC_DAILY, dayNo, dayOf, _fgA, fcIdx, fcGamesOf, fcSlotsOf, fcMon, fcMaxW, fcCalW, fcCur, fcWk, fcLabel, fcUnit, fcPts, fcClose, fcOpen, fcNextDay, fcStarted, fcBank, fcX, fcAllow, fcLeft, fcDoc, fcHand, fcSet, fcKeep, fcScore, fcSeason, fcRnd, fcPlays, FC_MIN_OVR, fcPool, fcDraw, _fcBusy, fcDeal
 
 ## js/08-fantasy-cup-items.js (31 KB)
 fcLock, fcRedraw, fcViewSheet, fcAutoLock, fcClosedHTML, fcCol, fcPc, fcChip, fcLogo, fcPips, fcHTML, myPKL, pklOf, pklWeekOf, pklRec, _poSeed, pklHTML, RAR, RAR_ORD, ITEMS, PALS, BN_PATS, FR_STY, TITLES
@@ -129,13 +129,13 @@ frameOf, ballOf, eqOf, nmC, SHOP_PRICE, SHOP_SLOTS, shopToday, ptLeft, shopHTML,
 _v605 (owner): a gift's message opens first, big; the gift itself shows after the tap_
 banCheck, giftPopup, _anPop, anPopup, _ancPop, annPopup, giftSend, _lkMoreT, viewShop, viewLocker
 
-## js/18-locker-sim.js (33 KB)
+## js/18-locker-sim.js (34 KB)
 _boost chips on a locked-in pick that hasn't started_
 invUse, bxChips, activeCard, MG_ART, mgHd, mgPrz, mgBoard, n1, resCard, wkOrder, recordCard, pkWeeksHTML, picksHTML, anticipated, anticipatedHTML, SIM_RESPINS, SIM_V, SIM_SLOTS, SIM_POS, SIM_UNIT, SIM_COL, simKey, simPr, simOk, simTot, simPPG, simPool, simBest, simStart, simRespin, simFinish, simField, SIM_PO, gauss, SIM_SD, simScore, simSchools, simRun
 
-## js/19-sim-props-slips.js (31 KB)
+## js/19-sim-props-slips.js (35 KB)
 _search text and the chosen school live in UI, so a background redraw can't wipe them_
-simChamp, simSeasonHTML, simPickHTML, viewSim, ATS_PAY, atsOf, atsResult, propsOf, BBPP, PP_MK, PP_ALWAYS, PP_TOP, _erf, _phi, _pOver, _dec, _ppC, addDay, dayLab, bbWin, bbHist, bbStat, _ppFirst, propCands, propMap, _mpThrough, propActual, propResult, fmtN, bfOK, pausedHTML, ppDvOK, bfBar, abbr, SL_MAX, slipLegs, SL_BONUS, slipCalc, slMoved, SL_SHORT, slShort, slNm, slipHTML, slipGo, topCardsList
+simChamp, simSeasonHTML, simPickHTML, viewSim, ATS_PAY, atsOf, atsResult, propsOf, BBPP, PP_MK, PP_ALWAYS, PP_TOP, _erf, _phi, _pOver, _dec, _ppC, addDay, dayLab, bbWin, bbHist, bbStat, _ppFirst, propCands, propMap, _mpThrough, propActual, propResult, fmtN, bfOK, pausedHTML, ppDvOK, bfBar, abbr, SL_MAX, slipLegs, SL_BONUS, slipCalc, slMoved, SL_SHORT, slShort, slNm, frCb, slipFreeHTML, slipFreeGo, slipHTML, slipGo, topCardsList
 
 ## js/20-props-mock-draft.js (29 KB)
 _owner Dec 13: tapping a card under Top Player Card Boosts goes to that player's game and opens his lines_
@@ -200,7 +200,7 @@ dxModel, dxOwner, dxMine, dxRP, dxLeft, dxFull, dxShort, dxOpen, dxFits, _dxR, d
 ## js/32-me-account-desk.js (37 KB)
 meP, viewMeAll, viewAccount, viewMe, viewMe0, entryFields, pendHTML, csvPreviewHTML, viewDesk, lineupAction, projCard, noGameWk, endWk, twinOf, drawerHTML
 
-## js/33-player-sheet-push-gate.js (41 KB)
+## js/33-player-sheet-push-gate.js (42 KB)
 openPlayer, SHEET, sheetPush, sheetClose, closePlayer, refreshDrawer, NT_KINDS, PUSH_OFF, natPush, ntPhoneOK, isIOS, isHome, iosNeedsHome, IOS_HOME, VAPID_PUB, b64u, pushSrv, _natReg, natClean, natKeep, natTok, pushSync, pushSaved, pushOff, ntPhoneAsk, ntPhoneOn, PUSH_CATS, pushCats, quietOf, inQuiet, hr12, ptAtMs, pushLeagueSync, pushAskMaybe, ntPush, ntPrefs, ntSave, ntSettingsHTML, openNotes, closeNotes, writeSeen, seenInit, stWatchNew, maybeInitSeen, cardPreview, RKP, rkPvFill, cardBlob, ROLES, OTHER, G, shareHTML, gateHTML, manageHTML, gateSchool, updateGate, openGate, closeGate, onGateInput, gateGo, gateWithdraw, USE, useDay, useOn, useLoad, useSave, useBump, useDev, useLoadTime, useAd, useTab, DASH, admAll, dashLoad, pushMineSync
 
 ## js/34-admin-dashboard.js (41 KB)

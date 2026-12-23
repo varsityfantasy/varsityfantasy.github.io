@@ -137,7 +137,7 @@ const DUO_BOOST=25;
 function duoPct(u,id){const r=cardR(u,id);return r?(cardRoll(id,r,u)||0)+DUO_BOOST:0}
 UI.pl={};
 function parlHTML(cur,L){
-  if(!ME.uid||ME.mode==='guest')return '';
+  if(NOBET||!ME.uid||ME.mode==='guest')return '';
   const mine=parlOf(ME.uid),can=ME.mode!=='readonly'&&ME.mode!=='offline',bal=bank(ME.uid),gm=gameMap();
   const own=Object.keys(cardsOf(ME.uid)).filter(id=>id.startsWith('dc:')&&cardVers(ME.uid,id).length);
   const by={};L.forEach(x=>{(by[x.k]=by[x.k]||[]).push(x)});
@@ -160,6 +160,7 @@ function parlHTML(cur,L){
     return `<article class="gm parl-c" style="--rc:${R.c}"><div class="parl-h">${duoArt(id,r,120)}<div><b>${esc(c.full)}</b><small style="color:${R.c}">${R.n} duo · +${cardRoll(id,r)}% + ${DUO_BOOST}% duo booster on parlay winnings</small></div></div>${legRow(ks[0],0)}<div class="parl-plus" aria-hidden="true">+</div>${legRow(ks[1],1)}${foot}</article>`};
   return `<section class="card parl">${head}<p class="muted">Both players have to hit. The odds multiply, and your Duo card boosts the winnings.</p><div class="gm-grid">${ok.map(one).join('')}</div></section>`}
 async function parlGo(id){
+  if(NOBET)return;
   const u=UI.pl[id]||{},pm=propMap(),a=u.l0&&pm[u.l0.id],b=u.l1&&pm[u.l1.id];
   if(!a||!b||!u.l0.s||!u.l1.s){say('Pick Over or Under for both players.');return}
   if(gid(a.game)!==gid(b.game)||started(a.game)){say('That game has started.');return}
@@ -177,7 +178,7 @@ function rollTeamCard(t,r){const pl=secSchoolPl(t);return(!pl.length||fcRnd(100)
 /* v396 (owner): small ⓘ buttons next to game words; tap one for a one-line definition (INFO) */
 const INFO={
   pickem:['Pick ’em','Pick the winner of each game. You score for every game you call right.'],
-  ou:['Player Props (Over/Under)',()=>'Each player gets a stat line (like '+(FG_SPORT==='bb'?'18 points':'80 rushing yards')+'). Pick whether he finishes over or under it. Combine 2 or more picks into one parlay for better odds: all of them have to hit, and you wager once on the total.'],
+  ou:['Player Props (Over/Under)',()=>'Each player gets a stat line (like '+(FG_SPORT==='bb'?'18 points':'80 rushing yards')+'). Pick whether he finishes over or under it. '+(NOBET?'Every right pick scores '+PICK_PTS+' points, more with a card of that player.':'Combine 2 or more picks into one parlay for better odds: all of them have to hit, and you wager once on the total.')],
   cup:['School Cup','Your school’s weekly points from you and your classmates. Schools face off each week.'],
   redraw:['Respins','Swap one of your 5 players for a new random one, before that player’s game starts. You get a few per hand.'],
   walkout:['Epic+ walkout','Epic, Legendary and Mythical cards are revealed with a short walk-out: position, team, stats, then the player.'],

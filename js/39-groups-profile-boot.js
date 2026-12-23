@@ -69,11 +69,13 @@ async function createGroup(coll,name,stateKey){
 }
 /* owner (Dec 2026): a league with a buy-in asks once, then charges it right after you join; can't afford it = you are taken back out */
 const lgBuyAsk=g=>{const b=+(g&&g.buy)||0;if(!b||(g.members||{})[ME.uid])return Promise.resolve(true);
+  if(NOBET){say('That league uses a token pot, which the app doesn’t have. Ask for a league without one.');return Promise.resolve(false)}
   if(lgBal()<b){say(`${g.name} has a ${b.toLocaleString()}-token buy-in. You have ${lgBal().toLocaleString()}.`);return Promise.resolve(false)}
   return new Promise(res=>confirmBox('Join '+g.name+'?',`It has a <b>${b.toLocaleString()}-token</b> buy-in. The champion takes the pot. You get it back if you leave ${lgBackTxt(g)}.`,'Pay and join',()=>res(true),()=>res(false)))};
 async function lgAfterJoin(coll,id,asked){if(coll!=='groups')return;let g=S.groups[id];
   for(let i=0;i<20&&!g;i++){await new Promise(r=>setTimeout(r,150));g=S.groups[id]}
   if(!g||!(+g.buy))return;
+  if(NOBET&&asked)return;   /* already in it from the website: nothing is charged here */
   /* owner (Dec 9): nobody stays in a buy-in league without accepting it. If the code was joined before we could show the buy-in, ask now; No = leave */
   if(!asked&&!lgPaid(ME.uid,id)&&!(await lgBuyAsk(Object.assign({id},g)))){try{await leaveGroupDoc('groups',Object.assign({id},g))}catch(_){}UI.gi=null;say('You didn’t join '+g.name+'.');render();return}
   if(await lgPay(Object.assign({id},g)))return;
@@ -249,11 +251,11 @@ document.addEventListener('click',e=>{
     /* owner (Dec 2026): buy-ins come back if the league is deleted before a champion (lgd), or if you leave before the draft (r) */
     const buy=coll==='groups'?+g.buy||0:0,paid=buy&&lgPaid(ME.uid,g.id),champ=buy?(()=>{try{return lgChamp(g)}catch(_){return null}})():null,
       last=Object.keys(g.members).length<=1,back=paid&&(!lgBuyLock(g)),refAll=buy&&!champ&&lgPaid(ME.uid,g.id)&&!Object.keys(g.members).some(u=>+(lgOf(u,'lgb')[g.id]||{}).w);
-    if(a==='delGroup')confirmBox('Delete '+g.name+'?','This deletes the league for all '+Object.keys(g.members).length+' members, with its lineups, matchups and standings.'+(refAll?' Every buy-in is refunded.':'')+' It cannot be undone.','Delete league',async()=>{
+    if(a==='delGroup')confirmBox('Delete '+g.name+'?','This deletes the league for all '+Object.keys(g.members).length+' members, with its lineups, matchups and standings.'+(refAll?(NOBET?' Tokens put in on the website go back to everyone.':' Every buy-in is refunded.'):'')+' It cannot be undone.','Delete league',async()=>{
       if(refAll)try{await lgSave('lgd',g.id,NOW())}catch(_){say('That did not save. Try again.');return}
       if(await act(()=>delDoc(coll+'/'+g.id),g.name+' was deleted')){UI.gi=null;UI.fi=null}
     });
-    else confirmBox('Leave '+g.name+'?','You come off this league’s standings. You can rejoin later with the invite code.'+(paid?(back?` Your ${buy.toLocaleString()}-token buy-in comes back.`:last&&!champ?' You are the last team, so every buy-in is refunded.':' Your buy-in stays in the pot.'):''),'Leave league',async()=>{
+    else confirmBox('Leave '+g.name+'?','You come off this league’s standings. You can rejoin later with the invite code.'+(paid?NOBET?(back||(last&&!champ)?' The tokens you put in on the website come back.':' The tokens you put in on the website stay in the league.'):(back?` Your ${buy.toLocaleString()}-token buy-in comes back.`:last&&!champ?' You are the last team, so every buy-in is refunded.':' Your buy-in stays in the pot.'):''),'Leave league',async()=>{
       if(paid&&(back||(last&&!champ)))try{await lgSave(back?'lgb':'lgd',g.id,back?{r:1}:NOW())}catch(_){say('That did not save. Try again.');return}
       if(await act(()=>leaveGroupDoc(coll,g),'You left '+g.name)){UI.gi=null;UI.fi=null}
     });

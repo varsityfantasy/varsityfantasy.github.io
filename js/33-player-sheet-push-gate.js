@@ -106,13 +106,13 @@ function ntPhoneOn(){localStorage.removeItem('vs-pushed');ntPush(true);pushSync(
 /* phone alerts: one switch per kind (saved with the subscription, so the sender respects them), plus quiet hours.
    Quiet hours hold alerts back; a draft alert that is still held after 10 minutes is dropped. 'results' also picks which in-app notes show while open. */
 const PUSH_CATS=[['clock','Draft','When your draft starts and when you’re on the clock.'],['trade','Trades','A trade offer for you, and when yours is accepted.'],['waiver','Waivers','Whether your waiver claim won, after the 3am run.'],
-  ['results','Matchup results','Won or lost, when your week is final, and how your wager went.'],['lineup','Empty lineup spot','3 hours before kickoff, if a starter spot is empty.'],
+  ['results','Matchup results','Won or lost, when your week is final'+(NOBET?'.':', and how your wager went.')],['lineup','Empty lineup spot','3 hours before kickoff, if a starter spot is empty.'],
   ['league','League news','Someone joined your league before the draft.'],['chat','Chat mentions','Someone wrote @ and your name in league chat.'],
-  ['wager','Wagers','A wager offer for you, and when yours is accepted or declined.'],
+  ...(NOBET?[]:[['wager','Wagers','A wager offer for you, and when yours is accepted or declined.']]),
   ['school','Your school','Game day, final scores, big games, Player of the Week and rank changes.'],
   ['picks','Pick results','Your pick ’em and props picks once the games are final.'],
   ['cards','Cards and gifts','Outbid, card sold, card trade offers and gifts.'],['daily','Daily reminders','Your free pack, and your streak before it ends.']];
-function pushCats(){let o={};try{o=JSON.parse(localStorage.getItem('vs-pushcat')||'{}')}catch(_){}const p={};PUSH_CATS.forEach(([k])=>p[k]=o[k]!==false);return p}
+function pushCats(){let o={};try{o=JSON.parse(localStorage.getItem('vs-pushcat')||'{}')}catch(_){}const p={};PUSH_CATS.forEach(([k])=>p[k]=o[k]!==false);if(NOBET)p.wager=false;return p}
 function quietOf(){let q={};try{q=JSON.parse(localStorage.getItem('vs-quiet')||'{}')}catch(_){}return{on:q.on!==false,from:q.from==null?21:+q.from,to:q.to==null?8:+q.to}}
 function inQuiet(){const q=quietOf();if(!q.on||q.from===q.to)return false;const h=new Date().getHours();return q.from>q.to?(h>=q.from||h<q.to):(h>=q.from&&h<q.to)}
 const hr12=h=>(h%12||12)+(h<12?' AM':' PM');

@@ -78,8 +78,8 @@ function tutSteps(){
   /* v1042 (owner): the draft step is a draft room on the clock with real player cards */
   const draft=`<div class="tg-room"><div class="tg-clk"><span><b>On the clock</b><small>Round 1, pick 3</small></span><em>0:42</em></div>
     <div class="tg-cards">${P.map((x,i)=>`<div class="tg-cw${i?'':' on'}">${card(x,['l','e','r'][i]||'r',150)||`<b>${nm(x)}</b>`}<small>${ppg(x)} pts/gm</small></div>`).join('')}</div></div>`;
-  const slip=`<div class="tg-slip">${P.slice(0,2).map((x,i)=>{const l=ln(x);return `<div class="tg-leg"><span><b>${nm(x)}</b><small>${l.v} ${esc(l.k)}</small></span><span class="tg-ou"><i class="${i?'':'on'}">Over</i><i class="${i?'on':''}">Under</i></span></div>`}).join('')}<div class="tg-pay"><span>2-pick slip</span><b>${T('100')}<i aria-hidden="true">→</i>${T('340')}</b></div></div>`;
-  const earn=`<div class="tg-earn">${[['Props','Over or under on real players'],['Pick ’em','Call this week’s winners'],['Field Goal','One kick a day'],['Varsity Bowl','Win games, win tokens']].map(([n,d])=>`<div><span><b>${n}</b><small>${d}</small></span>${T('+')}</div>`).join('')}</div>`;
+  const slip=`<div class="tg-slip">${P.slice(0,2).map((x,i)=>{const l=ln(x);return `<div class="tg-leg"><span><b>${nm(x)}</b><small>${l.v} ${esc(l.k)}</small></span><span class="tg-ou"><i class="${i?'':'on'}">Over</i><i class="${i?'on':''}">Under</i></span></div>`}).join('')}${NOBET?`<div class="tg-pay"><span>Each right pick</span><b>${PICK_PTS} pts</b></div>`:`<div class="tg-pay"><span>2-pick slip</span><b>${T('100')}<i aria-hidden="true">→</i>${T('340')}</b></div>`}</div>`;
+  const earn=`<div class="tg-earn">${[...(NOBET?[]:[['Props','Over or under on real players'],['Pick ’em','Call this week’s winners']]),['Field Goal','One kick a day'],['Varsity Bowl','Win games, win tokens']].map(([n,d])=>`<div><span><b>${n}</b><small>${d}</small></span>${T('+')}</div>`).join('')}</div>`;
   const pc=P[0],ov=pc.p.key?ovrOf(pc.p.key):0;
   const packs=`<div class="tg-flow"><div class="tg-pack"><b>V</b><small>Pack</small></div><i aria-hidden="true">→</i><div class="tg-realc">${card(pc,'e',180)||`<div class="tg-card" style="--rc:${RAR.e.c}"><small>Epic</small><b>${ov||88}</b><span>${nm(pc)}</span></div>`}</div><i aria-hidden="true">→</i><div class="tg-bowl"><small>Bowl team</small><b>76<i>+4</i></b></div></div>`;
   const tabsRows=[...document.querySelectorAll('.tabs [data-tab]')].map(a=>{const sv=a.querySelector('svg'),k=a.dataset.tab;
@@ -87,9 +87,9 @@ function tutSteps(){
     return `<div class="tg-tab"><span class="tg-ti">${sv?sv.outerHTML:''}</span><b>${esc(a.textContent.trim())}</b><small>${d}</small></div>`}).join('');
   return [
     {art:draft,t:'Draft your town’s best',b:`Start a league with friends and draft real high school players. Their ${FG_SPORT==='bb'?'game':'Friday night'} stats are your points.`},
-    {art:slip,t:'Call the over or under',b:`Props: pick real players to beat their lines. Stack picks in one slip for a bigger payout.`},
-    {art:earn,t:'Tokens everywhere',b:`Every game in the <b>Play</b> tab pays tokens. Tokens have no cash value.`},
-    {art:packs,t:'Packs build your team',b:`Spend tokens on packs. Better cards make a stronger Varsity Bowl team and boost your props payouts.`},
+    {art:slip,t:'Call the over or under',b:`Props: pick real players to beat their lines. ${NOBET?`Every right pick scores ${PICK_PTS} points.`:'Stack picks in one slip for a bigger payout.'}`},
+    {art:earn,t:'Tokens everywhere',b:`${NOBET?'Games':'Every game'} in the <b>Play</b> tab ${NOBET?'pay':'pays'} tokens. Tokens have no cash value.`},
+    {art:packs,t:'Packs build your team',b:`Spend tokens on packs. Better cards make a stronger Varsity Bowl team and ${NOBET?'add points to your right picks':'boost your props payouts'}.`},
     {art:`<div class="tg-tabs">${tabsRows}</div>`,t:'Five tabs. That’s it.',b:`Shop and Locker are up top, next to your tokens.`},
     {art:`<div class="tg-inv"><b>${coin}+1,000</b><small>for every friend who joins</small></div>`,t:'Bring your friends',b:`Invite them from the <b>Me</b> tab.`+(wl?` Your Welcome pack unlocks after 5 minutes in the app.`:wp?` Your Welcome pack is waiting in the Locker.`:''),cta:'Let’s play'}];
 }

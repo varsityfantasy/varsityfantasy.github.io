@@ -18,7 +18,7 @@ function viewMe0(){
   const row=(href,act,ic,t,sub,bd)=>`<li><${href?`a href="${href}"`:`button type="button" data-act="${act}"`} class="me5-row">${ic}<span class="me5-tx"><b>${t}${bd?`<span class="me5-bd">${bd}</span>`:''}</b>${sub?`<small>${sub}</small>`:''}</span>${CHV}</${href?'a':'button'}></li>`;
   const lkN=(()=>{if(!live)return null;try{return {c:Object.keys(cardsOf(ME.uid)).reduce((n,id)=>n+cardVers(ME.uid,id).length,0)+achOwned(ME.uid).length,o:cosOwnCount(ME.uid)}}catch(_){return null}})();
   const fp=freePacks(ME.uid),wp=live&&spCan(),pkW=live?lkPacksWaiting(ME.uid):0,lkB=live?(b=>b.pk.length+b.pp.length)(lkUnseen(ME.uid)):0,pkN=(wp?1:0)+pkW;
-  const lkSub=wp?(pkW?`Your Welcome pack and ${pkW} more ${pkW===1?'pack':'packs'} to open`:'Your Welcome pack is waiting'):pkW?`${pkW} ${pkW===1?'pack':'packs'} to open`:lkB?`${lkB} ${lkB===1?'bet has':'bets have'} a result`
+  const lkSub=wp?(pkW?`Your Welcome pack and ${pkW} more ${pkW===1?'pack':'packs'} to open`:'Your Welcome pack is waiting'):pkW?`${pkW} ${pkW===1?'pack':'packs'} to open`:lkB?`${lkB} ${NOBET?(lkB===1?'pick has':'picks have'):lkB===1?'bet has':'bets have'} a result`
       :lkN&&(lkN.c||lkN.o)?`${lkN.c.toLocaleString()} ${lkN.c===1?'card':'cards'}, ${lkN.o} ${lkN.o===1?'cosmetic':'cosmetics'}`:'Your cards and gear';
   const lks=`<ul class="me5-gl me5-ls">${row('#locker','','<span class="me5-fan" aria-hidden="true"><i></i><i></i><i></i></span>','Locker',lkSub,
       pkN?`${pkN} ${pkN===1?'pack':'packs'}`:lkB?`${lkB} new`:'')}

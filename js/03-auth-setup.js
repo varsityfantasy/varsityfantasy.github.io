@@ -62,6 +62,9 @@ const NEEDS_SERVER=true;
 const SB_URL='https://urdkamhsdjhzhrjwzyoq.supabase.co',SB_KEY='sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb';
 /* links people send must open the website: inside the iPhone/Android app the page's own address is capacitor://localhost, which opens nowhere else */
 const IN_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&location.hostname==='localhost';
+/* owner (Dec 23, 2026): the iPhone/Android app has no token betting. Picks there cost nothing and a right one scores PICK_PTS points
+   (record: stake 0, fr 1); no parlays, wagers, stakes or league buy-ins. The website keeps all of them. Fixed in the build: never switch this on remotely. */
+const NOBET=IN_APP;
 const WEB_HOME=IN_APP?'https://varsityfantasy.com/':location.origin+'/';
 const SITE_URL=IN_APP?WEB_HOME+(/basketball/.test(location.pathname)?'basketball.html':''):location.origin+location.pathname;
 let SB=null;

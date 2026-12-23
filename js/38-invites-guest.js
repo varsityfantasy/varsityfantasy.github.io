@@ -37,7 +37,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.t2a&&document.qu
 /* league invite as a text message: opens Messages with the invite written; on a computer the message is copied instead */
 function invText(g){const bb=typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb',st=draftInfo(g).status;
   const when=st==='pending'?' Get in before the draft starts.':st==='live'?' The draft is live right now!':'';
-  const buy=+g.buy?` Buy-in: ${(+g.buy).toLocaleString()} tokens, winner takes the pot.`:'';
+  const buy=+g.buy&&!NOBET?` Buy-in: ${(+g.buy).toLocaleString()} tokens, winner takes the pot.`:'';
   return `Join my ${bb?'basketball':'football'} league "${g.name}" on Varsity ${bb?'🏀':'🏈'}${when}${buy}\n\nTap to join: ${SITE_URL}${refQ()}#join=${g.code}${refTail()}`}
 /* open the Messages app with the text written (phones, iPads and Macs); only Windows/Linux copy it instead */
 function smsOpen(m,cp){if(/iPhone|iPad|iPod|Android|Macintosh|Mac OS X/i.test(navigator.userAgent)){location.href='sms:?&body='+encodeURIComponent(m);return}copyText(m,cp||'Invite message copied. Paste it into a text.')}
@@ -222,10 +222,10 @@ document.addEventListener('click',async e=>{
   else if(a==='plLine'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{};u['l'+t.dataset.i]={id:t.dataset.id,s:''};render(true)}
   else if(a==='plSide'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{},k='l'+t.dataset.i;u[k]=(u[k]&&u[k].id===t.dataset.id&&u[k].s===t.dataset.s)?{id:t.dataset.id,s:''}:{id:t.dataset.id,s:t.dataset.s};render(true)}
   else if(a==='plStake'){const d=t.dataset.d;UI.pl[d]=Object.assign({},UI.pl[d],{stake:+t.dataset.v});render(true)}
-  else if(a==='plGo'){if(needJoin('make a parlay'))return;await parlGo(t.dataset.d)}
+  else if(a==='plGo'){if(NOBET||needJoin('make a parlay'))return;await parlGo(t.dataset.d)}
   else if(a==='slLeg'){const id=t.dataset.id,L=UI.sl.legs,pm=propMap(),x=pm[id],fy=(document.querySelector('.ppf-c')||{}).scrollTop;
     if(L[id]===t.dataset.s)delete L[id];
-    else{if(!x)return;if(!L[id]&&Object.keys(L).length>=SL_MAX){say('A parlay can have up to '+SL_MAX+' picks.');return}
+    else{if(!x)return;if(!L[id]&&Object.keys(L).length>=SL_MAX){say(NOBET?'You can lock in up to '+SL_MAX+' picks at a time.':'A parlay can have up to '+SL_MAX+' picks.');return}
       Object.keys(L).forEach(o=>{if(o!==id&&pm[o]&&pm[o].k===x.k)delete L[o]});L[id]=t.dataset.s;(UI.sl.ln=UI.sl.ln||{})[id]=x.line}
     render(true);const fc=document.querySelector('.ppf-c');if(fc&&fy)fc.scrollTop=fy}
   else if(a==='tcGo'){tcGo(t.dataset.id)}
@@ -235,7 +235,7 @@ document.addEventListener('click',async e=>{
   else if(a==='slStake'){UI.sl.stake=+t.dataset.v;render(true)}
   else if(a==='slClear'){UI.sl.legs={};UI.slOpen=false;render(true)}
   else if(a==='slOpen'){UI.slOpen=!UI.slOpen;render(true)}
-  else if(a==='slGo'){if(needJoin('make a parlay'))return;await slipGo()}
+  else if(a==='slGo'){if(needJoin(NOBET?'make a pick':'make a parlay'))return;await slipGo()}
   else if(a==='mkSet'){const f=t.dataset.f;UI.mk.set[f]=f==='level'?t.dataset.v:+t.dataset.v;render()}
   else if(a==='mkSolo'||a==='mkAgain'){const S0=a==='mkAgain'?UI.mk.loc:UI.mk.set,n=S0.size,teams=[mkMe(),...Array.from({length:n-1},(_,i)=>'ai'+(i+1))];
     for(let i=teams.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[teams[i],teams[j]]=[teams[j],teams[i]]}
@@ -261,6 +261,7 @@ document.addEventListener('click',async e=>{
   else if(a==='pkClear'){UI.pk={};render()}
   else if(a==='pkAll'){const today=TODAY(),gm=gameMap(),cur=betsOf(ME.uid),nb={...cur};let n=0,need=0,sum=0,old0=0;
     Object.entries(UI.pk).forEach(([id,u])=>{const g=gm[id],old=cur[id];if(!g||!u||!u.s||started(g)||gDone(g))return;
+      if(NOBET){if(old)return;const fcb=cardPct(ME.uid,'tc:'+(u.s==='h'?g.h:g.a));n++;nb[id]={s:u.s,stake:0,fr:1,odds:1,w:g.w,at:NOW(),...(fcb?{cb:fcb}:{})};return}
       const stake=Math.floor(u.stake||(old&&old.stake)||5);if(stake<1)return;need+=stake-(old?+old.stake:0);n++;sum+=stake;old0+=old?+old.stake:0;const cb=cardPct(ME.uid,'tc:'+(u.s==='h'?g.h:g.a));nb[id]={s:u.s,stake,odds:oddsFor(g)[u.s],w:g.w,at:NOW(),...(old&&old.bx?{bx:old.bx}:{}),...(cb?{cb}:{})}});
     if(!n){say('Pick a team first.');return}
     if(need>bank(ME.uid)){say('Not enough tokens for all of those. Lower some wagers.');return}
@@ -296,7 +297,7 @@ document.addEventListener('click',async e=>{
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},inv,{eq})});if(!t.closest('.pko'))render();upsert('picks/'+ME.uid,{inv:{eq}}).catch(()=>{S.picks[ME.uid]=prevPk;say('That did not save.');try{render()}catch(_){}})}
   else if(a==='bxSet'){const kind=t.dataset.kind,id=t.dataset.id,f=t.dataset.f,coll=kind==='pp'?'props':'bets',cur=kind==='pp'?propsOf(ME.uid):betsOf(ME.uid),b=cur[id];if(!b)return;
     const gm=gameMap();if(kind==='pk'&&gm[id]&&started(gm[id])){say('That game has started.');return}if(kind==='pp'&&propMap()[id]&&started(propMap()[id].game)){say('That game has started.');return}
-    const nx=b.bx===f?null:f;if(nx&&invLeft(ME.uid,nx==='b'?'t_boost':'t_insure')<1){say('You don’t have one of those. Open packs in the Locker.');return}
+    const nx=b.bx===f?null:f;if(nx==='i'&&(NOBET||b.fr))return;if(nx&&invLeft(ME.uid,nx==='b'?'t_boost':'t_insure')<1){say('You don’t have one of those. Open packs in the Locker.');return}
     const d=S.picks[ME.uid]=Object.assign({},S.picks[ME.uid]);d[coll]=Object.assign({},d[coll],{[id]:Object.assign({},b,{bx:nx||undefined})});render();
     await act(()=>upsert('picks/'+ME.uid,{[coll]:{[id]:{bx:nx}}}),nx?(nx==='b'?'+25% boost on':'Insurance on'):'Boost removed')}
   else if(a==='fgAdTry'){if(fgAdUsed())return;adPlay(()=>{fgAdTry();render()},1)}

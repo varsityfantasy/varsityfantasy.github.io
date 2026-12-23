@@ -35,7 +35,7 @@ function packShow1(P,got,first){
   for(const [gi,g] of (got||[]).entries()){if(!g.card||!OR.includes(g.r))continue;let key='',pct=0;
     if(g.card.startsWith('pc:'))key=g.card.slice(3);else if(g.card.startsWith('ac:')){const a=achInfo(g.card);key=a&&a.key;pct=a&&a.pct}
     /* v408 (owner): Duo cards and team cards get the walkout too, so every Epic or better card is a walkout */
-    if(g.card.startsWith('dc:')){const c=duoInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.full,school:c.school,pos:[c.a,c.b].map(q=>q.key?posOf(q):'').filter(Boolean).join(' + ')||'DUO',k1:'Duo',kind:'duo',on:'on parlays',art:duoArt(g.card,g.r,170),duo:[c.a,c.b]},pct:cardRoll(g.card,g.r)});continue}
+    if(g.card.startsWith('dc:')){const c=duoInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.full,school:c.school,pos:[c.a,c.b].map(q=>q.key?posOf(q):'').filter(Boolean).join(' + ')||'DUO',k1:'Duo',kind:'duo',on:NOBET?'on picks on either player':'on parlays',art:duoArt(g.card,g.r,170),duo:[c.a,c.b]},pct:cardRoll(g.card,g.r)});continue}
     if(g.card.startsWith('sc:')){const c=cardInfo(g.card),S=SPEC[c.spc];wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school,pos:S.n.toUpperCase(),k1:S.n,kind:'special',st:c.spc,on:S.w.toLowerCase(),art:cardArt(g.card,g.r,170)},pct:S.pc[g.r]});continue}
     if(g.card.startsWith('tc:')){const c=cardInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school||c.name,pos:'TEAM',k1:'Card',kind:'team',on:'on Pick ’em picks',art:cardArt(g.card,g.r,124)},pct:cardRoll(g.card,g.r)});continue}
     const p=key&&pByKey(key);if(p)wk.push({gi,p,r:g.r,dup:g.dup,pct,k:P.n,card:g.card})}
@@ -64,7 +64,7 @@ function packShow0(P,got,wk){
       const top=pool.filter(x=>x.slot===me.slot).sort((x,y)=>y.o-x.o||(fresh.has(x.key)?1:0)-(fresh.has(y.key)?1:0)).slice(0,VB_NEED[me.slot]);
       if(top.some(x=>x.key===g.card))upg.add(g.card)}}catch(_){}
   const face=g=>{const R=RAR[g.r];if(g.card){const c=cardInfo(g.card);
-      return `${cardArt(g.card,g.r,c.ach?66:c.duo?84:58)}${c.duo?'':`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${c.ach?esc(c.line):(c.duo?R.n+' duo':c.spc?R.n+' '+SPEC[c.spc].n:R.n+' '+(c.team?'team':'player')+' card')}</small><em>${g.dup?`Duplicate · +${R.dup} tokens${c.spc||c.duo||c.ach?'':' · copy kept'}`:c.spc?`${spcLine(c.spc,g.r)} · ${SPEC[c.spc].w}`:`+${c.ach?c.pct:c.duo?cardRoll(g.card,g.r):cardRoll(g.card,g.r)}% on ${c.duo?'parlays':c.team?'Pick ’em picks':'his props'}`}</em>`}
+      return `${cardArt(g.card,g.r,c.ach?66:c.duo?84:58)}${c.duo?'':`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${c.ach?esc(c.line):(c.duo?R.n+' duo':c.spc?R.n+' '+SPEC[c.spc].n:R.n+' '+(c.team?'team':'player')+' card')}</small><em>${g.dup?`Duplicate · +${R.dup} tokens${c.spc||c.duo||c.ach?'':' · copy kept'}`:c.spc?`${spcLine(c.spc,g.r)} · ${SPEC[c.spc].w}`:`+${c.ach?c.pct:c.duo?cardRoll(g.card,g.r):cardRoll(g.card,g.r)}% on ${c.duo?(NOBET?'either player’s picks':'parlays'):c.team?'Pick ’em picks':'his props'}`}</em>`}
     const x=ITEM[g.id];
     return `${itemArt(g.id,54)}<b>${esc(x.n)}</b><small style="color:${R.c}">${R.n}</small>${g.dup?`<em>Duplicate · +${R.dup} tokens</em>`:''}${isCos(g.id)?`<button class="btn sm pko-eq" type="button" data-act="lkEq" data-k="${x.k}" data-v="${g.id}">Equip</button>`:''}`};
   /* Dec 13: the sealed pack is the same wrapper art as the Shop and Locker (lkArt); the lid is a second copy clipped to its strip */

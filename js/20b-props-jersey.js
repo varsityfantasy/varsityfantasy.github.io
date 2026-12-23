@@ -105,10 +105,10 @@ function ppSpark(h,line){const mx=Math.max(line,...h.map(y=>y.v))||1;
   return `<div class="pp-sk" aria-hidden="true"><i class="pp-sl" style="bottom:${(line/mx*34).toFixed(1)}px"></i>${h.map(y=>`<b class="${y.v>line?'':'lo'}" style="height:${Math.max(3,y.v/mx*34).toFixed(1)}px"></b>`).join('')}</div>`}
 const ppAvg=h=>h.length?fmtN(h.reduce((a,y)=>a+y.v,0)/h.length):'–';
 function ppOU(x,big){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id]||(b&&b.s)||'',can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',off=started(x.game)||!!b||!can;
-  const bt=(sd,t,od)=>`<button class="pp-ou${side===sd?' on':''}${b&&b.s===sd?' saved':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}"${off?' disabled':''} aria-label="${t} ${fmtN(x.line)}, ${od.toFixed(2)} times"><i>${ppArr(sd==='o'?PP_UP:PP_DN)}</i><b>${t}</b><span>${od.toFixed(2)}x</span></button>`;
+  const bt=(sd,t,od)=>`<button class="pp-ou${side===sd?' on':''}${b&&b.s===sd?' saved':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}"${off?' disabled':''} aria-label="${t} ${fmtN(x.line)}${NOBET?'':', '+od.toFixed(2)+' times'}"><i>${ppArr(sd==='o'?PP_UP:PP_DN)}</i><b>${t}</b>${NOBET?'':`<span>${od.toFixed(2)}x</span>`}</button>`;
   return `<div class="pp-ous${big?' big':''}">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>`}
 function ppNote(x){const b=propsOf(ME.uid||'')[x.id];
-  if(!ME.uid||ME.mode==='guest')return'';if(b)return`<p class="pp-nt">${started(x.game)?'Locked in':'Your pick'}: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)}</p>`;
+  if(!ME.uid||ME.mode==='guest')return'';if(b)return`<p class="pp-nt">${started(x.game)?'Locked in':'Your pick'}: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)}${b.fr?` for ${frPts(b)} points`:NOBET?'':` for ${tk(b.stake)}`}</p>`;
   if(started(x.game))return'<p class="pp-nt">Closed for this game</p>';return''}
 /* faint team letters behind the name: initials of a two-word school (LC), else its first three letters (BIS) */
 /* owner Dec 13: show both teams like 'CHS @ HHS' (away @ home), the player's own team brighter */
@@ -133,7 +133,7 @@ function ppFullHTML(k){const pm=propMap(),L=Object.values(pm).filter(x=>x.k===k)
   L.sort((a,b)=>Object.keys(PP_MK).indexOf(a.m)-Object.keys(PP_MK).indexOf(b.m));
   const rows=L.map(x=>{const h=ppHist(x),open=(UI.ppDet||{})[x.id],b=mine[x.id];
     return `<div class="ppr${x===x0?' on':''}${open?' open':''}"><div class="ppr-r"><button class="ppr-g" type="button" data-act="ppDet" data-id="${esc(x.id)}" aria-expanded="${!!open}" aria-label="${esc(PP_MK[x.m].l)}: game by game">${ppSpark(h,x.line)}<small>Avg ${ppAvg(h)}</small></button>
-     <div class="ppr-m"><b>${fmtN(x.line)}</b><span>${esc(PP_MK[x.m].l)}</span></div>${ppOU(x,1)}</div>${ppNote(x)}${b&&!started(x.game)?bxChips('pp',x.id,b):b&&b.bx?`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`:''}${open?ppDetail(x,h):''}</div>`}).join('');
+     <div class="ppr-m"><b>${fmtN(x.line)}</b><span>${esc(PP_MK[x.m].l)}</span></div>${ppOU(x,1)}</div>${ppNote(x)}${b&&!started(x.game)?bxChips('pp',x.id,b):b&&b.bx&&(!NOBET||b.fr)?`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`:''}${open?ppDetail(x,h):''}</div>`}).join('');
   return `<div class="ppf" role="dialog" aria-modal="true" aria-label="${esc(x0.name)} lines"><div class="ppf-c" style="--c:${col[0]}">
    <button class="ppf-x" type="button" data-act="ppFull" data-k="" aria-label="Close"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
    <button class="ppf-hd" type="button" data-act="player" data-id="${esc(k)}" aria-label="${esc(x0.name)}, open player profile">${ppJerImg(x0.school,p.jn,'ppf-j',x0.game)}<b>${esc(x0.name)}</b><span><em>${esc(x0.pos)}</em> · ${ppMu(x0)} · ${esc(ppGT(x0.game))}</span></button>

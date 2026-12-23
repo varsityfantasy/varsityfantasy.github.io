@@ -160,7 +160,7 @@ function cardRoll(id,r,u){const b=BOOST_N[r];if(!b)return 0;
   const q=(u||(typeof ME!=='undefined'&&ME&&ME.uid)||'')+'|'+id,H=k=>{let h=2166136261^k;for(let i=0;i<q.length;i++)h=Math.imul(h^q.charCodeAt(i),16777619)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)/4294967296};
   return Math.round(b[0]+(b[1]-b[0])*(H(1)+H(2))/2)}
 /* v910 (owner): the first time a card % shows, one short line says what it is. The % is saved on your pick/prop when you lock it in and raises the TOKENS you win if that pick wins (cardPct / .cb); it is not fantasy points. */
-const PCT_NOTE='<b>These cards are your Varsity Bowl team.</b> Open Varsity Bowl › My Team and your best players start automatically. The % is a bonus on your token winnings (not points) when a pick or prop on this player or team wins.';
+const PCT_NOTE='<b>These cards are your Varsity Bowl team.</b> Open Varsity Bowl › My Team and your best players start automatically. '+(NOBET?'The % is extra points when your pick on this player or team is right.':'The % is a bonus on your token winnings (not points) when a pick or prop on this player or team wins.');
 let _pnSess=0;const pctNew=()=>{try{return !localStorage.getItem('v_pctnote')&&!_pnSess}catch(_){return false}},pctMark=()=>{_pnSess=1;try{localStorage.setItem('v_pctnote','1')}catch(_){}};
 let _cp=null;
 /* owner (Dec 9): every player in the app has a card, and packs only pull players (and teams) from the user's own section:
@@ -254,7 +254,7 @@ const cardPct=(u,id,ctx)=>{const r=cardR(u,id),sc=id.startsWith('tc:')?id.slice(
    Arcade pays tokens per daily-challenge day you played. */
 const SPC_R=['e','l','m','x'];
 const SPEC={
-  playbook:{n:'Playbook',c:'#4C8DFF',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'IN PARLAYS',w:'Parlays that have him',d:'Drawn up for parlays. Extra boost on every parlay that has him in it.'},
+  playbook:{n:'Playbook',c:'#4C8DFF',pc:{e:10,l:15,m:20,x:25},u:'%',...(NOBET?{tag:'HIS PICKS',w:'Your picks on him',d:'Drawn up for him. Extra boost on every pick you make on him.'}:{tag:'IN PARLAYS',w:'Parlays that have him',d:'Drawn up for parlays. Extra boost on every parlay that has him in it.'})},
   signature:{n:'Signature',c:'#FFC23D',pc:{e:5,l:8,m:12,x:15},u:'%',tag:'HIS PROPS',w:'His props, always on',d:'Signed and certified. A little extra on every prop of his, always on.'},
   headline:{n:'Headline',c:'#E8322E',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'OVER PICKS',w:'Your Over picks on him',d:'Front page. Extra boost on your Over picks on him.'},
   rivalry:{n:'Rivalry',c:'#FF2E88',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'ROAD GAMES',w:'His props in road games',d:'Main event. Extra boost on his props when his team is on the road.'},

@@ -218,8 +218,30 @@ const slMoved=l=>BBPP&&UI.sl.ln&&UI.sl.ln[l.x.id]!=null&&UI.sl.ln[l.x.id]!==l.x.
 const SL_SHORT={Points:'PTS',Rebounds:'REB',Assists:'AST',Steals:'STL',Blocks:'BLK','Points + rebounds + assists':'P+R+A','3-pointers made':'3PM','Passing yards':'PASS YDS','Passing TDs':'PASS TD','Interceptions thrown':'INT','Rushing yards':'RUSH YDS',Receptions:'REC','Receiving yards':'REC YDS','Rushing + receiving TDs':'RUSH+REC TD'};
 const slShort=m=>{const l=(PP_MK[m]||{l:m}).l;return SL_SHORT[l]||String(l).toUpperCase()};
 const slNm=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):w[0]||''};
+/* the phone app: every pick on the slip is its own free pick for points; a card boost adds points (a Duo card counts for either of its players) */
+const frCb=l=>{if(!ME.uid)return 0;let d=0;for(const id of Object.keys(cardsOf(ME.uid)))if(id.startsWith('dc:')&&duoKeys(id).includes(l.x.k)&&cardR(ME.uid,id))d=Math.max(d,duoPct(ME.uid,id));
+  return Math.min(500,cardPct(ME.uid,'pc:'+l.x.k,{s:l.s,game:l.x.game,parl:1})+d)};
+function slipFreeHTML(legs){
+  const n=legs.length,N=n+(n===1?' pick':' picks'),pts=l=>frPts({cb:frCb(l)}),tot=legs.reduce((t,l)=>t+pts(l),0),jer=(l,cls)=>ppJerImg(l.x.school,(pByKey(l.x.k)||{}).jn,cls,l.x.game);
+  if(!UI.slOpen)return `<button type="button" class="slb" data-act="slOpen" aria-label="Open your picks: ${N}"><span class="slb-av">${legs.slice(0,3).map(l=>`<i>${jer(l,'slb-j')}</i>`).join('')}</span><span class="slb-t"><b>${N}</b><small>Up to <em>${tot} points</em></small></span><span class="slb-v">View</span></button>`;
+  const seg=(l,sd)=>`<button class="slf-o${l.s===sd?' on':''}" data-act="slLeg" data-id="${esc(l.x.id)}" data-s="${sd}" aria-pressed="${l.s===sd}" aria-label="${sd==='o'?'Over':'Under'} ${fmtN(l.x.line)}${l.s===sd?' (tap to remove)':''}">${ppArr(sd==='o'?PP_UP:PP_DN)}${sd==='o'?'Over':'Under'}</button>`;
+  const row=l=>`<div class="slf-leg"><span class="slf-av">${jer(l,'slf-j')}</span><div class="slf-nm"><b>${esc(slNm(l.x.name))}</b><small><em>${esc(l.x.pos)}</em> · ${ppMu(l.x)} · ${pts(l)} pts</small>${slMoved(l)?`<small class="pp-mv">Line moved from ${fmtN(UI.sl.ln[l.x.id])} to ${fmtN(l.x.line)}</small>`:''}</div><div class="slf-r"><div class="slf-ln"><b>${fmtN(l.x.line)}</b> ${esc(slShort(l.x.m))}</div><div class="slf-seg">${seg(l,'o')}${seg(l,'u')}</div></div></div>`;
+  return `<div class="slf sl-bar" role="dialog" aria-modal="true" aria-label="Your picks"><div class="slf-c">
+   <button type="button" class="slf-grab" data-act="slOpen" aria-label="Close"><i></i></button>
+   <div class="slf-h"><h3>Your picks</h3><button type="button" class="slf-clr" data-act="slClear">Clear</button></div>
+   <div class="slf-s">Picks <span>each one scores by itself</span></div>${legs.map(row).join('')}
+   <p class="slf-tip">A right pick scores ${PICK_PTS} points, plus any card boost. A pick is final once you lock it in.</p>
+   <div class="slf-go"><button class="btn slf-lock" data-act="slGo">Lock in ${n===1?'pick':n+' picks'}</button></div></div></div>`;
+}
+async function slipFreeGo(legs){
+  const cur=propsOf(ME.uid),nw={};for(const l of legs){if(cur[l.x.id])continue;const cb=frCb(l);nw[l.x.id]={k:l.x.k,m:l.x.m,w:l.x.w,g:l.x.g,s:l.s,stake:0,fr:1,line:l.x.line,odds:1,at:NOW(),...(cb?{cb}:{})}}
+  const n=Object.keys(nw).length;if(!n){say('You already picked that line.');return}
+  S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{props:Object.assign({},cur,nw)});
+  if(await act(()=>upsert('picks/'+ME.uid,{props:nw}),n===1?'Pick locked in':n+' picks locked in')){UI.sl={legs:{},stake:UI.sl.stake};UI.slOpen=false}else S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{props:cur});
+  render()}
 function slipHTML(bal){
   const legs=slipLegs();if(!legs.length){UI.slOpen=false;return ''}
+  if(NOBET)return slipFreeHTML(legs);
   const c=slipCalc(legs),max=Math.floor(bal),stake=Math.max(0,Math.min(Math.floor(UI.sl.stake||0),max)),ok=stake>=1,one=legs.length===1,N=legs.length+(one?' pick':' picks');
   const jer=(l,cls)=>ppJerImg(l.x.school,(pByKey(l.x.k)||{}).jn,cls,l.x.game);
   if(!UI.slOpen)return `<button type="button" class="slb" data-act="slOpen" aria-label="Open your ${one?'pick':'parlay'}: ${N}"><span class="slb-av">${legs.slice(0,3).map(l=>`<i>${jer(l,'slb-j')}</i>`).join('')}</span><span class="slb-t"><b>${N}</b><small>${ok?`${stake.toLocaleString()} tokens to win <em>${Math.round(c.win(stake)).toLocaleString()}</em>`:`${c.odds.toFixed(2)}x payout`}</small></span><span class="slb-v">View</span></button>`;
@@ -241,6 +263,7 @@ function slipHTML(bal){
 async function slipGo(){
   const legs=slipLegs();
   if(!legs.length){say('Pick Over or Under first.');return}
+  if(NOBET){await slipFreeGo(legs);return}
   if(legs.length>SL_MAX){say('A parlay can have up to '+SL_MAX+' picks.');return}
   if(new Set(legs.map(l=>l.x.k)).size!==legs.length){say('Pick each player only once.');return}
   const bal=bank(ME.uid),stake=Math.floor(Math.min(UI.sl.stake||0,bal));
@@ -261,7 +284,7 @@ function topCardsList(){const u=ME.uid,m=cardsOf(u),out=[],ro={x:-1,m:0,l:1,e:2,
     if(id.startsWith('ac:')){return;if(!m[id].x)return;const a=achParse(id);if(!a)return;out.push({id,r:'x',v:ACH[a.t].pct,t:'+'+ACH[a.t].pct+'%',w:'on his props · '+ACH[a.t].n+' Immortal'});return}
     const r=cardR(u,id);if(!r)return;
     if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st];if(!S)return;out.push({id,r,v:S.pc[r]||0,t:spcLine(st,r),w:S.n+' · '+S.w.charAt(0).toLowerCase()+S.w.slice(1)})}
-    else if(id.startsWith('dc:'))out.push({id,r,v:(cardRoll(id,r)||0)+DUO_BOOST,t:'+'+((cardRoll(id,r)||0)+DUO_BOOST)+'%',w:'on parlays with both players (incl. +'+DUO_BOOST+'% duo booster)'});
+    else if(id.startsWith('dc:'))out.push({id,r,v:(cardRoll(id,r)||0)+DUO_BOOST,t:'+'+((cardRoll(id,r)||0)+DUO_BOOST)+'%',w:NOBET?'on picks on either player (incl. +'+DUO_BOOST+'% duo booster)':'on parlays with both players (incl. +'+DUO_BOOST+'% duo booster)'});
     else if(id.startsWith('tc:'))out.push({id,r,v:cardRoll(id,r,u)||0,t:'+'+(cardRoll(id,r,u)||0)+'%',w:'on Pick ’em picks on his team'});
     else if(id.startsWith('pc:'))out.push({id,r,v:cardRoll(id,r,u)||0,t:'+'+(cardRoll(id,r,u)||0)+'%',w:'on his props'})});
   return out.sort((a,b)=>b.v-a.v||(ro[a.r]??-1)-(ro[b.r]??-1)||cardInfo(a.id).name.localeCompare(cardInfo(b.id).name))}

@@ -77,7 +77,7 @@ const lgBal=()=>Math.max(0,Math.floor(bank(ME.uid)));
 function lgSave(k,id,x){const me=S.picks[ME.uid]||{},old=(me[k]||{})[id];S.picks[ME.uid]=Object.assign({},me,{[k]:Object.assign({},me[k]||{},{[id]:x&&typeof x==='object'?Object.assign({},old&&typeof old==='object'?old:{},x):x})});_lgV++;
   return upsert('picks/'+ME.uid,{[k]:{[id]:x}})}
 /* pay a league's buy-in (once: an unrefunded stake is never charged again) */
-async function lgPay(g){const buy=LG_BUYS.includes(+g.buy)?+g.buy||0:0;if(!buy||!lgCan())return true;if(lgPaid(ME.uid,g.id))return true;
+async function lgPay(g){const buy=LG_BUYS.includes(+g.buy)?+g.buy||0:0;if(!buy||!lgCan())return true;if(NOBET)return lgPaid(ME.uid,g.id);if(lgPaid(ME.uid,g.id))return true;
   if(lgBal()<buy)return false;
   try{await lgSave('lgb',g.id,{a:buy,t:NOW(),o:g.ownerId||'',r:0})}catch(_){return false}return true}
 /* runs on every data change: commissioner rewards, buy-ins still owed, the champion's pot, finished wagers */
@@ -90,21 +90,21 @@ function lgClaim(){
     const nw=Object.keys(g.members).filter(u=>u!==me&&!(lgr[g.id]||{})[u]);if(nw.length){sig.push('r'+g.id+nw.join());jobs.push(['lgr',g.id,Object.fromEntries(nw.map(u=>[u,NOW()])),`+${LG_REW*nw.length} tokens · ${nw.length===1?nm(nw[0])+' joined':nw.length+' friends joined'} ${g.name}`])}}
   for(const g of Object.values(S.groups||{})){if(!g||!g.id||!g.members||!g.members[me]||!(+g.buy))continue;
     const e=lgOf(me,'lgb')[g.id];
-    const fee=lgBuy(g);if(fee&&!lgPaid(me,g.id)&&!(e&&+e.w)&&lgBal()>=fee){sig.push('b'+g.id);jobs.push(['lgb',g.id,{a:fee,t:NOW(),o:g.ownerId||'',r:0},`Buy-in paid · ${fee.toLocaleString()} tokens · ${g.name}`])}
+    const fee=NOBET?0:lgBuy(g);if(fee&&!lgPaid(me,g.id)&&!(e&&+e.w)&&lgBal()>=fee){sig.push('b'+g.id);jobs.push(['lgb',g.id,{a:fee,t:NOW(),o:g.ownerId||'',r:0},`Buy-in paid · ${fee.toLocaleString()} tokens · ${g.name}`])}
     let ch=null;try{ch=lgChamp(g)}catch(_){}
-    if(ch===me&&!(e&&+e.w)){const pot=lgPot(g.id);if(pot>0){sig.push('w'+g.id);jobs.push(['lgb',g.id,{w:pot,wt:NOW()},`You won ${g.name} · +${pot.toLocaleString()} tokens`])}}}
+    if(ch===me&&!(e&&+e.w)){const pot=lgPot(g.id);if(pot>0){sig.push('w'+g.id);jobs.push(['lgb',g.id,{w:pot,wt:NOW()},NOBET?`You won ${g.name}`:`You won ${g.name} · +${pot.toLocaleString()} tokens`])}}}
   for(const k of Object.keys(lgOf(me,'lgw'))){let x=null;try{x=wgState(me,k)}catch(_){}
-    if(x&&x.fin){sig.push('g'+k);jobs.push(['lgw',k,{r:x.net},x.net>0?`Wager won vs ${nm(x.o)} · +${x.a} tokens`:x.net<0?`Wager lost vs ${nm(x.o)} · -${x.a} tokens`:`Wager tied vs ${nm(x.o)} · stakes returned`])}}
+    if(x&&x.fin){sig.push('g'+k);jobs.push(['lgw',k,{r:x.net},NOBET?'':x.net>0?`Wager won vs ${nm(x.o)} · +${x.a} tokens`:x.net<0?`Wager lost vs ${nm(x.o)} · -${x.a} tokens`:`Wager tied vs ${nm(x.o)} · stakes returned`])}}
   const s=sig.join(';');if(!s||s===lgPend)return;lgPend=s;
-  (async()=>{const msg=[];for(const [k,id,x,m] of jobs){try{await lgSave(k,id,x);msg.push(m)}catch(_){lgPend=''}}
+  (async()=>{const msg=[];for(const [k,id,x,m] of jobs){try{await lgSave(k,id,x);if(m)msg.push(m)}catch(_){lgPend=''}}
     if(msg.length){say(msg.length===1?msg[0]:msg.join(' · '));render(true)}})()}
 /* the pot strip on the league page */
-function lgPotHTML(g){const buy=+g.buy||0;if(!buy)return '';
+function lgPotHTML(g){const buy=+g.buy||0;if(!buy||NOBET)return '';
   const pot=lgPot(g.id),e=lgOf(ME.uid,'lgb')[g.id],won=Object.keys(g.members||{}).find(u=>+(lgOf(u,'lgb')[g.id]||{}).w);
   const sub=won?`${nmC(won,esc(won===ME.uid?'You':nm(won)))} won the pot`:lgPaid(ME.uid,g.id)?(lgBuyLock(g)?'You’re in. The champion takes it all.':`You’re in. Leave ${lgBackTxt(g)} to get it back.`):g.members&&g.members[ME.uid]?`You owe the ${buy.toLocaleString()}-token buy-in`:'';
   return `<section class="lgt-pot"><div><small>Pot</small><b>${(won?+(lgOf(won,'lgb')[g.id]||{}).w:pot).toLocaleString()}</b><span>tokens</span></div><p><b>${buy.toLocaleString()} buy-in · winner take all</b>${sub?`<small>${sub}</small>`:''}</p></section>`}
 /* the wager card on the Matchup tab (this week, against this week's opponent) */
-function wgCardHTML(g){if(!lgCan()||!g.members[ME.uid])return '';
+function wgCardHTML(g){if(NOBET||!lgCan()||!g.members[ME.uid])return '';
   const cw=CURW(),pr=lgPairs(g,cw).find(p=>p.includes(ME.uid)),opp=pr?(pr[0]===ME.uid?pr[1]:pr[0]):null;if(!opp)return '';
   const key=wgKey(g.id,cw),me=wgState(ME.uid,key),th=wgState(opp,key),on=nmC(opp,esc(nm(opp)));
   const hd=(pill,cls)=>`<div class="qh"><h3>Week ${cw} wager</h3>${pill?`<span class="pill ${cls||''}">${pill}</span>`:''}</div>`;
@@ -129,7 +129,7 @@ function wgCardHTML(g){if(!lgCan()||!g.members[ME.uid])return '';
   return box('','',`<p>Offer ${on} tokens on this week. If they accept, the higher score takes both stakes. Closes when the week’s games start.</p>
     <div class="chips lgt-amt" role="group" aria-label="Wager amount">${amts.map(v=>`<button class="chip" data-act="wgAmt" data-v="${v}" aria-pressed="${v===sel}">${v.toLocaleString()}</button>`).join('')}</div>
     <button class="btn" data-act="wgOffer" data-gid="${esc(g.id)}">Offer ${sel.toLocaleString()} tokens</button>`)}
-async function wgAct(a,gid){const g=S.groups[gid];if(!g||!lgCan()||!g.members[ME.uid])return;
+async function wgAct(a,gid){const g=S.groups[gid];if(NOBET||!g||!lgCan()||!g.members[ME.uid])return;
   const cw=CURW(),pr=lgPairs(g,cw).find(p=>p.includes(ME.uid)),opp=pr?(pr[0]===ME.uid?pr[1]:pr[0]):null;if(!opp){say('You have no opponent this week.');return}
   const key=wgKey(gid,cw),me=wgState(ME.uid,key),th=wgState(opp,key);
   if(wgLocked(g,ME.uid,opp,cw)){say('Week '+cw+' has started. Wagers are closed.');render(true);return}

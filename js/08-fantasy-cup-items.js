@@ -199,8 +199,8 @@ const ITEMS=[
   {id:'p_redraw',k:'perk',r:'u',n:'Extra respin',d:'One more 5 Card Draw respin this week.'},
   {id:'p_freeze',k:'perk',r:'r',n:'Streak freeze',d:'Miss one day without losing your daily streak.'},
   /* token boosts (put one on a pick before the game starts) */
-  {id:'t_boost',k:'tboost',r:'r',n:'+25% boost',d:'A winning pick pays 25% more.'},
-  {id:'t_insure',k:'tboost',r:'e',n:'Insurance',d:'A losing pick gives your tokens back.'}];
+  {id:'t_boost',k:'tboost',r:'r',n:'+25% boost',d:NOBET?'A right pick scores 25% more points.':'A winning pick pays 25% more.'},
+  {id:'t_insure',k:'tboost',r:'e',n:'Insurance',d:NOBET?'Only works on the website.':'A losing pick gives your tokens back.'}];
 /* v244: generated colourways. Every team palette comes in many banner patterns, frames, name colours, card backs and chat bubbles,
    Items with ex:1 are never in packs: they unlock from collection milestones and team sets (see cosEarned). */
 const PALS=[

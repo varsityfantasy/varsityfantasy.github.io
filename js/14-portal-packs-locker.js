@@ -122,9 +122,9 @@ function lkPacksWaiting(u){let n=0;if(!u)return 0;
   for(const f of [()=>freePacks(u),()=>giftPacks(u).length,()=>fgPrizes(u).length,()=>dgPrizes(u).length,()=>fcPrizes(u).length,()=>bkPrizes(u).length,()=>cupPrizes(u).length,()=>refPacks(u).length,()=>pkpOf(u)?1:0,()=>u===ME.uid&&dgCan()?1:0,()=>ownPacks(u).reduce((t,x)=>t+x.n,0)])try{n+=+f()||0}catch(_){}
   return n}
 function lkBetKeys(u){const gm=gameMap(),o={pk:[],pp:[]};
-  try{Object.entries(betsOf(u)).forEach(([id,b])=>{if(betResult(b,gm[id])!=='open')o.pk.push('p|'+id)})}catch(_){}
-  try{Object.entries(propsOf(u)).forEach(([id,b])=>{if(propResult(b,gm)!=='open')o.pp.push('o|'+id)})}catch(_){}
-  try{Object.entries(parlOf(u)).forEach(([id,b])=>{if(parlResult(b,gm)!=='open')o.pp.push('l|'+id)})}catch(_){}
+  try{Object.entries(frOnly(betsOf(u))).forEach(([id,b])=>{if(betResult(b,gm[id])!=='open')o.pk.push('p|'+id)})}catch(_){}
+  try{Object.entries(frOnly(propsOf(u))).forEach(([id,b])=>{if(propResult(b,gm)!=='open')o.pp.push('o|'+id)})}catch(_){}
+  try{Object.entries(frOnly(parlOf(u))).forEach(([id,b])=>{if(parlResult(b,gm)!=='open')o.pp.push('l|'+id)})}catch(_){}
   return o}
 const lkSeenKey=()=>'vs-betseen-'+(ME.uid||'');
 function lkSeen(){try{return new Set(JSON.parse(localStorage.getItem(lkSeenKey())||'[]'))}catch(_){return new Set()}}
@@ -137,7 +137,7 @@ function lkNote(){const u=ME.uid,b=lkUnseen(u),nb=b.pk.length+b.pp.length;
   const row=(t,sub,btn)=>`<section class="card lk-free lk-nt"><div><b>${t}</b><small class="muted">${sub}</small></div>${btn}</section>`;
   const wl=wpCan0()&&!invOf(u).sp2?wpLeft():0,wm=Math.ceil(wl/60);
   return (wl?row('Your Welcome pack',`Unlocks after ${wm} more ${wm===1?'minute':'minutes'} in the app.`,''):'')
-    +(nb?row(`${nb} ${nb===1?'bet has':'bets have'} a result`,'Settled since you last looked.','<button class="btn" data-act="lkBets">See results</button>'):'')}
+    +(nb?row(`${nb} ${NOBET?(nb===1?'pick has':'picks have'):nb===1?'bet has':'bets have'} a result`,'Settled since you last looked.','<button class="btn" data-act="lkBets">See results</button>'):'')}
 /* owner Dec 8: packs are got in the Shop and opened in the Locker. A bought pack (tokens) or the daily ad pack waits in inv.own = {'<type>|<how>': count};
    tokens are spent when you buy it, and opening it counts in the dashboard under the same how (tok / ad) as before. */
 const ownN=(u,k)=>+((invOf(u).own||{})[k])||0;

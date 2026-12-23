@@ -183,7 +183,7 @@ async function lgCmLineup(g,uid,doc){
     if(draftInfo(g).status==='live'){say('Wait until the draft is over to remove a team');return}
     const post=draftInfo(g).status==='done'||lgMode(g)==='budget';
     cmSheet('Remove a team','Pick the team to remove. You confirm on the next step.',others(g).map(u=>[u,tmRow(g,u,'Joined '+new Date(g.members[u]||NOW()).toLocaleDateString('en-US',{month:'short',day:'numeric'}))]),u=>{
-      confirmBox('Remove '+nm(u)+'?',post?`Their players go back to free agency and records are recounted without them, the same as when a team leaves. ${+g.buy?'Their buy-in stays in the pot. ':''}They can rejoin with the invite code.`:'They come off the league before the draft and can rejoin with the invite code.','Remove team',async()=>{
+      confirmBox('Remove '+nm(u)+'?',post?`Their players go back to free agency and records are recounted without them, the same as when a team leaves. ${+g.buy?(NOBET?'Tokens they put in on the website stay in the league. ':'Their buy-in stays in the pot. '):''}They can rejoin with the invite code.`:'They come off the league before the draft and can rejoin with the invite code.','Remove team',async()=>{
         const f=S.groups[g.id]?Object.assign({id:g.id},S.groups[g.id]):g;if(!f.members[u])return;
         const d=stripId(f);d.members=Object.assign({},f.members);delete d.members[u];
         if(d.draft){d.draft=Object.assign({},d.draft);['slots','auto'].forEach(k=>{if(d.draft[k]){d.draft[k]=Object.assign({},d.draft[k]);delete d.draft[k][u]}})}

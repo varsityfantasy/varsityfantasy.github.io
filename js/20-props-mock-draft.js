@@ -17,7 +17,7 @@ function advisorHTML(){
   const open=!!UI.tcOpen;   /* v580 (owner): Top Cards is a dropdown, closed until tapped */
   return `<section class="card adv"><button type="button" class="adv-dd adv-top" data-act="tcOpen" aria-expanded="${open}"><span><b>Top Player Card Boosts</b></span><i aria-hidden="true">${open?'▴':'▾'}</i></button>
     ${!open?'':L.length?`<ol class="adv-l">${L.slice(0,N).map(row).join('')}</ol>${L.length>3?`<button type="button" class="adv-dd" data-act="tcMore" aria-expanded="${more<=0}"><span>${more>0?'Show '+Math.min(5,more)+' more':'Hide the rest'}</span><i aria-hidden="true">${more>0?'▾':'▴'}</i></button>`:''}`:'<p class="muted">You have no cards yet. Open packs in the Shop to get some.</p>'}
-    ${open?'<small class="muted adv-n">Each card adds this much to your winnings when you win a bet it applies to. Best to worst.</small>':''}</section>`}
+    ${open?'<small class="muted adv-n">'+(NOBET?'Each card adds this much to your points when a pick it applies to is right.':'Each card adds this much to your winnings when you win a bet it applies to.')+' Best to worst.</small>':''}</section>`}
 function propsHTML(){
   const gm=gameMap(),today=TODAY(),mine=propsOf(ME.uid||''),can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
   const bal=ME.uid?bank(ME.uid):TOK0,pm=propMap();
@@ -27,13 +27,13 @@ function propsHTML(){
   const all=dvC.filter(x=>BBPP||(x.game.w||99)===wkN||UI.sl.legs[x.id]||mine[x.id]);
   const shown=all.slice(0,UI.ppN);
   const allBar=can?slipHTML(bal):'';
-  const hist=Object.entries(mine).map(([id,b])=>({id,b,res:propResult(b,gm)})).filter(x=>x.res!=='open').sort((a,b)=>b.b.w-a.b.w);
+  const hist=Object.entries(frOnly(mine)).map(([id,b])=>({id,b,res:propResult(b,gm)})).filter(x=>x.res!=='open').sort((a,b)=>b.b.w-a.b.w);
   const more=!!UI.mgRes,HL=more?hist:hist.slice(0,5);
-  const phist=Object.values(parlOf(ME.uid||'')).map(b=>({b,res:parlResult(b,gm)})).filter(x=>x.res!=='open').sort((a,b)=>(+b.b.at||0)-(+a.b.at||0));
+  const phist=Object.values(frOnly(parlOf(ME.uid||''))).map(b=>({b,res:parlResult(b,gm)})).filter(x=>x.res!=='open').sort((a,b)=>(+b.b.at||0)-(+a.b.at||0));
   const parRes=(more?phist:phist.slice(0,5)).map(x=>{const L=parlLegs(x.b,gm),hit=L.filter(y=>y.r==='won').length;
     return `<div class="bt-r ${x.res}"><b>${x.b.legs.length}-pick parlay: ${x.b.legs.map(l=>esc(lastN((pByKey(l.k)||{}).name))+' '+(l.s==='o'?'O':'U')+' '+fmtN(+l.line)).join(', ')}</b><small class="muted">${hit} of ${L.length} hit</small><b class="d">${x.res==='won'?'+'+n1(parlWin(x.b,gm)):x.res==='push'?'Push':'-'+n1(+x.b.stake||0)}</b></div>`}).join('');
   const histCard=(hist.length||phist.length)?`<details class="card bt-res"${UI.resOpen?' open':''}><summary data-act="resTgl"><h3>Your results</h3><span>${hist.length+phist.length}</span></summary>${parRes}${HL.map(x=>{const p=pByKey(x.b.k),a=propActual(x.b),M=PP_MK[x.b.m]||{l:x.b.m};
-    return `<div class="bt-r ${x.res}"><b>${esc(p?p.name:'Player')} ${x.b.s==='o'?'Over':'Under'} ${fmtN(x.b.line)} ${esc(M.l.toLowerCase())}</b><small class="muted">${a===null?'no stats':fmtN(a)}</small><b class="d">${x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5||phist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+(hist.length+phist.length)+')'}</button>`:''}</details>`:'';
+    return `<div class="bt-r ${x.res}"><b>${esc(p?p.name:'Player')} ${x.b.s==='o'?'Over':'Under'} ${fmtN(x.b.line)} ${esc(M.l.toLowerCase())}</b><small class="muted">${a===null?'no stats':fmtN(a)}</small><b class="d">${x.b.fr?frRes(x.b,x.res):x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5||phist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+(hist.length+phist.length)+')'}</button>`:''}</details>`:'';
   const board=Object.keys(S.picks).filter(u=>Object.keys(propsOf(u)).length).map(u=>{const r=Object.values(propsOf(u)).map(b=>propResult(b,gm));return {u,w:r.filter(x=>x==='won').length,l:r.filter(x=>x==='lost').length}}).filter(x=>x.w+x.l).sort((a,b)=>(b.w/(b.w+b.l))-(a.w/(a.w+a.l))||b.w-a.w);
   if(ME.uid&&ME.mode!=='guest'&&!board.some(x=>x.u===ME.uid))board.push({u:ME.uid,w:0,l:0});
   /* v1009 (owner): no leaderboard or active picks above the bets: the lines come first, your picks and record follow */
@@ -62,7 +62,7 @@ function propsHTML(){
     body=`<div class="qh pp-gh"><h3>${esc(cur.g.a)} at ${esc(cur.g.h)}</h3><span class="muted">${esc(fmtDate(cur.g.d))}${cur.g.time?' · '+esc(cur.g.time):''} · ${byP.length} players · ${L.length} lines</span></div>${parlHTML(cur,L)}<div class="${two?'ppt-cols':'ppt-grid'}">${cards.join('')}</div>`;
   }
   /* owner Dec 8: the record only once a pick has settled; no card boosts while lines are paused */
-  const res=Object.values(mine).map(b=>propResult(b,gm)),rec=res.some(r=>r==='won'||r==='lost')?recordCard(res):'';
+  const res=Object.values(frOnly(mine)).map(b=>propResult(b,gm)),rec=res.some(r=>r==='won'||r==='lost')?recordCard(res,hist.reduce((t,x)=>t+(x.b.fr&&x.res==='won'?frPts(x.b):0),0)):'';
   return (UI.ppFull?ppFullHTML(UI.ppFull):'')+(none||BBPP?'':bfBar(null,{dvOnly:1}))+ppPick+body+activeCard()+rec+(none?'':advisorHTML())+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
 }
 

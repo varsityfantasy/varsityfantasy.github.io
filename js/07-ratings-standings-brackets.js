@@ -43,6 +43,10 @@ function bank(u){
   return Math.round(t);
 }
 const tk=n=>Math.round(n).toLocaleString()+' tokens';
+/* free picks (made in the phone app, b.fr): no stake, a right one scores PICK_PTS points, more with a card or +25% boost. They never move tokens. */
+const PICK_PTS=10,frPts=b=>Math.round(PICK_PTS*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100));
+const frRes=(b,res)=>res==='won'?'+'+frPts(b)+' pts':res==='push'?'Push':'0 pts';
+const frOnly=m=>NOBET?Object.fromEntries(Object.entries(m).filter(([,b])=>b&&b.fr)):m;   /* the app lists only its own free picks */
 /* Starter rewards: +10 tokens the first time you do each of these. Worked out from what you have already done
    (so they can't be farmed) and claimed automatically (picks/<uid>.rw = {key: when}). */
 const RW_PAY=10;   /* v358 (owner): 10 per starter reward (was 5), also counted again for rewards already done */

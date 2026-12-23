@@ -61,6 +61,7 @@ function rcoGot(o,d){
   if(d.host!==ME.uid&&d.guest!==ME.uid){rcoStop();rcoForget();render();return}
   const p=o.d;o.d=d;
   if(!p||p.t!==d.t||p.st!==d.st){o.seen=NOW();o.afk=false}
+  if(NOBET&&rcoWgAsk(d)&&d.wg.by!==ME.uid&&o.wgNo!==d.wg.at){o.wgNo=d.wg.at;rcoWgAnswer(false)}
   if(d.st==='done'||d.st==='gone')rcoSave(o);
   else if(d.st==='live')rcoSpin(o);
   if(d.next&&d.next.id&&d.rm&&d.rm.by===ME.uid&&!o.following){o.following=true;rcoFollow(d.next)}
@@ -168,10 +169,11 @@ async function rcoRecord(id,res,total,wg,opp){
   const o={on,oid:id,at:NOW()};if(total>(+my.bpg||0))o.bpg=total;
   if(wg&&res!=='t')o.wn=(+my.wn||0)+(res==='w'?wg:-wg);
   if(total)UI.rco&&(UI.rco.newBest=total>(+my.bpg||0));
-  const okSave=await act(()=>upsert('picks/'+ME.uid,{rc:o}),(res==='w'?'Win saved':res==='l'?'Loss saved':'Tie saved')+(wg&&res!=='t'?` · ${res==='w'?'+':'-'}${wg} tokens`:''));
+  const okSave=await act(()=>upsert('picks/'+ME.uid,{rc:o}),(res==='w'?'Win saved':res==='l'?'Loss saved':'Tie saved')+(wg&&!NOBET&&res!=='t'?` · ${res==='w'?'+':'-'}${wg} tokens`:''));
   if(okSave&&res==='w'){const a=cupSchool(ME.uid),b=opp?cupSchool(opp):'';if(!a||a!==b)cupRcWin()}   /* School Cup: not against your own school */
 }
 async function rcoWgOffer(amt){
+  if(NOBET)return;
   const o=UI.rco,d=o&&o.d;if(!d)return;amt=+amt;
   if(!(amt>0)){if(d.wg&&d.wg.by===ME.uid&&d.wg.st==='ask')upsert(RCO_COLL+'/'+o.id,{wg:null}).catch(()=>{});UI.rcoWgPick=false;render(true);return}
   if(!(d.st==='wait'||(d.st==='live'&&rcoFresh(d)))){say('Wagers can only be made before the first pick.');return}
@@ -182,6 +184,7 @@ async function rcoWgOffer(amt){
 }
 async function rcoWgAnswer(yes){
   const o=UI.rco,d=o&&o.d;if(!d||!rcoWgAsk(d)||d.wg.by===ME.uid)return;
+  if(NOBET)yes=false;
   if(yes&&bank(ME.uid)<+d.wg.amt){say(`You need ${d.wg.amt} tokens to accept.`);return}
   if(yes&&!await stakeOk(+d.wg.amt))return;
   try{await upsert(RCO_COLL+'/'+o.id,{wg:Object.assign({},d.wg,{st:yes?'ok':'no'})})}catch(_){say('Could not answer. Try again.')}
@@ -189,7 +192,7 @@ async function rcoWgAnswer(yes){
 /* rematch: one player asks (optionally for tokens), the other accepts. The accepter opens a new private match and
    writes its code on the old one (d.next); the asker's phone joins it with that code. */
 async function rcoRematch(amt){
-  const o=UI.rco,d=o&&o.d;if(!d||d.st==='live'||!d.guest)return;amt=+amt||0;
+  const o=UI.rco,d=o&&o.d;if(!d||d.st==='live'||!d.guest)return;amt=NOBET?0:+amt||0;
   if(amt&&bank(ME.uid)<amt){say(`You need ${amt} tokens for that wager.`);return}
   if(amt&&!await stakeOk(amt))return;
   try{await upsert(RCO_COLL+'/'+o.id,{rm:{by:ME.uid,amt,at:NOW()}})}catch(_){say('Could not ask for a rematch. Try again.')}
@@ -198,7 +201,7 @@ async function rcoRematchCancel(){const o=UI.rco;if(!o)return;upsert(RCO_COLL+'/
 async function rcoRematchAnswer(yes){
   const o=UI.rco,d=o&&o.d;if(!d||!d.rm||d.rm.by===ME.uid||d.next)return;
   if(!yes){upsert(RCO_COLL+'/'+o.id,{rm:Object.assign({},d.rm,{no:true})}).catch(()=>{});return}
-  const amt=+d.rm.amt||0;if(amt&&bank(ME.uid)<amt){say(`You need ${amt} tokens to accept.`);return}
+  const amt=NOBET?0:+d.rm.amt||0;if(amt&&bank(ME.uid)<amt){say(`You need ${amt} tokens to accept.`);return}
   if(amt&&!await stakeOk(amt))return;
   try{
     const code=rcoCode(),doc={host:ME.uid,guest:null,st:'wait',pub:false,code,rem:rcoOpp(d),c:NOW(),hb:NOW(),at:NOW(),t:0,sl:{}};
@@ -216,6 +219,7 @@ async function rcoFollow(n){
   say('Could not join the rematch.');if(UI.rco)UI.rco.following=false;
 }
 function rcoWgBar(d,on){
+  if(NOBET)return '';   /* the phone app has no wagers; an offer from a website player is turned down by rcoGot */
   const o=UI.rco,amt=d.wg?+d.wg.amt:0;
   if(rcoWgOn(d))return `<p class="rco-wg on"><b>${amt} tokens</b> on the line. Winner takes them.</p>`;
   if(rcoWgAsk(d))return d.wg.by===ME.uid
@@ -227,18 +231,18 @@ function rcoWgBar(d,on){
   return `<div class="rco-wg pick">${d.wg&&d.wg.st==='no'?'<small class="muted">Your last wager was turned down.</small>':''}${UI.rcoWgPick?`<p>Bet tokens on this game:</p><div class="chips">${RCO_WG.map(v=>`<button class="chip" data-act="rcoWg" data-v="${v}" ${bal<v?'disabled':''}>${v}</button>`).join('')}${bal>=1?`<button class="chip allin" data-act="rcoWg" data-v="${Math.floor(bal)}">All in · ${Math.floor(bal)}</button>`:''}<button class="chip" data-act="rcoWgPick">Cancel</button></div><small class="muted">Your opponent has to accept. Winner takes the tokens.</small>`:`<button class="btn sm ghost" data-act="rcoWgPick">Wager tokens</button>`}</div>`;
 }
 function rcoRmBar(d,on){
-  const rm=d.rm,bal=bank(ME.uid);
+  const rm=d.rm&&NOBET?Object.assign({},d.rm,{amt:0}):d.rm,bal=bank(ME.uid);
   if(!d.guest||d.st==='wait')return '';
   if(d.next)return `<p class="hint" style="text-align:center">Starting the rematch…</p>`;
   if(rm&&!rm.no&&rm.by===ME.uid)return `<div class="rco-wg ask"><p>Rematch${rm.amt?` for <b>${rm.amt} tokens</b>`:''} sent. Waiting for ${esc(on)}…</p><div class="btns"><button class="btn sm ghost" data-act="rcoRmCancel">Cancel</button></div></div>`;
   if(rm&&!rm.no)return `<div class="rco-wg ask them"><p>${esc(on)} wants a rematch${rm.amt?` for <b>${rm.amt} tokens</b>`:''}!</p><div class="btns"><button class="btn sm" data-act="rcoRmYes" ${rm.amt&&bal<rm.amt?'disabled':''}>Accept</button><button class="btn sm ghost" data-act="rcoRmNo">No thanks</button></div>${rm.amt&&bal<rm.amt?'<small class="muted">You don’t have enough tokens.</small>':''}</div>`;
-  const last=rcoWgOn(d);
+  const last=NOBET?0:rcoWgOn(d);
   return `<div class="rco-rm">${rm&&rm.no&&rm.by===ME.uid?`<small class="muted">${esc(on)} said no to the rematch.</small>`:''}<div class="btns" style="justify-content:center"><button class="btn" data-act="rcoRm" data-v="0">Rematch</button>${last?`<button class="btn ghost" data-act="rcoRm" data-v="${last}" ${bal<last?'disabled':''}>Run it back for ${last}</button>`:''}</div>
-    ${UI.rcoRmPick?`<div class="chips" style="justify-content:center">${RCO_WG.map(v=>`<button class="chip" data-act="rcoRm" data-v="${v}" ${bal<v?'disabled':''}>${v}</button>`).join('')}${bal>=1?`<button class="chip allin" data-act="rcoRm" data-v="${Math.floor(bal)}">All in · ${Math.floor(bal)}</button>`:''}<button class="chip" data-act="rcoRmPick">Cancel</button></div>`:`<button class="btn sm ghost" data-act="rcoRmPick">Rematch with a wager</button>`}</div>`;
+    ${NOBET?'':UI.rcoRmPick?`<div class="chips" style="justify-content:center">${RCO_WG.map(v=>`<button class="chip" data-act="rcoRm" data-v="${v}" ${bal<v?'disabled':''}>${v}</button>`).join('')}${bal>=1?`<button class="chip allin" data-act="rcoRm" data-v="${Math.floor(bal)}">All in · ${Math.floor(bal)}</button>`:''}<button class="chip" data-act="rcoRmPick">Cancel</button></div>`:`<button class="btn sm ghost" data-act="rcoRmPick">Rematch with a wager</button>`}</div>`;
 }
 function rcoShare(){
   const o=UI.rco;if(!o||!o.d||!o.d.code)return;const code=o.d.code;
-  const w=o.d.wg&&o.d.wg.amt?` for ${o.d.wg.amt} tokens`:'';const txt=`Play me in Ring Chaser on Varsity${w}! Open Minigames → Ring Chaser → Join a party and type the code ${code}. ${SITE_URL}`;
+  const w=!NOBET&&o.d.wg&&o.d.wg.amt?` for ${o.d.wg.amt} tokens`:'';const txt=`Play me in Ring Chaser on Varsity${w}! Open Minigames → Ring Chaser → Join a party and type the code ${code}. ${SITE_URL}`;
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});
   else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>say('Invite copied'),()=>say('Your code is '+code));
   else say('Your code is '+code);
@@ -246,7 +250,7 @@ function rcoShare(){
 function rcoHTML(){
   const o=UI.rco,d=o.d;
   if(!d)return `<section class="card rc-card"><h3>Connecting…</h3><div class="fc-deal"><button class="btn ghost" data-act="rcoLeave">Cancel</button></div></section>`;
-  if(d.st==='wait'&&d.rem)return `<section class="card rc-card rco-lobby"><h3>Rematch with ${esc(nm(d.rem))}</h3>${rcoWgOn(d)?`<p class="rco-wg on"><b>${rcoWgOn(d)} tokens</b> on the line.</p>`:''}<p class="muted" style="text-align:center"><span class="rco-dot"></span> Waiting for ${esc(nm(d.rem))} to join… <b class="rco-wait">0:00</b></p><div class="btns" style="justify-content:center;margin-top:8px"><button class="btn ghost" data-act="rcoLeave">Cancel</button></div></section>`;
+  if(d.st==='wait'&&d.rem)return `<section class="card rc-card rco-lobby"><h3>Rematch with ${esc(nm(d.rem))}</h3>${rcoWgOn(d)&&!NOBET?`<p class="rco-wg on"><b>${rcoWgOn(d)} tokens</b> on the line.</p>`:''}<p class="muted" style="text-align:center"><span class="rco-dot"></span> Waiting for ${esc(nm(d.rem))} to join… <b class="rco-wait">0:00</b></p><div class="btns" style="justify-content:center;margin-top:8px"><button class="btn ghost" data-act="rcoLeave">Cancel</button></div></section>`;
   if(d.st==='wait')return d.pub
     ?`<section class="card rc-card rco-lobby"><div class="rco-radar" aria-hidden="true"><i></i><i></i><i></i><em></em><span></span></div><h3>Looking for an opponent<span class="rco-dots" aria-hidden="true"></span></h3>
       <p class="muted" style="text-align:center">You’ll be matched with the next person who taps Find an opponent. Keep this screen open. <b class="rco-wait">0:00</b></p>
@@ -264,7 +268,7 @@ function rcoHTML(){
   if(over){
     const why=d.st==='gone'?(d.left===ME.uid?'You left the match.':esc(on)+' left the match, so the win is yours.'):d.win?(d.win===ME.uid?esc(on)+' stopped playing, so the win is yours.':'You ran out of time, so '+esc(on)+' takes the win.'):o.res==='w'?'Your lineup averages more fantasy points per game.':o.res==='l'?esc(on)+'’s lineup averages more fantasy points per game. Run it back?':'Same total, down to the decimal.';
     return `<section class="card rc-card"><div class="qh"><h3>${o.res==='w'?'You win! ':o.res==='l'?esc(on)+' wins':'It’s a tie'}</h3></div>${score}
-    <p class="muted" style="text-align:center">${why}${o.newBest?' New best lineup!':''}${rcoWgOn(d)&&o.res&&o.res!=='t'?` <b class="${o.res==='w'?'rco-won':'rco-lost'}">${o.res==='w'?'+':'-'}${rcoWgOn(d)} tokens</b>`:''}</p>
+    <p class="muted" style="text-align:center">${why}${o.newBest?' New best lineup!':''}${!NOBET&&rcoWgOn(d)&&o.res&&o.res!=='t'?` <b class="${o.res==='w'?'rco-won':'rco-lost'}">${o.res==='w'?'+':'-'}${rcoWgOn(d)} tokens</b>`:''}</p>
     ${rcoRmBar(d,on)}<div class="btns" style="justify-content:center;margin-top:8px"><button class="btn ghost" data-act="rcoFind">Find another opponent</button>${d.code?'<button class="btn ghost" data-act="rcoParty">New party</button>':''}<button class="btn ghost" data-act="rcoDone">Done</button></div></section>`+teams;
   }
   const open=rcOpen(m.me),need=[...new Set(open.map(s=>s.label))].join(', ');
@@ -285,7 +289,7 @@ function rcoHTML(){
       <p class="muted rc-need">${sp?esc(on)+' is picking a player from '+esc(sp)+'.':'Waiting for '+esc(on)+' to spin.'}${open.length?' You still need: <b>'+esc(need)+'</b>.':' Your lineup is full.'}</p>
       ${o.afk?`<div class="rco-afk"><p>${esc(on)} hasn’t moved in a while.</p><div class="btns" style="justify-content:center"><button class="btn sm" data-act="rcoClaimWin">Take the win</button><button class="btn sm ghost" data-act="rcoWaitMore">Keep waiting</button></div></div>`:''}`;
   }
-  if(rcoWgAsk(d))body=`<p class="muted rc-need">The game starts once the wager is answered.</p>`;
+  if(rcoWgAsk(d))body=`<p class="muted rc-need">${NOBET?'Getting the game ready…':'The game starts once the wager is answered.'}</p>`;
   return `<section class="card rc-card"><div class="qh"><h3>Ring Chaser <span class="rco-live">Online</span></h3><span class="muted">${RC_SLOTS.length-open.length} of ${RC_SLOTS.length} filled</span></div>${score}${rcoWgBar(d,on)}${oppNote}${body}</section>`+teams;
 }
 
@@ -293,10 +297,10 @@ function rcoHTML(){
 function hbHTML(){const can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline',bal=can?bank(ME.uid):0,my=hbRec(ME.uid||'');
   /* v555 (owner): no wager chips here any more. You are matched first, then one of you offers a wager and the other accepts, raises or declines (inside the game, hoops-battle v50). */
   /* v1011 (owner): a court, your record and two buttons instead of paragraphs of rules */
-  const rec=can&&(my.g||my.w||my.l)?`<div class="hb-rec"><b>${my.gw||my.w||0}<i>-</i>${Math.max(0,(my.g||0)-(my.gw||0))||my.l||0}</b><small>Online record${my.wn?` · ${my.wn>0?'+':''}${my.wn} tokens`:''}</small></div>`:'';
+  const rec=can&&(my.g||my.w||my.l)?`<div class="hb-rec"><b>${my.gw||my.w||0}<i>-</i>${Math.max(0,(my.g||0)-(my.gw||0))||my.l||0}</b><small>Online record${my.wn&&!NOBET?` · ${my.wn>0?'+':''}${my.wn} tokens`:''}</small></div>`:'';
   return `<section class="hb-hero">
   <div class="hb-hd"><h3>Hoops Battle</h3>${rec}</div>
-  <p class="hb-tx">1-on-1 against a real player. ${can?`Wager tokens once you are matched, or play for free. You have ${Math.round(bal).toLocaleString()}.`:'Log in to wager tokens.'}</p>
+  <p class="hb-tx">1-on-1 against a real player. ${NOBET?(can?'':'Log in to save your record.'):can?`Wager tokens once you are matched, or play for free. You have ${Math.round(bal).toLocaleString()}.`:'Log in to wager tokens.'}</p>
 <svg class="hb-ct" viewBox="30 60 300 141" aria-hidden="true"><path d="M0 199h360M120 199V92h120v107M180 92m-44 0a44 44 0 0 0 88 0M38 199c0-118 284-118 284 0"/><path d="M164 152h32M180 152v-10"/><circle cx="180" cy="134" r="9"/></svg>
   <div class="hb-bt"><button class="btn" data-act="hbOpen" data-m="find">Find an opponent</button><button class="btn ghost" data-act="hbOpen" data-m="ai">Play the computer</button></div></section>`}
 const HB={live:null};
@@ -312,7 +316,7 @@ async function hbOpen(m){
   if(document.querySelector('.hbx'))return;
   const bal=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'?Math.max(0,Math.floor(bank(ME.uid))):0;
   const el=document.createElement('div');el.className='fgx hbx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Hoops Battle');
-  el.innerHTML=`<iframe title="Hoops Battle" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1626" src="tools/battle/hoops-battle.html?embed=1${m==='find'?'&find=1&bal='+bal:''}&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="left:12px;right:auto;top:calc(8px + env(safe-area-inset-top,0px));width:36px;height:36px;font-size:16px">✕</button>`;
+  el.innerHTML=`<iframe title="Hoops Battle" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1626" src="tools/battle/hoops-battle.html?embed=1${m==='find'?'&find=1&bal='+(NOBET?'0&nw=1':bal):''}&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="left:12px;right:auto;top:calc(8px + env(safe-area-inset-top,0px));width:36px;height:36px;font-size:16px">✕</button>`;
   document.body.appendChild(el);document.body.classList.add('fg-on');HB.live=null;
   const fr=el.querySelector('iframe');
   const done=()=>{removeEventListener('message',on);removeEventListener('keydown',fwd);removeEventListener('keyup',fwd);el.remove();document.body.classList.remove('fg-on');if(dirty&&!typing()){dirty=false;try{render(true)}catch(_){}}},

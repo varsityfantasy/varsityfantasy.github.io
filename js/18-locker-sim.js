@@ -2,33 +2,33 @@
 async function invUse(id,extra){const v=invOf(ME.uid),use=Object.assign({},v.use,{[id]:(+((v.use||{})[id])||0)+1}),patch=Object.assign({use},extra||{});
   S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){}}
 function bxChips(kind,id,b){
-  if(!b||!ME.uid||ME.mode==='guest'||ME.mode==='readonly')return '';
-  const nb=invLeft(ME.uid,'t_boost'),ni=invLeft(ME.uid,'t_insure');
+  if(!b||!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||(NOBET&&!b.fr))return '';
+  const nb=invLeft(ME.uid,'t_boost'),ni=b.fr?0:invLeft(ME.uid,'t_insure');
   if(!b.bx&&!nb&&!ni)return '';
   const chip=(f,id2,label,n)=>`<button class="chip bx ${b.bx===f?'on':''}" data-act="bxSet" data-kind="${kind}" data-id="${esc(id)}" data-f="${f}" aria-pressed="${b.bx===f}" ${b.bx===f||n?'':'disabled'}>${label}${b.bx===f?' · on':` (${n})`}</button>`;
-  return `<div class="bx-row">${chip('b','t_boost','+25% boost',nb)}${chip('i','t_insure','Insurance',ni)}</div>`}
+  return `<div class="bx-row">${chip('b','t_boost','+25% boost',nb)}${b.fr?'':chip('i','t_insure','Insurance',ni)}</div>`}
 /* v356 (owner): Active picks, right under the token leaderboard on Pick ’em and Player props: every pick
    and over/under you have locked in that is not settled yet */
 function activeCard(){
   if(!ME.uid||ME.mode==='guest')return '';
   const gm=gameMap(),dt=g=>g?g.d+(g.t||''):'9';
-  const pk=Object.entries(betsOf(ME.uid)).map(([id,b])=>({b,g:gm[id]})).filter(x=>x.g&&!gDone(x.g)).sort((a,b)=>dt(a.g)<dt(b.g)?-1:1);
-  const pp=Object.values(propsOf(ME.uid)).map(b=>({b,g:gm[b.g]})).filter(x=>propResult(x.b,gm)==='open').sort((a,b)=>dt(a.g)<dt(b.g)?-1:1);
+  const pk=Object.entries(frOnly(betsOf(ME.uid))).map(([id,b])=>({b,g:gm[id]})).filter(x=>x.g&&!gDone(x.g)).sort((a,b)=>dt(a.g)<dt(b.g)?-1:1);
+  const pp=Object.values(frOnly(propsOf(ME.uid))).map(b=>({b,g:gm[b.g]})).filter(x=>propResult(x.b,gm)==='open').sort((a,b)=>dt(a.g)<dt(b.g)?-1:1);
   if(!pk.length&&!pp.length)return '';
   const pay=b=>{const st=+b.stake||0;return st+(st*b.odds-st)*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100)};
-  const right=b=>`<span class="bt-pay"><b>${tk(pay(b))}</b><small class="muted">${tk(b.stake)} at ${(+b.odds).toFixed(2)}x</small></span>`;
+  const right=b=>b.fr?`<span class="bt-pay"><b>${frPts(b)} pts</b><small class="muted">if you’re right</small></span>`:`<span class="bt-pay"><b>${tk(pay(b))}</b><small class="muted">${tk(b.stake)} at ${(+b.odds).toFixed(2)}x</small></span>`;
   const pkRow=x=>{const t=x.b.s==='h'?x.g.h:x.g.a,o=x.b.s==='h'?x.g.a:x.g.h;
     return `<div class="bt-h"><span class="bt-pk">${slogo(t,22)}<span><b>${esc(t)} to win</b><small class="muted">${x.b.s==='h'?'vs':'at'} ${esc(o)} · ${esc(fmtDate(x.g.d))}${started(x.g)?' · locked':''}</small></span></span>${right(x.b)}</div>`};
   const ppRow=x=>{const p=pByKey(x.b.k),M=PP_MK[x.b.m]||{l:x.b.m||''},g=x.g;
     return `<div class="bt-h"><span class="bt-pk">${slogo(p?p.school:'',22)}<span><b>${esc(p?p.name:'Player')} ${x.b.s==='o'?'Over':'Under'} ${fmtN(+x.b.line)}</b><small class="muted">${esc(M.l)}${g?' · '+esc(abbr(g.a))+' at '+esc(abbr(g.h))+' · '+esc(fmtDate(g.d)):''}${g&&started(g)?' · locked':''}</small></span></span>${right(x.b)}</div>`};
-  const par=Object.values(parlOf(ME.uid)).filter(b=>parlResult(b,gm)==='open');
+  const par=Object.values(frOnly(parlOf(ME.uid))).filter(b=>parlResult(b,gm)==='open');
   const parRow=b=>{const st=+b.stake||0,pot=st+(st*b.odds-st)*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100);
     return `<div class="bt-h"><span class="bt-pk"><span><b>${b.legs.length}-pick parlay</b><small class="muted">${b.legs.map(l=>esc(lastN((pByKey(l.k)||{}).name))+' '+(l.s==='o'?'O':'U')+' '+fmtN(+l.line)).join(' · ')}</small></span></span><span class="bt-pay"><b>${tk(pot)}</b><small class="muted">${tk(st)} at ${(+b.odds).toFixed(2)}x</small></span></div>`};
   const n=pk.length+pp.length+par.length,wag=[...pk,...pp,...par].reduce((t,x)=>t+(+(x.b||x).stake||0),0);
   /* v457: compact; first 3 rows, the rest behind one button */
   const all=[...pk.map(x=>[pkRow(x),'Pick ’em']),...pp.map(x=>[ppRow(x),'Player Props']),...par.map(b=>[parRow(b),'Parlays'])],cap=UI.apOpen?all.length:3;
   let last='',body='';all.slice(0,cap).forEach(([h,l])=>{if(l!==last){body+=`<div class="act-l">${l} <span class="muted">${all.filter(y=>y[1]===l).length}</span></div>`;last=l}body+=h});
-  return `<section class="card bt-mine act-picks${n?'':' act-0'}"><div class="qh"><h3>Active picks</h3><span class="muted">${n?`${n} open · ${tk(wag)} wagered`:'None open'}</span></div>${n?body+(all.length>3?`<button type="button" class="btn sm ghost bt-more" data-act="apMore">${UI.apOpen?'Show less':'Show all '+all.length+' picks'}</button>`:''):''}</section>`;
+  return `<section class="card bt-mine act-picks${n?'':' act-0'}"><div class="qh"><h3>Active picks</h3><span class="muted">${n?`${n} open${wag?` · ${tk(wag)} wagered`:''}`:'None open'}</span></div>${n?body+(all.length>3?`<button type="button" class="btn sm ghost bt-more" data-act="apMore">${UI.apOpen?'Show less':'Show all '+all.length+' picks'}</button>`:''):''}</section>`;
 }
 /* Minigame headers (owner, Dec 14): each game opens on its own stadium art instead of a plain box title. */
 const MG_ART=(()=>{const lamp=x=>`<g transform="translate(${x} 14)"><rect x="-15" y="0" width="30" height="13" rx="2" fill="#0d1a33"/>${[-9,0,9].map(d=>`<circle cx="${d}" cy="4" r="2.6" fill="#fff6d5"/><circle cx="${d}" cy="10" r="2.6" fill="#fff6d5"/>`).join('')}<path d="M0 13v16" stroke="#0d1a33" stroke-width="3"/><path d="M-13 13L-44 120H44L13 13z" fill="#fff6d5" opacity=".06"/></g>`;
@@ -54,21 +54,21 @@ function resCard(hist,label){
   if(!hist.length)return '';
   const more=!!UI.mgRes,L=more?hist:hist.slice(0,5);
   return `<details class="card bt-res"${UI.resOpen?' open':''}><summary data-act="resTgl"><h3>Your results</h3><span>${hist.length}</span></summary>${L.map(x=>{const ps=x.b.s==='h'?x.g.hs:x.g.as,os=x.b.s==='h'?x.g.as:x.g.hs;
-    return `<div class="bt-r ${x.res}"><b>${label(x)}</b><small class="muted">${ps}-${os}</small><b class="d">${x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+hist.length+')'}</button>`:''}</details>`;
+    return `<div class="bt-r ${x.res}"><b>${label(x)}</b><small class="muted">${ps}-${os}</small><b class="d">${x.b.fr?frRes(x.b,x.res):x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+hist.length+')'}</button>`:''}</details>`;
 }
 /* only weeks that still have games to play get a section; finished weeks live in Your results */
 function wkOrder(arr){return [...new Set(arr.filter(g=>!gDone(g)).map(g=>g.w))].sort((a,b)=>a-b)}
-function recordCard(results){
+function recordCard(results,pts){
   const n=results.length,w=results.filter(x=>x==='won').length,l=results.filter(x=>x==='lost').length,dec=w+l,pct=dec?Math.round(w/dec*100):null,open=results.filter(x=>x==='open').length;
   if(!dec)return '';
-  return `<section class="card bt-rec"><div class="bt-rc"><b>${n}</b><small>Predicted</small></div><div class="bt-rc bt-rc-wl${w?' on':''}"><b>${w}-${l}</b><small>Right-wrong</small></div><div class="bt-rc"><b>${pct===null?'-':pct+'%'}</b><small>${open?`Correct · ${open} open`:'Correct'}</small></div></section>`;
+  return `<section class="card bt-rec">${NOBET?`<div class="bt-rc"><b>${pts||0}</b><small>Points</small></div>`:`<div class="bt-rc"><b>${n}</b><small>Predicted</small></div>`}<div class="bt-rc bt-rc-wl${w?' on':''}"><b>${w}-${l}</b><small>Right-wrong</small></div><div class="bt-rc"><b>${pct===null?'-':pct+'%'}</b><small>${open?`Correct · ${open} open`:'Correct'}</small></div></section>`;
 }
 /* only the next week of games is drawn at first (a basketball season is ~1,400 games, far too many for a phone),
    and Show more adds the following week each time */
 function pkWeeksHTML(list,card,nextW){
-  if(BBPP){const ds=[...new Set(list.filter(g=>!gDone(g)).map(g=>g.d))].sort();return ds.map(d=>{const L=list.filter(g=>g.d===d&&!gDone(g));return `<div class="qh"><h3>${esc(dayLab(d))}</h3><span class="muted">${L.length} ${L.length===1?'game':'games'}${d===ds[0]?', odds set by Varsity':''}</span></div><div class="gm-grid">${L.map(card).join('')}</div>`}).join('')+'<p class="muted pk-note">Pick ’em covers today and the next 2 days. Odds can shift if team news or scores change before tip-off; a pick you lock in keeps its odds.</p>'}
+  if(BBPP){const ds=[...new Set(list.filter(g=>!gDone(g)).map(g=>g.d))].sort();return ds.map(d=>{const L=list.filter(g=>g.d===d&&!gDone(g));return `<div class="qh"><h3>${esc(dayLab(d))}</h3><span class="muted">${L.length} ${L.length===1?'game':'games'}${d===ds[0]&&!NOBET?', odds set by Varsity':''}</span></div><div class="gm-grid">${L.map(card).join('')}</div>`}).join('')+(NOBET?'<p class="muted pk-note">Pick ’em covers today and the next 2 days. A pick is final once you lock it in.</p>':'<p class="muted pk-note">Pick ’em covers today and the next 2 days. Odds can shift if team news or scores change before tip-off; a pick you lock in keeps its odds.</p>')}
   const ws=wkOrder(list),shown=UI.bf.w?ws:ws.slice(0,UI.pkWeeks||1),rest=ws.slice(shown.length).reduce((t,w)=>t+list.filter(g=>g.w===w).length,0);
-  return shown.map(w=>{const L=list.filter(g=>g.w===w);return `<div class="qh"><h3>Week ${w} pick ’em</h3><span class="muted">${L.length} games${w===nextW?', odds set by Varsity':''}</span></div><div class="gm-grid">${L.map(card).join('')}</div>`}).join('')
+  return shown.map(w=>{const L=list.filter(g=>g.w===w);return `<div class="qh"><h3>Week ${w} pick ’em</h3><span class="muted">${L.length} games${w===nextW&&!NOBET?', odds set by Varsity':''}</span></div><div class="gm-grid">${L.map(card).join('')}</div>`}).join('')
     +(rest?`<button class="btn ghost bt-more pk-more" data-act="pkMoreW">Show more games (${fmtK(rest)} left)</button>`:'');
 }
 function picksHTML(){
@@ -85,31 +85,34 @@ function picksHTML(){
   const card=g=>{
     const id=gid(g),o=oddsFor(g),b=mine[id],locked=started(g)||gDone(g),res=b?betResult(b,g):'open',ui=UI.pk[id]||{},side=ui.s||(b&&b.s)||'',stake=ui.stake||(b&&b.stake)||5;
     const btn=(sd,n)=>{const odd=o[sd],pr=Math.round((sd==='h'?o.ph:1-o.ph)*100);
-      return `<button class="bt-t ${side===sd?'on':''} ${b&&b.s===sd?'saved':''}" data-act="pkSide" data-g="${esc(id)}" data-s="${sd}" ${locked||b||!can?'disabled':''}>${slogo(n,28)}<b>${esc(n)}</b><span class="bt-o">${odd.toFixed(2)}x</span><small>${pr}% to win</small>${ME.uid?cardTag(ME.uid,'tc:'+n):''}</button>`};
+      return `<button class="bt-t ${side===sd?'on':''} ${b&&b.s===sd?'saved':''}" data-act="pkSide" data-g="${esc(id)}" data-s="${sd}" ${locked||b||!can?'disabled':''}>${slogo(n,28)}<b>${esc(n)}</b>${NOBET?'':`<span class="bt-o">${odd.toFixed(2)}x</span>`}<small>${pr}% to win</small>${ME.uid?cardTag(ME.uid,'tc:'+n):''}</button>`};
     const od=side?o[side]:0,room=avail+(b?+b.stake:0);
     let foot='';
     if(!ME.uid||ME.mode==='guest')foot='<p class="muted">Log in to play Pick ’em.</p>';
+    else if(b&&NOBET&&!b.fr)foot=`<p class="muted">You picked ${esc(b.s==='h'?g.h:g.a)} on the website.</p>`;
+    else if(b&&b.fr)foot=gDone(g)?`<p class="bt-fin ${res}"><b>${res==='won'?'Correct':res==='lost'?'Wrong':'Push'}</b> · Final ${esc(g.a)} ${g.as}, ${esc(g.h)} ${g.hs} · ${frRes(b,res)}</p>`:`<p class="muted">Locked in: ${esc(b.s==='h'?g.h:g.a)} for ${frPts(b)} points.</p>`;
     else if(ME.mode==='readonly')foot=b?`<p class="muted">Picked ${esc(b.s==='h'?g.h:g.a)} for ${tk(b.stake)}.</p>`:'';
     else if(gDone(g)&&b)foot=`<p class="bt-fin ${res}"><b>${res==='won'?'Correct':res==='lost'?'Wrong':'Push'}</b> · Final ${esc(g.a)} ${g.as}, ${esc(g.h)} ${g.hs} · ${res==='won'?'+'+tk(b.stake*(b.odds-1)):res==='push'?'stake back':'-'+tk(b.stake)}</p>`
     else if(locked||b)foot=b?`<p class="muted">Locked in: ${esc(b.s==='h'?g.h:g.a)} for ${tk(b.stake)} to win ${tk(b.stake*b.odds)}.</p>`:'<p class="muted">Pick ’em is closed for this game.</p>';
+    else if(side&&NOBET)foot='<p class="muted">A right pick scores '+PICK_PTS+' points.</p>';
     else if(side){
       const chips=[5,10,25,50].filter(v=>v<=room);
       foot=`<div class="bt-stk"><span class="muted">Wager</span>${chips.map(v=>`<button class="chip" data-act="pkStake" data-g="${esc(id)}" data-v="${v}" aria-pressed="${stake===v}">${v}</button>`).join('')}${room>=1?`<button class="chip allin" data-act="pkStake" data-g="${esc(id)}" data-v="${Math.floor(room)}" aria-pressed="${stake===Math.floor(room)}">All in</button>`:''}<input class="bt-amt" type="number" min="1" max="${Math.floor(room)}" step="1" inputmode="numeric" value="${Math.floor(stake)}" data-k="pk" data-g="${esc(id)}" data-o="${od}" data-room="${Math.floor(room)}" aria-label="Wager amount in tokens"></div>
       <div class="bt-go"><span>Win <b>${tk(Math.min(stake,room)*od)}</b></span></div>`}
     else foot=b?`<p class="muted">Your pick: ${esc(b.s==='h'?g.h:g.a)} for ${tk(b.stake)}.</p>`:'<p class="muted">Tap a team to pick the winner.</p>';
-    if(b&&!locked)foot+=bxChips('pk',id,b);else if(b&&b.bx)foot+=`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`;
-    if(b&&b.cb)foot+=`<p class="bx-tag cbx">Card boost +${b.cb}% on winnings</p>`;else if(side&&!b&&!locked&&ME.uid&&cardPct(ME.uid,'tc:'+(side==='h'?g.h:g.a)))foot+=`<p class="bx-tag cbx">Your ${esc(side==='h'?g.h:g.a)} card adds +${cardPct(ME.uid,'tc:'+(side==='h'?g.h:g.a))}% if it wins</p>`;
+    if(b&&!locked)foot+=bxChips('pk',id,b);else if(b&&b.bx&&(!NOBET||b.fr))foot+=`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`;
+    if(b&&b.cb&&(!NOBET||b.fr))foot+=`<p class="bx-tag cbx">Card boost +${b.cb}% ${b.fr?'points':'on winnings'}</p>`;else if(side&&!b&&!locked&&ME.uid&&cardPct(ME.uid,'tc:'+(side==='h'?g.h:g.a)))foot+=`<p class="bx-tag cbx">Your ${esc(side==='h'?g.h:g.a)} card adds +${cardPct(ME.uid,'tc:'+(side==='h'?g.h:g.a))}% ${NOBET?'points ':''}if it wins</p>`;
     return `<article class="gm bt-g ${res==='won'||res==='lost'?'res-'+res:''}"><div class="gm-h"><span>${esc(fmtDate(g.d))}</span>${g.dv?`<span class="gm-k p">${esc(g.dv)}</span>`:''}</div><div class="bt-row">${btn('a',g.a)}<span class="bt-at">at</span>${btn('h',g.h)}</div>${foot}</article>`};
   /* history and the board */
-  const hist=Object.entries(mine).map(([id,b])=>({id,b,g:gm[id],res:betResult(b,gm[id])})).filter(x=>x.g&&x.res!=='open').sort((a,b)=>a.g.d<b.g.d?1:-1);
+  const hist=Object.entries(frOnly(mine)).map(([id,b])=>({id,b,g:gm[id],res:betResult(b,gm[id])})).filter(x=>x.g&&x.res!=='open').sort((a,b)=>a.g.d<b.g.d?1:-1);
   const histCard=resCard(hist,x=>esc(x.b.s==='h'?x.g.h:x.g.a));
   /* v1009 (owner): games first; active picks and record below them, no leaderboard here */
   /* lock in everything at once */
   const staged=can?list.filter(g=>{const u=UI.pk[gid(g)],b=mine[gid(g)];return u&&u.s&&!started(g)&&!gDone(g)&&(!b||b.s!==u.s||(u.stake&&u.stake!==b.stake))}):[];
-  const stakeOf=g=>{const u=UI.pk[gid(g)],b=mine[gid(g)];return Math.floor(u.stake||(b&&b.stake)||5)};
-  const need=staged.reduce((t,g)=>t+stakeOf(g)-(mine[gid(g)]?+mine[gid(g)].stake:0),0),over=need-avail;
-  const allBar=staged.length?`<section class="card bt-all"><div><b>${staged.length} ${staged.length===1?'pick':'picks'} ready</b><div class="muted">${over>0?`That is ${tk(need)}, and you have ${tk(avail)}. Lower some wagers to lock them in together.`:`Wagering ${tk(need)} in total. Hit the button to save your picks.`}</div></div><div class="bt-go"><button class="btn" data-act="pkAll" ${over>0?'disabled':''}>${staged.length===1?'Lock in pick':'Lock in all '+staged.length}</button><button class="btn ghost" data-act="pkClear">Clear</button></div></section>`:'';
-  return (none?'':bfBar())+allBar+(none?pausedHTML('No upcoming games to pick yet. New matchups show up here as they are set.'):list.length?pkWeeksHTML(list,card,nextW):`<p class="empty">${UI.bf.dv||UI.bf.w||UI.bf.sc?'No games match those filters. Try clearing them.':'No upcoming games to pick yet. New matchups show up here as they are set.'}</p>`)+activeCard()+recordCard(Object.entries(mine).map(([id,b])=>betResult(b,gm[id])))+histCard;
+  const stakeOf=g=>{if(NOBET)return 0;const u=UI.pk[gid(g)],b=mine[gid(g)];return Math.floor(u.stake||(b&&b.stake)||5)};
+  const need=staged.reduce((t,g)=>t+stakeOf(g)-(mine[gid(g)]?+mine[gid(g)].stake:0),0),over=NOBET?0:need-avail;
+  const allBar=staged.length?`<section class="card bt-all"><div><b>${staged.length} ${staged.length===1?'pick':'picks'} ready</b><div class="muted">${over>0?`That is ${tk(need)}, and you have ${tk(avail)}. Lower some wagers to lock them in together.`:NOBET?`Each right pick scores ${PICK_PTS} points. A pick is final once you lock it in.`:`Wagering ${tk(need)} in total. Hit the button to save your picks.`}</div></div><div class="bt-go"><button class="btn" data-act="pkAll" ${over>0?'disabled':''}>${staged.length===1?'Lock in pick':'Lock in all '+staged.length}</button><button class="btn ghost" data-act="pkClear">Clear</button></div></section>`:'';
+  return (none?'':bfBar())+allBar+(none?pausedHTML('No upcoming games to pick yet. New matchups show up here as they are set.'):list.length?pkWeeksHTML(list,card,nextW):`<p class="empty">${UI.bf.dv||UI.bf.w||UI.bf.sc?'No games match those filters. Try clearing them.':'No upcoming games to pick yet. New matchups show up here as they are set.'}</p>`)+activeCard()+recordCard(Object.entries(frOnly(mine)).map(([id,b])=>betResult(b,gm[id])),hist.reduce((t,x)=>t+(x.b.fr&&x.res==='won'?frPts(x.b):0),0))+histCard;
 }
 /* most anticipated: the best teams, closest to each other. Upcoming games first, then the biggest finals. */
 function anticipated(){

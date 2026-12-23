@@ -5781,7 +5781,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
   addEventListener('load',function(){LATER.forEach(function(f){later(f).then(function(t){if(t)use(f,read(t,f))}).catch(function(){})});setTimeout(check,500)});
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1248 · Dec 22';</script>
+<script>const APP_BUILD='v1249 · Dec 22';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -6289,6 +6289,9 @@ const NEEDS_SERVER=true;
 const SB_URL='https://urdkamhsdjhzhrjwzyoq.supabase.co',SB_KEY='sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb';
 /* links people send must open the website: inside the iPhone/Android app the page's own address is capacitor://localhost, which opens nowhere else */
 const IN_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&location.hostname==='localhost';
+/* owner (Dec 23, 2026): the iPhone/Android app has no token betting. Picks there cost nothing and a right one scores PICK_PTS points
+   (record: stake 0, fr 1); no parlays, wagers, stakes or league buy-ins. The website keeps all of them. Fixed in the build: never switch this on remotely. */
+const NOBET=IN_APP;
 const WEB_HOME=IN_APP?'https://varsityfantasy.com/':location.origin+'/';
 const SITE_URL=IN_APP?WEB_HOME+(/basketball/.test(location.pathname)?'basketball.html':''):location.origin+location.pathname;
 let SB=null;
@@ -6712,8 +6715,8 @@ function tutSteps(){
   /* v1042 (owner): the draft step is a draft room on the clock with real player cards */
   const draft=`<div class="tg-room"><div class="tg-clk"><span><b>On the clock</b><small>Round 1, pick 3</small></span><em>0:42</em></div>
     <div class="tg-cards">${P.map((x,i)=>`<div class="tg-cw${i?'':' on'}">${card(x,['l','e','r'][i]||'r',150)||`<b>${nm(x)}</b>`}<small>${ppg(x)} pts/gm</small></div>`).join('')}</div></div>`;
-  const slip=`<div class="tg-slip">${P.slice(0,2).map((x,i)=>{const l=ln(x);return `<div class="tg-leg"><span><b>${nm(x)}</b><small>${l.v} ${esc(l.k)}</small></span><span class="tg-ou"><i class="${i?'':'on'}">Over</i><i class="${i?'on':''}">Under</i></span></div>`}).join('')}<div class="tg-pay"><span>2-pick slip</span><b>${T('100')}<i aria-hidden="true">→</i>${T('340')}</b></div></div>`;
-  const earn=`<div class="tg-earn">${[['Props','Over or under on real players'],['Pick ’em','Call this week’s winners'],['Field Goal','One kick a day'],['Varsity Bowl','Win games, win tokens']].map(([n,d])=>`<div><span><b>${n}</b><small>${d}</small></span>${T('+')}</div>`).join('')}</div>`;
+  const slip=`<div class="tg-slip">${P.slice(0,2).map((x,i)=>{const l=ln(x);return `<div class="tg-leg"><span><b>${nm(x)}</b><small>${l.v} ${esc(l.k)}</small></span><span class="tg-ou"><i class="${i?'':'on'}">Over</i><i class="${i?'on':''}">Under</i></span></div>`}).join('')}${NOBET?`<div class="tg-pay"><span>Each right pick</span><b>${PICK_PTS} pts</b></div>`:`<div class="tg-pay"><span>2-pick slip</span><b>${T('100')}<i aria-hidden="true">→</i>${T('340')}</b></div>`}</div>`;
+  const earn=`<div class="tg-earn">${[...(NOBET?[]:[['Props','Over or under on real players'],['Pick ’em','Call this week’s winners']]),['Field Goal','One kick a day'],['Varsity Bowl','Win games, win tokens']].map(([n,d])=>`<div><span><b>${n}</b><small>${d}</small></span>${T('+')}</div>`).join('')}</div>`;
   const pc=P[0],ov=pc.p.key?ovrOf(pc.p.key):0;
   const packs=`<div class="tg-flow"><div class="tg-pack"><b>V</b><small>Pack</small></div><i aria-hidden="true">→</i><div class="tg-realc">${card(pc,'e',180)||`<div class="tg-card" style="--rc:${RAR.e.c}"><small>Epic</small><b>${ov||88}</b><span>${nm(pc)}</span></div>`}</div><i aria-hidden="true">→</i><div class="tg-bowl"><small>Bowl team</small><b>76<i>+4</i></b></div></div>`;
   const tabsRows=[...document.querySelectorAll('.tabs [data-tab]')].map(a=>{const sv=a.querySelector('svg'),k=a.dataset.tab;
@@ -6721,9 +6724,9 @@ function tutSteps(){
     return `<div class="tg-tab"><span class="tg-ti">${sv?sv.outerHTML:''}</span><b>${esc(a.textContent.trim())}</b><small>${d}</small></div>`}).join('');
   return [
     {art:draft,t:'Draft your town’s best',b:`Start a league with friends and draft real high school players. Their ${FG_SPORT==='bb'?'game':'Friday night'} stats are your points.`},
-    {art:slip,t:'Call the over or under',b:`Props: pick real players to beat their lines. Stack picks in one slip for a bigger payout.`},
-    {art:earn,t:'Tokens everywhere',b:`Every game in the <b>Play</b> tab pays tokens. Tokens have no cash value.`},
-    {art:packs,t:'Packs build your team',b:`Spend tokens on packs. Better cards make a stronger Varsity Bowl team and boost your props payouts.`},
+    {art:slip,t:'Call the over or under',b:`Props: pick real players to beat their lines. ${NOBET?`Every right pick scores ${PICK_PTS} points.`:'Stack picks in one slip for a bigger payout.'}`},
+    {art:earn,t:'Tokens everywhere',b:`${NOBET?'Games':'Every game'} in the <b>Play</b> tab ${NOBET?'pay':'pays'} tokens. Tokens have no cash value.`},
+    {art:packs,t:'Packs build your team',b:`Spend tokens on packs. Better cards make a stronger Varsity Bowl team and ${NOBET?'add points to your right picks':'boost your props payouts'}.`},
     {art:`<div class="tg-tabs">${tabsRows}</div>`,t:'Five tabs. That’s it.',b:`Shop and Locker are up top, next to your tokens.`},
     {art:`<div class="tg-inv"><b>${coin}+1,000</b><small>for every friend who joins</small></div>`,t:'Bring your friends',b:`Invite them from the <b>Me</b> tab.`+(wl?` Your Welcome pack unlocks after 5 minutes in the app.`:wp?` Your Welcome pack is waiting in the Locker.`:''),cta:'Let’s play'}];
 }
@@ -7804,6 +7807,10 @@ function bank(u){
   return Math.round(t);
 }
 const tk=n=>Math.round(n).toLocaleString()+' tokens';
+/* free picks (made in the phone app, b.fr): no stake, a right one scores PICK_PTS points, more with a card or +25% boost. They never move tokens. */
+const PICK_PTS=10,frPts=b=>Math.round(PICK_PTS*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100));
+const frRes=(b,res)=>res==='won'?'+'+frPts(b)+' pts':res==='push'?'Push':'0 pts';
+const frOnly=m=>NOBET?Object.fromEntries(Object.entries(m).filter(([,b])=>b&&b.fr)):m;   /* the app lists only its own free picks */
 /* Starter rewards: +10 tokens the first time you do each of these. Worked out from what you have already done
    (so they can't be farmed) and claimed automatically (picks/<uid>.rw = {key: when}). */
 const RW_PAY=10;   /* v358 (owner): 10 per starter reward (was 5), also counted again for rewards already done */
@@ -8265,8 +8272,8 @@ const ITEMS=[
   {id:'p_redraw',k:'perk',r:'u',n:'Extra respin',d:'One more 5 Card Draw respin this week.'},
   {id:'p_freeze',k:'perk',r:'r',n:'Streak freeze',d:'Miss one day without losing your daily streak.'},
   /* token boosts (put one on a pick before the game starts) */
-  {id:'t_boost',k:'tboost',r:'r',n:'+25% boost',d:'A winning pick pays 25% more.'},
-  {id:'t_insure',k:'tboost',r:'e',n:'Insurance',d:'A losing pick gives your tokens back.'}];
+  {id:'t_boost',k:'tboost',r:'r',n:'+25% boost',d:NOBET?'A right pick scores 25% more points.':'A winning pick pays 25% more.'},
+  {id:'t_insure',k:'tboost',r:'e',n:'Insurance',d:NOBET?'Only works on the website.':'A losing pick gives your tokens back.'}];
 /* v244: generated colourways. Every team palette comes in many banner patterns, frames, name colours, card backs and chat bubbles,
    Items with ex:1 are never in packs: they unlock from collection milestones and team sets (see cosEarned). */
 const PALS=[
@@ -8719,7 +8726,7 @@ function cardRoll(id,r,u){const b=BOOST_N[r];if(!b)return 0;
   const q=(u||(typeof ME!=='undefined'&&ME&&ME.uid)||'')+'|'+id,H=k=>{let h=2166136261^k;for(let i=0;i<q.length;i++)h=Math.imul(h^q.charCodeAt(i),16777619)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)/4294967296};
   return Math.round(b[0]+(b[1]-b[0])*(H(1)+H(2))/2)}
 /* v910 (owner): the first time a card % shows, one short line says what it is. The % is saved on your pick/prop when you lock it in and raises the TOKENS you win if that pick wins (cardPct / .cb); it is not fantasy points. */
-const PCT_NOTE='<b>These cards are your Varsity Bowl team.</b> Open Varsity Bowl › My Team and your best players start automatically. The % is a bonus on your token winnings (not points) when a pick or prop on this player or team wins.';
+const PCT_NOTE='<b>These cards are your Varsity Bowl team.</b> Open Varsity Bowl › My Team and your best players start automatically. '+(NOBET?'The % is extra points when your pick on this player or team is right.':'The % is a bonus on your token winnings (not points) when a pick or prop on this player or team wins.');
 let _pnSess=0;const pctNew=()=>{try{return !localStorage.getItem('v_pctnote')&&!_pnSess}catch(_){return false}},pctMark=()=>{_pnSess=1;try{localStorage.setItem('v_pctnote','1')}catch(_){}};
 let _cp=null;
 /* owner (Dec 9): every player in the app has a card, and packs only pull players (and teams) from the user's own section:
@@ -8813,7 +8820,7 @@ const cardPct=(u,id,ctx)=>{const r=cardR(u,id),sc=id.startsWith('tc:')?id.slice(
    Arcade pays tokens per daily-challenge day you played. */
 const SPC_R=['e','l','m','x'];
 const SPEC={
-  playbook:{n:'Playbook',c:'#4C8DFF',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'IN PARLAYS',w:'Parlays that have him',d:'Drawn up for parlays. Extra boost on every parlay that has him in it.'},
+  playbook:{n:'Playbook',c:'#4C8DFF',pc:{e:10,l:15,m:20,x:25},u:'%',...(NOBET?{tag:'HIS PICKS',w:'Your picks on him',d:'Drawn up for him. Extra boost on every pick you make on him.'}:{tag:'IN PARLAYS',w:'Parlays that have him',d:'Drawn up for parlays. Extra boost on every parlay that has him in it.'})},
   signature:{n:'Signature',c:'#FFC23D',pc:{e:5,l:8,m:12,x:15},u:'%',tag:'HIS PROPS',w:'His props, always on',d:'Signed and certified. A little extra on every prop of his, always on.'},
   headline:{n:'Headline',c:'#E8322E',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'OVER PICKS',w:'Your Over picks on him',d:'Front page. Extra boost on your Over picks on him.'},
   rivalry:{n:'Rivalry',c:'#FF2E88',pc:{e:10,l:15,m:20,x:25},u:'%',tag:'ROAD GAMES',w:'His props in road games',d:'Main event. Extra boost on his props when his team is on the road.'},
@@ -8982,7 +8989,7 @@ const DUO_BOOST=25;
 function duoPct(u,id){const r=cardR(u,id);return r?(cardRoll(id,r,u)||0)+DUO_BOOST:0}
 UI.pl={};
 function parlHTML(cur,L){
-  if(!ME.uid||ME.mode==='guest')return '';
+  if(NOBET||!ME.uid||ME.mode==='guest')return '';
   const mine=parlOf(ME.uid),can=ME.mode!=='readonly'&&ME.mode!=='offline',bal=bank(ME.uid),gm=gameMap();
   const own=Object.keys(cardsOf(ME.uid)).filter(id=>id.startsWith('dc:')&&cardVers(ME.uid,id).length);
   const by={};L.forEach(x=>{(by[x.k]=by[x.k]||[]).push(x)});
@@ -9005,6 +9012,7 @@ function parlHTML(cur,L){
     return `<article class="gm parl-c" style="--rc:${R.c}"><div class="parl-h">${duoArt(id,r,120)}<div><b>${esc(c.full)}</b><small style="color:${R.c}">${R.n} duo · +${cardRoll(id,r)}% + ${DUO_BOOST}% duo booster on parlay winnings</small></div></div>${legRow(ks[0],0)}<div class="parl-plus" aria-hidden="true">+</div>${legRow(ks[1],1)}${foot}</article>`};
   return `<section class="card parl">${head}<p class="muted">Both players have to hit. The odds multiply, and your Duo card boosts the winnings.</p><div class="gm-grid">${ok.map(one).join('')}</div></section>`}
 async function parlGo(id){
+  if(NOBET)return;
   const u=UI.pl[id]||{},pm=propMap(),a=u.l0&&pm[u.l0.id],b=u.l1&&pm[u.l1.id];
   if(!a||!b||!u.l0.s||!u.l1.s){say('Pick Over or Under for both players.');return}
   if(gid(a.game)!==gid(b.game)||started(a.game)){say('That game has started.');return}
@@ -9022,7 +9030,7 @@ function rollTeamCard(t,r){const pl=secSchoolPl(t);return(!pl.length||fcRnd(100)
 /* v396 (owner): small ⓘ buttons next to game words; tap one for a one-line definition (INFO) */
 const INFO={
   pickem:['Pick ’em','Pick the winner of each game. You score for every game you call right.'],
-  ou:['Player Props (Over/Under)',()=>'Each player gets a stat line (like '+(FG_SPORT==='bb'?'18 points':'80 rushing yards')+'). Pick whether he finishes over or under it. Combine 2 or more picks into one parlay for better odds: all of them have to hit, and you wager once on the total.'],
+  ou:['Player Props (Over/Under)',()=>'Each player gets a stat line (like '+(FG_SPORT==='bb'?'18 points':'80 rushing yards')+'). Pick whether he finishes over or under it. '+(NOBET?'Every right pick scores '+PICK_PTS+' points, more with a card of that player.':'Combine 2 or more picks into one parlay for better odds: all of them have to hit, and you wager once on the total.')],
   cup:['School Cup','Your school’s weekly points from you and your classmates. Schools face off each week.'],
   redraw:['Respins','Swap one of your 5 players for a new random one, before that player’s game starts. You get a few per hand.'],
   walkout:['Epic+ walkout','Epic, Legendary and Mythical cards are revealed with a short walk-out: position, team, stats, then the player.'],
@@ -9341,7 +9349,7 @@ function openCard(id,r){closeCard();const c=cardInfo(id),u=ME.uid,ach=id.startsW
   el.innerHTML=`<div class="cv-in" style="--rc:${R.c}"><button type="button" class="cv-x" data-act="cvClose" aria-label="Close">×</button>
     <div class="cv-card">${ach?achArt(id,H):flip?`<span class="pc-flip" style="width:${Math.round(H*.72)}px;height:${H}px" title="Tap to flip"><span class="pc-flipin"><span class="pc-ff">${cardArt(id,r,H)}</span><span class="pc-fb">${pcBack(id,r,H)}</span></span></span>`:cardArt(id,r,H)}</div>
     ${c.key?`<button type="button" class="cv-name" data-act="cvProfile" data-id="${esc(c.key)}"><b>${esc(c.name)}</b><small>${esc(c.sub||'')} · Tap the name for the profile</small></button>`:`<div class="cv-name"><b>${esc(c.name)}</b><small>${c.team?'Team card':esc(c.sub||'')}</small></div>`}
-    <div class="cv-st">${c.coach?`<div><b>${esc((HC_SPEC[c.sp]||{n:'–'}).n)}</b><small>Specialty</small></div><div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>+${HC_BOOST[c.r]||1}%</b><small>In the Varsity Bowl</small></div></div>`+(HC_SPEC[c.sp]?`<div class="cv-back"><b>His boost</b><small>${esc(HC_SPEC[c.sp].d)}</small><b>Why</b><small>${esc(HC_SPEC[c.sp].w)}</small></div>`:''):`${c.team||c.duo?'':`<div><b>${o||'–'}</b><small>Overall</small></div>`}<div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>${c.spc?spcLine(c.spc,r):'+'+(ach?c.pct:c.duo?cardRoll(id,r)||0:cardRoll(id,r)||0)+'%'}</b><small>${c.spc?esc(SPEC[c.spc].n):c.duo?'On parlays':c.team?'On Pick ’em':'On his props'}</small></div></div>`}
+    <div class="cv-st">${c.coach?`<div><b>${esc((HC_SPEC[c.sp]||{n:'–'}).n)}</b><small>Specialty</small></div><div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>+${HC_BOOST[c.r]||1}%</b><small>In the Varsity Bowl</small></div></div>`+(HC_SPEC[c.sp]?`<div class="cv-back"><b>His boost</b><small>${esc(HC_SPEC[c.sp].d)}</small><b>Why</b><small>${esc(HC_SPEC[c.sp].w)}</small></div>`:''):`${c.team||c.duo?'':`<div><b>${o||'–'}</b><small>Overall</small></div>`}<div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>${c.spc?spcLine(c.spc,r):'+'+(ach?c.pct:c.duo?cardRoll(id,r)||0:cardRoll(id,r)||0)+'%'}</b><small>${c.spc?esc(SPEC[c.spc].n):c.duo?(NOBET?'On picks on either player':'On parlays'):c.team?'On Pick ’em':'On his props'}</small></div></div>`}
     ${c.spc?`<div class="cv-back"><b>His boost</b><small>${esc(SPEC[c.spc].d)}</small><b>Where it works</b><small>${esc(SPEC[c.spc].w)}</small></div>`:''}
     ${true?'':`<div class="cv-vs" role="group" aria-label="Versions you own">${RAR_ORD.filter(x=>c.spc?SPC_R.includes(x):BOOST_N[x]).map(x=>`<button type="button" class="cv-v ${own.includes(x)?'on':''}" style="--rc:${RAR[x].c}" ${own.includes(x)?`data-act="cvVer" data-r="${x}"`:'disabled'} aria-pressed="${x===r}">${RAR[x].n}</button>`).join('')}</div>`}
     </div>`;   /* v441 (owner): no straight selling a card for tokens; the "Sell this card" button is gone. Cards can still be auctioned or traded in the Transfer Portal. */
@@ -9561,9 +9569,9 @@ function lkPacksWaiting(u){let n=0;if(!u)return 0;
   for(const f of [()=>freePacks(u),()=>giftPacks(u).length,()=>fgPrizes(u).length,()=>dgPrizes(u).length,()=>fcPrizes(u).length,()=>bkPrizes(u).length,()=>cupPrizes(u).length,()=>refPacks(u).length,()=>pkpOf(u)?1:0,()=>u===ME.uid&&dgCan()?1:0,()=>ownPacks(u).reduce((t,x)=>t+x.n,0)])try{n+=+f()||0}catch(_){}
   return n}
 function lkBetKeys(u){const gm=gameMap(),o={pk:[],pp:[]};
-  try{Object.entries(betsOf(u)).forEach(([id,b])=>{if(betResult(b,gm[id])!=='open')o.pk.push('p|'+id)})}catch(_){}
-  try{Object.entries(propsOf(u)).forEach(([id,b])=>{if(propResult(b,gm)!=='open')o.pp.push('o|'+id)})}catch(_){}
-  try{Object.entries(parlOf(u)).forEach(([id,b])=>{if(parlResult(b,gm)!=='open')o.pp.push('l|'+id)})}catch(_){}
+  try{Object.entries(frOnly(betsOf(u))).forEach(([id,b])=>{if(betResult(b,gm[id])!=='open')o.pk.push('p|'+id)})}catch(_){}
+  try{Object.entries(frOnly(propsOf(u))).forEach(([id,b])=>{if(propResult(b,gm)!=='open')o.pp.push('o|'+id)})}catch(_){}
+  try{Object.entries(frOnly(parlOf(u))).forEach(([id,b])=>{if(parlResult(b,gm)!=='open')o.pp.push('l|'+id)})}catch(_){}
   return o}
 const lkSeenKey=()=>'vs-betseen-'+(ME.uid||'');
 function lkSeen(){try{return new Set(JSON.parse(localStorage.getItem(lkSeenKey())||'[]'))}catch(_){return new Set()}}
@@ -9576,7 +9584,7 @@ function lkNote(){const u=ME.uid,b=lkUnseen(u),nb=b.pk.length+b.pp.length;
   const row=(t,sub,btn)=>`<section class="card lk-free lk-nt"><div><b>${t}</b><small class="muted">${sub}</small></div>${btn}</section>`;
   const wl=wpCan0()&&!invOf(u).sp2?wpLeft():0,wm=Math.ceil(wl/60);
   return (wl?row('Your Welcome pack',`Unlocks after ${wm} more ${wm===1?'minute':'minutes'} in the app.`,''):'')
-    +(nb?row(`${nb} ${nb===1?'bet has':'bets have'} a result`,'Settled since you last looked.','<button class="btn" data-act="lkBets">See results</button>'):'')}
+    +(nb?row(`${nb} ${NOBET?(nb===1?'pick has':'picks have'):nb===1?'bet has':'bets have'} a result`,'Settled since you last looked.','<button class="btn" data-act="lkBets">See results</button>'):'')}
 /* owner Dec 8: packs are got in the Shop and opened in the Locker. A bought pack (tokens) or the daily ad pack waits in inv.own = {'<type>|<how>': count};
    tokens are spent when you buy it, and opening it counts in the dashboard under the same how (tok / ad) as before. */
 const ownN=(u,k)=>+((invOf(u).own||{})[k])||0;
@@ -9790,7 +9798,7 @@ function packShow1(P,got,first){
   for(const [gi,g] of (got||[]).entries()){if(!g.card||!OR.includes(g.r))continue;let key='',pct=0;
     if(g.card.startsWith('pc:'))key=g.card.slice(3);else if(g.card.startsWith('ac:')){const a=achInfo(g.card);key=a&&a.key;pct=a&&a.pct}
     /* v408 (owner): Duo cards and team cards get the walkout too, so every Epic or better card is a walkout */
-    if(g.card.startsWith('dc:')){const c=duoInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.full,school:c.school,pos:[c.a,c.b].map(q=>q.key?posOf(q):'').filter(Boolean).join(' + ')||'DUO',k1:'Duo',kind:'duo',on:'on parlays',art:duoArt(g.card,g.r,170),duo:[c.a,c.b]},pct:cardRoll(g.card,g.r)});continue}
+    if(g.card.startsWith('dc:')){const c=duoInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.full,school:c.school,pos:[c.a,c.b].map(q=>q.key?posOf(q):'').filter(Boolean).join(' + ')||'DUO',k1:'Duo',kind:'duo',on:NOBET?'on picks on either player':'on parlays',art:duoArt(g.card,g.r,170),duo:[c.a,c.b]},pct:cardRoll(g.card,g.r)});continue}
     if(g.card.startsWith('sc:')){const c=cardInfo(g.card),S=SPEC[c.spc];wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school,pos:S.n.toUpperCase(),k1:S.n,kind:'special',st:c.spc,on:S.w.toLowerCase(),art:cardArt(g.card,g.r,170)},pct:S.pc[g.r]});continue}
     if(g.card.startsWith('tc:')){const c=cardInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school||c.name,pos:'TEAM',k1:'Card',kind:'team',on:'on Pick ’em picks',art:cardArt(g.card,g.r,124)},pct:cardRoll(g.card,g.r)});continue}
     const p=key&&pByKey(key);if(p)wk.push({gi,p,r:g.r,dup:g.dup,pct,k:P.n,card:g.card})}
@@ -9819,7 +9827,7 @@ function packShow0(P,got,wk){
       const top=pool.filter(x=>x.slot===me.slot).sort((x,y)=>y.o-x.o||(fresh.has(x.key)?1:0)-(fresh.has(y.key)?1:0)).slice(0,VB_NEED[me.slot]);
       if(top.some(x=>x.key===g.card))upg.add(g.card)}}catch(_){}
   const face=g=>{const R=RAR[g.r];if(g.card){const c=cardInfo(g.card);
-      return `${cardArt(g.card,g.r,c.ach?66:c.duo?84:58)}${c.duo?'':`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${c.ach?esc(c.line):(c.duo?R.n+' duo':c.spc?R.n+' '+SPEC[c.spc].n:R.n+' '+(c.team?'team':'player')+' card')}</small><em>${g.dup?`Duplicate · +${R.dup} tokens${c.spc||c.duo||c.ach?'':' · copy kept'}`:c.spc?`${spcLine(c.spc,g.r)} · ${SPEC[c.spc].w}`:`+${c.ach?c.pct:c.duo?cardRoll(g.card,g.r):cardRoll(g.card,g.r)}% on ${c.duo?'parlays':c.team?'Pick ’em picks':'his props'}`}</em>`}
+      return `${cardArt(g.card,g.r,c.ach?66:c.duo?84:58)}${c.duo?'':`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${c.ach?esc(c.line):(c.duo?R.n+' duo':c.spc?R.n+' '+SPEC[c.spc].n:R.n+' '+(c.team?'team':'player')+' card')}</small><em>${g.dup?`Duplicate · +${R.dup} tokens${c.spc||c.duo||c.ach?'':' · copy kept'}`:c.spc?`${spcLine(c.spc,g.r)} · ${SPEC[c.spc].w}`:`+${c.ach?c.pct:c.duo?cardRoll(g.card,g.r):cardRoll(g.card,g.r)}% on ${c.duo?(NOBET?'either player’s picks':'parlays'):c.team?'Pick ’em picks':'his props'}`}</em>`}
     const x=ITEM[g.id];
     return `${itemArt(g.id,54)}<b>${esc(x.n)}</b><small style="color:${R.c}">${R.n}</small>${g.dup?`<em>Duplicate · +${R.dup} tokens</em>`:''}${isCos(g.id)?`<button class="btn sm pko-eq" type="button" data-act="lkEq" data-k="${x.k}" data-v="${g.id}">Equip</button>`:''}`};
   /* Dec 13: the sealed pack is the same wrapper art as the Shop and Locker (lkArt); the lid is a second copy clipped to its strip */
@@ -10334,7 +10342,7 @@ function viewShop(){
       <a href="#portal">${svg('<path d="M4 8h14l-3-3M20 16H6l3 3"/>',20)}Trade<small>swap cards</small></a></nav>`;
     body=`
       ${shopHTML()}<h3 class="sh-h">Packs</h3><div class="lk-packs sh-packs">${Object.entries(PACKS).filter(([k,P])=>!P.off&&!(P.gear&&FG_SPORT==='bb')&&pkSportOk(P)).sort((a,b)=>a[1].tok-b[1].tok)/* owner: cheapest pack first, most expensive last */.map(([k,P])=>P.pick?pkpShopCard(k,P,bal):`<article class="card lk-pack lk-${k}"><div class="lk-art">${lkArt(k,P.c,P.cards?(P.c===1?'card':'cards'):'items')}</div><h3>${esc(P.n)}</h3><small class="lk-ct">${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}</small>
-      <details class="lk-odds"><summary>Odds</summary><p class="muted">${P.only?P.only:P.spc?'Special player cards only · Prizm, Ticket, Hot Streak, Playbook and more · Epic or better':P.duo?'Duo cards only · two teammates on one double-sided card · Epic or better · unlocks parlays':P.team?'You pick the team · its player and team cards only':P.gear?'Bobblehead gear only · arm sleeves and back plates':P.cards?'Player and team cards only':P.cos?(ACH_CHANCE[k]?`Cosmetics, plus a ${ACH_CHANCE[k]}% Immortal card chance per item`:'Cosmetics only'):'Cosmetics and cards'} · ${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}${P.g?` · the last one is ${RAR[P.g].n} or better, the rest are random`:P.c===1?', random rarity':', all random'}</p><ul>${Object.entries(P.odds).map(([r,p])=>`<li><span style="color:${RAR[r].c}">${RAR[r].n}</span><b>${p}%</b></li>`).join('')}${ACH_CHANCE[k]?`<li><span style="color:${RAR.x.c}">${RAR.x.n} card (per slot)</span><b>${ACH_CHANCE[k]}%</b></li>`:''}</ul><small class="muted">Each ${P.cards?'card':'item'} rolls these odds${P.g?`, except the last one, which is at least ${RAR[P.g].n}`:''}. Duplicate ${P.cards?'cards':P.cos&&!ACH_CHANCE[k]?'cosmetics':'cosmetics and cards'} turn into tokens.</small></details>
+      <details class="lk-odds"><summary>Odds</summary><p class="muted">${P.only?P.only:P.spc?'Special player cards only · Prizm, Ticket, Hot Streak, Playbook and more · Epic or better':P.duo?'Duo cards only · two teammates on one double-sided card · Epic or better'+(NOBET?' · boosts picks on both players':' · unlocks parlays'):P.team?'You pick the team · its player and team cards only':P.gear?'Bobblehead gear only · arm sleeves and back plates':P.cards?'Player and team cards only':P.cos?(ACH_CHANCE[k]?`Cosmetics, plus a ${ACH_CHANCE[k]}% Immortal card chance per item`:'Cosmetics only'):'Cosmetics and cards'} · ${P.c} ${P.cards?(P.c===1?'card':'cards'):(P.c===1?'item':'items')}${P.g?` · the last one is ${RAR[P.g].n} or better, the rest are random`:P.c===1?', random rarity':', all random'}</p><ul>${Object.entries(P.odds).map(([r,p])=>`<li><span style="color:${RAR[r].c}">${RAR[r].n}</span><b>${p}%</b></li>`).join('')}${ACH_CHANCE[k]?`<li><span style="color:${RAR.x.c}">${RAR.x.n} card (per slot)</span><b>${ACH_CHANCE[k]}%</b></li>`:''}</ul><small class="muted">Each ${P.cards?'card':'item'} rolls these odds${P.g?`, except the last one, which is at least ${RAR[P.g].n}`:''}. Duplicate ${P.cards?'cards':P.cos&&!ACH_CHANCE[k]?'cosmetics':'cosmetics and cards'} turn into tokens.</small></details>
       ${pkBuyBtn(k,P,bal)}</article>`).join('')}</div>`;
   return `<div class="hd-row">${meBack()}${head}</div>`+top+body;   /* v1005 (owner): the masthead says SHOP, so the page title is gone; (i) sits on the back row */
 }
@@ -10450,33 +10458,33 @@ function viewLocker(){
 async function invUse(id,extra){const v=invOf(ME.uid),use=Object.assign({},v.use,{[id]:(+((v.use||{})[id])||0)+1}),patch=Object.assign({use},extra||{});
   S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},v,patch)});try{await upsert('picks/'+ME.uid,{inv:patch})}catch(_){}}
 function bxChips(kind,id,b){
-  if(!b||!ME.uid||ME.mode==='guest'||ME.mode==='readonly')return '';
-  const nb=invLeft(ME.uid,'t_boost'),ni=invLeft(ME.uid,'t_insure');
+  if(!b||!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||(NOBET&&!b.fr))return '';
+  const nb=invLeft(ME.uid,'t_boost'),ni=b.fr?0:invLeft(ME.uid,'t_insure');
   if(!b.bx&&!nb&&!ni)return '';
   const chip=(f,id2,label,n)=>`<button class="chip bx ${b.bx===f?'on':''}" data-act="bxSet" data-kind="${kind}" data-id="${esc(id)}" data-f="${f}" aria-pressed="${b.bx===f}" ${b.bx===f||n?'':'disabled'}>${label}${b.bx===f?' · on':` (${n})`}</button>`;
-  return `<div class="bx-row">${chip('b','t_boost','+25% boost',nb)}${chip('i','t_insure','Insurance',ni)}</div>`}
+  return `<div class="bx-row">${chip('b','t_boost','+25% boost',nb)}${b.fr?'':chip('i','t_insure','Insurance',ni)}</div>`}
 /* v356 (owner): Active picks, right under the token leaderboard on Pick ’em and Player props: every pick
    and over/under you have locked in that is not settled yet */
 function activeCard(){
   if(!ME.uid||ME.mode==='guest')return '';
   const gm=gameMap(),dt=g=>g?g.d+(g.t||''):'9';
-  const pk=Object.entries(betsOf(ME.uid)).map(([id,b])=>({b,g:gm[id]})).filter(x=>x.g&&!gDone(x.g)).sort((a,b)=>dt(a.g)<dt(b.g)?-1:1);
-  const pp=Object.values(propsOf(ME.uid)).map(b=>({b,g:gm[b.g]})).filter(x=>propResult(x.b,gm)==='open').sort((a,b)=>dt(a.g)<dt(b.g)?-1:1);
+  const pk=Object.entries(frOnly(betsOf(ME.uid))).map(([id,b])=>({b,g:gm[id]})).filter(x=>x.g&&!gDone(x.g)).sort((a,b)=>dt(a.g)<dt(b.g)?-1:1);
+  const pp=Object.values(frOnly(propsOf(ME.uid))).map(b=>({b,g:gm[b.g]})).filter(x=>propResult(x.b,gm)==='open').sort((a,b)=>dt(a.g)<dt(b.g)?-1:1);
   if(!pk.length&&!pp.length)return '';
   const pay=b=>{const st=+b.stake||0;return st+(st*b.odds-st)*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100)};
-  const right=b=>`<span class="bt-pay"><b>${tk(pay(b))}</b><small class="muted">${tk(b.stake)} at ${(+b.odds).toFixed(2)}x</small></span>`;
+  const right=b=>b.fr?`<span class="bt-pay"><b>${frPts(b)} pts</b><small class="muted">if you’re right</small></span>`:`<span class="bt-pay"><b>${tk(pay(b))}</b><small class="muted">${tk(b.stake)} at ${(+b.odds).toFixed(2)}x</small></span>`;
   const pkRow=x=>{const t=x.b.s==='h'?x.g.h:x.g.a,o=x.b.s==='h'?x.g.a:x.g.h;
     return `<div class="bt-h"><span class="bt-pk">${slogo(t,22)}<span><b>${esc(t)} to win</b><small class="muted">${x.b.s==='h'?'vs':'at'} ${esc(o)} · ${esc(fmtDate(x.g.d))}${started(x.g)?' · locked':''}</small></span></span>${right(x.b)}</div>`};
   const ppRow=x=>{const p=pByKey(x.b.k),M=PP_MK[x.b.m]||{l:x.b.m||''},g=x.g;
     return `<div class="bt-h"><span class="bt-pk">${slogo(p?p.school:'',22)}<span><b>${esc(p?p.name:'Player')} ${x.b.s==='o'?'Over':'Under'} ${fmtN(+x.b.line)}</b><small class="muted">${esc(M.l)}${g?' · '+esc(abbr(g.a))+' at '+esc(abbr(g.h))+' · '+esc(fmtDate(g.d)):''}${g&&started(g)?' · locked':''}</small></span></span>${right(x.b)}</div>`};
-  const par=Object.values(parlOf(ME.uid)).filter(b=>parlResult(b,gm)==='open');
+  const par=Object.values(frOnly(parlOf(ME.uid))).filter(b=>parlResult(b,gm)==='open');
   const parRow=b=>{const st=+b.stake||0,pot=st+(st*b.odds-st)*(1+(b.bx==='b'?.25:0)+Math.min(500,+b.cb||0)/100);
     return `<div class="bt-h"><span class="bt-pk"><span><b>${b.legs.length}-pick parlay</b><small class="muted">${b.legs.map(l=>esc(lastN((pByKey(l.k)||{}).name))+' '+(l.s==='o'?'O':'U')+' '+fmtN(+l.line)).join(' · ')}</small></span></span><span class="bt-pay"><b>${tk(pot)}</b><small class="muted">${tk(st)} at ${(+b.odds).toFixed(2)}x</small></span></div>`};
   const n=pk.length+pp.length+par.length,wag=[...pk,...pp,...par].reduce((t,x)=>t+(+(x.b||x).stake||0),0);
   /* v457: compact; first 3 rows, the rest behind one button */
   const all=[...pk.map(x=>[pkRow(x),'Pick ’em']),...pp.map(x=>[ppRow(x),'Player Props']),...par.map(b=>[parRow(b),'Parlays'])],cap=UI.apOpen?all.length:3;
   let last='',body='';all.slice(0,cap).forEach(([h,l])=>{if(l!==last){body+=`<div class="act-l">${l} <span class="muted">${all.filter(y=>y[1]===l).length}</span></div>`;last=l}body+=h});
-  return `<section class="card bt-mine act-picks${n?'':' act-0'}"><div class="qh"><h3>Active picks</h3><span class="muted">${n?`${n} open · ${tk(wag)} wagered`:'None open'}</span></div>${n?body+(all.length>3?`<button type="button" class="btn sm ghost bt-more" data-act="apMore">${UI.apOpen?'Show less':'Show all '+all.length+' picks'}</button>`:''):''}</section>`;
+  return `<section class="card bt-mine act-picks${n?'':' act-0'}"><div class="qh"><h3>Active picks</h3><span class="muted">${n?`${n} open${wag?` · ${tk(wag)} wagered`:''}`:'None open'}</span></div>${n?body+(all.length>3?`<button type="button" class="btn sm ghost bt-more" data-act="apMore">${UI.apOpen?'Show less':'Show all '+all.length+' picks'}</button>`:''):''}</section>`;
 }
 /* Minigame headers (owner, Dec 14): each game opens on its own stadium art instead of a plain box title. */
 const MG_ART=(()=>{const lamp=x=>`<g transform="translate(${x} 14)"><rect x="-15" y="0" width="30" height="13" rx="2" fill="#0d1a33"/>${[-9,0,9].map(d=>`<circle cx="${d}" cy="4" r="2.6" fill="#fff6d5"/><circle cx="${d}" cy="10" r="2.6" fill="#fff6d5"/>`).join('')}<path d="M0 13v16" stroke="#0d1a33" stroke-width="3"/><path d="M-13 13L-44 120H44L13 13z" fill="#fff6d5" opacity=".06"/></g>`;
@@ -10502,21 +10510,21 @@ function resCard(hist,label){
   if(!hist.length)return '';
   const more=!!UI.mgRes,L=more?hist:hist.slice(0,5);
   return `<details class="card bt-res"${UI.resOpen?' open':''}><summary data-act="resTgl"><h3>Your results</h3><span>${hist.length}</span></summary>${L.map(x=>{const ps=x.b.s==='h'?x.g.hs:x.g.as,os=x.b.s==='h'?x.g.as:x.g.hs;
-    return `<div class="bt-r ${x.res}"><b>${label(x)}</b><small class="muted">${ps}-${os}</small><b class="d">${x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+hist.length+')'}</button>`:''}</details>`;
+    return `<div class="bt-r ${x.res}"><b>${label(x)}</b><small class="muted">${ps}-${os}</small><b class="d">${x.b.fr?frRes(x.b,x.res):x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+hist.length+')'}</button>`:''}</details>`;
 }
 /* only weeks that still have games to play get a section; finished weeks live in Your results */
 function wkOrder(arr){return [...new Set(arr.filter(g=>!gDone(g)).map(g=>g.w))].sort((a,b)=>a-b)}
-function recordCard(results){
+function recordCard(results,pts){
   const n=results.length,w=results.filter(x=>x==='won').length,l=results.filter(x=>x==='lost').length,dec=w+l,pct=dec?Math.round(w/dec*100):null,open=results.filter(x=>x==='open').length;
   if(!dec)return '';
-  return `<section class="card bt-rec"><div class="bt-rc"><b>${n}</b><small>Predicted</small></div><div class="bt-rc bt-rc-wl${w?' on':''}"><b>${w}-${l}</b><small>Right-wrong</small></div><div class="bt-rc"><b>${pct===null?'-':pct+'%'}</b><small>${open?`Correct · ${open} open`:'Correct'}</small></div></section>`;
+  return `<section class="card bt-rec">${NOBET?`<div class="bt-rc"><b>${pts||0}</b><small>Points</small></div>`:`<div class="bt-rc"><b>${n}</b><small>Predicted</small></div>`}<div class="bt-rc bt-rc-wl${w?' on':''}"><b>${w}-${l}</b><small>Right-wrong</small></div><div class="bt-rc"><b>${pct===null?'-':pct+'%'}</b><small>${open?`Correct · ${open} open`:'Correct'}</small></div></section>`;
 }
 /* only the next week of games is drawn at first (a basketball season is ~1,400 games, far too many for a phone),
    and Show more adds the following week each time */
 function pkWeeksHTML(list,card,nextW){
-  if(BBPP){const ds=[...new Set(list.filter(g=>!gDone(g)).map(g=>g.d))].sort();return ds.map(d=>{const L=list.filter(g=>g.d===d&&!gDone(g));return `<div class="qh"><h3>${esc(dayLab(d))}</h3><span class="muted">${L.length} ${L.length===1?'game':'games'}${d===ds[0]?', odds set by Varsity':''}</span></div><div class="gm-grid">${L.map(card).join('')}</div>`}).join('')+'<p class="muted pk-note">Pick ’em covers today and the next 2 days. Odds can shift if team news or scores change before tip-off; a pick you lock in keeps its odds.</p>'}
+  if(BBPP){const ds=[...new Set(list.filter(g=>!gDone(g)).map(g=>g.d))].sort();return ds.map(d=>{const L=list.filter(g=>g.d===d&&!gDone(g));return `<div class="qh"><h3>${esc(dayLab(d))}</h3><span class="muted">${L.length} ${L.length===1?'game':'games'}${d===ds[0]&&!NOBET?', odds set by Varsity':''}</span></div><div class="gm-grid">${L.map(card).join('')}</div>`}).join('')+(NOBET?'<p class="muted pk-note">Pick ’em covers today and the next 2 days. A pick is final once you lock it in.</p>':'<p class="muted pk-note">Pick ’em covers today and the next 2 days. Odds can shift if team news or scores change before tip-off; a pick you lock in keeps its odds.</p>')}
   const ws=wkOrder(list),shown=UI.bf.w?ws:ws.slice(0,UI.pkWeeks||1),rest=ws.slice(shown.length).reduce((t,w)=>t+list.filter(g=>g.w===w).length,0);
-  return shown.map(w=>{const L=list.filter(g=>g.w===w);return `<div class="qh"><h3>Week ${w} pick ’em</h3><span class="muted">${L.length} games${w===nextW?', odds set by Varsity':''}</span></div><div class="gm-grid">${L.map(card).join('')}</div>`}).join('')
+  return shown.map(w=>{const L=list.filter(g=>g.w===w);return `<div class="qh"><h3>Week ${w} pick ’em</h3><span class="muted">${L.length} games${w===nextW&&!NOBET?', odds set by Varsity':''}</span></div><div class="gm-grid">${L.map(card).join('')}</div>`}).join('')
     +(rest?`<button class="btn ghost bt-more pk-more" data-act="pkMoreW">Show more games (${fmtK(rest)} left)</button>`:'');
 }
 function picksHTML(){
@@ -10533,31 +10541,34 @@ function picksHTML(){
   const card=g=>{
     const id=gid(g),o=oddsFor(g),b=mine[id],locked=started(g)||gDone(g),res=b?betResult(b,g):'open',ui=UI.pk[id]||{},side=ui.s||(b&&b.s)||'',stake=ui.stake||(b&&b.stake)||5;
     const btn=(sd,n)=>{const odd=o[sd],pr=Math.round((sd==='h'?o.ph:1-o.ph)*100);
-      return `<button class="bt-t ${side===sd?'on':''} ${b&&b.s===sd?'saved':''}" data-act="pkSide" data-g="${esc(id)}" data-s="${sd}" ${locked||b||!can?'disabled':''}>${slogo(n,28)}<b>${esc(n)}</b><span class="bt-o">${odd.toFixed(2)}x</span><small>${pr}% to win</small>${ME.uid?cardTag(ME.uid,'tc:'+n):''}</button>`};
+      return `<button class="bt-t ${side===sd?'on':''} ${b&&b.s===sd?'saved':''}" data-act="pkSide" data-g="${esc(id)}" data-s="${sd}" ${locked||b||!can?'disabled':''}>${slogo(n,28)}<b>${esc(n)}</b>${NOBET?'':`<span class="bt-o">${odd.toFixed(2)}x</span>`}<small>${pr}% to win</small>${ME.uid?cardTag(ME.uid,'tc:'+n):''}</button>`};
     const od=side?o[side]:0,room=avail+(b?+b.stake:0);
     let foot='';
     if(!ME.uid||ME.mode==='guest')foot='<p class="muted">Log in to play Pick ’em.</p>';
+    else if(b&&NOBET&&!b.fr)foot=`<p class="muted">You picked ${esc(b.s==='h'?g.h:g.a)} on the website.</p>`;
+    else if(b&&b.fr)foot=gDone(g)?`<p class="bt-fin ${res}"><b>${res==='won'?'Correct':res==='lost'?'Wrong':'Push'}</b> · Final ${esc(g.a)} ${g.as}, ${esc(g.h)} ${g.hs} · ${frRes(b,res)}</p>`:`<p class="muted">Locked in: ${esc(b.s==='h'?g.h:g.a)} for ${frPts(b)} points.</p>`;
     else if(ME.mode==='readonly')foot=b?`<p class="muted">Picked ${esc(b.s==='h'?g.h:g.a)} for ${tk(b.stake)}.</p>`:'';
     else if(gDone(g)&&b)foot=`<p class="bt-fin ${res}"><b>${res==='won'?'Correct':res==='lost'?'Wrong':'Push'}</b> · Final ${esc(g.a)} ${g.as}, ${esc(g.h)} ${g.hs} · ${res==='won'?'+'+tk(b.stake*(b.odds-1)):res==='push'?'stake back':'-'+tk(b.stake)}</p>`
     else if(locked||b)foot=b?`<p class="muted">Locked in: ${esc(b.s==='h'?g.h:g.a)} for ${tk(b.stake)} to win ${tk(b.stake*b.odds)}.</p>`:'<p class="muted">Pick ’em is closed for this game.</p>';
+    else if(side&&NOBET)foot='<p class="muted">A right pick scores '+PICK_PTS+' points.</p>';
     else if(side){
       const chips=[5,10,25,50].filter(v=>v<=room);
       foot=`<div class="bt-stk"><span class="muted">Wager</span>${chips.map(v=>`<button class="chip" data-act="pkStake" data-g="${esc(id)}" data-v="${v}" aria-pressed="${stake===v}">${v}</button>`).join('')}${room>=1?`<button class="chip allin" data-act="pkStake" data-g="${esc(id)}" data-v="${Math.floor(room)}" aria-pressed="${stake===Math.floor(room)}">All in</button>`:''}<input class="bt-amt" type="number" min="1" max="${Math.floor(room)}" step="1" inputmode="numeric" value="${Math.floor(stake)}" data-k="pk" data-g="${esc(id)}" data-o="${od}" data-room="${Math.floor(room)}" aria-label="Wager amount in tokens"></div>
       <div class="bt-go"><span>Win <b>${tk(Math.min(stake,room)*od)}</b></span></div>`}
     else foot=b?`<p class="muted">Your pick: ${esc(b.s==='h'?g.h:g.a)} for ${tk(b.stake)}.</p>`:'<p class="muted">Tap a team to pick the winner.</p>';
-    if(b&&!locked)foot+=bxChips('pk',id,b);else if(b&&b.bx)foot+=`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`;
-    if(b&&b.cb)foot+=`<p class="bx-tag cbx">Card boost +${b.cb}% on winnings</p>`;else if(side&&!b&&!locked&&ME.uid&&cardPct(ME.uid,'tc:'+(side==='h'?g.h:g.a)))foot+=`<p class="bx-tag cbx">Your ${esc(side==='h'?g.h:g.a)} card adds +${cardPct(ME.uid,'tc:'+(side==='h'?g.h:g.a))}% if it wins</p>`;
+    if(b&&!locked)foot+=bxChips('pk',id,b);else if(b&&b.bx&&(!NOBET||b.fr))foot+=`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`;
+    if(b&&b.cb&&(!NOBET||b.fr))foot+=`<p class="bx-tag cbx">Card boost +${b.cb}% ${b.fr?'points':'on winnings'}</p>`;else if(side&&!b&&!locked&&ME.uid&&cardPct(ME.uid,'tc:'+(side==='h'?g.h:g.a)))foot+=`<p class="bx-tag cbx">Your ${esc(side==='h'?g.h:g.a)} card adds +${cardPct(ME.uid,'tc:'+(side==='h'?g.h:g.a))}% ${NOBET?'points ':''}if it wins</p>`;
     return `<article class="gm bt-g ${res==='won'||res==='lost'?'res-'+res:''}"><div class="gm-h"><span>${esc(fmtDate(g.d))}</span>${g.dv?`<span class="gm-k p">${esc(g.dv)}</span>`:''}</div><div class="bt-row">${btn('a',g.a)}<span class="bt-at">at</span>${btn('h',g.h)}</div>${foot}</article>`};
   /* history and the board */
-  const hist=Object.entries(mine).map(([id,b])=>({id,b,g:gm[id],res:betResult(b,gm[id])})).filter(x=>x.g&&x.res!=='open').sort((a,b)=>a.g.d<b.g.d?1:-1);
+  const hist=Object.entries(frOnly(mine)).map(([id,b])=>({id,b,g:gm[id],res:betResult(b,gm[id])})).filter(x=>x.g&&x.res!=='open').sort((a,b)=>a.g.d<b.g.d?1:-1);
   const histCard=resCard(hist,x=>esc(x.b.s==='h'?x.g.h:x.g.a));
   /* v1009 (owner): games first; active picks and record below them, no leaderboard here */
   /* lock in everything at once */
   const staged=can?list.filter(g=>{const u=UI.pk[gid(g)],b=mine[gid(g)];return u&&u.s&&!started(g)&&!gDone(g)&&(!b||b.s!==u.s||(u.stake&&u.stake!==b.stake))}):[];
-  const stakeOf=g=>{const u=UI.pk[gid(g)],b=mine[gid(g)];return Math.floor(u.stake||(b&&b.stake)||5)};
-  const need=staged.reduce((t,g)=>t+stakeOf(g)-(mine[gid(g)]?+mine[gid(g)].stake:0),0),over=need-avail;
-  const allBar=staged.length?`<section class="card bt-all"><div><b>${staged.length} ${staged.length===1?'pick':'picks'} ready</b><div class="muted">${over>0?`That is ${tk(need)}, and you have ${tk(avail)}. Lower some wagers to lock them in together.`:`Wagering ${tk(need)} in total. Hit the button to save your picks.`}</div></div><div class="bt-go"><button class="btn" data-act="pkAll" ${over>0?'disabled':''}>${staged.length===1?'Lock in pick':'Lock in all '+staged.length}</button><button class="btn ghost" data-act="pkClear">Clear</button></div></section>`:'';
-  return (none?'':bfBar())+allBar+(none?pausedHTML('No upcoming games to pick yet. New matchups show up here as they are set.'):list.length?pkWeeksHTML(list,card,nextW):`<p class="empty">${UI.bf.dv||UI.bf.w||UI.bf.sc?'No games match those filters. Try clearing them.':'No upcoming games to pick yet. New matchups show up here as they are set.'}</p>`)+activeCard()+recordCard(Object.entries(mine).map(([id,b])=>betResult(b,gm[id])))+histCard;
+  const stakeOf=g=>{if(NOBET)return 0;const u=UI.pk[gid(g)],b=mine[gid(g)];return Math.floor(u.stake||(b&&b.stake)||5)};
+  const need=staged.reduce((t,g)=>t+stakeOf(g)-(mine[gid(g)]?+mine[gid(g)].stake:0),0),over=NOBET?0:need-avail;
+  const allBar=staged.length?`<section class="card bt-all"><div><b>${staged.length} ${staged.length===1?'pick':'picks'} ready</b><div class="muted">${over>0?`That is ${tk(need)}, and you have ${tk(avail)}. Lower some wagers to lock them in together.`:NOBET?`Each right pick scores ${PICK_PTS} points. A pick is final once you lock it in.`:`Wagering ${tk(need)} in total. Hit the button to save your picks.`}</div></div><div class="bt-go"><button class="btn" data-act="pkAll" ${over>0?'disabled':''}>${staged.length===1?'Lock in pick':'Lock in all '+staged.length}</button><button class="btn ghost" data-act="pkClear">Clear</button></div></section>`:'';
+  return (none?'':bfBar())+allBar+(none?pausedHTML('No upcoming games to pick yet. New matchups show up here as they are set.'):list.length?pkWeeksHTML(list,card,nextW):`<p class="empty">${UI.bf.dv||UI.bf.w||UI.bf.sc?'No games match those filters. Try clearing them.':'No upcoming games to pick yet. New matchups show up here as they are set.'}</p>`)+activeCard()+recordCard(Object.entries(frOnly(mine)).map(([id,b])=>betResult(b,gm[id])),hist.reduce((t,x)=>t+(x.b.fr&&x.res==='won'?frPts(x.b):0),0))+histCard;
 }
 /* most anticipated: the best teams, closest to each other. Upcoming games first, then the biggest finals. */
 function anticipated(){
@@ -10932,8 +10943,30 @@ const slMoved=l=>BBPP&&UI.sl.ln&&UI.sl.ln[l.x.id]!=null&&UI.sl.ln[l.x.id]!==l.x.
 const SL_SHORT={Points:'PTS',Rebounds:'REB',Assists:'AST',Steals:'STL',Blocks:'BLK','Points + rebounds + assists':'P+R+A','3-pointers made':'3PM','Passing yards':'PASS YDS','Passing TDs':'PASS TD','Interceptions thrown':'INT','Rushing yards':'RUSH YDS',Receptions:'REC','Receiving yards':'REC YDS','Rushing + receiving TDs':'RUSH+REC TD'};
 const slShort=m=>{const l=(PP_MK[m]||{l:m}).l;return SL_SHORT[l]||String(l).toUpperCase()};
 const slNm=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):w[0]||''};
+/* the phone app: every pick on the slip is its own free pick for points; a card boost adds points (a Duo card counts for either of its players) */
+const frCb=l=>{if(!ME.uid)return 0;let d=0;for(const id of Object.keys(cardsOf(ME.uid)))if(id.startsWith('dc:')&&duoKeys(id).includes(l.x.k)&&cardR(ME.uid,id))d=Math.max(d,duoPct(ME.uid,id));
+  return Math.min(500,cardPct(ME.uid,'pc:'+l.x.k,{s:l.s,game:l.x.game,parl:1})+d)};
+function slipFreeHTML(legs){
+  const n=legs.length,N=n+(n===1?' pick':' picks'),pts=l=>frPts({cb:frCb(l)}),tot=legs.reduce((t,l)=>t+pts(l),0),jer=(l,cls)=>ppJerImg(l.x.school,(pByKey(l.x.k)||{}).jn,cls,l.x.game);
+  if(!UI.slOpen)return `<button type="button" class="slb" data-act="slOpen" aria-label="Open your picks: ${N}"><span class="slb-av">${legs.slice(0,3).map(l=>`<i>${jer(l,'slb-j')}</i>`).join('')}</span><span class="slb-t"><b>${N}</b><small>Up to <em>${tot} points</em></small></span><span class="slb-v">View</span></button>`;
+  const seg=(l,sd)=>`<button class="slf-o${l.s===sd?' on':''}" data-act="slLeg" data-id="${esc(l.x.id)}" data-s="${sd}" aria-pressed="${l.s===sd}" aria-label="${sd==='o'?'Over':'Under'} ${fmtN(l.x.line)}${l.s===sd?' (tap to remove)':''}">${ppArr(sd==='o'?PP_UP:PP_DN)}${sd==='o'?'Over':'Under'}</button>`;
+  const row=l=>`<div class="slf-leg"><span class="slf-av">${jer(l,'slf-j')}</span><div class="slf-nm"><b>${esc(slNm(l.x.name))}</b><small><em>${esc(l.x.pos)}</em> · ${ppMu(l.x)} · ${pts(l)} pts</small>${slMoved(l)?`<small class="pp-mv">Line moved from ${fmtN(UI.sl.ln[l.x.id])} to ${fmtN(l.x.line)}</small>`:''}</div><div class="slf-r"><div class="slf-ln"><b>${fmtN(l.x.line)}</b> ${esc(slShort(l.x.m))}</div><div class="slf-seg">${seg(l,'o')}${seg(l,'u')}</div></div></div>`;
+  return `<div class="slf sl-bar" role="dialog" aria-modal="true" aria-label="Your picks"><div class="slf-c">
+   <button type="button" class="slf-grab" data-act="slOpen" aria-label="Close"><i></i></button>
+   <div class="slf-h"><h3>Your picks</h3><button type="button" class="slf-clr" data-act="slClear">Clear</button></div>
+   <div class="slf-s">Picks <span>each one scores by itself</span></div>${legs.map(row).join('')}
+   <p class="slf-tip">A right pick scores ${PICK_PTS} points, plus any card boost. A pick is final once you lock it in.</p>
+   <div class="slf-go"><button class="btn slf-lock" data-act="slGo">Lock in ${n===1?'pick':n+' picks'}</button></div></div></div>`;
+}
+async function slipFreeGo(legs){
+  const cur=propsOf(ME.uid),nw={};for(const l of legs){if(cur[l.x.id])continue;const cb=frCb(l);nw[l.x.id]={k:l.x.k,m:l.x.m,w:l.x.w,g:l.x.g,s:l.s,stake:0,fr:1,line:l.x.line,odds:1,at:NOW(),...(cb?{cb}:{})}}
+  const n=Object.keys(nw).length;if(!n){say('You already picked that line.');return}
+  S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{props:Object.assign({},cur,nw)});
+  if(await act(()=>upsert('picks/'+ME.uid,{props:nw}),n===1?'Pick locked in':n+' picks locked in')){UI.sl={legs:{},stake:UI.sl.stake};UI.slOpen=false}else S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{props:cur});
+  render()}
 function slipHTML(bal){
   const legs=slipLegs();if(!legs.length){UI.slOpen=false;return ''}
+  if(NOBET)return slipFreeHTML(legs);
   const c=slipCalc(legs),max=Math.floor(bal),stake=Math.max(0,Math.min(Math.floor(UI.sl.stake||0),max)),ok=stake>=1,one=legs.length===1,N=legs.length+(one?' pick':' picks');
   const jer=(l,cls)=>ppJerImg(l.x.school,(pByKey(l.x.k)||{}).jn,cls,l.x.game);
   if(!UI.slOpen)return `<button type="button" class="slb" data-act="slOpen" aria-label="Open your ${one?'pick':'parlay'}: ${N}"><span class="slb-av">${legs.slice(0,3).map(l=>`<i>${jer(l,'slb-j')}</i>`).join('')}</span><span class="slb-t"><b>${N}</b><small>${ok?`${stake.toLocaleString()} tokens to win <em>${Math.round(c.win(stake)).toLocaleString()}</em>`:`${c.odds.toFixed(2)}x payout`}</small></span><span class="slb-v">View</span></button>`;
@@ -10955,6 +10988,7 @@ function slipHTML(bal){
 async function slipGo(){
   const legs=slipLegs();
   if(!legs.length){say('Pick Over or Under first.');return}
+  if(NOBET){await slipFreeGo(legs);return}
   if(legs.length>SL_MAX){say('A parlay can have up to '+SL_MAX+' picks.');return}
   if(new Set(legs.map(l=>l.x.k)).size!==legs.length){say('Pick each player only once.');return}
   const bal=bank(ME.uid),stake=Math.floor(Math.min(UI.sl.stake||0,bal));
@@ -10975,7 +11009,7 @@ function topCardsList(){const u=ME.uid,m=cardsOf(u),out=[],ro={x:-1,m:0,l:1,e:2,
     if(id.startsWith('ac:')){return;if(!m[id].x)return;const a=achParse(id);if(!a)return;out.push({id,r:'x',v:ACH[a.t].pct,t:'+'+ACH[a.t].pct+'%',w:'on his props · '+ACH[a.t].n+' Immortal'});return}
     const r=cardR(u,id);if(!r)return;
     if(id.startsWith('sc:')){const st=id.split(':')[1],S=SPEC[st];if(!S)return;out.push({id,r,v:S.pc[r]||0,t:spcLine(st,r),w:S.n+' · '+S.w.charAt(0).toLowerCase()+S.w.slice(1)})}
-    else if(id.startsWith('dc:'))out.push({id,r,v:(cardRoll(id,r)||0)+DUO_BOOST,t:'+'+((cardRoll(id,r)||0)+DUO_BOOST)+'%',w:'on parlays with both players (incl. +'+DUO_BOOST+'% duo booster)'});
+    else if(id.startsWith('dc:'))out.push({id,r,v:(cardRoll(id,r)||0)+DUO_BOOST,t:'+'+((cardRoll(id,r)||0)+DUO_BOOST)+'%',w:NOBET?'on picks on either player (incl. +'+DUO_BOOST+'% duo booster)':'on parlays with both players (incl. +'+DUO_BOOST+'% duo booster)'});
     else if(id.startsWith('tc:'))out.push({id,r,v:cardRoll(id,r,u)||0,t:'+'+(cardRoll(id,r,u)||0)+'%',w:'on Pick ’em picks on his team'});
     else if(id.startsWith('pc:'))out.push({id,r,v:cardRoll(id,r,u)||0,t:'+'+(cardRoll(id,r,u)||0)+'%',w:'on his props'})});
   return out.sort((a,b)=>b.v-a.v||(ro[a.r]??-1)-(ro[b.r]??-1)||cardInfo(a.id).name.localeCompare(cardInfo(b.id).name))}
@@ -10999,7 +11033,7 @@ function advisorHTML(){
   const open=!!UI.tcOpen;   /* v580 (owner): Top Cards is a dropdown, closed until tapped */
   return `<section class="card adv"><button type="button" class="adv-dd adv-top" data-act="tcOpen" aria-expanded="${open}"><span><b>Top Player Card Boosts</b></span><i aria-hidden="true">${open?'▴':'▾'}</i></button>
     ${!open?'':L.length?`<ol class="adv-l">${L.slice(0,N).map(row).join('')}</ol>${L.length>3?`<button type="button" class="adv-dd" data-act="tcMore" aria-expanded="${more<=0}"><span>${more>0?'Show '+Math.min(5,more)+' more':'Hide the rest'}</span><i aria-hidden="true">${more>0?'▾':'▴'}</i></button>`:''}`:'<p class="muted">You have no cards yet. Open packs in the Shop to get some.</p>'}
-    ${open?'<small class="muted adv-n">Each card adds this much to your winnings when you win a bet it applies to. Best to worst.</small>':''}</section>`}
+    ${open?'<small class="muted adv-n">'+(NOBET?'Each card adds this much to your points when a pick it applies to is right.':'Each card adds this much to your winnings when you win a bet it applies to.')+' Best to worst.</small>':''}</section>`}
 function propsHTML(){
   const gm=gameMap(),today=TODAY(),mine=propsOf(ME.uid||''),can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';
   const bal=ME.uid?bank(ME.uid):TOK0,pm=propMap();
@@ -11009,13 +11043,13 @@ function propsHTML(){
   const all=dvC.filter(x=>BBPP||(x.game.w||99)===wkN||UI.sl.legs[x.id]||mine[x.id]);
   const shown=all.slice(0,UI.ppN);
   const allBar=can?slipHTML(bal):'';
-  const hist=Object.entries(mine).map(([id,b])=>({id,b,res:propResult(b,gm)})).filter(x=>x.res!=='open').sort((a,b)=>b.b.w-a.b.w);
+  const hist=Object.entries(frOnly(mine)).map(([id,b])=>({id,b,res:propResult(b,gm)})).filter(x=>x.res!=='open').sort((a,b)=>b.b.w-a.b.w);
   const more=!!UI.mgRes,HL=more?hist:hist.slice(0,5);
-  const phist=Object.values(parlOf(ME.uid||'')).map(b=>({b,res:parlResult(b,gm)})).filter(x=>x.res!=='open').sort((a,b)=>(+b.b.at||0)-(+a.b.at||0));
+  const phist=Object.values(frOnly(parlOf(ME.uid||''))).map(b=>({b,res:parlResult(b,gm)})).filter(x=>x.res!=='open').sort((a,b)=>(+b.b.at||0)-(+a.b.at||0));
   const parRes=(more?phist:phist.slice(0,5)).map(x=>{const L=parlLegs(x.b,gm),hit=L.filter(y=>y.r==='won').length;
     return `<div class="bt-r ${x.res}"><b>${x.b.legs.length}-pick parlay: ${x.b.legs.map(l=>esc(lastN((pByKey(l.k)||{}).name))+' '+(l.s==='o'?'O':'U')+' '+fmtN(+l.line)).join(', ')}</b><small class="muted">${hit} of ${L.length} hit</small><b class="d">${x.res==='won'?'+'+n1(parlWin(x.b,gm)):x.res==='push'?'Push':'-'+n1(+x.b.stake||0)}</b></div>`}).join('');
   const histCard=(hist.length||phist.length)?`<details class="card bt-res"${UI.resOpen?' open':''}><summary data-act="resTgl"><h3>Your results</h3><span>${hist.length+phist.length}</span></summary>${parRes}${HL.map(x=>{const p=pByKey(x.b.k),a=propActual(x.b),M=PP_MK[x.b.m]||{l:x.b.m};
-    return `<div class="bt-r ${x.res}"><b>${esc(p?p.name:'Player')} ${x.b.s==='o'?'Over':'Under'} ${fmtN(x.b.line)} ${esc(M.l.toLowerCase())}</b><small class="muted">${a===null?'no stats':fmtN(a)}</small><b class="d">${x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5||phist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+(hist.length+phist.length)+')'}</button>`:''}</details>`:'';
+    return `<div class="bt-r ${x.res}"><b>${esc(p?p.name:'Player')} ${x.b.s==='o'?'Over':'Under'} ${fmtN(x.b.line)} ${esc(M.l.toLowerCase())}</b><small class="muted">${a===null?'no stats':fmtN(a)}</small><b class="d">${x.b.fr?frRes(x.b,x.res):x.res==='won'?'+'+n1(x.b.stake*(x.b.odds-1)):x.res==='push'?'Push':'-'+n1(x.b.stake)}</b></div>`}).join('')}${hist.length>5||phist.length>5?`<button class="btn sm ghost bt-more" data-act="mgRes">${more?'Show less':'Show all ('+(hist.length+phist.length)+')'}</button>`:''}</details>`:'';
   const board=Object.keys(S.picks).filter(u=>Object.keys(propsOf(u)).length).map(u=>{const r=Object.values(propsOf(u)).map(b=>propResult(b,gm));return {u,w:r.filter(x=>x==='won').length,l:r.filter(x=>x==='lost').length}}).filter(x=>x.w+x.l).sort((a,b)=>(b.w/(b.w+b.l))-(a.w/(a.w+a.l))||b.w-a.w);
   if(ME.uid&&ME.mode!=='guest'&&!board.some(x=>x.u===ME.uid))board.push({u:ME.uid,w:0,l:0});
   /* v1009 (owner): no leaderboard or active picks above the bets: the lines come first, your picks and record follow */
@@ -11044,7 +11078,7 @@ function propsHTML(){
     body=`<div class="qh pp-gh"><h3>${esc(cur.g.a)} at ${esc(cur.g.h)}</h3><span class="muted">${esc(fmtDate(cur.g.d))}${cur.g.time?' · '+esc(cur.g.time):''} · ${byP.length} players · ${L.length} lines</span></div>${parlHTML(cur,L)}<div class="${two?'ppt-cols':'ppt-grid'}">${cards.join('')}</div>`;
   }
   /* owner Dec 8: the record only once a pick has settled; no card boosts while lines are paused */
-  const res=Object.values(mine).map(b=>propResult(b,gm)),rec=res.some(r=>r==='won'||r==='lost')?recordCard(res):'';
+  const res=Object.values(frOnly(mine)).map(b=>propResult(b,gm)),rec=res.some(r=>r==='won'||r==='lost')?recordCard(res,hist.reduce((t,x)=>t+(x.b.fr&&x.res==='won'?frPts(x.b):0),0)):'';
   return (UI.ppFull?ppFullHTML(UI.ppFull):'')+(none||BBPP?'':bfBar(null,{dvOnly:1}))+ppPick+body+activeCard()+rec+(none?'':advisorHTML())+histCard+allBar+(allBar?'<div class="sl-sp"></div>':'');
 }
 
@@ -11308,10 +11342,10 @@ function ppSpark(h,line){const mx=Math.max(line,...h.map(y=>y.v))||1;
   return `<div class="pp-sk" aria-hidden="true"><i class="pp-sl" style="bottom:${(line/mx*34).toFixed(1)}px"></i>${h.map(y=>`<b class="${y.v>line?'':'lo'}" style="height:${Math.max(3,y.v/mx*34).toFixed(1)}px"></b>`).join('')}</div>`}
 const ppAvg=h=>h.length?fmtN(h.reduce((a,y)=>a+y.v,0)/h.length):'–';
 function ppOU(x,big){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id]||(b&&b.s)||'',can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',off=started(x.game)||!!b||!can;
-  const bt=(sd,t,od)=>`<button class="pp-ou${side===sd?' on':''}${b&&b.s===sd?' saved':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}"${off?' disabled':''} aria-label="${t} ${fmtN(x.line)}, ${od.toFixed(2)} times"><i>${ppArr(sd==='o'?PP_UP:PP_DN)}</i><b>${t}</b><span>${od.toFixed(2)}x</span></button>`;
+  const bt=(sd,t,od)=>`<button class="pp-ou${side===sd?' on':''}${b&&b.s===sd?' saved':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}"${off?' disabled':''} aria-label="${t} ${fmtN(x.line)}${NOBET?'':', '+od.toFixed(2)+' times'}"><i>${ppArr(sd==='o'?PP_UP:PP_DN)}</i><b>${t}</b>${NOBET?'':`<span>${od.toFixed(2)}x</span>`}</button>`;
   return `<div class="pp-ous${big?' big':''}">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>`}
 function ppNote(x){const b=propsOf(ME.uid||'')[x.id];
-  if(!ME.uid||ME.mode==='guest')return'';if(b)return`<p class="pp-nt">${started(x.game)?'Locked in':'Your pick'}: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)} for ${tk(b.stake)}</p>`;
+  if(!ME.uid||ME.mode==='guest')return'';if(b)return`<p class="pp-nt">${started(x.game)?'Locked in':'Your pick'}: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)}${b.fr?` for ${frPts(b)} points`:NOBET?'':` for ${tk(b.stake)}`}</p>`;
   if(started(x.game))return'<p class="pp-nt">Closed for this game</p>';return''}
 /* faint team letters behind the name: initials of a two-word school (LC), else its first three letters (BIS) */
 /* owner Dec 13: show both teams like 'CHS @ HHS' (away @ home), the player's own team brighter */
@@ -11336,7 +11370,7 @@ function ppFullHTML(k){const pm=propMap(),L=Object.values(pm).filter(x=>x.k===k)
   L.sort((a,b)=>Object.keys(PP_MK).indexOf(a.m)-Object.keys(PP_MK).indexOf(b.m));
   const rows=L.map(x=>{const h=ppHist(x),open=(UI.ppDet||{})[x.id],b=mine[x.id];
     return `<div class="ppr${x===x0?' on':''}${open?' open':''}"><div class="ppr-r"><button class="ppr-g" type="button" data-act="ppDet" data-id="${esc(x.id)}" aria-expanded="${!!open}" aria-label="${esc(PP_MK[x.m].l)}: game by game">${ppSpark(h,x.line)}<small>Avg ${ppAvg(h)}</small></button>
-     <div class="ppr-m"><b>${fmtN(x.line)}</b><span>${esc(PP_MK[x.m].l)}</span></div>${ppOU(x,1)}</div>${ppNote(x)}${b&&!started(x.game)?bxChips('pp',x.id,b):b&&b.bx?`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`:''}${open?ppDetail(x,h):''}</div>`}).join('');
+     <div class="ppr-m"><b>${fmtN(x.line)}</b><span>${esc(PP_MK[x.m].l)}</span></div>${ppOU(x,1)}</div>${ppNote(x)}${b&&!started(x.game)?bxChips('pp',x.id,b):b&&b.bx&&(!NOBET||b.fr)?`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`:''}${open?ppDetail(x,h):''}</div>`}).join('');
   return `<div class="ppf" role="dialog" aria-modal="true" aria-label="${esc(x0.name)} lines"><div class="ppf-c" style="--c:${col[0]}">
    <button class="ppf-x" type="button" data-act="ppFull" data-k="" aria-label="Close"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
    <button class="ppf-hd" type="button" data-act="player" data-id="${esc(k)}" aria-label="${esc(x0.name)}, open player profile">${ppJerImg(x0.school,p.jn,'ppf-j',x0.game)}<b>${esc(x0.name)}</b><span><em>${esc(x0.pos)}</em> · ${ppMu(x0)} · ${esc(ppGT(x0.game))}</span></button>
@@ -11365,7 +11399,7 @@ function lgSettingsHTML(g){
     ${(()=>{const n=Object.keys(g.members).length,cap=lgCap(g);   /* v998: the commissioner can change the team cap, never below the teams already in */
       return g.ownerId===ME.uid?`<div class="ls-row"><span>Teams</span><label class="ls-cap">${n} of <select id="lg-cap" data-gid="${esc(g.id)}" aria-label="Team cap">${Array.from({length:LG_MAX-Math.max(2,n)+1},(_,i)=>i+Math.max(2,n)).map(v=>`<option value="${v}"${v===cap?' selected':''}>${v}</option>`).join('')}</select></label></div>`:row('Teams',n+' of '+cap)})()}
     ${LG_PO?row('Playoffs',poOn(g)?'Top '+poSize(Object.keys(g.members).length)+' · weeks '+(PO_F-(PO_SPEC[poSize(Object.keys(g.members).length)].length-1))+'-'+PO_F+(PO_WHEN?' ('+PO_WHEN+')':''):startWeek(g)>PO_MINSTART?'None (league started after week '+PO_MINSTART+')':'Needs 2+ teams'):''}
-    ${+g.buy?row('Buy-in',(+g.buy).toLocaleString()+' tokens · set at creation'):''}
+    ${+g.buy&&!NOBET?row('Buy-in',(+g.buy).toLocaleString()+' tokens · set at creation'):''}
     ${row('Commissioner',esc(nm(g.ownerId))+(g.ownerId===ME.uid?' (you)':''))}
     ${g.ownerId===ME.uid?cmToolsHTML(g,di):''}
     <details class="ls-sc"><summary>Scoring rules${g.sc?' (custom for this league)':''}</summary>${g.sc?lgScHTML(g):sc}</details></section>`;
@@ -12435,6 +12469,7 @@ function rcoGot(o,d){
   if(d.host!==ME.uid&&d.guest!==ME.uid){rcoStop();rcoForget();render();return}
   const p=o.d;o.d=d;
   if(!p||p.t!==d.t||p.st!==d.st){o.seen=NOW();o.afk=false}
+  if(NOBET&&rcoWgAsk(d)&&d.wg.by!==ME.uid&&o.wgNo!==d.wg.at){o.wgNo=d.wg.at;rcoWgAnswer(false)}
   if(d.st==='done'||d.st==='gone')rcoSave(o);
   else if(d.st==='live')rcoSpin(o);
   if(d.next&&d.next.id&&d.rm&&d.rm.by===ME.uid&&!o.following){o.following=true;rcoFollow(d.next)}
@@ -12542,10 +12577,11 @@ async function rcoRecord(id,res,total,wg,opp){
   const o={on,oid:id,at:NOW()};if(total>(+my.bpg||0))o.bpg=total;
   if(wg&&res!=='t')o.wn=(+my.wn||0)+(res==='w'?wg:-wg);
   if(total)UI.rco&&(UI.rco.newBest=total>(+my.bpg||0));
-  const okSave=await act(()=>upsert('picks/'+ME.uid,{rc:o}),(res==='w'?'Win saved':res==='l'?'Loss saved':'Tie saved')+(wg&&res!=='t'?` · ${res==='w'?'+':'-'}${wg} tokens`:''));
+  const okSave=await act(()=>upsert('picks/'+ME.uid,{rc:o}),(res==='w'?'Win saved':res==='l'?'Loss saved':'Tie saved')+(wg&&!NOBET&&res!=='t'?` · ${res==='w'?'+':'-'}${wg} tokens`:''));
   if(okSave&&res==='w'){const a=cupSchool(ME.uid),b=opp?cupSchool(opp):'';if(!a||a!==b)cupRcWin()}   /* School Cup: not against your own school */
 }
 async function rcoWgOffer(amt){
+  if(NOBET)return;
   const o=UI.rco,d=o&&o.d;if(!d)return;amt=+amt;
   if(!(amt>0)){if(d.wg&&d.wg.by===ME.uid&&d.wg.st==='ask')upsert(RCO_COLL+'/'+o.id,{wg:null}).catch(()=>{});UI.rcoWgPick=false;render(true);return}
   if(!(d.st==='wait'||(d.st==='live'&&rcoFresh(d)))){say('Wagers can only be made before the first pick.');return}
@@ -12556,6 +12592,7 @@ async function rcoWgOffer(amt){
 }
 async function rcoWgAnswer(yes){
   const o=UI.rco,d=o&&o.d;if(!d||!rcoWgAsk(d)||d.wg.by===ME.uid)return;
+  if(NOBET)yes=false;
   if(yes&&bank(ME.uid)<+d.wg.amt){say(`You need ${d.wg.amt} tokens to accept.`);return}
   if(yes&&!await stakeOk(+d.wg.amt))return;
   try{await upsert(RCO_COLL+'/'+o.id,{wg:Object.assign({},d.wg,{st:yes?'ok':'no'})})}catch(_){say('Could not answer. Try again.')}
@@ -12563,7 +12600,7 @@ async function rcoWgAnswer(yes){
 /* rematch: one player asks (optionally for tokens), the other accepts. The accepter opens a new private match and
    writes its code on the old one (d.next); the asker's phone joins it with that code. */
 async function rcoRematch(amt){
-  const o=UI.rco,d=o&&o.d;if(!d||d.st==='live'||!d.guest)return;amt=+amt||0;
+  const o=UI.rco,d=o&&o.d;if(!d||d.st==='live'||!d.guest)return;amt=NOBET?0:+amt||0;
   if(amt&&bank(ME.uid)<amt){say(`You need ${amt} tokens for that wager.`);return}
   if(amt&&!await stakeOk(amt))return;
   try{await upsert(RCO_COLL+'/'+o.id,{rm:{by:ME.uid,amt,at:NOW()}})}catch(_){say('Could not ask for a rematch. Try again.')}
@@ -12572,7 +12609,7 @@ async function rcoRematchCancel(){const o=UI.rco;if(!o)return;upsert(RCO_COLL+'/
 async function rcoRematchAnswer(yes){
   const o=UI.rco,d=o&&o.d;if(!d||!d.rm||d.rm.by===ME.uid||d.next)return;
   if(!yes){upsert(RCO_COLL+'/'+o.id,{rm:Object.assign({},d.rm,{no:true})}).catch(()=>{});return}
-  const amt=+d.rm.amt||0;if(amt&&bank(ME.uid)<amt){say(`You need ${amt} tokens to accept.`);return}
+  const amt=NOBET?0:+d.rm.amt||0;if(amt&&bank(ME.uid)<amt){say(`You need ${amt} tokens to accept.`);return}
   if(amt&&!await stakeOk(amt))return;
   try{
     const code=rcoCode(),doc={host:ME.uid,guest:null,st:'wait',pub:false,code,rem:rcoOpp(d),c:NOW(),hb:NOW(),at:NOW(),t:0,sl:{}};
@@ -12590,6 +12627,7 @@ async function rcoFollow(n){
   say('Could not join the rematch.');if(UI.rco)UI.rco.following=false;
 }
 function rcoWgBar(d,on){
+  if(NOBET)return '';   /* the phone app has no wagers; an offer from a website player is turned down by rcoGot */
   const o=UI.rco,amt=d.wg?+d.wg.amt:0;
   if(rcoWgOn(d))return `<p class="rco-wg on"><b>${amt} tokens</b> on the line. Winner takes them.</p>`;
   if(rcoWgAsk(d))return d.wg.by===ME.uid
@@ -12601,18 +12639,18 @@ function rcoWgBar(d,on){
   return `<div class="rco-wg pick">${d.wg&&d.wg.st==='no'?'<small class="muted">Your last wager was turned down.</small>':''}${UI.rcoWgPick?`<p>Bet tokens on this game:</p><div class="chips">${RCO_WG.map(v=>`<button class="chip" data-act="rcoWg" data-v="${v}" ${bal<v?'disabled':''}>${v}</button>`).join('')}${bal>=1?`<button class="chip allin" data-act="rcoWg" data-v="${Math.floor(bal)}">All in · ${Math.floor(bal)}</button>`:''}<button class="chip" data-act="rcoWgPick">Cancel</button></div><small class="muted">Your opponent has to accept. Winner takes the tokens.</small>`:`<button class="btn sm ghost" data-act="rcoWgPick">Wager tokens</button>`}</div>`;
 }
 function rcoRmBar(d,on){
-  const rm=d.rm,bal=bank(ME.uid);
+  const rm=d.rm&&NOBET?Object.assign({},d.rm,{amt:0}):d.rm,bal=bank(ME.uid);
   if(!d.guest||d.st==='wait')return '';
   if(d.next)return `<p class="hint" style="text-align:center">Starting the rematch…</p>`;
   if(rm&&!rm.no&&rm.by===ME.uid)return `<div class="rco-wg ask"><p>Rematch${rm.amt?` for <b>${rm.amt} tokens</b>`:''} sent. Waiting for ${esc(on)}…</p><div class="btns"><button class="btn sm ghost" data-act="rcoRmCancel">Cancel</button></div></div>`;
   if(rm&&!rm.no)return `<div class="rco-wg ask them"><p>${esc(on)} wants a rematch${rm.amt?` for <b>${rm.amt} tokens</b>`:''}!</p><div class="btns"><button class="btn sm" data-act="rcoRmYes" ${rm.amt&&bal<rm.amt?'disabled':''}>Accept</button><button class="btn sm ghost" data-act="rcoRmNo">No thanks</button></div>${rm.amt&&bal<rm.amt?'<small class="muted">You don’t have enough tokens.</small>':''}</div>`;
-  const last=rcoWgOn(d);
+  const last=NOBET?0:rcoWgOn(d);
   return `<div class="rco-rm">${rm&&rm.no&&rm.by===ME.uid?`<small class="muted">${esc(on)} said no to the rematch.</small>`:''}<div class="btns" style="justify-content:center"><button class="btn" data-act="rcoRm" data-v="0">Rematch</button>${last?`<button class="btn ghost" data-act="rcoRm" data-v="${last}" ${bal<last?'disabled':''}>Run it back for ${last}</button>`:''}</div>
-    ${UI.rcoRmPick?`<div class="chips" style="justify-content:center">${RCO_WG.map(v=>`<button class="chip" data-act="rcoRm" data-v="${v}" ${bal<v?'disabled':''}>${v}</button>`).join('')}${bal>=1?`<button class="chip allin" data-act="rcoRm" data-v="${Math.floor(bal)}">All in · ${Math.floor(bal)}</button>`:''}<button class="chip" data-act="rcoRmPick">Cancel</button></div>`:`<button class="btn sm ghost" data-act="rcoRmPick">Rematch with a wager</button>`}</div>`;
+    ${NOBET?'':UI.rcoRmPick?`<div class="chips" style="justify-content:center">${RCO_WG.map(v=>`<button class="chip" data-act="rcoRm" data-v="${v}" ${bal<v?'disabled':''}>${v}</button>`).join('')}${bal>=1?`<button class="chip allin" data-act="rcoRm" data-v="${Math.floor(bal)}">All in · ${Math.floor(bal)}</button>`:''}<button class="chip" data-act="rcoRmPick">Cancel</button></div>`:`<button class="btn sm ghost" data-act="rcoRmPick">Rematch with a wager</button>`}</div>`;
 }
 function rcoShare(){
   const o=UI.rco;if(!o||!o.d||!o.d.code)return;const code=o.d.code;
-  const w=o.d.wg&&o.d.wg.amt?` for ${o.d.wg.amt} tokens`:'';const txt=`Play me in Ring Chaser on Varsity${w}! Open Minigames → Ring Chaser → Join a party and type the code ${code}. ${SITE_URL}`;
+  const w=!NOBET&&o.d.wg&&o.d.wg.amt?` for ${o.d.wg.amt} tokens`:'';const txt=`Play me in Ring Chaser on Varsity${w}! Open Minigames → Ring Chaser → Join a party and type the code ${code}. ${SITE_URL}`;
   if(navigator.share)navigator.share({text:txt}).catch(()=>{});
   else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>say('Invite copied'),()=>say('Your code is '+code));
   else say('Your code is '+code);
@@ -12620,7 +12658,7 @@ function rcoShare(){
 function rcoHTML(){
   const o=UI.rco,d=o.d;
   if(!d)return `<section class="card rc-card"><h3>Connecting…</h3><div class="fc-deal"><button class="btn ghost" data-act="rcoLeave">Cancel</button></div></section>`;
-  if(d.st==='wait'&&d.rem)return `<section class="card rc-card rco-lobby"><h3>Rematch with ${esc(nm(d.rem))}</h3>${rcoWgOn(d)?`<p class="rco-wg on"><b>${rcoWgOn(d)} tokens</b> on the line.</p>`:''}<p class="muted" style="text-align:center"><span class="rco-dot"></span> Waiting for ${esc(nm(d.rem))} to join… <b class="rco-wait">0:00</b></p><div class="btns" style="justify-content:center;margin-top:8px"><button class="btn ghost" data-act="rcoLeave">Cancel</button></div></section>`;
+  if(d.st==='wait'&&d.rem)return `<section class="card rc-card rco-lobby"><h3>Rematch with ${esc(nm(d.rem))}</h3>${rcoWgOn(d)&&!NOBET?`<p class="rco-wg on"><b>${rcoWgOn(d)} tokens</b> on the line.</p>`:''}<p class="muted" style="text-align:center"><span class="rco-dot"></span> Waiting for ${esc(nm(d.rem))} to join… <b class="rco-wait">0:00</b></p><div class="btns" style="justify-content:center;margin-top:8px"><button class="btn ghost" data-act="rcoLeave">Cancel</button></div></section>`;
   if(d.st==='wait')return d.pub
     ?`<section class="card rc-card rco-lobby"><div class="rco-radar" aria-hidden="true"><i></i><i></i><i></i><em></em><span></span></div><h3>Looking for an opponent<span class="rco-dots" aria-hidden="true"></span></h3>
       <p class="muted" style="text-align:center">You’ll be matched with the next person who taps Find an opponent. Keep this screen open. <b class="rco-wait">0:00</b></p>
@@ -12638,7 +12676,7 @@ function rcoHTML(){
   if(over){
     const why=d.st==='gone'?(d.left===ME.uid?'You left the match.':esc(on)+' left the match, so the win is yours.'):d.win?(d.win===ME.uid?esc(on)+' stopped playing, so the win is yours.':'You ran out of time, so '+esc(on)+' takes the win.'):o.res==='w'?'Your lineup averages more fantasy points per game.':o.res==='l'?esc(on)+'’s lineup averages more fantasy points per game. Run it back?':'Same total, down to the decimal.';
     return `<section class="card rc-card"><div class="qh"><h3>${o.res==='w'?'You win! ':o.res==='l'?esc(on)+' wins':'It’s a tie'}</h3></div>${score}
-    <p class="muted" style="text-align:center">${why}${o.newBest?' New best lineup!':''}${rcoWgOn(d)&&o.res&&o.res!=='t'?` <b class="${o.res==='w'?'rco-won':'rco-lost'}">${o.res==='w'?'+':'-'}${rcoWgOn(d)} tokens</b>`:''}</p>
+    <p class="muted" style="text-align:center">${why}${o.newBest?' New best lineup!':''}${!NOBET&&rcoWgOn(d)&&o.res&&o.res!=='t'?` <b class="${o.res==='w'?'rco-won':'rco-lost'}">${o.res==='w'?'+':'-'}${rcoWgOn(d)} tokens</b>`:''}</p>
     ${rcoRmBar(d,on)}<div class="btns" style="justify-content:center;margin-top:8px"><button class="btn ghost" data-act="rcoFind">Find another opponent</button>${d.code?'<button class="btn ghost" data-act="rcoParty">New party</button>':''}<button class="btn ghost" data-act="rcoDone">Done</button></div></section>`+teams;
   }
   const open=rcOpen(m.me),need=[...new Set(open.map(s=>s.label))].join(', ');
@@ -12659,7 +12697,7 @@ function rcoHTML(){
       <p class="muted rc-need">${sp?esc(on)+' is picking a player from '+esc(sp)+'.':'Waiting for '+esc(on)+' to spin.'}${open.length?' You still need: <b>'+esc(need)+'</b>.':' Your lineup is full.'}</p>
       ${o.afk?`<div class="rco-afk"><p>${esc(on)} hasn’t moved in a while.</p><div class="btns" style="justify-content:center"><button class="btn sm" data-act="rcoClaimWin">Take the win</button><button class="btn sm ghost" data-act="rcoWaitMore">Keep waiting</button></div></div>`:''}`;
   }
-  if(rcoWgAsk(d))body=`<p class="muted rc-need">The game starts once the wager is answered.</p>`;
+  if(rcoWgAsk(d))body=`<p class="muted rc-need">${NOBET?'Getting the game ready…':'The game starts once the wager is answered.'}</p>`;
   return `<section class="card rc-card"><div class="qh"><h3>Ring Chaser <span class="rco-live">Online</span></h3><span class="muted">${RC_SLOTS.length-open.length} of ${RC_SLOTS.length} filled</span></div>${score}${rcoWgBar(d,on)}${oppNote}${body}</section>`+teams;
 }
 
@@ -12667,10 +12705,10 @@ function rcoHTML(){
 function hbHTML(){const can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline',bal=can?bank(ME.uid):0,my=hbRec(ME.uid||'');
   /* v555 (owner): no wager chips here any more. You are matched first, then one of you offers a wager and the other accepts, raises or declines (inside the game, hoops-battle v50). */
   /* v1011 (owner): a court, your record and two buttons instead of paragraphs of rules */
-  const rec=can&&(my.g||my.w||my.l)?`<div class="hb-rec"><b>${my.gw||my.w||0}<i>-</i>${Math.max(0,(my.g||0)-(my.gw||0))||my.l||0}</b><small>Online record${my.wn?` · ${my.wn>0?'+':''}${my.wn} tokens`:''}</small></div>`:'';
+  const rec=can&&(my.g||my.w||my.l)?`<div class="hb-rec"><b>${my.gw||my.w||0}<i>-</i>${Math.max(0,(my.g||0)-(my.gw||0))||my.l||0}</b><small>Online record${my.wn&&!NOBET?` · ${my.wn>0?'+':''}${my.wn} tokens`:''}</small></div>`:'';
   return `<section class="hb-hero">
   <div class="hb-hd"><h3>Hoops Battle</h3>${rec}</div>
-  <p class="hb-tx">1-on-1 against a real player. ${can?`Wager tokens once you are matched, or play for free. You have ${Math.round(bal).toLocaleString()}.`:'Log in to wager tokens.'}</p>
+  <p class="hb-tx">1-on-1 against a real player. ${NOBET?(can?'':'Log in to save your record.'):can?`Wager tokens once you are matched, or play for free. You have ${Math.round(bal).toLocaleString()}.`:'Log in to wager tokens.'}</p>
 <svg class="hb-ct" viewBox="30 60 300 141" aria-hidden="true"><path d="M0 199h360M120 199V92h120v107M180 92m-44 0a44 44 0 0 0 88 0M38 199c0-118 284-118 284 0"/><path d="M164 152h32M180 152v-10"/><circle cx="180" cy="134" r="9"/></svg>
   <div class="hb-bt"><button class="btn" data-act="hbOpen" data-m="find">Find an opponent</button><button class="btn ghost" data-act="hbOpen" data-m="ai">Play the computer</button></div></section>`}
 const HB={live:null};
@@ -12686,7 +12724,7 @@ async function hbOpen(m){
   if(document.querySelector('.hbx'))return;
   const bal=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly'&&ME.mode!=='offline'?Math.max(0,Math.floor(bank(ME.uid))):0;
   const el=document.createElement('div');el.className='fgx hbx';el.setAttribute('role','dialog');el.setAttribute('aria-label','Hoops Battle');
-  el.innerHTML=`<iframe title="Hoops Battle" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1626" src="tools/battle/hoops-battle.html?embed=1${m==='find'?'&find=1&bal='+bal:''}&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="left:12px;right:auto;top:calc(8px + env(safe-area-inset-top,0px));width:36px;height:36px;font-size:16px">✕</button>`;
+  el.innerHTML=`<iframe title="Hoops Battle" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1626" src="tools/battle/hoops-battle.html?embed=1${m==='find'?'&find=1&bal='+(NOBET?'0&nw=1':bal):''}&b=${encodeURIComponent(APP_BUILD)}"></iframe><button class="fgx-x" aria-label="Close game" style="left:12px;right:auto;top:calc(8px + env(safe-area-inset-top,0px));width:36px;height:36px;font-size:16px">✕</button>`;
   document.body.appendChild(el);document.body.classList.add('fg-on');HB.live=null;
   const fr=el.querySelector('iframe');
   const done=()=>{removeEventListener('message',on);removeEventListener('keydown',fwd);removeEventListener('keyup',fwd);el.remove();document.body.classList.remove('fg-on');if(dirty&&!typing()){dirty=false;try{render(true)}catch(_){}}},
@@ -12825,7 +12863,7 @@ const MGI=(()=>{const w=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</sv
   if(UI.mtab==='home')return `<div class="head mg-head"><div><h2>Play</h2><p>Minigames earn the tokens that open packs.</p></div>${tkn}</div><div class="t2 t2-play">${FG_SPORT==='bb'?t2Hoops():t2Bowl()}<section class="t2-ern" aria-labelledby="t2-ern-h"><div class="t2-ern-hd"><h2 id="t2-ern-h">Earn tokens</h2><p>Win a board, win a ${esc(PACKS.player.n)}.</p></div>${t2Minis(MGI)}</section></div>${tokBoardHub()}${activeCard()}`;
   const back=`<div class="t2-back"><button type="button" data-act="mtab" data-v="home">${t2ic('back',2.4)}<span>All games</span></button></div>`;
   /* v1014 (owner: make the Props / Pick 'em screen nicer): a slim switch, then the game's name big with one plain line; filters sit in one row of pills */
-  const sub=T==='predict'?`<div class="pr-hd pr-${PT}"><div class="pr-sw" role="group" aria-label="Predict">${[['props','Player props','<path d="M7 10l5-5 5 5M7 14l5 5 5-5"/>'],['picks','Pick ’em','<path d="M6 21V4M6 4h12l-3 4.5 3 4.5H6"/>']].map(([v,l,ic])=>`<button type="button" data-act="mtab" data-v="${v}" aria-pressed="${PT===v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('')}</div><h2>${PT==='props'?'Player props':'Pick ’em'}</h2>${PT==='props'?'':'<p>Pick the winner of each game. Underdogs pay more.</p>'}</div>`:'';
+  const sub=T==='predict'?`<div class="pr-hd pr-${PT}"><div class="pr-sw" role="group" aria-label="Predict">${[['props','Player props','<path d="M7 10l5-5 5 5M7 14l5 5 5-5"/>'],['picks','Pick ’em','<path d="M6 21V4M6 4h12l-3 4.5 3 4.5H6"/>']].map(([v,l,ic])=>`<button type="button" data-act="mtab" data-v="${v}" aria-pressed="${PT===v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('')}</div><h2>${PT==='props'?'Player props':'Pick ’em'}</h2>${PT==='props'?'':'<p>Pick the winner of each game. '+(NOBET?'A right pick scores '+PICK_PTS+' points.':'Underdogs pay more.')+'</p>'}</div>`:'';
   const simBody=()=>viewSim().replace(/^<div class="head"><h2>[^<]*<\/h2><p>[\s\S]*?<\/p><\/div>/,'');
   return head+back+'<div class="mg-v2">'+sub+(T==='vb'?vbHTML():T==='hb'?hbHTML():T==='rc'?rcHTML():T==='fg'?fgHTML():T==='draw'?fcHTML():T==='mock'?mockHTML():T==='sim'?simBody():PT==='props'?propsHTML():PT==='pkl'?pklHTML():picksHTML())+'</div>';
 }
@@ -13697,13 +13735,13 @@ function t2Props(can,ic){const F=t2Feat(),legs=(UI.sl&&UI.sl.legs)||{},nl=Object
     ${t2Graph(st.x,st.h)}
     <span class="bts"><span class="ou o"><b>Over</b><i>soon</i></span><span class="ou u"><b>Under</b><i>soon</i></span></span></button>`}
   const x=F.x,M=PP_MK[x.m],sel=legs[x.id]||'',day=FG_SPORT==='bb'?dayLab(x.game.d):fmtDate(x.game.d);
-  const bt=(sd,t,o)=>can?`<button type="button" class="ou ${sd}${sel===sd?' on':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}" aria-pressed="${sel===sd}"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`:`<button type="button" class="ou ${sd}" data-act="mtab" data-v="props"><b>${t}</b><i>${o.toFixed(2)}x</i></button>`;
+  const bt=(sd,t,o)=>can?`<button type="button" class="ou ${sd}${sel===sd?' on':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}" aria-pressed="${sel===sd}"><b>${t}</b>${NOBET?'':`<i>${o.toFixed(2)}x</i>`}</button>`:`<button type="button" class="ou ${sd}" data-act="mtab" data-v="props"><b>${t}</b>${NOBET?'':`<i>${o.toFixed(2)}x</i>`}</button>`;
   return `<div class="t2-pp" style="--tc:#2F6BFF">${hd(`${F.n} ${F.n===1?'line':'lines'} open`)}
     <div class="pl"><button type="button" class="who" data-act="mtab" data-v="props">${t2Who(x.school,x.name,x.pos,(pByKey(x.k)||{}).jn,` vs ${esc(String(x.opp).replace(/\s+High( School)?$/i,''))} · ${esc(day)}`,x.game)}</button>
       <div class="ln"><b>${fmtN(x.line)}</b><small>${esc(M.l)}</small></div></div>
     ${t2Graph(x,ppHist(x))}
     <div class="bts">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>
-    ${nl?`<button type="button" class="ft" data-act="mtab" data-v="props">${nl} in your slip. Set your stake${t2ic('chev',2.4)}</button>`:''}</div>`}
+    ${nl?`<button type="button" class="ft" data-act="mtab" data-v="props">${nl} in your slip. ${NOBET?'Lock them in':'Set your stake'}${t2ic('chev',2.4)}</button>`:''}</div>`}
 function t2Minis(MGI){const bb=FG_SPORT==='bb',can=!!ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly';let fg='',pk='';
   try{if(can){const d=fgDay(ME.uid);fg=d&&d.best?'Best '+d.best:fgTriesLeft()?fgTriesLeft()+(fgTriesLeft()===1?' try left':' tries left'):'Played'}}catch(_){}
   try{const t=TODAY(),e=new Date(Date.parse(t+'T12:00:00Z')+7*864e5).toISOString().slice(0,10),op0=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t&&g.d<=e&&!started(g)).sort((a,b)=>a.d<b.d?-1:1),f=op0[0],op=f?op0.filter(g=>bb?g.d===f.d:g.w===f.w):[];if(op.length){const B=can?betsOf(ME.uid):{},m=op.filter(g=>B[gid(g)]).length;pk=can?m+' of '+op.length+' picked':op.length+(op.length===1?' game open':' games open')}}catch(_){}
@@ -14381,7 +14419,7 @@ const lgBal=()=>Math.max(0,Math.floor(bank(ME.uid)));
 function lgSave(k,id,x){const me=S.picks[ME.uid]||{},old=(me[k]||{})[id];S.picks[ME.uid]=Object.assign({},me,{[k]:Object.assign({},me[k]||{},{[id]:x&&typeof x==='object'?Object.assign({},old&&typeof old==='object'?old:{},x):x})});_lgV++;
   return upsert('picks/'+ME.uid,{[k]:{[id]:x}})}
 /* pay a league's buy-in (once: an unrefunded stake is never charged again) */
-async function lgPay(g){const buy=LG_BUYS.includes(+g.buy)?+g.buy||0:0;if(!buy||!lgCan())return true;if(lgPaid(ME.uid,g.id))return true;
+async function lgPay(g){const buy=LG_BUYS.includes(+g.buy)?+g.buy||0:0;if(!buy||!lgCan())return true;if(NOBET)return lgPaid(ME.uid,g.id);if(lgPaid(ME.uid,g.id))return true;
   if(lgBal()<buy)return false;
   try{await lgSave('lgb',g.id,{a:buy,t:NOW(),o:g.ownerId||'',r:0})}catch(_){return false}return true}
 /* runs on every data change: commissioner rewards, buy-ins still owed, the champion's pot, finished wagers */
@@ -14394,21 +14432,21 @@ function lgClaim(){
     const nw=Object.keys(g.members).filter(u=>u!==me&&!(lgr[g.id]||{})[u]);if(nw.length){sig.push('r'+g.id+nw.join());jobs.push(['lgr',g.id,Object.fromEntries(nw.map(u=>[u,NOW()])),`+${LG_REW*nw.length} tokens · ${nw.length===1?nm(nw[0])+' joined':nw.length+' friends joined'} ${g.name}`])}}
   for(const g of Object.values(S.groups||{})){if(!g||!g.id||!g.members||!g.members[me]||!(+g.buy))continue;
     const e=lgOf(me,'lgb')[g.id];
-    const fee=lgBuy(g);if(fee&&!lgPaid(me,g.id)&&!(e&&+e.w)&&lgBal()>=fee){sig.push('b'+g.id);jobs.push(['lgb',g.id,{a:fee,t:NOW(),o:g.ownerId||'',r:0},`Buy-in paid · ${fee.toLocaleString()} tokens · ${g.name}`])}
+    const fee=NOBET?0:lgBuy(g);if(fee&&!lgPaid(me,g.id)&&!(e&&+e.w)&&lgBal()>=fee){sig.push('b'+g.id);jobs.push(['lgb',g.id,{a:fee,t:NOW(),o:g.ownerId||'',r:0},`Buy-in paid · ${fee.toLocaleString()} tokens · ${g.name}`])}
     let ch=null;try{ch=lgChamp(g)}catch(_){}
-    if(ch===me&&!(e&&+e.w)){const pot=lgPot(g.id);if(pot>0){sig.push('w'+g.id);jobs.push(['lgb',g.id,{w:pot,wt:NOW()},`You won ${g.name} · +${pot.toLocaleString()} tokens`])}}}
+    if(ch===me&&!(e&&+e.w)){const pot=lgPot(g.id);if(pot>0){sig.push('w'+g.id);jobs.push(['lgb',g.id,{w:pot,wt:NOW()},NOBET?`You won ${g.name}`:`You won ${g.name} · +${pot.toLocaleString()} tokens`])}}}
   for(const k of Object.keys(lgOf(me,'lgw'))){let x=null;try{x=wgState(me,k)}catch(_){}
-    if(x&&x.fin){sig.push('g'+k);jobs.push(['lgw',k,{r:x.net},x.net>0?`Wager won vs ${nm(x.o)} · +${x.a} tokens`:x.net<0?`Wager lost vs ${nm(x.o)} · -${x.a} tokens`:`Wager tied vs ${nm(x.o)} · stakes returned`])}}
+    if(x&&x.fin){sig.push('g'+k);jobs.push(['lgw',k,{r:x.net},NOBET?'':x.net>0?`Wager won vs ${nm(x.o)} · +${x.a} tokens`:x.net<0?`Wager lost vs ${nm(x.o)} · -${x.a} tokens`:`Wager tied vs ${nm(x.o)} · stakes returned`])}}
   const s=sig.join(';');if(!s||s===lgPend)return;lgPend=s;
-  (async()=>{const msg=[];for(const [k,id,x,m] of jobs){try{await lgSave(k,id,x);msg.push(m)}catch(_){lgPend=''}}
+  (async()=>{const msg=[];for(const [k,id,x,m] of jobs){try{await lgSave(k,id,x);if(m)msg.push(m)}catch(_){lgPend=''}}
     if(msg.length){say(msg.length===1?msg[0]:msg.join(' · '));render(true)}})()}
 /* the pot strip on the league page */
-function lgPotHTML(g){const buy=+g.buy||0;if(!buy)return '';
+function lgPotHTML(g){const buy=+g.buy||0;if(!buy||NOBET)return '';
   const pot=lgPot(g.id),e=lgOf(ME.uid,'lgb')[g.id],won=Object.keys(g.members||{}).find(u=>+(lgOf(u,'lgb')[g.id]||{}).w);
   const sub=won?`${nmC(won,esc(won===ME.uid?'You':nm(won)))} won the pot`:lgPaid(ME.uid,g.id)?(lgBuyLock(g)?'You’re in. The champion takes it all.':`You’re in. Leave ${lgBackTxt(g)} to get it back.`):g.members&&g.members[ME.uid]?`You owe the ${buy.toLocaleString()}-token buy-in`:'';
   return `<section class="lgt-pot"><div><small>Pot</small><b>${(won?+(lgOf(won,'lgb')[g.id]||{}).w:pot).toLocaleString()}</b><span>tokens</span></div><p><b>${buy.toLocaleString()} buy-in · winner take all</b>${sub?`<small>${sub}</small>`:''}</p></section>`}
 /* the wager card on the Matchup tab (this week, against this week's opponent) */
-function wgCardHTML(g){if(!lgCan()||!g.members[ME.uid])return '';
+function wgCardHTML(g){if(NOBET||!lgCan()||!g.members[ME.uid])return '';
   const cw=CURW(),pr=lgPairs(g,cw).find(p=>p.includes(ME.uid)),opp=pr?(pr[0]===ME.uid?pr[1]:pr[0]):null;if(!opp)return '';
   const key=wgKey(g.id,cw),me=wgState(ME.uid,key),th=wgState(opp,key),on=nmC(opp,esc(nm(opp)));
   const hd=(pill,cls)=>`<div class="qh"><h3>Week ${cw} wager</h3>${pill?`<span class="pill ${cls||''}">${pill}</span>`:''}</div>`;
@@ -14433,7 +14471,7 @@ function wgCardHTML(g){if(!lgCan()||!g.members[ME.uid])return '';
   return box('','',`<p>Offer ${on} tokens on this week. If they accept, the higher score takes both stakes. Closes when the week’s games start.</p>
     <div class="chips lgt-amt" role="group" aria-label="Wager amount">${amts.map(v=>`<button class="chip" data-act="wgAmt" data-v="${v}" aria-pressed="${v===sel}">${v.toLocaleString()}</button>`).join('')}</div>
     <button class="btn" data-act="wgOffer" data-gid="${esc(g.id)}">Offer ${sel.toLocaleString()} tokens</button>`)}
-async function wgAct(a,gid){const g=S.groups[gid];if(!g||!lgCan()||!g.members[ME.uid])return;
+async function wgAct(a,gid){const g=S.groups[gid];if(NOBET||!g||!lgCan()||!g.members[ME.uid])return;
   const cw=CURW(),pr=lgPairs(g,cw).find(p=>p.includes(ME.uid)),opp=pr?(pr[0]===ME.uid?pr[1]:pr[0]):null;if(!opp){say('You have no opponent this week.');return}
   const key=wgKey(gid,cw),me=wgState(ME.uid,key),th=wgState(opp,key);
   if(wgLocked(g,ME.uid,opp,cw)){say('Week '+cw+' has started. Wagers are closed.');render(true);return}
@@ -14467,7 +14505,7 @@ function viewGroups0(){
         <div class="lg-modes" role="radiogroup" aria-label="League format">${md('draft','Snake draft','Take turns picking real players. Each player is on one team.')}${md('pk','Weekly Pick ’em','Pick the winner of every game. Best percent correct wins. No draft.')}${md('budget','Budget','Build a team under '+money(CAP_FULL)+'. Friends can pick the same players.')}</div>
         <label class="lg5-size"><span><b>Teams</b><small>The league is full once this many have joined.</small></span><select id="new-size" aria-label="Number of teams">${Array.from({length:LG_MAX-1},(_,i)=>i+2).map(n=>`<option value="${n}"${n===(+cl.size||LG_SIZE)?' selected':''}>${n}</option>`).join('')}</select></label>
         <details class="ro-wrap lg5-ro" id="ro-new-d"${cl.roOpen?' open':''}><summary><span><b>Roster spots</b><small id="ro-new-sum">${esc(rosterText(cl.ro||ROSTER_DEFAULT))}</small></span><em>Edit</em></summary><p>Bench players do not score. Swap them into a starting spot any time after the draft.</p>${rosterPickerHTML('ro-new',cl.ro||ROSTER_DEFAULT)}</details>
-        ${lgBuyOk()?`<label class="lg5-size lg5-buy"><span><b>Buy-in</b><small>Optional. Tokens every team pays to join, winner takes all. Set it now: it can’t be changed later.</small></span><select id="new-buy" aria-label="Buy-in in tokens">${LG_BUYS.map(v=>`<option value="${v}"${v===(+cl.buy||0)?' selected':''}>${v?v.toLocaleString():'None'}</option>`).join('')}</select></label>`:''}
+        ${lgBuyOk()&&!NOBET?`<label class="lg5-size lg5-buy"><span><b>Buy-in</b><small>Optional. Tokens every team pays to join, winner takes all. Set it now: it can’t be changed later.</small></span><select id="new-buy" aria-label="Buy-in in tokens">${LG_BUYS.map(v=>`<option value="${v}"${v===(+cl.buy||0)?' selected':''}>${v?v.toLocaleString():'None'}</option>`).join('')}</select></label>`:''}
         ${areaSel('new-sec',cl.sec||secOfProfile(myProfile()))}
         <button class="btn fz-go" type="submit">Create league</button></div></form>`;
   const joinForm=`<form class="lg5-flow" id="join-form"><div class="lg5-st"><h2>Join a league</h2><p>Type the invite code a friend sent you.</p>
@@ -15159,7 +15197,7 @@ function viewMe0(){
   const row=(href,act,ic,t,sub,bd)=>`<li><${href?`a href="${href}"`:`button type="button" data-act="${act}"`} class="me5-row">${ic}<span class="me5-tx"><b>${t}${bd?`<span class="me5-bd">${bd}</span>`:''}</b>${sub?`<small>${sub}</small>`:''}</span>${CHV}</${href?'a':'button'}></li>`;
   const lkN=(()=>{if(!live)return null;try{return {c:Object.keys(cardsOf(ME.uid)).reduce((n,id)=>n+cardVers(ME.uid,id).length,0)+achOwned(ME.uid).length,o:cosOwnCount(ME.uid)}}catch(_){return null}})();
   const fp=freePacks(ME.uid),wp=live&&spCan(),pkW=live?lkPacksWaiting(ME.uid):0,lkB=live?(b=>b.pk.length+b.pp.length)(lkUnseen(ME.uid)):0,pkN=(wp?1:0)+pkW;
-  const lkSub=wp?(pkW?`Your Welcome pack and ${pkW} more ${pkW===1?'pack':'packs'} to open`:'Your Welcome pack is waiting'):pkW?`${pkW} ${pkW===1?'pack':'packs'} to open`:lkB?`${lkB} ${lkB===1?'bet has':'bets have'} a result`
+  const lkSub=wp?(pkW?`Your Welcome pack and ${pkW} more ${pkW===1?'pack':'packs'} to open`:'Your Welcome pack is waiting'):pkW?`${pkW} ${pkW===1?'pack':'packs'} to open`:lkB?`${lkB} ${NOBET?(lkB===1?'pick has':'picks have'):lkB===1?'bet has':'bets have'} a result`
       :lkN&&(lkN.c||lkN.o)?`${lkN.c.toLocaleString()} ${lkN.c===1?'card':'cards'}, ${lkN.o} ${lkN.o===1?'cosmetic':'cosmetics'}`:'Your cards and gear';
   const lks=`<ul class="me5-gl me5-ls">${row('#locker','','<span class="me5-fan" aria-hidden="true"><i></i><i></i><i></i></span>','Locker',lkSub,
       pkN?`${pkN} ${pkN===1?'pack':'packs'}`:lkB?`${lkB} new`:'')}
@@ -15526,13 +15564,13 @@ function ntPhoneOn(){localStorage.removeItem('vs-pushed');ntPush(true);pushSync(
 /* phone alerts: one switch per kind (saved with the subscription, so the sender respects them), plus quiet hours.
    Quiet hours hold alerts back; a draft alert that is still held after 10 minutes is dropped. 'results' also picks which in-app notes show while open. */
 const PUSH_CATS=[['clock','Draft','When your draft starts and when you’re on the clock.'],['trade','Trades','A trade offer for you, and when yours is accepted.'],['waiver','Waivers','Whether your waiver claim won, after the 3am run.'],
-  ['results','Matchup results','Won or lost, when your week is final, and how your wager went.'],['lineup','Empty lineup spot','3 hours before kickoff, if a starter spot is empty.'],
+  ['results','Matchup results','Won or lost, when your week is final'+(NOBET?'.':', and how your wager went.')],['lineup','Empty lineup spot','3 hours before kickoff, if a starter spot is empty.'],
   ['league','League news','Someone joined your league before the draft.'],['chat','Chat mentions','Someone wrote @ and your name in league chat.'],
-  ['wager','Wagers','A wager offer for you, and when yours is accepted or declined.'],
+  ...(NOBET?[]:[['wager','Wagers','A wager offer for you, and when yours is accepted or declined.']]),
   ['school','Your school','Game day, final scores, big games, Player of the Week and rank changes.'],
   ['picks','Pick results','Your pick ’em and props picks once the games are final.'],
   ['cards','Cards and gifts','Outbid, card sold, card trade offers and gifts.'],['daily','Daily reminders','Your free pack, and your streak before it ends.']];
-function pushCats(){let o={};try{o=JSON.parse(localStorage.getItem('vs-pushcat')||'{}')}catch(_){}const p={};PUSH_CATS.forEach(([k])=>p[k]=o[k]!==false);return p}
+function pushCats(){let o={};try{o=JSON.parse(localStorage.getItem('vs-pushcat')||'{}')}catch(_){}const p={};PUSH_CATS.forEach(([k])=>p[k]=o[k]!==false);if(NOBET)p.wager=false;return p}
 function quietOf(){let q={};try{q=JSON.parse(localStorage.getItem('vs-quiet')||'{}')}catch(_){}return{on:q.on!==false,from:q.from==null?21:+q.from,to:q.to==null?8:+q.to}}
 function inQuiet(){const q=quietOf();if(!q.on||q.from===q.to)return false;const h=new Date().getHours();return q.from>q.to?(h>=q.from||h<q.to):(h>=q.from&&h<q.to)}
 const hr12=h=>(h%12||12)+(h<12?' AM':' PM');
@@ -16681,7 +16719,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.t2a&&document.qu
 /* league invite as a text message: opens Messages with the invite written; on a computer the message is copied instead */
 function invText(g){const bb=typeof FG_SPORT!=='undefined'&&FG_SPORT==='bb',st=draftInfo(g).status;
   const when=st==='pending'?' Get in before the draft starts.':st==='live'?' The draft is live right now!':'';
-  const buy=+g.buy?` Buy-in: ${(+g.buy).toLocaleString()} tokens, winner takes the pot.`:'';
+  const buy=+g.buy&&!NOBET?` Buy-in: ${(+g.buy).toLocaleString()} tokens, winner takes the pot.`:'';
   return `Join my ${bb?'basketball':'football'} league "${g.name}" on Varsity ${bb?'🏀':'🏈'}${when}${buy}\n\nTap to join: ${SITE_URL}${refQ()}#join=${g.code}${refTail()}`}
 /* open the Messages app with the text written (phones, iPads and Macs); only Windows/Linux copy it instead */
 function smsOpen(m,cp){if(/iPhone|iPad|iPod|Android|Macintosh|Mac OS X/i.test(navigator.userAgent)){location.href='sms:?&body='+encodeURIComponent(m);return}copyText(m,cp||'Invite message copied. Paste it into a text.')}
@@ -16866,10 +16904,10 @@ document.addEventListener('click',async e=>{
   else if(a==='plLine'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{};u['l'+t.dataset.i]={id:t.dataset.id,s:''};render(true)}
   else if(a==='plSide'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{},k='l'+t.dataset.i;u[k]=(u[k]&&u[k].id===t.dataset.id&&u[k].s===t.dataset.s)?{id:t.dataset.id,s:''}:{id:t.dataset.id,s:t.dataset.s};render(true)}
   else if(a==='plStake'){const d=t.dataset.d;UI.pl[d]=Object.assign({},UI.pl[d],{stake:+t.dataset.v});render(true)}
-  else if(a==='plGo'){if(needJoin('make a parlay'))return;await parlGo(t.dataset.d)}
+  else if(a==='plGo'){if(NOBET||needJoin('make a parlay'))return;await parlGo(t.dataset.d)}
   else if(a==='slLeg'){const id=t.dataset.id,L=UI.sl.legs,pm=propMap(),x=pm[id],fy=(document.querySelector('.ppf-c')||{}).scrollTop;
     if(L[id]===t.dataset.s)delete L[id];
-    else{if(!x)return;if(!L[id]&&Object.keys(L).length>=SL_MAX){say('A parlay can have up to '+SL_MAX+' picks.');return}
+    else{if(!x)return;if(!L[id]&&Object.keys(L).length>=SL_MAX){say(NOBET?'You can lock in up to '+SL_MAX+' picks at a time.':'A parlay can have up to '+SL_MAX+' picks.');return}
       Object.keys(L).forEach(o=>{if(o!==id&&pm[o]&&pm[o].k===x.k)delete L[o]});L[id]=t.dataset.s;(UI.sl.ln=UI.sl.ln||{})[id]=x.line}
     render(true);const fc=document.querySelector('.ppf-c');if(fc&&fy)fc.scrollTop=fy}
   else if(a==='tcGo'){tcGo(t.dataset.id)}
@@ -16879,7 +16917,7 @@ document.addEventListener('click',async e=>{
   else if(a==='slStake'){UI.sl.stake=+t.dataset.v;render(true)}
   else if(a==='slClear'){UI.sl.legs={};UI.slOpen=false;render(true)}
   else if(a==='slOpen'){UI.slOpen=!UI.slOpen;render(true)}
-  else if(a==='slGo'){if(needJoin('make a parlay'))return;await slipGo()}
+  else if(a==='slGo'){if(needJoin(NOBET?'make a pick':'make a parlay'))return;await slipGo()}
   else if(a==='mkSet'){const f=t.dataset.f;UI.mk.set[f]=f==='level'?t.dataset.v:+t.dataset.v;render()}
   else if(a==='mkSolo'||a==='mkAgain'){const S0=a==='mkAgain'?UI.mk.loc:UI.mk.set,n=S0.size,teams=[mkMe(),...Array.from({length:n-1},(_,i)=>'ai'+(i+1))];
     for(let i=teams.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[teams[i],teams[j]]=[teams[j],teams[i]]}
@@ -16905,6 +16943,7 @@ document.addEventListener('click',async e=>{
   else if(a==='pkClear'){UI.pk={};render()}
   else if(a==='pkAll'){const today=TODAY(),gm=gameMap(),cur=betsOf(ME.uid),nb={...cur};let n=0,need=0,sum=0,old0=0;
     Object.entries(UI.pk).forEach(([id,u])=>{const g=gm[id],old=cur[id];if(!g||!u||!u.s||started(g)||gDone(g))return;
+      if(NOBET){if(old)return;const fcb=cardPct(ME.uid,'tc:'+(u.s==='h'?g.h:g.a));n++;nb[id]={s:u.s,stake:0,fr:1,odds:1,w:g.w,at:NOW(),...(fcb?{cb:fcb}:{})};return}
       const stake=Math.floor(u.stake||(old&&old.stake)||5);if(stake<1)return;need+=stake-(old?+old.stake:0);n++;sum+=stake;old0+=old?+old.stake:0;const cb=cardPct(ME.uid,'tc:'+(u.s==='h'?g.h:g.a));nb[id]={s:u.s,stake,odds:oddsFor(g)[u.s],w:g.w,at:NOW(),...(old&&old.bx?{bx:old.bx}:{}),...(cb?{cb}:{})}});
     if(!n){say('Pick a team first.');return}
     if(need>bank(ME.uid)){say('Not enough tokens for all of those. Lower some wagers.');return}
@@ -16940,7 +16979,7 @@ document.addEventListener('click',async e=>{
     S.picks[ME.uid]=Object.assign({},S.picks[ME.uid],{inv:Object.assign({},inv,{eq})});if(!t.closest('.pko'))render();upsert('picks/'+ME.uid,{inv:{eq}}).catch(()=>{S.picks[ME.uid]=prevPk;say('That did not save.');try{render()}catch(_){}})}
   else if(a==='bxSet'){const kind=t.dataset.kind,id=t.dataset.id,f=t.dataset.f,coll=kind==='pp'?'props':'bets',cur=kind==='pp'?propsOf(ME.uid):betsOf(ME.uid),b=cur[id];if(!b)return;
     const gm=gameMap();if(kind==='pk'&&gm[id]&&started(gm[id])){say('That game has started.');return}if(kind==='pp'&&propMap()[id]&&started(propMap()[id].game)){say('That game has started.');return}
-    const nx=b.bx===f?null:f;if(nx&&invLeft(ME.uid,nx==='b'?'t_boost':'t_insure')<1){say('You don’t have one of those. Open packs in the Locker.');return}
+    const nx=b.bx===f?null:f;if(nx==='i'&&(NOBET||b.fr))return;if(nx&&invLeft(ME.uid,nx==='b'?'t_boost':'t_insure')<1){say('You don’t have one of those. Open packs in the Locker.');return}
     const d=S.picks[ME.uid]=Object.assign({},S.picks[ME.uid]);d[coll]=Object.assign({},d[coll],{[id]:Object.assign({},b,{bx:nx||undefined})});render();
     await act(()=>upsert('picks/'+ME.uid,{[coll]:{[id]:{bx:nx}}}),nx?(nx==='b'?'+25% boost on':'Insurance on'):'Boost removed')}
   else if(a==='fgAdTry'){if(fgAdUsed())return;adPlay(()=>{fgAdTry();render()},1)}
@@ -17094,11 +17133,13 @@ async function createGroup(coll,name,stateKey){
 }
 /* owner (Dec 2026): a league with a buy-in asks once, then charges it right after you join; can't afford it = you are taken back out */
 const lgBuyAsk=g=>{const b=+(g&&g.buy)||0;if(!b||(g.members||{})[ME.uid])return Promise.resolve(true);
+  if(NOBET){say('That league uses a token pot, which the app doesn’t have. Ask for a league without one.');return Promise.resolve(false)}
   if(lgBal()<b){say(`${g.name} has a ${b.toLocaleString()}-token buy-in. You have ${lgBal().toLocaleString()}.`);return Promise.resolve(false)}
   return new Promise(res=>confirmBox('Join '+g.name+'?',`It has a <b>${b.toLocaleString()}-token</b> buy-in. The champion takes the pot. You get it back if you leave ${lgBackTxt(g)}.`,'Pay and join',()=>res(true),()=>res(false)))};
 async function lgAfterJoin(coll,id,asked){if(coll!=='groups')return;let g=S.groups[id];
   for(let i=0;i<20&&!g;i++){await new Promise(r=>setTimeout(r,150));g=S.groups[id]}
   if(!g||!(+g.buy))return;
+  if(NOBET&&asked)return;   /* already in it from the website: nothing is charged here */
   /* owner (Dec 9): nobody stays in a buy-in league without accepting it. If the code was joined before we could show the buy-in, ask now; No = leave */
   if(!asked&&!lgPaid(ME.uid,id)&&!(await lgBuyAsk(Object.assign({id},g)))){try{await leaveGroupDoc('groups',Object.assign({id},g))}catch(_){}UI.gi=null;say('You didn’t join '+g.name+'.');render();return}
   if(await lgPay(Object.assign({id},g)))return;
@@ -17274,11 +17315,11 @@ document.addEventListener('click',e=>{
     /* owner (Dec 2026): buy-ins come back if the league is deleted before a champion (lgd), or if you leave before the draft (r) */
     const buy=coll==='groups'?+g.buy||0:0,paid=buy&&lgPaid(ME.uid,g.id),champ=buy?(()=>{try{return lgChamp(g)}catch(_){return null}})():null,
       last=Object.keys(g.members).length<=1,back=paid&&(!lgBuyLock(g)),refAll=buy&&!champ&&lgPaid(ME.uid,g.id)&&!Object.keys(g.members).some(u=>+(lgOf(u,'lgb')[g.id]||{}).w);
-    if(a==='delGroup')confirmBox('Delete '+g.name+'?','This deletes the league for all '+Object.keys(g.members).length+' members, with its lineups, matchups and standings.'+(refAll?' Every buy-in is refunded.':'')+' It cannot be undone.','Delete league',async()=>{
+    if(a==='delGroup')confirmBox('Delete '+g.name+'?','This deletes the league for all '+Object.keys(g.members).length+' members, with its lineups, matchups and standings.'+(refAll?(NOBET?' Tokens put in on the website go back to everyone.':' Every buy-in is refunded.'):'')+' It cannot be undone.','Delete league',async()=>{
       if(refAll)try{await lgSave('lgd',g.id,NOW())}catch(_){say('That did not save. Try again.');return}
       if(await act(()=>delDoc(coll+'/'+g.id),g.name+' was deleted')){UI.gi=null;UI.fi=null}
     });
-    else confirmBox('Leave '+g.name+'?','You come off this league’s standings. You can rejoin later with the invite code.'+(paid?(back?` Your ${buy.toLocaleString()}-token buy-in comes back.`:last&&!champ?' You are the last team, so every buy-in is refunded.':' Your buy-in stays in the pot.'):''),'Leave league',async()=>{
+    else confirmBox('Leave '+g.name+'?','You come off this league’s standings. You can rejoin later with the invite code.'+(paid?NOBET?(back||(last&&!champ)?' The tokens you put in on the website come back.':' The tokens you put in on the website stay in the league.'):(back?` Your ${buy.toLocaleString()}-token buy-in comes back.`:last&&!champ?' You are the last team, so every buy-in is refunded.':' Your buy-in stays in the pot.'):''),'Leave league',async()=>{
       if(paid&&(back||(last&&!champ)))try{await lgSave(back?'lgb':'lgd',g.id,back?{r:1}:NOW())}catch(_){say('That did not save. Try again.');return}
       if(await act(()=>leaveGroupDoc(coll,g),'You left '+g.name)){UI.gi=null;UI.fi=null}
     });
@@ -18023,7 +18064,7 @@ async function lgCmLineup(g,uid,doc){
     if(draftInfo(g).status==='live'){say('Wait until the draft is over to remove a team');return}
     const post=draftInfo(g).status==='done'||lgMode(g)==='budget';
     cmSheet('Remove a team','Pick the team to remove. You confirm on the next step.',others(g).map(u=>[u,tmRow(g,u,'Joined '+new Date(g.members[u]||NOW()).toLocaleDateString('en-US',{month:'short',day:'numeric'}))]),u=>{
-      confirmBox('Remove '+nm(u)+'?',post?`Their players go back to free agency and records are recounted without them, the same as when a team leaves. ${+g.buy?'Their buy-in stays in the pot. ':''}They can rejoin with the invite code.`:'They come off the league before the draft and can rejoin with the invite code.','Remove team',async()=>{
+      confirmBox('Remove '+nm(u)+'?',post?`Their players go back to free agency and records are recounted without them, the same as when a team leaves. ${+g.buy?(NOBET?'Tokens they put in on the website stay in the league. ':'Their buy-in stays in the pot. '):''}They can rejoin with the invite code.`:'They come off the league before the draft and can rejoin with the invite code.','Remove team',async()=>{
         const f=S.groups[g.id]?Object.assign({id:g.id},S.groups[g.id]):g;if(!f.members[u])return;
         const d=stripId(f);d.members=Object.assign({},f.members);delete d.members[u];
         if(d.draft){d.draft=Object.assign({},d.draft);['slots','auto'].forEach(k=>{if(d.draft[k]){d.draft[k]=Object.assign({},d.draft[k]);delete d.draft[k][u]}})}

@@ -391,7 +391,7 @@ function phView(src){const o=document.createElement('div');o.className='phv';o.s
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.avz'),i=a&&a.querySelector('.avp');if(!i||!photoOk(i.getAttribute('src')))return;e.stopPropagation();e.preventDefault();phView(i.getAttribute('src'))},true);
 
 /* v1031 (owner: "super easy"): one-tap photo. A popup (once per device) and a card on the Me tab open the photo picker at once and save the photo with no form. */
-const phNeed=()=>{const p=myProfile();return ME.mode==='live'&&!!ME.uid&&!VA&&!!p&&p.role==='player'&&(p.sport||'fb')===FG_SPORT&&obDone(p)&&!photoOk(p.photo)};
+const phNeed=()=>{const p=myProfile();return ME.mode==='live'&&!!ME.uid&&!VA&&!!p&&p.role==='player'&&(p.sport||'fb')===FG_SPORT&&obDone(p)&&!photoOk(p.photo)&&!SAFE.pending};
 const phCard=()=>phNeed()?`<button type="button" class="ph-card" data-ph="pick"><span class="vchk">${VCK_SVG}</span><span><b>Get your blue check</b><small>Tap to add your photo</small></span></button>`:'';
 function phMaybe(){if(window.__phk||!S.loaded.profiles||!phNeed()||mustSetup()||tutNeed()||TUT.el||document.querySelector('.pko,.wko,.wpk,#phk')||!$('#gate').hidden)return;
   const c=$('#cfm');if(c&&!c.hidden)return;const k='vs-ph:'+ME.uid;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(_){return}window.__phk=1;
@@ -402,8 +402,8 @@ function phClose(){const o=$('#phk');if(o)o.remove();if($('#gate').hidden)docume
 async function phSave(f){let d;try{d=await photoCrop(f)}catch(e){if(e!=='cancel')say('That image could not be read. Try a JPG or PNG.');return}
   say('Saving your photo…');
   try{await upsert('profiles/'+ME.uid,{photo:d})}catch(_){say('Could not save the photo. Try again.');return}
-  S.profiles[ME.uid]=Object.assign({},myProfile(),{photo:d});_vrRev=-1;phClose();
-  say(mpFind(myProfile())?'Photo saved. Blue check on!':'Photo saved. Fix your name and school in Edit profile to get the blue check.');render(true)}
+  if(ME.admin){S.profiles[ME.uid]=Object.assign({},myProfile(),{photo:d});_vrRev=-1}else SAFE.pending=true;phClose();
+  say(ME.admin?'Photo saved.':mpFind(myProfile())?'Photo sent. It shows once it is approved.':'Photo sent for review. Fix your name and school in Edit profile to get the blue check.');render(true)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ph]');if(!b)return;
   if(b.dataset.ph==='no'){phClose();return}
   let i=$('#ph-file');if(!i){i=document.createElement('input');i.type='file';i.id='ph-file';i.accept='image/*';i.hidden=true;i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';if(f)phSave(f)});document.body.appendChild(i)}i.click()});

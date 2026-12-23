@@ -1,0 +1,62 @@
+/* safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql */
+const SAFE={uid:'',blocked:new Set(),pending:false,queue:null,reports:null};
+const safeOn=()=>ME.mode==='live'&&!!ME.uid&&!!SB&&!VA;
+const isBlocked=u=>SAFE.blocked.has(u);
+const blockedPhoto=ph=>SAFE.blocked.size>0&&[...SAFE.blocked].some(u=>S.profiles[u]&&S.profiles[u].photo===ph);
+async function safeLoad(){
+  if(!safeOn()||SAFE.uid===ME.uid)return;SAFE.uid=ME.uid;SAFE.queue=SAFE.reports=null;
+  const [b,q]=await Promise.all([SB.from('user_blocks').select('blocked').eq('blocker',ME.uid),SB.from('photo_queue').select('uid').eq('uid',ME.uid)]);
+  if(b.error||q.error){SAFE.uid='';return}
+  SAFE.blocked=new Set(b.data.map(r=>r.blocked));SAFE.pending=q.data.length>0;if(SAFE.blocked.size||SAFE.pending)render(true)}
+function safeReport(uid,kind,ref,excerpt){
+  confirmBox('Report this?','Varsity reviews reports and removes content that breaks the rules.','Report',async()=>{
+    const {error}=await SB.from('content_reports').insert({target_uid:uid,kind,ref:ref||null,excerpt:String(excerpt||'').slice(0,500)});
+    say(error?'Could not send the report. Try again.':'Reported. Thank you.')})}
+function safeBlock(uid){
+  confirmBox('Block '+nm(uid)+'?','You will no longer see their photo or chat messages. You can unblock them from the menu.','Block',async()=>{
+    const {error}=await SB.from('user_blocks').upsert({blocker:ME.uid,blocked:uid});
+    if(error){say('Could not block. Try again.');return}
+    SAFE.blocked.add(uid);say('Blocked');refreshChat();render(true)})}
+/* the account behind a player card: its own profile, or the profile that claimed this roster player */
+function safeUidOf(p){if(p.uid)return p.uid;players();const h=Object.entries(_pl.pal||{}).find(([,v])=>v[0].key===p.key);return h?h[0]:''}
+const safeBtns=(uid,kind,ref)=>`<button type="button" class="ch-x" data-safe="report" data-uid="${esc(uid)}" data-kind="${kind}" data-ref="${esc(ref||'')}">Report</button><button type="button" class="ch-x" data-safe="block" data-uid="${esc(uid)}">Block</button>`;
+const _safeDrawer=drawerHTML;
+drawerHTML=function(p){const h=_safeDrawer(p);if(!safeOn())return h;const u=safeUidOf(p);if(!u||u===ME.uid)return h;
+  return h.replace(/<\/aside>\s*$/,`<div class="btns">${safeBtns(u,'profile',p.key)}</div></aside>`)};
+function safeBlockedList(){
+  if(!SAFE.blocked.size){say('You have not blocked anyone');return}
+  const u=[...SAFE.blocked][0];
+  confirmBox('Unblock '+nm(u)+'?',SAFE.blocked.size>1?'Open this again to unblock the others.':'You will see their photo and messages again.','Unblock',async()=>{
+    const {error}=await SB.from('user_blocks').delete().eq('blocker',ME.uid).eq('blocked',u);
+    if(error){say('Could not unblock. Try again.');return}
+    SAFE.blocked.delete(u);say('Unblocked');refreshChat();render(true)})}
+/* admin: photos waiting and open reports, shown above the dashboard */
+async function safeAdmLoad(){
+  SAFE.queue=SAFE.queue||[];SAFE.reports=SAFE.reports||[];
+  const [q,r]=await Promise.all([SB.from('photo_queue').select('*').order('created_at'),SB.from('content_reports').select('*').is('resolved_at',null).order('created_at')]);
+  if(q.error||r.error){say('Could not load reports');return}
+  SAFE.queue=q.data;SAFE.reports=r.data;render(true)}
+function safeAdmHTML(){
+  if(!safeOn()||!ME.admin)return '';if(SAFE.queue===null)safeAdmLoad();
+  const q=SAFE.queue||[],r=SAFE.reports||[],who=u=>{const p=S.profiles[u]||{};return esc(nm(u))+(p.school?' · '+esc(p.school):'')};
+  return `<section class="card"><div class="qh"><h3>Photos to approve (${q.length})</h3><button class="btn sm ghost" data-safe="reload">Refresh</button></div>
+  ${q.map(x=>`<div class="btns">${photoOk(x.photo)?`<img src="${x.photo}" alt="Waiting photo" width="96" height="96">`:''}<b>${who(x.uid)}</b><button class="btn sm" data-safe="ok" data-uid="${esc(x.uid)}">Approve</button><button class="btn sm ghost" data-safe="no" data-uid="${esc(x.uid)}">Reject</button></div>`).join('')||'<p class="muted">Nothing waiting.</p>'}</section>
+  <section class="card"><div class="qh"><h3>Reports (${r.length})</h3></div>
+  ${r.map(x=>`<div><p><b>${who(x.target_uid)}</b> · ${x.kind==='chat'?'Chat: “'+esc(x.excerpt||'')+'”':'Profile'}</p><div class="btns"><button class="btn sm" data-safe="remove" data-id="${x.id}">${x.kind==='chat'?'Delete message':'Remove photo'}</button><button class="btn sm ghost" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`).join('')||'<p class="muted">No open reports.</p>'}</section>`}
+async function safeAdmAct(a,d){
+  let res={};
+  if(a==='ok'||a==='no')res=await SB.rpc('photo_review',{p_uid:d.uid,p_ok:a==='ok'});
+  else{const x=(SAFE.reports||[]).find(r=>String(r.id)===d.id);if(!x)return;
+    if(a==='remove'){if(x.kind==='chat'){const [c,g,m]=String(x.ref).split('/');res=await SB.rpc('mod_delete_chat',{p_coll:c,p_group:g,p_msg:m})}else res=await SB.rpc('mod_remove_photo',{p_uid:x.target_uid})}
+    if(!res.error)res=await SB.from('content_reports').update({resolved_at:new Date().toISOString()}).eq('id',x.id)}
+  if(res.error){say('That did not work. Try again.');return}
+  say('Done');safeAdmLoad()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-safe]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const d=b.dataset,a=d.safe;
+  if(a==='report'){const g=curGroup(),m=d.kind==='chat'&&g&&g.chat&&g.chat[d.ref];
+    safeReport(d.uid,d.kind,d.kind==='chat'&&g?[(FG_SPORT==='bb'?'bb_':'')+'groups',g.id,d.ref].join('/'):d.ref,m?m.t:'')}
+  else if(a==='block')safeBlock(d.uid);
+  else if(a==='reload')safeAdmLoad();
+  else safeAdmAct(a,d)},true);
+const _safeChrome=chrome;
+chrome=function(v){safeLoad();return _safeChrome(v)};

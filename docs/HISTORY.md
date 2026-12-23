@@ -405,3 +405,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1251: Wrapped pack tears from a swipe that starts anywhere on its left two thirds (it needed the far left before)
 - v1252: daily scores: 2 basketball scores added (Helix 63-54 Mission Hills, Southwest SD 69-57 Crawford)
 - v1253: Wrapped polish seen on the live page: label boxes centered, the door opens as soon as the lock drops, second card no longer covers its caption, song screen says EVERY HERO NEEDS THEME MUSIC
+- v1254: safety for App Store 1.2: report profile/chat, block users, word filter, photos wait for admin approval (tools/sql/safety.sql, applied)

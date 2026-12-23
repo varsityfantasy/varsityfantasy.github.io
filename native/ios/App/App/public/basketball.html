@@ -5784,7 +5784,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
   addEventListener('load',function(){LATER.forEach(function(f){later(f).then(function(t){if(t)use(f,read(t,f))}).catch(function(){})});setTimeout(check,500)});
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1253 · Dec 22';</script>
+<script>const APP_BUILD='v1254 · Dec 22';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -5834,7 +5834,7 @@ function champOf(sc){try{sc=SCH_CAN[sc]||sc;const G=(window.VARSITY_GAMES||{}).g
 const CH=n=>champOf(n)?' ch':'';
 const slogo=(s,size=18)=>{const u=logoFor(s);if(!u)return'';const im=`<img class="slogo" src="${u}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.remove()">`,dv=champOf(s);return dv?im.replace('class="slogo"','class="slogo chlogo" title="'+esc(dv)+' champions"'):im};
 const _pwRim=(name,seed)=>{try{const f=x=>x.p.name===name&&(x.p.school===seed||x.p.key===seed);let i=weekTop().list.findIndex(f);if(i<0){const sc=vsec()||(UI.view==='games'&&UI.sb!==HOME_SEC&&SECP[UI.sb]?UI.sb:'');if(sc)i=weekTop(sc).list.findIndex(f)}return i<0?'':i===0?' rim-g':' rim-s'}catch(_){return''}};
-const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const up=seed&&S.profiles&&S.profiles[seed],vp=typeof verOf==='function'&&seed&&seed!==name?verOf(name,seed)||(up&&photoOk(up.photo)?up:null):null,ph=vp&&photoOk(vp.photo),u=logoFor(seed),chd=u&&champOf(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${chd?' av-ch':''}${ph&&size>=40?' avz':''}${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}${ph&&typeof phRing==='function'?phRing(vp.school||seed):''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${ph?`<img class="avp" src="${vp.photo}" alt="" decoding="async">`:''}${u?`<img class="avl" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
+const av=(name,seed,size=40,fu)=>{const ini=String(name).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'?';const up=seed&&S.profiles&&S.profiles[seed],vp=typeof verOf==='function'&&seed&&seed!==name?verOf(name,seed)||(up&&photoOk(up.photo)?up:null):null,ph=vp&&photoOk(vp.photo)&&!(typeof blockedPhoto==='function'&&blockedPhoto(vp.photo)),u=logoFor(seed),chd=u&&champOf(seed);const fk=fu||seed,fr=fk&&typeof frameOf==='function'&&S.picks&&S.picks[fk]?frameOf(fk):'';   /* fu: the user whose frame to draw when seed is a school */return `<span class="av${chd?' av-ch':''}${ph&&size>=40?' avz':''}${_pwRim(name,seed)}${fr?' avf '+fr+(typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?' gfr'+(ITEM[fr].glow?' gfr-g':''):''):''}" style="${fr&&typeof ITEM!=='undefined'&&ITEM[fr]&&ITEM[fr].fc?`--fr1:${ITEM[fr].fc[0]};--fr2:${ITEM[fr].fc[1]};`:''}${ph&&typeof phRing==='function'?phRing(vp.school||seed):''}--h:${hash(seed||name)%360};width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px" aria-hidden="true">${esc(ini)}${ph?`<img class="avp" src="${vp.photo}" alt="" decoding="async">`:''}${u?`<img class="avl" src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}</span>`};
 /* position filters: offense by position, defense by group (DB covers CB, S and plain DB) */
 const FILTERS=['ALL','PG','SG','SF','PF','C'];
 const FLABEL={ALL:'All'};
@@ -6608,7 +6608,7 @@ function phView(src){const o=document.createElement('div');o.className='phv';o.s
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.avz'),i=a&&a.querySelector('.avp');if(!i||!photoOk(i.getAttribute('src')))return;e.stopPropagation();e.preventDefault();phView(i.getAttribute('src'))},true);
 
 /* v1031 (owner: "super easy"): one-tap photo. A popup (once per device) and a card on the Me tab open the photo picker at once and save the photo with no form. */
-const phNeed=()=>{const p=myProfile();return ME.mode==='live'&&!!ME.uid&&!VA&&!!p&&p.role==='player'&&(p.sport||'fb')===FG_SPORT&&obDone(p)&&!photoOk(p.photo)};
+const phNeed=()=>{const p=myProfile();return ME.mode==='live'&&!!ME.uid&&!VA&&!!p&&p.role==='player'&&(p.sport||'fb')===FG_SPORT&&obDone(p)&&!photoOk(p.photo)&&!SAFE.pending};
 const phCard=()=>phNeed()?`<button type="button" class="ph-card" data-ph="pick"><span class="vchk">${VCK_SVG}</span><span><b>Get your blue check</b><small>Tap to add your photo</small></span></button>`:'';
 function phMaybe(){if(window.__phk||!S.loaded.profiles||!phNeed()||mustSetup()||tutNeed()||TUT.el||document.querySelector('.pko,.wko,.wpk,#phk')||!$('#gate').hidden)return;
   const c=$('#cfm');if(c&&!c.hidden)return;const k='vs-ph:'+ME.uid;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(_){return}window.__phk=1;
@@ -6619,8 +6619,8 @@ function phClose(){const o=$('#phk');if(o)o.remove();if($('#gate').hidden)docume
 async function phSave(f){let d;try{d=await photoCrop(f)}catch(e){if(e!=='cancel')say('That image could not be read. Try a JPG or PNG.');return}
   say('Saving your photo…');
   try{await upsert('profiles/'+ME.uid,{photo:d})}catch(_){say('Could not save the photo. Try again.');return}
-  S.profiles[ME.uid]=Object.assign({},myProfile(),{photo:d});_vrRev=-1;phClose();
-  say(mpFind(myProfile())?'Photo saved. Blue check on!':'Photo saved. Fix your name and school in Edit profile to get the blue check.');render(true)}
+  if(ME.admin){S.profiles[ME.uid]=Object.assign({},myProfile(),{photo:d});_vrRev=-1}else SAFE.pending=true;phClose();
+  say(ME.admin?'Photo saved.':mpFind(myProfile())?'Photo sent. It shows once it is approved.':'Photo sent for review. Fix your name and school in Edit profile to get the blue check.');render(true)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ph]');if(!b)return;
   if(b.dataset.ph==='no'){phClose();return}
   let i=$('#ph-file');if(!i){i=document.createElement('input');i.type='file';i.id='ph-file';i.accept='image/*';i.hidden=true;i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';if(f)phSave(f)});document.body.appendChild(i)}i.click()});
@@ -11170,6 +11170,7 @@ function viewPrivacy(){
   sec('Deleting your account','<p>You can delete your account at any time from Settings → <b>Delete my account</b>. This permanently removes your login, profile, photo, picks, lineups, cards, card listings, trade offers, league chat messages and league memberships. Leagues you created pass to another member, or are removed if you were the only one.</p>')+
   sec('Children','<p>Varsity is meant for high school students, parents, coaches and fans aged 13 and older. We do not knowingly collect information from children under 13. If you believe a child under 13 has created an account, contact us and we will delete it.</p>')+
   sec('Terms of use','<p>By using Varsity you agree to these terms. If you do not agree, please do not use the app.</p><ul><li><b>Age:</b> you must be 13 or older. If you are under 18, use Varsity with a parent or guardian\u2019s permission.</li><li><b>Your account:</b> give accurate information, keep your password private, and tell us if someone else gets into your account. You are responsible for what happens on it.</li><li><b>Be a good teammate:</b> no harassment, bullying, hate, sexual content, threats, spam, or sharing other people\u2019s private information. No cheating, multiple accounts to gain an edge, or trying to break, scrape or hack the app. We may remove content or suspend accounts that break these rules.</li><li><b>Free to play, no money:</b> Varsity has no purchases and no cash prizes. Tokens, cards and rewards are for fun only, have no cash value, cannot be sold or traded for money, and may be changed or reset.</li><li><b>Stats and scores:</b> player information comes from public sources and may contain mistakes or be delayed. Scoring may be corrected after the fact. We do not guarantee any result.</li><li><b>Not affiliated:</b> Varsity is an independent project. It is not endorsed by or affiliated with any school, athletic association or league. School names and logos belong to their owners and are shown to identify teams.</li><li><b>Your content:</b> you keep what you write (like chat messages), and give us permission to display it in the app to the people it is meant for.</li><li><b>As is:</b> the app is provided \u201cas is\u201d without promises that it will always be available or error-free. To the fullest extent the law allows, Varsity is not liable for losses from using it.</li><li><b>Ending things:</b> you can delete your account any time (see above). We can suspend or remove accounts that break these terms, or change or end the app.</li></ul>')+
+  sec('Community rules','<p>There is zero tolerance for objectionable content or abusive users. Photos are reviewed before they appear. You can report or block anyone, and we remove reported content and abusive accounts within 24 hours. Contact: varsityfantasysupport@gmail.com.</p>')+
   sec('Changes and contact','<p>If this policy or these terms change, we will update the date at the top. Questions or removal requests: <b>varsityfantasysupport@gmail.com</b>.</p>');
 }
 /* owner Dec 13: player props show the player's school jersey with his number printed into the fabric.
@@ -14283,7 +14284,7 @@ function tradesHTML(g){
 const CHAT_MAX=300,CHAT_SHOW=50,CHAT_RX=['👍','😂','🔥','💀','👀','🏆'];
 
 function chatLogHTML(g){
-  const msgs=Object.entries(g.chat||{}).map(([id,m])=>m&&m.t?Object.assign({id},m):null).filter(Boolean).sort((a,b)=>(a.at||0)-(b.at||0)).slice(-CHAT_SHOW);
+  const msgs=Object.entries(g.chat||{}).map(([id,m])=>m&&m.t&&!isBlocked(m.u)?Object.assign({id},m):null).filter(Boolean).sort((a,b)=>(a.at||0)-(b.at||0)).slice(-CHAT_SHOW);
   const when=at=>{try{return new Date(at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(_){return ''}};
   const can=ME.mode!=='readonly'&&ME.mode!=='guest';
   const rx=m=>{const c={};for(const [u,e] of Object.entries(m.r||{}))if(e&&CHAT_RX.includes(e)){(c[e]=c[e]||[]).push(u)}
@@ -14292,7 +14293,7 @@ function chatLogHTML(g){
     return (chips||can)?`<div class="ch-rx">${chips}${can?`<button class="ch-ra" data-act="chatRxPick" data-id="${esc(m.id)}" aria-label="Add a reaction">${UI.chatRx===m.id?'×':'+'}</button>`:''}${pick}</div>`:''};
   const row=m=>m.k==='tx'?`<li class="ch-m ch-sys ch-tx"><div class="ch-h"><b>League move</b><small class="muted">${esc(when(m.at))}</small></div><p>${esc(m.t)}</p></li>`   /* lgLog (js/30) */
     :m.k==='recap'?`<li class="ch-m ch-sys"><div class="ch-h"><b>📰 ${esc(m.u===ME.uid?'You':nm(m.u))} shared the weekly recap</b><small class="muted">${esc(when(m.at))}</small></div><p>${esc(m.t)}</p>${rx(m)}</li>`
-    :`<li class="ch-m ${m.u===ME.uid?'me':''} ${eqOf(m.u,'bubble')?'bu '+eqOf(m.u,'bubble'):''}" style="${eqOf(m.u,'bubble')?cosStyle(eqOf(m.u,'bubble')):''}"><div class="ch-h"><b>${nmC(m.u,esc(m.u===ME.uid?'You':nm(m.u)))}</b>${titleOf(m.u)?`<span class="ti r-${ITEM[eqOf(m.u,'title')].r}">${esc(titleOf(m.u))}</span>`:''}<small class="muted">${esc(when(m.at))}</small>${m.u===ME.uid&&ME.mode!=='readonly'?`<button class="ch-x" data-act="chatDel" data-id="${esc(m.id)}" aria-label="Delete message">Delete</button>`:''}</div><p>${esc(m.t)}</p>${rx(m)}</li>`;
+    :`<li class="ch-m ${m.u===ME.uid?'me':''} ${eqOf(m.u,'bubble')?'bu '+eqOf(m.u,'bubble'):''}" style="${eqOf(m.u,'bubble')?cosStyle(eqOf(m.u,'bubble')):''}"><div class="ch-h"><b>${nmC(m.u,esc(m.u===ME.uid?'You':nm(m.u)))}</b>${titleOf(m.u)?`<span class="ti r-${ITEM[eqOf(m.u,'title')].r}">${esc(titleOf(m.u))}</span>`:''}<small class="muted">${esc(when(m.at))}</small>${m.u===ME.uid&&ME.mode!=='readonly'?`<button class="ch-x" data-act="chatDel" data-id="${esc(m.id)}" aria-label="Delete message">Delete</button>`:''}${m.u!==ME.uid&&safeOn()?safeBtns(m.u,'chat',m.id):''}</div><p>${esc(m.t)}</p>${rx(m)}</li>`;
   return msgs.map(row).join('')||'<li class="hint">No messages yet. Say hi to your league.</li>';
 }
 /* new messages show up even while you are typing in the chat box: only the message list is redrawn, never the box */
@@ -16616,7 +16617,7 @@ function viewAdmin(){
     <section class="card"><form id="ad-unlock" class="au-form"><label class="fld"><span>Admin PIN</span><input id="ad-pin" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="## - ## - ####" required></label><p class="au-err" id="ad-err" role="alert" hidden></p><button class="btn" type="submit">Continue</button></form></section>`;
   if(AD.rows===null)adLoad();
   const adTabs=`<button class="btn sm" data-adtab="dash">← Back to dashboard</button>`;
-  if((UI.adtab||'dash')==='dash')return admHTML();
+  if((UI.adtab||'dash')==='dash')return safeAdmHTML()+admHTML();
   const rows=(AD.rows||[]).map(r=>({...r,p:S.profiles[r.uid]||r.demo||null}));
   const q=AD.q.trim().toLowerCase();
   const list=rows.filter(r=>!q||[r.email,r.p&&r.p.name,r.p&&r.p.school,r.p&&r.p.role].join(' ').toLowerCase().includes(q));
@@ -17856,6 +17857,68 @@ vsStrip();
 if([VS_CFG.flags,VS_CFG.copy,VS_CFG.kill].some(o=>Object.keys(o).length))try{render(true)}catch(_){}
 setTimeout(vsCfgLoad,1500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){vsStrip();vsCfgLoad()}});
+/* safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql */
+const SAFE={uid:'',blocked:new Set(),pending:false,queue:null,reports:null};
+const safeOn=()=>ME.mode==='live'&&!!ME.uid&&!!SB&&!VA;
+const isBlocked=u=>SAFE.blocked.has(u);
+const blockedPhoto=ph=>SAFE.blocked.size>0&&[...SAFE.blocked].some(u=>S.profiles[u]&&S.profiles[u].photo===ph);
+async function safeLoad(){
+  if(!safeOn()||SAFE.uid===ME.uid)return;SAFE.uid=ME.uid;SAFE.queue=SAFE.reports=null;
+  const [b,q]=await Promise.all([SB.from('user_blocks').select('blocked').eq('blocker',ME.uid),SB.from('photo_queue').select('uid').eq('uid',ME.uid)]);
+  if(b.error||q.error){SAFE.uid='';return}
+  SAFE.blocked=new Set(b.data.map(r=>r.blocked));SAFE.pending=q.data.length>0;if(SAFE.blocked.size||SAFE.pending)render(true)}
+function safeReport(uid,kind,ref,excerpt){
+  confirmBox('Report this?','Varsity reviews reports and removes content that breaks the rules.','Report',async()=>{
+    const {error}=await SB.from('content_reports').insert({target_uid:uid,kind,ref:ref||null,excerpt:String(excerpt||'').slice(0,500)});
+    say(error?'Could not send the report. Try again.':'Reported. Thank you.')})}
+function safeBlock(uid){
+  confirmBox('Block '+nm(uid)+'?','You will no longer see their photo or chat messages. You can unblock them from the menu.','Block',async()=>{
+    const {error}=await SB.from('user_blocks').upsert({blocker:ME.uid,blocked:uid});
+    if(error){say('Could not block. Try again.');return}
+    SAFE.blocked.add(uid);say('Blocked');refreshChat();render(true)})}
+/* the account behind a player card: its own profile, or the profile that claimed this roster player */
+function safeUidOf(p){if(p.uid)return p.uid;players();const h=Object.entries(_pl.pal||{}).find(([,v])=>v[0].key===p.key);return h?h[0]:''}
+const safeBtns=(uid,kind,ref)=>`<button type="button" class="ch-x" data-safe="report" data-uid="${esc(uid)}" data-kind="${kind}" data-ref="${esc(ref||'')}">Report</button><button type="button" class="ch-x" data-safe="block" data-uid="${esc(uid)}">Block</button>`;
+const _safeDrawer=drawerHTML;
+drawerHTML=function(p){const h=_safeDrawer(p);if(!safeOn())return h;const u=safeUidOf(p);if(!u||u===ME.uid)return h;
+  return h.replace(/<\/aside>\s*$/,`<div class="btns">${safeBtns(u,'profile',p.key)}</div></aside>`)};
+function safeBlockedList(){
+  if(!SAFE.blocked.size){say('You have not blocked anyone');return}
+  const u=[...SAFE.blocked][0];
+  confirmBox('Unblock '+nm(u)+'?',SAFE.blocked.size>1?'Open this again to unblock the others.':'You will see their photo and messages again.','Unblock',async()=>{
+    const {error}=await SB.from('user_blocks').delete().eq('blocker',ME.uid).eq('blocked',u);
+    if(error){say('Could not unblock. Try again.');return}
+    SAFE.blocked.delete(u);say('Unblocked');refreshChat();render(true)})}
+/* admin: photos waiting and open reports, shown above the dashboard */
+async function safeAdmLoad(){
+  SAFE.queue=SAFE.queue||[];SAFE.reports=SAFE.reports||[];
+  const [q,r]=await Promise.all([SB.from('photo_queue').select('*').order('created_at'),SB.from('content_reports').select('*').is('resolved_at',null).order('created_at')]);
+  if(q.error||r.error){say('Could not load reports');return}
+  SAFE.queue=q.data;SAFE.reports=r.data;render(true)}
+function safeAdmHTML(){
+  if(!safeOn()||!ME.admin)return '';if(SAFE.queue===null)safeAdmLoad();
+  const q=SAFE.queue||[],r=SAFE.reports||[],who=u=>{const p=S.profiles[u]||{};return esc(nm(u))+(p.school?' · '+esc(p.school):'')};
+  return `<section class="card"><div class="qh"><h3>Photos to approve (${q.length})</h3><button class="btn sm ghost" data-safe="reload">Refresh</button></div>
+  ${q.map(x=>`<div class="btns">${photoOk(x.photo)?`<img src="${x.photo}" alt="Waiting photo" width="96" height="96">`:''}<b>${who(x.uid)}</b><button class="btn sm" data-safe="ok" data-uid="${esc(x.uid)}">Approve</button><button class="btn sm ghost" data-safe="no" data-uid="${esc(x.uid)}">Reject</button></div>`).join('')||'<p class="muted">Nothing waiting.</p>'}</section>
+  <section class="card"><div class="qh"><h3>Reports (${r.length})</h3></div>
+  ${r.map(x=>`<div><p><b>${who(x.target_uid)}</b> · ${x.kind==='chat'?'Chat: “'+esc(x.excerpt||'')+'”':'Profile'}</p><div class="btns"><button class="btn sm" data-safe="remove" data-id="${x.id}">${x.kind==='chat'?'Delete message':'Remove photo'}</button><button class="btn sm ghost" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`).join('')||'<p class="muted">No open reports.</p>'}</section>`}
+async function safeAdmAct(a,d){
+  let res={};
+  if(a==='ok'||a==='no')res=await SB.rpc('photo_review',{p_uid:d.uid,p_ok:a==='ok'});
+  else{const x=(SAFE.reports||[]).find(r=>String(r.id)===d.id);if(!x)return;
+    if(a==='remove'){if(x.kind==='chat'){const [c,g,m]=String(x.ref).split('/');res=await SB.rpc('mod_delete_chat',{p_coll:c,p_group:g,p_msg:m})}else res=await SB.rpc('mod_remove_photo',{p_uid:x.target_uid})}
+    if(!res.error)res=await SB.from('content_reports').update({resolved_at:new Date().toISOString()}).eq('id',x.id)}
+  if(res.error){say('That did not work. Try again.');return}
+  say('Done');safeAdmLoad()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-safe]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const d=b.dataset,a=d.safe;
+  if(a==='report'){const g=curGroup(),m=d.kind==='chat'&&g&&g.chat&&g.chat[d.ref];
+    safeReport(d.uid,d.kind,d.kind==='chat'&&g?[(FG_SPORT==='bb'?'bb_':'')+'groups',g.id,d.ref].join('/'):d.ref,m?m.t:'')}
+  else if(a==='block')safeBlock(d.uid);
+  else if(a==='reload')safeAdmLoad();
+  else safeAdmAct(a,d)},true);
+const _safeChrome=chrome;
+chrome=function(v){safeLoad();return _safeChrome(v)};
 </script>
 
 <script>
@@ -17996,12 +18059,13 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
       '<hr><div class="setv" aria-hidden="true">Version '+APP_BUILD+'</div>'+
       '<a role="menuitem" href="#privacy">Privacy &amp; terms</a>'+
       '<button role="menuitem" data-act="adReport">Report an ad</button>'+
+      (safeOn()?'<button role="menuitem" data-blocklist>Blocked users</button>':'')+
       (typeof remMine==='function'&&remMine()?'<button role="menuitem" data-act="remOpen">Remove my player profile</button>':'')+
       (joined||ME.mode==='live'?'<hr><button role="menuitem" class="dz" data-act="delProfile">Delete my account</button>':'')+
       (ME.mode==='live'?'<hr><button role="menuitem" id="sm-out">Log out'+(ME.email?' <small style="opacity:.6;margin-left:auto">'+esc(ME.email)+'</small>':'')+'</button>':'');
     document.body.appendChild(m);g.setAttribute('aria-expanded','true');
     const r=g.getBoundingClientRect();m.style.top=(r.bottom+8)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';
-    m.addEventListener('click',e=>{if(e.target.closest('#sm-out'))signOut();if(e.target.closest('#sm-admin')){AUTH.mode='admin';AUTH.step=1;AUTH.pin='';AUTH.err='';AUTH.msg='';openAuth()}setTimeout(close,0)});
+    m.addEventListener('click',e=>{if(e.target.closest('[data-blocklist]'))safeBlockedList();if(e.target.closest('#sm-out'))signOut();if(e.target.closest('#sm-admin')){AUTH.mode='admin';AUTH.step=1;AUTH.pin='';AUTH.err='';AUTH.msg='';openAuth()}setTimeout(close,0)});
     const f=m.querySelector('a,button');if(f)f.focus();}
   document.addEventListener('click',e=>{if(m&&!m.contains(e.target)&&e.target!==g)close()});
   document.addEventListener('keydown',e=>{if(m&&e.key==='Escape'){close();g.focus()}});

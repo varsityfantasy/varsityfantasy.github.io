@@ -196,7 +196,7 @@ function tradesHTML(g){
 const CHAT_MAX=300,CHAT_SHOW=50,CHAT_RX=['👍','😂','🔥','💀','👀','🏆'];
 
 function chatLogHTML(g){
-  const msgs=Object.entries(g.chat||{}).map(([id,m])=>m&&m.t?Object.assign({id},m):null).filter(Boolean).sort((a,b)=>(a.at||0)-(b.at||0)).slice(-CHAT_SHOW);
+  const msgs=Object.entries(g.chat||{}).map(([id,m])=>m&&m.t&&!isBlocked(m.u)?Object.assign({id},m):null).filter(Boolean).sort((a,b)=>(a.at||0)-(b.at||0)).slice(-CHAT_SHOW);
   const when=at=>{try{return new Date(at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(_){return ''}};
   const can=ME.mode!=='readonly'&&ME.mode!=='guest';
   const rx=m=>{const c={};for(const [u,e] of Object.entries(m.r||{}))if(e&&CHAT_RX.includes(e)){(c[e]=c[e]||[]).push(u)}
@@ -205,7 +205,7 @@ function chatLogHTML(g){
     return (chips||can)?`<div class="ch-rx">${chips}${can?`<button class="ch-ra" data-act="chatRxPick" data-id="${esc(m.id)}" aria-label="Add a reaction">${UI.chatRx===m.id?'×':'+'}</button>`:''}${pick}</div>`:''};
   const row=m=>m.k==='tx'?`<li class="ch-m ch-sys ch-tx"><div class="ch-h"><b>League move</b><small class="muted">${esc(when(m.at))}</small></div><p>${esc(m.t)}</p></li>`   /* lgLog (js/30) */
     :m.k==='recap'?`<li class="ch-m ch-sys"><div class="ch-h"><b>📰 ${esc(m.u===ME.uid?'You':nm(m.u))} shared the weekly recap</b><small class="muted">${esc(when(m.at))}</small></div><p>${esc(m.t)}</p>${rx(m)}</li>`
-    :`<li class="ch-m ${m.u===ME.uid?'me':''} ${eqOf(m.u,'bubble')?'bu '+eqOf(m.u,'bubble'):''}" style="${eqOf(m.u,'bubble')?cosStyle(eqOf(m.u,'bubble')):''}"><div class="ch-h"><b>${nmC(m.u,esc(m.u===ME.uid?'You':nm(m.u)))}</b>${titleOf(m.u)?`<span class="ti r-${ITEM[eqOf(m.u,'title')].r}">${esc(titleOf(m.u))}</span>`:''}<small class="muted">${esc(when(m.at))}</small>${m.u===ME.uid&&ME.mode!=='readonly'?`<button class="ch-x" data-act="chatDel" data-id="${esc(m.id)}" aria-label="Delete message">Delete</button>`:''}</div><p>${esc(m.t)}</p>${rx(m)}</li>`;
+    :`<li class="ch-m ${m.u===ME.uid?'me':''} ${eqOf(m.u,'bubble')?'bu '+eqOf(m.u,'bubble'):''}" style="${eqOf(m.u,'bubble')?cosStyle(eqOf(m.u,'bubble')):''}"><div class="ch-h"><b>${nmC(m.u,esc(m.u===ME.uid?'You':nm(m.u)))}</b>${titleOf(m.u)?`<span class="ti r-${ITEM[eqOf(m.u,'title')].r}">${esc(titleOf(m.u))}</span>`:''}<small class="muted">${esc(when(m.at))}</small>${m.u===ME.uid&&ME.mode!=='readonly'?`<button class="ch-x" data-act="chatDel" data-id="${esc(m.id)}" aria-label="Delete message">Delete</button>`:''}${m.u!==ME.uid&&safeOn()?safeBtns(m.u,'chat',m.id):''}</div><p>${esc(m.t)}</p>${rx(m)}</li>`;
   return msgs.map(row).join('')||'<li class="hint">No messages yet. Say hi to your league.</li>';
 }
 /* new messages show up even while you are typing in the chat box: only the message list is redrawn, never the box */

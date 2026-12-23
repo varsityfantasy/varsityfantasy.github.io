@@ -239,6 +239,10 @@ HC_SPEC, HC_BOOST, HC, hcData, hcSplit, hcInfo, hcSec, hcPool, rollCoach, hcPct,
 _---------- remote config: config.json at the site root (docs/REMOTE_CONFIG.md) ----------_
 VS_CFG_FLAGS, VS_CFG_COPY, VS_CFG_KILL, vsCfgClean, vsFlag, vsCopy, vsKill, vsSeen, vsNative, vsNativeBuild, vsStripPick, vsStrip, _cfgAt, vsCfgLoad
 
+## js/43-safety.js (6 KB)
+_safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql_
+SAFE, safeOn, isBlocked, blockedPhoto, safeLoad, safeReport, safeBlock, safeUidOf, safeBtns, _safeDrawer, safeBlockedList, safeAdmLoad, safeAdmHTML, safeAdmAct, _safeChrome
+
 ## js/90-dropdowns.js (5 KB)
 _Themed dropdowns. The real <select> stays in place for forms, keyboard and screen readers;_
 (no top-level names)
@@ -247,7 +251,7 @@ _Themed dropdowns. The real <select> stays in place for forms, keyboard and scre
 _School and team pickers are search boxes: type a few letters and matching schools pop up. No long dropdown lists._
 (no top-level names)
 
-## js/92-pull-refresh.js (4 KB)
+## js/92-pull-refresh.js (5 KB)
 _gear button: a small settings menu that reuses the app's own actions_
 (no top-level names)
 

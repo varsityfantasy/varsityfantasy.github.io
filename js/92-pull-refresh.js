@@ -34,12 +34,13 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
       '<hr><div class="setv" aria-hidden="true">Version '+APP_BUILD+'</div>'+
       '<a role="menuitem" href="#privacy">Privacy &amp; terms</a>'+
       '<button role="menuitem" data-act="adReport">Report an ad</button>'+
+      (safeOn()?'<button role="menuitem" data-blocklist>Blocked users</button>':'')+
       (typeof remMine==='function'&&remMine()?'<button role="menuitem" data-act="remOpen">Remove my player profile</button>':'')+
       (joined||ME.mode==='live'?'<hr><button role="menuitem" class="dz" data-act="delProfile">Delete my account</button>':'')+
       (ME.mode==='live'?'<hr><button role="menuitem" id="sm-out">Log out'+(ME.email?' <small style="opacity:.6;margin-left:auto">'+esc(ME.email)+'</small>':'')+'</button>':'');
     document.body.appendChild(m);g.setAttribute('aria-expanded','true');
     const r=g.getBoundingClientRect();m.style.top=(r.bottom+8)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';
-    m.addEventListener('click',e=>{if(e.target.closest('#sm-out'))signOut();if(e.target.closest('#sm-admin')){AUTH.mode='admin';AUTH.step=1;AUTH.pin='';AUTH.err='';AUTH.msg='';openAuth()}setTimeout(close,0)});
+    m.addEventListener('click',e=>{if(e.target.closest('[data-blocklist]'))safeBlockedList();if(e.target.closest('#sm-out'))signOut();if(e.target.closest('#sm-admin')){AUTH.mode='admin';AUTH.step=1;AUTH.pin='';AUTH.err='';AUTH.msg='';openAuth()}setTimeout(close,0)});
     const f=m.querySelector('a,button');if(f)f.focus();}
   document.addEventListener('click',e=>{if(m&&!m.contains(e.target)&&e.target!==g)close()});
   document.addEventListener('keydown',e=>{if(m&&e.key==='Escape'){close();g.focus()}});

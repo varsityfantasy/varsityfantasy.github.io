@@ -1154,11 +1154,11 @@ packVals() {
       const xIn = (e.clientX - r.left) / scale - 20;
       try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission(); } catch (x) {}
       try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission(); } catch (x) {}
-      if (xIn > 110) return;
+      if (xIn > 180) return;
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
       cancelAnimationFrame(this._raf);
       this._sx = e.clientX;
-      this._w = 270 * scale;
+      this._w = Math.min(270, Math.max(110, 280 - Math.max(0, xIn))) * scale;
       this._buzz = 0;
       this.audioInit();
       this.sfx('crinkle');

@@ -316,6 +316,9 @@ rep("  out.recvHdr = this._app ?",
     "  out.goClaim = () => { if (this._why === 'load') { this._got = false; this._lock = false; this.setState({ pv: Date.now() }); this.post({ wr: 'ready', retry: 1 }); return; } this.post({ wr: 'unlock' }); };\n"
     "  out.recvHdr = this._app ?")
 
+# a swipe may start anywhere on the left two thirds and only has to reach the pack's right edge (it used to need the far left, so many swipes did nothing)
+rep("      if (xIn > 110) return;", "      if (xIn > 180) return;")
+rep("      this._w = 270 * scale;", "      this._w = Math.min(270, Math.max(110, 280 - Math.max(0, xIn))) * scale;")
 rep("      document.body.style.overflow = 'hidden';", "      document.body.style.overflow = 'hidden';\n      document.body.style.userSelect = 'none'; document.body.style.webkitUserSelect = 'none';")
 
 # no leftovers of the sample

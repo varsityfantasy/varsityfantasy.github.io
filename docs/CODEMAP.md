@@ -75,7 +75,7 @@ _every player in the country: San Diego plus each section loaded so far_
 secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avIds, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad, AL_TILES, areaLoad
 
 ## js/03-auth-setup.js (43 KB)
-secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admTO, admFn, admReady, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName, photoCrop, nmPhoto, phView, phNeed, phCard, phMaybe, phClose, phSave
+secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, IN_APP, WEB_HOME, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admTO, admFn, admReady, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName, photoCrop, nmPhoto, phView, phNeed, phCard, phMaybe, phClose, phSave
 
 ## js/04-landing-tutorial-state.js (33 KB)
 _v497 (owner): after login the Players, Stats and Games pages open on the section of the team you picked_
@@ -137,7 +137,7 @@ invUse, bxChips, activeCard, MG_ART, mgHd, mgPrz, mgBoard, n1, resCard, wkOrder,
 _search text and the chosen school live in UI, so a background redraw can't wipe them_
 simChamp, simSeasonHTML, simPickHTML, viewSim, ATS_PAY, atsOf, atsResult, propsOf, BBPP, PP_MK, PP_ALWAYS, PP_TOP, _erf, _phi, _pOver, _dec, _ppC, addDay, dayLab, bbWin, bbHist, bbStat, _ppFirst, propCands, propMap, _mpThrough, propActual, propResult, fmtN, bfOK, pausedHTML, ppDvOK, bfBar, abbr, SL_MAX, slipLegs, SL_BONUS, slipCalc, slMoved, SL_SHORT, slShort, slNm, slipHTML, slipGo, topCardsList
 
-## js/20-props-mock-draft.js (28 KB)
+## js/20-props-mock-draft.js (29 KB)
 _owner Dec 13: tapping a card under Top Player Card Boosts goes to that player's game and opens his lines_
 tcGo, advisorHTML, propsHTML, AI_NAMES, MK_ST, MK_CLOCK, mkMe, mkBench, mkSlots, mkRounds, mkGet, mkName, mkInfo, mkTaken, mkRoster, mkArea, mkLeft, _mkP, mkPool, _rng, mkChoice, mkWrite, mkTick, mkSetChips, mkHome, mkBoard, mkTeamHTML, mkRoomHTML, mockHTML, meBack, viewPrivacy
 
@@ -223,9 +223,9 @@ guestGate, invText, smsOpen, smsInvite, copyText, DL
 ## js/39-groups-profile-boot.js (43 KB)
 makeCode, lgStep, lgKeep, newSize, createGroup, lgBuyAsk, lgAfterJoin, joinGroup, cfmFn, confirmBox, stakeOk, remMine, remSheet, remSend, closeConfirm, stripId, leaveGroupDoc, deleteProfile, fixProfilePos, setupWait, meFirst, meSave, meQuick, meQuickUndo, EARLY_MS, earlyEnd, gCacheEnd, lgTrim, SUB_LAST, subscribe, VBAPP, vbAppBack, vbAppStart, boot
 
-## js/40-ads-start.js (9 KB)
+## js/40-ads-start.js (10 KB)
 _---------- rewarded sponsor spot: watch a sponsor for a few seconds, then collect tokens ----------_
-adGrant, ADMOB, _amInit, adNative, adPlay, sportCut
+adGrant, ADMOB, _amInit, adNative, AD_MAIL, adReport, adPlay, sportCut
 
 ## js/41-coach-cards.js (5 KB)
 _% size of the Bowl boost by rarity (owner: minimal, better teams a bit more)_

@@ -242,7 +242,7 @@ const TOK0=200;   /* v358 (owner): everyone starts with 200 (was 100). Balances 
    never paid twice (refOther reads your own other-sport doc; until it has loaded, those older packs stay hidden). Nothing is taken back. */
 const REF_PAY=500,REF_MAX=25,REF_NEW_MS=3*864e5,REF_PAY2=1000,REF_PK='cards';
 const refCode=u=>String(u||'').replace(/-/g,'').slice(0,8).toLowerCase();
-const refLink=()=>(FG_SPORT==='bb'?SITE_URL:location.origin+'/')+'?ref='+refCode(ME.uid)+'&sp='+FG_SPORT;   /* v980: the sport rides along (sp), and a basketball invite opens the basketball app */
+const refLink=()=>(FG_SPORT==='bb'?SITE_URL:WEB_HOME)+'?ref='+refCode(ME.uid)+'&sp='+FG_SPORT;   /* v980: the sport rides along (sp), and a basketball invite opens the basketball app */
 /* v975: league and Pick 'em invite texts carry your invite code too, so a friend new to Varsity who signs up from them counts as your invite */
 const refOn=()=>!!ME.uid&&!['guest','readonly','offline'].includes(ME.mode)&&!VA;
 const refQ=()=>refOn()?'?ref='+refCode(ME.uid)+'&sp='+FG_SPORT:'';

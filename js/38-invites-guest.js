@@ -311,7 +311,7 @@ document.addEventListener('click',async e=>{
   else if(a==='pklPick'){const id=t.dataset.g,sd=t.dataset.s,cur=(UI.pkls||{})[id]||pklOf(ME.uid)[id];UI.pkls=Object.assign({},UI.pkls);if(cur===sd&&!pklOf(ME.uid)[id])delete UI.pkls[id];else if(pklOf(ME.uid)[id]===sd)delete UI.pkls[id];else UI.pkls[id]=sd;render(true)}
   else if(a==='cupWin'){UI.cupWin=!UI.cupWin;render(true)}
   else if(a==='cupGo'){const v=t.dataset.v;UI.cupWin=false;if(v==='pick'){render();setTimeout(()=>{const e=document.getElementById('cup-pk');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{UI.mtab=v;if(v==='fg')UI.fgm='daily';location.hash='#minigames';render()}}
-  else if(a==='cupInv'){const sc=cupSchool(ME.uid),bb=FG_SPORT==='bb',m=`Help ${sc} win the Varsity School Cup! Free ${bb?'basketball':'football'} fantasy for San Diego high schools: ${location.href.split('#')[0]}`;smsOpen(m,'Message copied. Paste it into a text or group chat.')}
+  else if(a==='cupInv'){const sc=cupSchool(ME.uid),bb=FG_SPORT==='bb',m=`Help ${sc} win the Varsity School Cup! Free ${bb?'basketball':'football'} fantasy for San Diego high schools: ${IN_APP?SITE_URL:location.href.split('#')[0]}`;smsOpen(m,'Message copied. Paste it into a text or group chat.')}
   else if(a==='cupWk'){UI.cupw=+t.dataset.w;UI.cupS={};render()}
   else if(a==='cupV'){UI.cupv=t.dataset.v;render()}
   else if(a==='cupAll'){UI.cupAll=!UI.cupAll;render()}

@@ -5783,7 +5783,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
   addEventListener('load',function(){LATER.forEach(function(f){later(f).then(function(t){if(t)use(f,read(t,f))}).catch(function(){})});setTimeout(check,500)});
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1247 · Dec 22';</script>
+<script>const APP_BUILD='v1248 · Dec 22';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -6273,7 +6273,10 @@ const started=g=>GAME_L==='Game'?(!!g&&NOWPT()>=g.d+'T19:00'):tipped(g);
 /* a player's game this week has started (5 Card Draw locks that card) */
 const NEEDS_SERVER=true;
 const SB_URL='https://urdkamhsdjhzhrjwzyoq.supabase.co',SB_KEY='sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb';
-const SITE_URL=location.origin+location.pathname;
+/* links people send must open the website: inside the iPhone/Android app the page's own address is capacitor://localhost, which opens nowhere else */
+const IN_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&location.hostname==='localhost';
+const WEB_HOME=IN_APP?'https://varsityfantasy.com/':location.origin+'/';
+const SITE_URL=IN_APP?WEB_HOME+(/basketball/.test(location.pathname)?'basketball.html':''):location.origin+location.pathname;
 let SB=null;
 /* Same doc/collection interface the app already uses, backed by one Postgres table of JSON documents.
    Live updates come from Supabase Realtime, with a refresh every 20 seconds as a backstop. */
@@ -7656,7 +7659,7 @@ const TOK0=200;   /* v358 (owner): everyone starts with 200 (was 100). Balances 
    never paid twice (refOther reads your own other-sport doc; until it has loaded, those older packs stay hidden). Nothing is taken back. */
 const REF_PAY=500,REF_MAX=25,REF_NEW_MS=3*864e5,REF_PAY2=1000,REF_PK='cards';
 const refCode=u=>String(u||'').replace(/-/g,'').slice(0,8).toLowerCase();
-const refLink=()=>(FG_SPORT==='bb'?SITE_URL:location.origin+'/')+'?ref='+refCode(ME.uid)+'&sp='+FG_SPORT;   /* v980: the sport rides along (sp), and a basketball invite opens the basketball app */
+const refLink=()=>(FG_SPORT==='bb'?SITE_URL:WEB_HOME)+'?ref='+refCode(ME.uid)+'&sp='+FG_SPORT;   /* v980: the sport rides along (sp), and a basketball invite opens the basketball app */
 /* v975: league and Pick 'em invite texts carry your invite code too, so a friend new to Varsity who signs up from them counts as your invite */
 const refOn=()=>!!ME.uid&&!['guest','readonly','offline'].includes(ME.mode)&&!VA;
 const refQ=()=>refOn()?'?ref='+refCode(ME.uid)+'&sp='+FG_SPORT:'';
@@ -11111,14 +11114,14 @@ function mockHTML(){
 const meBack=()=>ME.mode==='guest'?'':`<div class="t2-back"><a href="#me">${t2ic('back',2.4)}<span>Me</span></a></div>`;
 function viewPrivacy(){
   const sec=(h,b)=>`<section class="card pvs"><h3>${h}</h3>${b}</section>`;
-  return (ME.mode==='guest'?`<p><a class="btn sm" href="#me">← Back to log in</a></p>`:meBack())+`<div class="head"><h2>Privacy policy &amp; terms of use</h2><p>Last updated December 1, 2026.</p></div>`+
+  return (ME.mode==='guest'?`<p><a class="btn sm" href="#me">← Back to log in</a></p>`:meBack())+`<div class="head"><h2>Privacy policy &amp; terms of use</h2><p>Last updated December 23, 2026.</p></div>`+
   sec('Who we are','<p>Varsity is a free fantasy sports app for high school football and basketball. It has no purchases and no cash prizes. Tokens in the app have no cash value.</p>')+
-  sec('What we collect from you','<ul><li><b>Account:</b> your email address and a password (stored by our login provider, Supabase, never in plain text).</li><li><b>Profile:</b> the display name you pick, and if you choose to add them, your school, position and grade.</li><li><b>What you do in the app:</b> leagues you create or join, draft picks, lineups, trades, league chat messages, predictions and token balances.</li><li><b>Device storage and cookies:</b> Varsity itself sets no tracking cookies. It saves a few small settings on your device (for example, which sport you last viewed, sound and notification choices, and your login session) so the app works. These are needed to run the app, so there is no cookie banner. You can clear them any time in your browser or phone settings.</li><li><b>Notifications:</b> if you turn on push notifications, your device\u2019s notification address is saved so we can send them. You can turn them off at any time.</li><li><b>Ads:</b> Varsity may show ads, including an optional rewarded video in the iPhone app (Google AdMob) and ads on the website (Google AdSense). Google and its partners may use cookies or your device\u2019s advertising ID and basic device data to show and measure ads, under Google\u2019s privacy policy. On iPhone you choose whether to allow tracking, and you can limit ad personalization in your Google ad settings. Apart from ads, Varsity does not set tracking cookies.</li></ul>')+
+  sec('What we collect from you','<ul><li><b>Account:</b> your email address and a password (stored by our login provider, Supabase, never in plain text).</li><li><b>Profile:</b> the display name you pick, and if you choose to add them, your school, position and grade.</li><li><b>Profile photo:</b> if you add one, we store a small cropped copy and show it on your player card and in player search. We do not read anything else in your photo library. You can remove it any time in Edit profile.</li><li><b>Claimed player:</b> if your name and school match a player in our stats, your account is linked to that player.</li><li><b>What you do in the app:</b> leagues you create or join, draft picks, lineups, trades, league chat messages, predictions and token balances.</li><li><b>Device storage and cookies:</b> Varsity itself sets no tracking cookies. It saves a few small settings on your device (for example, which sport you last viewed, sound and notification choices, and your login session) so the app works. These are needed to run the app, so there is no cookie banner. You can clear them any time in your browser or phone settings.</li><li><b>Notifications:</b> if you turn on push notifications, your device\u2019s notification address is saved so we can send them. You can turn them off at any time.</li><li><b>Ads:</b> Varsity may show ads, including an optional rewarded video in the iPhone app (Google AdMob) and ads on the website (Google AdSense). Google and its partners may use cookies or your device\u2019s advertising ID and basic device data to show and measure ads, under Google\u2019s privacy policy. The iPhone app does not ask to track you across other companies\u2019 apps, and its ads are limited to teen-appropriate ones. You can limit ad personalization in your Google ad settings, and report a bad ad from Settings → <b>Report an ad</b>. Apart from ads, Varsity does not set tracking cookies.</li></ul>')+
   sec('Player stats','<p>Player names, schools, positions, grades and game statistics come from publicly reported high school box scores. If you are a player and want your name or stat line removed, use Request removal while signed in. Parents and guardians can email varsityfantasysupport@gmail.com and we will remove it.</p>'+(remMine()?'<p><button class="btn sm" type="button" data-act="remOpen">Request removal</button></p>':''))+
-  sec('How we use it','<p>Only to run the app: to sign you in, show your leagues and standings, score games and keep leaderboards. We do not sell or rent your information. We do not give advertisers your name, email or league activity; the only data an ad provider receives is what its ad tool collects from your device, as described above.</p>')+
-  sec('Who can see what','<p>Your display name, your leagues’ rosters, standings and chat are visible to the other members of those leagues. Leaderboards show display names. Your email address is never shown to other users. Please do not share personal details (phone number, address) in league chat or your display name.</p>')+
+  sec('How we use it','<p>To run the app: to sign you in, show your profile, leagues and standings, score games, keep leaderboards, send the alerts you turn on and show ads. We do not sell or rent your information. We do not give advertisers your name, email or league activity; the only data an ad provider receives is what its ad tool collects from your device, as described above.</p>')+
+  sec('Who can see what','<p>Your name, school, position, grade and profile photo can be seen by other people who use Varsity. Your leagues’ rosters, standings and chat are shown to the members of those leagues. Leaderboards show names. Your email address is never shown to other users. Please do not share personal details (phone number, address) in league chat or your display name.</p>')+
   sec('Where it is stored','<p>Data is stored with Supabase, our database and login provider, in the United States, and protected by access rules so each person can only change their own data and the leagues they belong to.</p>')+
-  sec('Deleting your account','<p>You can delete your account at any time from Settings → <b>Delete my account</b>. This permanently removes your login, profile, picks, lineups and league memberships. Leagues you created pass to another member, or are removed if you were the only one.</p>')+
+  sec('Deleting your account','<p>You can delete your account at any time from Settings → <b>Delete my account</b>. This permanently removes your login, profile, photo, picks, lineups, cards, card listings, trade offers, league chat messages and league memberships. Leagues you created pass to another member, or are removed if you were the only one.</p>')+
   sec('Children','<p>Varsity is meant for high school students, parents, coaches and fans aged 13 and older. We do not knowingly collect information from children under 13. If you believe a child under 13 has created an account, contact us and we will delete it.</p>')+
   sec('Terms of use','<p>By using Varsity you agree to these terms. If you do not agree, please do not use the app.</p><ul><li><b>Age:</b> you must be 13 or older. If you are under 18, use Varsity with a parent or guardian\u2019s permission.</li><li><b>Your account:</b> give accurate information, keep your password private, and tell us if someone else gets into your account. You are responsible for what happens on it.</li><li><b>Be a good teammate:</b> no harassment, bullying, hate, sexual content, threats, spam, or sharing other people\u2019s private information. No cheating, multiple accounts to gain an edge, or trying to break, scrape or hack the app. We may remove content or suspend accounts that break these rules.</li><li><b>Free to play, no money:</b> Varsity has no purchases and no cash prizes. Tokens, cards and rewards are for fun only, have no cash value, cannot be sold or traded for money, and may be changed or reset.</li><li><b>Stats and scores:</b> player information comes from public sources and may contain mistakes or be delayed. Scoring may be corrected after the fact. We do not guarantee any result.</li><li><b>Not affiliated:</b> Varsity is an independent project. It is not endorsed by or affiliated with any school, athletic association or league. School names and logos belong to their owners and are shown to identify teams.</li><li><b>Your content:</b> you keep what you write (like chat messages), and give us permission to display it in the app to the people it is meant for.</li><li><b>As is:</b> the app is provided \u201cas is\u201d without promises that it will always be available or error-free. To the fullest extent the law allows, Varsity is not liable for losses from using it.</li><li><b>Ending things:</b> you can delete your account any time (see above). We can suspend or remove accounts that break these terms, or change or end the app.</li></ul>')+
   sec('Changes and contact','<p>If this policy or these terms change, we will update the date at the top. Questions or removal requests: <b>varsityfantasysupport@gmail.com</b>.</p>');
@@ -16852,7 +16855,7 @@ document.addEventListener('click',async e=>{
   else if(a==='pklPick'){const id=t.dataset.g,sd=t.dataset.s,cur=(UI.pkls||{})[id]||pklOf(ME.uid)[id];UI.pkls=Object.assign({},UI.pkls);if(cur===sd&&!pklOf(ME.uid)[id])delete UI.pkls[id];else if(pklOf(ME.uid)[id]===sd)delete UI.pkls[id];else UI.pkls[id]=sd;render(true)}
   else if(a==='cupWin'){UI.cupWin=!UI.cupWin;render(true)}
   else if(a==='cupGo'){const v=t.dataset.v;UI.cupWin=false;if(v==='pick'){render();setTimeout(()=>{const e=document.getElementById('cup-pk');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{UI.mtab=v;if(v==='fg')UI.fgm='daily';location.hash='#minigames';render()}}
-  else if(a==='cupInv'){const sc=cupSchool(ME.uid),bb=FG_SPORT==='bb',m=`Help ${sc} win the Varsity School Cup! Free ${bb?'basketball':'football'} fantasy for San Diego high schools: ${location.href.split('#')[0]}`;smsOpen(m,'Message copied. Paste it into a text or group chat.')}
+  else if(a==='cupInv'){const sc=cupSchool(ME.uid),bb=FG_SPORT==='bb',m=`Help ${sc} win the Varsity School Cup! Free ${bb?'basketball':'football'} fantasy for San Diego high schools: ${IN_APP?SITE_URL:location.href.split('#')[0]}`;smsOpen(m,'Message copied. Paste it into a text or group chat.')}
   else if(a==='cupWk'){UI.cupw=+t.dataset.w;UI.cupS={};render()}
   else if(a==='cupV'){UI.cupv=t.dataset.v;render()}
   else if(a==='cupAll'){UI.cupAll=!UI.cupAll;render()}
@@ -17351,6 +17354,13 @@ async function adNative(rv){
     return true}
   catch(e){return false}   /* no fill or plugin error: fall back to the sponsor card */
 }
+/* App Review 2.5.18: people can report a bad ad, from the sponsor card and from Settings (which covers Google's full-screen videos) */
+const AD_MAIL='varsityfantasysupport@gmail.com';
+function adReport(name){
+  const body=`What was wrong with the ad?\n\n\nAd: ${name||'(what it was for)'}\nWhen: ${new Date().toLocaleString()}\nApp: ${APP_BUILD}`;
+  say('Opening an email to '+AD_MAIL);
+  location.href='mailto:'+AD_MAIL+'?subject='+encodeURIComponent('Report an ad')+'&body='+encodeURIComponent(body)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="adReport"]');if(t)adReport(t.dataset.ad||'')});
 async function adPlay(rv,claim){   /* rv: a function to run when the video is finished instead of paying tokens (Field Goal / Hoops revive) */
   if(typeof rv!=='function')rv=null;const KP=claim?'Claim reward':'Keep playing';
   if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||document.getElementById('adov'))return;
@@ -17365,7 +17375,8 @@ async function adPlay(rv,claim){   /* rv: a function to run when the video is fi
     ${vid?`<div class="adv"><video src="${esc(vid)}" playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noremoteplayback"></video><button type="button" class="adtap">▶ Tap to play</button><button type="button" class="adsnd" aria-label="Sound">🔊</button></div>`:`<div class="adm">${sp.img?`<img src="${esc(sp.img)}" alt="">`:`<img class="adg" src="logo.png" alt="">`}<h3>${esc(sp.name)}</h3><p>${esc(sp.line||'')}</p>${sp.url?`<a class="adl" href="${esc(sp.url)}" target="_blank" rel="noopener sponsored">Learn more</a>`:''}</div>`}
     <div class="adbar"><i></i></div>
     <button type="button" class="adgo" disabled>Collect in <span id="adn">${ADS.secs}</span>s</button>
-    <button type="button" class="adx">No thanks</button></div>`;
+    <button type="button" class="adx">No thanks</button>
+    <button type="button" class="adx adrep" data-act="adReport" data-ad="${esc(sp.name)}">Report this ad</button></div>`;
   document.body.appendChild(o);document.documentElement.style.overflow='hidden';
   let left=ADS.secs,last=Date.now(),done=false;const bar=o.querySelector('.adbar i'),go=o.querySelector('.adgo'),n=o.querySelector('#adn');
   const close=()=>{if(iv)clearInterval(iv);try{o.querySelector('video').pause()}catch(_){}o.remove();document.documentElement.style.overflow=''};
@@ -17389,7 +17400,7 @@ async function adPlay(rv,claim){   /* rv: a function to run when the video is fi
   const iv=V?0:setInterval(()=>{const now=Date.now();if(!document.hidden)left-=(now-last)/1000;last=now;       /* the clock only runs while the page is visible */
     if(left<=0&&!done){done=true;left=0;go.disabled=false;go.textContent=rv?KP:'Collect +'+ADS.reward+' tokens'}else if(!done)n.textContent=Math.ceil(left);
     bar.style.width=Math.min(100,100*(1-left/ADS.secs))+'%'},200);
-  o.querySelector('.adx').onclick=close;
+  o.querySelector('.adx:not(.adrep)').onclick=close;
   go.onclick=async()=>{if(!done||go.dataset.b)return;go.dataset.b='1';
     if(rv){close();rv();return}
     if(!adLeft(ME.uid)){close();return}
@@ -17706,6 +17717,7 @@ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest
       (ME.admin?'<a role="menuitem" href="#admin">Admin systems</a><a role="menuitem" href="#controls">Admin controls</a>':'<button role="menuitem" id="sm-admin">Admin log in</button>')+
       '<hr><div class="setv" aria-hidden="true">Version '+APP_BUILD+'</div>'+
       '<a role="menuitem" href="#privacy">Privacy &amp; terms</a>'+
+      '<button role="menuitem" data-act="adReport">Report an ad</button>'+
       (typeof remMine==='function'&&remMine()?'<button role="menuitem" data-act="remOpen">Remove my player profile</button>':'')+
       (joined||ME.mode==='live'?'<hr><button role="menuitem" class="dz" data-act="delProfile">Delete my account</button>':'')+
       (ME.mode==='live'?'<hr><button role="menuitem" id="sm-out">Log out'+(ME.email?' <small style="opacity:.6;margin-left:auto">'+esc(ME.email)+'</small>':'')+'</button>':'');

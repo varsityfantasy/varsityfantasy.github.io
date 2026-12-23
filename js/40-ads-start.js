@@ -24,6 +24,13 @@ async function adNative(rv){
     return true}
   catch(e){return false}   /* no fill or plugin error: fall back to the sponsor card */
 }
+/* App Review 2.5.18: people can report a bad ad, from the sponsor card and from Settings (which covers Google's full-screen videos) */
+const AD_MAIL='varsityfantasysupport@gmail.com';
+function adReport(name){
+  const body=`What was wrong with the ad?\n\n\nAd: ${name||'(what it was for)'}\nWhen: ${new Date().toLocaleString()}\nApp: ${APP_BUILD}`;
+  say('Opening an email to '+AD_MAIL);
+  location.href='mailto:'+AD_MAIL+'?subject='+encodeURIComponent('Report an ad')+'&body='+encodeURIComponent(body)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-act="adReport"]');if(t)adReport(t.dataset.ad||'')});
 async function adPlay(rv,claim){   /* rv: a function to run when the video is finished instead of paying tokens (Field Goal / Hoops revive) */
   if(typeof rv!=='function')rv=null;const KP=claim?'Claim reward':'Keep playing';
   if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly'||document.getElementById('adov'))return;
@@ -38,7 +45,8 @@ async function adPlay(rv,claim){   /* rv: a function to run when the video is fi
     ${vid?`<div class="adv"><video src="${esc(vid)}" playsinline webkit-playsinline preload="auto" disablepictureinpicture controlslist="nodownload noremoteplayback"></video><button type="button" class="adtap">▶ Tap to play</button><button type="button" class="adsnd" aria-label="Sound">🔊</button></div>`:`<div class="adm">${sp.img?`<img src="${esc(sp.img)}" alt="">`:`<img class="adg" src="logo.png" alt="">`}<h3>${esc(sp.name)}</h3><p>${esc(sp.line||'')}</p>${sp.url?`<a class="adl" href="${esc(sp.url)}" target="_blank" rel="noopener sponsored">Learn more</a>`:''}</div>`}
     <div class="adbar"><i></i></div>
     <button type="button" class="adgo" disabled>Collect in <span id="adn">${ADS.secs}</span>s</button>
-    <button type="button" class="adx">No thanks</button></div>`;
+    <button type="button" class="adx">No thanks</button>
+    <button type="button" class="adx adrep" data-act="adReport" data-ad="${esc(sp.name)}">Report this ad</button></div>`;
   document.body.appendChild(o);document.documentElement.style.overflow='hidden';
   let left=ADS.secs,last=Date.now(),done=false;const bar=o.querySelector('.adbar i'),go=o.querySelector('.adgo'),n=o.querySelector('#adn');
   const close=()=>{if(iv)clearInterval(iv);try{o.querySelector('video').pause()}catch(_){}o.remove();document.documentElement.style.overflow=''};
@@ -62,7 +70,7 @@ async function adPlay(rv,claim){   /* rv: a function to run when the video is fi
   const iv=V?0:setInterval(()=>{const now=Date.now();if(!document.hidden)left-=(now-last)/1000;last=now;       /* the clock only runs while the page is visible */
     if(left<=0&&!done){done=true;left=0;go.disabled=false;go.textContent=rv?KP:'Collect +'+ADS.reward+' tokens'}else if(!done)n.textContent=Math.ceil(left);
     bar.style.width=Math.min(100,100*(1-left/ADS.secs))+'%'},200);
-  o.querySelector('.adx').onclick=close;
+  o.querySelector('.adx:not(.adrep)').onclick=close;
   go.onclick=async()=>{if(!done||go.dataset.b)return;go.dataset.b='1';
     if(rv){close();rv();return}
     if(!adLeft(ME.uid)){close();return}

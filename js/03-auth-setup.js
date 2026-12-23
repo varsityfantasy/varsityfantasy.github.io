@@ -60,7 +60,10 @@ const started=g=>GAME_L==='Game'?(!!g&&NOWPT()>=g.d+'T19:00'):tipped(g);
 /* a player's game this week has started (5 Card Draw locks that card) */
 const NEEDS_SERVER=true;
 const SB_URL='https://urdkamhsdjhzhrjwzyoq.supabase.co',SB_KEY='sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb';
-const SITE_URL=location.origin+location.pathname;
+/* links people send must open the website: inside the iPhone/Android app the page's own address is capacitor://localhost, which opens nowhere else */
+const IN_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&location.hostname==='localhost';
+const WEB_HOME=IN_APP?'https://varsityfantasy.com/':location.origin+'/';
+const SITE_URL=IN_APP?WEB_HOME+(/basketball/.test(location.pathname)?'basketball.html':''):location.origin+location.pathname;
 let SB=null;
 /* Same doc/collection interface the app already uses, backed by one Postgres table of JSON documents.
    Live updates come from Supabase Realtime, with a refresh every 20 seconds as a backstop. */

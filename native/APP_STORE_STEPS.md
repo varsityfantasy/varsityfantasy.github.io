@@ -19,7 +19,7 @@ Plug in the phone, press Run, and use two accounts that are yours (not other peo
 - Add a profile photo, then approve it in the admin page.
 - Play > Varsity Bowl, and in basketball Play > Hoops Battle: both should fill the screen when you turn the phone, and touches should land where you tap.
 - "Watch a sponsor": close the ad early. You should see one message and no second ad. No tracking question should appear anywhere.
-- Notification settings > Turn on: only if the Apple push key is set up (`tools/push/README.md`).
+- Alerts are off in build 7, because the Apple push key isn't set up. No alert button should show. To turn them on later: `tools/push/README.md`, then `APP_PUSH=true` and a new build.
 - Share a card or an invite.
 - In the iPad simulator, open each of the five tabs once.
 

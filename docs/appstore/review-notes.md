@@ -23,10 +23,8 @@ Paste into App Store Connect > App Review Information. Put the demo login only t
 > **Ads.** Google AdMob, non-personalized only. The app doesn't track, so it doesn't show the tracking question.
 >
 > **Live data (2.5.2).** Scores, schedules, player stats and overalls refresh from our server as JSON data. All code and features are in this build. The app does not download or run code.
->
-> **Notifications are optional.** [Keep this line only if the Apple push key is set up: alerts cover drafts, trades, waivers and results, and are off until the user turns them on.]
 
 ## Before you paste
 - Make the demo account yourself, finish its setup, and leave it signed out. Don't use a real player's account.
 - Try the login on a phone that has never had the app.
-- Keep the last line only if alerts work on a TestFlight build.
+- Build 7 has no notifications (no Apple push key yet), so the notes don't mention them.

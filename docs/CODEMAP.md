@@ -297,8 +297,8 @@ SHORT, recOf, ssTab, tabSched, tabLeague, RS, tabRank, tabBrkt, RDN2, drawSeason
 ## tools/gridiron/src/10-play-designer-trick-plays.js (36 KB)
 drawPDraw, PBT, pdValid, pdSave, pdFlip, pdTrick, pdAnimDraw, pdNear, pdIn, pdUp, pbSimplify, PBTOSS, PBTRN, tossTo, giveBall, biteK, moStep, moDef, lockMove, protPt, bkStep, trickStep, PBH, pbHuddle, pbHuddleEnd, pdLoadPlay, pbHuddleKick, pdPickOpen, drawPDPick, covBeats, pbDefDraw
 
-## tools/gridiron/src/11-settings-star-moves-box-score.js (42 KB)
-drawSelect, choosePlay, drawFourth, drawPresnap, SET, setLvl, setSave, MOVES, STARMV, STAR_OVR, mvStars, drawCarMoves, MKP, starRow, drawMovesKey, ABI, abList, abOpen, abZ, drawAbi, drawSettings, SETRST, drawPlayUI, drawResult, drawXP, drawOpp, koSm, drawKickoff, drawKick, drawMeter, drawBanner, drawFinal, finCont, drawBox, drawSBox, drawPause
+## tools/gridiron/src/11-settings-star-moves-box-score.js (43 KB)
+drawSelect, choosePlay, drawFourth, drawPresnap, SET, setLvl, setSave, MOVES, MVGRP, MVI, mvScene, mvMan, mvKey, mvThumb, drawMovesKey, ABI, abList, abOpen, abZ, drawAbi, drawSettings, SETRST, drawPlayUI, drawResult, drawXP, drawOpp, koSm, drawKickoff, drawKick, drawMeter, drawBanner, drawFinal, finCont, drawBox, drawSBox, drawPause
 
 ## tools/gridiron/src/12-main-loop-messages.js (43 KB)
 last, vbAway, RP, rpOk, rpPending, rpSnap, rpRec, rpStart, rpEnd, rpApply, rpTick, rpDraw, update, GI, VI, viPrep, viRdy, viM3, viFrame, viDraw, VI_VS, VI_FS, viGL, viInv, viGLDraw, viNm, viCut, VIF, viEzDraw, viLogo, viPaint, FEZ, fezGet, VI_CSS, viHx, viCrest, viApp, VIK, viCid, viKey, viAppCss, viRar, viCard, viMap, viTop3, viOvr, viWeek, viCol, viStart, viAn, viPreview, viTap, vsRdy, vsReady, vsGo, viTick, viEnd, giStart, frame, stepDef2, VB_FIX, vbReset, vbFix, q

@@ -98,7 +98,6 @@
 <div style="position: absolute; left: 0; top: 26px; width: 270px; display: flex; flex-direction: column; align-items: center; gap: 8px">
 <div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.46em; padding-left: 0.46em; color: #E9D49A">VARSITY</div>
 <img src="img/logo.png" width="92" height="92" alt="Varsity logo" style="display: block; {{ logoStyle }}">
-<div role="img" aria-label="Your profile photo" style="width: 120px; height: 120px; box-sizing: border-box; border-radius: 50%; border: 3px solid #E6C25A; {{ packPhotoStyle }}"></div>
 <div style="font-family: Anton, sans-serif; font-size: 60px; line-height: 0.98; letter-spacing: 0.02em; background-image: linear-gradient(120deg, #8A6414 0%, #E6C25A 22%, #FFF3C4 38%, #C9A227 52%, #8A6414 66%, #F2D57E 82%, #B8860B 100%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; {{ goldPos }}">WRAPPED</div>
 <div style="font-family: Anton, sans-serif; font-size: 31px; line-height: 1.1; letter-spacing: 0.14em; padding-left: 0.14em; color: #17181B; {{ embossStyle }}">2026 SEASON</div>
 </div>
@@ -1129,8 +1128,7 @@ packVals() {
     foilB: 'opacity: ' + ((lx + 1) / 2).toFixed(2) + ';',
     sheenStyle: 'mix-blend-mode: screen; background: linear-gradient(' + (115 + lx * 25).toFixed(0) + 'deg, rgba(255,255,255,0) ' + (30 + lx * 30).toFixed(0) + '%, rgba(255,246,226,0.11) ' + (44 + lx * 30).toFixed(0) + '%, rgba(255,255,255,0) ' + (58 + lx * 30).toFixed(0) + '%);',
     goldPos: goldPos,
-    logoStyle: 'filter: brightness(' + (1 + lx * 0.18).toFixed(2) + ') contrast(1.05);' + (this.V().artOwn ? ' display: none !important;' : ''),
-    packPhotoStyle: this.V().artOwn ? 'box-shadow: 0 0 22px rgba(230,194,90,0.45); background: ' + this.V().photoCss.match(/url\("[^"]*"\)/)[0] + ' no-repeat 50% 35% / cover;' : 'display: none;',
+    logoStyle: 'filter: brightness(' + (1 + lx * 0.18).toFixed(2) + ') contrast(1.05);',
     embossStyle: 'text-shadow: ' + (-lx * 1.2).toFixed(2) + 'px ' + (-0.9 - ly * 0.6).toFixed(2) + 'px 0 rgba(255,255,255,' + (0.2 + Math.abs(lx) * 0.12).toFixed(2) + '), ' + (lx * 1.2).toFixed(2) + 'px 1.2px 1px rgba(0,0,0,0.95);',
     crimpTop: 'background: ' + ridges + ';',
     crimpBottom: 'background: ' + ridges + ';',

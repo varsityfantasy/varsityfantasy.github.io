@@ -413,4 +413,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1258: Bowl Skill Moves screen rebuilt as a pick-a-move board with animated demos; removed the unbuilt star moves list and their in-game control bar; move controls fixed (only a tap dives, flicks register while steering, looser double tap)
 - v1259: App Store pass 2: admin note in the app for reports and photos, wider word filter, report on leagues and gift notes (tools/sql/safety_alerts.sql); ads non-personalized everywhere and none from the Bowl inside the app; Hoops Battle fills the screen in the upright iPhone app; closing an ad early no longer starts a second one; 'coming soon' wording gone; iPhone build 7
 - v1261: Wrapped song picker: Money Longer added (4 songs now have audio; the other five stay out until there are licensed files)
-- Daily scores run Dec 23: 8 new basketball player lines from the collector (bb_2627_box.txt); no new final scores found
+- v1264: Daily scores run Dec 23: 8 new basketball player lines from the collector (bb_2627_box.txt); no new final scores found

@@ -213,9 +213,9 @@ dKey, ON_MS, fmtExact, fmtDur, dashData, refAdm, ADM_NAV, ADM_GROUPS, ADM_DESC, 
 ## js/35-admin-tabs-controls.js (33 KB)
 TAB_NAMES, TAB_MORE, admWhere, tabName, useAdStart, ERRQ, logErr, dashLoadExtra, remList, remDone, dashData2, admStack, admHeat, admAlerts, CTL, ctlNote, ctlName, ctlCardRes, ctlResHTML, viewControls, ctlHTML
 
-## js/36-admin-pages-weekly.js (32 KB)
-_v1000 (owner): nudge a commissioner whose league has needed players for 3+ days (Admin > Leagues)_
-AGL_FROM, ctlSave, admPages, dashWeekly
+## js/36-admin-pages-weekly.js (37 KB)
+_sparklines: accounts by sign-up day (running total), Wrapped by the day it was first seen_
+AGL_FROM, ctlSave, _admSec, admPages, dashWeekly
 
 ## js/37-admin-render-router.js (31 KB)
 dashCSV, ADMIN_NAMES, AD, ADMR, admRefresh, admSpin, admRemove, adLoad, adWhen, viewAdmin, VIEWS, FIT_C, fitTtl, TAB_ALIAS, TAB_TTL, viewOK, bannerHTML, _tickRev, tickLine, updateTicker, updateVA, chrome, HOLD, LAST_HTML, render, typing, rq, browsing, needJoin, touch, FINGER, pdown, ADM_LEAVE, route

@@ -1094,6 +1094,7 @@ open() {
   cancelAnimationFrame(this._raf);
   try { if (navigator.vibrate) navigator.vibrate([30, 40, 80]); } catch (e) {}
   this.sfx('tear');
+  if (this._app && !this._lock) this.post({ wr: 'opened' });
   setTimeout(() => this.sfx('reveal'), 120);
   this.setState({ p: 1, torn: true, dragging: false });
   this._t1 = setTimeout(() => { this.setState({ opened: true }); }, this._reduced ? 0 : 950);

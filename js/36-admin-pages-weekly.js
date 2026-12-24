@@ -35,6 +35,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(a==='packrm'){const g=t.dataset.g,fr=Object.assign({},v.fr,{gpo:Object.assign({},(v.fr||{}).gpo,{[g]:1})});await ctlSave(u,{fr},'Pack taken back',null,ctlNote('We took back an unopened gift pack'));return}
   if(a==='wpreset'){await ctlSave(u,{sp2:0},'They can open the Welcome pack again');return}
   if(a==='item'){const id=CTL.it||(($('#ctl-it')||{}).value),d=+t.dataset.d;if(!id||!ITEM[id])return;const it=Object.assign({},v.it);it[id]=Math.max(0,(+it[id]||0)+d);await ctlSave(u,{it},d>0?'Item given':'Item taken',null,ctlNote((d>0?'You were given ':'We took ')+ITEM[id].n),d>0?{k:'item'}:null)}});
+const _admSec=new Set();
 function admPages(P,D,K,X,kpi,title,sel,hbars,dl){
   const pc=x=>x==null?'—':Math.round(x*100)+'%';
   if(P==='growth'){const f0=X.funnel[0][1]||1;
@@ -55,6 +56,27 @@ function admPages(P,D,K,X,kpi,title,sel,hbars,dl){
       <div class="adm-card adm-span2"><div class="adm-ch"><h3>Busiest times</h3><span class="adm-chip">time on the app</span></div>${admHeat(X.hr)}</div>
       <div class="adm-card"><div class="adm-ch"><h3>Weekly groups</h3><span class="adm-chip">% back each week</span></div><div class="adm-tw"><table class="adm-t adm-coh"><thead><tr><th>Joined week of</th><th class="n">People</th><th class="n">W1</th><th class="n">W2</th><th class="n">W3</th><th class="n">W4</th></tr></thead><tbody>
       ${X.cohorts.map(c=>`<tr><td>${+c.w.slice(5,7)}/${+c.w.slice(8)}</td><td class="n">${c.n}</td>${c.cells.map(v=>v==null?'<td class="n adm-mut">—</td>':`<td class="n"><span class="adm-cell" style="background:rgba(34,176,125,${(.1+v*.8).toFixed(2)})">${Math.round(v*100)}%</span></td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>`}
+  if(P==='verified'){
+    /* Verified = what gets the blue check (claimed player with an approved photo). Wrapped opened = wr.o (pack torn open); before that was recorded, a share or a gift link proves it. */
+    D.users.forEach(u=>{const p=u.p;if(u.claim||!p||!photoOk(p.photo)||(p.sport||'fb')!==FG_SPORT||prSec(p)===HOME_SEC||_admSec.has(prSec(p)))return;_admSec.add(prSec(p));wrLoad(p).then(()=>render(true)).catch(()=>{})});
+    const real=D.users.filter(u=>!u.is_admin),ph=real.filter(u=>u.p&&u.p.role==='player'&&photoOk(u.p.photo)),ver=ph.filter(u=>u.claim==='yes'),miss=ph.filter(u=>u.claim==='no'),
+      claimed=real.filter(u=>u.claim==='yes'),noPh=claimed.length-ver.length,wait=(SAFE.queue||[]).length,
+      wr=real.map(u=>{const w=wrRec(u.uid),g=Object.values(w.g||{}),at=w.o||w.s||(g.length?Math.min(...g):0);return at?{u,w,at,g:g.length}:null}).filter(Boolean).sort((a,b)=>b.at-a.at),
+      /* sparklines: accounts by sign-up day (running total), Wrapped by the day it was first seen */
+      grow=l=>D.days.map(d=>l.filter(u=>!u.created_at||dKey(new Date(u.created_at))<=d).length),byDay=l=>D.days.map(d=>l.filter(x=>dKey(new Date(x.at))===d).length),
+      who=u=>`<td><span class="adm-user"><span class="adm-av s">${u.p&&photoOk(u.p.photo)?`<img src="${u.p.photo}" alt="" style="width:100%;height:100%;border-radius:inherit;object-fit:cover">`:esc(u.name.slice(0,1).toUpperCase())}</span><span><b>${esc(u.name)}</b></span></span></td><td>${esc(u.school)}</td>`,
+      more=n=>n>200?`<p class="adm-mut" style="font-size:12px;margin:10px 0 0">Showing the newest 200 of ${n}.</p>`:'';
+    return title('Verified and Wrapped','Who has the blue check, and who opened their Wrapped. Totals are all time.')+`<div class="adm-kpis">
+      ${kpi('M9 12l2 2 4-4M12 2l8.5 5v10L12 22l-8.5-5V7z','#5B9BD5','Verified accounts',ver.length,`<span class="adm-dl">${wait?wait+' photo'+(wait===1?'':'s')+' waiting for approval':'claimed, with a photo'}</span>`,grow(ver))}
+      ${kpi('M4 8h3l2-3h6l2 3h3v11H4zM9 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0','#D9A441','Claimed, no photo',noPh,'<span class="adm-dl">one step from a check</span>',grow(claimed.filter(u=>!ver.includes(u))))}
+      ${kpi('M4 8h16v13H4zM3 4h18v4H3zM12 4v17','#A78BFA','Opened Wrapped',wr.length,`<span class="adm-dl">${claimed.length?Math.round(wr.filter(x=>x.u.claim==='yes').length/claimed.length*100)+'% of claimed players':'football only'}</span>`,byDay(wr))}
+      ${kpi('M22 2 11 13M22 2l-7 20-4-9-9-4z','#25C26E','Shared it',wr.filter(x=>x.w.s).length,`<span class="adm-dl">${wr.reduce((a,x)=>a+x.g,0)} gift link${wr.reduce((a,x)=>a+x.g,0)===1?'':'s'} sent</span>`,byDay(wr.filter(x=>x.w.s).map(x=>({at:x.w.s}))))}</div>
+    <div class="adm-card" style="margin-bottom:16px"><div class="adm-ch"><h3>Verified accounts</h3><span class="adm-chip">${ver.length}</span></div><div class="adm-tw"><table class="adm-t"><thead><tr><th>Player</th><th>School</th><th class="adm-hs">Joined</th><th class="n">Last active</th></tr></thead><tbody>
+      ${[...ver].sort((a,b)=>(b.lastAct||0)-(a.lastAct||0)).slice(0,200).map(u=>`<tr data-ad="open" data-id="${esc(u.uid)}" tabindex="0">${who(u)}<td class="adm-hs adm-mut">${u.created_at?admAgo(u.created_at):'—'}</td><td class="n adm-mut">${u.lastAct?admAgo(u.lastAct):'—'}</td></tr>`).join('')||'<tr><td colspan="4" class="adm-mut">No verified accounts yet.</td></tr>'}</tbody></table></div>${more(ver.length)}
+      ${miss.length?`<p class="adm-mut" style="font-size:12px;margin:10px 0 0">${miss.length} more added a photo but their name and school match no player, so they have no check.</p>`:''}</div>
+    <div class="adm-card"><div class="adm-ch"><h3>Opened Wrapped</h3><span class="adm-chip">${wr.length}</span></div>${FG_SPORT!=='fb'?'<p class="adm-mut">Wrapped is football only. Open the admin page in the football app.</p>':`<div class="adm-tw"><table class="adm-t"><thead><tr><th>Player</th><th>School</th><th class="n">First seen</th><th class="n adm-hs">Times</th><th class="n">Shared</th><th class="n adm-hs">Gifts</th></tr></thead><tbody>
+      ${wr.slice(0,200).map(x=>`<tr data-ad="open" data-id="${esc(x.u.uid)}" tabindex="0">${who(x.u)}<td class="n adm-mut">${admAgo(x.at)}</td><td class="n adm-hs">${x.w.n||'—'}</td><td class="n">${x.w.s?'<span class="adm-pill g">Yes</span>':'—'}</td><td class="n adm-hs">${x.g||'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="adm-mut">Nobody yet.</td></tr>'}</tbody></table></div>${more(wr.length)}
+      <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Opens are recorded from this update on. Older ones only show if the player shared or sent a gift link.</p>`}</div>`}
   if(P==='sponsors'){const st=X.as.reduce((a,b)=>a+b,0),fin=K.ads;
     return title('Sponsors and tokens','Sponsor videos started and finished, and the token economy. Each finished video pays '+ADS.reward+' tokens, up to '+ADS.perDay+' a day.')+`<div class="adm-kpis">
       ${kpi('M4 5h16v14H4zM10 9l5 3-5 3z','#E5404F','Videos finished',fin.toLocaleString(),dl(fin,D.prev.ads),D.ads)}

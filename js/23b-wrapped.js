@@ -1,5 +1,5 @@
 /* Season Wrapped (every verified football player gets their own card). Tokens: +1,500 once for a first story share; +100 for the friend who claims your gifted link (max 10) and +100 for that friend. A gift code pays ONE claimer: the earliest claim by `at` wins.
-   Data: picks/<uid>.wr = {s:when, g:{code:when}, c:{code,by,at}}. The page itself lives in wrapped/ and talks to this file by postMessage (same origin only). */
+   Data: picks/<uid>.wr = {s:when, g:{code:when}, c:{code,by,at}, o:first opened, n:times}. The page itself lives in wrapped/ and talks to this file by postMessage (same origin only). */
 const WR_SHARE=1500,WR_GIFT=100,WR_MAX=10,WR_SENT_MAX=20;
 const wrRec=u=>(S.picks&&S.picks[u]&&S.picks[u].wr)||{};
 let _wrX=null,_wrRev=-1;
@@ -88,6 +88,8 @@ window.addEventListener('message',async e=>{
     if(d.wr==='ready'){await wrReady(!!d.retry);return}
     if(d.wr==='unlock'){wrClose();try{openGate()}catch(_){}return}
     if(ME.mode!=='live'){if(d.wr==='claim')wrSend({claim:'login'});else say('Sign in to use this.');return}
+    if(d.wr==='opened'){   /* his own pack was torn open (not a gift, not view-as): the admin page counts these */
+      if(!_wrCd&&!VA&&S.loaded.picks&&wrOn()){const w=wrRec(ME.uid);wrPut({o:w.o||NOW(),n:(+w.n||0)+1}).catch(()=>{})}return}
     if((d.wr==='share'||d.wr==='gift'||d.wr==='save')&&!wrOn()){say('Claim your player profile to unlock Wrapped.');return}
     if(d.wr==='save'){if(!(d.blob instanceof Blob)){say('That picture did not work. Try again.');return}cardPreview(d.blob,d.name||'varsity-wrapped.png','Varsity Wrapped card');return}
     if(d.wr==='share'){const url=wrSite(),file=wrFile(d.blob instanceof Blob?d.blob:null),ok=await wrShareOut({title:(wrMe()||'My')+' 2026 Wrapped',text:wrText(url)},file);

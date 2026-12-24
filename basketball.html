@@ -5784,7 +5784,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
   addEventListener('load',function(){LATER.forEach(function(f){later(f).then(function(t){if(t)use(f,read(t,f))}).catch(function(){})});setTimeout(check,500)});
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1267 · Dec 24';</script>
+<script>const APP_BUILD='v1268 · Dec 24';</script>
 <script>
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
 const $=s=>document.querySelector(s);
@@ -12208,7 +12208,7 @@ function rcHTML(){
   return `<section class="card rc-card"><div class="qh"><h3>Ring Chaser</h3><span class="muted">${RC_SLOTS.length-open.length} of ${RC_SLOTS.length} filled</span></div>${score}${aiNote}${pick}</section>`+teams;
 }
 /* Season Wrapped (every verified football player gets their own card). Tokens: +1,500 once for a first story share; +100 for the friend who claims your gifted link (max 10) and +100 for that friend. A gift code pays ONE claimer: the earliest claim by `at` wins.
-   Data: picks/<uid>.wr = {s:when, g:{code:when}, c:{code,by,at}}. The page itself lives in wrapped/ and talks to this file by postMessage (same origin only). */
+   Data: picks/<uid>.wr = {s:when, g:{code:when}, c:{code,by,at}, o:first opened, n:times}. The page itself lives in wrapped/ and talks to this file by postMessage (same origin only). */
 const WR_SHARE=1500,WR_GIFT=100,WR_MAX=10,WR_SENT_MAX=20;
 const wrRec=u=>(S.picks&&S.picks[u]&&S.picks[u].wr)||{};
 let _wrX=null,_wrRev=-1;
@@ -12297,6 +12297,8 @@ window.addEventListener('message',async e=>{
     if(d.wr==='ready'){await wrReady(!!d.retry);return}
     if(d.wr==='unlock'){wrClose();try{openGate()}catch(_){}return}
     if(ME.mode!=='live'){if(d.wr==='claim')wrSend({claim:'login'});else say('Sign in to use this.');return}
+    if(d.wr==='opened'){   /* his own pack was torn open (not a gift, not view-as): the admin page counts these */
+      if(!_wrCd&&!VA&&S.loaded.picks&&wrOn()){const w=wrRec(ME.uid);wrPut({o:w.o||NOW(),n:(+w.n||0)+1}).catch(()=>{})}return}
     if((d.wr==='share'||d.wr==='gift'||d.wr==='save')&&!wrOn()){say('Claim your player profile to unlock Wrapped.');return}
     if(d.wr==='save'){if(!(d.blob instanceof Blob)){say('That picture did not work. Try again.');return}cardPreview(d.blob,d.name||'varsity-wrapped.png','Varsity Wrapped card');return}
     if(d.wr==='share'){const url=wrSite(),file=wrFile(d.blob instanceof Blob?d.blob:null),ok=await wrShareOut({title:(wrMe()||'My')+' 2026 Wrapped',text:wrText(url)},file);
@@ -16080,13 +16082,13 @@ function refAdm(){const all=Object.entries(S.profiles||{}),by={};let joined=0;
   const w7=recent.length?Object.values(by).reduce((a,l)=>a+l.filter(x=>Date.now()-x.at<7*864e5).length,0):0;
   let tokens=0;for(const [f] of all)tokens+=refBonus(f);
   return {joined,paid,tokens,inviters:tops.length,pct:all.length?joined/all.length:0,w7,tops,recent,total:all.length}}
-const ADM_NAV=[['overview','Overview','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['usage','App usage','M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'],['growth','Growth','M3 17l6-6 4 4 8-8M15 7h6v6'],
+const ADM_NAV=[['verified','Verified & Wrapped','M9 12l2 2 4-4M12 2l8.5 5v10L12 22l-8.5-5V7z'],['overview','Overview','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['usage','App usage','M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'],['growth','Growth','M3 17l6-6 4 4 8-8M15 7h6v6'],
   ['users','Users','M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6'],['schools','Schools','M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6'],['engagement','Engagement','M4 20V10M10 20V4M16 20v-7M22 20H2'],['sponsors','Sponsors & tokens','M4 5h16v14H4zM10 9l5 3-5 3z'],
   ['games','Games','M6 12h4M8 10v4M15 11h.01M18 13h.01M7 6h10a5 5 0 0 1 5 5v2a4 4 0 0 1-7 2.5L13.5 14h-3L9 15.5A4 4 0 0 1 2 13v-2a5 5 0 0 1 5-5z'],['leagues','Leagues','M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'],
   ['health','Data health','M22 12h-4l-3 9L9 3l-3 9H2'],['removals','Removal requests','M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'],['errors','Error log','M12 8v4M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'],['announce','Announcements','M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8'],
   ['weekly','Weekly report','M8 2v4M16 2v4M3 8h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'],['tools','Accounts & tools','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z']];
-const ADM_GROUPS=[['Dashboard',['overview','weekly']],['People',['users','schools','growth','engagement','leagues']],['App',['usage','games','sponsors']],['Problems',['removals','errors','health']],['Manage',['announce','tools']]];
-const ADM_DESC={overview:'Big numbers and alerts',weekly:'Last 7 days in one page',users:'Everyone who signed up',schools:'Users and time by school',growth:'Sign-ups, retention, funnel',engagement:'Who plays what, busy times',leagues:'League health and drafts',usage:'Time spent per tab',games:'Scores and schedule',sponsors:'Videos, tokens, rewards',errors:'App crashes and bugs',removals:'Player removal requests',health:'Missing scores and stats',announce:'Banner for all users',tools:'Admin accounts, resets'};
+const ADM_GROUPS=[['Dashboard',['overview','weekly']],['People',['users','verified','schools','growth','engagement','leagues']],['App',['usage','games','sponsors']],['Problems',['removals','errors','health']],['Manage',['announce','tools']]];
+const ADM_DESC={overview:'Big numbers and alerts',weekly:'Last 7 days in one page',users:'Everyone who signed up',verified:'Blue checks and Wrapped opens',schools:'Users and time by school',growth:'Sign-ups, retention, funnel',engagement:'Who plays what, busy times',leagues:'League health and drafts',usage:'Time spent per tab',games:'Scores and schedule',sponsors:'Videos, tokens, rewards',errors:'App crashes and bugs',removals:'Player removal requests',health:'Missing scores and stats',announce:'Banner for all users',tools:'Admin accounts, resets'};
 const ADM_MAIN=['overview','users','usage','errors'];
 const admIco=(d,c='')=>`<svg viewBox="0 0 24 24" class="${c}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const admAgo=t=>{if(!t)return'never';const m=Math.round((Date.now()-new Date(t))/6e4);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');const d=Math.round(h/24);return d<31?d+(d===1?' day ago':' days ago'):adWhen(t).split(',')[0]};
@@ -16106,7 +16108,7 @@ function admDonut(parts){const tot=parts.reduce((a,p)=>a+p[1],0)||1,R=52,C=2*Mat
 function admHTML(){
   if(DASH.use===null&&!DASH.loading)dashLoad();else if(!ADMR.busy&&Date.now()-ADMR.at>60000)setTimeout(admRefresh,0);
   const P=UI.admp||'overview',loading=AD.rows===null||DASH.use===null;
-  const SH={usage:'Usage',overview:'Home',growth:'Growth',users:'Users',engagement:'Activity',sponsors:'Tokens',games:'Games',leagues:'Leagues',health:'Health',errors:'Errors',removals:'Removals',announce:'Announce',weekly:'Weekly',tools:'Tools'};
+  const SH={usage:'Usage',overview:'Home',growth:'Growth',users:'Users',verified:'Verified',engagement:'Activity',sponsors:'Tokens',games:'Games',leagues:'Leagues',health:'Health',errors:'Errors',removals:'Removals',announce:'Announce',weekly:'Weekly',tools:'Tools'};
   /* v290: sidebar grouped into sections, problem counts as badges, phones get 4 main tabs + a More sheet with every page */
   const NV=k=>ADM_NAV.find(x=>x[0]===k);let BDG={};
   const grpOf=k=>(ADM_GROUPS.find(g=>g[1].includes(k))||['',[]])[0];
@@ -16466,6 +16468,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(a==='packrm'){const g=t.dataset.g,fr=Object.assign({},v.fr,{gpo:Object.assign({},(v.fr||{}).gpo,{[g]:1})});await ctlSave(u,{fr},'Pack taken back',null,ctlNote('We took back an unopened gift pack'));return}
   if(a==='wpreset'){await ctlSave(u,{sp2:0},'They can open the Welcome pack again');return}
   if(a==='item'){const id=CTL.it||(($('#ctl-it')||{}).value),d=+t.dataset.d;if(!id||!ITEM[id])return;const it=Object.assign({},v.it);it[id]=Math.max(0,(+it[id]||0)+d);await ctlSave(u,{it},d>0?'Item given':'Item taken',null,ctlNote((d>0?'You were given ':'We took ')+ITEM[id].n),d>0?{k:'item'}:null)}});
+const _admSec=new Set();
 function admPages(P,D,K,X,kpi,title,sel,hbars,dl){
   const pc=x=>x==null?'—':Math.round(x*100)+'%';
   if(P==='growth'){const f0=X.funnel[0][1]||1;
@@ -16486,6 +16489,27 @@ function admPages(P,D,K,X,kpi,title,sel,hbars,dl){
       <div class="adm-card adm-span2"><div class="adm-ch"><h3>Busiest times</h3><span class="adm-chip">time on the app</span></div>${admHeat(X.hr)}</div>
       <div class="adm-card"><div class="adm-ch"><h3>Weekly groups</h3><span class="adm-chip">% back each week</span></div><div class="adm-tw"><table class="adm-t adm-coh"><thead><tr><th>Joined week of</th><th class="n">People</th><th class="n">W1</th><th class="n">W2</th><th class="n">W3</th><th class="n">W4</th></tr></thead><tbody>
       ${X.cohorts.map(c=>`<tr><td>${+c.w.slice(5,7)}/${+c.w.slice(8)}</td><td class="n">${c.n}</td>${c.cells.map(v=>v==null?'<td class="n adm-mut">—</td>':`<td class="n"><span class="adm-cell" style="background:rgba(34,176,125,${(.1+v*.8).toFixed(2)})">${Math.round(v*100)}%</span></td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div>`}
+  if(P==='verified'){
+    /* Verified = what gets the blue check (claimed player with an approved photo). Wrapped opened = wr.o (pack torn open); before that was recorded, a share or a gift link proves it. */
+    D.users.forEach(u=>{const p=u.p;if(u.claim||!p||!photoOk(p.photo)||(p.sport||'fb')!==FG_SPORT||prSec(p)===HOME_SEC||_admSec.has(prSec(p)))return;_admSec.add(prSec(p));wrLoad(p).then(()=>render(true)).catch(()=>{})});
+    const real=D.users.filter(u=>!u.is_admin),ph=real.filter(u=>u.p&&u.p.role==='player'&&photoOk(u.p.photo)),ver=ph.filter(u=>u.claim==='yes'),miss=ph.filter(u=>u.claim==='no'),
+      claimed=real.filter(u=>u.claim==='yes'),noPh=claimed.length-ver.length,wait=(SAFE.queue||[]).length,
+      wr=real.map(u=>{const w=wrRec(u.uid),g=Object.values(w.g||{}),at=w.o||w.s||(g.length?Math.min(...g):0);return at?{u,w,at,g:g.length}:null}).filter(Boolean).sort((a,b)=>b.at-a.at),
+      /* sparklines: accounts by sign-up day (running total), Wrapped by the day it was first seen */
+      grow=l=>D.days.map(d=>l.filter(u=>!u.created_at||dKey(new Date(u.created_at))<=d).length),byDay=l=>D.days.map(d=>l.filter(x=>dKey(new Date(x.at))===d).length),
+      who=u=>`<td><span class="adm-user"><span class="adm-av s">${u.p&&photoOk(u.p.photo)?`<img src="${u.p.photo}" alt="" style="width:100%;height:100%;border-radius:inherit;object-fit:cover">`:esc(u.name.slice(0,1).toUpperCase())}</span><span><b>${esc(u.name)}</b></span></span></td><td>${esc(u.school)}</td>`,
+      more=n=>n>200?`<p class="adm-mut" style="font-size:12px;margin:10px 0 0">Showing the newest 200 of ${n}.</p>`:'';
+    return title('Verified and Wrapped','Who has the blue check, and who opened their Wrapped. Totals are all time.')+`<div class="adm-kpis">
+      ${kpi('M9 12l2 2 4-4M12 2l8.5 5v10L12 22l-8.5-5V7z','#5B9BD5','Verified accounts',ver.length,`<span class="adm-dl">${wait?wait+' photo'+(wait===1?'':'s')+' waiting for approval':'claimed, with a photo'}</span>`,grow(ver))}
+      ${kpi('M4 8h3l2-3h6l2 3h3v11H4zM9 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0','#D9A441','Claimed, no photo',noPh,'<span class="adm-dl">one step from a check</span>',grow(claimed.filter(u=>!ver.includes(u))))}
+      ${kpi('M4 8h16v13H4zM3 4h18v4H3zM12 4v17','#A78BFA','Opened Wrapped',wr.length,`<span class="adm-dl">${claimed.length?Math.round(wr.filter(x=>x.u.claim==='yes').length/claimed.length*100)+'% of claimed players':'football only'}</span>`,byDay(wr))}
+      ${kpi('M22 2 11 13M22 2l-7 20-4-9-9-4z','#25C26E','Shared it',wr.filter(x=>x.w.s).length,`<span class="adm-dl">${wr.reduce((a,x)=>a+x.g,0)} gift link${wr.reduce((a,x)=>a+x.g,0)===1?'':'s'} sent</span>`,byDay(wr.filter(x=>x.w.s).map(x=>({at:x.w.s}))))}</div>
+    <div class="adm-card" style="margin-bottom:16px"><div class="adm-ch"><h3>Verified accounts</h3><span class="adm-chip">${ver.length}</span></div><div class="adm-tw"><table class="adm-t"><thead><tr><th>Player</th><th>School</th><th class="adm-hs">Joined</th><th class="n">Last active</th></tr></thead><tbody>
+      ${[...ver].sort((a,b)=>(b.lastAct||0)-(a.lastAct||0)).slice(0,200).map(u=>`<tr data-ad="open" data-id="${esc(u.uid)}" tabindex="0">${who(u)}<td class="adm-hs adm-mut">${u.created_at?admAgo(u.created_at):'—'}</td><td class="n adm-mut">${u.lastAct?admAgo(u.lastAct):'—'}</td></tr>`).join('')||'<tr><td colspan="4" class="adm-mut">No verified accounts yet.</td></tr>'}</tbody></table></div>${more(ver.length)}
+      ${miss.length?`<p class="adm-mut" style="font-size:12px;margin:10px 0 0">${miss.length} more added a photo but their name and school match no player, so they have no check.</p>`:''}</div>
+    <div class="adm-card"><div class="adm-ch"><h3>Opened Wrapped</h3><span class="adm-chip">${wr.length}</span></div>${FG_SPORT!=='fb'?'<p class="adm-mut">Wrapped is football only. Open the admin page in the football app.</p>':`<div class="adm-tw"><table class="adm-t"><thead><tr><th>Player</th><th>School</th><th class="n">First seen</th><th class="n adm-hs">Times</th><th class="n">Shared</th><th class="n adm-hs">Gifts</th></tr></thead><tbody>
+      ${wr.slice(0,200).map(x=>`<tr data-ad="open" data-id="${esc(x.u.uid)}" tabindex="0">${who(x.u)}<td class="n adm-mut">${admAgo(x.at)}</td><td class="n adm-hs">${x.w.n||'—'}</td><td class="n">${x.w.s?'<span class="adm-pill g">Yes</span>':'—'}</td><td class="n adm-hs">${x.g||'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="adm-mut">Nobody yet.</td></tr>'}</tbody></table></div>${more(wr.length)}
+      <p class="adm-mut" style="font-size:12px;margin:10px 0 0">Opens are recorded from this update on. Older ones only show if the player shared or sent a gift link.</p>`}</div>`}
   if(P==='sponsors'){const st=X.as.reduce((a,b)=>a+b,0),fin=K.ads;
     return title('Sponsors and tokens','Sponsor videos started and finished, and the token economy. Each finished video pays '+ADS.reward+' tokens, up to '+ADS.perDay+' a day.')+`<div class="adm-kpis">
       ${kpi('M4 5h16v14H4zM10 9l5 3-5 3z','#E5404F','Videos finished',fin.toLocaleString(),dl(fin,D.prev.ads),D.ads)}

@@ -196,7 +196,7 @@ function buildRoster(list,keys,mod){
  {const h=ros.hc,I=hbf(h,'iron'),bl=hbf(h,'blitz'),tu=hbf(h,'turn'),hk=hbf(h,'hawk');ros.dsub.dl*=1+I+bl;ros.dsub.lb*=1+I+tu;ros.dsub.db*=1+I+hk}/* coach: defence specialties lift the matching unit a little */
  ros.df=Math.round(ros.dsub.dl*.3+ros.dsub.lb*.3+ros.dsub.db*.4);return ros}
 /* owner Dec 2: QUICK MATCH = your best possible team (no injuries, no morale) or any school. QMB: use the best lineup; QMP: picking a school for a quick match; QMR: what to put back afterwards */
-let QMB=false,QMP=false,QMR=null;
+let QMB=false,QMP=false,QMR=null,V1R=null;   /* V1R: your own team, put back after picking another one in a 1v1 lobby */
 const LKEY='vs-vb-lineup';CFG.lu=loadJ(LKEY);
 /* owner Nov 26: every spot on the field can be filled now (7 offense incl. K + 11 defense = 18); it was 9 active players */
 const luCap=()=>26,luId=()=>CFG.mode==='cards'?'cards':'s:'+CFG.school;
@@ -229,7 +229,7 @@ function applyTeam(){
  else CFG.team=SAMPLE_TEAM;
  const mine=CFG.mode==='school'?CFG.school:CFG.cardSchool;
  if(VBD){const o=schoolList().filter(x=>x!==mine).map(x=>({n:nmS(x),s:x,c1:VBD.schools[x].c[0],c2:VBD.schools[x].c[1],ov:Math.round(schOv(x))}));if(o.length)CFG.opps=o}
- if(!QMB)saveJ(CKEY,{mode:CFG.mode,school:CFG.school,chosen:!!CFG.chosen})}
+ if(!QMB&&!V1R)saveJ(CKEY,{mode:CFG.mode,school:CFG.school,chosen:!!CFG.chosen})}
 (()=>{const c=loadJ(CKEY),sl=schoolList();CFG.school=sl.includes(c.school)?c.school:(sl.includes('Carlsbad')?'Carlsbad':sl[0]||'');CFG.mode=(c.mode==='cards'&&!STANDALONE)?'cards':'school';CFG.chosen=!!c.chosen;applyTeam()})();
 
 

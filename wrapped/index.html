@@ -1644,10 +1644,10 @@ startStory(i) {
     const songT = this.songNow();
     if (songT != null && !this._noSongClock) this._stime = songT; else this._stime += dtP;
     const beat = this._beatLen, bar = 4 * beat;
-    const BARS = [2, 0, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 0];
+    const SECS = [5, 0, 9, 9, 9, 11, 11, 11, 9, 9, 9, 9, 9, 0], fit = (x) => Math.max(1, Math.round(x / bar)) * bar; // seconds to read each slide, rounded to whole bars so it still changes on the beat
     const ORD = this.V().ord, k = ORD[st.si];
-    let dur = (BARS[k] || 3) * bar;
-    if (k === 1) dur = st.qa == null ? 8 * bar : this._qaAt >= this._slideStart ? (this._qaAt - this._slideStart) + 2 * bar : 3 * bar;
+    let dur = fit(SECS[k] || 9);
+    if (k === 1) dur = st.qa == null ? fit(16) : this._qaAt >= this._slideStart ? (this._qaAt - this._slideStart) + fit(5) : fit(9);
     if (k === 13) dur = 1e9;
     const sp = (this._stime - this._slideStart) / dur;
     if (sp >= 1) { this._slideStart += dur; if (st.si < this.V().ord.length - 1) this.toSlide(st.si + 1); }

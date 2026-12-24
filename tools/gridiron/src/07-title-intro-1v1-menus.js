@@ -198,7 +198,7 @@ function ltHtml(){
  <div class="bt pr" data-a="edit">Edit lineup</div><div style="display:flex;gap:10px"><div class="bt" style="flex:1;text-align:center" data-a="fac">Facilities</div><div class="bt" style="flex:1;text-align:center" data-a="pbook">Playbook</div></div></div></div>`}
 function homeShow(){
  if(!HM){const st=document.createElement('style');st.textContent=HM_CSS;document.head.appendChild(st);HM=document.createElement('div');HM.id='hm';document.body.appendChild(HM);
-  HM.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a,v=a.dataset.v;
+  HM.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a,v=a.dataset.v;if(/^rm/.test(k)){v1Tap(k,v);return}
    if(k==='pick')hsPick(v);else if(k==='lvl')setLvl(+v);else if(k==='qm')qmGo('cards');
    else if(k==='qmp'){if(!schoolList().length)return;QMP=true;TS.pf=false;TS.back='home';SCR='pick'}
    else if(k==='season')seasonGo();else if(k==='lineup')SCR='title';else if(k==='chg'){TS.pf=true;setMode('school');SCR='pick'}
@@ -207,35 +207,43 @@ function homeShow(){
   addEventListener('resize',()=>{HM.dirty=1})}
  if(HM.m!==SCR){HM.m=SCR;HM.dirty=1}if(HM.style.display==='none'||HM.dirty!==0){HM.style.display='block';const tm=CFG.team||{},c1=tm.c1||'#8d1230',ac=lum(c1)<60?sh(c1,.4):lum(c1)>200?sh(c1,-.3):c1;
   HM.style.cssText+=`;--ac:${ac};--ink:${lum(ac)>120?'#14110a':'#fff'};background:${sh(c1,-.72)} repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 46px,transparent 46px 92px)`;
-  HM.innerHTML=SCR==='title'?ltHtml():homeHtml();fitStage(HM.firstChild,1280,720);HM.dirty=0}}
+  HM.innerHTML=SCR==='title'?ltHtml():SCR==='v1room'?v1Html():homeHtml();fitStage(HM.querySelector('.st'),1280,720);HM.dirty=0;if(SCR==='v1room')v1Upd()}}
 function homeHide(){if(HM&&HM.style.display!=='none'){HM.style.display='none';HM.dirty=1}}
 function drawHome(){
  if(QMB){QMB=false;if(QMR){CFG.mode=QMR.mode;CFG.school=QMR.school;QMR=null}applyTeam()}/* quick match is over: back to your own team */
- rect(0,0,W,H,'#0b0508');if(SCR!=='home')return;
+ v1Back();rect(0,0,W,H,'#0b0508');if(SCR!=='home')return;
  if(HSEL==null)HSEL=STANDALONE||CFG.mode==='school'?'ms':'mt';
  homeShow()}
 function ssInfoFor(id){return hsInfo(SSALL[id])}
 /* ---------- 1v1: drive by drive against a friend ---------- */
 const NETV={role:'',code:'',ch:null,bc:null,sb:null,st:'',err:'',last:0,opp:null,tm:0},SB_URL='https://urdkamhsdjhzhrjwzyoq.supabase.co',SB_KEY='sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb';
 const VQ=new URLSearchParams(location.search),LOCALNET=VQ.get('local')==='1';
-function vHello(){let tp=[],ov=0;try{const L=viMap(fullPool().filter(r=>!SPS.has(r.slot)));tp=viTop3(L).map(p=>({key:viKey(p)||p.key||'',n:p.n,sc:p.sc||'',o:Math.round(p.o),slot:p.slot||''}));ov=viOvr(L)}catch(_){}
- return{n:String(CFG.team.n||'MY TEAM').slice(0,14),s:CFG.team.s||'',c1:CFG.team.c1,c2:CFG.team.c2,df:Math.round(CFG.ros.df||64),tp,ov}}   /* owner Dec 15: tp/ov = my 3 best players and team OVR, for the friend's matchup screen */
+function vHello(){let tp=[],ov=0,ps=[];try{const L=viMap(fullPool().filter(r=>!SPS.has(r.slot)));tp=viTop3(L).map(p=>({key:viKey(p)||p.key||'',n:p.n,sc:p.sc||'',o:Math.round(p.o),slot:p.slot||''}));ov=viOvr(L);ps=hmPos(L).map(x=>x[1])}catch(_){}
+ const n=String(CFG.team.n||'MY TEAM');return{n:n.slice(0,14),fn:String(CFG.mode==='school'?CFG.school:n).slice(0,48),pk:CFG.mode==='cards'?'cards':CFG.school,s:CFG.team.s||'',c1:CFG.team.c1,c2:CFG.team.c2,df:Math.round(CFG.ros.df||64),tp,ov,ps}}   /* owner Dec 15: tp/ov = my 3 best players and team OVR, for the friend's matchup screen */
 function vTx(o){try{if(NETV.bc)NETV.bc.postMessage(o);else if(NETV.ch)NETV.ch.send({type:'broadcast',event:'v',payload:o})}catch(_){}}
-function vClose(){clearInterval(NETV.tm);clearInterval(NETV.sp);try{if(NETV.bc)NETV.bc.close()}catch(_){}try{if(NETV.sb&&NETV.ch)NETV.sb.removeChannel(NETV.ch)}catch(_){}Object.assign(NETV,{bc:null,ch:null,sb:null,st:'',err:'',opp:null,rdy:null,role:''})}
+function vClose(){clearInterval(NETV.tm);clearInterval(NETV.sp);try{if(NETV.bc)NETV.bc.close()}catch(_){}try{if(NETV.sb&&NETV.ch)NETV.sb.removeChannel(NETV.ch)}catch(_){}Object.assign(NETV,{bc:null,ch:null,sb:null,st:'',err:'',opp:null,rdy:null,role:'',id:'',gid:'',on:0,go:null,mr:false,or:false})}
 async function vLib(){if(window.supabase&&window.supabase.createClient)return true;
  for(const u of ['../../vendor/supabase.min.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'].filter(u=>location.hostname!=='localhost'||!/^https:/.test(u))){
   const ok=await new Promise(r=>{const x=document.createElement('script');x.src=u;x.onload=()=>r(true);x.onerror=()=>r(false);document.head.appendChild(x)});if(ok&&window.supabase&&window.supabase.createClient)return true}return false}
-async function vOpen(role,code){vClose();Object.assign(NETV,{role,code,st:'connecting',err:'',last:performance.now()});
- if(LOCALNET){NETV.bc=new BroadcastChannel('vb-room-'+code);NETV.bc.onmessage=e=>vMsg(e.data);NETV.st='waiting';if(role==='guest')vTx({k:'join',h:vHello()});return}
+async function vOpen(role,code){vClose();const id=Math.random().toString(36).slice(2,10);Object.assign(NETV,{role,code,id,st:'connecting',err:'',last:performance.now()});v1Me();
+ if(LOCALNET){NETV.bc=new BroadcastChannel('vb-room-'+code);NETV.bc.onmessage=e=>vMsg(e.data);NETV.st='waiting';v1Send();v1Beat();return}
  if(!await vLib()){NETV.err='COULD NOT LOAD THE ONLINE LIBRARY. CHECK YOUR CONNECTION.';NETV.st='error';return}
  try{const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:20}}});NETV.sb=sb;
   const ch=sb.channel('vb-room-'+code,{config:{broadcast:{self:false,ack:false}}});NETV.ch=ch;
-  ch.on('broadcast',{event:'v'},({payload})=>{if(payload)vMsg(payload)}).subscribe(s=>{if(s==='SUBSCRIBED'){NETV.st='waiting';if(role==='guest')vTx({k:'join',h:vHello()})}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){NETV.err='COULD NOT REACH THE ONLINE SERVER. TRY AGAIN.';NETV.st='error'}})}
+  ch.on('broadcast',{event:'v'},({payload})=>{if(payload)vMsg(payload)}).subscribe(s=>{if(NETV.id!==id)return;if(s==='SUBSCRIBED'){NETV.st='waiting';v1Send();v1Beat()}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){NETV.err='COULD NOT REACH THE ONLINE SERVER. TRY AGAIN.';NETV.st='error'}})}
  catch(e){NETV.err='COULD NOT CONNECT.';NETV.st='error'}
- if(role==='guest')setTimeout(()=>{if(NETV.st==='waiting'&&!NETV.opp){NETV.err='NO GAME FOUND WITH THAT CODE';NETV.st='error'}},12000)}
-function vMsg(m){NETV.last=performance.now();
- if(m.k==='join'&&NETV.role==='host'&&!NETV.opp){NETV.opp=m.h;const first=Math.random()<.5?'host':'guest';vTx({k:'start',h:vHello(),first});startVersus(first)}
- else if(m.k==='start'&&NETV.role==='guest'&&!NETV.opp){NETV.opp=m.h;startVersus(m.first)}
+ if(role==='guest')setTimeout(()=>{if(NETV.id===id&&NETV.st==='waiting'&&!NETV.opp){clearInterval(NETV.tm);NETV.err='NO GAME FOUND WITH THAT CODE';NETV.st='error'}},12000)}
+function vMsg(m){if(m.k==='join'&&NETV.role==='host'&&NETV.gid&&m.id!==NETV.gid){if(m.id)vTx({k:'full',g:m.id});return}
+ if(m.g&&NETV.role==='guest'&&m.g!==NETV.id)return;
+ NETV.last=performance.now();
+ if(m.k==='join'&&NETV.role==='host'){
+  if(NETV.on){if(m.id&&NETV.go)vTx(NETV.go);return}   /* he never got the start message: send it again */
+  if(!m.v){NETV.opp=v1Clean(m.h);v1Start();return}   /* a friend on an older version has no lobby: straight into the game */
+  const nw=!NETV.gid;NETV.gid=m.id;NETV.opp=v1Clean(m.h);NETV.or=!!m.r;if(nw){v1Enter();v1Send()}else v1Upd();v1Try()}
+ else if(m.k==='lb'&&NETV.role==='guest'){if(NETV.on)return;const nw=!NETV.opp;NETV.opp=v1Clean(m.h);NETV.or=!!m.r;if(nw)v1Enter();else v1Upd()}
+ else if(m.k==='start'&&NETV.role==='guest'){if(NETV.on)return;NETV.opp=v1Clean(m.h);if(m.gp&&m.gp!==NETV.me.pk)v1Use(m.gp);startVersus(m.first)}
+ else if(m.k==='full'&&NETV.role==='guest'&&!NETV.on)v1Out('THAT GAME ALREADY HAS TWO PLAYERS');
+ else if(m.k==='bye'&&!NETV.on){if(NETV.role==='guest')v1Out('YOUR FRIEND LEFT');else if(m.id===NETV.gid)v1Lost()}
  else if(!G||!G.vs)return;
  else if(m.k==='st'){G.vs.st=m}
  else if(m.k==='sp'){G.vs.sp=spIn(m,G.vs.sp);camT=clamp(FL-m.cam-W,0,FL-W)}
@@ -245,7 +253,7 @@ function vMsg(m){NETV.last=performance.now();
  else if(m.k==='bye')G.vs.gone=true;
  if(NETV.rdy&&(m.k==='rdy'||m.r)&&!NETV.rdy.opp){NETV.rdy.opp=1;vsGo()}}
 function vsSync(m){G.score=[m.sc[1],m.sc[0]];G.q=m.q;G.clock=m.clock;G.gap=0}
-function startVersus(first){const h=NETV.opp;SCR='game';NETV.rdy={me:0,opp:0};resetGame({opp:{n:h.n,s:h.s,c1:h.c1,c2:h.c2,tp:h.tp,ov:h.ov},nokick:true});
+function startVersus(first){const h=NETV.opp;NETV.on=1;SCR='game';NETV.rdy={me:0,opp:0};resetGame({opp:{n:h.n,s:h.s,c1:h.c1,c2:h.c2,tp:h.tp,ov:h.ov},nokick:true});
  G.oppO=clamp(Math.round(h.df||64),40,99);G.vs={role:NETV.role,first,hasBall:first===NETV.role,st:null,gone:false,fin:0};
  if(!G.vs.hasBall){G.phase='wait';P=null}
  if(!GI)NETV.rdy.me=1;   /* no intro on this side (video not loaded, reduced motion): ready straight away */
@@ -254,6 +262,57 @@ function startVersus(first){const h=NETV.opp;SCR='game';NETV.rdy={me:0,opp:0};re
  NETV.tm=setInterval(()=>{if(!G||!G.vs){clearInterval(NETV.tm);return}
   if(G.vs.hasBall&&G.phase!=='final')vTx({k:'st',d:G.down,tg:Math.max(1,Math.round((G.fd-G.los)/YD)),l:Math.round((G.los-EZ)/YD),q:G.q,clock:Math.round(G.clock),sc:G.score.slice(),ph:G.phase,r:NETV.rdy&&NETV.rdy.me});else vTx({k:'ping',r:NETV.rdy&&NETV.rdy.me});
   if(performance.now()-NETV.last>25000&&!G.vs.gone&&G.phase!=='final')G.vs.gone=true},1000)}
+/* ---------- 1v1 lobby (owner Dec 24): both pick a team at the same time, see each other's pick live, ready up; the game starts when both are ready.
+   The guest repeats 'join' and the host repeats 'lb' once a second with pick + ready, so a lost message fixes itself. The host starts the game. ---------- */
+const v1Hex=(c,d)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:d,v1Nm=h=>String(h&&(h.fn||h.n)||'Your friend');
+const v1Clean=h=>{h=h||{};return Object.assign({},h,{c1:v1Hex(h.c1,'#8d1230'),c2:v1Hex(h.c2,'#ffffff'),tp:Array.isArray(h.tp)?h.tp.slice(0,3):[],ps:Array.isArray(h.ps)?h.ps.slice(0,4).map(x=>clamp(+x||0,0,99)):[]})};
+function v1Me(){NETV.me=v1Clean(vHello());if(SCR==='v1room'){v1Send();v1Upd()}}
+function v1Send(){if(NETV.on)return;if(NETV.role==='guest')vTx({k:'join',v:2,id:NETV.id,h:NETV.me,r:NETV.mr?1:0});else if(NETV.gid)vTx({k:'lb',g:NETV.gid,h:NETV.me,r:NETV.mr?1:0})}
+function v1Beat(){clearInterval(NETV.tm);let t=performance.now();NETV.tm=setInterval(()=>{const n=performance.now();if(n-t>4000)NETV.last=n;t=n;   /* this phone was asleep: give the friend time to answer again */
+  v1Send();if(!NETV.opp)return;if(n-NETV.last>25000){if(NETV.role==='host')v1Lost();else v1Out('LOST CONNECTION TO YOUR FRIEND');return}v1Upd()},1000)}
+const v1Slow=()=>performance.now()-NETV.last>6000;
+function v1Enter(){if(!V1R)V1R={mode:CFG.mode,school:CFG.school};NETV.mr=false;NETV.pg=null;SCR='v1room';if(HM)HM.dirty=1}
+function v1Back(){if(!V1R)return;CFG.mode=V1R.mode;CFG.school=V1R.school;V1R=null;applyTeam()}   /* your own team again */
+function v1Lost(){Object.assign(NETV,{opp:null,gid:'',mr:false,or:false,note:'YOUR FRIEND LEFT. THE CODE STILL WORKS.'});v1Back();v1Me();SCR='v1host'}
+function v1Out(why){const c=NETV.code;vClose();v1Back();NETV.code=c;NETV.err=why;SCR='v1join'}
+function v1Leave(){vTx(NETV.role==='host'?{k:'bye',g:NETV.gid}:{k:'bye',id:NETV.id});const N=NETV.sb,C=NETV.ch;NETV.sb=null;NETV.ch=null;vClose();if(N&&C)setTimeout(()=>{try{N.removeChannel(C)}catch(_){}},400);v1Back();SCR='v1'}   /* the channel closes a moment later so the goodbye gets out */
+function v1Use(pk){if(pk==='cards'&&!STANDALONE)CFG.mode='cards';else if(VBD&&VBD.schools[pk]){CFG.mode='school';CFG.school=pk}else return;applyTeam();v1Me()}
+function v1Ready(){NETV.mr=!NETV.mr;v1Send();v1Upd();v1Try()}
+function v1Try(){if(NETV.role==='host'&&!NETV.on&&NETV.opp&&NETV.mr&&NETV.or&&!v1Slow())v1Start()}
+function v1Start(){const first=Math.random()<.5?'host':'guest';NETV.go={k:'start',g:NETV.gid||undefined,gp:NETV.opp.pk,h:NETV.me,first};vTx(NETV.go);startVersus(first)}
+const RM_CSS=`#hm .rs{position:absolute;top:92px;bottom:32px;width:318px;background:rgba(11,5,8,.9);border-top:8px solid var(--tc);padding:18px 22px;text-align:center}
+#hm .rs .who{font-size:20px;font-weight:700;color:#cfc2c6}#hm .rs img,#hm .rs .q{width:122px;height:122px;border-radius:50%;object-fit:contain;background:#f4f1e6;border:5px solid var(--tc);margin:10px auto 0;display:block}
+#hm .rs .q{font-size:64px!important;line-height:114px;color:#16050a;font-weight:900;font-style:italic}
+#hm .rs .n{font-size:34px;line-height:.95;margin-top:12px;min-height:65px;display:grid;place-items:center}#hm .rs .o{font-size:24px;font-weight:700;color:#cfc2c6;margin-top:4px}#hm .rs .o b{font-size:46px;color:#fff;font-weight:900;font-style:italic;margin-left:8px}
+#hm .rs .p{display:grid;grid-template-columns:44px 1fr 34px;text-align:left;font-size:21px;font-weight:700;padding:7px 0 5px;border-top:1px solid #ffffff22;line-height:1.05}#hm .rs .p span{color:#b3a4a8}#hm .rs .p b{text-align:right}
+#hm .rs .go{position:absolute;left:22px;right:22px;bottom:22px;height:76px;display:grid;place-items:center;font-size:38px;font-weight:900;font-style:italic;background:#fff;color:#16050a}
+#hm .rs .go.on{background:#2bb673;color:#04150c}#hm .rs .go.w{background:transparent;border:2px solid #ffffff40;color:#cfc2c6;font-size:28px}
+#hm .rg{position:absolute;left:378px;top:92px;width:524px;bottom:32px}#hm .rg .g{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:122px;gap:8px;margin-top:12px}#hm .rg.lk .g{opacity:.45}
+#hm .rt{position:relative;background:rgba(11,5,8,.82);border:3px solid transparent;text-align:center;padding:7px 4px 0}#hm .rt img,#hm .rt .q{width:46px;height:46px;border-radius:50%;object-fit:contain;background:#f4f1e6;margin:0 auto;display:block}#hm .rt .q{font-size:28px!important;line-height:48px;color:#16050a;font-weight:900}
+#hm .rt .n{font-size:17px;font-weight:700;line-height:1;height:35px;display:grid;place-items:center;margin-top:4px}#hm .rt .v{font-size:18px;color:#cfc2c6;font-weight:700}
+#hm .rt.me{border-color:#fff}#hm .rt.op{border-color:#ffb02f}#hm .rt.me.op{border-color:#fff #ffb02f #ffb02f #fff}
+#hm .rt i{position:absolute;top:0;font-style:normal;font-size:15px;font-weight:700;padding:3px 6px 1px;display:none}#hm .rt.me i.a{display:block;left:0;background:#fff;color:#16050a}#hm .rt.op i.b{display:block;right:0;background:#ffb02f;color:#16050a}
+#hm .pgr{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:700}#hm .pgr span[data-a]{border:2px solid #ffffff55;height:52px;width:150px;display:grid;place-items:center;font-size:26px;font-weight:900;font-style:italic}`;
+const V1PG=16,v1List=()=>(STANDALONE?[]:['cards']).concat(schoolList());
+function v1Side(h,me){const rd=me?NETV.mr:NETV.or;
+ return `<div class="who">${me?'You':'Your friend'}</div>${hmLogo(h.s||h.n)}<div class="n it">${hmEsc(v1Nm(h))}</div><div class="o">OVR<b>${hmEsc(h.ov||'--')}</b></div><div style="margin-top:12px">${h.tp.map(p=>`<div class="p"><span>${hmEsc(p&&p.slot)}</span><div>${hmEsc(p&&p.n)}</div><b>${hmEsc(p&&p.o)}</b></div>`).join('')}</div>`
+ +(me?`<div class="go${rd?' on':''}" data-a="rmr">${rd?'Ready &#10003;':'Ready up'}</div>`:`<div class="go ${rd&&!v1Slow()?'on':'w'}">${v1Slow()?'Reconnecting...':rd?'Ready &#10003;':'Picking a team'}</div>`)}
+function v1Grid(){const L=v1List(),n=Math.max(1,Math.ceil(L.length/V1PG));if(NETV.pg==null)NETV.pg=Math.max(0,Math.floor(L.indexOf(NETV.me.pk)/V1PG));NETV.pg=(NETV.pg+n)%n;
+ const ct=CFG.cardTeam||SAMPLE_TEAM;
+ return `<div class="g">${L.slice(NETV.pg*V1PG,NETV.pg*V1PG+V1PG).map(k=>{const c=k==='cards',sc=c?ct.s:k,ov=c?'Your cards':'OVR '+Math.round(schOv(k));return `<div class="rt" data-a="rmp" data-v="${hmEsc(k)}"><i class="a">You</i><i class="b">Friend</i>${hmLogo(sc||ct.n)}<div class="n">${c?'My team':hmEsc(k)}</div><div class="v">${ov}</div></div>`}).join('')}</div>
+ <div class="pgr"><span data-a="rmg" data-v="-1">&#9664; Back</span><div>${NETV.pg+1} of ${n}</div><span data-a="rmg" data-v="1">More &#9654;</span></div>`}
+function v1Html(){return `<style>${RM_CSS}</style><div class="st"><div class="top"><span class="lg it"><b>Varsity</b><i style="background:#ffb02f;color:#16050a">Bowl</i></span><span id="rmh" style="margin-left:30px;font-size:24px;font-weight:700;letter-spacing:0"></span><span class="set" data-a="rml">Leave</span></div>
+ <div class="rs" id="rma" style="left:40px"></div><div class="rg" id="rmg">${v1Grid()}</div><div class="rs" id="rmb" style="right:40px"></div></div>`}
+/* only what changed is redrawn, so a tap is never lost when the friend's news arrives */
+function v1Upd(){const o=NETV.opp;if(SCR!=='v1room'||!o||!HM)return;const q=id=>HM.querySelector('#'+id);if(!q('rma'))return;
+ const put=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
+ [['rma',NETV.me,1],['rmb',o,0]].forEach(([id,h,me])=>{const e=q(id);put(e,v1Side(h,me));e.style.setProperty('--tc',lum(h.c1)<45?sh(h.c1,.35):h.c1)});
+ put(q('rmh'),NETV.mr&&!NETV.or?'Waiting for your friend to ready up':NETV.mr?'Starting...':NETV.or?'Your friend is ready':'Pick your team');
+ q('rmg').classList.toggle('lk',NETV.mr);
+ HM.querySelectorAll('.rt').forEach(e=>{e.classList.toggle('me',e.dataset.v===NETV.me.pk);e.classList.toggle('op',e.dataset.v!=='cards'&&e.dataset.v===o.pk)})}
+function v1Tap(k,v){if(!NETV.opp||NETV.on)return;if(k==='rmr')v1Ready();else if(k==='rml')v1Leave();
+ else if(k==='rmp'){if(!NETV.mr)v1Use(v)}   /* ready locks your pick: tap Ready again to change it */
+ else if(k==='rmg'){NETV.pg+=+v;HM.querySelector('#rmg').innerHTML=v1Grid();v1Upd()}}
 /* my drive is over: tell the friend where they get the ball, then wait */
 function vsHandoff(yl,why){
  if(G.over)return toFinal();
@@ -306,12 +365,12 @@ function bgV(){bgPlain()}
 function drawV1(){bgHero();rect(0,92,W,H-92,'rgba(0,0,0,.18)');teamBanner('ONLINE 1V1 / VS A FRIEND');
  const px=60,py=98,pw=360,ph=146;panel(px,py,pw,ph,'rgba(8,13,24,.94)');rect(px,py,pw,15,'#22314a');rect(px,py,pw,1,'#3a4d6e');rect(px,py+15,pw,1,'#000');rect(px,py+16,pw,1,'#f2c230');
  txt('PLAY A FRIEND',px+7,py+4,'#f2c230',1,'l');txt('TAKE TURNS ON OFFENSE',px+pw-7,py+4,'#7d8aa3',1,'r',true);
- tile(px+20,py+28,150,74,'#5fd38a',()=>{const c=String(Math.floor(1000+Math.random()*9000));SCR='v1host';vOpen('host',c)},[[PX.plus,'#fff7c8']],'CREATE GAME','GET A CODE');
+ tile(px+20,py+28,150,74,'#5fd38a',()=>{const c=String(Math.floor(1000+Math.random()*9000));NETV.note='';SCR='v1host';vOpen('host',c)},[[PX.plus,'#fff7c8']],'CREATE GAME','GET A CODE');
  tile(px+pw-170,py+28,150,74,'#5fb4ff',()=>{NETV.code='';NETV.err='';SCR='v1join'},[[PX.key,'#fff7c8']],'JOIN GAME','ENTER A CODE');
  btn(px+pw/2-50,py+116,100,16,'EDIT LINEUP',()=>luOpen('v1'),{c:'#3d4b3f',tc:'#e8f0e8'})}
 function drawV1Host(){bgV();btn(4,4,36,14,'BACK',()=>{vClose();SCR='v1'},{c:'#4a5a4c',tc:'#cfe8cf'});txt('CREATE GAME',W/2,8,'#f2c230',1,'c');
  txt('YOUR GAME CODE',W/2,50,'#9fb7a0',1,'c');txt(NETV.code,W/2,70,'#ffd23f',5,'c');
- if(NETV.st==='error')txt(NETV.err,W/2,130,'#ff8b5a',1,'c');else txt('WAITING FOR YOUR FRIEND'+'...'.slice(0,Math.floor(tNow*2)%4),W/2,130,'#cfe8cf',1,'c');
+ if(NETV.st==='error')txt(NETV.err,W/2,130,'#ff8b5a',1,'c');else{if(NETV.note)txt(NETV.note,W/2,114,'#ff8b5a',1,'c');txt('WAITING FOR YOUR FRIEND'+'...'.slice(0,Math.floor(tNow*2)%4),W/2,130,'#cfe8cf',1,'c')}
  txt('YOUR FRIEND TAPS 1V1, THEN JOIN GAME, AND ENTERS THE CODE',W/2,160,'#7f9a80',1,'c',true);
  btn(W/2-60,184,120,16,'COPY INVITE LINK',()=>{try{const u=new URL(location.protocol==='capacitor:'?'https://varsityfantasy.com/tools/gridiron/varsity-bowl.html':location.href);u.search='';u.hash='';u.searchParams.set('room',NETV.code);if(LOCALNET)u.searchParams.set('local','1');navigator.clipboard.writeText(u.toString())}catch(_){}},{c:'#4a5a4c',tc:'#cfe8cf'})}
 function drawV1Join(){bgV();btn(4,4,36,14,'BACK',()=>{vClose();SCR='v1'},{c:'#4a5a4c',tc:'#cfe8cf'});txt('JOIN GAME',W/2,8,'#f2c230',1,'c');

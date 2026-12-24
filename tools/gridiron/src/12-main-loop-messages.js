@@ -243,14 +243,14 @@ function viPreview(){const el=VI.el;if(!el||!GI||!GI.vid||GI.ph!=='intro')return
   viAn(q('vi-vs'),[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'scale(1)'}],{duration:260});viAn(q('vi-wk'),[{opacity:0},{opacity:1}],{duration:300});
   [q('vi-ca'),q('vi-ch')].forEach((c,i)=>viAn(c,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.08)',offset:.7},{opacity:1,transform:'scale(1)'}],{duration:380,delay:100+i*50}));
   [...q('vi-cda').children,...q('vi-cdh').children].forEach((c,i)=>viAn(c,[{opacity:0,transform:'translateY(46px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,delay:220+(i%3)*70+(i>2?40:0)}));
-  setTimeout(()=>{if(!VI.el||!GI||!GI.vid)return;q('vi-tap').classList.add('on');GI.ph='ready';vsGo()},900)},280)}
+  setTimeout(()=>{if(!VI.el||!GI||!GI.vid)return;q('vi-tap').classList.add('on');GI.ph='ready';vsGo();if(vsRdy())setTimeout(()=>{if(VI.el===el&&GI&&GI.ph==='ready')vsReady()},1800)},900)},280)}
 function viTap(){if(!GI||!GI.vid)return;if(GI.ph==='intro')viPreview();else if(GI.ph==='ready'){if(vsRdy())vsReady();else GI=null}}
-/* owner Dec 15: 1v1 starts only when both players have tapped "Tap to play" (each side's ready rides on every 1 s ping, so a lost message can't strand anyone) */
+/* owner Dec 24: both players ready up in the 1v1 lobby, so the matchup screen needs no tap: it goes on by itself once both have reached it (each side's ready rides on every 1 s ping, so a lost message can't strand anyone) */
 const vsRdy=()=>!!(NETV.rdy&&G&&G.vs);
 function vsReady(){const r=NETV.rdy;if(!r.me){r.me=1;vTx({k:'rdy'})}vsGo()}
 function vsGo(){const r=NETV.rdy;if(!r||!GI||!GI.vid)return;const el=VI.el,t=el&&el.q&&el.q('vi-tap'),on=String((NETV.opp&&NETV.opp.n)||'Your friend').toUpperCase();
  if(r.me&&(r.opp||(G&&G.vs&&G.vs.gone))){GI=null;return}
- if(t&&GI.ph==='ready')t.textContent=r.me?'Waiting for '+on:r.opp?on+' is ready: tap to play':'Tap to play'}
+ if(t&&GI.ph==='ready')t.textContent=r.me?'Waiting for '+on:'Get ready'}
 addEventListener('pointerdown',e=>{if(GI){if(GI.vid)viTap();else GI=null;e.stopImmediatePropagation();e.preventDefault()}},true);
 addEventListener('keydown',e=>{if(GI){if(GI.vid)viTap();else GI=null;e.stopImmediatePropagation();e.preventDefault()}},true);
 function viTick(dt){const v=VI.v,el=VI.el;GI.t+=dt;if(!el){GI=null;return}
@@ -263,7 +263,7 @@ try{viPrep()}catch(_){}
 /* owner Dec 14: the Higgsfield video is the only intro (the old drawn one is gone): a new game (not practice or online) opens with it once it has loaded; off with reduced motion */
 function giStart(){if(!G||G.prac||G.vs)return;try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(_){}
  if(viRdy())viStart()}
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow=now/1000;if(SCR!=='home'&&SCR!=='title')homeHide();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tNow=now/1000;if(SCR!=='home'&&SCR!=='title'&&SCR!=='v1room')homeHide();
  try{if(GI&&G&&!paused){try{viTick(dt)}catch(e){console.error(e);GI=null}}else{if(VI.el&&!GI)viEnd();const sl=G&&G.phase==='play'&&G.slow?G.slow:1;update(dt*sl);if(!paused)jbStep(dt);draw()}}catch(err){console.error(err);try{g.fillStyle='#f66';g.fillRect(0,0,4,4)}catch(_){}}
  requestAnimationFrame(frame)}
 function stepDef2(dt){/* after the whistle, nobody moves */ if(P)P.all.forEach(p=>{p.vx*=.7;p.vy*=.7})}
@@ -286,7 +286,7 @@ addEventListener('message',e=>{const d=e.data;if(!d||!d.vb)return;
  if(d.vb==='init'){ADMIN=!!d.admin;try{vbFix(d.who)}catch(_){}if(d.team)CFG.cardTeam=d.team;if(d.school)CFG.cardSchool=d.school;if(Array.isArray(d.pool)&&d.pool.length){CFG.pool=d.pool.filter(x=>x&&x.slot&&x.n).map(x=>({slot:x.slot,n:x.n,o:+x.o||55,g:+x.g||0,s:x.s||{},sc:x.sc||'',key:x.key,sp:x.sp,r:x.r}));CFG.real=true;
    if(!CFG.chosen)CFG.mode='cards'}
   if(!VBD&&d.opps&&d.opps.length)CFG.opps=d.opps;
-  applyTeam()}});
+  applyTeam();if(NETV.id&&!NETV.on)v1Me()}});
 addEventListener('resize',layout);layout();
 try{parent.postMessage({vb:'ready'},'*')}catch(_){}
 const q=new URLSearchParams(location.search);if(q.get('demo')==='1'){}

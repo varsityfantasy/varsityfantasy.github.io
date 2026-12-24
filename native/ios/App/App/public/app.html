@@ -5782,7 +5782,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
   addEventListener('load',function(){LATER.forEach(function(f){later(f).then(function(t){if(t)use(f,read(t,f))}).catch(function(){})});setTimeout(check,500)});
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1270 · Dec 24';</script>
+<script>const APP_BUILD='v1271 · Dec 24';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
@@ -6633,9 +6633,10 @@ async function phSave(f){let d;try{d=await photoCrop(f)}catch(e){if(e!=='cancel'
   say('Saving your photo…');
   try{await upsert('profiles/'+ME.uid,{photo:d})}catch(_){say('Could not save the photo. Try again.');return}
   if(ME.admin){S.profiles[ME.uid]=Object.assign({},myProfile(),{photo:d});_vrRev=-1}else SAFE.pending=true;phClose();
-  say(ME.admin?'Photo saved.':mpFind(myProfile())?'Photo sent. It shows once it is approved.':'Photo sent for review. Fix your name and school in Edit profile to get the blue check.');render(true)}
+  say(ME.admin?'Photo saved.':mpFind(myProfile())?'Photo sent. It shows once it is approved.':'Photo sent for review. Fix your name and school in Edit profile to get the blue check.');render(true);
+  if(window._wrAfterPh){window._wrAfterPh=0;wrOpen()}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ph]');if(!b)return;
-  if(b.dataset.ph==='no'){phClose();return}
+  if(b.dataset.ph==='no'){window._wrAfterPh=0;phClose();return}
   let i=$('#ph-file');if(!i){i=document.createElement('input');i.type='file';i.id='ph-file';i.accept='image/*';i.hidden=true;i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';if(f)phSave(f)});document.body.appendChild(i)}i.click()});
 /*@file js/04-landing-tutorial-state.js*/
 /* v359 (owner): a player's main sport is where the app opens. Once per visit (tab session): if you open the other sport's page,
@@ -12293,7 +12294,7 @@ function wrIx(){
   _wrRev=_rev;return _wrX={by,ok,n,win};
 }
 function wrBonus(u){try{const x=wrIx();return(wrRec(u).s?WR_SHARE:0)+(x.ok[u]?WR_GIFT:0)+WR_GIFT*(x.n[u]||0)}catch(_){return 0}}
-/* Eligible = live account, football player profile, claimed (plFind: the profile matches a box-score player of his own section) and has a 2026 game line (owner, Dec 21: claimed is enough, no photo needed).
+/* Eligible = live account, football player profile, claimed (plFind: the profile matches a box-score player of his own section) has a 2026 game line and has added a profile photo (owner, Dec 24). A photo still waiting for approval counts, and shows on his own card only.
    Everyone else in the football app still sees the banner and the pack, locked; the pack's button opens profile setup (openGate) to claim.
    A player outside San Diego can only be matched once his section's file is loaded (up to 1 MB), so the banner never loads it: until then the state is 'wait', and opening the pack loads it. */
 /* Owner (Dec 21): Ari Borkar's admin account opens Wrapped with no claim needed (his own card if his profile matches a player, else the Zed Hornby sample). Only that account: server admin flag + his name or email. */
@@ -12301,7 +12302,16 @@ function wrAri(){try{if(ME.mode!=='live'||!ME.uid||!ME.admin||FG_SPORT!=='fb')re
   if(!/ari\s*borkar/i.test(p.name||'')&&!/borkar/i.test(ME.email||''))return null;
   const own=p.role==='player'&&wrSides(p);if(own)return {ok:true,p};const z={role:'player',sport:'fb',sec:HOME_SEC,name:'Zed Hornby',school:"Bishop's"};return wrSides(z)?{ok:true,p:z}:null}catch(_){return null}}
 /* {ok, p} or {ok:false, why}: 'wait' (section not loaded yet), 'maybe' (San Diego: not in stats.js, the section file is checked when he opens the pack), 'load' (it could not be loaded), 'claim', 'stats' (claimed, no game line this season), 'fan' */
-function wrElig(){
+/* his own photo: the one waiting for approval (newest), else the approved one */
+let _wrPh={u:'',d:''};
+const wrPhoto=()=>{const d=_wrPh.u===ME.uid&&_wrPh.d||(myProfile()||{}).photo;return photoOk(d)?d:''};
+async function wrPend(){const u=ME.uid;if(ME.mode!=='live'||!u||!SB)return;try{const r=await SB.from('photo_queue').select('photo').eq('uid',u);if(!r.error)_wrPh={u,d:r.data[0]&&r.data[0].photo||''}}catch(_){}}
+/* the photo rule sits on top of the claim rules. The admin preview (wrAri) is exempt */
+function wrElig(){const e=wrWho();if(!e.ok||wrAri())return e;const d=wrPhoto();return d?{ok:true,p:Object.assign({},e.p,{photo:d})}:{ok:false,why:'photo',p:e.p}}
+function wrPhotoAsk(){phClose();const o=document.createElement('div');o.id='phk';o.className='tut';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','phk-t');
+  o.innerHTML='<div class="gcard phk"><h2 id="phk-t">Add your photo</h2><p class="muted">Wrapped opens once your profile has a photo of you.</p><div class="btns"><button type="button" class="btn" data-ph="pick">Choose a photo</button><button type="button" class="btn ghost" data-ph="no">Not now</button></div></div>';
+  window._wrAfterPh=1;document.body.style.overflow='hidden';document.body.appendChild(o)}
+function wrWho(){
   try{const a=wrAri();if(a)return a;const p=myProfile();if(ME.mode!=='live'||!ME.uid||FG_SPORT!=='fb')return {ok:false,why:'claim'};if(!p)return {ok:false,why:'claim'};if(p.role!=='player')return {ok:false,why:p.role==='fan'?'fan':'claim'};if((p.sport||'fb')!=='fb')return {ok:false,why:'claim'};
     const sc=prSec(p);if(sc!==HOME_SEC&&!SECP[sc])return {ok:false,why:SBR.err['wk:'+sc]||SBR.err.idx||(SBR.idx&&SBR.idx.sections&&_wrIdx&&!SECTIONS[sc])?'load':'wait',p};
     if(sc!==HOME_SEC&&SECP[sc].tot)return {ok:false,why:'load',p};
@@ -12317,11 +12327,11 @@ const wrOn=()=>wrElig().ok;
 const wrLockOn=()=>{try{return ME.mode==='live'&&!!ME.uid&&FG_SPORT==='fb'}catch(_){return false}};
 /* Owner (Dec 21): one big Wrapped banner at the top of every screen in the football app (replaces the small Me-tab card). */
 function wrBanner(){if(!cfgOn('wrapped'))return '';
-  const e=wrElig(),ok=e.ok||e.why==='wait'||e.why==='load';if(!ok&&!wrLockOn())return '';
+  const e=wrElig(),ok=e.ok||(e.why==='wait'||e.why==='load')&&!!wrPhoto();if(!ok&&!wrLockOn())return '';
   return `<button type="button" class="wrt${ok?'':' wrt-lk'}" data-act="wrOpen" aria-label="${ok?'Open your 2026 Wrapped':'Your 2026 Wrapped: claim your player profile to open it'}">`+
     `<span class="wrt-beam" aria-hidden="true"></span><span class="wrt-pk" aria-hidden="true"><i></i><b>W</b><i></i></span>`+
     `<span class="wrt-t"><span class="wrt-k">2026 season</span><b class="wrt-h">Wrapped</b>`+
-    `<small>${esc(ok?cfgTxt('wrapped_line','Your season is in the pack. Tear it open.'):cfgTxt('wrapped_locked_line','Your season pack is here. Claim your player profile to open it.'))}</small></span>`+
+    `<small>${esc(ok?cfgTxt('wrapped_line','Your season is in the pack. Tear it open.'):cfgTxt('wrapped_locked_line',e.why==='photo'||e.why==='wait'||e.why==='load'?'Add your profile photo to open your season pack.':'Your season pack is here. Claim your player profile to open it.'))}</small></span>`+
     `<span class="wrt-go">${ok?'Open':'See it'}</span></button>`;
 }
 function wrTop(){try{let el=document.getElementById('wrTop');const h=wrBanner();
@@ -12348,6 +12358,7 @@ async function wrReady(again){
   const F=_wrF,still=()=>_wrF===F;
   if(_wrCd){const by=wrIx().by[_wrCd],p=by&&S.profiles&&S.profiles[by];if(p)await wrLoad(p,again);if(!still())return;   /* a gift shows the SENDER's card */
     const d=p&&wrData(p);wrPlayer({p:d||null,gift:1});if(!d)return;let f=null;try{f=await wrFull(p)}catch(_){}if(f&&still())wrPlayer({p:f,gift:1});return}
+  await wrPend();if(!still())return;
   let e=wrElig();if(!e.ok&&e.p&&(e.why==='wait'||e.why==='maybe'||(again&&e.why==='load'))){await wrLoad(e.p,again);if(!still())return;e=wrElig();if(!e.ok&&(e.why==='wait'||e.why==='maybe'))e.why='load'}
   if(!e.ok){_wrLk=true;const p=myProfile();wrPlayer({lock:true,why:e.why,p:p&&p.name&&p.school?{name:p.name,school:p.school,num:'',pos:p.pos||'',posGroup:p.pos||'ATH',cards:[],story:{},logo:wrLogoUrl(prSec(p),p.school)}:null});return}
   _wrLk=false;const b=wrData(e.p);if(!b){wrPlayer({lock:true,why:'stats'});return}
@@ -12367,11 +12378,11 @@ window.addEventListener('message',async e=>{
   try{
     if(d.wr==='close'){wrClose();return}
     if(d.wr==='ready'){await wrReady(!!d.retry);return}
-    if(d.wr==='unlock'){wrClose();try{openGate()}catch(_){}return}
+    if(d.wr==='unlock'){const ph=wrElig().why==='photo';wrClose();try{ph?wrPhotoAsk():openGate()}catch(_){}return}
     if(ME.mode!=='live'){if(d.wr==='claim')wrSend({claim:'login'});else say('Sign in to use this.');return}
     if(d.wr==='opened'){   /* his own pack was torn open (not a gift, not view-as): the admin page counts these */
       if(!_wrCd&&!VA&&S.loaded.picks&&wrOn()){const w=wrRec(ME.uid);wrPut({o:w.o||NOW(),n:(+w.n||0)+1}).catch(()=>{})}return}
-    if((d.wr==='share'||d.wr==='gift'||d.wr==='save')&&!wrOn()){say('Claim your player profile to unlock Wrapped.');return}
+    if((d.wr==='share'||d.wr==='gift'||d.wr==='save')&&!wrOn()){say('Claim your profile and add your photo to unlock Wrapped.');return}
     if(d.wr==='save'){if(!(d.blob instanceof Blob)){say('That picture did not work. Try again.');return}cardPreview(d.blob,d.name||'varsity-wrapped.png','Varsity Wrapped card');return}
     if(d.wr==='share'){const url=wrSite(),file=wrFile(d.blob instanceof Blob?d.blob:null),ok=await wrShareOut({title:(wrMe()||'My')+' 2026 Wrapped',text:wrText(url)},file);
       if(ok===false)return;

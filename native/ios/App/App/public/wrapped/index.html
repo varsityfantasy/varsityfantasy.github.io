@@ -2024,7 +2024,7 @@ uiVals() {
   out.sheetOpen = !!sheet; out.sheetShare = sheet === 'share'; out.sheetGift = sheet === 'gift';
   const lk = !!this._lock;
   out.hint1Style = lk ? 'display: none;' : '';
-  const LK = { load: ['YOUR STATS DID NOT LOAD', 'TRY AGAIN'], stats: ['NO 2026 GAME STATS FOR YOU YET', 'CHECK MY PROFILE'], fan: ['WRAPPED IS FOR PLAYERS', 'I AM A PLAYER'] }[this._why] || ['CLAIM YOUR PROFILE TO UNLOCK', 'CLAIM MY PROFILE'];
+  const LK = { load: ['YOUR STATS DID NOT LOAD', 'TRY AGAIN'], stats: ['NO 2026 GAME STATS FOR YOU YET', 'CHECK MY PROFILE'], fan: ['WRAPPED IS FOR PLAYERS', 'I AM A PLAYER'], photo: ['ADD YOUR PHOTO TO UNLOCK', 'ADD MY PHOTO'] }[this._why] || ['CLAIM YOUR PROFILE TO UNLOCK', 'CLAIM MY PROFILE'];
   out.lockBtn = LK[1];
   out.hint2 = lk ? LK[0] : (this._app ? 'YOUR 2026 SEASON IS INSIDE' : 'CLAIM YOUR PROFILE TO UNLOCK');
   out.hint2Style = lk ? 'font-size: 15px; font-weight: 700; letter-spacing: 0.22em; color: #E9D49A;' : '';

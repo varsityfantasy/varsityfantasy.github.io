@@ -13,7 +13,7 @@ Post it in App Store Connect after the new build is uploaded. Fill in the bracke
 > - removed token wagers from the iPhone app
 > - made ads non-personalized everywhere
 > - made our two sideways games fill the iPhone screen
-> - added [only if you saw it work on a real iPhone: the iPhone share sheet]
+> - added [name only what you saw work on a real iPhone: iPhone notifications, the iPhone share sheet]
 >
 > A demo login is in the App Review notes. If the app still looks similar to another one, please tell us which app or which part, so we can fix the right thing. We'd be glad to answer questions or set up a call.
 
@@ -30,6 +30,6 @@ Post it in App Store Connect after the new build is uploaded. Fill in the bracke
 | Ads non-personalized | Checked in the code. Not tested with a live ad |
 | Sideways games fill the screen | Size and position tested. Not tested on an iPhone |
 | Share sheet | Built, not confirmed. Name it only if you saw it work |
-| Notifications | Off in build 7, because the Apple push key is not set up. Don't mention them |
+| Notifications | On in build 8, once the Apple push key is in. Tested in simulated pages only. Name them only if one arrived on your iPhone |
 
 **Cut from the first draft:** "native features confirmed working", because none has been confirmed yet.

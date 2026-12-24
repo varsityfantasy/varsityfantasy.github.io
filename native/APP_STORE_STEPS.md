@@ -9,7 +9,7 @@ To keep one folder on your Mac current, run `sh native/ios/keep-updated.sh` in i
 
 ## 2. Check these in Xcode
 1. **App** (blue icon) > **Signing & Capabilities**: choose your Team. Bundle Identifier is `com.varsityfantasy.app`. Push Notifications should be listed.
-2. **General**: Version `2.0`, Build `7`. The last upload was build 2; every upload needs a higher number.
+2. **General**: Version `2.0`, Build `8`. The last upload was build 2; every upload needs a higher number.
 3. iPhone only, portrait only. iPads run it in an iPhone-size window, which is how Apple looked at it last time.
 
 ## 3. Test on a real iPhone before you archive
@@ -19,7 +19,7 @@ Plug in the phone, press Run, and use two accounts that are yours (not other peo
 - Add a profile photo, then approve it in the admin page.
 - Play > Varsity Bowl, and in basketball Play > Hoops Battle: both should fill the screen when you turn the phone, and touches should land where you tap.
 - "Watch a sponsor": close the ad early. You should see one message and no second ad. No tracking question should appear anywhere.
-- Alerts are off in build 7, because the Apple push key isn't set up. No alert button should show. To turn them on later: `tools/push/README.md`, then `APP_PUSH=true` and a new build.
+- Alerts are on in build 8. Don't upload it until the Apple key check says `ok` (`tools/push/README.md`, "Is the Apple key in?"). Turn alerts on in Settings > Notification settings, lock the phone, then have your second account send you a trade offer in a league you share: the alert should arrive within a minute or two, unless quiet hours are on (9 PM to 8 AM unless you changed them). A phone that ran build 7 won't be asked on its own, so use Settings there.
 - Share a card or an invite.
 - In the iPad simulator, open each of the five tabs once.
 
@@ -33,7 +33,7 @@ Top bar: **Any iOS Device (arm64)**. **Product > Archive**, then **Distribute Ap
 - App Privacy: email, name, user ID, device ID, photos, gameplay content, other user content, product interaction, crash data and performance data, plus what Google's ads collect. Not used for tracking.
 - App Review notes and demo login: `docs/appstore/review-notes.md`. Put the login only in App Store Connect, never in this repo (it is public).
 - Reply to the 4.3(a) rejection: `docs/appstore/apple-reply.md`.
-- Choose build 7, then **Submit for Review**.
+- Choose build 8, then **Submit for Review**.
 
 ## What updates by itself and what needs a new build
 Scores, stats, overalls and other data refresh in the app as JSON. Any change to screens or code needs a new build: the app never downloads code. After a push to `main`, `.github/workflows/ios_app_files.yml` recopies the app into the Xcode project. By hand: `cd native && sh build-www.sh && cp -r www/. ios/App/App/public/`. Then raise the Build number.

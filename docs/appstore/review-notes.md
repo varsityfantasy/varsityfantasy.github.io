@@ -20,6 +20,8 @@ Paste into App Store Connect > App Review Information. Put the demo login only t
 >
 > **Tokens.** Tokens are earned by playing. They can't be bought, sold or cashed out. Card packs cost tokens, and the chances are shown before you open one. The iPhone app has no token wagers. Our website has an optional token wager feature, also with no cash value, which is not in this app.
 >
+> **Notifications.** Optional, and off until the person allows them. The app explains them first, then iOS asks. Settings > Notification settings has a switch for each kind, quiet hours and an off button. Everything works without them.
+>
 > **Ads.** Google AdMob, non-personalized only. The app doesn't track, so it doesn't show the tracking question.
 >
 > **Live data (2.5.2).** Scores, schedules, player stats and overalls refresh from our server as JSON data. All code and features are in this build. The app does not download or run code.
@@ -27,4 +29,4 @@ Paste into App Store Connect > App Review Information. Put the demo login only t
 ## Before you paste
 - Make the demo account yourself, finish its setup, and leave it signed out. Don't use a real player's account.
 - Try the login on a phone that has never had the app.
-- Build 7 has no notifications (no Apple push key yet), so the notes don't mention them.
+- The Notifications paragraph is for build 8. Keep it only if an alert arrived on your own iPhone. If you send in build 7 instead, delete it, because that build has no notifications.

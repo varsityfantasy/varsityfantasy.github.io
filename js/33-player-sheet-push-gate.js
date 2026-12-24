@@ -41,7 +41,7 @@ const NT_KINDS=[
    v720 (Nov 26) turned them off because the old GitHub sender failed every 5 minutes (its secrets were never added) and emailed the owner.
    Dec 2026: back, for league events only (draft clock, trades, waiver results, matchup final, empty lineup spot), sent by the Supabase edge function
    tools/functions/push-send (setup: tools/push/README.md). PUSH_OFF=true switches everything off again and unsubscribes phones once. */
-const APP_PUSH=false;   /* App Store app: false hides every phone-alert button in that build (use it when the Apple key isn't on the server yet). The website is not affected */
+const APP_PUSH=true;   /* App Store app: false hides every phone-alert button in that build (use it when the Apple key isn't on the server yet). The website is not affected */
 const PUSH_OFF=IN_APP&&!APP_PUSH;   /* Dec 9 2026: push is live (push-send + push-scan on Supabase, keys in push_cfg) */
 /* App Store app: our VarsityNative plugin gets Apple's push token (null on the website and in app builds without the plugin). There 'vs-push' is 'on' once allowed. */
 const natPush=()=>{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.VarsityNative)||null};

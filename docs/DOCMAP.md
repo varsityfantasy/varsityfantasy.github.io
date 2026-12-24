@@ -54,7 +54,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-277 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+278 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v1255 (L410), v1212 (L383), v1166 (L355), v1122 (L323), v1021 (L232), v924 (L85), v923 (L84), v911 (L58)
 - **Bowl run game:** v1205 (L381), v1166 (L355), v1110 (L313), v1028 (L238), v1017 (L228), v1006 (L217), v1004 (L215), v997 (L208)
@@ -74,12 +74,12 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Schedules:** v992 (L203), v991 (L202), v990 (L201), v927 (L88), v918 (L78)
 - **Logos & schools:** v1250 (L403), v1214 (L385), v1193 (L370), v1191 (L368), v1186 (L362), v1185 (L361), v1160 (L354), v1145 (L346)
 - **Accounts/Supabase:** v1256 (L411), v1255 (L409), v1254 (L408), v1250 (L403), v1248 (L401), v1236 (L394), v1233 (L391), v1232 (L390)
-- **Notifications:** v1235 (L393), v1021 (L232)
-- **iOS/OTA:** v1259 (L414), v1254 (L408), v1248 (L401), v1238 (L396), v1235 (L393), v963 (L139)
+- **Notifications:** v1262 (L416), v1235 (L393), v1021 (L232)
+- **iOS/OTA:** v1262 (L416), v1259 (L414), v1254 (L408), v1248 (L401), v1238 (L396), v1235 (L393), v963 (L139)
 - **Performance:** v1072 (L276), v1002 (L213), v1001 (L212), v997 (L208), v912 (L65)
 - **Service worker/PWA:** v1004 (L215), v1003 (L214), v979 (L167), v965 (L141), v947 (L112)
 
-Latest 10 notes: v1261 (L415), v1259 (L414), v1258 (L413), v1257 (L412), v1256 (L411), v1255 (L410), v1255 (L409), v1254 (L408), v1253 (L407), v1252 (L406)
+Latest 10 notes: v1262 (L416), v1261 (L415), v1259 (L414), v1258 (L413), v1257 (L412), v1256 (L411), v1255 (L410), v1255 (L409), v1254 (L408), v1253 (L407)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

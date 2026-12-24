@@ -418,3 +418,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1268: admin page: new Verified & Wrapped section (blue-check accounts, who opened/shared Wrapped); Wrapped pack tears are now recorded (picks wr.o, wr.n)
 - v1269: Wrapped: the pack shows the player's profile photo (gold ring) when he has one
 - v1270: Wrapped: photo taken back off the pack (it belongs on the end card, which already shows it)
+- v1271: Wrapped: needs a profile photo to open (a photo waiting for approval counts, shown on his own card)

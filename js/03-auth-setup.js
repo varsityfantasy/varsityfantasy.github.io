@@ -403,7 +403,8 @@ async function phSave(f){let d;try{d=await photoCrop(f)}catch(e){if(e!=='cancel'
   say('Saving your photo…');
   try{await upsert('profiles/'+ME.uid,{photo:d})}catch(_){say('Could not save the photo. Try again.');return}
   if(ME.admin){S.profiles[ME.uid]=Object.assign({},myProfile(),{photo:d});_vrRev=-1}else SAFE.pending=true;phClose();
-  say(ME.admin?'Photo saved.':mpFind(myProfile())?'Photo sent. It shows once it is approved.':'Photo sent for review. Fix your name and school in Edit profile to get the blue check.');render(true)}
+  say(ME.admin?'Photo saved.':mpFind(myProfile())?'Photo sent. It shows once it is approved.':'Photo sent for review. Fix your name and school in Edit profile to get the blue check.');render(true);
+  if(window._wrAfterPh){window._wrAfterPh=0;wrOpen()}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ph]');if(!b)return;
-  if(b.dataset.ph==='no'){phClose();return}
+  if(b.dataset.ph==='no'){window._wrAfterPh=0;phClose();return}
   let i=$('#ph-file');if(!i){i=document.createElement('input');i.type='file';i.id='ph-file';i.accept='image/*';i.hidden=true;i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';if(f)phSave(f)});document.body.appendChild(i)}i.click()});

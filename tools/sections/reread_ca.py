@@ -7,7 +7,8 @@ import argparse, json, os, shutil, sys
 from types import SimpleNamespace
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE)
 import players as PL
-ap = argparse.ArgumentParser(); ap.add_argument('--delay', type=float, default=1.5); ap.add_argument('--workers', type=int, default=3); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--delay', type=float, default=1.5); ap.add_argument('--workers', type=int, default=3)
+ap.add_argument('--resume', action='store_true', help='carry on a run that stopped part-way (keeps its done list and what it has read)'); a = ap.parse_args()
 W = os.path.expanduser('~/.varsity-cache/states/CA'); S, P = os.path.join(W, 'sections'), os.path.join(W, 'players')
 idx = json.load(open(os.path.join(ROOT, 'data', 'sections', 'index.json')))['sections']
 ca = [k for k, v in idx.items() if isinstance(v, dict) and v.get('state') in (None, 'CA')]
@@ -19,15 +20,17 @@ for sid in ca:
         if not u.get('fb') and (u.get('bb') or '').endswith('/basketball/'):
             sc['urls'] = dict(u, fb=u['bb'][:-len('basketball/')] + 'football/')
     json.dump(d, open(f + '.tmp', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); os.replace(f + '.tmp', f)
-import coaches
-coaches.run(ca, delay=a.delay)
+resume = a.resume and os.path.exists(os.path.join(P, 'fb.done.json'))
+if not resume:
+    import coaches
+    coaches.run(ca, delay=a.delay)
 shutil.rmtree(S, ignore_errors=True); os.makedirs(S); os.makedirs(P, exist_ok=True)
 for sid in ca:
     shutil.copy(os.path.join(ROOT, 'data', 'sections', sid + '.json'), S)
     pub = os.path.join(ROOT, 'data', 'players', sid + '.fb.json')
-    if os.path.exists(pub):
+    if os.path.exists(pub) and not (resume and os.path.exists(os.path.join(P, sid + '.fb.json'))):
         shutil.copy(pub, P)
-json.dump({'fmt': PL.FMT, 'games': []}, open(os.path.join(P, 'fb.done.json'), 'w'))
+if not resume: json.dump({'fmt': PL.FMT, 'games': []}, open(os.path.join(P, 'fb.done.json'), 'w'))
 rc = PL.run(SimpleNamespace(sport='fb', data=S, out=P, delay=a.delay, workers=a.workers, max_games=0, max_minutes=0, crawler=False))
 if rc == 0:
     for sid in ca:

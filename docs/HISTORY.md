@@ -416,3 +416,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1264: Daily scores run Dec 23: 8 new basketball player lines from the collector (bb_2627_box.txt); no new final scores found
 - v1267: Bowl 1v1 lobby: both players pick a team live, see each other's pick and ready up, then the game starts by itself; Wrapped slides stay up longer (about 9-11 s each)
 - v1268: admin page: new Verified & Wrapped section (blue-check accounts, who opened/shared Wrapped); Wrapped pack tears are now recorded (picks wr.o, wr.n)
+- v1269: Wrapped: the pack shows the player's profile photo (gold ring) when he has one

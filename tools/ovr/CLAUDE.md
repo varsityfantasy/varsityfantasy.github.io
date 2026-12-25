@@ -1,6 +1,7 @@
 # Overalls (OVR): owner rules
 
 - OVERALL STANDARD (owner, Dec 5, v933): every football section's overalls come from `tools/ovr/update_ovr.py` with 65% position key stats per game / 25% fantasy ppg / 10% fantasy season total (all within position, then ranked section-wide); opponent strength 90% vs section average + 10% vs the player's own team; QB +3, DB +3.0 flat (equal points, not a percent).
+- Mid-season ids (owner, Dec 25): a player id first seen mid-season starts at his target rating, never at 62 with the 3.5 weekly cap.
 - 99s (owner, Dec 6): only if earned (the standard's score rounds to 99) with 6+ games, at most 1 per 500 players per section in football and 1 per 375 in basketball (Dec 8), rounded UP (200 -> 1, 501 -> 2, 4,000 -> 8; v961; a max, never a quota). Every state's sections use this engine (basketball: `update_ovr_bb.py`).
 - Also Dec 6: no overall for 6/8/9-man football (MaxPreps league labels); basketball games before Nov 1 do not count; listed roster positions win, otherwise an estimate from dominant stats shown with a quiet 'est.'; fake/duplicate rows skipped (`tools/ovr/clean.py`). Do not change without asking.
 - `ovr.js` holds `window.OVR_ALL` (each value `[OVR, 4 percentiles]` since v439). Football (v788): `update_ovr.py` (never copy make_ovr.py football output over it). Basketball (v789): `update_ovr_bb.py`.

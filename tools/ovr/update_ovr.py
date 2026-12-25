@@ -223,8 +223,9 @@ def section(sec):
     # owner Dec 12: a player whose only games come after his team's lock week (e.g. a Week 13 playoff line after the schedule ended) still gets an overall, from the latest week
     late = [p['key'] for p in P if p['key'] not in target and p['g']]
     if late:
-        if latest not in runs: runs[latest] = run(latest)
-        target.update({k: runs[latest][k] for k in late if k in runs[latest]})
+        lw = max([latest] + [g['w'] for p in P if p['key'] in set(late) for g in p['g']])   # Dec 25: a game newer than the last scored week (its score is not in yet) counts too
+        if lw not in runs: runs[lw] = run(lw)
+        target.update({k: runs[lw][k] for k in late if k in runs[lw]})
         print(sec, 'games only after the lock week, rated at the latest week:', sum(k in target for k in late), flush=True)
     return d, target, cut, {s: end[s] for s in end}, {p['key']: locked.get(p['school'], False) for p in P}, latest
 js = open('ovr.js').read(); OVR = json.loads(js[js.index('OVR_ALL=') + 8:js.rindex(';')])
@@ -247,7 +248,10 @@ for sec in ['san-diego'] + sorted(s for s in secg if s != 'san-diego'):
         val, st = {}, {}
         for k, (t, pc, raw, _q) in tg.items():
             if REBASE: val[k] = float(t); st[k] = [round(float(t), 2), round(float(t), 2), lock[k], SEASON]; continue   # one-time reset to the quota scale
-            q = prevP.get(k)   # [base before this week, value, locked, season, (1 = base is the old live number from the first run)]
+            q = prevP.get(k)
+            if q and len(q) == 4 and q[0] == NEW and q[3] == SEASON: q = None   # Dec 25: first seen mid-season and held within 3.5 of 62: start over at his target
+            if old and not q and any(x[3] == SEASON for x in prevP.values()): val[k] = float(t); st[k] = [round(float(t), 2), round(float(t), 2), lock[k], SEASON]; continue   # Dec 25: a player id first seen mid-season starts at his target, like a new section
+            # [base before this week, value, locked, season, (1 = base is the old live number from the first run)]
             flag = []
             if not old:
                 base = (live.get(k) or None) if sec == 'san-diego' else None   # owner Dec 6: a new section starts at its target (its live number was the app's old formula)

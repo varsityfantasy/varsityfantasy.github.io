@@ -3,9 +3,9 @@
 Prep so you can skip the research and library scanning. Branch only: take what helps, don't merge this file into main.
 
 ## 1. The main cause: every sprint is a jog in fast forward
-I measured 1,409 of the 2,548 CMU recordings, including every one labelled as a run or jog. The fastest clean run is **127_08 at 4.9 m/s (11 mph)**. 78_12 is 4.5 to 4.6 m/s.
+I measured 1,409 of the 2,548 CMU recordings, including all but one of those labelled run or jog. The fastest clean run is **127_08 at 4.9 m/s (11 mph)**. 78_12 is 4.5 to 4.6 m/s.
 - 141 and 143 really are 60 frames a second, not 120. Read at 120, a man in the air falls at about -45 m/s². Read at 60 it is about -11, close to gravity. So **143_01 is 3.1 m/s, not 6 to 7**, and 141_01 is 3.0.
-- **139 looks like 60 too** (5.4 steps a second at 4.7 m/s is not human). Your 139_01 and 139_02 idles probably play at double speed.
+- **139 is 60 too** (falls at -43 as filed, about -11 at half speed). Your 139_01 and 139_02 idles probably play at double speed.
 - 78_12 sped up to 9 m/s (20 mph) takes 6.1 steps a second. A real runner takes 4.4, with a much bigger thigh swing.
 - **Check this first:** log each player's playback rate (his speed / the speed of the tape he is on). Anything over about 1.15 looks like fast forward.
 

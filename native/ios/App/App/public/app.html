@@ -2845,6 +2845,13 @@ html.ppf-on{overflow:hidden}
 .adm .adm-sel,.adm input,.adm select,.adm textarea{background:#070C0A!important;border-color:#17281F!important;color:#E6EDE9!important}
 .adm-av{background:#157A4A;color:#06130D}.adm-me{color:#E6EDE9}
 .adm-ph h1,.adm h1{color:#E6EDE9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:.02em!important}.adm-ph p{color:#6F8A7B}
+/* Photos & reports page; pop-ups and yes/no questions show over the dashboard */
+.adm-rv+.adm-rv{margin-top:16px}.adm-rvr{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}.adm-rvr>img,.adm-rvx{flex:none;width:112px;height:112px;border-radius:14px;object-fit:cover;background:#0c1410;display:grid;place-items:center;font-style:normal;font-size:12px}
+.adm-rvr>div:not(.adm-rvb){flex:1 1 170px;min-width:0}.adm-rvr b{display:block;font-size:17px;overflow-wrap:anywhere}.adm-rvr small{display:block;margin:2px 0 6px;color:#8FA79A;font-size:13px}.adm-rvr p{margin:4px 0 0;overflow-wrap:anywhere}
+.adm-rvb{display:flex;flex-wrap:wrap;gap:8px}.adm-rvb .adm-btn{min-height:44px;padding:0 18px;justify-content:center;font-size:15px}
+.adm .adm-btn.ok{background:#25C26E;border-color:#25C26E;color:#04210f}
+body:has(.adm) #toast,body:has(.adm) #cfm{z-index:2100}
+@media (max-width:759px){.adm-rvb{flex:1 0 100%}.adm-rvb .adm-btn{flex:1 1 40%}}
 /*@file css/10-admin-recruit-stats.css*/
 .adm-card{background:linear-gradient(180deg,#0A100D,#070B09);border:1px solid #15261D;box-shadow:0 0 0 1px rgba(28,155,94,.03),0 10px 30px rgba(0,0,0,.5)}
 .adm-card h3,.adm-ch h3{color:#E6EDE9;letter-spacing:.1em!important;text-transform:uppercase!important}
@@ -5814,7 +5821,7 @@ function next(){if(window.supabase||i>=U.length)return;var sc=document.createEle
   addEventListener('load',function(){LATER.forEach(function(f){later(f).then(function(t){if(t)use(f,read(t,f))}).catch(function(){})});setTimeout(check,500)});
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1276 · Dec 24';</script>
+<script>const APP_BUILD='v1279 · Dec 25';</script>
 <script>/*@file js/01-core-logos-sections.js*/
 
 window.addEventListener("error",e=>{try{if(ME.admin)say("Error: "+(e.message||"unknown")+" (line "+e.lineno+")")}catch(_){}});   /* only the owner sees code errors; everyone's go to the error log */
@@ -15957,7 +15964,7 @@ async function pushLeagueSync(){
 }
 /* we ask only at a moment that makes the alerts obvious: right after you join (or make) a league, or while your league's draft is waiting
    or live. Never on first open, once per device. It only opens the settings: the phone's own prompt comes from the Turn on button there. */
-function pushAskMaybe(){if(PUSH_OFF||(window.VS_CFG&&VS_CFG.kill.push_promo)||!ME.uid||ME.mode!=='live'||!S.loaded.groups||!$('#cfm').hidden||!$('#gate').hidden)return;
+function pushAskMaybe(){if(PUSH_OFF||UI.view==='admin'||(window.VS_CFG&&VS_CFG.kill.push_promo)||!ME.uid||ME.mode!=='live'||!S.loaded.groups||!$('#cfm').hidden||!$('#gate').hidden)return;
   if(natPush()?ntPhoneOK():!iosNeedsHome()&&(!('Notification' in window)||Notification.permission!=='default'))return;
   try{if(localStorage.getItem('vs-pushasked')||localStorage.getItem('vs-push')==='off')return}catch(_){return}
   const gs=myGroups(),justJoined=gs.some(g=>NOW()-(+g.members[ME.uid]||0)<30*6e4),cg=UI.view==='groups'&&typeof curGroup==='function'&&curGroup(),
@@ -16272,13 +16279,13 @@ function refAdm(){const all=Object.entries(S.profiles||{}),by={};let joined=0;
   const w7=recent.length?Object.values(by).reduce((a,l)=>a+l.filter(x=>Date.now()-x.at<7*864e5).length,0):0;
   let tokens=0;for(const [f] of all)tokens+=refBonus(f);
   return {joined,paid,tokens,inviters:tops.length,pct:all.length?joined/all.length:0,w7,tops,recent,total:all.length}}
-const ADM_NAV=[['verified','Verified & Wrapped','M9 12l2 2 4-4M12 2l8.5 5v10L12 22l-8.5-5V7z'],['overview','Overview','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['usage','App usage','M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'],['growth','Growth','M3 17l6-6 4 4 8-8M15 7h6v6'],
+const ADM_NAV=[['review','Photos & reports','M4 8h3l2-3h6l2 3h3v11H4zM9 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],['verified','Verified & Wrapped','M9 12l2 2 4-4M12 2l8.5 5v10L12 22l-8.5-5V7z'],['overview','Overview','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['usage','App usage','M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'],['growth','Growth','M3 17l6-6 4 4 8-8M15 7h6v6'],
   ['users','Users','M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6'],['schools','Schools','M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6'],['engagement','Engagement','M4 20V10M10 20V4M16 20v-7M22 20H2'],['sponsors','Sponsors & tokens','M4 5h16v14H4zM10 9l5 3-5 3z'],
   ['games','Games','M6 12h4M8 10v4M15 11h.01M18 13h.01M7 6h10a5 5 0 0 1 5 5v2a4 4 0 0 1-7 2.5L13.5 14h-3L9 15.5A4 4 0 0 1 2 13v-2a5 5 0 0 1 5-5z'],['leagues','Leagues','M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'],
   ['health','Data health','M22 12h-4l-3 9L9 3l-3 9H2'],['removals','Removal requests','M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'],['errors','Error log','M12 8v4M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'],['announce','Announcements','M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8'],
   ['weekly','Weekly report','M8 2v4M16 2v4M3 8h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'],['tools','Accounts & tools','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z']];
-const ADM_GROUPS=[['Dashboard',['overview','weekly']],['People',['users','verified','schools','growth','engagement','leagues']],['App',['usage','games','sponsors']],['Problems',['removals','errors','health']],['Manage',['announce','tools']]];
-const ADM_DESC={overview:'Big numbers and alerts',weekly:'Last 7 days in one page',users:'Everyone who signed up',verified:'Blue checks and Wrapped opens',schools:'Users and time by school',growth:'Sign-ups, retention, funnel',engagement:'Who plays what, busy times',leagues:'League health and drafts',usage:'Time spent per tab',games:'Scores and schedule',sponsors:'Videos, tokens, rewards',errors:'App crashes and bugs',removals:'Player removal requests',health:'Missing scores and stats',announce:'Banner for all users',tools:'Admin accounts, resets'};
+const ADM_GROUPS=[['Dashboard',['overview','review','weekly']],['People',['users','verified','schools','growth','engagement','leagues']],['App',['usage','games','sponsors']],['Problems',['removals','errors','health']],['Manage',['announce','tools']]];
+const ADM_DESC={review:'Approve profile photos, handle reports',overview:'Big numbers and alerts',weekly:'Last 7 days in one page',users:'Everyone who signed up',verified:'Blue checks and Wrapped opens',schools:'Users and time by school',growth:'Sign-ups, retention, funnel',engagement:'Who plays what, busy times',leagues:'League health and drafts',usage:'Time spent per tab',games:'Scores and schedule',sponsors:'Videos, tokens, rewards',errors:'App crashes and bugs',removals:'Player removal requests',health:'Missing scores and stats',announce:'Banner for all users',tools:'Admin accounts, resets'};
 const ADM_MAIN=['overview','users','usage','errors'];
 const admIco=(d,c='')=>`<svg viewBox="0 0 24 24" class="${c}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const admAgo=t=>{if(!t)return'never';const m=Math.round((Date.now()-new Date(t))/6e4);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');const d=Math.round(h/24);return d<31?d+(d===1?' day ago':' days ago'):adWhen(t).split(',')[0]};
@@ -16298,7 +16305,7 @@ function admDonut(parts){const tot=parts.reduce((a,p)=>a+p[1],0)||1,R=52,C=2*Mat
 function admHTML(){
   if(DASH.use===null&&!DASH.loading)dashLoad();else if(!ADMR.busy&&Date.now()-ADMR.at>60000)setTimeout(admRefresh,0);
   const P=UI.admp||'overview',loading=AD.rows===null||DASH.use===null;
-  const SH={usage:'Usage',overview:'Home',growth:'Growth',users:'Users',verified:'Verified',engagement:'Activity',sponsors:'Tokens',games:'Games',leagues:'Leagues',health:'Health',errors:'Errors',removals:'Removals',announce:'Announce',weekly:'Weekly',tools:'Tools'};
+  const SH={review:'Photos',usage:'Usage',overview:'Home',growth:'Growth',users:'Users',verified:'Verified',engagement:'Activity',sponsors:'Tokens',games:'Games',leagues:'Leagues',health:'Health',errors:'Errors',removals:'Removals',announce:'Announce',weekly:'Weekly',tools:'Tools'};
   /* v290: sidebar grouped into sections, problem counts as badges, phones get 4 main tabs + a More sheet with every page */
   const NV=k=>ADM_NAV.find(x=>x[0]===k);let BDG={};
   const grpOf=k=>(ADM_GROUPS.find(g=>g[1].includes(k))||['',[]])[0];
@@ -16354,9 +16361,10 @@ function admHTML(){
   const sel=`<span class="adm-chip">${rngLbl}</span>`;
   const tabBars=list=>{const mx=Math.max(1,...list.map(x=>x.t)),tot=D.tabList.reduce((a,x)=>a+x.t,0)||1;return `<div class="adm-hb adm-tb">${list.map(x=>`<div><span>${esc(x.n)}</span><span class="adm-hbt"><i style="width:${x.t/mx*100}%;background:${x.mg?'#25C26E':'#5B9BD5'}"></i></span><b>${fmtDur(x.t)}</b><em>${Math.round(x.t/tot*100)}%</em></div>`).join('')||'<p class="adm-mut">No tab data yet. It starts collecting the day this ships.</p>'}</div>`};
   const rc=k=>D.pool.filter(r=>!r.is_admin&&(k?(r.p&&r.p.role)===k:!(r.p&&['player','fan'].includes(r.p.role)))).length,roles=[['Players',rc('player'),'#25C26E'],['Fans',rc('fan'),'#5B9BD5'],['No profile',rc(''),'#2A3F34']].filter(p=>p[1]>0);
-  const X=dashData2(D);try{BDG={removals:remList().filter(r=>r.st!=='done').length,errors:X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length,health:X.health.noScore.length,leagues:X.lg.filter(x=>x.health==='Needs players').length}}catch(_){}const ext=admPages(P,D,K,X,kpi,title,sel,hbars,dl);
+  const X=dashData2(D);try{BDG={review:(SAFE.queue||[]).length+(SAFE.reports||[]).length,removals:remList().filter(r=>r.st!=='done').length,errors:X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length,health:X.health.noScore.length,leagues:X.lg.filter(x=>x.health==='Needs players').length}}catch(_){}const ext=admPages(P,D,K,X,kpi,title,sel,hbars,dl);
   let body='';
   if(ext)body=ext;
+  else if(P==='review')body=`<div class="adm-ph"><div><h1>Photos and reports</h1><p>A profile photo stays hidden until you approve it.</p></div></div>`+safeAdmHTML();
   else if(P==='overview')body=title('Overview','How Varsity is doing: users, time on the app and sponsor videos.')+admAlerts(X)+kpis+`<div class="adm-grid">
     <div class="adm-card adm-span2"><div class="adm-ch"><h3>Daily active users</h3>${sel}</div><div class="adm-leg"><span><i style="background:#25C26E"></i>Active users</span><span><i style="background:#5B9BD5"></i>New sign-ups</span></div>${admBars(D.days,D.dau,{line:D.signups,label:'Daily active users'})}</div>
     <div class="adm-card"><div class="adm-ch"><h3>Users by role</h3></div>${admDonut(roles)}</div>
@@ -16552,7 +16560,7 @@ function admHeat(hr){const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mx=M
   let best=null;Object.entries(hr).forEach(([k,v])=>{if(!best||v>best[1])best=[k,v]});
   return `<div class="adm-heat"><div class="adm-hrow adm-hh"><span></span>${[...Array(24)].map((_,h)=>`<i>${h%3===0?lab(h):''}</i>`).join('')}</div>${days.map((dn,d)=>`<div class="adm-hrow"><span>${dn}</span>${[...Array(24)].map((_,h)=>`<b title="${dn} ${lab(h)}: ${fmtDur(hr[d+'-'+h]||0)}" style="background:rgba(91,95,239,${(.06+c(d,h)*.94).toFixed(2)})"></b>`).join('')}</div>`).join('')}</div>
     ${best?`<p class="adm-mut" style="margin:10px 0 0">Busiest: <b style="color:#E6EDE9">${days[+best[0].split('-')[0]]} around ${lab(+best[0].split('-')[1])}</b>. Times are in each person's own time zone.</p>`:''}`}
-function admAlerts(X){const a=[];if(X.health.noScore.length)a.push(['r',`${X.health.noScore.length} played games have no score`,'health']);if(X.health.gaps.length)a.push(['o',`${X.health.gaps.reduce((t,x)=>t+x.miss.length,0)} scored games have no player stats yet`,'health']);
+function admAlerts(X){const a=[],pq=(SAFE.queue||[]).length,rq=(SAFE.reports||[]).length;if(pq)a.push(['o',`${pq} ${pq===1?'photo is':'photos are'} waiting for you to approve`,'review']);if(rq)a.push(['r',`${rq} ${rq===1?'report needs':'reports need'} an answer`,'review']);if(X.health.noScore.length)a.push(['r',`${X.health.noScore.length} played games have no score`,'health']);if(X.health.gaps.length)a.push(['o',`${X.health.gaps.reduce((t,x)=>t+x.miss.length,0)} scored games have no player stats yet`,'health']);
   const e7=X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length;if(e7)a.push(['r',`${e7} app errors in the last week`,'errors']);const st=X.lg.filter(x=>x.health==='Needs players').length;if(st)a.push(['o',`${st} ${st===1?'league needs':'leagues need'} players (not drafted yet)`,'leagues']);
   return a.length?`<div class="adm-alerts">${a.map(([c,t,p])=>`<button class="adm-alert ${c}" data-admp="${p}">${admIco('M12 8v4M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z')}<span>${t}</span><b>View →</b></button>`).join('')}</div>`:''}
 /* ---------- Admin controls (v382, owner): ban with a message, appeals, and gift / add / remove cards, packs, items and tokens on any account ----------
@@ -16849,7 +16857,7 @@ function viewAdmin(){
     <section class="card"><form id="ad-unlock" class="au-form"><label class="fld"><span>Admin PIN</span><input id="ad-pin" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="## - ## - ####" required></label><p class="au-err" id="ad-err" role="alert" hidden></p><button class="btn" type="submit">Continue</button></form></section>`;
   if(AD.rows===null)adLoad();
   const adTabs=`<button class="btn sm" data-adtab="dash">← Back to dashboard</button>`;
-  if((UI.adtab||'dash')==='dash')return safeAdmHTML()+admHTML();
+  if((UI.adtab||'dash')==='dash')return admHTML();
   const rows=(AD.rows||[]).map(r=>({...r,p:S.profiles[r.uid]||r.demo||null}));
   const q=AD.q.trim().toLowerCase();
   const list=rows.filter(r=>!q||[r.email,r.p&&r.p.name,r.p&&r.p.school,r.p&&r.p.role].join(' ').toLowerCase().includes(q));
@@ -18100,7 +18108,7 @@ setTimeout(vsCfgLoad,1500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){vsStrip();vsCfgLoad()}});
 /*@file js/43-safety.js*/
 /* safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql, tools/sql/safety_alerts.sql */
-const SAFE={uid:'',blocked:new Set(),pending:false,queue:null,reports:null,adm:false};
+const SAFE={uid:'',blocked:new Set(),pending:false,queue:null,reports:null,adm:false,got:0};
 const safeOn=()=>ME.mode==='live'&&!!ME.uid&&!!SB&&!VA;
 const isBlocked=u=>SAFE.blocked.has(u);
 const blockedPhoto=ph=>SAFE.blocked.size>0&&[...SAFE.blocked].some(u=>S.profiles[u]&&S.profiles[u].photo===ph);
@@ -18136,25 +18144,27 @@ function safeBlockedList(){
     const {error}=await SB.from('user_blocks').delete().eq('blocker',ME.uid).eq('blocked',u);
     if(error){say('Could not unblock. Try again.');return}
     SAFE.blocked.delete(u);say('Unblocked');refreshChat();render(true)})}
-/* admin: photos waiting and open reports, shown above the dashboard */
+/* admin: photos waiting and open reports */
 async function safeAdmLoad(){
   SAFE.queue=SAFE.queue||[];SAFE.reports=SAFE.reports||[];
   const [q,r]=await Promise.all([SB.from('photo_queue').select('*').order('created_at'),SB.from('content_reports').select('*').is('resolved_at',null).order('created_at')]);
   if(q.error||r.error){say('Could not load reports');return}
-  SAFE.queue=q.data;SAFE.reports=r.data;render(true)}
+  SAFE.queue=q.data||[];SAFE.reports=r.data||[];SAFE.got=1;render(true)}
 /* an admin who isn't on the dashboard: look every 10 minutes, and show what waits in the bell */
 function safeAdmWatch(){if(SAFE.adm||!ME.admin||!safeOn())return;SAFE.adm=true;safeAdmLoad();setInterval(()=>{if(ME.admin&&safeOn()&&!document.hidden)safeAdmLoad()},6e5)}
 function safeAdmNote(at){const q=SAFE.queue||[],r=SAFE.reports||[];if(!ME.admin||!(q.length+r.length))return [];
   const t=Math.max(...[...q,...r].map(x=>Date.parse(x.created_at)||0)),p=[r.length&&r.length+(r.length===1?' report':' reports'),q.length&&q.length+(q.length===1?' photo':' photos')].filter(Boolean).join(' and ');
   return t>at?[{t,k:'dn',text:p+' waiting for an admin. Review within 24 hours on the admin dashboard.'}]:[]}
 const SAFE_K={chat:['Chat','Delete message'],league:['League','Clear name and notice'],gift:['Gift note','Remove note'],profile:['Profile','Remove photo']};
+/* the dashboard's Photos & reports page (it used to sit above the dashboard, which covers the whole screen, so nobody could see it) */
 function safeAdmHTML(){
-  if(!safeOn()||!ME.admin)return '';if(SAFE.queue===null)safeAdmLoad();
-  const q=SAFE.queue||[],r=SAFE.reports||[],who=u=>{const p=S.profiles[u]||{};return esc(nm(u))+(p.school?' · '+esc(p.school):'')};
-  return `<section class="card"><div class="qh"><h3>Photos to approve (${q.length})</h3><button class="btn sm ghost" data-safe="reload">Refresh</button></div>
-  ${q.map(x=>`<div class="btns">${photoOk(x.photo)?`<img src="${x.photo}" alt="Waiting photo" width="96" height="96">`:''}<b>${who(x.uid)}</b><button class="btn sm" data-safe="ok" data-uid="${esc(x.uid)}">Approve</button><button class="btn sm ghost" data-safe="no" data-uid="${esc(x.uid)}">Reject</button></div>`).join('')||'<p class="muted">Nothing waiting.</p>'}</section>
-  <section class="card"><div class="qh"><h3>Reports (${r.length})</h3></div>
-  ${r.map(x=>{const K=SAFE_K[x.kind]||SAFE_K.profile;return `<div><p><b>${who(x.target_uid)}</b> · ${K[0]}${x.excerpt?': “'+esc(x.excerpt)+'”':''}</p><div class="btns"><button class="btn sm" data-safe="remove" data-id="${x.id}">${K[1]}</button>${x.kind==='profile'?`<button class="btn sm" data-safe="rename" data-id="${x.id}">Remove name</button>`:''}<button class="btn sm ghost" data-ad="open" data-id="${esc(x.target_uid)}">Open account</button><button class="btn sm ghost" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`}).join('')||'<p class="muted">No open reports.</p>'}</section>`}
+  if(!safeOn()||!ME.admin)return '<div class="adm-card"><p class="adm-mut">Photos and reports show here on the live site.</p></div>';if(SAFE.queue===null)safeAdmLoad();
+  const q=SAFE.queue||[],r=SAFE.reports||[],ld=!SAFE.got,who=u=>{const p=S.profiles[u]||{};return `<b>${esc(nm(u))}</b><small>${esc([p.role==='player'?p.posLabel||'Player':p.role==='fan'?'Fan':'',p.school].filter(Boolean).join(', '))}</small>`};
+  const chk=u=>{const c=claimOf(S.profiles[u]);return c==='yes'?'<span class="adm-pill g">Gets the blue check</span>':c==='no'?'<span class="adm-pill o">Matches no player, no check</span>':''};
+  return `<div class="adm-card adm-rv"><div class="adm-ch"><h3>Photos to approve</h3><button class="adm-btn" data-safe="reload">Refresh</button></div>
+  ${q.map(x=>`<div class="adm-rvr">${photoOk(x.photo)?`<img src="${x.photo}" alt="Photo waiting for approval">`:'<i class="adm-rvx">No picture</i>'}<div>${who(x.uid)}<small>Sent ${admAgo(x.created_at)}</small>${chk(x.uid)}</div><div class="adm-rvb"><button class="adm-btn ok" data-safe="ok" data-uid="${esc(x.uid)}">Approve</button><button class="adm-btn red" data-safe="no" data-uid="${esc(x.uid)}">Reject</button></div></div>`).join('')||`<p class="adm-mut">${ld?'Loading…':'No photos are waiting.'}</p>`}</div>
+  <div class="adm-card adm-rv"><div class="adm-ch"><h3>Reports</h3></div>
+  ${r.map(x=>{const K=SAFE_K[x.kind]||SAFE_K.profile;return `<div class="adm-rvr"><div>${who(x.target_uid)}<p>${K[0]}${x.excerpt?': “'+esc(x.excerpt)+'”':''}</p></div><div class="adm-rvb"><button class="adm-btn red" data-safe="remove" data-id="${x.id}">${K[1]}</button>${x.kind==='profile'?`<button class="adm-btn red" data-safe="rename" data-id="${x.id}">Remove name</button>`:''}<button class="adm-btn" data-ad="open" data-id="${esc(x.target_uid)}">Open account</button><button class="adm-btn" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`}).join('')||`<p class="adm-mut">${ld?'Loading…':'No open reports.'}</p>`}</div>`}
 async function safeAdmAct(a,d){
   let res={};
   if(a==='ok'||a==='no')res=await SB.rpc('photo_review',{p_uid:d.uid,p_ok:a==='ok'});
@@ -18164,7 +18174,8 @@ async function safeAdmAct(a,d){
     else if(a==='remove')res=await(x.kind==='chat'?SB.rpc('mod_delete_chat',{p_coll:c,p_group:g,p_msg:m}):x.kind==='profile'?SB.rpc('mod_remove_photo',{p_uid:x.target_uid}):SB.rpc('mod_clear',{p_what:x.kind,p_coll:c,p_id:g,p_key:m||null}));
     if(!res.error)res=await SB.from('content_reports').update({resolved_at:new Date().toISOString()}).eq('id',x.id)}
   if(res.error){say('That did not work. Try again.');return}
-  say('Done');safeAdmLoad()}
+  if(a==='ok'||a==='no')SAFE.queue=(SAFE.queue||[]).filter(x=>x.uid!==d.uid);
+  say(a==='ok'?'Photo approved':a==='no'?'Photo rejected':'Done');render(true);safeAdmLoad()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-safe]');if(!b)return;e.preventDefault();e.stopPropagation();
   const d=b.dataset,a=d.safe;
   if(a==='report'){const g=curGroup(),m=d.kind==='chat'&&g&&g.chat&&g.chat[d.ref];

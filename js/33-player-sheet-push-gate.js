@@ -112,7 +112,7 @@ const PUSH_CATS=[['clock','Draft','When your draft starts and when you’re on t
   ...(NOBET?[]:[['wager','Wagers','A wager offer for you, and when yours is accepted or declined.']]),
   ['school','Your school','Game day, final scores, big games, Player of the Week and rank changes.'],
   ['picks','Pick results','Your pick ’em and props picks once the games are final.'],
-  ['cards','Cards and gifts','Outbid, card sold, card trade offers and gifts.'],['daily','Daily reminders','Your free pack, and your streak before it ends.']];
+  ['cards','Cards and gifts','Outbid, card sold, card trade offers and gifts.'],['photo','Profile photo','When your photo is approved or not.'],['daily','Daily reminders','Your free pack, and your streak before it ends.']];
 function pushCats(){let o={};try{o=JSON.parse(localStorage.getItem('vs-pushcat')||'{}')}catch(_){}const p={};PUSH_CATS.forEach(([k])=>p[k]=o[k]!==false);if(NOBET)p.wager=false;return p}
 function quietOf(){let q={};try{q=JSON.parse(localStorage.getItem('vs-quiet')||'{}')}catch(_){}return{on:q.on!==false,from:q.from==null?21:+q.from,to:q.to==null?8:+q.to}}
 function inQuiet(){const q=quietOf();if(!q.on||q.from===q.to)return false;const h=new Date().getHours();return q.from>q.to?(h>=q.from||h<q.to):(h>=q.from&&h<q.to)}

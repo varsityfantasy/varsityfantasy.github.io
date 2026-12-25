@@ -1,13 +1,22 @@
 /* safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql, tools/sql/safety_alerts.sql */
-const SAFE={uid:'',blocked:new Set(),pending:false,queue:null,reports:null,adm:false,got:0};
+const SAFE={uid:'',blocked:new Set(),pending:false,queue:null,reports:null,adm:false,got:0,res:null,chkAt:0};
 const safeOn=()=>ME.mode==='live'&&!!ME.uid&&!!SB&&!VA;
 const isBlocked=u=>SAFE.blocked.has(u);
 const blockedPhoto=ph=>SAFE.blocked.size>0&&[...SAFE.blocked].some(u=>S.profiles[u]&&S.profiles[u].photo===ph);
 async function safeLoad(){
-  if(!safeOn()||SAFE.uid===ME.uid)return;SAFE.uid=ME.uid;SAFE.queue=SAFE.reports=null;
+  if(!safeOn()||SAFE.uid===ME.uid)return;SAFE.uid=ME.uid;SAFE.queue=SAFE.reports=SAFE.res=null;
   const [b,q]=await Promise.all([SB.from('user_blocks').select('blocked').eq('blocker',ME.uid),SB.from('photo_queue').select('uid').eq('uid',ME.uid)]);
   if(b.error||q.error){SAFE.uid='';return}
-  SAFE.blocked=new Set(b.data.map(r=>r.blocked));SAFE.pending=q.data.length>0;if(SAFE.blocked.size||SAFE.pending)render(true)}
+  SAFE.blocked=new Set(b.data.map(r=>r.blocked));SAFE.pending=q.data.length>0;if(SAFE.blocked.size||SAFE.pending)render(true);safePhoto()}
+/* the admin's answer on your photo: a note in the bell (the phone alert comes from photo_review on the server) */
+async function safePhoto(){if(!safeOn())return;const u=ME.uid;SAFE.chkAt=NOW();
+  const [r,q]=await Promise.all([SB.from('photo_results').select('ok,chk,at').eq('uid',u),SB.from('photo_queue').select('uid').eq('uid',u)]);
+  if(r.error||q.error||u!==ME.uid)return;const x=r.data[0]||null,w=q.data.length>0;
+  if(w===SAFE.pending&&(x&&x.at)===(SAFE.res&&SAFE.res.at))return;SAFE.res=x;SAFE.pending=w;render(true)}
+/* sent a photo and came back to the app: look for the answer (at most once a minute) */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SAFE.pending&&NOW()-SAFE.chkAt>6e4)safePhoto().catch(()=>{})});
+function safePhNote(at){const x=SAFE.res,t=x?Date.parse(x.at)||0:0;if(!x||SAFE.pending||!safeOn()||t<=at)return [];
+  return [x.ok?{t,k:'up',text:'Your photo is approved. It’s on your profile now'+(x.chk?', and you have the blue check.':'.')}:{t,k:'dn',text:'Your photo wasn’t approved. Try a clear photo of just you.'}]}
 const safeColl=c=>(FG_SPORT==='bb'?'bb_':'')+c;
 function safeReport(uid,kind,ref,excerpt){
   confirmBox('Report this?','Varsity reviews reports and removes content that breaks the rules.','Report',async()=>{
@@ -58,7 +67,7 @@ function safeAdmHTML(){
   ${r.map(x=>{const K=SAFE_K[x.kind]||SAFE_K.profile;return `<div class="adm-rvr"><div>${who(x.target_uid)}<p>${K[0]}${x.excerpt?': “'+esc(x.excerpt)+'”':''}</p></div><div class="adm-rvb"><button class="adm-btn red" data-safe="remove" data-id="${x.id}">${K[1]}</button>${x.kind==='profile'?`<button class="adm-btn red" data-safe="rename" data-id="${x.id}">Remove name</button>`:''}<button class="adm-btn" data-ad="open" data-id="${esc(x.target_uid)}">Open account</button><button class="adm-btn" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`}).join('')||`<p class="adm-mut">${ld?'Loading…':'No open reports.'}</p>`}</div>`}
 async function safeAdmAct(a,d){
   let res={};
-  if(a==='ok'||a==='no')res=await SB.rpc('photo_review',{p_uid:d.uid,p_ok:a==='ok'});
+  if(a==='ok'||a==='no')res=await SB.rpc('photo_review',{p_uid:d.uid,p_ok:a==='ok',p_chk:claimOf(S.profiles[d.uid])==='yes'});
   else{const x=(SAFE.reports||[]).find(r=>String(r.id)===d.id);if(!x)return;
     const [c,g,m]=String(x.ref||'').split('/');
     if(a==='rename')res=await SB.rpc('mod_clear',{p_what:'name',p_coll:'profiles',p_id:x.target_uid});
@@ -66,7 +75,7 @@ async function safeAdmAct(a,d){
     if(!res.error)res=await SB.from('content_reports').update({resolved_at:new Date().toISOString()}).eq('id',x.id)}
   if(res.error){say('That did not work. Try again.');return}
   if(a==='ok'||a==='no')SAFE.queue=(SAFE.queue||[]).filter(x=>x.uid!==d.uid);
-  say(a==='ok'?'Photo approved':a==='no'?'Photo rejected':'Done');render(true);safeAdmLoad()}
+  say(a==='ok'?'Photo approved. They get a message.':a==='no'?'Photo rejected. They get a message.':'Done');render(true);safeAdmLoad()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-safe]');if(!b)return;e.preventDefault();e.stopPropagation();
   const d=b.dataset,a=d.safe;
   if(a==='report'){const g=curGroup(),m=d.kind==='chat'&&g&&g.chat&&g.chat[d.ref];

@@ -7,7 +7,7 @@ set client_min_messages = error;
 \set B '''bbbbbbbb-0000-4000-8000-000000000002'''
 \set C '''cccccccc-0000-4000-8000-000000000003'''
 \set Z '''dddddddd-0000-4000-8000-000000000004'''
-truncate public.docs, public.admin_sessions, public.push_queue, public.push_subs, public.content_reports, public.user_blocks, public.photo_queue; delete from auth.users;
+truncate public.docs, public.admin_sessions, public.push_queue, public.push_subs, public.content_reports, public.user_blocks, public.photo_queue, public.photo_results; delete from auth.users;
 insert into auth.users(id,email) values (:A,'a@x'),(:B,'b@x'),(:C,'c@x'),(:Z,'z@x');
 insert into public.admin_sessions(uid,expires_at) values (:Z, now()+interval '1 year');
 do $$ begin if to_regclass('public.admin_accounts') is not null then execute 'delete from public.admin_accounts'; execute 'insert into public.admin_accounts(uid) select uid from public.admin_sessions'; end if; end $$;
@@ -16,6 +16,7 @@ insert into public.push_subs(endpoint,uid,sport,p256dh,auth) values ('https://p/
 create or replace function public.t_doc(c text, i text) returns jsonb language sql security definer as $$ select data from public.docs where coll=c and id=i $$;
 create or replace function public.t_q(u text, p text) returns bigint language sql security definer as $$ select count(*) from public.push_queue where uid::text=u and key like p $$;
 create or replace function public.t_n(t text) returns bigint language plpgsql security definer as $$ declare n bigint; begin execute 'select count(*) from public.'||quote_ident(t) into n; return n; end $$;
+create or replace function public.t_res(u text) returns public.photo_results language sql security definer as $$ select * from public.photo_results where uid::text=u $$;
 create or replace function public.ok(n text, c boolean) returns text language sql as $$ select case when c then 'PASS ' else 'FAIL ' end||n $$;
 create or replace function public.fails(q text) returns boolean language plpgsql as $$ begin execute q; return false; exception when others then return true; end $$;
 -- filter
@@ -61,7 +62,10 @@ select merge_doc('profiles',:C,'{"photo":"data:image/jpeg;base64,AAAA"}') is nul
 select ok('photo hidden until approved', not t_doc('profiles',:C) ? 'photo'), ok('admin gets one photo alert per sport', t_q(:Z,'mod-photo-%')=2);
 select ok('player cannot approve', fails($$select photo_review('cccccccc-0000-4000-8000-000000000003',true)$$)), ok('player cannot take things down', fails($$select mod_clear('league','groups','g')$$));
 set request.uid = :Z;
+select photo_review(:C,true,true) \g /dev/null
+select ok('approve tells them (one alert per app)', t_q(:C,'photo|%')=2 and (select ok and chk from t_res(:C)));
 select photo_review(:C,true) \g /dev/null
+select ok('approving twice sends nothing new', t_q(:C,'photo|%')=2 and (select chk from t_res(:C)));
 select ok('approve shows the photo', t_doc('profiles',:C)->>'photo' like 'data:%'), ok('queue empty', t_n('photo_queue')=0);
 select ok('admin sees the real message, not the reporter''s words', excerpt='@Bo you suck' and target_uid=:C) from public.content_reports where kind='chat';
 select ok('admin sees the league''s name and notice', excerpt='*** Yall: *** happens') from public.content_reports where kind='league';
@@ -74,7 +78,9 @@ select ok('photo removed', not t_doc('profiles',:C) ? 'photo');
 set request.uid = :C;
 select merge_doc('profiles',:C,'{"photo":"data:image/jpeg;base64,BBBB"}') is null \g /dev/null
 set request.uid = :Z; select photo_review(:C,false) \g /dev/null
-select ok('reject keeps it hidden and clears the queue', not t_doc('profiles',:C) ? 'photo' and t_n('photo_queue')=0);
+select ok('reject keeps it hidden and clears the queue', not t_doc('profiles',:C) ? 'photo' and t_n('photo_queue')=0), ok('reject tells them, replacing the old alert', t_q(:C,'photo|%')=2 and (select not ok and not chk from t_res(:C)));
+set request.uid = :A; select ok('nobody else sees the answer', (select count(*) from photo_results)=0), ok('nobody can write an answer', fails($$insert into photo_results(uid,ok) values (auth.uid(),true)$$));
+set request.uid = :C; select ok('you see your own answer', (select count(*) from photo_results)=1);
 -- account deletion
 set request.uid = :C;
 select merge_doc('profiles',:C,'{"photo":"data:image/jpeg;base64,CCCC"}') is null \g /dev/null
@@ -85,4 +91,4 @@ select delete_my_account() \g /dev/null
 select ok('deleted account: profile, photo, chat, league spot gone', t_doc('profiles',:C) is null and t_n('photo_queue')=0 and not t_doc('groups','g')->'chat' ? 'm1' and not t_doc('groups','g')->'chat' ? 'm2' and not t_doc('groups','g')->'members' ? :C);
 select ok('deleted account: name gone from the moves list, the move stays', t_doc('groups','g')->'tx'->'x2'->>'a'='remove' and not t_doc('groups','g')->'tx'->'x2' ? 'n'), ok('deleted account: blocks and reports about it gone', t_n('user_blocks')=0 and t_n('content_reports')=2);
 reset role;
-select ok('deleted account: login gone', not exists (select 1 from auth.users where id=:C));
+select ok('deleted account: login gone', not exists (select 1 from auth.users where id=:C)), ok('deleted account: photo answer gone', t_n('photo_results')=0);

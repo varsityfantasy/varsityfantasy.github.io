@@ -49,15 +49,45 @@ end $$;
 drop trigger if exists photo_hold on public.docs;
 create trigger photo_hold before insert or update on public.docs for each row when (new.coll='profiles') execute function public.photo_hold();
 
-create or replace function public.photo_review(p_uid text, p_ok boolean) returns void language plpgsql security definer set search_path to 'public' as $$
+-- the answer on someone's last photo: only they can read it (the app's bell shows it)
+create table if not exists public.photo_results(
+  uid uuid primary key references auth.users(id) on delete cascade,
+  ok boolean not null, chk boolean not null default false,
+  at timestamptz not null default now());
+alter table public.photo_results enable row level security;
+revoke all on public.photo_results from public, anon, authenticated;
+grant select on public.photo_results to authenticated;
+drop policy if exists "see own" on public.photo_results;
+create policy "see own" on public.photo_results for select to authenticated using (uid = auth.uid());
+
+-- p_chk: the admin's app says whether this photo turns on the blue check (only used for the message)
+drop function if exists public.photo_review(text,boolean);
+create or replace function public.photo_review(p_uid text, p_ok boolean, p_chk boolean default false) returns void language plpgsql security definer set search_path to 'public' as $$
+declare ph text; chk boolean := coalesce(p_ok and p_chk, false);
 begin
   if not public.is_admin() then raise exception 'admin only' using errcode='42501'; end if;
+  delete from public.photo_queue where uid=p_uid returning photo into ph;
+  if ph is null then return; end if;   /* already answered: no second message */
   if p_ok then
-    update public.docs d set data = jsonb_set(d.data,'{photo}',to_jsonb(q.photo)), updated_at=now()
-      from public.photo_queue q where q.uid=p_uid and d.coll='profiles' and d.id=p_uid;
+    update public.docs set data = jsonb_set(data,'{photo}',to_jsonb(ph)), updated_at=now() where coll='profiles' and id=p_uid;
+    if not found then return; end if;
   end if;
-  delete from public.photo_queue where uid=p_uid;
+  begin
+    insert into public.photo_results(uid,ok,chk) values (p_uid::uuid, coalesce(p_ok,false), chk)
+      on conflict (uid) do update set ok=excluded.ok, chk=excluded.chk, at=now();
+    delete from public.push_queue where uid=p_uid::uuid and key like 'photo|%';
+    insert into public.push_queue(uid,sport,key,cat,title,body,url,send_after,expires_at)
+      select p_uid::uuid, s.sport, 'photo|'||extract(epoch from clock_timestamp())::bigint, 'photo',
+        case when p_ok then 'Photo approved' else 'Photo not approved' end,
+        case when chk then 'It''s on your profile now, and you have the blue check.' when p_ok then 'It''s on your profile now.'
+             else 'Try a clear photo of just you.' end,
+        s.url, now(), now()+interval '3 days'
+      from (values ('fb','#me'),('bb','basketball.html#me')) s(sport,url);   /* a phone is signed up for one of the two */
+  exception when others then raise warning 'photo_review message: %', sqlerrm; /* a message must never block a review */
+  end;
 end $$;
+revoke all on function public.photo_review(text,boolean,boolean) from public, anon;
+grant execute on function public.photo_review(text,boolean,boolean) to authenticated;
 
 create or replace function public.mod_remove_photo(p_uid text) returns void language plpgsql security definer set search_path to 'public' as $$
 begin
@@ -73,8 +103,8 @@ begin
   update public.docs set data = data #- array['chat',p_msg], updated_at=now() where coll=p_coll and id=p_group;
 end $$;
 
-revoke all on function public.photo_review(text,boolean), public.mod_remove_photo(text), public.mod_delete_chat(text,text,text), public.photo_hold() from public, anon;
-grant execute on function public.photo_review(text,boolean), public.mod_remove_photo(text), public.mod_delete_chat(text,text,text) to authenticated;
+revoke all on function public.mod_remove_photo(text), public.mod_delete_chat(text,text,text), public.photo_hold() from public, anon;
+grant execute on function public.mod_remove_photo(text), public.mod_delete_chat(text,text,text) to authenticated;
 
 create or replace function public.photo_queue_cleanup() returns trigger language plpgsql security definer set search_path to 'public' as $$
 begin delete from public.photo_queue where uid=old.id; return old; end $$;

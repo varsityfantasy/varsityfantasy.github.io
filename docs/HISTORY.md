@@ -45,3 +45,4 @@
 - 2026-12-24 daily run: +1 SD basketball box score (10 player lines) via sync_bb_box; no new final scores found (APP_BUILD='v1274 · Dec 24)
 - v1276: Walkouts in the school's colors with clean cut-out logos, pack cards line up at full size, special, Immortal and Duo cards count for the Varsity Bowl, jersey on player profiles, new prop cards and stat page with a field chart, home and away Over/Under buttons, new pop-up
 - v1279: Admin dashboard: new Photos & reports page to approve or reject profile photos and answer reports (the old card was hidden behind the full-screen dashboard), with a count and an Overview alert; pop-ups show over the dashboard
+- v1280: Players get a bell note and a phone alert when their profile photo is approved or not approved (photo_results table, photo_review sends it), with an on/off switch in Settings

@@ -1,7 +1,7 @@
 /* v294: more reasons to come back. Each has its own time so "Mark all as read" clears it until it is new again. */
 function ptAt(h){const d=TODAY();const z=new Date(d+'T12:00:00Z');const off=new Date(z.toLocaleString('en-US',{timeZone:'America/Los_Angeles'}));const diff=z-off;return new Date(d+'T'+String(h).padStart(2,'0')+':00:00Z').getTime()+diff}
 function ptHour(){return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles'})).getHours()}
-function extraNotes(at){const out=safeAdmNote(at),day0=ptAt(0),gm=FG_SPORT==='bb'?'Hoops':'Field Goal';
+function extraNotes(at){const out=[...safeAdmNote(at),...safePhNote(at)],day0=ptAt(0),gm=FG_SPORT==='bb'?'Hoops':'Field Goal';
   /* gifts */
   for(const x of giftsIn(ME.uid).map(safeGift))if((x.at||0)>at)out.push({c:'gift',t:x.at,k:'up',text:`${nm(x.from)} sent you ${x.a?x.a+' tokens':((ITEM[x.i]||{}).n||'an item')}${x.m?`: “${x.m}”`:''}`});
   /* prizes waiting */

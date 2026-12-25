@@ -337,7 +337,7 @@ document.addEventListener('submit',async e=>{
     {const sc=NM.sec!=null?NM.sec:(prev.school===school?prev.sec||HOME_SEC:HOME_SEC);if(sc&&sc!==HOME_SEC&&SECTIONS[sc])profile.sec=sc;else delete profile.sec}
     if(role==='player'){profile.sport=sport;profile.posLabel=pos;profile.pos=NM_SP[sport].map[pos]||null;if(!profile.pos)delete profile.pos}else{delete profile.pos;delete profile.posLabel;delete profile.sport}
     /* v378: a near-miss name is saved as the box-score player's real name */
-    let fixedName='';if(role==='player'&&sport===FG_SPORT){const mn=mpFind(profile);if(mn&&mn!==profile.name){profile.name=mn;fixedName=mn}}
+    let fixedName='';if(role==='player'&&sport===FG_SPORT){const mn=plFind(profile);if(mn&&mn!==profile.name){profile.name=mn;fixedName=mn}}
     await setDoc('profiles/'+ME.uid,profile);
     S.profiles[ME.uid]=Object.assign({},profile,{id:ME.uid});_vrRev=-1;   /* v-fast: use the saved profile now; before, the form stayed up until the whole profiles list re-downloaded */
     NM.busy=false;NM.role=NM.sport='';NM.name=NM.school=NM.pos=NM.sec=NM.photo=null;
@@ -403,7 +403,7 @@ async function phSave(f){let d;try{d=await photoCrop(f)}catch(e){if(e!=='cancel'
   say('Saving your photo…');
   try{await upsert('profiles/'+ME.uid,{photo:d})}catch(_){say('Could not save the photo. Try again.');return}
   if(ME.admin){S.profiles[ME.uid]=Object.assign({},myProfile(),{photo:d});_vrRev=-1}else SAFE.pending=true;phClose();
-  say(ME.admin?'Photo saved.':mpFind(myProfile())?'Photo sent. It shows once it is approved.':'Photo sent for review. Fix your name and school in Edit profile to get the blue check.');render(true);
+  say(ME.admin?'Photo saved.':plFind(myProfile())!==null?'Photo sent. It shows once it is approved.':'Photo sent for review. Fix your name and school in Edit profile to get the blue check.');render(true);
   if(window._wrAfterPh){window._wrAfterPh=0;wrOpen()}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ph]');if(!b)return;
   if(b.dataset.ph==='no'){window._wrAfterPh=0;phClose();return}

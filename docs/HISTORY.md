@@ -47,3 +47,4 @@
 - v1279: Admin dashboard: new Photos & reports page to approve or reject profile photos and answer reports (the old card was hidden behind the full-screen dashboard), with a count and an Overview alert; pop-ups show over the dashboard
 - v1280: Players get a bell note and a phone alert when their profile photo is approved or not approved (photo_results table, photo_review sends it), with an on/off switch in Settings
 - v1281: Photo approvals: players outside San Diego are labeled 'no check' and their approval message no longer promises one
+- v1282: Blue check works in every area: each player profile is matched against its own area's players (same name and school in another state never counts); near-miss names are corrected there too

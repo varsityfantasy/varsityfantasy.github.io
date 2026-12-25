@@ -77,7 +77,7 @@ secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, _nm
 ## js/03-auth-setup.js (44 KB)
 secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, IN_APP, NOBET, WEB_HOME, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admTO, admFn, admReady, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName, photoCrop, nmPhoto, phView, phNeed, phCard, phMaybe, phClose, phSave
 
-## js/04-landing-tutorial-state.js (34 KB)
+## js/04-landing-tutorial-state.js (35 KB)
 _v497 (owner): after login the Players, Stats and Games pages open on the section of the team you picked_
 secLand, landGo, REDO, PROFILE_FIX, profileFix, redoCheck, setupCheck, landCheck, champPop, champShow, TUT_V, TUT, tutSvg, tutSteps, tpTutSteps, tpTutMaybe, tpPromoMaybe, tutNeed, tutMaybe, tutOpen, tutGo, tutDraw, tutKey, tutClose, signOut, DB, VA, ME, S, UI, _rev, CURW, CALW, myProfile, canDesk, nm, wq, wr, PLAY_K, playHook, vaBlock, upsert, setDoc, delDoc, effGames, _nsR, mgOk, _pl, nmNorm, nmKey, nmLev, _mpS, mpFind, prSec, secPlFind, plFind, mpMatch, _ciS, claimIdx, claimOf, _vrS, verOf, VCK_SVG, VCK, phRing, photoOk, players, _goneP, cardAlias, pByKey, scoped, agg
 
@@ -241,7 +241,7 @@ VS_CFG_FLAGS, VS_CFG_COPY, VS_CFG_KILL, vsCfgClean, vsFlag, vsCopy, vsKill, vsSe
 
 ## js/43-safety.js (10 KB)
 _safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql, tools/sql/safety_alerts.sql_
-SAFE, safeOn, isBlocked, blockedPhoto, safeLoad, safePhoto, safePhNote, safeColl, safeReport, safeBlock, safeUidOf, safeBtns, safeRep, safeLeague, safeGift, _safeDrawer, safeBlockedList, safeAdmLoad, safeAdmWatch, safeAdmNote, SAFE_K, safeChk, safeAdmHTML, safeAdmAct, _safeChrome
+SAFE, safeOn, isBlocked, blockedPhoto, safeLoad, safePhoto, safePhNote, safeColl, safeReport, safeBlock, safeUidOf, safeBtns, safeRep, safeLeague, safeGift, _safeDrawer, safeBlockedList, safeAdmLoad, safeAdmWatch, safeAdmNote, SAFE_K, safeAdmHTML, safeAdmAct, _safeChrome
 
 ## js/90-dropdowns.js (5 KB)
 _Themed dropdowns. The real <select> stays in place for forms, keyboard and screen readers;_

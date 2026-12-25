@@ -1,5 +1,5 @@
 /* safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql, tools/sql/safety_alerts.sql */
-const SAFE={uid:'',blocked:new Set(),pending:false,queue:null,reports:null,adm:false};
+const SAFE={uid:'',blocked:new Set(),pending:false,queue:null,reports:null,adm:false,got:0};
 const safeOn=()=>ME.mode==='live'&&!!ME.uid&&!!SB&&!VA;
 const isBlocked=u=>SAFE.blocked.has(u);
 const blockedPhoto=ph=>SAFE.blocked.size>0&&[...SAFE.blocked].some(u=>S.profiles[u]&&S.profiles[u].photo===ph);
@@ -35,25 +35,27 @@ function safeBlockedList(){
     const {error}=await SB.from('user_blocks').delete().eq('blocker',ME.uid).eq('blocked',u);
     if(error){say('Could not unblock. Try again.');return}
     SAFE.blocked.delete(u);say('Unblocked');refreshChat();render(true)})}
-/* admin: photos waiting and open reports, shown above the dashboard */
+/* admin: photos waiting and open reports */
 async function safeAdmLoad(){
   SAFE.queue=SAFE.queue||[];SAFE.reports=SAFE.reports||[];
   const [q,r]=await Promise.all([SB.from('photo_queue').select('*').order('created_at'),SB.from('content_reports').select('*').is('resolved_at',null).order('created_at')]);
   if(q.error||r.error){say('Could not load reports');return}
-  SAFE.queue=q.data;SAFE.reports=r.data;render(true)}
+  SAFE.queue=q.data||[];SAFE.reports=r.data||[];SAFE.got=1;render(true)}
 /* an admin who isn't on the dashboard: look every 10 minutes, and show what waits in the bell */
 function safeAdmWatch(){if(SAFE.adm||!ME.admin||!safeOn())return;SAFE.adm=true;safeAdmLoad();setInterval(()=>{if(ME.admin&&safeOn()&&!document.hidden)safeAdmLoad()},6e5)}
 function safeAdmNote(at){const q=SAFE.queue||[],r=SAFE.reports||[];if(!ME.admin||!(q.length+r.length))return [];
   const t=Math.max(...[...q,...r].map(x=>Date.parse(x.created_at)||0)),p=[r.length&&r.length+(r.length===1?' report':' reports'),q.length&&q.length+(q.length===1?' photo':' photos')].filter(Boolean).join(' and ');
   return t>at?[{t,k:'dn',text:p+' waiting for an admin. Review within 24 hours on the admin dashboard.'}]:[]}
 const SAFE_K={chat:['Chat','Delete message'],league:['League','Clear name and notice'],gift:['Gift note','Remove note'],profile:['Profile','Remove photo']};
+/* the dashboard's Photos & reports page (it used to sit above the dashboard, which covers the whole screen, so nobody could see it) */
 function safeAdmHTML(){
-  if(!safeOn()||!ME.admin)return '';if(SAFE.queue===null)safeAdmLoad();
-  const q=SAFE.queue||[],r=SAFE.reports||[],who=u=>{const p=S.profiles[u]||{};return esc(nm(u))+(p.school?' · '+esc(p.school):'')};
-  return `<section class="card"><div class="qh"><h3>Photos to approve (${q.length})</h3><button class="btn sm ghost" data-safe="reload">Refresh</button></div>
-  ${q.map(x=>`<div class="btns">${photoOk(x.photo)?`<img src="${x.photo}" alt="Waiting photo" width="96" height="96">`:''}<b>${who(x.uid)}</b><button class="btn sm" data-safe="ok" data-uid="${esc(x.uid)}">Approve</button><button class="btn sm ghost" data-safe="no" data-uid="${esc(x.uid)}">Reject</button></div>`).join('')||'<p class="muted">Nothing waiting.</p>'}</section>
-  <section class="card"><div class="qh"><h3>Reports (${r.length})</h3></div>
-  ${r.map(x=>{const K=SAFE_K[x.kind]||SAFE_K.profile;return `<div><p><b>${who(x.target_uid)}</b> · ${K[0]}${x.excerpt?': “'+esc(x.excerpt)+'”':''}</p><div class="btns"><button class="btn sm" data-safe="remove" data-id="${x.id}">${K[1]}</button>${x.kind==='profile'?`<button class="btn sm" data-safe="rename" data-id="${x.id}">Remove name</button>`:''}<button class="btn sm ghost" data-ad="open" data-id="${esc(x.target_uid)}">Open account</button><button class="btn sm ghost" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`}).join('')||'<p class="muted">No open reports.</p>'}</section>`}
+  if(!safeOn()||!ME.admin)return '<div class="adm-card"><p class="adm-mut">Photos and reports show here on the live site.</p></div>';if(SAFE.queue===null)safeAdmLoad();
+  const q=SAFE.queue||[],r=SAFE.reports||[],ld=!SAFE.got,who=u=>{const p=S.profiles[u]||{};return `<b>${esc(nm(u))}</b><small>${esc([p.role==='player'?p.posLabel||'Player':p.role==='fan'?'Fan':'',p.school].filter(Boolean).join(', '))}</small>`};
+  const chk=u=>{const c=claimOf(S.profiles[u]);return c==='yes'?'<span class="adm-pill g">Gets the blue check</span>':c==='no'?'<span class="adm-pill o">Matches no player, no check</span>':''};
+  return `<div class="adm-card adm-rv"><div class="adm-ch"><h3>Photos to approve</h3><button class="adm-btn" data-safe="reload">Refresh</button></div>
+  ${q.map(x=>`<div class="adm-rvr">${photoOk(x.photo)?`<img src="${x.photo}" alt="Photo waiting for approval">`:'<i class="adm-rvx">No picture</i>'}<div>${who(x.uid)}<small>Sent ${admAgo(x.created_at)}</small>${chk(x.uid)}</div><div class="adm-rvb"><button class="adm-btn ok" data-safe="ok" data-uid="${esc(x.uid)}">Approve</button><button class="adm-btn red" data-safe="no" data-uid="${esc(x.uid)}">Reject</button></div></div>`).join('')||`<p class="adm-mut">${ld?'Loading…':'No photos are waiting.'}</p>`}</div>
+  <div class="adm-card adm-rv"><div class="adm-ch"><h3>Reports</h3></div>
+  ${r.map(x=>{const K=SAFE_K[x.kind]||SAFE_K.profile;return `<div class="adm-rvr"><div>${who(x.target_uid)}<p>${K[0]}${x.excerpt?': “'+esc(x.excerpt)+'”':''}</p></div><div class="adm-rvb"><button class="adm-btn red" data-safe="remove" data-id="${x.id}">${K[1]}</button>${x.kind==='profile'?`<button class="adm-btn red" data-safe="rename" data-id="${x.id}">Remove name</button>`:''}<button class="adm-btn" data-ad="open" data-id="${esc(x.target_uid)}">Open account</button><button class="adm-btn" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`}).join('')||`<p class="adm-mut">${ld?'Loading…':'No open reports.'}</p>`}</div>`}
 async function safeAdmAct(a,d){
   let res={};
   if(a==='ok'||a==='no')res=await SB.rpc('photo_review',{p_uid:d.uid,p_ok:a==='ok'});
@@ -63,7 +65,8 @@ async function safeAdmAct(a,d){
     else if(a==='remove')res=await(x.kind==='chat'?SB.rpc('mod_delete_chat',{p_coll:c,p_group:g,p_msg:m}):x.kind==='profile'?SB.rpc('mod_remove_photo',{p_uid:x.target_uid}):SB.rpc('mod_clear',{p_what:x.kind,p_coll:c,p_id:g,p_key:m||null}));
     if(!res.error)res=await SB.from('content_reports').update({resolved_at:new Date().toISOString()}).eq('id',x.id)}
   if(res.error){say('That did not work. Try again.');return}
-  say('Done');safeAdmLoad()}
+  if(a==='ok'||a==='no')SAFE.queue=(SAFE.queue||[]).filter(x=>x.uid!==d.uid);
+  say(a==='ok'?'Photo approved':a==='no'?'Photo rejected':'Done');render(true);safeAdmLoad()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-safe]');if(!b)return;e.preventDefault();e.stopPropagation();
   const d=b.dataset,a=d.safe;
   if(a==='report'){const g=curGroup(),m=d.kind==='chat'&&g&&g.chat&&g.chat[d.ref];

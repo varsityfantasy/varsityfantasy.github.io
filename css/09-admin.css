@@ -221,3 +221,10 @@
 .adm .adm-sel,.adm input,.adm select,.adm textarea{background:#070C0A!important;border-color:#17281F!important;color:#E6EDE9!important}
 .adm-av{background:#157A4A;color:#06130D}.adm-me{color:#E6EDE9}
 .adm-ph h1,.adm h1{color:#E6EDE9;font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:.02em!important}.adm-ph p{color:#6F8A7B}
+/* Photos & reports page; pop-ups and yes/no questions show over the dashboard */
+.adm-rv+.adm-rv{margin-top:16px}.adm-rvr{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}.adm-rvr>img,.adm-rvx{flex:none;width:112px;height:112px;border-radius:14px;object-fit:cover;background:#0c1410;display:grid;place-items:center;font-style:normal;font-size:12px}
+.adm-rvr>div:not(.adm-rvb){flex:1 1 170px;min-width:0}.adm-rvr b{display:block;font-size:17px;overflow-wrap:anywhere}.adm-rvr small{display:block;margin:2px 0 6px;color:#8FA79A;font-size:13px}.adm-rvr p{margin:4px 0 0;overflow-wrap:anywhere}
+.adm-rvb{display:flex;flex-wrap:wrap;gap:8px}.adm-rvb .adm-btn{min-height:44px;padding:0 18px;justify-content:center;font-size:15px}
+.adm .adm-btn.ok{background:#25C26E;border-color:#25C26E;color:#04210f}
+body:has(.adm) #toast,body:has(.adm) #cfm{z-index:2100}
+@media (max-width:759px){.adm-rvb{flex:1 0 100%}.adm-rvb .adm-btn{flex:1 1 40%}}

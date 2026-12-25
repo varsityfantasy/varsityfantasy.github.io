@@ -30,8 +30,8 @@ classes: .avc* (95), .pkl* (66), .lk* (63), .pc2* (52), .pc* (48), .cmp* (32), .
 ## css/08-rewards-pickem-admin.css (40 KB)
 classes: .ppf* (34), .bt* (33), .me* (31), .fc* (28), .ppt* (28), .pp* (25), .ia* (23), .ppl* (20), .tok* (17), .nc* (16), .pko* (15), .rw* (14), .bn* (13), .av* (10)
 
-## css/09-admin.css (32 KB)
-classes: .adm* (240), .wpk* (81), .gp* (21), .gf* (19), .sh* (11), .wp* (10), .btn* (9), .dtab* (9), .fc* (6), .ann* (3), .av* (3), .gbtns* (3), .nt* (3), .pill* (2)
+## css/09-admin.css (33 KB)
+classes: .adm* (255), .wpk* (81), .gp* (21), .gf* (19), .sh* (11), .wp* (10), .btn* (9), .dtab* (9), .fc* (6), .ann* (3), .av* (3), .gbtns* (3), .nt* (3), .pill* (2)
 
 ## css/10-admin-recruit-stats.css (33 KB)
 classes: .adm* (85), .sx* (73), .rc* (57), .rco* (37), .rk* (35), .lg* (23), .coin* (14), .ai* (13), .st* (12), .fg* (11), .pos* (11), .logo* (11), .fgx* (9), .lu* (8)
@@ -239,7 +239,7 @@ HC_SPEC, HC_BOOST, HC, hcData, hcSplit, hcInfo, hcSec, hcPool, rollCoach, hcPct,
 _---------- remote config: config.json at the site root (docs/REMOTE_CONFIG.md) ----------_
 VS_CFG_FLAGS, VS_CFG_COPY, VS_CFG_KILL, vsCfgClean, vsFlag, vsCopy, vsKill, vsSeen, vsNative, vsNativeBuild, vsStripPick, vsStrip, _cfgAt, vsCfgLoad
 
-## js/43-safety.js (7 KB)
+## js/43-safety.js (8 KB)
 _safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql, tools/sql/safety_alerts.sql_
 SAFE, safeOn, isBlocked, blockedPhoto, safeLoad, safeColl, safeReport, safeBlock, safeUidOf, safeBtns, safeRep, safeLeague, safeGift, _safeDrawer, safeBlockedList, safeAdmLoad, safeAdmWatch, safeAdmNote, SAFE_K, safeAdmHTML, safeAdmAct, _safeChrome
 

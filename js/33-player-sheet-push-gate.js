@@ -148,7 +148,7 @@ async function pushLeagueSync(){
 }
 /* we ask only at a moment that makes the alerts obvious: right after you join (or make) a league, or while your league's draft is waiting
    or live. Never on first open, once per device. It only opens the settings: the phone's own prompt comes from the Turn on button there. */
-function pushAskMaybe(){if(PUSH_OFF||(window.VS_CFG&&VS_CFG.kill.push_promo)||!ME.uid||ME.mode!=='live'||!S.loaded.groups||!$('#cfm').hidden||!$('#gate').hidden)return;
+function pushAskMaybe(){if(PUSH_OFF||UI.view==='admin'||(window.VS_CFG&&VS_CFG.kill.push_promo)||!ME.uid||ME.mode!=='live'||!S.loaded.groups||!$('#cfm').hidden||!$('#gate').hidden)return;
   if(natPush()?ntPhoneOK():!iosNeedsHome()&&(!('Notification' in window)||Notification.permission!=='default'))return;
   try{if(localStorage.getItem('vs-pushasked')||localStorage.getItem('vs-push')==='off')return}catch(_){return}
   const gs=myGroups(),justJoined=gs.some(g=>NOW()-(+g.members[ME.uid]||0)<30*6e4),cg=UI.view==='groups'&&typeof curGroup==='function'&&curGroup(),

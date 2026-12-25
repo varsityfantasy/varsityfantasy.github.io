@@ -2,7 +2,7 @@
 """O-line, kick returner and punt returner overalls for every football section (owner Dec 18 + Dec 25). Not in packs yet.
 
 O-line: one shared overall for every listed lineman on a team (starters are not known). No 6/8/9-man teams, no listed linemen = no rating.
-  60% how the line played: 32.5% sacks allowed, 27.5% TFLs allowed, 30% yards per carry, 10% points (each per game, compared with what that opponent
+  60% how the line played: 20% sacks allowed, 17% TFLs allowed, 18% yards per carry, 5% points (each per game, compared with what that opponent
   usually makes / allows; sacks and TFLs only count games where the opponent entered defensive stats) + 40% strength of schedule (average opponent rating),
   then x a division factor, 1.0 for the strongest division down to .875 for the weakest (halved Dec 25). San Diego's divisions are the owner's (D1 1.0 .. D5AA .875);
   elsewhere divisions (or leagues where a section has no divisions) are put in order by their teams' average rating.
@@ -160,7 +160,7 @@ def main(show):
 
     def ol_fn(d):
         p = {c: pct({k: v[c] for k, v in d.items()}, c in ('sk', 'tf')) for c in ('sk', 'tf', 'ry', 'pp', 'sos')}
-        return ({k: (.6 * (.325 * p['sk'][k] + .275 * p['tf'][k] + .30 * p['ry'][k] + .10 * p['pp'][k]) + .4 * p['sos'][k]) * d[k]['f'] for k in d})
+        return ({k: (.20 * p['sk'][k] + .17 * p['tf'][k] + .18 * p['ry'][k] + .05 * p['pp'][k] + .40 * p['sos'][k]) * d[k]['f'] for k in d})
 
     def ret_fn(d):
         y, t, ty = pct({p: v[0][1] / v[0][0] for p, v in d.items()}), pct({p: v[0][2] for p, v in d.items()}), pct({p: v[0][1] for p, v in d.items()})

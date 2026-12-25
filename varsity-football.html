@@ -2347,7 +2347,7 @@ html:not(.av-tilt) .avc[class*=tm] .avc-n em{animation:avGlare 5.5s ease-in-out 
 .ia-perk{background:var(--surface,#13213A);border:1px solid var(--line);color:#7FD0FF}.ia-perk.tboost{color:#FFC23D}
 .bx-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip.bx{font-size:.75rem}.chip.bx.on{border-color:#FFC23D;color:#FFC23D}.bx-tag{margin:6px 0 0;font-size:.75rem;font-weight:800;color:#FFC23D}
 .fc-x{margin-top:6px}
-.pko{position:fixed;inset:0;z-index:420;background:rgba(2,6,16,.97);display:grid;place-items:center;padding:18px;overflow:auto}
+.pko{position:fixed;inset:0;z-index:420;background:rgba(2,6,16,.97);display:grid;place-items:center;padding:18px;overflow:auto;overflow-x:hidden}
 .pko-in{max-width:720px;width:100%;text-align:center;display:flex;flex-direction:column;gap:18px;align-items:center}.pko-in h2{font:900 italic 2.2rem var(--f-display,inherit);text-transform:uppercase}
 .pko-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 14px}
 .pko-cell{width:118px;display:flex;flex-direction:column;align-items:center}
@@ -9265,7 +9265,7 @@ function edFront(id,r,s){
    +`<span style="position:absolute;left:0;top:0;bottom:0;width:${eu(54)};overflow:hidden;background:rgba(0,0,0,${X?.16:.14})"><span style="position:absolute;left:${eu(-121)};top:${eu(146)};width:${eu(296)};transform:rotate(-90deg);font:400 ${eu(Math.min(52,Math.floor(300/(Math.max(1,lastN(c.name).length)*.5))))}/1 ${ED_DISP};color:transparent;-webkit-text-stroke:${eu(1.5)} ${edA(ink,.6)};white-space:nowrap">${esc(lastN(c.name).toUpperCase())}</span></span>`
    +`<span style="position:absolute;left:${eu(54)};top:0;bottom:0;width:${eu(4)};background:${S?S.c:(ED_FR[r]||ED_FR.c)}"></span>`
    +edBand(r,S&&S.n)
-   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(27)};display:flex;justify-content:space-between;align-items:flex-start"><span style="display:block"><span style="display:block;font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">${X&&X.head?X.head:pw?'★ PLAYER OF THE WEEK':'26/27 SEASON'}</span>`
+   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(27)};display:flex;justify-content:space-between;align-items:flex-start"><span style="display:block"><span style="display:block;font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">${X&&X.head?X.head:pw?'★ PLAYER OF THE WEEK':`${typeof FG_SPORT!=='undefined'&&FG_SPORT==='fb'?'2026':'26/27'} SEASON`}</span>`
    +`<span style="display:block;font:400 ${eu(22)}/1 ${ED_DISP};letter-spacing:.04em;color:${ink};margin-top:${eu(6)}">${esc(ps)}<span style="font:700 ${eu(10)}/1 ${ED_SANS};letter-spacing:.14em;color:${sub};margin-left:${eu(6)}">${gr}</span></span></span>`
    +edImg(c.school,`width:${eu(56)};height:${eu(56)};margin:${eu(-5)} ${eu(-4)} 0 0;filter:drop-shadow(0 ${eu(2)} ${eu(3)} rgba(0,0,0,.3))`)+`</span>`
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(80)};height:1px;background:${line}"></span>`
@@ -9290,7 +9290,7 @@ function edTeam(id,r,s){
    +`<span style="position:absolute;left:0;top:0;bottom:0;width:${eu(54)};overflow:hidden;background:rgba(0,0,0,.18)"><span style="position:absolute;left:${eu(-121)};top:${eu(146)};width:${eu(296)};transform:rotate(-90deg);font:400 ${eu(Math.min(30,Math.floor(290/(Math.max(1,SC.length)*.56))))}/1 ${ED_DISP};letter-spacing:.06em;color:transparent;-webkit-text-stroke:${eu(1.3)} rgba(255,255,255,.55);white-space:nowrap">${esc(SC)}</span></span>`
    +`<span style="position:absolute;left:${eu(54)};top:0;bottom:0;width:${eu(4)};background:${ED_FR[r]||ED_FR.c}"></span>`
    +edBand(r,'Team')
-   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(30)};display:flex;justify-content:space-between"><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">26/27 SEASON</span><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">TEAM CARD</span></span>`
+   +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(30)};display:flex;justify-content:space-between"><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">${typeof FG_SPORT!=='undefined'&&FG_SPORT==='fb'?'2026':'26/27'} SEASON</span><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">TEAM CARD</span></span>`
    +edImg(sc,`position:absolute;left:${eu(64)};top:${eu(40)};width:${eu(168)};height:${eu(168)};filter:drop-shadow(0 ${eu(10)} ${eu(16)} rgba(0,0,0,.55))`,1)
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(214)};text-align:center"><span style="display:block;font:400 ${eu(Math.min(24,Math.floor(300/Math.max(1,SC.length))))}/1 ${ED_DISP};letter-spacing:.04em;color:#fff;white-space:nowrap">${esc(SC)}</span>`
    +`<span style="display:block;font:600 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub};margin-top:${eu(5)}">${dv?esc(edDiv(dv))+' · ':''}HIGH SCHOOL</span></span>`
@@ -10460,7 +10460,7 @@ function viewLocker(){
   const BHON=false&&FG_SPORT!=='bb',tab=['cards','cos','boost','bnd'].concat(BHON?['av']:[]).includes(UI.lk)?UI.lk:'cards';   /* v427 (owner): the Locker opens on Cards */
   const tabs=`<div class="lk-seg" role="tablist" aria-label="Locker">${[['cards','Cards','🃏',cardN],['av','Avatar','🧑',''],['cos','Cosmetics','🎨',ownN],['boost','Boosts','⚡',''],['bnd','Binder','📒','']].filter(x=>x[0]!=='av'||BHON).map(([k,l,e,n])=>`<button role="tab" data-act="lkTab" data-v="${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}"><span class="lk-tl">${l}</span>${n!==''?`<em>${n}</em>`:''}</button>`).join('')}</div>`;
   /* v1005 (owner): one slim progress line instead of the four-box strip (tokens live in the header) */
-  const top=`<section class="lk-prog"><div class="lk-pl"><b>Collection <em>${ownN} of ${totN}</em></b><small>${cardN} card${cardN===1?'':'s'} · ${ownN} cosmetic${ownN===1?'':'s'}</small></div><div class="lk-bar" role="progressbar" aria-label="Collection" aria-valuemin="0" aria-valuemax="${totN}" aria-valuenow="${ownN}"><i style="width:${pct.toFixed(1)}%"></i></div></section>`;
+  const top=`<section class="lk-prog"><div class="lk-pl"><b>Cosmetics collected <em>${ownN} of ${totN}</em></b><small>${cardN} card${cardN===1?'':'s'} · ${ownN} cosmetic${ownN===1?'':'s'}</small></div><div class="lk-bar" role="progressbar" aria-label="Cosmetics collected" aria-valuemin="0" aria-valuemax="${totN}" aria-valuenow="${ownN}"><i style="width:${pct.toFixed(1)}%"></i></div></section>`;
   let body='';
   if(tab==='av'){
     /* v400: your bobblehead + its gear slots (arm sleeves, back plate). Gear comes from the Accessories pack. */
@@ -13996,8 +13996,8 @@ function t2Stk(im){const s=im.getAttribute('src'),d=im.nextElementSibling;if(!d)
 /* one card for both player sources: o={rank,name,school,pos,ovr,val,lab,S (season totals by stat key),dl (last game vs average),opp,potw,found,attrs (tap target)} */
 const t2CardH=(o,i)=>{const c=schCol(o.school)||[t2PC({pos:o.pos}),'#EEF3FB'],u=logoFor(o.school),n=String(o.name),k=n.lastIndexOf(' '),S=o.S||{},ink=T2INK[i];
   const top=Object.keys(S).filter(q=>T2SAB[q]&&S[q]>0).sort((a,b)=>Math.abs(S[b]*(PTS[b]||1))-Math.abs(S[a]*(PTS[a]||1))).slice(0,2);
-  const bd=o.potw?`<em class="t2c-bd potw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v3a4 4 0 0 1-8 0zM7 9.5h2v2.5H7zM5 13.5h6V15H5zM4 3H1.5a2.5 2.5 0 0 0 2.5 3M12 3h2.5A2.5 2.5 0 0 1 12 6" fill="currentColor"/></svg>POTW</em>`:`<em class="t2c-bd" title="${i+1} of this card exist in packs across Varsity">${o.found||0}/${i+1} found</em>`;
-  const stamp=u?`<span class="t2c-st" aria-hidden="true" style="--ink:${ink}"><svg viewBox="0 0 100 100"><defs><path id="t2rp${i}" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="43.5" class="t"/><circle cx="50" cy="50" r="29" class="m"/><text><textPath href="#t2rp${i}">${esc(String(o.school).toUpperCase())} ★ VARSITY ★ WEEK ${CURW()} ★</textPath></text></svg><img src="${u}" alt="" hidden onload="t2Stk(this)"><i></i></span>`:'';
+  const bd=o.potw?`<em class="t2c-bd potw"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8v3a4 4 0 0 1-8 0zM7 9.5h2v2.5H7zM5 13.5h6V15H5zM4 3H1.5a2.5 2.5 0 0 0 2.5 3M12 3h2.5A2.5 2.5 0 0 1 12 6" fill="currentColor"/></svg>POTW</em>`:(window.T2FOUND?`<em class="t2c-bd" title="${i+1} of this card exist in packs across Varsity">${o.found||0}/${i+1} found</em>`:'');   /* Dec 25: pull counts aren't tracked yet, so no badge until window.T2FOUND exists (it read 0/N found on every card) */
+  const stamp=u?`<span class="t2c-st" aria-hidden="true" style="--ink:${ink}"><svg viewBox="0 0 100 100"><defs><path id="t2rp${i}" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs><circle cx="50" cy="50" r="47"/><circle cx="50" cy="50" r="43.5" class="t"/><circle cx="50" cy="50" r="29" class="m"/><text><textPath href="#t2rp${i}">${esc(String(o.school).toUpperCase())} ★ VARSITY ★ WEEK ${CALW()} ★</textPath></text></svg><img src="${u}" alt="" hidden onload="t2Stk(this)"><i></i></span>`:'';
   return `<button type="button" class="t2c ${T2MT[i]}" style="--c1:${esc(c[0])}" ${o.attrs} aria-label="#${o.rank} ${esc(n)}, ${esc(o.school||'')}, ${o.val} ${esc(o.lab)}"><span class="t2c-in">
     <span class="t2c-jn" aria-hidden="true">${o.rank}</span>${stamp}
     <span class="t2c-ov">${o.ovr?`<b>${o.ovr}</b><small>OVR</small>`:`<b>#${o.rank}</b>`}<i>${esc(o.pos||'')}</i></span>
@@ -15669,7 +15669,7 @@ function viewMe0(){
       :`<p class="lad-gap"><b>${f1(info.mv(list[idx-1])-info.val)}</b><span>${nUnit} to pass ${esc(list[idx-1].p.name)} for #${fmtK(idx)}</span></p>`;
     const lrow=(x,rk)=>{const mine=x.p.key===me.key,d=info.mv(x)-info.val;
       return `<li class="lad-r${mine?' me':''}"><span class="lad-n">${mine?'#':''}${fmtK(rk)}</span>${mine?av(x.p.name,x.p.school,32):slogo(x.p.school,22)}<span class="lad-w"><span class="mrk-nm">${T10W(x.p,`<b>${esc(x.p.name)}</b>`)}${mine?'<em class="mrk-you">You</em>':''}${vtag(x.p,x.a)}</span><small>${esc(x.p.school)}</small></span><span class="lad-p"><b>${mvT(x)}</b>${mine||idx<0?'':`<small class="${d>0?'ab':'bl'}">${d>0?'+':'−'}${f1(Math.abs(d))}</small>`}</span></li>`};
-    near=`<section class="card me-sec ${pcC}"><h3>Around you in the ${esc((SECTIONS[me.ext&&me.sec||HOME_SEC]||{}).name||'San Diego')} section</h3>${lGap}<ol class="lad">${list.slice(start,start+5).map((x,i)=>lrow(x,start+i+1)).join('')}</ol></section>`;
+    near=`<section class="card me-sec ${pcC}"><h3>${esc(PW)}s around you in the ${esc((SECTIONS[me.ext&&me.sec||HOME_SEC]||{}).name||'San Diego')} section</h3>${lGap}<ol class="lad">${list.slice(start,start+5).map((x,i)=>lrow(x,start+i+1)).join('')}</ol></section>`;
   }else ranks=`<p class="hint me-empty">${noGames?'No games counted yet. Your stats will show up after your next game is scored.':'No games in this period. Pick another period above to see your rank.'}</p>`;
   const stats=info?`<div class="me5-st"><div><b>${f1(info.a.v)}</b><small>${UI.scope==='season'?'Season pts':'Week pts'}</small></div><div><b>${info.a.n}</b><small>Games</small></div><div><b>${f1(info.a.v/info.a.n)}</b><small>Per game</small></div></div>`:'';
   const edit=`<button type="button" class="me5-edit" data-act="meEdit" aria-expanded="${!!UI.meEdit}">${UI.meEdit?'Done':'Edit'}</button>`;
@@ -16955,8 +16955,8 @@ function bannerHTML(){
 /* header ticker: the season's top stat lines, scrolling through the middle of the field */
 let _tickRev=-1;
 function tickLine(p,a,pg){const x=a.s||{},n=v=>pg?(Math.round((v||0)/(a.n||1)*10)/10).toLocaleString():Math.round(v||0).toLocaleString(),pos=p.pos;
-  if(pos==='QB')return `${n(x.passYd)} pass yds · ${n((x.passTD||0)+(x.rushTD||0))} TD`;
-  if(pos==='RB')return `${n(x.rushYd)} rush yds · ${n((x.rushTD||0)+(x.recTD||0))} TD`;
+  if(pos==='QB')return `${n(x.passYd)} pass yds · ${n((x.passTD||0)+(x.rushTD||0))} total TD`;
+  if(pos==='RB')return `${n(x.rushYd)} rush yds · ${n((x.rushTD||0)+(x.recTD||0))} total TD`;
   if(pos==='WR'||pos==='TE')return `${n(x.rec)} rec · ${n(x.recYd)} yds · ${n(x.recTD)} TD`;
   if(pos==='K')return `${n(x.fgm)} FG · ${n(x.xpm)} XP`;
   return `${n(x.tkl)} tkl · ${n(x.sack)} sacks${x.dInt?' · '+n(x.dInt)+' INT':''}`}
@@ -18020,7 +18020,7 @@ function hcArt(id,r,s){const c=hcInfo(id);r=c.r||r||'c';const sc=c.school,{p1}=e
   const inner=`<span style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,${edMix(p1,'#fff',.16)},${p1} 48%,${edMix(p1,'#000',.5)} 100%)"></span>`
    +`<span style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 ${eu(1)},transparent ${eu(1)} ${eu(28)})"></span>`
    +edBand(r,'Coach')
-   +`<span style="position:absolute;left:${eu(14)};right:${eu(14)};top:${eu(30)};display:flex;justify-content:space-between"><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">26/27 SEASON</span><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">HEAD COACH</span></span>`
+   +`<span style="position:absolute;left:${eu(14)};right:${eu(14)};top:${eu(30)};display:flex;justify-content:space-between"><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">${typeof FG_SPORT!=='undefined'&&FG_SPORT==='fb'?'2026':'26/27'} SEASON</span><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">HEAD COACH</span></span>`
    +(sc?edImg(sc,`position:absolute;left:50%;top:${eu(44)};width:${eu(150)};height:${eu(150)};transform:translateX(-50%);filter:drop-shadow(0 ${eu(10)} ${eu(16)} rgba(0,0,0,.55))`,1):'')
    +`<span style="position:absolute;left:${eu(10)};right:${eu(10)};top:${eu(200)};text-align:center"><span style="display:block;font:400 ${eu(Math.min(34,Math.floor(380/Math.max(1,ln.length))))}/1 ${ED_DISP};letter-spacing:.03em;color:#fff;white-space:nowrap">${esc(ln||NM)}</span>`
    +`<span style="display:block;font:600 ${eu(8)}/1.2 ${ED_SANS};letter-spacing:.16em;color:${sub};margin-top:${eu(5)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(NM)} · ${esc(String(sc).toUpperCase())}</span></span>`

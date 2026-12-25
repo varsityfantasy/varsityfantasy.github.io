@@ -5,9 +5,11 @@ O-line: one shared overall for every listed lineman on a team (starters are not 
   60% how the line played: 35% sacks allowed, 30% TFLs allowed, 25% yards per carry, 10% points (each per game, compared with what that opponent
   usually makes / allows; sacks and TFLs only count games where the opponent entered defensive stats) + 40% strength of schedule (average opponent rating),
   then x a division factor, 1.0 for the strongest division down to .75 for the weakest. San Diego's divisions are the owner's (D1 1.0 .. D5AA .75);
-  elsewhere divisions (or leagues where a section has no divisions) are put in order by their teams' average rating. Spread over 60-92.
-Returners: KR and PR are separate, min 4 returns of that kind; 60% yards per return, 35% return TDs, 5% total yards. Spread over 60-95.
+  elsewhere divisions (or leagues where a section has no divisions) are put in order by their teams' average rating.
+Returners: KR and PR are separate, min 4 returns of that kind; 60% yards per return, 35% return TDs, 5% total yards.
 Everything is a percentile within the section; a section with fewer than MIN_N rated is ranked together with the rest of its state.
+Scale (owner Dec 25: up to 99, 99s very rare): the section ranking gives 60-95. 96-99 are earned nationally: the same score ranked against every rated
+  line / returner in the country, top 1.5% / .75% / .3% / .1%, and only with 6+ games measured (O-line) or 8+ returns. So about 1 in 1,000 is a 99.
 Team ratings: same ridge method as team_ratings.py, over every section's games. Kick vs punt TDs of players who did both in one game: ret_td_split.py.
 usage: special_ovr.py [section ...]   (names only limit what is printed as top 10s; every section is always built)
   -> data/special/<section>.json {ol: {team id: [OVR, sacks allowed/g, TFLs allowed/g, yards per carry, points/g, games measured]},
@@ -20,6 +22,7 @@ NON11 = re.compile(r'\b(6|8|9)[- ]?man\b|eight|six|nine', re.I)
 EIGHT_SD = {'St. Joseph Academy', 'Francis Parker', 'Borrego Springs', 'Julian', 'Warner'}   # owner Dec 1
 DIV_SD = {'Division 1': 1.0, 'Division 2': .95, 'Division 3': .9, 'Division 4': .85, 'Division 5': .8, 'Division 5AA': .75}   # owner Dec 18
 CAP, LAM, MIN_N, MIN_G, MIN_RET = 28, .5, 12, 3, 4
+LO, HI, ELITE = 60, 95, [(99, .001), (98, .003), (97, .0075), (96, .015)]
 avg = lambda xs: sum(xs) / len(xs) if xs else 0
 
 
@@ -34,8 +37,17 @@ def pct(vals, low_better=False):
     return out
 
 
-def spread(score, lo, hi):
-    p = pct(score); return {k: round(lo + (hi - lo) * p[k]) for k in score}
+def spread(score):
+    p = pct(score); return {k: round(LO + (HI - LO) * p[k]) for k in score}
+
+
+def elite(out, score, ok):
+    """96-99 for the best in the country (score: {(section, id): national score}; ok: enough games / returns)."""
+    r = sorted(score, key=lambda k: (-score[k], k)); n = len(r)
+    for i, (sec, k) in enumerate(r):
+        o = next((o for o, cut in ELITE if i < cut * n), None)
+        if o is None: break
+        if ok((sec, k)): out[sec][k] = max(out[sec][k], o)
 
 
 def load():
@@ -136,24 +148,25 @@ def main(show):
                                  sos=avg([TR[o] for i, o, us, th in L if o in TR]), f=DF[t],
                                  raw=[round(avg([x[0] for x, e in a]), 2), round(avg([x[1] for x, e in a]), 2), round(avg([x for x, e in r]), 1), round(avg([us for i, o, us, th in L]), 1), len(a)])
 
-    def rate(items, fn):
+    def rate(items, fn, ok):
         """{section: {id: ...}} -> OVRs, a small section ranked with its whole state."""
         out = {}
         for sec, m in items.items():
             pool = {(sec, k): v for k, v in m.items()}
             if len(m) < MIN_N: pool = {(s2, k): v for s2, m2 in items.items() if W['state'][s2] == W['state'][sec] for k, v in m2.items()}
-            o = fn(pool); out[sec] = {k: o[(sec, k)] for k in m}
+            o = spread(fn(pool)); out[sec] = {k: o[(sec, k)] for k in m}
+        elite(out, fn({(s, k): v for s, m in items.items() for k, v in m.items()}), ok)
         return out
 
     def ol_fn(d):
         p = {c: pct({k: v[c] for k, v in d.items()}, c in ('sk', 'tf')) for c in ('sk', 'tf', 'ry', 'pp', 'sos')}
-        return spread({k: (.6 * (.35 * p['sk'][k] + .30 * p['tf'][k] + .25 * p['ry'][k] + .10 * p['pp'][k]) + .4 * p['sos'][k]) * d[k]['f'] for k in d}, 60, 92)
+        return ({k: (.6 * (.35 * p['sk'][k] + .30 * p['tf'][k] + .25 * p['ry'][k] + .10 * p['pp'][k]) + .4 * p['sos'][k]) * d[k]['f'] for k in d})
 
     def ret_fn(d):
         y, t, ty = pct({p: v[0][1] / v[0][0] for p, v in d.items()}), pct({p: v[0][2] for p, v in d.items()}), pct({p: v[0][1] for p, v in d.items()})
-        return spread({p: .60 * y[p] + .35 * t[p] + .05 * ty[p] for p in d}, 60, 95)
-    ol = rate({s: {t: row[(s, t)] for t in W['schools'][s] if (s, t) in row} for s in W['schools']}, ol_fn)
-    kr, pr = (rate({s: W['ret'][s][i] for s in W['ret']}, ret_fn) for i in (0, 1))
+        return ({p: .60 * y[p] + .35 * t[p] + .05 * ty[p] for p in d})
+    ol = rate({s: {t: row[(s, t)] for t in W['schools'][s] if (s, t) in row} for s in W['schools']}, ol_fn, lambda k: row[k]['raw'][4] >= 6)
+    kr, pr = (rate({s: W['ret'][s][i] for s in W['ret']}, ret_fn, lambda k, i=i: W['ret'][k[0]][i][k[1]][0][0] >= 8) for i in (0, 1))
     os.makedirs(D('special'), exist_ok=True); tot = collections.Counter()
     for sec in W['schools']:
         num = lambda x: [int(x[0]), int(x[1]), int(x[2])]
@@ -162,6 +175,9 @@ def main(show):
         tot['linemen'] += sum(W['nline'][t] for t in o['ol'])
         json.dump(o, open(D('special', sec + '.json'), 'w'), separators=(',', ':'), sort_keys=True)
     print(dict(tot)); print('teams without an O-line rating:', dict(why)); print('return TDs guessed (kick or punt):', W['guessed'])
+    for lab, o in (('O-line', ol), ('KR', kr), ('PR', pr)):
+        c = collections.Counter(v for m in o.values() for v in m.values()); print(lab, {v: c[v] for v in range(99, 89, -1)})
+        print('   99s:', [((W['schools'][s][k]['name'] if o is ol else W['ret'][s][0 if o is kr else 1][k][1]['n'] + ', ' + W['ret'][s][0 if o is kr else 1][k][1]['s']), s, row[(s, k)]['raw'] if o is ol else W['ret'][s][0 if o is kr else 1][k][0]) for s, m in o.items() for k, v in m.items() if v == 99])
     print('fewest teams rated:', sorted((len(v), s, len(W['schools'][s])) for s, v in ol.items())[:14])
     for sec in show:
         S = W['schools'][sec]; print('\n== %s: %d O-lines, %d KR, %d PR' % (sec, len(ol[sec]), len(kr[sec]), len(pr[sec])))

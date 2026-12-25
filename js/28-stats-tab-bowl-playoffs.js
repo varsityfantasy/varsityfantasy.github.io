@@ -109,8 +109,8 @@ function t2Star(){try{const sec=mySec(),away=sec!==HOME_SEC;if(away&&!SECP[sec])
   let B=null;Object.entries(PP_MK).forEach(([m,M])=>{if(!M.y||M.off||(M.pos&&!M.pos.includes(p.pos)))return;const v=+M.f(G[i].stat)||0;if(v>0&&(!B||v/M.min>B.r))B={m,v,r:v/M.min}});
   if(!B)return null;const x={k:p.key,m:B.m,school:p.school,game:{w:i+2,d:'9999-12-31'},off:1},h=ppHist(x);
   x.line=h.length?Math.round(h.reduce((a,y)=>a+y.v,0)/h.length*2)/2:0;return {p,m:B.m,v:B.v,x,h}}catch(_){return null}}
-/* the same game-by-game chart as the Player props page; no line yet (offseason): the 5-game average is the dashed mark */
-function t2Graph(x,h){if(!h.length)return '';return `<span class="t2-gr"><span class="t2-gh">${esc(PP_MK[x.m].l)}</span>${ppDetail(x,h)}</span>`}
+/* the same game-by-game chart as the Player props page; no line yet (offseason): the yellow line is his 5-game average */
+function t2Graph(x,h){if(!h.length)return '';return `<span class="t2-gr"><span class="t2-gh">${esc(PP_MK[x.m].l)}</span>${ppField(x,h)}</span>`}
 function t2NextDay(){try{const t=TODAY(),g=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t).sort((a,b)=>a.d<b.d?-1:1)[0];return g?fmtDate(g.d):''}catch(_){return''}}
 /* owner Dec 14: the tile shows his jersey and number, and every tap on the player goes to the Player props tab (not his profile) */
 const t2Who=(school,name,pos,jn,extra,game)=>{const pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[pos]||'df';

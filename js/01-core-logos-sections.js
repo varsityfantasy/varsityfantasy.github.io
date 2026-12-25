@@ -1,5 +1,5 @@
 
-window.addEventListener("error",e=>{try{var t=document.getElementById("toast");if(t){t.textContent="Error: "+(e.message||"unknown")+" (line "+e.lineno+")";t.hidden=false}}catch(_){}});
+window.addEventListener("error",e=>{try{if(ME.admin)say("Error: "+(e.message||"unknown")+" (line "+e.lineno+")")}catch(_){}});   /* only the owner sees code errors; everyone's go to the error log */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* remote config (js/42, config.json): is this feature on, what text to show, are sponsor videos on. Always the built-in answer if the config is not there */

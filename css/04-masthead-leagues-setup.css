@@ -208,7 +208,6 @@
   .lg-top{flex-direction:column;align-items:stretch}.lg-new{justify-content:stretch}.lg-new .btn{flex:1;justify-content:center}
   .pk-bg{align-items:flex-end;padding:0}.pk{border-radius:22px 22px 0 0;max-height:90vh;padding-bottom:env(safe-area-inset-bottom,0px)}
   .setm{right:10px!important;left:10px;min-width:0}
-  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 }
 
 @media (max-width:759px){
@@ -339,8 +338,7 @@
 .dr-confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:160;pointer-events:none;border-radius:2px}
 /* draft room, full screen (step 2, mock-up draft-A6-app). Its own layer over the app with its own bottom tabs. */
 html.dx-on,html.dx-on body{overflow:hidden!important}
-html.dx-on #toast{bottom:calc(190px + env(safe-area-inset-bottom,0px))!important}   /* app toasts clear the Draft button and the pick note */
-html.dx-on #toast.top{top:auto!important;bottom:calc(190px + env(safe-area-inset-bottom,0px))!important}   /* 'top' toasts would sit on the room's clock: keep them at the raised bottom spot too */
+html.dx-on #toast{top:auto!important;bottom:calc(190px + env(safe-area-inset-bottom,0px))}   /* the draft room: pop-ups clear the clock, the Draft button and the pick note */
 #dx{position:fixed;inset:0;z-index:66;background:var(--bg);color:var(--ink);font-family:var(--f-body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 #dx button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;margin:0}
 #dx button:focus-visible,#dx [tabindex]:focus-visible{outline:2px solid var(--bar);outline-offset:2px}

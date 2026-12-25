@@ -179,7 +179,7 @@ function viCrest(c,logo,ovr,id){ovr=Math.round(ovr)||ovr;const lt=lum(c)>140,top
 function viApp(){try{const p=parent;if(p!==window&&typeof p.cardArt==='function'&&typeof p.players==='function')return p}catch(_){}return null}
 let VIK=null,VIS=null;
 /* viKey: the app player key. My Team cards arrive as card ids ('pc:<key>', 'sc:<style>:<key>'); School mode as 's:...' (looked up by name|school) */
-const viCid=p=>{const k=String(p.key||'');return/^(pc|sc):/.test(k)?k:null};
+const viCid=p=>{const k=String(p.cid&&!/^dc:/.test(p.cid)?p.cid:p.key||'');return/^(pc|sc|ac):/.test(k)?k:null};
 function viKey(p){const k=String(p.key||'');if(/^(pc|sc):/.test(k))return k.split(':').pop();if(k&&!/^(s|f):/.test(k))return k;const A=viApp();if(!A)return null;
  if(!VIK){VIK={};try{A.players().forEach(x=>{if(x&&x.key&&x.name)(VIK[(x.name+'|'+x.school).toLowerCase()]||(VIK[(x.name+'|'+x.school).toLowerCase()]=[])).push(x)})}catch(_){}}
  /* a two-way player has one card per side: take the side this roster row is (it used to take whichever came last, so a 98 DL showed as his 65 RB) */
@@ -283,7 +283,7 @@ function vbFix(who){if(!who)return;let done={};try{done=JSON.parse(localStorage.
  if(ch){try{localStorage.setItem('vs-vb-fix',JSON.stringify(done))}catch(_){}applyTeam()}}
 /* ---------- messages from the app ---------- */
 addEventListener('message',e=>{const d=e.data;if(!d||!d.vb)return;
- if(d.vb==='init'){ADMIN=!!d.admin;try{vbFix(d.who)}catch(_){}if(d.team)CFG.cardTeam=d.team;if(d.school)CFG.cardSchool=d.school;if(Array.isArray(d.pool)&&d.pool.length){CFG.pool=d.pool.filter(x=>x&&x.slot&&x.n).map(x=>({slot:x.slot,n:x.n,o:+x.o||55,g:+x.g||0,s:x.s||{},sc:x.sc||'',key:x.key,sp:x.sp,r:x.r}));CFG.real=true;
+ if(d.vb==='init'){ADMIN=!!d.admin;try{vbFix(d.who)}catch(_){}if(d.team)CFG.cardTeam=d.team;if(d.school)CFG.cardSchool=d.school;if(Array.isArray(d.pool)&&d.pool.length){CFG.pool=d.pool.filter(x=>x&&x.slot&&x.n).map(x=>({slot:x.slot,n:x.n,o:+x.o||55,g:+x.g||0,s:x.s||{},sc:x.sc||'',key:x.key,cid:x.cid,sp:x.sp,r:x.r}));CFG.real=true;
    if(!CFG.chosen)CFG.mode='cards'}
   if(!VBD&&d.opps&&d.opps.length)CFG.opps=d.opps;
   applyTeam();if(NETV.id&&!NETV.on)v1Me()}});

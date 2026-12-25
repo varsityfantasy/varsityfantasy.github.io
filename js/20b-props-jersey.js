@@ -24,6 +24,10 @@ function ppJerImg(school,num,cls,g,nm){
   const own=JER_COL[school]||JER_COL[LOGO_ALIAS[school]]||schCol(school),col=own||['#8b94a7','#ffffff'],sp=BBPP?'bb':'fb',n=String(num==null?'':num).replace(/[^0-9]/g,'').slice(0,2),k=ppJerKey(sp,own?ppKit(school,g,col[0]):'w',col[0],col[1],n,(sp==='bb'||nm?ppChest(school):''));
   if(!PPJ[k]&&!PPJ_Q.includes(k)){PPJ_Q.push(k);ppJerRun()}
   return `<img class="${cls||'ppj'} pj-${sp}" data-jk="${esc(k)}" alt="" aria-hidden="true"${PPJ[k]?` src="${PPJ[k]}"`:''}>`}
+/* the top of a player's profile (owner Dec 24: show the jersey there): his white uniform on the school's colour, name, position, overall. sub = the small line, r = the button on the right */
+function plHead(h2,school,jn,sub,o,r){const k=wkoTeam(school)||['#3a372f','#ffffff'];
+  return `<header class="plh" style="--k:${k[0]};--k2:${k[1]}"><div class="plh-r"><button type="button" class="plh-b" data-act="close" id="dclose">${t2ic('back',2.4)}<span>Back</span></button>${r||''}</div>
+    ${ppJerImg(school,jn,'plh-j',BBPP?{h:school}:{h:''},1)}<div class="plh-t"><h2>${h2}</h2><div class="sub">${sub}</div>${o?`<div class="plh-o${o>=99?' club':''}"><b>${o}</b><span>${o>=99?'99 Club':'Overall'}</span></div>`:''}</div></header>`}
 async function ppJerData(school,num,nm){const d=document.createElement('div');d.innerHTML=ppJerImg(school,num,'x',null,nm);const k=d.firstChild.dataset.jk;for(let i=0;i<80&&!PPJ[k];i++)await new Promise(r=>setTimeout(r,50));return PPJ[k]||''}
 function ppJerBase(sp){if(PPJ_BASE[sp])return PPJ_BASE[sp];
   return PPJ_BASE[sp]=new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src='art/jersey-'+sp+'.webp'})}
@@ -34,13 +38,14 @@ function ppJerRun(){if(_ppjBusy||!PPJ_Q.length)return;_ppjBusy=1;
     const go=()=>{try{if(im)PPJ[k]=ppJerDraw(im,k)}catch(_){}PPJ_Q.shift();_ppjBusy=0;
       if(PPJ[k])document.querySelectorAll('img[data-jk]').forEach(e=>{if(e.dataset.jk===k)e.src=PPJ[k]});ppJerRun()};
     (window.requestIdleCallback||setTimeout)(go)})}
+const ppHx=h=>{h=String(h||'#888').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)};
+/* owner Dec 13: a dark pure red from a logo (Bishop's #800000) is maroon, but on lit cloth a red with no blue reads red: deepen it and add a touch of blue */
+const ppMar=v=>{const q=ppHx(v),mx=Math.max(...q),mn=Math.min(...q);if(q[0]!==mx||mx>150||mx-mn<60||q[1]>q[0]*.35||q[2]>q[0]*.5)return v;
+  return '#'+[q[0]*.86,q[0]*.07,q[0]*.2].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')};
 function ppJerDraw(BASE,key){
+  const hx=ppHx;
   let [sp,kit,c,c2,num,name]=key.split('|'),FB=sp==='fb',W=PPJ_W,s=W/1024,sc=W/512;
-  const hx=h=>{h=String(h||'#888').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)};
-  /* owner Dec 13: a dark pure red from a logo (Bishop's #800000) is maroon, but on lit cloth a red with no blue reads red: deepen it and add a touch of blue */
-  const mar=v=>{const q=hx(v),mx=Math.max(...q),mn=Math.min(...q);if(q[0]!==mx||mx>150||mx-mn<60||q[1]>q[0]*.35||q[2]>q[0]*.5)return v;
-    return '#'+[q[0]*.86,q[0]*.07,q[0]*.2].map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')};
-  c=mar(c);c2=mar(c2);
+  c=ppMar(c);c2=ppMar(c2);
   const lum=v=>{const q=hx(v);return(q[0]*.3+q[1]*.59+q[2]*.11)/255},rgb=q=>'#'+q.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('');
   /* colors per kit: colored = school color body, second color trim/panels, white letters; white = white body, school color trim, panels and letters.
      A very light school color (white/gold) on a white kit swaps to the darker of the two. */
@@ -93,48 +98,56 @@ function ppJerDraw(BASE,key){
   x.putImageData(im,0,0);return cv.toDataURL('image/webp',.9)}
 
 /* ---- the prop tiles and the full-screen player view (owner Dec 13 mockup; Over / Under wording kept) ---- */
-const ppArr=d=>`<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const PP_UP='M6 10V2M2.5 5.5L6 2l3.5 3.5',PP_DN='M6 2v8M2.5 6.5L6 10l3.5-3.5';
+const ppSvg=(d,z)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ppGT=g=>(BBPP?dayLab(g.d):fmtDate(g.d))+(g.time?' · '+g.time:'');
 /* the player's games before this one, newest last: value, date, opponent */
-function ppHist(x){const p=pByKey(x.k),M=PP_MK[x.m],g=x.game,o=[];if(!p||!M)return o;
+function ppHist(x,n){const p=pByKey(x.k),M=PP_MK[x.m],g=x.game,o=[];if(!p||!M)return o;
   if(BBPP)p.games.forEach((w,i)=>{if(!w)return;(w.gl&&w.gl.length?w.gl:[w]).forEach(y=>{const d=y.d||w.d;if(d&&d<g.d)o.push({v:+M.f(y.stat)||0,d,o:y.o||''})})});
   else{const gs=(GAMES&&GAMES.games)||[];p.games.forEach((w,i)=>{if(!w||i+1>=g.w)return;const G=gs.find(q=>q.w===i+1&&(q.h===x.school||q.a===x.school));o.push({v:+M.f(w.stat)||0,d:G?G.d:'',o:G?(G.h===x.school?G.a:G.h):'',w:i+1})})}
-  o.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.w||0)-(b.w||0));return o.slice(-5)}
-function ppSpark(h,line){const mx=Math.max(line,...h.map(y=>y.v))||1;
-  return `<div class="pp-sk" aria-hidden="true"><i class="pp-sl" style="bottom:${(line/mx*34).toFixed(1)}px"></i>${h.map(y=>`<b class="${y.v>line?'':'lo'}" style="height:${Math.max(3,y.v/mx*34).toFixed(1)}px"></b>`).join('')}</div>`}
+  o.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.w||0)-(b.w||0));return o.slice(-(n||5))}
 const ppAvg=h=>h.length?fmtN(h.reduce((a,y)=>a+y.v,0)/h.length):'–';
-function ppOU(x,big){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id]||(b&&b.s)||'',can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',off=started(x.game)||!!b||!can;
-  const bt=(sd,t,od)=>`<button class="pp-ou${side===sd?' on':''}${b&&b.s===sd?' saved':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}"${off?' disabled':''} aria-label="${t} ${fmtN(x.line)}${NOBET?'':', '+od.toFixed(2)+' times'}"><i>${ppArr(sd==='o'?PP_UP:PP_DN)}</i><b>${t}</b>${NOBET?'':`<span>${od.toFixed(2)}x</span>`}</button>`;
-  return `<div class="pp-ous${big?' big':''}">${bt('o','Over',x.over)}${bt('u','Under',x.under)}</div>`}
+/* owner Dec 24 (the plain buttons had to go): Under and Over are the school's two uniforms, the white away one and the home colour, cut on the same slant and locked together.
+   Under is on the left and Over on the right everywhere, because that is how the line sits on the field chart (ppField). The chosen side turns gold. h = his last games: how many landed on each side */
+function ppOU(x,h){const b=propsOf(ME.uid||'')[x.id],side=UI.sl.legs[x.id]||(b&&b.s)||'',can=ME.uid&&ME.mode!=='guest'&&ME.mode!=='readonly',off=started(x.game)||!!b||!can;
+  const n=h?h.length:0,ov=n?h.filter(y=>y.v>x.line).length:0,k=wkoTeam(x.school)||['#3a372f','#ffffff'];
+  const bt=(sd,t,od,c)=>`<button class="pp-ou ${sd}${side===sd?' on':''}" data-act="slLeg" data-id="${esc(x.id)}" data-s="${sd}"${off?' disabled':''} aria-pressed="${side===sd}" aria-label="${t} ${fmtN(x.line)}${n?`, hit in ${c} of the last ${n} games`:''}${NOBET?'':', pays '+od.toFixed(2)+' times'}"><b>${side===sd?ppSvg('<path d="M4 12.5l5 5L20 6.5"/>',17):''}${t}</b>${n||!NOBET?`<span>${[n?`hit ${c} of ${n}`:'',NOBET?'':od.toFixed(2)+'x'].filter(Boolean).join(' · ')}</span>`:''}</button>`;
+  return `<div class="pp-ous${side?' set':''}" style="--k:${k[0]}">${bt('u','Under',x.under,n-ov)}${bt('o','Over',x.over,ov)}</div>`}
 function ppNote(x){const b=propsOf(ME.uid||'')[x.id];
   if(!ME.uid||ME.mode==='guest')return'';if(b)return`<p class="pp-nt">${started(x.game)?'Locked in':'Your pick'}: ${b.s==='o'?'Over':'Under'} ${fmtN(b.line)}${b.fr?` for ${frPts(b)} points`:NOBET?'':` for ${tk(b.stake)}`}</p>`;
   if(started(x.game))return'<p class="pp-nt">Closed for this game</p>';return''}
-/* faint team letters behind the name: initials of a two-word school (LC), else its first three letters (BIS) */
 /* owner Dec 13: show both teams like 'CHS @ HHS' (away @ home), the player's own team brighter */
 const ppTm=n=>{const w=String(n||'').replace(/['’.]/g,'').replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(v=>v&&!/^(high|school|hs|the|of|senior|sr)$/i.test(v));if(!w.length)return 'TBD';const i=w.map(v=>v[0].toUpperCase()).join('');return w.length<=2?i+'HS':i.slice(0,4)};
 /* owner Dec 13: the player's team first: home = TEAM vs OPP, away = TEAM @ OPP */
 const ppMu=x=>{const g=x.game||{},me=`<b class="pp-me">${esc(ppTm(x.school))}</b>`,op=esc(ppTm(g.h&&g.a?(g.h===x.school?g.a:g.h):x.opp));return me+(g.h&&g.h!==x.school?' @ ':' vs ')+op};
-const ppWm=s=>{const w=String(s||'').replace(/[^A-Za-z ]/g,'').trim().split(/\s+/).filter(Boolean);return(w.length>1?w.map(v=>v[0]).join('').slice(0,3):(w[0]||'').slice(0,3)).toUpperCase()};
-function ppTile(x,grp){const p=pByKey(x.k)||{},col=schCol(x.school)||['#2a3550'],nm=String(x.name||'').trim().split(/\s+/),first=nm.length>1?nm.slice(0,-1).join(' '):'',last=nm[nm.length-1]||'';
-  const h=ppHist(x);
-  return `<article class="ppt" style="--c:${col[0]}"><button class="ppt-hit" type="button" data-act="ppFull" data-k="${esc(x.k)}" data-id="${esc(x.id)}" aria-label="${esc(x.name)}: all ${grp.length} lines"></button>
-  <div class="ppt-top"><span class="ppt-wm" aria-hidden="true">${esc(ppWm(x.school))}</span>${ppJerImg(x.school,p.jn,'',x.game)}
-   <div class="ppt-tx"><div class="fn">${esc(first)}</div><div class="ln"${last.length>11?' style="font-size:13px"':last.length>8?' style="font-size:15px"':''}>${esc(last)}</div><div class="mt"><div>${ppMu(x)}</div><div><em>${esc(x.pos)}</em> • ${esc(ppGT(x.game))}</div></div></div></div>
-  <div class="ppt-mid">${ppSpark(h,x.line)}<div class="ppt-v">${fmtN(x.line)}</div><div class="ppt-m">${esc(PP_MK[x.m].l)}</div></div>
+function ppTile(x,grp){const p=pByKey(x.k)||{},col=schCol(x.school)||['#3a372f'],nm=String(x.name||'').trim(),g=x.game||{};
+  const h=ppHist(x),mx=Math.max(x.line,...h.map(y=>y.v))||1,ht=v=>(v/mx*100).toFixed(1),away=g.a===x.school,op=g.h&&g.a?(away?g.h:g.a):x.opp;
+  return `<article class="ppt" style="--c:${ppMar(col[0])}"><button class="ppt-hit" type="button" data-act="ppFull" data-k="${esc(x.k)}" data-id="${esc(x.id)}" aria-label="${esc(nm)}: all ${grp.length} lines"></button>
+  <div class="ppt-sd">${ppJerImg(x.school,p.jn,'',g)}</div>
+  <div class="ppt-b"><div class="ppt-n${nm.length>17?' lg':''}">${esc(nm)}</div><div class="ppt-mt"><b>${esc(x.pos)}</b>${away?'at':'vs'} ${esc(op||'TBD')}</div>
+   <div class="ppt-l"><div class="ppt-v"><b>${fmtN(x.line)}</b><span>${esc(PP_MK[x.m].l)}</span></div>
+    ${h.length?`<div class="ppt-hg" aria-label="Last ${h.length} games"><i style="bottom:${(x.line/mx*58).toFixed(1)}px"></i>${h.map(y=>`<div class="${y.v>x.line?'o':''}"><em>${fmtN(y.v)}</em><u style="height:${ht(y.v)}%"></u></div>`).join('')}</div>`:''}</div></div>
   ${ppOU(x)}${ppNote(x)}</article>`}
-function ppDetail(x,h){const ln=x.line,nx=!x.off,top=Math.max(ln,...h.map(y=>y.v))*1.22||1,y=v=>(v/top*100).toFixed(1),f=v=>fmtN(v),n=h.length+(nx?1:0);
-  return `<div class="ppd"><div class="ppd-h"><span>Last ${h.length} avg <b>${ppAvg(h)}</b></span><span class="ppd-k"><em class="f">Final</em><em>${nx?'Line':'Avg'}</em></span></div>
-  <div class="ppd-ch">${[1,2,3,4].map(t=>`<i class="gl" style="bottom:${t*25}%"><s>${f(top>=20?Math.round(top/4*t):top/4*t)}</s></i>`).join('')}<i class="gl z"><s>0</s></i><i class="pl" style="bottom:${y(ln)}%"></i>
-   <div class="ppd-c" style="grid-template-columns:repeat(${n},1fr)">${h.map(q=>`<div class="${q.v>ln?'o':''}"><u style="height:${y(q.v)}%"></u><em style="bottom:${y(q.v)}%">${f(q.v)}</em></div>`).join('')}${nx?`<div class="n"><u style="height:${y(ln)}%"></u><em style="bottom:${y(ln)}%">${f(ln)}</em></div>`:''}</div></div>
-  <div class="ppd-x" style="grid-template-columns:repeat(${n},1fr)">${h.map(q=>`<div>${q.d?esc(fmtDate(q.d).replace(/^\w+,?\s*/,'')):'Wk '+q.w}${q.o?slogo(q.o,22):''}</div>`).join('')}${nx?`<div class="n">Next${slogo(x.opp,22)}</div>`:''}</div></div>`}
+/* his last games on a field (hardwood in basketball): the yellow line in the middle is the prop line, each opponent's logo rides out to what he had against them.
+   Left of the line = under, right of it = over. One lane a game, newest at the bottom. */
+function ppField(x,h){if(!h.length)return '';const ln=x.line,sp=Math.max(...h.map(y=>Math.abs(y.v-ln)),ln*.3,1),at=v=>50+Math.max(-1,Math.min(1,(v-ln)/sp))*30,mg=Math.pow(10,Math.floor(Math.log10(sp))),st=[1,2,5,10].map(m=>m*mg).find(s=>sp/s<=2.4)||mg*10,tk=[];
+  for(let v=Math.ceil((ln-sp*1.6)/st)*st;v<=ln+sp*1.6;v+=st)if(v>=0&&Math.abs(v-ln)>st*.35)tk.push(v);
+  return `<div class="ppl ${BBPP?'bb':'fb'}" role="img" aria-label="${esc(PP_MK[x.m].l)} in the last ${h.length} games: ${h.map(y=>fmtN(y.v)).join(', ')}. The line is ${fmtN(ln)}">
+   <div class="ppl-f">${tk.map(v=>`<i class="ppl-t" style="left:${(50+(v-ln)/sp*30).toFixed(1)}%"><s>${fmtN(v)}</s></i>`).join('')}<i class="ppl-ln"></i>
+   ${h.map((y,i)=>`<div class="ppl-g${y.v>ln?' o':at(y.v)>39?' l':''}" style="--x:${at(y.v).toFixed(1)}%;--i:${i}"><small>${y.d?esc(fmtDate(y.d).replace(/^\w+,?\s*/,'')):'Wk '+y.w}</small><u></u><span class="ppl-m">${y.o&&logoFor(y.o)?cutTag(y.o,''):`<em>${esc(ppTm(y.o))}</em>`}</span><b>${fmtN(y.v)}</b></div>`).join('')}</div></div>`}
+/* what the other team gives up a game (points), from the scores in the app; 0 = not enough games yet */
+function ppGives(sc){let n=0,t=0;try{Object.values(gameMap()).forEach(g=>{if(g.h!==sc&&g.a!==sc||g.hs==null||g.as==null||g.hs===''||isNaN(+g.hs)||isNaN(+g.as))return;n++;t+=+(g.h===sc?g.as:g.hs)})}catch(_){}return n>1?Math.round(t/n*10)/10:0}
+function ppScout(x){const a=ppHist(x,60);if(!a.length)return '';const hi=a.reduce((m,y)=>y.v>m.v?y:m,a[0]),op=x.opp||(x.game&&(x.game.h===x.school?x.game.a:x.game.h)),g=op?ppGives(op):0,l=PP_MK[x.m].l.toLowerCase().replace(/\btds\b/,'TDs');
+  return `<p class="ppf-s">Averages <b>${ppAvg(a)}</b> ${esc(l)} over ${a.length} ${a.length===1?'game':'games'}, with a best of <b>${fmtN(hi.v)}</b>${hi.o?' against '+esc(hi.o):''}.${g?` ${esc(op)} ${op&&/s$/i.test(op)?'give':'gives'} up <b>${fmtN(g)}</b> points a game.`:''}</p>`}
+/* one player's lines (owner Dec 24: the list of rows still looked like Sleeper): his uniform across the top, one stat at a time, the field, the two sides, a scouting note */
 function ppFullHTML(k){const pm=propMap(),L=Object.values(pm).filter(x=>x.k===k);if(!L.length)return'';
-  const x0=L.find(x=>x.id===UI.ppFullId)||L[0],p=pByKey(k)||{},col=schCol(x0.school)||['#2a3550'],mine=propsOf(ME.uid||'');
-  L.sort((a,b)=>Object.keys(PP_MK).indexOf(a.m)-Object.keys(PP_MK).indexOf(b.m));
-  const rows=L.map(x=>{const h=ppHist(x),open=(UI.ppDet||{})[x.id],b=mine[x.id];
-    return `<div class="ppr${x===x0?' on':''}${open?' open':''}"><div class="ppr-r"><button class="ppr-g" type="button" data-act="ppDet" data-id="${esc(x.id)}" aria-expanded="${!!open}" aria-label="${esc(PP_MK[x.m].l)}: game by game">${ppSpark(h,x.line)}<small>Avg ${ppAvg(h)}</small></button>
-     <div class="ppr-m"><b>${fmtN(x.line)}</b><span>${esc(PP_MK[x.m].l)}</span></div>${ppOU(x,1)}</div>${ppNote(x)}${b&&!started(x.game)?bxChips('pp',x.id,b):b&&b.bx&&(!NOBET||b.fr)?`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`:''}${open?ppDetail(x,h):''}</div>`}).join('');
-  return `<div class="ppf" role="dialog" aria-modal="true" aria-label="${esc(x0.name)} lines"><div class="ppf-c" style="--c:${col[0]}">
-   <button class="ppf-x" type="button" data-act="ppFull" data-k="" aria-label="Close"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
-   <button class="ppf-hd" type="button" data-act="player" data-id="${esc(k)}" aria-label="${esc(x0.name)}, open player profile">${ppJerImg(x0.school,p.jn,'ppf-j',x0.game)}<b>${esc(x0.name)}</b><span><em>${esc(x0.pos)}</em> · ${ppMu(x0)} · ${esc(ppGT(x0.game))}</span></button>
-   <div class="ppf-b">${rows}</div></div></div>`}
+  const O=Object.keys(PP_MK);L.sort((a,b)=>O.indexOf(a.m)-O.indexOf(b.m));
+  const x=L.find(y=>y.id===UI.ppFullId)||L[0],p=pByKey(k)||{},mine=propsOf(ME.uid||''),b=mine[x.id],h=ppHist(x),c=wkoTeam(x.school)||['#3a372f','#ffffff'],an=UI.ppAn;UI.ppAn=0;
+  const g=x.game||{},away=g.a===x.school,op=x.opp||(away?g.h:g.a);
+  return `<div class="ppf${an?' in':''}" role="dialog" aria-modal="true" aria-label="${esc(x.name)} lines"><div class="ppf-c" style="--k:${c[0]};--k2:${c[1]}">
+   <button class="ppf-x" type="button" data-act="ppFull" data-k="" aria-label="Close">${ppSvg('<path d="M6 6l12 12M18 6L6 18"/>',20)}</button>
+   <button class="ppf-hd" type="button" data-act="player" data-id="${esc(k)}" aria-label="${esc(x.name)}, open player profile">${ppJerImg(x.school,p.jn,'ppf-j',g)}<b>${esc(x.name)}</b><span>${esc(x.pos)}, ${esc(x.school)}</span><span class="ppf-g">${away?'at':'vs'} ${esc(op||'TBD')}, ${esc(ppGT(g))}</span></button>
+   <div class="ppf-t" role="group" aria-label="Stats">${L.map(y=>{const s=UI.sl.legs[y.id]||(mine[y.id]||{}).s;return `<button type="button" data-act="ppStat" data-id="${esc(y.id)}" aria-pressed="${y===x}"><b>${fmtN(y.line)}</b><span>${esc(PP_MK[y.m].l)}</span>${s?`<em>${s==='o'?'Over':'Under'}</em>`:''}</button>`}).join('')}</div>
+   <div class="ppf-b"><div class="ppf-l"><b>${fmtN(x.line)}</b><span>${esc(PP_MK[x.m].l)}</span></div>
+    ${h.length?ppField(x,h):'<p class="ppf-s">No games yet this season.</p>'}
+    ${ppOU(x,h)}${ppNote(x)}${b&&!started(g)?bxChips('pp',x.id,b):b&&b.bx&&(!NOBET||b.fr)?`<p class="bx-tag">${b.bx==='b'?'+25% boost':'Insured'}</p>`:''}
+    ${ppScout(x)}</div></div></div>`}

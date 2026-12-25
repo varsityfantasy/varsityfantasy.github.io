@@ -7,7 +7,7 @@ function tcGo(id){const pm=Object.values(propMap()),c=cardInfo(id)||{};
   if(!x&&id.startsWith('tc:')&&c.school)x=open(pm.filter(y=>y.game.h===c.school||y.game.a===c.school));
   if(!x){say((c.name||'That card')+(id.startsWith('tc:')?' has no player lines right now.':' has no line right now.'));return}
   if(!ppDvOK(x.game))UI.bf.dv='';UI.ppG=gid(x.game);
-  if(!id.startsWith('tc:')){UI.ppFull=x.k;UI.ppFullId=x.id;UI.ppDet={};document.documentElement.classList.add('ppf-on')}
+  if(!id.startsWith('tc:')){UI.ppFull=x.k;UI.ppFullId=x.id;UI.ppAn=1;document.documentElement.classList.add('ppf-on')}
   render(true);if(id.startsWith('tc:')){const h=document.querySelector('.pp-gh');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}}
 function advisorHTML(){
   if(!ME.uid||ME.mode==='guest'||ME.mode==='readonly')return '';
@@ -52,7 +52,7 @@ function propsHTML(){
     const pick=BBPP?[...new Set(gl.map(x=>x.g.d))].map(d=>`<div class="pp-day"><b>${esc(dayLab(d))}</b><span class="muted">${gl.filter(x=>x.g.d===d).length} ${gl.filter(x=>x.g.d===d).length===1?'game':'games'}</span></div><div class="pp-games" role="group" aria-label="Games on ${esc(fmtDate(d))}">${gl.filter(x=>x.g.d===d).map(gbtn).join('')}</div>`).join(''):`<div class="pp-games" role="group" aria-label="Choose a game">${gl.map(gbtn).join('')}</div>`;
     const L=!cur?[]:all.filter(x=>gid(x.game)===cur.id).sort((a,b)=>a.school===b.school?0:a.school===cur.g.a?-1:1);
     ppPick=pick;   /* owner Dec 13: no 'Pick a game' heading */
-    /* v273: one card per player (like Sleeper): the main line shows, the player's other lines are chips to switch to */
+    /* v273: one card per player: the main line shows, the player's other lines are chips to switch to */
     const byP=[],pi={};L.forEach(x=>{if(!pi[x.k]){pi[x.k]=[];byP.push(pi[x.k])}pi[x.k].push(x)});
     const tile=grp=>{const sel=grp.find(y=>UI.sl.legs[y.id])||grp.find(y=>mine[y.id])||grp[0];return ppTile(sel,grp)};
     /* owner Dec 13: when both teams have lines, the left column is the away team and the right column the home team */

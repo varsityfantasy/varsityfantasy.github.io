@@ -42,4 +42,5 @@ jobs:
           git config user.email github-actions@users.noreply.github.com
           git add ovr ovr.js tools/data/ovr_state.json tools/data/ovr_state_bb.json tools/data/ovr_run_fb.json tools/data/ovr_run_bb.json index.html basketball.html sw.js tools/data/card_ids.json tools/data/bb_id_alias.json tools/data/bb_gone_extra.json claimidx.js app.html
           git commit -m "Overalls rebuilt"
-          git pull --rebase --autostash && git push
+          # Dec 25: main gets many pushes (state crawls, scores, sessions); one pull then push lost the race on Dec 24. Retry a few times.
+          for i in 1 2 3 4 5; do git pull --rebase --autostash || { git rebase --abort 2>/dev/null; echo "pull hit a conflict"; exit 1; }; git push && exit 0; echo "push lost a race, retry $i"; sleep $((i * 15)); done; exit 1

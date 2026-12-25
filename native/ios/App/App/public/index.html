@@ -6,7 +6,7 @@
    First it puts the data saved by the last refresh (scores, stats; 'Live data' in app.html) in sessionStorage, where the page can read it as it
    starts. Only copies saved by this same build are used. Offline or anything wrong: the page starts on its bundled data. */
 (function(){
-  var BUILD='v1279',gone=false;/* filled in by build-www.sh */
+  var BUILD='v1282',gone=false;/* filled in by build-www.sh */
   function go(){if(gone)return;gone=true;
     location.replace((new URLSearchParams(location.search).get('p')==='bb'?'basketball.html':'app.html')+location.search+location.hash)}
   try{

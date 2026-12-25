@@ -46,3 +46,4 @@
 - v1276: Walkouts in the school's colors with clean cut-out logos, pack cards line up at full size, special, Immortal and Duo cards count for the Varsity Bowl, jersey on player profiles, new prop cards and stat page with a field chart, home and away Over/Under buttons, new pop-up
 - v1279: Admin dashboard: new Photos & reports page to approve or reject profile photos and answer reports (the old card was hidden behind the full-screen dashboard), with a count and an Overview alert; pop-ups show over the dashboard
 - v1280: Players get a bell note and a phone alert when their profile photo is approved or not approved (photo_results table, photo_review sends it), with an on/off switch in Settings
+- v1281: Photo approvals: players outside San Diego are labeled 'no check' and their approval message no longer promises one

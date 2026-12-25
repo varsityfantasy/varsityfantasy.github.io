@@ -4,7 +4,7 @@
 O-line: one shared overall for every listed lineman on a team (starters are not known). No 6/8/9-man teams, no listed linemen = no rating.
   60% how the line played: 35% sacks allowed, 30% TFLs allowed, 25% yards per carry, 10% points (each per game, compared with what that opponent
   usually makes / allows; sacks and TFLs only count games where the opponent entered defensive stats) + 40% strength of schedule (average opponent rating),
-  then x a division factor, 1.0 for the strongest division down to .75 for the weakest. San Diego's divisions are the owner's (D1 1.0 .. D5AA .75);
+  then x a division factor, 1.0 for the strongest division down to .875 for the weakest (halved Dec 25). San Diego's divisions are the owner's (D1 1.0 .. D5AA .875);
   elsewhere divisions (or leagues where a section has no divisions) are put in order by their teams' average rating.
 Returners: KR and PR are separate, min 4 returns of that kind; 60% yards per return, 35% return TDs, 5% total yards.
 Everything is a percentile within the section; a section with fewer than MIN_N rated is ranked together with the rest of its state.
@@ -20,7 +20,7 @@ D = lambda *a: os.path.join(ROOT, 'data', *a)
 OL = {'OL', 'OT', 'OG', 'C', 'T', 'G', 'LT', 'RT', 'LG', 'RG'}
 NON11 = re.compile(r'\b(6|8|9)[- ]?man\b|eight|six|nine', re.I)
 EIGHT_SD = {'St. Joseph Academy', 'Francis Parker', 'Borrego Springs', 'Julian', 'Warner'}   # owner Dec 1
-DIV_SD = {'Division 1': 1.0, 'Division 2': .95, 'Division 3': .9, 'Division 4': .85, 'Division 5': .8, 'Division 5AA': .75}   # owner Dec 18
+DIV_SD = {'Division 1': 1.0, 'Division 2': .975, 'Division 3': .95, 'Division 4': .925, 'Division 5': .9, 'Division 5AA': .875}   # owner Dec 25: half the Dec 18 penalty
 CAP, LAM, MIN_N, MIN_G, MIN_RET = 28, .5, 12, 3, 4
 LO, HI, ELITE = 60, 95, [(99, .001), (98, .003), (97, .0075), (96, .015)]
 avg = lambda xs: sum(xs) / len(xs) if xs else 0
@@ -114,15 +114,15 @@ def ratings(games):
 
 
 def div_factor(sec, schools, TR):
-    """{team: factor}: 1.0 strongest division .. .75 weakest."""
-    if sec == 'san-diego': return {t: DIV_SD.get(s.get('division'), .85) for t, s in schools.items()}
+    """{team: factor}: 1.0 strongest division .. .875 weakest."""
+    if sec == 'san-diego': return {t: DIV_SD.get(s.get('division'), .925) for t, s in schools.items()}
     T = [t for t in schools if t in TR]; key = 'division' if sum(1 for t in T if schools[t].get('division')) >= .5 * len(T) else 'league'
     grp = collections.defaultdict(list)
     for t in T: grp[schools[t].get(key) or ''].append(TR[t])
     m = {g: avg(v) for g, v in grp.items() if g and len(v) >= 4}
     if len(m) < 2: return {t: 1.0 for t in schools}
     # by strength, not just order: the gap to the strongest division decides the cut
-    hi, lo = max(m.values()), min(m.values()); f = lambda x: .75 + .25 * max(0, min(1, (x - lo) / (hi - lo)))
+    hi, lo = max(m.values()), min(m.values()); f = lambda x: .875 + .125 * max(0, min(1, (x - lo) / (hi - lo)))
     return {t: f(m.get(schools[t].get(key) or '', TR.get(t, lo))) for t in schools}   # tiny or missing division: the team's own rating
 
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """O-line, kick returner and punt returner overalls for every football section (owner Dec 18 + Dec 25). Not in packs yet.
 
-O-line: one shared overall for every listed lineman on a team (starters are not known). No 6/8/9-man teams, no listed linemen = no rating.
+O-line: one shared overall for every listed lineman on a team (starters are not known). No 6/8/9-man teams. A team with no listed
+  linemen still gets its line rating, but no player on it gets a lineman card (owner Dec 25: no listed position = not shown as a lineman).
   60% how the line played: 20% sacks allowed, 17% TFLs allowed, 18% yards per carry, 5% points (each per game, compared with what that opponent
   usually makes / allows; sacks and TFLs only count games where the opponent entered defensive stats) + 40% strength of schedule (average opponent rating),
   then x a division factor, 1.0 for the strongest division down to .875 for the weakest (halved Dec 25). San Diego's divisions are the owner's (D1 1.0 .. D5AA .875);
@@ -141,7 +142,6 @@ def main(show):
         for t in schools:
             L = by.get(t) or []
             if len(L) < 4: why['fewer than 4 games'] += 1; continue
-            if not W['nline'].get(t): why['no listed linemen'] += 1; continue
             a = [(W['dstat'][(i, o)], dm[o]) for i, o, us, th in L if (i, o) in W['dent']]; r = [(ypc[(i, t)], ra[o][0] or lg) for i, o, us, th in L if (i, t) in ypc]
             if len(a) < MIN_G or len(r) < MIN_G: why['fewer than %d games with stats entered' % MIN_G] += 1; continue
             row[(sec, t)] = dict(sk=avg([x[0] - e[0] for x, e in a]), tf=avg([x[1] - e[1] for x, e in a]), ry=avg([x - e for x, e in r]), pp=avg([us - ra[o][1] for i, o, us, th in L]),

@@ -419,3 +419,4 @@ Boot no longer hangs when Supabase is slow: getSession/refreshSession 8 s and ad
 - v1269: Wrapped: the pack shows the player's profile photo (gold ring) when he has one
 - v1270: Wrapped: photo taken back off the pack (it belongs on the end card, which already shows it)
 - v1271: Wrapped: needs a profile photo to open (a photo waiting for approval counts, shown on his own card)
+- 2026-12-24 daily run: +1 SD basketball box score (10 player lines) via sync_bb_box; no new final scores found (APP_BUILD='v1274 · Dec 24)

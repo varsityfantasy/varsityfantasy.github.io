@@ -156,9 +156,9 @@ cupE, cupMatches, cupRewards, cupPrizes, cupRcWin, fgAdUsed, fgAdTry, fgMoreBtns
 _dim the field a little so the screen reads_
 fgReady, fgDraw, RC_SLOTS, rcRec, SH_PAY, shPay, hbRec, rcAvg, _rcP, rcPool, rcOpen, rcUsed, rcFits, rcSlotFor, rcSchools, rcSum, rcLine, rcSpin, rcAiTurn, rcStart, rcFinish, rcPick, rcSlots, rcHTML
 
-## js/23b-wrapped.js (14 KB)
-_Owner (Dec 21): one big Wrapped banner at the top of every screen in the football app (replaces the small Me-tab card)._
-WR_SHARE, wrRec, _wrX, wrIx, wrBonus, wrAri, wrElig, _wrIdx, wrLoad, wrOn, wrLockOn, wrBanner, wrTop, _wrF, wrSite, wrSend, wrPlayer, wrClose, wrOpen, wrReady, wrPut, wrMe, wrText, wrFile, wrShareOut, wrCopy, wrDown, _wrDone, wrLinkRun
+## js/23b-wrapped.js (16 KB)
+_his own photo: the one waiting for approval (newest), else the approved one_
+WR_SHARE, wrRec, _wrX, wrIx, wrBonus, wrAri, _wrPh, wrPhoto, wrPend, wrElig, wrPhotoAsk, wrWho, _wrIdx, wrLoad, wrOn, wrLockOn, wrBanner, wrTop, _wrF, wrSite, wrSend, wrPlayer, wrClose, wrOpen, wrReady, wrPut, wrMe, wrText, wrFile, wrShareOut, wrCopy, wrDown, _wrDone, wrLinkRun
 
 ## js/23c-wrapped-data.js (16 KB)
 _stat order per position group (a card shows the first 3 the player has)_

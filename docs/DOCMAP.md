@@ -10,7 +10,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | `docs/ROUTING.md` | 2 KB | Which agent fixes which problem | Before sending agents | Read whole (small) |
 | `docs/DOCMAP.md` | 8 KB | This index | Before opening any other doc or big file | Read whole |
 | `docs/NOTES.md` | 10 KB | Accounts, basketball decisions, other sections, MaxPreps, marketing, owner to-dos | Background on one topic | Pick a section below, read only its lines |
-| `docs/HISTORY.md` | 92 KB | One note per version (why things are the way they are) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
+| `docs/HISTORY.md` | 93 KB | One note per version (why things are the way they are) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
 | `docs/SCORES_TASK.md` | 4 KB | Daily scores scheduled-task prompt | Recreating the scores task | Read whole (small) |
 | `docs/API.md` | 2 KB | Read-only public API v1 | API work only | Read whole (small) |
 | `README.md` | 3 KB | Repo overview | Rarely | Read whole (small) |
@@ -18,9 +18,9 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 ## Big code/data files (never open whole)
 | File | Size | What | How to look |
 |---|---|---|---|
-| `index.html` | 2,251 KB | Football app page shell (v993): HTML + tags; the code is in css/ and js/ | see docs/CODEMAP.md |
+| `index.html` | 2,252 KB | Football app page shell (v993): HTML + tags; the code is in css/ and js/ | see docs/CODEMAP.md |
 | `docs/CODEMAP.md` | 32 KB | GENERATED: every css/ js/ file of the app with its functions and classes | grep -n NAME docs/CODEMAP.md |
-| `basketball.html` | 2,833 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
+| `basketball.html` | 2,835 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
 | `tools/gridiron/src/` | 4 KB | Varsity Bowl mini game source (built into varsity-bowl.html) | find NAME in docs/CODEMAP.md, grep that file, read 20-40 lines |
 | `stats.js` | 1,093 KB | Football MaxPreps stats | only when the owner asks about player stats |
 | `ovr.js` | 136 KB | Player overalls (generated) | never read; rebuild with tools/ovr/update_ovr.py |
@@ -54,7 +54,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
 
 ## HISTORY.md topic index (newest first, max 8 per topic)
-280 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+283 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v1255 (L410), v1212 (L383), v1166 (L355), v1122 (L323), v1021 (L232), v924 (L85), v923 (L84), v911 (L58)
 - **Bowl run game:** v1264 (L416), v1205 (L381), v1166 (L355), v1110 (L313), v1028 (L238), v1017 (L228), v1006 (L217), v1004 (L215)
@@ -62,7 +62,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Bowl defense AI:** v1212 (L383), v1189 (L365), v992 (L203), v924 (L85), v923 (L84)
 - **Bowl playbook/roster:** v1257 (L412), v1212 (L383), v1189 (L365), v1185 (L361), v1153 (L350), v1127 (L328), v1087 (L290), v1084 (L287)
 - **Bowl camera/HUD:** v1248 (L401), v1193 (L370), v1170 (L358), v1141 (L342), v1136 (L337), v1134 (L335), v1133 (L334), v1132 (L333)
-- **Cards & packs:** v1268 (L418), v1257 (L412), v1253 (L407), v1251 (L405), v1250 (L403), v1249 (L402), v1248 (L401), v1234 (L392)
+- **Cards & packs:** v1271 (L421), v1270 (L420), v1269 (L419), v1268 (L418), v1257 (L412), v1253 (L407), v1251 (L405), v1250 (L403)
 - **Locker/Shop/Me:** v1211 (L382), v1199 (L376), v1198 (L375), v1197 (L374), v1196 (L373), v1188 (L364), v1131 (L332), v1126 (L327)
 - **Leagues & lineups:** v1259 (L414), v1256 (L411), v1249 (L402), v1204 (L380), v1196 (L373), v1192 (L369), v1191 (L368), v1190 (L366)
 - **Stats & ranks:** v1255 (L410), v1255 (L409), v1250 (L403), v1222 (L388), v1200 (L377), v1199 (L376), v1194 (L371), v1143 (L344)
@@ -73,13 +73,13 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Scores & box scores:** v1264 (L416), v1252 (L406), v1227 (L389), v1222 (L388), v1217 (L386), v1205 (L381), v1170 (L358), v1160 (L354)
 - **Schedules:** v992 (L203), v991 (L202), v990 (L201), v927 (L88), v918 (L78)
 - **Logos & schools:** v1250 (L403), v1214 (L385), v1193 (L370), v1191 (L368), v1186 (L362), v1185 (L361), v1160 (L354), v1145 (L346)
-- **Accounts/Supabase:** v1268 (L418), v1256 (L411), v1255 (L409), v1254 (L408), v1250 (L403), v1248 (L401), v1236 (L394), v1233 (L391)
+- **Accounts/Supabase:** v1271 (L421), v1269 (L419), v1268 (L418), v1256 (L411), v1255 (L409), v1254 (L408), v1250 (L403), v1248 (L401)
 - **Notifications:** v1235 (L393), v1021 (L232)
 - **iOS/OTA:** v1259 (L414), v1254 (L408), v1248 (L401), v1238 (L396), v1235 (L393), v963 (L139)
 - **Performance:** v1072 (L276), v1002 (L213), v1001 (L212), v997 (L208), v912 (L65)
 - **Service worker/PWA:** v1004 (L215), v1003 (L214), v979 (L167), v965 (L141), v947 (L112)
 
-Latest 10 notes: v1268 (L418), v1267 (L417), v1264 (L416), v1261 (L415), v1259 (L414), v1258 (L413), v1257 (L412), v1256 (L411), v1255 (L410), v1255 (L409)
+Latest 10 notes: v1271 (L421), v1270 (L420), v1269 (L419), v1268 (L418), v1267 (L417), v1264 (L416), v1261 (L415), v1259 (L414), v1258 (L413), v1257 (L412)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

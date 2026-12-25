@@ -1,4 +1,4 @@
-# Overalls (OVR): owner rules (moved from the root CLAUDE.md in v993)
+# Overalls (OVR): owner rules
 
 - OVERALL STANDARD (owner, Dec 5, v933): every football section's overalls come from `tools/ovr/update_ovr.py` with 65% position key stats per game / 25% fantasy ppg / 10% fantasy season total (all within position, then ranked section-wide); opponent strength 90% vs section average + 10% vs the player's own team; QB +3, DB +3.0 flat (equal points, not a percent).
 - 99s (owner, Dec 6): only if earned (the standard's score rounds to 99) with 6+ games, at most 1 per 500 players per section in football and 1 per 375 in basketball (Dec 8), rounded UP (200 -> 1, 501 -> 2, 4,000 -> 8; v961; a max, never a quota). Every state's sections use this engine (basketball: `update_ovr_bb.py`).
@@ -7,6 +7,6 @@
 - `.github/workflows/overalls.yml` rebuilds automatically after every data workflow plus weekly; `tools/ovr/health.py` writes `ovr/health.json` and blocks publishing on hard problems.
 - Playoff divisions are read from `PO_DEFS` in the app code through `tools/appsrc.py` (`read_app()`), since v993 the source is app.html + css/ + js/.
 - Basketball catch-up (owner Dec 8): `update_ovr_bb.py --reset` ran once, so every player with games this season sits at this season's score (no old-rating pull, no cap). Normal weekly runs (no flag) cap at 3.5 a week from there. Don't use --reset again without asking.
-- Basketball formula (owner Dec 8): all positions compared together; 70% fantasy pts per game played (opponent-adjusted, 3 games of section average blended in), 20% all-around (categories in the top quarter), 10% season total; 99s max 1 per 375 players per section. One-time --reset run done the same day.
+- Basketball formula (owner Dec 8): all positions compared together; 70% fantasy pts per game played (opponent-adjusted, 3 games of section average blended in), 20% all-around (categories in the top quarter), 10% season total; 99s max 1 per 375 players per section.
 - Dec 8: in the --reset catch-up, players with no games this season get last year's overall pulled 45% toward the section average, at most 88.
 - Football no-stats players (owner Dec 12): every rostered 11-man player with no box-score stats (his school entered none) gets a card at the lowest overall, 45, until he has stats. 6/8/9-man teams are also found by MaxPreps' team size (crawl_state.py saves it).

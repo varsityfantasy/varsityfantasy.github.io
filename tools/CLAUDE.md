@@ -1,4 +1,4 @@
-# Data tools: notes (moved from the root CLAUDE.md in v993)
+# Data tools: notes
 
 - Tools that read app code (SECTIONS, SD_SCHOOLS, LOGO_ALIAS, PTS, PO_DEFS...) use `tools/appsrc.py` `read_app(ROOT)` (app.html with css/ + js/ inlined). Tools that change app code write the small files (`write_back`), then run `tools/build_index.py` so index.html follows.
 - Basketball box scores (Nov 29): `python3 tools/sync_bb_box.py write` (from the daily players collector, which re-reads recent games until both teams post), then `python3 tools/make_basketball.py`.
@@ -7,4 +7,4 @@
 - `stats.js` (football MaxPreps stats, `window.MAXPREPS`) is written by `tools/fb_boxscores/merge.py`; open it only when the owner asks about player stats. Basketball bakes its stats into basketball.html.
 - `games.js` was filled from MaxPreps schedule pages on Nov 8 (v335); `Castle` = `Castle Park` in team_aliases.txt is wrong for MaxPreps' 'Castle'.
 - Daily score task prompt: `docs/SCORES_TASK.md` (scheduled tasks are per account: recreate it on a new account).
-- `tools/cleanup/`: `sweep.py` lists everything unused (CSS, JS, files, tools; `--fast` skips CSS; keepers in `keep.txt`), used by the clutter-sweep skill. Dead-CSS/JS finders (`cssdead.py` works on the split files through appsrc; `jsdead.js` needs `APP_HTML` = an assembled copy) and the ~130-screen pixel check (`shots.py` + `diff2.py`; on macOS set `SHOTS_DIR` and `CHROME`).
+- `tools/cleanup/`: `sweep.py` lists everything unused (CSS, JS, files, tools; `--fast` skips CSS; keepers in `keep.txt`), used by the clutter-sweep skill. Dead-CSS/JS finders (`cssdead.py` works on the split files through appsrc; `jsdead.js` needs `APP_HTML` = an assembled copy) and the ~130-screen pixel check (`shots.py` + `diff2.py`; on macOS set `SHOTS_DIR` and `CHROME`, see .claude/agent-memory/team/testing.md).

@@ -1,5 +1,7 @@
 # Varsity Bowl: App Store steps (on your Mac)
 
+> **Do not submit this.** Owner decision, 2026-12-24: Varsity Bowl is never a separate App Store app; it lives inside Varsity. This folder is kept only until the Bowl branches are merged, then it can be deleted.
+
 Everything for the standalone game lives in `bowl-app/`. The Varsity Fantasy app in `native/` is untouched.
 
 ## 1. Build the Xcode project (once)

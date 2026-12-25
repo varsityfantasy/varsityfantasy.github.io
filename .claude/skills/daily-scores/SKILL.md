@@ -11,4 +11,4 @@ Full prompt: `docs/SCORES_TASK.md`. Summary:
 - Football scores live in `games.js`; basketball scores are a trailing `64-58` (home first) on the line in `tools/data/bb_2627_games.txt`.
 - Basketball box scores: `python3 tools/sync_bb_box.py write` then rebuild. Trigger collectors by pushing `.github/triggers/players-bb` or `players` (one at a time).
 - Each time scores come in, add the next round so props move on (owner Nov 24).
-- Never scrape MaxPreps automatically from the cloud (stale + terms). Ship with the ship-release skill.
+- The scores task itself reads news and school pages, not MaxPreps (its pages come back stale from the cloud). Ship with the ship-release skill.

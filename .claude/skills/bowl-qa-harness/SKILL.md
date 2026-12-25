@@ -4,7 +4,7 @@ description: Test the Varsity Bowl in a real browser with the saved Playwright h
 ---
 
 # Bowl QA
-Harness lives in `tools/gridiron/qa/` (needs `/usr/bin/google-chrome --no-sandbox`):
+Harness lives in `tools/gridiron/qa/` (`base.py` launches `/usr/bin/google-chrome`; on a Mac use the Chrome path in team/testing.md):
 - `base.py`: `open_page(p)` returns browser, page, errors; injects `drv.js` (driver helpers).
 - `stress_plays.py`: 120 random plays with a 2-RB/2-TE roster, half handed to the second back. Expect `bad:0` and no errors.
 - `kick_stability.py [dir]`: kickoff run and screenshots (kk0..kk11.png).

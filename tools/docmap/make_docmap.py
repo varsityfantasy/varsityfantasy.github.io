@@ -6,23 +6,27 @@ import os, re
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P = lambda *a: os.path.join(R, *a)
 def kb(f):
+    if f.endswith("/"): return "folder"
     try: return f"{os.path.getsize(P(f))/1024:,.0f} KB"
     except OSError: return "missing"
 
 # What each file is for. (file, what is in it, when to read it, how to read it)
 DOCS = [
  ("CLAUDE.md", "Rules, workflow, owner preferences, 'Rules to keep'", "Every session, first", "Read whole (small)"),
- ("docs/HANDOVER.md", "Catch-up: recent work, open items, owner answers, dashboard plan", "Fresh session / new account", "Read whole (small)"),
+ ("docs/HANDOVER.md", "Open items, work in progress, what the owner cares about, dashboard plan", "Fresh session / new account", "Read whole (small)"),
  ("docs/ROUTING.md", "Which agent fixes which problem", "Before sending agents", "Read whole (small)"),
  ("docs/DOCMAP.md", "This index", "Before opening any other doc or big file", "Read whole"),
- ("docs/NOTES.md", "Accounts, basketball decisions, other sections, MaxPreps, marketing, owner to-dos", "Background on one topic", "Pick a section below, read only its lines"),
- ("docs/HISTORY.md", "One note per version (why things are the way they are)", "Only when you need why/when a feature changed", "Use the topic index below, then sed -n that line"),
+ ("docs/NOTES.md", "Accounts, basketball decisions, data collection, scores, marketing", "Background on one topic", "Pick a section below, read only its lines"),
+ ("docs/HISTORY.md", "One note per version, recent ones (older: docs/history/YYYY-MM.md)", "Only when you need why/when a feature changed", "Use the topic index below, then sed -n that line"),
  ("docs/SCORES_TASK.md", "Daily scores scheduled-task prompt", "Recreating the scores task", "Read whole (small)"),
+ ("docs/REMOTE_CONFIG.md", "config.json: switch features, change texts, show a banner without an app build", "Changing config.json", "Read whole (small)"),
+ ("docs/AGENT_FEED.md", "How to post to the owner's live agent page", "When agents are sent", "Read whole (small)"),
+ ("docs/appstore/", "App Store texts, review notes, reply to Apple", "Submitting the iPhone app", "Read the one file you need"),
  ("docs/API.md", "Read-only public API v1", "API work only", "Read whole (small)"),
  ("README.md", "Repo overview", "Rarely", "Read whole (small)"),
 ]
 BIG = [
- ("index.html", "Football app page shell (v993): HTML + tags; the code is in css/ and js/", "see docs/CODEMAP.md"),
+ ("index.html", "GENERATED from app.html + css/ + js/ (what users load); never edit or read", "see docs/CODEMAP.md"),
  ("docs/CODEMAP.md", "GENERATED: every css/ js/ file of the app with its functions and classes", "grep -n NAME docs/CODEMAP.md"),
  ("basketball.html", "GENERATED from index.html + css/ + js/; never edit or read", "edit tools/make_basketball.py instead"),
  ("tools/gridiron/src/", "Varsity Bowl mini game source (built into varsity-bowl.html)", "find NAME in docs/CODEMAP.md, grep that file, read 20-40 lines"),
@@ -72,16 +76,20 @@ for f in ("docs/NOTES.md", "docs/HANDOVER.md"):
         L += ["", f"## Sections of {f}", "| Section | Read just this |", "|---|---|"] + section_table(f)
 H = "docs/HISTORY.md"
 if os.path.exists(P(H)):
+    # the newest archive month first, then the recent file: together the last ~400 notes, oldest first
+    old = sorted(f for f in os.listdir(P("docs/history")) if re.match(r"\d{4}-\d\d\.md$", f))[-1:] if os.path.isdir(P("docs/history")) else []
+    A = "docs/history/" + old[0] if old else ""
     ent = []
-    for i, l in enumerate(open(P(H), encoding="utf-8", errors="replace"), 1):
-        m = re.match(r"(?:## |- )(v\d+)", l)
-        if m: ent.append((i, m.group(1), l.strip()))
-    L += ["", "## HISTORY.md topic index (newest first, max 8 per topic)",
-          f"{len(ent)} version notes. Read one with `sed -n 'LINEp' {H} | cut -c1-600`. Not listed? `grep -n 'keyword' {H} | cut -c1-200 | tail`.", ""]
+    for f, tag in ([(A, "A")] if A else []) + [(H, "L")]:
+        for i, l in enumerate(open(P(f), encoding="utf-8", errors="replace"), 1):
+            m = re.match(r"(?:## |- )(v\d+)", l)
+            if m: ent.append((tag + str(i), m.group(1), l.strip()))
+    L += ["", "## History topic index (newest first, max 8 per topic)",
+          f"{len(ent)} version notes. L = line in {H}, A = line in {A or '(no archive)'}. Read one with `sed -n 'LINEp' FILE | cut -c1-600`. Not listed? `grep -rn 'keyword' {H} docs/history/ | cut -c1-200 | tail`.", ""]
     for name, rx in TOPICS:
         hits = [(i, v) for i, v, t in ent if re.search(rx, t, re.I)][-8:][::-1]
-        if hits: L.append(f"- **{name}:** " + ", ".join(f"{v} (L{i})" for i, v in hits))
-    L += ["", "Latest 10 notes: " + ", ".join(f"{v} (L{i})" for i, v, _ in ent[-10:][::-1])]
+        if hits: L.append(f"- **{name}:** " + ", ".join(f"{v} ({i})" for i, v in hits))
+    L += ["", "Latest 10 notes: " + ", ".join(f"{v} ({i})" for i, v, _ in ent[-10:][::-1])]
 L += ["", "## Agents and skills", "- Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.",
       "- Skills: `.claude/skills/<name>/SKILL.md`: " + ", ".join(sorted(os.listdir(P(".claude/skills")))) if os.path.isdir(P(".claude/skills")) else ""]
 _new = "\n".join(L) + "\n"

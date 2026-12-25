@@ -14,7 +14,7 @@ Base: `https://varsityfantasy.github.io/api/v1/`
 | `sections/<section>/<sport>/players.json` | every player with season totals, best fantasy points first (`columns` names each slot) |
 | `sections/<section>/<sport>/weekly.json` | every player's line for every game: `[id, name, school, pos, [[date, opponent, [key index, value, ...]], ...], sub, grade, alt]`, `keys` names the stats |
 
-`<section>` is `san-diego`, `southern`, `la-city`, `central`, `central-coast`, `sac-joaquin`, `oakland`, `san-francisco`, `north-coast` or `northern`. `<sport>` is `fb` or `bb`.
+`<section>` is any section id listed in `index.json` (every California section, plus sections in the other states). `<sport>` is `fb` or `bb`.
 A game: `{id, date, time?, home, away, home_id?, away_id?, hs, as, forfeit?, state?}`.
 
 Example: `fetch('https://varsityfantasy.github.io/api/v1/index.json').then(r=>r.json())`

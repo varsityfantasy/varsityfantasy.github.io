@@ -5,23 +5,26 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 ## Docs
 | File | Size | What is in it | When | How |
 |---|---|---|---|---|
-| `CLAUDE.md` | 8 KB | Rules, workflow, owner preferences, 'Rules to keep' | Every session, first | Read whole (small) |
-| `docs/HANDOVER.md` | 7 KB | Catch-up: recent work, open items, owner answers, dashboard plan | Fresh session / new account | Read whole (small) |
+| `CLAUDE.md` | 5 KB | Rules, workflow, owner preferences, 'Rules to keep' | Every session, first | Read whole (small) |
+| `docs/HANDOVER.md` | 3 KB | Open items, work in progress, what the owner cares about, dashboard plan | Fresh session / new account | Read whole (small) |
 | `docs/ROUTING.md` | 2 KB | Which agent fixes which problem | Before sending agents | Read whole (small) |
 | `docs/DOCMAP.md` | 8 KB | This index | Before opening any other doc or big file | Read whole |
-| `docs/NOTES.md` | 10 KB | Accounts, basketball decisions, other sections, MaxPreps, marketing, owner to-dos | Background on one topic | Pick a section below, read only its lines |
-| `docs/HISTORY.md` | 93 KB | One note per version (why things are the way they are) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
+| `docs/NOTES.md` | 7 KB | Accounts, basketball decisions, data collection, scores, marketing | Background on one topic | Pick a section below, read only its lines |
+| `docs/HISTORY.md` | 8 KB | One note per version, recent ones (older: docs/history/YYYY-MM.md) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
 | `docs/SCORES_TASK.md` | 4 KB | Daily scores scheduled-task prompt | Recreating the scores task | Read whole (small) |
+| `docs/REMOTE_CONFIG.md` | 3 KB | config.json: switch features, change texts, show a banner without an app build | Changing config.json | Read whole (small) |
+| `docs/AGENT_FEED.md` | 1 KB | How to post to the owner's live agent page | When agents are sent | Read whole (small) |
+| `docs/appstore/` | folder | App Store texts, review notes, reply to Apple | Submitting the iPhone app | Read the one file you need |
 | `docs/API.md` | 2 KB | Read-only public API v1 | API work only | Read whole (small) |
-| `README.md` | 3 KB | Repo overview | Rarely | Read whole (small) |
+| `README.md` | 1 KB | Repo overview | Rarely | Read whole (small) |
 
 ## Big code/data files (never open whole)
 | File | Size | What | How to look |
 |---|---|---|---|
-| `index.html` | 2,268 KB | Football app page shell (v993): HTML + tags; the code is in css/ and js/ | see docs/CODEMAP.md |
+| `index.html` | 2,268 KB | GENERATED from app.html + css/ + js/ (what users load); never edit or read | see docs/CODEMAP.md |
 | `docs/CODEMAP.md` | 33 KB | GENERATED: every css/ js/ file of the app with its functions and classes | grep -n NAME docs/CODEMAP.md |
 | `basketball.html` | 2,851 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
-| `tools/gridiron/src/` | 0 KB | Varsity Bowl mini game source (built into varsity-bowl.html) | find NAME in docs/CODEMAP.md, grep that file, read 20-40 lines |
+| `tools/gridiron/src/` | folder | Varsity Bowl mini game source (built into varsity-bowl.html) | find NAME in docs/CODEMAP.md, grep that file, read 20-40 lines |
 | `stats.js` | 1,093 KB | Football MaxPreps stats | only when the owner asks about player stats |
 | `ovr.js` | 136 KB | Player overalls (generated) | never read; rebuild with tools/ovr/update_ovr.py |
 | `games.js` | 43 KB | Schedules | grep -n 'School' games.js | cut -c1-200 |
@@ -32,55 +35,49 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 ## Sections of docs/NOTES.md
 | Section | Read just this |
 |---|---|
-| Accounts, sign-in and profiles (Nov 9, v357-v379) | `sed -n '3,12p' docs/NOTES.md` |
-| Basketball decisions already made (do not undo without asking) | `sed -n '13,28p' docs/NOTES.md` |
-| Other sections (v490) | `sed -n '29,35p' docs/NOTES.md` |
-| Daily score update | `sed -n '36,43p' docs/NOTES.md` |
-| Getting MaxPreps data (if needed again) | `sed -n '44,48p' docs/NOTES.md` |
-| Marketing | `sed -n '49,55p' docs/NOTES.md` |
-| Things only the owner can do (still open as of Nov 9) | `sed -n '56,60p' docs/NOTES.md` |
-| Texas (Dec 6) | `sed -n '61,62p' docs/NOTES.md` |
+| Accounts, sign-in and profiles (Nov 9, v357-v379) | `sed -n '3,10p' docs/NOTES.md` |
+| Basketball decisions already made (do not undo without asking) | `sed -n '11,25p' docs/NOTES.md` |
+| Data collection (what runs by itself) | `sed -n '26,33p' docs/NOTES.md` |
+| Scores and stats | `sed -n '34,39p' docs/NOTES.md` |
+| Getting MaxPreps data by hand (if needed) | `sed -n '40,43p' docs/NOTES.md` |
+| Marketing | `sed -n '44,47p' docs/NOTES.md` |
 
 ## Sections of docs/HANDOVER.md
 | Section | Read just this |
 |---|---|
-| Who and what | `sed -n '5,10p' docs/HANDOVER.md` |
-| Every change checklist | `sed -n '11,15p' docs/HANDOVER.md` |
-| Test method for the Bowl | `sed -n '16,18p' docs/HANDOVER.md` |
-| Recent work (v914 to v925), by theme | `sed -n '19,25p' docs/HANDOVER.md` |
-| Open items and loose ends | `sed -n '26,32p' docs/HANDOVER.md` |
-| Owner style | `sed -n '33,35p' docs/HANDOVER.md` |
-| Owner answers (Dec 5) | `sed -n '36,46p' docs/HANDOVER.md` |
-| Dashboard plan (owner answers, Dec 5) - NOT BUILT YET | `sed -n '47,56p' docs/HANDOVER.md` |
+| In progress (each on its own branch and folder) | `sed -n '5,11p' docs/HANDOVER.md` |
+| Loose ends | `sed -n '12,18p' docs/HANDOVER.md` |
+| What the owner cares about | `sed -n '19,24p' docs/HANDOVER.md` |
+| Dashboard (asked Dec 5, partly built) | `sed -n '25,30p' docs/HANDOVER.md` |
 
-## HISTORY.md topic index (newest first, max 8 per topic)
-283 version notes. Read one with `sed -n 'LINEp' docs/HISTORY.md | cut -c1-600`. Not listed? `grep -n 'keyword' docs/HISTORY.md | cut -c1-200 | tail`.
+## History topic index (newest first, max 8 per topic)
+284 version notes. L = line in docs/HISTORY.md, A = line in docs/history/2026-12.md. Read one with `sed -n 'LINEp' FILE | cut -c1-600`. Not listed? `grep -rn 'keyword' docs/HISTORY.md docs/history/ | cut -c1-200 | tail`.
 
-- **Bowl kicking:** v1255 (L410), v1212 (L383), v1166 (L355), v1122 (L323), v1021 (L232), v924 (L85), v923 (L84), v911 (L58)
-- **Bowl run game:** v1264 (L416), v1205 (L381), v1166 (L355), v1110 (L313), v1028 (L238), v1017 (L228), v1006 (L217), v1004 (L215)
-- **Bowl pass game:** v1259 (L414), v1255 (L409), v1166 (L355), v1135 (L336), v1020 (L231), v1019 (L230), v1007 (L218), v992 (L203)
-- **Bowl defense AI:** v1212 (L383), v1189 (L365), v992 (L203), v924 (L85), v923 (L84)
-- **Bowl playbook/roster:** v1257 (L412), v1212 (L383), v1189 (L365), v1185 (L361), v1153 (L350), v1127 (L328), v1087 (L290), v1084 (L287)
-- **Bowl camera/HUD:** v1248 (L401), v1193 (L370), v1170 (L358), v1141 (L342), v1136 (L337), v1134 (L335), v1133 (L334), v1132 (L333)
-- **Cards & packs:** v1271 (L421), v1270 (L420), v1269 (L419), v1268 (L418), v1257 (L412), v1253 (L407), v1251 (L405), v1250 (L403)
-- **Locker/Shop/Me:** v1211 (L382), v1199 (L376), v1198 (L375), v1197 (L374), v1196 (L373), v1188 (L364), v1131 (L332), v1126 (L327)
-- **Leagues & lineups:** v1259 (L414), v1256 (L411), v1249 (L402), v1204 (L380), v1196 (L373), v1192 (L369), v1191 (L368), v1190 (L366)
-- **Stats & ranks:** v1255 (L410), v1255 (L409), v1250 (L403), v1222 (L388), v1200 (L377), v1199 (L376), v1194 (L371), v1143 (L344)
-- **Overalls (OVR):** v1198 (L375), v1156 (L353), v1155 (L352), v1154 (L351), v1123 (L324), v1122 (L323), v1079 (L282), v1077 (L280)
-- **Tokens/wagers/rewards:** v1249 (L402), v1219 (L387), v1211 (L382), v1198 (L375), v1184 (L360), v1139 (L340), v1098 (L301), v1090 (L293)
-- **Onboarding/sign-up:** v1257 (L412), v1250 (L403), v1169 (L357), v1152 (L349), v1151 (L348), v1140 (L341), v1138 (L339), v1137 (L338)
-- **Basketball:** v1264 (L416), v1259 (L414), v1252 (L406), v1227 (L389), v1217 (L386), v1214 (L385), v1205 (L381), v1170 (L358)
-- **Scores & box scores:** v1264 (L416), v1252 (L406), v1227 (L389), v1222 (L388), v1217 (L386), v1205 (L381), v1170 (L358), v1160 (L354)
-- **Schedules:** v992 (L203), v991 (L202), v990 (L201), v927 (L88), v918 (L78)
-- **Logos & schools:** v1250 (L403), v1214 (L385), v1193 (L370), v1191 (L368), v1186 (L362), v1185 (L361), v1160 (L354), v1145 (L346)
-- **Accounts/Supabase:** v1271 (L421), v1269 (L419), v1268 (L418), v1256 (L411), v1255 (L409), v1254 (L408), v1250 (L403), v1248 (L401)
-- **Notifications:** v1235 (L393), v1021 (L232)
-- **iOS/OTA:** v1259 (L414), v1254 (L408), v1248 (L401), v1238 (L396), v1235 (L393), v963 (L139)
-- **Performance:** v1072 (L276), v1002 (L213), v1001 (L212), v997 (L208), v912 (L65)
-- **Service worker/PWA:** v1004 (L215), v1003 (L214), v979 (L167), v965 (L141), v947 (L112)
+- **Bowl kicking:** v1255 (L33), v1212 (L6), v1166 (A350), v1122 (A318), v1021 (A227), v924 (A80), v923 (A79), v911 (A53)
+- **Bowl run game:** v1264 (L39), v1205 (A376), v1166 (A350), v1110 (A308), v1028 (A233), v1017 (A223), v1006 (A212), v1004 (A210)
+- **Bowl pass game:** v1259 (L37), v1255 (L32), v1166 (A350), v1135 (A331), v1020 (A226), v1019 (A225), v1007 (A213), v992 (A198)
+- **Bowl defense AI:** v1212 (L6), v1189 (A360), v992 (A198), v924 (A80), v923 (A79)
+- **Bowl playbook/roster:** v1257 (L35), v1212 (L6), v1189 (A360), v1185 (A356), v1153 (A345), v1127 (A323), v1087 (A285), v1084 (A282)
+- **Bowl camera/HUD:** v1248 (L24), v1193 (A365), v1170 (A353), v1141 (A337), v1136 (A332), v1134 (A330), v1133 (A329), v1132 (A328)
+- **Cards & packs:** v1276 (L46), v1271 (L44), v1270 (L43), v1269 (L42), v1268 (L41), v1257 (L35), v1253 (L30), v1251 (L28)
+- **Locker/Shop/Me:** v1211 (L5), v1199 (A371), v1198 (A370), v1197 (A369), v1196 (A368), v1188 (A359), v1131 (A327), v1126 (A322)
+- **Leagues & lineups:** v1259 (L37), v1256 (L34), v1249 (L25), v1204 (A375), v1196 (A368), v1192 (A364), v1191 (A363), v1190 (A361)
+- **Stats & ranks:** v1276 (L46), v1255 (L33), v1255 (L32), v1250 (L26), v1222 (L11), v1200 (A372), v1199 (A371), v1194 (A366)
+- **Overalls (OVR):** v1198 (A370), v1156 (A348), v1155 (A347), v1154 (A346), v1123 (A319), v1122 (A318), v1079 (A277), v1077 (A275)
+- **Tokens/wagers/rewards:** v1249 (L25), v1219 (L10), v1211 (L5), v1198 (A370), v1184 (A355), v1139 (A335), v1098 (A296), v1090 (A288)
+- **Onboarding/sign-up:** v1257 (L35), v1250 (L26), v1169 (A352), v1152 (A344), v1151 (A343), v1140 (A336), v1138 (A334), v1137 (A333)
+- **Basketball:** v1264 (L39), v1259 (L37), v1252 (L29), v1227 (L12), v1217 (L9), v1214 (L8), v1205 (A376), v1170 (A353)
+- **Scores & box scores:** v1264 (L39), v1252 (L29), v1227 (L12), v1222 (L11), v1217 (L9), v1205 (A376), v1170 (A353), v1160 (A349)
+- **Schedules:** v992 (A198), v991 (A197), v990 (A196), v927 (A83), v918 (A73)
+- **Logos & schools:** v1276 (L46), v1250 (L26), v1214 (L8), v1193 (A365), v1191 (A363), v1186 (A357), v1185 (A356), v1160 (A349)
+- **Accounts/Supabase:** v1276 (L46), v1271 (L44), v1269 (L42), v1268 (L41), v1256 (L34), v1255 (L32), v1254 (L31), v1250 (L26)
+- **Notifications:** v1235 (L16), v1021 (A227)
+- **iOS/OTA:** v1259 (L37), v1254 (L31), v1248 (L24), v1238 (L19), v1235 (L16), v963 (A134)
+- **Performance:** v1072 (A271), v1002 (A208), v1001 (A207), v997 (A203), v912 (A60)
+- **Service worker/PWA:** v1004 (A210), v1003 (A209), v979 (A162), v965 (A136), v947 (A107)
 
-Latest 10 notes: v1271 (L421), v1270 (L420), v1269 (L419), v1268 (L418), v1267 (L417), v1264 (L416), v1261 (L415), v1259 (L414), v1258 (L413), v1257 (L412)
+Latest 10 notes: v1276 (L46), v1271 (L44), v1270 (L43), v1269 (L42), v1268 (L41), v1267 (L40), v1264 (L39), v1261 (L38), v1259 (L37), v1258 (L36)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.
-- Skills: `.claude/skills/<name>/SKILL.md`: basketball-build, big-file-navigation, bowl-balance-sim, bowl-defense-ai, bowl-kicking, bowl-pass-game, bowl-playbook-roster, bowl-qa-harness, bowl-run-game, bug-triage, cards-packs, clutter-sweep, daily-scores, data-audit, design-review, exit-readiness, game-feel-check, ios-live-data, leagues-lineups, legal-prep, locker-shop-me, new-user-walkthrough, onboarding-tutorial, ovr-rebuild, owner-dashboard, partnership-outreach, performance-audit, push-notifications, pwa-service-worker, section-pipeline, ship-release, skillify, social-posts, start-new-session, stats-ranks, supabase-backend, tokens-economy, varsity-design
+- Skills: `.claude/skills/<name>/SKILL.md`: basketball-build, big-file-navigation, bowl-balance-sim, bowl-defense-ai, bowl-kicking, bowl-pass-game, bowl-playbook-roster, bowl-qa-harness, bowl-run-game, bug-triage, cards-packs, clutter-sweep, daily-scores, data-audit, exit-readiness, game-feel-check, ios-live-data, leagues-lineups, legal-prep, locker-shop-me, new-user-walkthrough, onboarding-tutorial, ovr-rebuild, owner-dashboard, partnership-outreach, performance-audit, push-notifications, pwa-service-worker, section-pipeline, ship-release, skillify, social-posts, start-new-session, stats-ranks, supabase-backend, tokens-economy, varsity-design

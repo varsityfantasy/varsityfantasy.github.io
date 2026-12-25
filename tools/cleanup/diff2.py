@@ -1,4 +1,4 @@
-"""python3 diff2.py <base> <base2> <after>: like diff.py but noise-aware. base and base2 are two runs of the SAME build;
+"""python3 diff2.py <base> <base2> <after>: noise-aware pixel diff. base and base2 are two runs of the SAME build;
 a screen counts as changed only if `after` differs from both baselines by more than anti-aliasing noise
 (more than NOISE_PX pixels whose channel difference exceeds NOISE_LV). Prints every changed screen with its box."""
 import sys,os,json

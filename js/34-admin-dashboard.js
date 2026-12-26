@@ -137,7 +137,7 @@ function admHTML(){
   const X=dashData2(D);try{BDG={review:(SAFE.queue||[]).length+(SAFE.reports||[]).length,removals:remList().filter(r=>r.st!=='done').length,errors:X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length,health:X.health.noScore.length,leagues:X.lg.filter(x=>x.health==='Needs players').length}}catch(_){}const ext=admPages(P,D,K,X,kpi,title,sel,hbars,dl);
   let body='';
   if(ext)body=ext;
-  else if(P==='review')body=`<div class="adm-ph"><div><h1>Photos and reports</h1><p>A profile photo stays hidden until you approve it.</p></div></div>`+safeAdmHTML();
+  else if(P==='review')body=`<div class="adm-ph"><div><h1>Photos and reports</h1><p>Each new photo is checked automatically within a minute. Clean ones go live, and flagged ones wait here for you.</p></div></div>`+safeAdmHTML();
   else if(P==='overview')body=title('Overview','How Varsity is doing: users, time on the app and sponsor videos.')+admAlerts(X)+kpis+`<div class="adm-grid">
     <div class="adm-card adm-span2"><div class="adm-ch"><h3>Daily active users</h3>${sel}</div><div class="adm-leg"><span><i style="background:#25C26E"></i>Active users</span><span><i style="background:#5B9BD5"></i>New sign-ups</span></div>${admBars(D.days,D.dau,{line:D.signups,label:'Daily active users'})}</div>
     <div class="adm-card"><div class="adm-ch"><h3>Users by role</h3></div>${admDonut(roles)}</div>

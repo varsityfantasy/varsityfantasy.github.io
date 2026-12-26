@@ -49,3 +49,4 @@
 - v1281: Photo approvals: players outside San Diego are labeled 'no check' and their approval message no longer promises one
 - v1282: Blue check works in every area: each player profile is matched against its own area's players (same name and school in another state never counts); near-miss names are corrected there too
 - v1285: Football overalls: players first seen mid-season are rated on their real stats (they started at 62 and could move only 3.5, so stars sat at 66); a playoff game newer than the last scored week now counts (24 New Orleans players rated)
+- v1289: Profile photos are checked automatically (photo-mod); clean ones go live, flagged ones wait for an admin; admin Photo decisions list with every photo

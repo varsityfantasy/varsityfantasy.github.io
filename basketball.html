@@ -5823,7 +5823,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
   addEventListener('load',function(){LATER.forEach(function(f){later(f).then(function(t){if(t)use(f,read(t,f))}).catch(function(){})});setTimeout(check,500)});
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1288 · Dec 26';</script>
+<script>const APP_BUILD='v1289 · Dec 26';</script>
 <script>
 window.addEventListener("error",e=>{try{if(ME.admin)say("Error: "+(e.message||"unknown")+" (line "+e.lineno+")")}catch(_){}});   /* only the owner sees code errors; everyone's go to the error log */
 const $=s=>document.querySelector(s);
@@ -16275,7 +16275,7 @@ function admHTML(){
   const X=dashData2(D);try{BDG={review:(SAFE.queue||[]).length+(SAFE.reports||[]).length,removals:remList().filter(r=>r.st!=='done').length,errors:X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length,health:X.health.noScore.length,leagues:X.lg.filter(x=>x.health==='Needs players').length}}catch(_){}const ext=admPages(P,D,K,X,kpi,title,sel,hbars,dl);
   let body='';
   if(ext)body=ext;
-  else if(P==='review')body=`<div class="adm-ph"><div><h1>Photos and reports</h1><p>A profile photo stays hidden until you approve it.</p></div></div>`+safeAdmHTML();
+  else if(P==='review')body=`<div class="adm-ph"><div><h1>Photos and reports</h1><p>Each new photo is checked automatically within a minute. Clean ones go live, and flagged ones wait here for you.</p></div></div>`+safeAdmHTML();
   else if(P==='overview')body=title('Overview','How Varsity is doing: users, time on the app and sponsor videos.')+admAlerts(X)+kpis+`<div class="adm-grid">
     <div class="adm-card adm-span2"><div class="adm-ch"><h3>Daily active users</h3>${sel}</div><div class="adm-leg"><span><i style="background:#25C26E"></i>Active users</span><span><i style="background:#5B9BD5"></i>New sign-ups</span></div>${admBars(D.days,D.dau,{line:D.signups,label:'Daily active users'})}</div>
     <div class="adm-card"><div class="adm-ch"><h3>Users by role</h3></div>${admDonut(roles)}</div>
@@ -18054,9 +18054,10 @@ function safeBlockedList(){
 /* admin: photos waiting and open reports */
 async function safeAdmLoad(){
   SAFE.queue=SAFE.queue||[];SAFE.reports=SAFE.reports||[];
-  const [q,r]=await Promise.all([SB.from('photo_queue').select('*').order('created_at'),SB.from('content_reports').select('*').is('resolved_at',null).order('created_at')]);
+  const [q,r,l]=await Promise.all([SB.from('photo_queue').select('*').order('created_at'),SB.from('content_reports').select('*').is('resolved_at',null).order('created_at'),
+    SB.from('photo_log').select('id,uid,photo,result,reason,decided_at').order('decided_at',{ascending:false}).limit(40)]);
   if(q.error||r.error){say('Could not load reports');return}
-  SAFE.queue=q.data||[];SAFE.reports=r.data||[];SAFE.got=1;render(true)}
+  SAFE.queue=q.data||[];SAFE.reports=r.data||[];SAFE.log=l.error?[]:l.data||[];SAFE.got=1;render(true)}
 /* an admin who isn't on the dashboard: look every 10 minutes, and show what waits in the bell */
 function safeAdmWatch(){if(SAFE.adm||!ME.admin||!safeOn())return;SAFE.adm=true;safeAdmLoad();setInterval(()=>{if(ME.admin&&safeOn()&&!document.hidden)safeAdmLoad()},6e5)}
 function safeAdmNote(at){const q=SAFE.queue||[],r=SAFE.reports||[];if(!ME.admin||!(q.length+r.length))return [];
@@ -18071,12 +18072,15 @@ function safeAdmHTML(){
   /* a player in another section: load it, so the page can say whether they get the check */
   q.forEach(x=>{const p=S.profiles[x.uid],sc=p&&prSec(p);if(!p||sc===HOME_SEC||_admSec.has(sc)||(p.sport||'fb')!==FG_SPORT||claimOf(p))return;_admSec.add(sc);wrLoad(p).then(()=>render(true)).catch(()=>{})});
   return `<div class="adm-card adm-rv"><div class="adm-ch"><h3>Photos to approve</h3><button class="adm-btn" data-safe="reload">Refresh</button></div>
-  ${q.map(x=>`<div class="adm-rvr">${photoOk(x.photo)?`<img src="${x.photo}" alt="Photo waiting for approval">`:'<i class="adm-rvx">No picture</i>'}<div>${who(x.uid)}<small>Sent ${admAgo(x.created_at)}</small>${chk(x.uid)}</div><div class="adm-rvb"><button class="adm-btn ok" data-safe="ok" data-uid="${esc(x.uid)}">Approve</button><button class="adm-btn red" data-safe="no" data-uid="${esc(x.uid)}">Reject</button></div></div>`).join('')||`<p class="adm-mut">${ld?'Loading…':'No photos are waiting.'}</p>`}</div>
+  ${q.map(x=>`<div class="adm-rvr">${photoOk(x.photo)?`<img src="${x.photo}" alt="Photo waiting for approval">`:'<i class="adm-rvx">No picture</i>'}<div>${who(x.uid)}<small>Sent ${admAgo(x.created_at)}</small>${x.status==='flagged'?`<span class="adm-pill r">${esc(x.reason||'Flagged')}</span>`:'<span class="adm-pill x">Being checked</span>'}${chk(x.uid)}</div><div class="adm-rvb"><button class="adm-btn ok" data-safe="ok" data-uid="${esc(x.uid)}">Approve</button><button class="adm-btn red" data-safe="no" data-uid="${esc(x.uid)}">Reject</button></div></div>`).join('')||`<p class="adm-mut">${ld?'Loading…':'No photos are waiting.'}</p>`}</div>
+  <div class="adm-card adm-rv"><div class="adm-ch"><h3>Photo decisions, last 14 days</h3></div>
+  ${(SAFE.log||[]).map(x=>{const ok=/approved$/.test(x.result),live=ok&&(S.profiles[x.uid]||{}).photo===x.photo;return `<div class="adm-rvr">${photoOk(x.photo)?`<img src="${x.photo}" alt="Profile photo">`:'<i class="adm-rvx">No picture</i>'}<div>${who(x.uid)}<small>${esc(x.result==='approved'?'Approved automatically':x.result==='flagged'?'Flagged':x.result==='admin approved'?'Approved by an admin':'Rejected by an admin')} ${admAgo(x.decided_at)}</small><span class="adm-pill ${ok?'g':'r'}">${esc(ok?'Live':x.reason||'Not live')}</span></div>${live?`<div class="adm-rvb"><button class="adm-btn red" data-safe="unphoto" data-uid="${esc(x.uid)}">Remove photo</button></div>`:''}</div>`}).join('')||`<p class="adm-mut">${ld?'Loading…':'No photo decisions yet.'}</p>`}</div>
   <div class="adm-card adm-rv"><div class="adm-ch"><h3>Reports</h3></div>
   ${r.map(x=>{const K=SAFE_K[x.kind]||SAFE_K.profile;return `<div class="adm-rvr"><div>${who(x.target_uid)}<p>${K[0]}${x.excerpt?': “'+esc(x.excerpt)+'”':''}</p></div><div class="adm-rvb"><button class="adm-btn red" data-safe="remove" data-id="${x.id}">${K[1]}</button>${x.kind==='profile'?`<button class="adm-btn red" data-safe="rename" data-id="${x.id}">Remove name</button>`:''}<button class="adm-btn" data-ad="open" data-id="${esc(x.target_uid)}">Open account</button><button class="adm-btn" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`}).join('')||`<p class="adm-mut">${ld?'Loading…':'No open reports.'}</p>`}</div>`}
 async function safeAdmAct(a,d){
   let res={};
   if(a==='ok'||a==='no')res=await SB.rpc('photo_review',{p_uid:d.uid,p_ok:a==='ok',p_chk:claimOf(S.profiles[d.uid])==='yes'});
+  else if(a==='unphoto'){res=await SB.rpc('mod_remove_photo',{p_uid:d.uid});if(!res.error&&S.profiles[d.uid])delete S.profiles[d.uid].photo}
   else{const x=(SAFE.reports||[]).find(r=>String(r.id)===d.id);if(!x)return;
     const [c,g,m]=String(x.ref||'').split('/');
     if(a==='rename')res=await SB.rpc('mod_clear',{p_what:'name',p_coll:'profiles',p_id:x.target_uid});
@@ -18084,7 +18088,7 @@ async function safeAdmAct(a,d){
     if(!res.error)res=await SB.from('content_reports').update({resolved_at:new Date().toISOString()}).eq('id',x.id)}
   if(res.error){say('That did not work. Try again.');return}
   if(a==='ok'||a==='no')SAFE.queue=(SAFE.queue||[]).filter(x=>x.uid!==d.uid);
-  say(a==='ok'?'Photo approved. They get a message.':a==='no'?'Photo rejected. They get a message.':'Done');render(true);safeAdmLoad()}
+  say(a==='ok'?'Photo approved. They get a message.':a==='no'?'Photo rejected. They get a message.':a==='unphoto'?'Photo removed.':'Done');render(true);safeAdmLoad()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-safe]');if(!b)return;e.preventDefault();e.stopPropagation();
   const d=b.dataset,a=d.safe;
   if(a==='report'){const g=curGroup(),m=d.kind==='chat'&&g&&g.chat&&g.chat[d.ref];

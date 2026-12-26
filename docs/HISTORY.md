@@ -52,3 +52,4 @@
 - v1289: Profile photos are checked automatically (photo-mod); clean ones go live, flagged ones wait for an admin; admin Photo decisions list with every photo
 - v1290: Admin dashboard Photo log tab: every photo with its result (auto-approved, flagged, admin approved, admin rejected)
 - v1291: Photo check approves only photos in a football uniform (helmet in view); everything else waits for an admin
+- v1292: One nightly Country run for every state (owner Dec 26): scores, rosters and box scores for all 51, California included; old per-region schedules off

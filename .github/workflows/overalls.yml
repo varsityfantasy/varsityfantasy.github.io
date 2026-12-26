@@ -4,7 +4,7 @@
 name: Rebuild overalls
 on:
   workflow_run:
-    workflows: ['Collect section players', 'States from Supabase (Texas, Florida, ...)', 'Collect section data']
+    workflows: ['Country run', 'Collect section players', 'States from Supabase (Texas, Florida, ...)', 'Collect section data']
     types: [completed]
   push:
     branches: [main]

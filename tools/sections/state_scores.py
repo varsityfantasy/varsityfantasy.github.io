@@ -1,4 +1,4 @@
-"""Final scores for every state except California (collect.yml does that one). Needed since Dec 8, 2026, when the old Supabase crawler stopped
+"""Final scores for every state, California included (owner Dec 26: one nightly Country run for the whole country, country.yml). Needed since Dec 8, 2026, when the old Supabase crawler stopped
 reading MaxPreps' page format; crawl_state.py's states only got new scores when someone re-ran it by hand.
 
     python3 tools/sections/state_scores.py [ST ...] [--days 5] [--max-minutes 300] [--delay 2] [--dry-run]
@@ -23,12 +23,12 @@ BATCH = 50
 
 
 def load(data, states):
-    """{section id: section file} for these states (none given = every state but California)."""
+    """{section id: section file} for these states (none given = every state; California's sections have no state in the index)."""
     idx = json.load(open(os.path.join(data, 'index.json'), encoding='utf-8'))['sections']
     out = {}
     for sid, e in sorted(idx.items()):
         p = os.path.join(data, sid + '.json')
-        if isinstance(e, dict) and (e.get('state') in states if states else e.get('state') not in (None, 'CA')) and os.path.exists(p):
+        if isinstance(e, dict) and ((e.get('state') or 'CA') in states if states else True) and os.path.exists(p):
             out[sid] = json.load(open(p, encoding='utf-8'))
     return out
 

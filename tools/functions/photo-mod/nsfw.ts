@@ -1,9 +1,8 @@
 // Open-source nudity check (NSFWJS MobileNetV2 model, MIT; TensorFlow.js wasm backend, Apache-2.0), run inside the edge function.
 // No outside account or key: the model and wasm files are served from this site (ml/nsfw/) and checked against pinned hashes.
-import * as tf from "npm:@tensorflow/tfjs-core@4.22.0";
-import { loadLayersModel } from "npm:@tensorflow/tfjs-layers@4.22.0";
-import { setWasmPaths } from "npm:@tensorflow/tfjs-backend-wasm@4.22.0";
-import jpeg from "npm:jpeg-js@0.4.4";
+// tf.js: tfjs-core, tfjs-layers, tfjs-backend-wasm 4.22.0 and jpeg-js 0.4.4 in one file (build.sh), bundled into the function at deploy time.
+// deno-lint-ignore no-explicit-any
+import { decodeJpeg, loadLayersModel, setWasmPaths, tf } from "https://varsityfantasy.com/ml/nsfw/tf.js";
 
 export const CLASSES = ["Drawing", "Hentai", "Neutral", "Porn", "Sexy"] as const;
 const FILES: Record<string, string> = {
@@ -21,7 +20,8 @@ async function get(base: string, name: string): Promise<Uint8Array> {
   return b;
 }
 
-let model: { predict: (x: tf.Tensor) => tf.Tensor | tf.Tensor[] } | null = null;
+// deno-lint-ignore no-explicit-any
+let model: any = null;
 export async function load(base: string) {
   if (model) return;
   const [mj, w, wa, ws] = await Promise.all(["model.json", "group1-shard1of1", "tfjs-backend-wasm.wasm", "tfjs-backend-wasm-simd.wasm"].map((n) => get(base, n)));
@@ -38,10 +38,10 @@ export async function load(base: string) {
 export function classify(dataUrl: string): number[] {
   if (!model) throw new Error("model not loaded");
   const bytes = Uint8Array.from(atob(dataUrl.slice(dataUrl.indexOf(",") + 1)), (c) => c.charCodeAt(0));
-  const im = jpeg.decode(bytes, { useTArray: true, formatAsRGBA: false, maxResolutionInMP: 30, maxMemoryUsageInMB: 64 });
+  const im = decodeJpeg(bytes, { useTArray: true, formatAsRGBA: false, maxResolutionInMP: 30, maxMemoryUsageInMB: 64 });
   return Array.from(tf.tidy(() => {
-    const x = tf.div(tf.cast(tf.tensor3d(im.data, [im.height, im.width, 3], "int32"), "float32"), 255) as tf.Tensor3D;
+    const x = tf.div(tf.cast(tf.tensor3d(im.data, [im.height, im.width, 3], "int32"), "float32"), 255);
     const r = tf.reshape(tf.image.resizeBilinear(x, [224, 224], true), [1, 224, 224, 3]);
-    return (model!.predict(r) as tf.Tensor).dataSync();
+    return model.predict(r).dataSync();
   }));
 }

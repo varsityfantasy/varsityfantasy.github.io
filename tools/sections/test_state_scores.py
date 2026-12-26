@@ -112,10 +112,11 @@ check('  TX: 3 of 4 filled' in out, 'per-state count: %s' % out[-3:])
 d = setup([dict(x) for x in own]); rc, g, f, out = go(d, Fake({turl(1): fix}))
 check(g[gid(14)]['hs'] == 50, 'without it a corrected score is taken')
 
-# no state named: every state in the index but California
+# no state named: every state in the index, California included (its sections have no state, or CA)
 d = setup([dict(x) for x in G]); ix = os.path.join(d, 'index.json'); j = json.load(open(ix)); j['sections']['los-angeles'] = {'status': 'live'}; j['sections']['ca-x'] = {'state': 'CA'}
 json.dump(j, open(ix, 'w')); [json.dump({'schools': [], 'games': []}, open(os.path.join(d, k + '.json'), 'w')) for k in ('los-angeles', 'ca-x')]
-check(sorted(S.load(d, set())) == ['or-a', 'tx-a'], 'default states: all but California')
+check(sorted(S.load(d, set())) == [k for k in sorted(j['sections']) if os.path.exists(os.path.join(d, k + '.json'))], 'default states: every state')
+check(sorted(S.load(d, {'CA'})) == ['ca-x', 'los-angeles'], 'CA: the sections with no state, and any marked CA')
 
 # dry run, refusal
 d = setup([dict(x) for x in G]); rc, g, f, out = go(d, Fake({turl(1): one}), dry_run=True)

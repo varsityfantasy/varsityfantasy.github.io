@@ -281,6 +281,13 @@ def run(a, log=print, fetcher=None):
         rets[sid] = old.get('returns', {}) if old.get('fmt') == FMT else {}
     if fresh and dj is not None:
         log('%s: older totals-only files found; reading every box score again to keep each game\'s line' % sport)
+    # games already in a published player file (crawl_state.py read them on the owner's computer, with its own done list) count as read,
+    # so the first all-states run does not fetch them again. Recent ones are read again anyway: a team may not have posted yet.
+    logged = {gid for pl in store.values() for e in pl.values() for gid in (e.get('gl') or {})}
+    seeded = [gid for gid, g in games.items() if gid not in done and gid in logged and not recent(g)]
+    if seeded:
+        done.update(seeded)
+        log('%s: %d games already in the published player files count as read' % (sport, len(seeded)))
     todo = sorted((g for g in games.values() if g['id'] not in done and box_url(g)), key=lambda g: (g.get('date') or '', g['id']))
     log('%s: %d played games, %d already counted, %d to fetch (%d have no box-score link)' % (sport, len(games), len(done), len(todo),
         sum(1 for g in games.values() if g['id'] not in done and not box_url(g))))
@@ -417,6 +424,8 @@ def main():
     ap.add_argument('--workers', type=int, default=4, help='parallel requests (each pauses --delay after its own request)')
     ap.add_argument('--max-games', type=int, default=0)
     ap.add_argument('--max-minutes', type=float, default=0)
+    ap.add_argument('--all-states', dest='crawler', action='store_true',
+                    help="every state, crawl_state.py's own included (the nightly Country run; owner Dec 26: one run for the whole country)")
     a = ap.parse_args()
     return run(a)
 

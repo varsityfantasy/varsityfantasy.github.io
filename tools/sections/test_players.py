@@ -98,4 +98,13 @@ P.run(args, logs.append, f4)
 one4 = json.load(open(os.path.join(out, 'one.fb.json')))
 check(len(f4.urls) == 2 and one4['fmt'] == 2 and one4['players']['q1']['g'] == 2 and one4['players']['q1']['t']['passYd'] == 420, 'format 1 files are rebuilt from the box scores')
 check(json.load(open(os.path.join(out, 'fb.done.json')))['fmt'] == 2, 'done list is format 2')
+# a game already in a published player file but not in the done list (crawl_state.py read it on the owner's computer) is not read again
+dj = json.load(open(os.path.join(out, 'fb.done.json'))); dj['games'] = ['mp:g2']; json.dump(dj, open(os.path.join(out, 'fb.done.json'), 'w'))
+f5, logs5 = F(), []
+P.run(args, logs5.append, f5)
+check(f5.urls == [] and any('1 games already in the published player files' in m for m in logs5), 'published games count as read: %s' % f5.urls)
+check(json.load(open(os.path.join(out, 'one.fb.json')))['players']['q1']['g'] == 2, 'and nothing is counted twice')
+# crawl_state.py's states: left out unless every state is asked for (--all-states, the nightly Country run)
+c = dict(json.load(open(os.path.join(d, 'two.json'))), source='varsity-crawler'); json.dump(c, open(os.path.join(d, 'two.json'), 'w'))
+check(sorted(P.load_sections(d)) == ['one'] and sorted(P.load_sections(d, True)) == ['one', 'two'], 'crawler sections only with --all-states')
 print('ok: %d checks passed' % n)

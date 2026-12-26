@@ -3,10 +3,8 @@
 # MaxPreps refuses this network or serves an old copy, so a failed run never writes anything. Add a schedule only after a good run.
 name: Collect section data
 on:
-  # automatic: every day at 07:37 and 19:37 UTC (about midnight and noon Pacific) this reads every California section's scores for football and
-  # basketball (a real run, not dry), with no computer of the owner's involved. The player-stats workflow follows at 10:43 and 14:43 UTC.
-  schedule:
-    - cron: '37 7,19 * * *'
+  # no schedule since Dec 26: California's scores, new games and box scores come from the nightly Country run (country.yml) like every
+  # other state's (owner: no individual state or city runs). Run this by hand for a full re-read of California's schools and team pages.
   # a push that changes .github/triggers/collect starts a real (not dry) football run with the defaults (basketball: Run workflow by hand)
   push:
     branches: [main]

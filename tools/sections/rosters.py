@@ -383,6 +383,7 @@ def main():
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--max-teams', type=int, default=0)
     ap.add_argument('--max-minutes', type=float, default=0)
+    ap.add_argument('--all-states', dest='crawler', action='store_true', help="every state, crawl_state.py's own included (the nightly Country run)")
     ap.add_argument('--max-age-days', type=int, default=6)
     ap.add_argument('--last-season', default=None, help="basketball: season folder to fall back to when a team has no roster yet (default 25-26 for bb, none for fb)")
     a = ap.parse_args()

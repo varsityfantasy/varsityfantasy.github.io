@@ -1,9 +1,12 @@
 """Add San Diego basketball box scores from the players collector (data/players/san-diego.bb.json, filled daily by the
 "Collect section players" workflow) to tools/data/bb_2627_box.txt. Only team-games the box file does not have yet are added.
   python3 tools/sync_bb_box.py [write]      then: python3 tools/make_basketball.py
+'write' first runs tools/sync_bb_games.py write (schedule and scores from data/sections/san-diego.json).
 This replaces reading box scores in the browser: no copying data through the chat."""
 import json, re, sys, os
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H)
+if 'write' in sys.argv:   # Dec 25: bring the schedule and scores in step with the section crawl first, so new games are there to match boxes to
+    sys.path.insert(0, H); import sync_bb_games; sync_bb_games.main(['write'])
 n = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
 BOX = H + '/data/bb_2627_box.txt'
 L = open(H + '/data/bb_2627_games.txt').read().split('\n'); N = L[0][6:].split('|')

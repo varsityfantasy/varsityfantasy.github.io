@@ -109,7 +109,7 @@ function viewLocker(){
   const BHON=false&&FG_SPORT!=='bb',tab=['cards','cos','boost','bnd'].concat(BHON?['av']:[]).includes(UI.lk)?UI.lk:'cards';   /* v427 (owner): the Locker opens on Cards */
   const tabs=`<div class="lk-seg" role="tablist" aria-label="Locker">${[['cards','Cards','🃏',cardN],['av','Avatar','🧑',''],['cos','Cosmetics','🎨',ownN],['boost','Boosts','⚡',''],['bnd','Binder','📒','']].filter(x=>x[0]!=='av'||BHON).map(([k,l,e,n])=>`<button role="tab" data-act="lkTab" data-v="${k}" aria-selected="${tab===k}" aria-pressed="${tab===k}"><span class="lk-tl">${l}</span>${n!==''?`<em>${n}</em>`:''}</button>`).join('')}</div>`;
   /* v1005 (owner): one slim progress line instead of the four-box strip (tokens live in the header) */
-  const top=`<section class="lk-prog"><div class="lk-pl"><b>Collection <em>${ownN} of ${totN}</em></b><small>${cardN} card${cardN===1?'':'s'} · ${ownN} cosmetic${ownN===1?'':'s'}</small></div><div class="lk-bar" role="progressbar" aria-label="Collection" aria-valuemin="0" aria-valuemax="${totN}" aria-valuenow="${ownN}"><i style="width:${pct.toFixed(1)}%"></i></div></section>`;
+  const top=`<section class="lk-prog"><div class="lk-pl"><b>Cosmetics collected <em>${ownN} of ${totN}</em></b><small>${cardN} card${cardN===1?'':'s'} · ${ownN} cosmetic${ownN===1?'':'s'}</small></div><div class="lk-bar" role="progressbar" aria-label="Cosmetics collected" aria-valuemin="0" aria-valuemax="${totN}" aria-valuenow="${ownN}"><i style="width:${pct.toFixed(1)}%"></i></div></section>`;
   let body='';
   if(tab==='av'){
     /* v400: your bobblehead + its gear slots (arm sleeves, back plate). Gear comes from the Accessories pack. */

@@ -10,7 +10,7 @@ Basketball column names are matched by name (BB_COLS); columns that match nothin
 A player's section is the section of the school the box score lists them for (found by matching the team name against the game's two teams),
 so players from a game against another section land in their own section. Positions are guessed from the stats (football: QB, RB, WR, DEF, K;
 basketball: none) until rosters are collected. Totals are never double counted: a game is in the done list only after its lines were added."""
-import argparse, json, os, re, sys, time, datetime
+import argparse, collections, json, os, re, sys, time, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -223,6 +223,32 @@ def fantasy(t, sport):
 
 # ---------------------------------------------------------------- the crawl
 RETRY_DAYS = 14
+LATE_DAYS, LATE_RATE, LATE_LEAST, LATE_MAX = 30, 0.7, 4, 2000   # the re-run (owner Dec 26), see late_rereads()
+def late_rereads(games, done, store, today=None):
+    """The re-run (owner Dec 26: many schools post late, so re-check schools that have not posted yet but normally do). Game ids in the
+    done list, 15 to LATE_DAYS days old, where one of the two schools has no player lines although it usually posts: it has lines for at
+    least LATE_RATE of the LATE_LEAST or more games of its that were read. Before LATE_DAYS such a game is read again every night; lines
+    already logged are never counted twice. At most LATE_MAX a run, oldest first."""
+    today = today or datetime.date.today()
+    logged = collections.defaultdict(set)   # school id -> games it has player lines for
+    for pl in store.values():
+        for e in pl.values():
+            logged[e.get('i')].update(e.get('gl') or {})
+    read = collections.Counter()
+    for gid in done:
+        g = games.get(gid)
+        if g:
+            for k in (g.get('home_id'), g.get('away_id')):
+                read[k] += 1
+    def usual(k):
+        return k and read[k] >= LATE_LEAST and len(logged[k] & done) >= LATE_RATE * read[k]
+    first = (today - datetime.timedelta(days=LATE_DAYS)).isoformat()
+    out = [gid for gid in sorted(done, key=lambda i: (games[i].get('date') or '') if i in games else '')
+           if gid in games and first <= (games[gid].get('date') or '') and not recent(games[gid])
+           and any(usual(k) and gid not in logged[k] for k in (games[gid].get('home_id'), games[gid].get('away_id')))]
+    return out[:LATE_MAX]
+
+
 def recent(g):
     try:
         return (datetime.date.today() - datetime.date.fromisoformat(g.get('date') or '')).days <= RETRY_DAYS
@@ -288,6 +314,10 @@ def run(a, log=print, fetcher=None):
     if seeded:
         done.update(seeded)
         log('%s: %d games already in the published player files count as read' % (sport, len(seeded)))
+    again = late_rereads(games, done, store)
+    if again:
+        done.difference_update(again)
+        log('%s: re-run: %d games read again, a school that normally posts had no stats for them yet' % (sport, len(again)))
     todo = sorted((g for g in games.values() if g['id'] not in done and box_url(g)), key=lambda g: (g.get('date') or '', g['id']))
     log('%s: %d played games, %d already counted, %d to fetch (%d have no box-score link)' % (sport, len(games), len(done), len(todo),
         sum(1 for g in games.values() if g['id'] not in done and not box_url(g))))

@@ -38,6 +38,34 @@ def waiting(secs, first, last):
     return {g['id']: g for d in secs.values() for g in d.get('games', []) if g.get('hs') is None and first <= (g.get('date') or '') <= last}
 
 
+def late(secs, first, last, rate=0.7, least=4):
+    """Re-run list (owner Dec 26: many schools post late, so re-check schools that have not posted yet but normally do).
+    {game id: game} dated first..last with no score, or with a score but no box-score link, where one of the two schools usually posts:
+    at least `least` of its past games and `rate` of them have a score (for a missing score) or a box-score link (for a missing link)."""
+    played, scored, linked = collections.Counter(), collections.Counter(), collections.Counter()
+    for d in secs.values():
+        for g in d.get('games', []):
+            if SEASON_START <= (g.get('date') or '') < last:
+                for k in ((g.get('home_id'), g['sport']), (g.get('away_id'), g['sport'])):
+                    played[k] += 1
+                    if g.get('hs') is not None:
+                        scored[k] += 1
+                        linked[k] += bool(g.get('url'))
+    def usual(k, num, den):
+        return den[k] >= least and num[k] >= rate * den[k]
+    out = {}
+    for d in secs.values():
+        for g in d.get('games', []):
+            if not first <= (g.get('date') or '') < last:
+                continue
+            ks = ((g.get('home_id'), g['sport']), (g.get('away_id'), g['sport']))
+            if g.get('hs') is None and any(usual(k, scored, played) for k in ks):
+                out[g['id']] = g
+            elif g.get('hs') is not None and not g.get('url') and any(usual(k, linked, scored) for k in ks):
+                out[g['id']] = g
+    return out
+
+
 def pages(secs, games):
     """[(sport, team url, how many still-open games it settles)], most useful first; and how many games no known page covers."""
     url = {(s['id'], sp): u for d in secs.values() for s in d.get('schools', []) for sp, u in (s.get('urls') or {}).items() if M.TEAM_URL_RE.match(u or '')}
@@ -80,6 +108,8 @@ def apply(secs, found, today):
                 continue
             new = {}
             if owned and g.get('hs') is not None:
+                if x.get('url') and not g.get('url'):   # a box-score link posted late is still taken: it changes no score or date
+                    g['url'] = x['url']; n['linked'] += 1; changed.add(sid)
                 continue
             if scored:
                 # home and away can be swapped on MaxPreps after the game was first saved: match the score to the team, not the slot
@@ -98,6 +128,8 @@ def apply(secs, found, today):
                     n['scored' if g.get('hs') is None else 'corrected'] += 1
                 elif 'date' in diff or 'time' in diff:
                     n['moved'] += 1
+                elif 'url' in diff:
+                    n['linked'] += 1
                 g.update(diff); changed.add(sid)
     return n, changed
 
@@ -118,6 +150,15 @@ def run(a, fetcher=None, today=None, log=print):
         log('no section files for %s in %s' % (' '.join(a.states) or 'any state', a.data)); return 1
     games = waiting(secs, (today - datetime.timedelta(days=a.days)).isoformat(), today.isoformat())
     todo, bare = pages(secs, games)
+    late_days, late_pages = getattr(a, 'late_days', 0), getattr(a, 'late_pages', 0)
+    if late_days > a.days and late_pages:
+        # the re-run: older games that schools which normally post have not posted yet; their pages come after tonight's, up to --late-pages
+        lg = {i: g for i, g in late(secs, (today - datetime.timedelta(days=late_days)).isoformat(), today.isoformat()).items() if i not in games}
+        have = {u for _, u, _ in todo}
+        extra = [t for t in pages(secs, {**games, **lg})[0] if t[1] not in have][:late_pages]
+        log('re-run: %d older games from schools that normally post (score or box-score link missing); %d more team pages' % (len(lg), len(extra)))
+        todo += extra
+        games = {**games, **lg}
     log('%d games without a score in the last %d days; %d team pages cover them (%d games have no team page)' % (len(games), a.days, len(todo), bare))
     fetcher = fetcher or M.Fetcher(delay=a.delay, cache=a.cache, max_age_h=a.max_age_h)
     t0, tot, read, stop = time.time(), collections.Counter(), 0, None
@@ -147,8 +188,8 @@ def run(a, fetcher=None, today=None, log=print):
     for s in sorted({st[sid] for sid in secs}):   # of the games that were waiting: how many have a score now
         ids = {g['id']: g.get('hs') is not None for sid, d in secs.items() if st[sid] == s for g in d['games'] if g['id'] in games}
         log('  %s: %d of %d filled' % (s, sum(ids.values()), len(ids)))
-    log('done%s: read %d pages; %d scores filled, %d corrected, %d games moved, %d new games%s' % (
-        ' (%s)' % stop if stop else '', read, tot['scored'], tot['corrected'], tot['moved'], tot['added'], ' (dry run, nothing saved)' if a.dry_run else ''))
+    log('done%s: read %d pages; %d scores filled, %d corrected, %d games moved, %d new games, %d box-score links%s' % (
+        ' (%s)' % stop if stop else '', read, tot['scored'], tot['corrected'], tot['moved'], tot['added'], tot['linked'], ' (dry run, nothing saved)' if a.dry_run else ''))
     return 1 if (stop or '').startswith('STOPPED') else 0
 
 
@@ -161,6 +202,8 @@ def main(argv=None):
     ap.add_argument('--max-minutes', type=float, default=0)
     ap.add_argument('--cache', default=None)
     ap.add_argument('--max-age-h', type=float, default=6)
+    ap.add_argument('--late-days', type=int, default=30, help='re-run: also re-check older games, this many days back, that a school which normally posts has not posted yet')
+    ap.add_argument('--late-pages', type=int, default=400, help='re-run: at most this many extra team pages a night (0 = no re-run)')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args(argv)
     return run(a)

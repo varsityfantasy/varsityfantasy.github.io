@@ -6,5 +6,5 @@
 R=${1:?repo path}
 npx esbuild "$R/tools/functions/photo-mod/tf-entry.js" --bundle --minify --format=esm --platform=node --target=es2022 \
   --external:fs --external:path --external:worker_threads --external:perf_hooks --external:os --external:crypto --external:util --external:node-fetch \
-  --banner:js='import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url); const __dirname = "/tmp"; const __filename = "/tmp/tf.js";' \
+  --banner:js='import { createRequire as __cr } from "node:module"; const require = __cr("/tmp/tf.js"); const __dirname = "/tmp"; const __filename = "/tmp/tf.js";' \
   --outfile="$R/ml/nsfw/tf.js"

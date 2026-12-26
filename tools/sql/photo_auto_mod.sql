@@ -1,4 +1,4 @@
--- New profile photos are checked automatically (edge function photo-mod, OpenAI moderation). Clean ones go live; flagged ones wait for an admin. Safe to re-run (applied).
+-- New profile photos are checked automatically (edge function photo-mod, open-source nudity check). Clean ones go live; flagged ones wait for an admin. Safe to re-run (applied).
 alter table public.photo_queue
   add column if not exists status text not null default 'pending',
   add column if not exists reason text,

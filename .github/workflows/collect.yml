@@ -101,6 +101,23 @@ jobs:
           git diff --cached --quiet && echo "no data changes" && exit 0
           git commit -m "Section data update (basketball)"
           for i in 1 2 3 4 5; do git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull hit a conflict"; exit 1; }; git push && exit 0; echo "push lost a race, retry $i"; sleep $((i * 15)); done; exit 1   # Dec 26: a single push lost the race on Dec 25
+      - name: Update the San Diego basketball app from the crawl
+        # owner Dec 26: no separate daily job for San Diego; the twice-daily crawl keeps its basketball schedule, scores and box scores current.
+        # tools/sync_bb_games.py arrives with the Dec 25 fixes batch; until then this step does nothing.
+        if: ${{ (github.event_name == 'schedule' || !inputs.dry) && ((inputs.sport || (github.event_name == 'schedule' && 'both' || 'fb')) == 'both' || (inputs.sport || (github.event_name == 'schedule' && 'both' || 'fb')) == 'bb') }}
+        run: |
+          [ -f tools/sync_bb_games.py ] || { echo "sync_bb_games.py not on main yet"; exit 0; }
+          git config user.name "varsity-collector"
+          git config user.email "actions@users.noreply.github.com"
+          git pull --rebase -q
+          python3 tools/sync_bb_box.py write
+          [ -z "$(git status --porcelain -- tools/data/bb_2627_games.txt tools/data/bb_2627_box.txt)" ] && echo "San Diego basketball already current" && exit 0
+          python3 tools/ovr/bump.py
+          python3 tools/make_basketball.py
+          python3 tools/preview/check_syntax.py
+          git add tools/data/bb_2627_games.txt tools/data/bb_2627_box.txt tools/data/bb_ids.json tools/data/card_ids.json index.html app.html basketball.html bb-data.js claimidx.js sw.js
+          git commit -q -m "San Diego basketball: schedule, scores and box scores from the section crawl"
+          for i in 1 2 3 4 5; do git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull hit a conflict"; exit 1; }; git push && exit 0; echo "push lost a race, retry $i"; sleep $((i * 15)); done; exit 1
       - name: Build API files
         if: ${{ github.event_name == 'schedule' || !inputs.dry }}
         run: python3 -I tools/sections/build_api.py

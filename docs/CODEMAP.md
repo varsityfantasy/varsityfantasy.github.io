@@ -239,9 +239,9 @@ HC_SPEC, HC_BOOST, HC, hcData, hcSplit, hcInfo, hcSec, hcPool, rollCoach, hcPct,
 _---------- remote config: config.json at the site root (docs/REMOTE_CONFIG.md) ----------_
 VS_CFG_FLAGS, VS_CFG_COPY, VS_CFG_KILL, vsCfgClean, vsFlag, vsCopy, vsKill, vsSeen, vsNative, vsNativeBuild, vsStripPick, vsStrip, _cfgAt, vsCfgLoad
 
-## js/43-safety.js (11 KB)
+## js/43-safety.js (12 KB)
 _safety (App Store 1.2): report, block, photo approval. Server side: tools/sql/safety.sql, tools/sql/safety_alerts.sql_
-SAFE, safeOn, isBlocked, blockedPhoto, safeLoad, safePhoto, safePhNote, safeColl, safeReport, safeBlock, safeUidOf, safeBtns, safeRep, safeLeague, safeGift, _safeDrawer, safeBlockedList, safeAdmLoad, safeAdmWatch, safeAdmNote, SAFE_K, safeAdmHTML, safeAdmAct, _safeChrome
+SAFE, safeOn, isBlocked, blockedPhoto, safeLoad, safePhoto, safePhNote, safeColl, safeReport, safeBlock, safeUidOf, safeBtns, safeRep, safeLeague, safeGift, _safeDrawer, safeBlockedList, safeAdmLoad, safeAdmWatch, safeAdmNote, SAFE_K, safeAdmHTML, safePhotoLogHTML, safeAdmAct, _safeChrome
 
 ## js/90-dropdowns.js (5 KB)
 _Themed dropdowns. The real <select> stays in place for forms, keyboard and screen readers;_

@@ -5823,7 +5823,7 @@ window.MAXPREPS={"through":"2025-26 season","games":0,"updated":"MaxPreps 2025-2
   addEventListener('load',function(){LATER.forEach(function(f){later(f).then(function(t){if(t)use(f,read(t,f))}).catch(function(){})});setTimeout(check,500)});
 }catch(_){}})();
 </script>
-<script>const APP_BUILD='v1289 · Dec 26';</script>
+<script>const APP_BUILD='v1290 · Dec 26';</script>
 <script>
 window.addEventListener("error",e=>{try{if(ME.admin)say("Error: "+(e.message||"unknown")+" (line "+e.lineno+")")}catch(_){}});   /* only the owner sees code errors; everyone's go to the error log */
 const $=s=>document.querySelector(s);
@@ -16190,12 +16190,12 @@ function refAdm(){const all=Object.entries(S.profiles||{}),by={};let joined=0;
   const w7=recent.length?Object.values(by).reduce((a,l)=>a+l.filter(x=>Date.now()-x.at<7*864e5).length,0):0;
   let tokens=0;for(const [f] of all)tokens+=refBonus(f);
   return {joined,paid,tokens,inviters:tops.length,pct:all.length?joined/all.length:0,w7,tops,recent,total:all.length}}
-const ADM_NAV=[['review','Photos & reports','M4 8h3l2-3h6l2 3h3v11H4zM9 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],['verified','Verified & Wrapped','M9 12l2 2 4-4M12 2l8.5 5v10L12 22l-8.5-5V7z'],['overview','Overview','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['usage','App usage','M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'],['growth','Growth','M3 17l6-6 4 4 8-8M15 7h6v6'],
+const ADM_NAV=[['review','Photos & reports','M4 8h3l2-3h6l2 3h3v11H4zM9 13a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],['photos','Photo log','M4 5h16v14H4zM4 15l5-5 4 4 2-2 5 5M15 9.5a1.5 1.5 0 1 0 0-.01'],['verified','Verified & Wrapped','M9 12l2 2 4-4M12 2l8.5 5v10L12 22l-8.5-5V7z'],['overview','Overview','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['usage','App usage','M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z'],['growth','Growth','M3 17l6-6 4 4 8-8M15 7h6v6'],
   ['users','Users','M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21c0-4 4-6 8-6s8 2 8 6'],['schools','Schools','M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6'],['engagement','Engagement','M4 20V10M10 20V4M16 20v-7M22 20H2'],['sponsors','Sponsors & tokens','M4 5h16v14H4zM10 9l5 3-5 3z'],
   ['games','Games','M6 12h4M8 10v4M15 11h.01M18 13h.01M7 6h10a5 5 0 0 1 5 5v2a4 4 0 0 1-7 2.5L13.5 14h-3L9 15.5A4 4 0 0 1 2 13v-2a5 5 0 0 1 5-5z'],['leagues','Leagues','M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'],
   ['health','Data health','M22 12h-4l-3 9L9 3l-3 9H2'],['removals','Removal requests','M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'],['errors','Error log','M12 8v4M12 16h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'],['announce','Announcements','M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8'],
   ['weekly','Weekly report','M8 2v4M16 2v4M3 8h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'],['tools','Accounts & tools','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z']];
-const ADM_GROUPS=[['Dashboard',['overview','review','weekly']],['People',['users','verified','schools','growth','engagement','leagues']],['App',['usage','games','sponsors']],['Problems',['removals','errors','health']],['Manage',['announce','tools']]];
+const ADM_GROUPS=[['Dashboard',['overview','review','photos','weekly']],['People',['users','verified','schools','growth','engagement','leagues']],['App',['usage','games','sponsors']],['Problems',['removals','errors','health']],['Manage',['announce','tools']]];
 const ADM_DESC={review:'Approve profile photos, handle reports',overview:'Big numbers and alerts',weekly:'Last 7 days in one page',users:'Everyone who signed up',verified:'Blue checks and Wrapped opens',schools:'Users and time by school',growth:'Sign-ups, retention, funnel',engagement:'Who plays what, busy times',leagues:'League health and drafts',usage:'Time spent per tab',games:'Scores and schedule',sponsors:'Videos, tokens, rewards',errors:'App crashes and bugs',removals:'Player removal requests',health:'Missing scores and stats',announce:'Banner for all users',tools:'Admin accounts, resets'};
 const ADM_MAIN=['overview','users','usage','errors'];
 const admIco=(d,c='')=>`<svg viewBox="0 0 24 24" class="${c}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -16275,6 +16275,7 @@ function admHTML(){
   const X=dashData2(D);try{BDG={review:(SAFE.queue||[]).length+(SAFE.reports||[]).length,removals:remList().filter(r=>r.st!=='done').length,errors:X.errs.filter(e=>Date.now()-new Date(e.t)<7*864e5).length,health:X.health.noScore.length,leagues:X.lg.filter(x=>x.health==='Needs players').length}}catch(_){}const ext=admPages(P,D,K,X,kpi,title,sel,hbars,dl);
   let body='';
   if(ext)body=ext;
+  else if(P==='photos')body=`<div class="adm-ph"><div><h1>Photo log</h1><p>Every profile photo from the last 14 days and what happened to it. The automatic check only approves or flags; only an admin can reject.</p></div></div>`+safePhotoLogHTML();
   else if(P==='review')body=`<div class="adm-ph"><div><h1>Photos and reports</h1><p>Each new photo is checked automatically within a minute. Clean ones go live, and flagged ones wait here for you.</p></div></div>`+safeAdmHTML();
   else if(P==='overview')body=title('Overview','How Varsity is doing: users, time on the app and sponsor videos.')+admAlerts(X)+kpis+`<div class="adm-grid">
     <div class="adm-card adm-span2"><div class="adm-ch"><h3>Daily active users</h3>${sel}</div><div class="adm-leg"><span><i style="background:#25C26E"></i>Active users</span><span><i style="background:#5B9BD5"></i>New sign-ups</span></div>${admBars(D.days,D.dau,{line:D.signups,label:'Daily active users'})}</div>
@@ -18055,7 +18056,7 @@ function safeBlockedList(){
 async function safeAdmLoad(){
   SAFE.queue=SAFE.queue||[];SAFE.reports=SAFE.reports||[];
   const [q,r,l]=await Promise.all([SB.from('photo_queue').select('*').order('created_at'),SB.from('content_reports').select('*').is('resolved_at',null).order('created_at'),
-    SB.from('photo_log').select('id,uid,photo,result,reason,decided_at').order('decided_at',{ascending:false}).limit(40)]);
+    SB.from('photo_log').select('id,uid,photo,result,reason,decided_at').order('decided_at',{ascending:false}).limit(200)]);
   if(q.error||r.error){say('Could not load reports');return}
   SAFE.queue=q.data||[];SAFE.reports=r.data||[];SAFE.log=l.error?[]:l.data||[];SAFE.got=1;render(true)}
 /* an admin who isn't on the dashboard: look every 10 minutes, and show what waits in the bell */
@@ -18073,10 +18074,16 @@ function safeAdmHTML(){
   q.forEach(x=>{const p=S.profiles[x.uid],sc=p&&prSec(p);if(!p||sc===HOME_SEC||_admSec.has(sc)||(p.sport||'fb')!==FG_SPORT||claimOf(p))return;_admSec.add(sc);wrLoad(p).then(()=>render(true)).catch(()=>{})});
   return `<div class="adm-card adm-rv"><div class="adm-ch"><h3>Photos to approve</h3><button class="adm-btn" data-safe="reload">Refresh</button></div>
   ${q.map(x=>`<div class="adm-rvr">${photoOk(x.photo)?`<img src="${x.photo}" alt="Photo waiting for approval">`:'<i class="adm-rvx">No picture</i>'}<div>${who(x.uid)}<small>Sent ${admAgo(x.created_at)}</small>${x.status==='flagged'?`<span class="adm-pill r">${esc(x.reason||'Flagged')}</span>`:'<span class="adm-pill x">Being checked</span>'}${chk(x.uid)}</div><div class="adm-rvb"><button class="adm-btn ok" data-safe="ok" data-uid="${esc(x.uid)}">Approve</button><button class="adm-btn red" data-safe="no" data-uid="${esc(x.uid)}">Reject</button></div></div>`).join('')||`<p class="adm-mut">${ld?'Loading…':'No photos are waiting.'}</p>`}</div>
-  <div class="adm-card adm-rv"><div class="adm-ch"><h3>Photo decisions, last 14 days</h3></div>
-  ${(SAFE.log||[]).map(x=>{const ok=/approved$/.test(x.result),live=ok&&(S.profiles[x.uid]||{}).photo===x.photo;return `<div class="adm-rvr">${photoOk(x.photo)?`<img src="${x.photo}" alt="Profile photo">`:'<i class="adm-rvx">No picture</i>'}<div>${who(x.uid)}<small>${esc(x.result==='approved'?'Approved automatically':x.result==='flagged'?'Flagged':x.result==='admin approved'?'Approved by an admin':'Rejected by an admin')} ${admAgo(x.decided_at)}</small><span class="adm-pill ${ok?'g':'r'}">${esc(ok?'Live':x.reason||'Not live')}</span></div>${live?`<div class="adm-rvb"><button class="adm-btn red" data-safe="unphoto" data-uid="${esc(x.uid)}">Remove photo</button></div>`:''}</div>`}).join('')||`<p class="adm-mut">${ld?'Loading…':'No photo decisions yet.'}</p>`}</div>
   <div class="adm-card adm-rv"><div class="adm-ch"><h3>Reports</h3></div>
   ${r.map(x=>{const K=SAFE_K[x.kind]||SAFE_K.profile;return `<div class="adm-rvr"><div>${who(x.target_uid)}<p>${K[0]}${x.excerpt?': “'+esc(x.excerpt)+'”':''}</p></div><div class="adm-rvb"><button class="adm-btn red" data-safe="remove" data-id="${x.id}">${K[1]}</button>${x.kind==='profile'?`<button class="adm-btn red" data-safe="rename" data-id="${x.id}">Remove name</button>`:''}<button class="adm-btn" data-ad="open" data-id="${esc(x.target_uid)}">Open account</button><button class="adm-btn" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`}).join('')||`<p class="adm-mut">${ld?'Loading…':'No open reports.'}</p>`}</div>`}
+/* the dashboard's Photo log page: every photo decision (automatic or admin) with the photo, newest first */
+function safePhotoLogHTML(){
+  if(!safeOn()||!ME.admin)return '<div class="adm-card"><p class="adm-mut">The photo log shows here on the live site.</p></div>';if(SAFE.queue===null)safeAdmLoad();
+  const L=SAFE.log||[],ld=!SAFE.got,who=u=>{const p=S.profiles[u]||{};return `<b>${esc(nm(u))}</b><small>${esc([p.role==='player'?p.posLabel||'Player':p.role==='fan'?'Fan':'',p.school].filter(Boolean).join(', '))}</small>`};
+  return `<div class="adm-card adm-rv"><div class="adm-ch"><h3>All photos (${L.length})</h3><button class="adm-btn" data-safe="reload">Refresh</button></div>
+  <p class="adm-mut">${['approved','flagged','admin approved','admin rejected'].map(k=>`${L.filter(x=>x.result===k).length} ${k==='approved'?'approved automatically':k==='flagged'?'flagged for you':k}`).join(' · ')}</p>
+  ${L.map(x=>{const ok=/approved$/.test(x.result),live=ok&&(S.profiles[x.uid]||{}).photo===x.photo;return `<div class="adm-rvr">${photoOk(x.photo)?`<img src="${x.photo}" alt="Profile photo">`:'<i class="adm-rvx">No picture</i>'}<div>${who(x.uid)}<small>${esc(x.result==='approved'?'Approved automatically':x.result==='flagged'?'Flagged':x.result==='admin approved'?'Approved by an admin':'Rejected by an admin')} ${admAgo(x.decided_at)}</small><span class="adm-pill ${ok?'g':'r'}">${esc(ok?'Live':x.reason||'Not live')}</span></div>${live?`<div class="adm-rvb"><button class="adm-btn red" data-safe="unphoto" data-uid="${esc(x.uid)}">Remove photo</button></div>`:''}</div>`}).join('')||`<p class="adm-mut">${ld?'Loading…':'No photo decisions yet.'}</p>`}</div>
+`}
 async function safeAdmAct(a,d){
   let res={};
   if(a==='ok'||a==='no')res=await SB.rpc('photo_review',{p_uid:d.uid,p_ok:a==='ok',p_chk:claimOf(S.profiles[d.uid])==='yes'});

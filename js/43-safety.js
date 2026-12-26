@@ -48,7 +48,7 @@ function safeBlockedList(){
 async function safeAdmLoad(){
   SAFE.queue=SAFE.queue||[];SAFE.reports=SAFE.reports||[];
   const [q,r,l]=await Promise.all([SB.from('photo_queue').select('*').order('created_at'),SB.from('content_reports').select('*').is('resolved_at',null).order('created_at'),
-    SB.from('photo_log').select('id,uid,photo,result,reason,decided_at').order('decided_at',{ascending:false}).limit(40)]);
+    SB.from('photo_log').select('id,uid,photo,result,reason,decided_at').order('decided_at',{ascending:false}).limit(200)]);
   if(q.error||r.error){say('Could not load reports');return}
   SAFE.queue=q.data||[];SAFE.reports=r.data||[];SAFE.log=l.error?[]:l.data||[];SAFE.got=1;render(true)}
 /* an admin who isn't on the dashboard: look every 10 minutes, and show what waits in the bell */
@@ -66,10 +66,16 @@ function safeAdmHTML(){
   q.forEach(x=>{const p=S.profiles[x.uid],sc=p&&prSec(p);if(!p||sc===HOME_SEC||_admSec.has(sc)||(p.sport||'fb')!==FG_SPORT||claimOf(p))return;_admSec.add(sc);wrLoad(p).then(()=>render(true)).catch(()=>{})});
   return `<div class="adm-card adm-rv"><div class="adm-ch"><h3>Photos to approve</h3><button class="adm-btn" data-safe="reload">Refresh</button></div>
   ${q.map(x=>`<div class="adm-rvr">${photoOk(x.photo)?`<img src="${x.photo}" alt="Photo waiting for approval">`:'<i class="adm-rvx">No picture</i>'}<div>${who(x.uid)}<small>Sent ${admAgo(x.created_at)}</small>${x.status==='flagged'?`<span class="adm-pill r">${esc(x.reason||'Flagged')}</span>`:'<span class="adm-pill x">Being checked</span>'}${chk(x.uid)}</div><div class="adm-rvb"><button class="adm-btn ok" data-safe="ok" data-uid="${esc(x.uid)}">Approve</button><button class="adm-btn red" data-safe="no" data-uid="${esc(x.uid)}">Reject</button></div></div>`).join('')||`<p class="adm-mut">${ld?'Loading…':'No photos are waiting.'}</p>`}</div>
-  <div class="adm-card adm-rv"><div class="adm-ch"><h3>Photo decisions, last 14 days</h3></div>
-  ${(SAFE.log||[]).map(x=>{const ok=/approved$/.test(x.result),live=ok&&(S.profiles[x.uid]||{}).photo===x.photo;return `<div class="adm-rvr">${photoOk(x.photo)?`<img src="${x.photo}" alt="Profile photo">`:'<i class="adm-rvx">No picture</i>'}<div>${who(x.uid)}<small>${esc(x.result==='approved'?'Approved automatically':x.result==='flagged'?'Flagged':x.result==='admin approved'?'Approved by an admin':'Rejected by an admin')} ${admAgo(x.decided_at)}</small><span class="adm-pill ${ok?'g':'r'}">${esc(ok?'Live':x.reason||'Not live')}</span></div>${live?`<div class="adm-rvb"><button class="adm-btn red" data-safe="unphoto" data-uid="${esc(x.uid)}">Remove photo</button></div>`:''}</div>`}).join('')||`<p class="adm-mut">${ld?'Loading…':'No photo decisions yet.'}</p>`}</div>
   <div class="adm-card adm-rv"><div class="adm-ch"><h3>Reports</h3></div>
   ${r.map(x=>{const K=SAFE_K[x.kind]||SAFE_K.profile;return `<div class="adm-rvr"><div>${who(x.target_uid)}<p>${K[0]}${x.excerpt?': “'+esc(x.excerpt)+'”':''}</p></div><div class="adm-rvb"><button class="adm-btn red" data-safe="remove" data-id="${x.id}">${K[1]}</button>${x.kind==='profile'?`<button class="adm-btn red" data-safe="rename" data-id="${x.id}">Remove name</button>`:''}<button class="adm-btn" data-ad="open" data-id="${esc(x.target_uid)}">Open account</button><button class="adm-btn" data-safe="dismiss" data-id="${x.id}">Dismiss</button></div></div>`}).join('')||`<p class="adm-mut">${ld?'Loading…':'No open reports.'}</p>`}</div>`}
+/* the dashboard's Photo log page: every photo decision (automatic or admin) with the photo, newest first */
+function safePhotoLogHTML(){
+  if(!safeOn()||!ME.admin)return '<div class="adm-card"><p class="adm-mut">The photo log shows here on the live site.</p></div>';if(SAFE.queue===null)safeAdmLoad();
+  const L=SAFE.log||[],ld=!SAFE.got,who=u=>{const p=S.profiles[u]||{};return `<b>${esc(nm(u))}</b><small>${esc([p.role==='player'?p.posLabel||'Player':p.role==='fan'?'Fan':'',p.school].filter(Boolean).join(', '))}</small>`};
+  return `<div class="adm-card adm-rv"><div class="adm-ch"><h3>All photos (${L.length})</h3><button class="adm-btn" data-safe="reload">Refresh</button></div>
+  <p class="adm-mut">${['approved','flagged','admin approved','admin rejected'].map(k=>`${L.filter(x=>x.result===k).length} ${k==='approved'?'approved automatically':k==='flagged'?'flagged for you':k}`).join(' · ')}</p>
+  ${L.map(x=>{const ok=/approved$/.test(x.result),live=ok&&(S.profiles[x.uid]||{}).photo===x.photo;return `<div class="adm-rvr">${photoOk(x.photo)?`<img src="${x.photo}" alt="Profile photo">`:'<i class="adm-rvx">No picture</i>'}<div>${who(x.uid)}<small>${esc(x.result==='approved'?'Approved automatically':x.result==='flagged'?'Flagged':x.result==='admin approved'?'Approved by an admin':'Rejected by an admin')} ${admAgo(x.decided_at)}</small><span class="adm-pill ${ok?'g':'r'}">${esc(ok?'Live':x.reason||'Not live')}</span></div>${live?`<div class="adm-rvb"><button class="adm-btn red" data-safe="unphoto" data-uid="${esc(x.uid)}">Remove photo</button></div>`:''}</div>`}).join('')||`<p class="adm-mut">${ld?'Loading…':'No photo decisions yet.'}</p>`}</div>
+`}
 async function safeAdmAct(a,d){
   let res={};
   if(a==='ok'||a==='no')res=await SB.rpc('photo_review',{p_uid:d.uid,p_ok:a==='ok',p_chk:claimOf(S.profiles[d.uid])==='yes'});

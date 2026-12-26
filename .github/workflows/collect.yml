@@ -85,8 +85,7 @@ jobs:
           git add data/sections
           git diff --cached --quiet && echo "no data changes" && exit 0
           git commit -m "Section data update (football)"
-          git pull --rebase -q
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull hit a conflict"; exit 1; }; git push && exit 0; echo "push lost a race, retry $i"; sleep $((i * 15)); done; exit 1   # Dec 26: a single push lost the race on Dec 25
       - name: Crawl California basketball
         if: ${{ (inputs.sport || (github.event_name == 'schedule' && 'both' || 'fb')) == 'both' || (inputs.sport || (github.event_name == 'schedule' && 'both' || 'fb')) == 'bb' }}
         env:
@@ -101,8 +100,7 @@ jobs:
           git add data/sections
           git diff --cached --quiet && echo "no data changes" && exit 0
           git commit -m "Section data update (basketball)"
-          git pull --rebase -q
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull hit a conflict"; exit 1; }; git push && exit 0; echo "push lost a race, retry $i"; sleep $((i * 15)); done; exit 1   # Dec 26: a single push lost the race on Dec 25
       - name: Build API files
         if: ${{ github.event_name == 'schedule' || !inputs.dry }}
         run: python3 -I tools/sections/build_api.py
@@ -114,8 +112,7 @@ jobs:
           git add api
           git diff --cached --quiet && echo "no api changes" && exit 0
           git commit -m "API files update"
-          git pull --rebase -q
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q || { git rebase --abort 2>/dev/null; echo "pull hit a conflict"; exit 1; }; git push && exit 0; echo "push lost a race, retry $i"; sleep $((i * 15)); done; exit 1   # Dec 26: a single push lost the race on Dec 25
       - name: Save page cache (also after a failure, so a rerun does not refetch)
         if: always()
         uses: actions/cache/save@v4

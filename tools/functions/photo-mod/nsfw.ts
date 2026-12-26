@@ -1,8 +1,9 @@
 // Open-source nudity check (NSFWJS MobileNetV2 model, MIT; TensorFlow.js wasm backend, Apache-2.0), run inside the edge function.
 // No outside account or key: the model and wasm files are served from this site (ml/nsfw/) and checked against pinned hashes.
-// tf.js: tfjs-core, tfjs-layers, tfjs-backend-wasm 4.22.0 and jpeg-js 0.4.4 in one file (build.sh), bundled into the function at deploy time.
+// tf.js: tfjs-core, tfjs-layers, tfjs-backend-wasm 4.22.0 and jpeg-js 0.4.4 in one file (build.sh), bundled into the function at deploy time
+// from this repo at a pinned commit (Supabase only bundles imports from known hosts such as jsdelivr).
 // deno-lint-ignore no-explicit-any
-import { decodeJpeg, loadLayersModel, setWasmPaths, tf } from "https://varsityfantasy.com/ml/nsfw/tf.js";
+import { decodeJpeg, loadLayersModel, setWasmPaths, tf } from "https://cdn.jsdelivr.net/gh/varsityfantasy/varsityfantasy.github.io@d98e975598acbe702e868e8144ebcdfdd0226357/ml/nsfw/tf.js";
 
 export const CLASSES = ["Drawing", "Hentai", "Neutral", "Porn", "Sexy"] as const;
 const FILES: Record<string, string> = {

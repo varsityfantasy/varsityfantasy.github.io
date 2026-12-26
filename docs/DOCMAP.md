@@ -10,7 +10,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | `docs/ROUTING.md` | 2 KB | Which agent fixes which problem | Before sending agents | Read whole (small) |
 | `docs/DOCMAP.md` | 8 KB | This index | Before opening any other doc or big file | Read whole |
 | `docs/NOTES.md` | 7 KB | Accounts, basketball decisions, data collection, scores, marketing | Background on one topic | Pick a section below, read only its lines |
-| `docs/HISTORY.md` | 9 KB | One note per version, recent ones (older: docs/history/YYYY-MM.md) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
+| `docs/HISTORY.md` | 10 KB | One note per version, recent ones (older: docs/history/YYYY-MM.md) | Only when you need why/when a feature changed | Use the topic index below, then sed -n that line |
 | `docs/SCORES_TASK.md` | 4 KB | Daily scores scheduled-task prompt | Recreating the scores task | Read whole (small) |
 | `docs/REMOTE_CONFIG.md` | 3 KB | config.json: switch features, change texts, show a banner without an app build | Changing config.json | Read whole (small) |
 | `docs/AGENT_FEED.md` | 1 KB | How to post to the owner's live agent page | When agents are sent | Read whole (small) |
@@ -23,7 +23,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 |---|---|---|---|
 | `index.html` | 2,275 KB | GENERATED from app.html + css/ + js/ (what users load); never edit or read | see docs/CODEMAP.md |
 | `docs/CODEMAP.md` | 33 KB | GENERATED: every css/ js/ file of the app with its functions and classes | grep -n NAME docs/CODEMAP.md |
-| `basketball.html` | 2,857 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
+| `basketball.html` | 2,858 KB | GENERATED from index.html + css/ + js/; never edit or read | edit tools/make_basketball.py instead |
 | `tools/gridiron/src/` | folder | Varsity Bowl mini game source (built into varsity-bowl.html) | find NAME in docs/CODEMAP.md, grep that file, read 20-40 lines |
 | `stats.js` | 1,093 KB | Football MaxPreps stats | only when the owner asks about player stats |
 | `ovr.js` | 136 KB | Player overalls (generated) | never read; rebuild with tools/ovr/update_ovr.py |
@@ -51,7 +51,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard (asked Dec 5, partly built) | `sed -n '25,30p' docs/HANDOVER.md` |
 
 ## History topic index (newest first, max 8 per topic)
-290 version notes. L = line in docs/HISTORY.md, A = line in docs/history/2026-12.md. Read one with `sed -n 'LINEp' FILE | cut -c1-600`. Not listed? `grep -rn 'keyword' docs/HISTORY.md docs/history/ | cut -c1-200 | tail`.
+291 version notes. L = line in docs/HISTORY.md, A = line in docs/history/2026-12.md. Read one with `sed -n 'LINEp' FILE | cut -c1-600`. Not listed? `grep -rn 'keyword' docs/HISTORY.md docs/history/ | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v1255 (L33), v1212 (L6), v1166 (A350), v1122 (A318), v1021 (A227), v924 (A80), v923 (A79), v911 (A53)
 - **Bowl run game:** v1264 (L39), v1205 (A376), v1166 (A350), v1110 (A308), v1028 (A233), v1017 (A223), v1006 (A212), v1004 (A210)
@@ -76,7 +76,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Performance:** v1072 (A271), v1002 (A208), v1001 (A207), v997 (A203), v912 (A60)
 - **Service worker/PWA:** v1004 (A210), v1003 (A209), v979 (A162), v965 (A136), v947 (A107)
 
-Latest 10 notes: v1289 (L52), v1285 (L51), v1282 (L50), v1281 (L49), v1280 (L48), v1279 (L47), v1276 (L46), v1271 (L44), v1270 (L43), v1269 (L42)
+Latest 10 notes: v1290 (L53), v1289 (L52), v1285 (L51), v1282 (L50), v1281 (L49), v1280 (L48), v1279 (L47), v1276 (L46), v1271 (L44), v1270 (L43)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

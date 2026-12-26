@@ -138,7 +138,7 @@ function admHTML(){
   let body='';
   if(ext)body=ext;
   else if(P==='photos')body=`<div class="adm-ph"><div><h1>Photo log</h1><p>Every profile photo from the last 14 days and what happened to it. The automatic check only approves or flags; only an admin can reject.</p></div></div>`+safePhotoLogHTML();
-  else if(P==='review')body=`<div class="adm-ph"><div><h1>Photos and reports</h1><p>Each new photo is checked automatically within a minute. Clean ones go live, and flagged ones wait here for you.</p></div></div>`+safeAdmHTML();
+  else if(P==='review')body=`<div class="adm-ph"><div><h1>Photos and reports</h1><p>Each new photo is checked automatically within a minute. Photos in a football uniform go live, and everything else waits here for you.</p></div></div>`+safeAdmHTML();
   else if(P==='overview')body=title('Overview','How Varsity is doing: users, time on the app and sponsor videos.')+admAlerts(X)+kpis+`<div class="adm-grid">
     <div class="adm-card adm-span2"><div class="adm-ch"><h3>Daily active users</h3>${sel}</div><div class="adm-leg"><span><i style="background:#25C26E"></i>Active users</span><span><i style="background:#5B9BD5"></i>New sign-ups</span></div>${admBars(D.days,D.dau,{line:D.signups,label:'Daily active users'})}</div>
     <div class="adm-card"><div class="adm-ch"><h3>Users by role</h3></div>${admDonut(roles)}</div>

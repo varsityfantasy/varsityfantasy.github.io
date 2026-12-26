@@ -51,3 +51,4 @@
 - v1285: Football overalls: players first seen mid-season are rated on their real stats (they started at 62 and could move only 3.5, so stars sat at 66); a playoff game newer than the last scored week now counts (24 New Orleans players rated)
 - v1289: Profile photos are checked automatically (photo-mod); clean ones go live, flagged ones wait for an admin; admin Photo decisions list with every photo
 - v1290: Admin dashboard Photo log tab: every photo with its result (auto-approved, flagged, admin approved, admin rejected)
+- v1291: Photo check approves only photos in a football uniform (helmet in view); everything else waits for an admin

@@ -112,7 +112,7 @@ const PUSH_CATS=[['clock','Draft','When your draft starts and when you’re on t
   ...(NOBET?[]:[['wager','Wagers','A wager offer for you, and when yours is accepted or declined.']]),
   ['school','Your school','Game day, final scores, big games, Player of the Week and rank changes.'],
   ['picks','Pick results','Your pick ’em and props picks once the games are final.'],
-  ['cards','Cards and gifts','Outbid, card sold, card trade offers and gifts.'],['daily','Daily reminders','Your free pack, and your streak before it ends.']];
+  ['cards','Cards and gifts','Outbid, card sold, card trade offers and gifts.'],['photo','Profile photo','When your photo is approved or not.'],['daily','Daily reminders','Your free pack, and your streak before it ends.']];
 function pushCats(){let o={};try{o=JSON.parse(localStorage.getItem('vs-pushcat')||'{}')}catch(_){}const p={};PUSH_CATS.forEach(([k])=>p[k]=o[k]!==false);if(NOBET)p.wager=false;return p}
 function quietOf(){let q={};try{q=JSON.parse(localStorage.getItem('vs-quiet')||'{}')}catch(_){}return{on:q.on!==false,from:q.from==null?21:+q.from,to:q.to==null?8:+q.to}}
 function inQuiet(){const q=quietOf();if(!q.on||q.from===q.to)return false;const h=new Date().getHours();return q.from>q.to?(h>=q.from||h<q.to):(h>=q.from&&h<q.to)}
@@ -148,7 +148,7 @@ async function pushLeagueSync(){
 }
 /* we ask only at a moment that makes the alerts obvious: right after you join (or make) a league, or while your league's draft is waiting
    or live. Never on first open, once per device. It only opens the settings: the phone's own prompt comes from the Turn on button there. */
-function pushAskMaybe(){if(PUSH_OFF||(window.VS_CFG&&VS_CFG.kill.push_promo)||!ME.uid||ME.mode!=='live'||!S.loaded.groups||!$('#cfm').hidden||!$('#gate').hidden)return;
+function pushAskMaybe(){if(PUSH_OFF||UI.view==='admin'||(window.VS_CFG&&VS_CFG.kill.push_promo)||!ME.uid||ME.mode!=='live'||!S.loaded.groups||!$('#cfm').hidden||!$('#gate').hidden)return;
   if(natPush()?ntPhoneOK():!iosNeedsHome()&&(!('Notification' in window)||Notification.permission!=='default'))return;
   try{if(localStorage.getItem('vs-pushasked')||localStorage.getItem('vs-push')==='off')return}catch(_){return}
   const gs=myGroups(),justJoined=gs.some(g=>NOW()-(+g.members[ME.uid]||0)<30*6e4),cg=UI.view==='groups'&&typeof curGroup==='function'&&curGroup(),

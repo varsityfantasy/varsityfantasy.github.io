@@ -1,5 +1,5 @@
 /* Varsity push: which queued league alerts go to which phone now. Pure (no network): index.ts sends, tools/push/test.mjs checks it.
-   Categories match the app's PUSH_CATS (js/33-player-sheet-push-gate.js): clock, trade, waiver, results, lineup. */
+   Categories match the app's PUSH_CATS (js/33-player-sheet-push-gate.js): clock, trade, waiver, results, lineup, photo... */
 const PT = 'America/Los_Angeles';
 export const hourIn = (ms, tz) => {
   try { return +new Intl.DateTimeFormat('en-US', { timeZone: tz || PT, hour: '2-digit', hourCycle: 'h23' }).format(new Date(ms)); }

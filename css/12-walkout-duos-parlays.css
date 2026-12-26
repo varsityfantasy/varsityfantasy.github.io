@@ -23,9 +23,23 @@
 @keyframes wkoRing{from{transform:scale(.1);opacity:0}60%{opacity:1}to{transform:scale(1.8);opacity:.2}}
 .wko-pos{font-size:min(36vw,190px);font-weight:900;line-height:1;letter-spacing:.02em;background:linear-gradient(180deg,#fff,#7CF3FF 55%,#3AA7FF);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 24px rgba(124,243,255,.75));animation:wkoSlam .6s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes wkoSlam{0%{opacity:0;transform:scale(3.4)}55%{opacity:1}100%{transform:scale(1)}}
-.wko-logo{width:min(48vw,200px);height:min(48vw,200px);border-radius:50%;background:radial-gradient(circle,#fff,#dbe8ff);display:grid;place-items:center;box-shadow:0 0 0 4px #7CF3FF,0 0 50px rgba(124,243,255,.7);animation:wkoZoom .8s cubic-bezier(.2,1.4,.4,1) both}
-.wko-logo img{width:70%;height:70%;object-fit:contain}
-.wko-ini{color:#0B1626;font:900 3rem/1 var(--f-display,inherit)}
+.wko-logo{position:relative;width:min(66vw,290px);height:min(66vw,290px);display:grid;place-items:center;animation:wkoZoom .8s cubic-bezier(.2,1.4,.4,1) both}
+.wko-logo::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--t2,#7CF3FF) 34%,transparent),transparent 66%)}
+.wko-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 22px rgba(0,0,0,.55))}
+.wko-ini{position:relative;font:900 6rem/1 var(--f-display,inherit);color:#fff}.wko-ini:has(+img:not([style*="hidden"])){visibility:hidden}
+.wko-ch{color:#FFC23D;font-weight:800;letter-spacing:.06em;animation:wkoUp .5s .5s both}
+/* school-colour walkout (normal cards) */
+.wko-tm{background:#070605}
+.wko-tm .wko-bg{background:radial-gradient(ellipse at 50% 108%,color-mix(in srgb,var(--t2) 26%,transparent),transparent 52%),repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 34px,transparent 34px 96px),radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--t1) 84%,#fff),var(--t1) 42%,color-mix(in srgb,var(--t1) 34%,#000) 100%)}
+.wko-tm .wko-beams{background:conic-gradient(from 0deg at 50% 100%,transparent 0 6%,color-mix(in srgb,var(--t2) 24%,transparent) 8% 10%,transparent 12% 24%,rgba(255,255,255,.13) 26% 28%,transparent 30% 46%,color-mix(in srgb,var(--t2) 24%,transparent) 48% 50%,transparent 52% 68%,rgba(255,255,255,.13) 70% 72%,transparent 74% 86%,color-mix(in srgb,var(--t2) 20%,transparent) 88% 90%,transparent 92%)}
+.wko-tm .wko-k{color:var(--t2);text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.wko-tm .wko-ring{border-color:var(--t2);box-shadow:0 0 30px var(--t2),inset 0 0 30px color-mix(in srgb,var(--t2) 50%,transparent)}
+.wko-tm .wko-pos,.wko-tm .wko-num{background-image:linear-gradient(180deg,#fff 30%,var(--t2));filter:drop-shadow(0 6px 0 rgba(0,0,0,.28)) drop-shadow(0 0 22px color-mix(in srgb,var(--t2) 45%,transparent))}
+.wko-tm .wko-sub{color:rgba(255,255,255,.82)}
+.wko-tm .wko-door{background:linear-gradient(90deg,color-mix(in srgb,var(--t1) 45%,#000),var(--t1) 48%,color-mix(in srgb,var(--t1) 45%,#000)),repeating-linear-gradient(0deg,transparent 0 46px,rgba(255,255,255,.05) 46px 48px);border-color:var(--t2)}
+.wko-tm .wko-door::after{background:var(--t2);box-shadow:0 0 18px var(--t2)}
+.wko-tm .wko-rays{background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--t2) 22%,transparent) 0 5deg,transparent 5deg 15deg)}
+.wko-tm:not(.wr-x) .wko-ttl{background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--rc) 70%,#fff) 60%,var(--rc));-webkit-background-clip:text;background-clip:text;animation:wkoSlam .6s .1s both;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
 @keyframes wkoZoom{from{opacity:0;transform:scale(.1) rotate(-200deg)}}
 .wko-sch{font-size:clamp(1.3rem,6vw,2rem);font-weight:900;letter-spacing:.04em;text-transform:uppercase;animation:wkoUp .6s .35s both}
 @keyframes wkoUp{from{opacity:0;transform:translateY(24px)}}
@@ -215,7 +229,8 @@
 .wv-ft{padding:12px 16px 16px}.wv-ft .btn{width:100%}
 
 /* a player card pull shows the real card itself, big, with no frame around it (owner, Dec 13) */
-.wko-card.wko-real{width:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:0}.wko.wk-big .wko-card.wko-real{box-shadow:none}.wko-real>.tcard{filter:drop-shadow(0 0 26px var(--rc))}
+@keyframes wkoShine{to{background-position:-60% 0}}.wko-real .wko-shine{transform:none;border-radius:13px;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.42) 50%,transparent 60%) 160% 0/300% 100% no-repeat;animation:wkoShine 1.1s 1.3s ease-out forwards}
+.wko-card.wko-real{overflow:visible;width:auto;padding:0;border:0;background:none;box-shadow:none;border-radius:0}.wko.wk-big .wko-card.wko-real{box-shadow:none}.wko-real>.tcard{filter:drop-shadow(0 0 26px var(--rc))}
 /* owner Dec 13: slip = small bar above the nav while you build it; tap it for the full-screen entry sheet. Night theme (design skill): bg #050C1A, surfaces #0B1730/#0F1E3B, lines #1A2D52; gold only on the win number and Lock in; blue = selected */
 .slb{position:fixed;left:10px;right:10px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:40;max-width:540px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 9px;border:1px solid #1A2D52;border-radius:16px;background:#0B1730;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.6);cursor:pointer;text-align:left}
 .slb-av{display:flex;flex:none}.slb-av i{width:42px;height:42px;border-radius:12px;background:#142748;border:2px solid #0B1730;overflow:hidden;place-items:center}.slb-av i+i{margin-left:-12px}
@@ -236,7 +251,7 @@
 .slf-ln{font:500 11px Jost,sans-serif;letter-spacing:.04em;color:#8E9BB5;white-space:nowrap}.slf-ln b{font:700 20px/1 'Barlow Condensed',sans-serif;letter-spacing:0;color:#fff}
 .slf-seg{display:flex;padding:2px;border-radius:9px;background:#050C1A;border:1px solid #1A2D52}
 .slf-o{display:flex;align-items:center;gap:3px;height:28px;padding:0 9px;border:0;border-radius:7px;background:none;color:#8E9BB5;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}.slf-o svg{width:11px;height:11px}
-.slf-o.on{background:#1d6fd6;color:#fff}
+.slf-o.on{background:var(--accent);color:var(--accent-ink)}
 .slf-tip{margin:6px 0 0;font:400 12.5px/1.35 Jost,sans-serif;color:#8E9BB5}
 .slf-w{display:flex;align-items:center;gap:6px}
 .slf .slf-chip{flex:none;min-width:0;height:44px;padding:0 12px;border-radius:10px;border:1px solid #1A2D52;background:#0B1730;color:#fff;font:700 17px 'Barlow Condensed',sans-serif;box-shadow:none}

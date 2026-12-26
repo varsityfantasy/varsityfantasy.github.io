@@ -1,7 +1,7 @@
 /* v294: more reasons to come back. Each has its own time so "Mark all as read" clears it until it is new again. */
 function ptAt(h){const d=TODAY();const z=new Date(d+'T12:00:00Z');const off=new Date(z.toLocaleString('en-US',{timeZone:'America/Los_Angeles'}));const diff=z-off;return new Date(d+'T'+String(h).padStart(2,'0')+':00:00Z').getTime()+diff}
 function ptHour(){return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Los_Angeles'})).getHours()}
-function extraNotes(at){const out=safeAdmNote(at),day0=ptAt(0),gm=FG_SPORT==='bb'?'Hoops':'Field Goal';
+function extraNotes(at){const out=[...safeAdmNote(at),...safePhNote(at)],day0=ptAt(0),gm=FG_SPORT==='bb'?'Hoops':'Field Goal';
   /* gifts */
   for(const x of giftsIn(ME.uid).map(safeGift))if((x.at||0)>at)out.push({c:'gift',t:x.at,k:'up',text:`${nm(x.from)} sent you ${x.a?x.a+' tokens':((ITEM[x.i]||{}).n||'an item')}${x.m?`: “${x.m}”`:''}`});
   /* prizes waiting */
@@ -66,7 +66,16 @@ function natRanks(me,val,calc){
 
 /* ---------- ui helpers ---------- */
 let tt;
-function say(m,pos){const t=$('#toast');t.textContent=m;t.classList.toggle('top',pos==='top');t.style.top='';if(pos==='top'){const h=document.querySelector('header.mast'),b=h?h.getBoundingClientRect().bottom:0;t.style.top=Math.max(12,Math.min(220,Math.round(b)+8))+'px'}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},3200)}
+/* the pop-up (owner Dec 24: the white pill had to go): a scoreboard strip that drops in under the clock. A slanted end says what kind it is: gold = something you got or saved,
+   red = it did not work, plain = a note. The first sentence is the headline, the rest sits under it. Tap or swipe up to clear it. In the draft room it stays above the Draft button (html.dx-on). */
+const SAY_IC={win:'<path d="M4 12.5l5 5L20 6.5"/>',bad:'<path d="M12 4v10M12 19v.5"/>',note:'<path d="M12 10.5V20M12 4.5V5"/>',fire:'<path d="M12 21c-4 0-6.500-2.600-6.500-6.200C5.500 10.500 10 9 10 3c4 1.800 8.500 6.500 8.500 11.600C18.500 18.400 16 21 12 21z"/>'};
+const sayKind=m=>/^loading|still loading|yet\. |view.only/i.test(m)?'note':/streak/i.test(m)&&!/lost|ended|broke/i.test(m)?'fire':/^(that|could|can.t|something)\b.*\b(not|didn.t|can.t|could|wrong|try again)\b|try again|went wrong|did not (save|send|work)|no longer|expired|error/i.test(m)?'bad':/^(\+\d|you got|welcome|opened|saved|sent|joined|copied|pick(s)? locked|parlay locked)|\b(locked in|is yours|it’s yours|unlocked|created|placed|listed|merged|posted|added|saved|copied|joined|sent|are on|you won)\b/i.test(m)&&!/^(you already|no |not )/i.test(m)?'win':'note';
+function say(m,pos){const t=$('#toast');if(!t)return;m=String(m==null?'':m).trim();const k=sayKind(m),c=/^(.{3,70}?[.!?])\s+(\S.*)$/.exec(m)||/^(.{3,40}?) · (\S.*)$/.exec(m),a=c?c[1].replace(/\.$/,''):m.replace(/([^.])\.$/,'$1');
+  t.className='k-'+k;t.innerHTML=`<i><svg viewBox="0 0 24 24" aria-hidden="true">${SAY_IC[k]}</svg></i><div><b>${esc(a)}</b>${c?`<span>${esc(c[2])}</span>`:''}</div>`;
+  t.style.top='';if(pos==='top'){const h=document.querySelector('header.mast'),b=h?h.getBoundingClientRect().bottom:0;t.style.top=Math.max(12,Math.min(220,Math.round(b)+8))+'px'}
+  t.hidden=false;void t.offsetWidth;t.classList.add('in');clearTimeout(tt);tt=setTimeout(sayOff,Math.min(5200,1900+m.length*38))}
+function sayOff(){const t=$('#toast');clearTimeout(tt);if(!t||t.hidden)return;t.classList.remove('in');t.classList.add('out');tt=setTimeout(()=>{t.hidden=true},190)}
+{const t=$('#toast');let y=null;if(t){t.addEventListener('click',sayOff);t.addEventListener('touchstart',e=>{y=e.touches[0].clientY},{passive:true});t.addEventListener('touchmove',e=>{if(y!=null&&y-e.touches[0].clientY>14){y=null;sayOff()}},{passive:true})}}
 async function act(fn,ok){
   if(ME.mode==='offline'){libRetry();return false}
   if(ME.mode==='readonly'){say('You have view-only access. Ask the owner for contributor access.');return false}

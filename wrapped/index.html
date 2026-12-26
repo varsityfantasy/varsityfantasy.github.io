@@ -1094,6 +1094,7 @@ open() {
   cancelAnimationFrame(this._raf);
   try { if (navigator.vibrate) navigator.vibrate([30, 40, 80]); } catch (e) {}
   this.sfx('tear');
+  if (this._app && !this._lock) this.post({ wr: 'opened' });
   setTimeout(() => this.sfx('reveal'), 120);
   this.setState({ p: 1, torn: true, dragging: false });
   this._t1 = setTimeout(() => { this.setState({ opened: true }); }, this._reduced ? 0 : 950);
@@ -1644,10 +1645,10 @@ startStory(i) {
     const songT = this.songNow();
     if (songT != null && !this._noSongClock) this._stime = songT; else this._stime += dtP;
     const beat = this._beatLen, bar = 4 * beat;
-    const BARS = [2, 0, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 0];
+    const SECS = [5, 0, 9, 9, 9, 11, 11, 11, 9, 9, 9, 9, 9, 0], fit = (x) => Math.max(1, Math.round(x / bar)) * bar; // seconds to read each slide, rounded to whole bars so it still changes on the beat
     const ORD = this.V().ord, k = ORD[st.si];
-    let dur = (BARS[k] || 3) * bar;
-    if (k === 1) dur = st.qa == null ? 8 * bar : this._qaAt >= this._slideStart ? (this._qaAt - this._slideStart) + 2 * bar : 3 * bar;
+    let dur = fit(SECS[k] || 9);
+    if (k === 1) dur = st.qa == null ? fit(16) : this._qaAt >= this._slideStart ? (this._qaAt - this._slideStart) + fit(5) : fit(9);
     if (k === 13) dur = 1e9;
     const sp = (this._stime - this._slideStart) / dur;
     if (sp >= 1) { this._slideStart += dur; if (st.si < this.V().ord.length - 1) this.toSlide(st.si + 1); }
@@ -2023,7 +2024,7 @@ uiVals() {
   out.sheetOpen = !!sheet; out.sheetShare = sheet === 'share'; out.sheetGift = sheet === 'gift';
   const lk = !!this._lock;
   out.hint1Style = lk ? 'display: none;' : '';
-  const LK = { load: ['YOUR STATS DID NOT LOAD', 'TRY AGAIN'], stats: ['NO 2026 GAME STATS FOR YOU YET', 'CHECK MY PROFILE'], fan: ['WRAPPED IS FOR PLAYERS', 'I AM A PLAYER'] }[this._why] || ['CLAIM YOUR PROFILE TO UNLOCK', 'CLAIM MY PROFILE'];
+  const LK = { load: ['YOUR STATS DID NOT LOAD', 'TRY AGAIN'], stats: ['NO 2026 GAME STATS FOR YOU YET', 'CHECK MY PROFILE'], fan: ['WRAPPED IS FOR PLAYERS', 'I AM A PLAYER'], photo: ['ADD YOUR PHOTO TO UNLOCK', 'ADD MY PHOTO'] }[this._why] || ['CLAIM YOUR PROFILE TO UNLOCK', 'CLAIM MY PROFILE'];
   out.lockBtn = LK[1];
   out.hint2 = lk ? LK[0] : (this._app ? 'YOUR 2026 SEASON IS INSIDE' : 'CLAIM YOUR PROFILE TO UNLOCK');
   out.hint2Style = lk ? 'font-size: 15px; font-weight: 700; letter-spacing: 0.22em; color: #E9D49A;' : '';

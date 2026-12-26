@@ -1,4 +1,6 @@
-# Who to send (router). executive-agent uses this table for any job bigger than a one-line fix. Send every agent whose area the job really touches (usually 1-4, up to 6 for big jobs), in parallel when their files do not overlap; plus a checker (qa-tester etc.) for visible changes. Not every agent: only areas the job touches.
+# Who to send (router)
+Use agents only when they help: one-area work is done directly (the matching skill and that agent's memory are enough). For a job that spans several areas, send one agent per area it really touches, in parallel when their files do not overlap, plus a checker for visible changes.
+
 | Problem | Send |
 |---|---|
 | Kick/FG/XP/kickoff looks wrong | kicking-engineer, then bowl-qa-tester |
@@ -19,9 +21,9 @@
 | Schools, aliases, logos | roster-data-steward |
 | Player stats | stats-data-steward, ovr-analyst |
 | Accounts, SQL | backend-guardian |
-| iOS/OTA | ios-engineer |
+| iPhone app, App Store, live data | ios-engineer |
 | Slow/heavy | performance-engineer |
-| Code structure, refactor, moving/splitting code files, dead code / clutter sweep (clutter-sweep skill), build tools (build_index, appsrc, codemap) | code-architect (+ performance-engineer for weight) |
+| Code structure, splitting files, dead code, build tools | code-architect (+ performance-engineer for weight) |
 | Memory or docs messy/outdated, after a big job, Obsidian maps | memory-steward |
 | Not sure what is broken | qa-tester |
 | Looks off (small fix) | ui-designer |
@@ -34,5 +36,6 @@
 | Push notifications | notifications-engineer |
 | Dashboard, user metrics, funnels | dashboard-analyst |
 | Nationwide data | sections-engineer |
-| Anything multi-step, or not sure who | executive-agent (it routes, checks quality, ships) |
-ALWAYS last: release-manager ships. Fix flow: executive-agent -> engineer -> qa-tester -> release-manager.
+| Several areas at once | executive-agent (it routes and checks quality) |
+
+Flow: engineer, then qa-tester or bowl-qa-tester for visible changes, then ship (release-manager or the main session, `tools/ship.sh`).

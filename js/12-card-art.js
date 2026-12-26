@@ -13,7 +13,7 @@ const edA=(h,a)=>{const [r,g,b]=edHex(h);return `rgba(${r},${g},${b},${a})`};
 const eu=n=>`calc(var(--u)*${n})`;
 const edDiv=d=>/open/i.test(String(d||''))?'OPEN':String(d||'').replace('Division ','D-');
 const ED_SANS="Inter,Jost,var(--f-body,system-ui),sans-serif",ED_DISP="Anton,'Barlow Condensed',Impact,sans-serif";
-function edImg(sc,st){const u=cutLogo(sc),k=logoFor(sc);return u&&_cutOk[k]!==false?`<img data-cut="${esc(sc)}" src="${u}" alt="" style="display:block;object-fit:contain;${st}${_cutOk[k]?'':';visibility:hidden'}">`:''}
+const edImg=(sc,st,big)=>cutTag(sc,'display:block;object-fit:contain;'+st,big);
 function edShell(r,s,cls,inner){const R=RAR[r]||RAR.c,g=ED_GLOW[r]||[0,0];
   return `<span class="tcard ped ${cls} pc-${r||'c'}" style="--rc:${R.c};--u:${(s/336).toFixed(4)}px;display:inline-block;box-sizing:border-box;width:${Math.round(s*.72)}px;height:${s}px;padding:${eu(4)};border:0;border-radius:${eu(14)};background:${ED_FR[r]||ED_FR.c};box-shadow:0 ${eu(6)} ${eu(18)} rgba(0,0,0,.45)${g[0]?`,0 0 ${eu(g[0])} ${edA(R.c,g[1])}`:''};overflow:visible;line-height:1;text-align:left;font-style:normal"><span style="position:relative;display:block;width:100%;height:100%;border-radius:${eu(10)};overflow:hidden">${inner}</span></span>`}
 function edBand(r,sp){const R=RAR[r]||RAR.c,d=`<span style="display:block;width:${eu(5)};height:${eu(5)};transform:rotate(45deg);background:#0b0f1a"></span>`;
@@ -108,7 +108,6 @@ function edTeam(id,r,s){
   let w=0,l=0,pf=0,pa=0;Object.values(gameMap()).forEach(g=>{if(g.h!==sc&&g.a!==sc)return;const hs=+g.hs,as=+g.as;if(g.hs==null||g.as==null||g.hs===''||isNaN(hs)||isNaN(as))return;const me=g.h===sc?hs:as,op=g.h===sc?as:hs;pf+=me;pa+=op;if(me>op)w++;else if(op>me)l++});
   const n=Math.max(1,w+l),num=ED_FOIL[r]?`background:${ED_FOIL[r]};-webkit-background-clip:text;background-clip:text;color:transparent`:'color:#fff',SC=String(sc||'').toUpperCase();
   const tiles=[[w+l?w+'–'+l:'–','RECORD'],[w+l?(Math.round(pf/n*10)/10):'–','PTS / G'],[w+l?(Math.round(pa/n*10)/10):'–','ALLOWED']].map(([v,t],k)=>`<span style="flex:1;text-align:center;padding:${eu(5)} 0 ${eu(4)};border-radius:${eu(6)};background:rgba(0,0,0,.22);border:1px solid ${line}"><span style="display:block;font:400 ${eu(16)}/1 ${ED_DISP};${k?'color:#fff':num}">${v}</span><span style="display:block;font:700 ${eu(6.5)}/1 ${ED_SANS};letter-spacing:.14em;color:${sub};margin-top:${eu(3)}">${t}</span></span>`).join('');
-  const hi=sdHi(sc),src=hi||cutLogo(sc);
   const inner=`<span style="position:absolute;inset:0;background:radial-gradient(ellipse at 60% 26%,${edMix(p1,'#fff',.18)},${p1} 45%,${edMix(p1,'#000',.45)} 100%)"></span>`
    +`<span style="position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.06) ${eu(.7)},transparent ${eu(1)}) 0 0/${eu(4)} ${eu(4)}"></span>`
    +`<span style="position:absolute;left:${eu(58)};right:0;top:${eu(24)};height:${eu(196)};background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.06) 0 6deg,transparent 6deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%);mask-image:radial-gradient(circle,#000 30%,transparent 70%)"></span>`
@@ -116,7 +115,7 @@ function edTeam(id,r,s){
    +`<span style="position:absolute;left:${eu(54)};top:0;bottom:0;width:${eu(4)};background:${ED_FR[r]||ED_FR.c}"></span>`
    +edBand(r,'Team')
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(30)};display:flex;justify-content:space-between"><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">26/27 SEASON</span><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">TEAM CARD</span></span>`
-   +(src?`<img data-cut="${esc(sc)}" data-cuthi="${esc(sc)}"${hi?' data-hi="1"':''} src="${src}" alt="" style="position:absolute;left:${eu(64)};top:${eu(40)};width:${eu(168)};height:${eu(168)};object-fit:contain;filter:drop-shadow(0 ${eu(10)} ${eu(16)} rgba(0,0,0,.55))">`:'')
+   +edImg(sc,`position:absolute;left:${eu(64)};top:${eu(40)};width:${eu(168)};height:${eu(168)};filter:drop-shadow(0 ${eu(10)} ${eu(16)} rgba(0,0,0,.55))`,1)
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(214)};text-align:center"><span style="display:block;font:400 ${eu(Math.min(24,Math.floor(300/Math.max(1,SC.length))))}/1 ${ED_DISP};letter-spacing:.04em;color:#fff;white-space:nowrap">${esc(SC)}</span>`
    +`<span style="display:block;font:600 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub};margin-top:${eu(5)}">${dv?esc(edDiv(dv))+' · ':''}HIGH SCHOOL</span></span>`
    +`<span style="position:absolute;left:${eu(68)};right:${eu(12)};top:${eu(254)};display:flex;gap:${eu(5)}">${tiles}</span>`

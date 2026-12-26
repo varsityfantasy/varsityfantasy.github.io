@@ -52,7 +52,8 @@
 .pks-ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;border:5px solid var(--rc);box-shadow:0 0 30px var(--rc),inset 0 0 30px var(--rc);opacity:0;pointer-events:none}
 .pks.rev .pks-ring{animation:pksRing 1.1s ease-out forwards}.pks.rev .pks-ring.b{animation-delay:.18s}.pks.rev.r-e .pks-ring.b{display:none}
 @keyframes pksRing{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(11)}}
-.pks-stage{position:relative;width:118px;height:168px;margin:calc(84px*(var(--ss,1.8) - 1)) 0;perspective:900px;opacity:0;animation:pksStage .5s .1s cubic-bezier(.2,.9,.3,1.15) forwards}
+.pks-cap{visibility:hidden;height:auto;width:auto;margin:0;font-size:1rem}.pks-cap small{font-size:1rem}.pks.rev .pks-cap{visibility:visible;animation:wkoUp .5s .2s both}
+.pks-stage{position:relative;width:118px;height:164px;margin:calc(82px*(var(--ss,1.8) - 1)) 0;perspective:900px;opacity:0;animation:pksStage .5s .1s cubic-bezier(.2,.9,.3,1.15) forwards}
 @keyframes pksStage{from{opacity:0;transform:translateY(120px) scale(calc(var(--ss,1.8)*.35)) rotate(-8deg)}to{opacity:1;transform:scale(var(--ss,1.8))}}
 .pks.rev .pks-stage{animation:none;opacity:1;transform:scale(var(--ss,1.8))}
 .pks.rev.r-l .pks-stage,.pks.rev.r-m .pks-stage{animation:pksShake .55s ease-out}

@@ -12,40 +12,67 @@ const PC_KEYS={QB:[['passYd','PASS YD'],['passTD','PASS TD'],['rushYd','RUSH YD'
 function pcStats(q){if(!q)return [];const g=(q.games||[]).filter(x=>x&&x.stat);if(!g.length)return [];const ks=FG_SPORT==='bb'?null:PC_KEYS[q.pos==='DEF'?q.sub:q.pos];
   if(!ks){const t=g.reduce((a,x)=>a+pts(x.stat),0);return t>0?[[f1(t/g.length),'PTS / GAME'],[g.length,'GAMES']]:[]}
   const out=ks.map(([k,l])=>[(Math.round(g.reduce((a,x)=>a+(+x.stat[k]||0),0)*10)/10).toLocaleString('en-US'),l]);return out.some(x=>x[0]!=='0')?out:[]}
-/* school logos on cards with their background removed (owner, v415): logos.js images have a flat (mostly white) background baked in. The first time a card
-   needs a school, the image is drawn to a canvas, the flat colour connected to the edges is made transparent (edge pixels feathered), and every card image for that
-   school (img[data-cut]) is swapped to the cut-out. Logos whose edges are not one flat colour are left alone. Other screens keep the normal logo. */
-const _cut={},_cutOk={},CUT_T={Central:150,'Preuss UCSD':0};   /* per-school colour tolerance for the few logos the default gets wrong (0 = leave the logo as it is) */
-function cutLogo(sc,hu){const u=hu||logoFor(sc);if(!u)return '';if(_cut[u])return _cut[u]===1?u:_cut[u];_cut[u]=1;
-  const im=new Image();im.onload=()=>{let out=u;try{const w=im.naturalWidth,h=im.naturalHeight,N=w*h,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0);
-    const d=x.getImageData(0,0,w,h),a=d.data,T0=CUT_T[sc]!=null?CUT_T[sc]:48;let c=[255,255,255],bd=[];for(let i=0;i<w;i++)bd.push(i,(h-1)*w+i);for(let j=0;j<h;j++)bd.push(j*w,j*w+w-1);const eo=()=>bd.filter(i=>a[i*4+3]>200).length/bd.length,o0=eo();
-    const df=i=>a[i*4+3]<16?0:Math.abs(a[i*4]-c[0])+Math.abs(a[i*4+1]-c[1])+Math.abs(a[i*4+2]-c[2]);
-    /* the most common colour among a set of pixels, and the share of them that have it */
-    const mode=L=>{const bk={};let top='';L.forEach(i=>{const k=a[i*4+3]<16?'t':(a[i*4]>>4)+','+(a[i*4+1]>>4)+','+(a[i*4+2]>>4);(bk[k]=bk[k]||[]).push(i);if(!top||bk[k].length>bk[top].length)top=k});
-      const m=bk[top];c=[0,1,2].map(j=>Math.round(m.reduce((t,i)=>t+a[i*4+j],0)/m.length));return L.filter(i=>df(i)<=48).length/L.length};
-    /* flood from the start pixels through everything within T of the background colour */
-    const run=(T,from,seen0)=>{const seen=seen0?seen0.slice():new Uint8Array(N),st=from.filter(i=>!seen[i]&&df(i)<=T);st.forEach(i=>seen[i]=1);
-      while(st.length){const i=st.pop(),px=i%w,py=(i-px)/w;for(const q of [px>0?i-1:-1,px<w-1?i+1:-1,py>0?i-w:-1,py<h-1?i+w:-1])if(q>=0&&!seen[q]&&df(q)<=T){seen[q]=1;st.push(q)}}let n=0;for(let i=0;i<N;i++)n+=seen[i];return {seen,n}};
-    const edge=seen=>{const L=[];for(let i=0;i<N;i++){if(seen[i])continue;const px=i%w;if((px>0&&seen[i-1])||(px<w-1&&seen[i+1])||(i>=w&&seen[i-w])||(i<N-w&&seen[i+w]))L.push(i)}return L};
-    if(T0&&mode(bd)>=.5){let r=run(T0,bd);if(r.n<N*.18){const r2=run(Math.max(96,T0),bd);if(r2.n<N*.92)r=r2}
-      /* only a thin frame came off (a flat square logo): peel again (up to 3 times) from the new edge while that edge is one flat colour */
-      for(let k=0;k<3&&r.n<N*.18&&r.n>0;k++){const L=edge(r.seen);if(!L.length||mode(L)<.5)break;const r2=run(72,L,r.seen);if(r2.n>=N*.92||r2.n===r.n)break;r=r2}
-      const seen=r.seen,L=edge(seen);for(let i=0;i<N;i++)if(seen[i])a[i*4+3]=0;L.forEach(i=>{a[i*4+3]=Math.min(a[i*4+3],Math.round(Math.min(1,df(i)/150)*255))});
-      if(r.n>0&&r.n<N*.92){x.putImageData(d,0,0);out=cv.toDataURL('image/png')}}if(hu)out=trimCv(cv,x,w,h)||out
-      /* owner Dec 12: a card logo shows only as a clean cut-out (background gone). Artwork that touches the image edge (Mansfield's M) is fine; only a logo whose background could not be removed at all is left off */
-      if(!hu)_cutOk[u]=!T0||o0<.2||out!==u}catch(_){if(!hu)_cutOk[u]=false}
-    _cut[u]=out;if(!hu)document.querySelectorAll('img[data-cut]').forEach(g=>{if(!g.dataset.hi&&logoFor(g.dataset.cut)===u){if(_cutOk[u])g.style.visibility='';else g.remove()}});if(hu){if(out!==u)document.querySelectorAll('img[data-cuthi]').forEach(g=>{if(g.dataset.cuthi===sc){g.src=out;g.dataset.hi=1}})}else if(out!==u)document.querySelectorAll('img[data-cut]').forEach(g=>{if(!g.dataset.hi&&logoFor(g.dataset.cut)===u)g.src=out})};
-  im.onerror=()=>{_cut[u]=hu?1:u;if(!hu){_cutOk[u]=false;document.querySelectorAll('img[data-cut]').forEach(g=>{if(!g.dataset.hi&&logoFor(g.dataset.cut)===u)g.remove()})}};if(/^https?:/.test(u))im.crossOrigin='anonymous';im.src=u;return hu?(cutLogo(sc)||u):u}
-/* owner Nov 29: big logos (team cards) use the 512 px MaxPreps original, background cut out, instead of the 128 px logos.js copy. Falls back to logos.js. */
+/* school logos as cut-outs (owner, Dec 24: "their logo isn't cut out correctly"). School logos come with a flat background baked in. cutArt() floods that background away from
+   the edges, takes the leftover colour out of the soft edge pixels, drops stray lines and specks, and draws a thin white die-cut edge (like a sticker), so a logo in the
+   school's own colours still shows on a card of that colour. A logo with no flat background (photo, gradient) becomes a round patch (cutPatch). Checked on 260 schools.
+   Card images carry data-cut="<school>" and are filled in when the cut-out is ready; big ones add data-cuthi and use the 512 px original. */
+const _cut={},CUT_T={Central:120,Julian:16,"Bishop's":0,Calipatria:0,'Preuss UCSD':0,Ramona:0,'The Cambridge School':0};   /* background tolerance for logos the default gets wrong; 0 = round patch */
+function cutArt(im,opt){opt=opt||{};const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,N=w*h,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,w,h),a=d.data,bd=[];for(let i=0;i<w;i++)bd.push(i,N-w+i);for(let j=1;j<h-1;j++)bd.push(j*w,j*w+w-1);
+  const clear=bd.filter(i=>a[i*4+3]<40).length/bd.length,bg=new Uint8Array(N);let c=null,cut=false;
+  const df=i=>{const r=a[i*4]-c[0],g=a[i*4+1]-c[1],b=a[i*4+2]-c[2];return Math.sqrt(r*r*.9+g*g*1.2+b*b*.9)};
+  const mode=L=>{const k={};let t='';for(const i of L){if(a[i*4+3]<40||bg[i])continue;const q=(a[i*4]>>4)+','+(a[i*4+1]>>4)+','+(a[i*4+2]>>4);(k[q]=k[q]||[]).push(i);if(!t||k[q].length>k[t].length)t=q}if(!t)return 0;const m=k[t];c=[0,1,2].map(j=>m.reduce((s,i)=>s+a[i*4+j],0)/m.length);return L.filter(i=>a[i*4+3]>=40&&df(i)<34).length/L.length};
+  const flood=(from,T)=>{const st=[];let n=0;for(const i of from)if(!bg[i]&&(a[i*4+3]<40||df(i)<=T)){bg[i]=1;st.push(i);n++}while(st.length){const i=st.pop(),q=i%w;for(const z of [q?i-1:-1,q<w-1?i+1:-1,i>=w?i-w:-1,i<N-w?i+w:-1])if(z>=0&&!bg[z]&&(a[z*4+3]<40||df(z)<=T)){bg[z]=1;n++;st.push(z)}}return n};
+  const rim=()=>{const L=[];for(let i=0;i<N;i++){if(bg[i])continue;const q=i%w;if((q&&bg[i-1])||(q<w-1&&bg[i+1])||(i>=w&&bg[i-w])||(i<N-w&&bg[i+w]))L.push(i)}return L};
+  if(clear>.5){c=[255,255,255];const st=bd.filter(i=>a[i*4+3]<40);c=[-999,-999,-999];flood(st,1);cut=true;c=null}
+  else{let s=mode(bd);if(s>=.42||opt.T){let n=flood(bd,opt.T||38);cut=n>0;
+      /* a frame around a second flat square: peel once or twice more */
+      for(let k=0;k<2&&n<N*.16;k++){const L=rim();if(!L.length||mode(L)<.55)break;const m=flood(L,40);if(!m||n+m>N*.9)break;n+=m}
+      if(n>N*.975||n<N*.02)cut=false}}
+  /* what is left is still one flat square (a tile behind the logo): take that tile off too */
+  if(cut)for(let k=0;k<2;k++){let x0=w,y0=h,x1=-1,y1=-1,n=0;for(let i=0;i<N;i++)if(!bg[i]&&a[i*4+3]>=40){n++;const q=i%w,r=(i-q)/w;if(q<x0)x0=q;if(q>x1)x1=q;if(r<y0)y0=r;if(r>y1)y1=r}
+    if(x1<0||n<(x1-x0+1)*(y1-y0+1)*.94)break;const L=rim().concat(bd.filter(i=>!bg[i])),o=c;if(mode(L)<.45){c=o;break}const sv=bg.slice(),m=flood(L,opt.T||38);if(m>n*.96||m<n*.03){bg.set(sv);c=o;break}}
+  if(!cut)return null;
+  /* a hairline along one side of the picture (scanned or cropped logos): clear those rows and columns */
+  const E=Math.max(2,Math.round(w*.022)),G=Math.max(2,Math.round(w*.012)),cov=(f,n)=>{let k=0;for(let j=0;j<n;j++)if(!bg[f(j)])k++;return k/n};
+  for(const [f,n] of [[k=>j=>k*w+j,w],[k=>j=>(h-1-k)*w+j,w],[k=>j=>j*w+k,h],[k=>j=>j*w+w-1-k,h]])for(let k=0;k<E;k++)if(cov(f(k),n)>.5&&cov(f(k+G+1),n)<.3){for(let q=0;q<=k+1;q++)for(let j=0;j<n;j++)bg[f(q)(j)]=1}
+  /* holes: flat background trapped inside the artwork stays (letters keep their white), specks and dust go */
+  const lab=new Int32Array(N).fill(-1),comp=[],box=[];for(let i=0;i<N;i++){if(bg[i]||lab[i]>=0)continue;const id=comp.length,st=[i],B=[w,h,-1,-1];lab[i]=id;let n=0;while(st.length){const p=st.pop(),q=p%w,r=(p-q)/w;n++;if(q<B[0])B[0]=q;if(q>B[2])B[2]=q;if(r<B[1])B[1]=r;if(r>B[3])B[3]=r;for(const z of [q?p-1:-1,q<w-1?p+1:-1,p>=w?p-w:-1,p<N-w?p+w:-1,q&&p>=w?p-w-1:-1,q<w-1&&p>=w?p-w+1:-1,q&&p<N-w?p+w-1:-1,q<w-1&&p<N-w?p+w+1:-1])if(z>=0&&!bg[z]&&lab[z]<0){lab[z]=id;st.push(z)}}comp.push(n);box.push(B)}
+  const big=Math.max(...comp,1);
+  /* leftover frame lines: a long hairline, or an L of hairlines, against the outside of the picture */
+  const M=box[comp.indexOf(big)]||[0,0,w,h],scrap=comp.map((n,k)=>{const B=box[k],bw=B[2]-B[0]+1,bh=B[3]-B[1]+1,thin=n/(bw+bh),out=B[0]<w*.07||B[1]<h*.07||B[2]>w*.93||B[3]>h*.93||B[1]>=M[3]-1||B[3]<=M[1]+1||B[0]>=M[2]-1||B[2]<=M[0]+1;return n<big*.2&&out&&(thin<w*.016&&Math.max(bw,bh)>w*.4||Math.min(bw,bh)<w*.022&&Math.max(bw,bh)>Math.min(bw,bh)*4)});
+  for(let i=0;i<N;i++)if(!bg[i]&&(comp[lab[i]]<Math.max(6,N*.00028,big*.0012)||scrap[lab[i]]))bg[i]=1;
+  /* soft edge: how much of the background shows in each edge pixel, measured against the solid colour just inside it; then that background is taken out of the colour */
+  const al=new Float32Array(N);for(let i=0;i<N;i++)al[i]=bg[i]?0:a[i*4+3]/255;
+  if(c){const ring=[];const R=2,seen=new Uint8Array(N);let cur=rim();for(let k=0;k<R;k++){const nx=[];for(const i of cur){if(seen[i])continue;seen[i]=1;ring.push(i);const q=i%w;for(const z of [q?i-1:-1,q<w-1?i+1:-1,i>=w?i-w:-1,i<N-w?i+w:-1])if(z>=0&&!bg[z]&&!seen[z])nx.push(z)}cur=nx}
+    const src=a.slice();for(const i of ring){const q=i%w,r=(i-q)/w;let best=-1,bv=-1;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const u=q+dx,v=r+dy;if(u<0||v<0||u>=w||v>=h)continue;const z=v*w+u;if(bg[z]||seen[z])continue;const e=Math.sqrt((src[z*4]-c[0])**2+(src[z*4+1]-c[1])**2+(src[z*4+2]-c[2])**2)-Math.hypot(dx,dy)*6;if(e>bv){bv=e;best=z}}
+      if(best<0)continue;const f=[0,1,2].map(j=>src[best*4+j]),den=f.reduce((s,v,j)=>s+(v-c[j])**2,0);if(den<900)continue;let t=f.reduce((s,v,j)=>s+(v-c[j])*(src[i*4+j]-c[j]),0)/den;t=Math.max(0,Math.min(1,t));
+      const o=[0,1,2].map(j=>c[j]+(f[j]-c[j])*t),er=Math.hypot(o[0]-src[i*4],o[1]-src[i*4+1],o[2]-src[i*4+2]);if(er>46)continue;al[i]*=t;for(let j=0;j<3;j++)a[i*4+j]=f[j]}}
+  let wh=0,op=0;for(let i=0;i<N;i++){a[i*4+3]=Math.round(al[i]*255);if(al[i]>.6){op++;if(Math.min(a[i*4],a[i*4+1],a[i*4+2])>225)wh++}}const pale=wh>op*.86;   /* an all-white logo gets a dark hairline instead of a white edge */
+  x.putImageData(d,0,0);
+  let x0=w,y0=h,x1=-1,y1=-1;for(let i=0;i<N;i++)if(a[i*4+3]>40){const q=i%w,r=(i-q)/w;if(q<x0)x0=q;if(q>x1)x1=q;if(r<y0)y0=r;if(r>y1)y1=r}if(x1<0)return null;
+  /* square, sharp size, white die-cut edge drawn under it */
+  const S=opt.size||320,bw=x1-x0+1,bh=y1-y0+1,e=S*(opt.edge==null?.021:opt.edge)*(pale?.5:1),sc=(S-2*e-4)/Math.max(bw,bh),o=document.createElement('canvas');o.width=o.height=S;const g=o.getContext('2d');g.imageSmoothingQuality='high';
+  const L=(S-bw*sc)/2,Tp=(S-bh*sc)/2,put=(G,ax,ay)=>G.drawImage(cv,x0,y0,bw,bh,L+ax,Tp+ay,bw*sc,bh*sc);
+  if(e>0){const m=document.createElement('canvas');m.width=m.height=S;const G=m.getContext('2d');G.imageSmoothingQuality='high';for(let k=0;k<40;k++){const t=k/40*Math.PI*2;put(G,Math.cos(t)*e,Math.sin(t)*e);if(k%2)put(G,Math.cos(t)*e*.5,Math.sin(t)*e*.5)}put(G,0,0);G.globalCompositeOperation='source-in';G.fillStyle=pale?'rgba(0,0,0,.55)':'#fff';G.fillRect(0,0,S,S);for(let k=0;k<(pale?1:3);k++)g.drawImage(m,0,0)}
+  put(g,0,0);return o}
+/* a logo whose background can't be taken off (a photo, a gradient) becomes a clean round patch */
+function cutPatch(im,S){S=S||320;const o=document.createElement('canvas');o.width=o.height=S;const g=o.getContext('2d'),w=im.naturalWidth,h=im.naturalHeight,z=S/Math.max(w,h);g.imageSmoothingQuality='high';g.fillStyle='#fff';g.beginPath();g.arc(S/2,S/2,S/2-1,0,7);g.fill();g.beginPath();g.arc(S/2,S/2,S*.47,0,7);g.clip();g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(im,(S-w*z)/2,(S-h*z)/2,w*z,h*z);return o}
+function cutLogo(sc,hu){const u=hu||logoFor(sc);if(!u)return '';const c=_cut[u];if(c)return c===1?'':c;_cut[u]=1;
+  const im=new Image(),fill=v=>{_cut[u]=v||1;document.querySelectorAll(hu?'img[data-cuthi]':'img[data-cut]').forEach(g=>{
+    if(hu?g.dataset.cuthi!==sc:(g.dataset.hi||logoFor(g.dataset.cut)!==u))return;if(!v){if(!hu)g.remove();return}g.src=v;g.style.visibility='';if(hu)g.dataset.hi=1})};
+  im.onload=()=>{let v='';try{const S=hu?384:176,T=CUT_T[sc];v=((T!==0&&cutArt(im,{T,size:S}))||cutPatch(im,S)).toDataURL('image/png')}catch(_){}fill(v)};
+  im.onerror=()=>fill('');if(/^https?:/.test(u))im.crossOrigin='anonymous';im.src=u;return ''}
+/* the 512 px original of a school's logo (San Diego: from its section file; other sections: the same address, bigger) */
 let SDHI=null,SDHI_BUSY=0;
-/* crop a logo canvas to its visible pixels (square, 3% margin) so big logos fill their box */
-function trimCv(cv,x,w,h){const a=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(a[(j*w+i)*4+3]>16){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
-  if(x1<0)return '';const bw=x1-x0+1,bh=y1-y0+1,z=Math.ceil(Math.max(bw,bh)*1.06);if(z>=Math.max(w,h))return cv.toDataURL('image/png');const c2=document.createElement('canvas');c2.width=c2.height=z;
-  c2.getContext('2d').drawImage(cv,x0,y0,bw,bh,Math.round((z-bw)/2),Math.round((z-bh)/2),bw,bh);return c2.toDataURL('image/png')}
-function sdHi(sc){if(!SDHI){if(!SDHI_BUSY){SDHI_BUSY=1;fetch('api/v1/sections/san-diego/logos.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{const m={};Object.entries(j.logos||{}).forEach(([n,q])=>m[n]=j.base+q+'&width=512&height=512&format=png');SDHI=m;
-  document.querySelectorAll('img[data-cuthi]').forEach(g=>{const h=SDHI[g.dataset.cuthi];if(h){const v=cutLogo(g.dataset.cuthi,h);if(_cut[h]&&_cut[h]!==1)g.src=_cut[h]}})}).catch(()=>{SDHI={}})}return ''}
-  const h=SDHI[sc];if(!h)return '';cutLogo(sc,h);return _cut[h]&&_cut[h]!==1?_cut[h]:''}
-const cutImg=(sc,z)=>{const u=cutLogo(sc),k=logoFor(sc);return u&&_cutOk[k]!==false?`<img class="lg-cut" data-cut="${esc(sc)}" src="${u}" alt="" width="${z}" height="${z}"${_cutOk[k]?'':' style="visibility:hidden"'}>`:''};
+function hiUrl(sc){const u=logoFor(sc);if(/maxpreps/.test(u))return u.replace(/&width=\d+&height=\d+/,'')+'&width=512&height=512&format=png';if(SDHI)return SDHI[sc]||'';
+  if(!SDHI_BUSY){SDHI_BUSY=1;fetch('api/v1/sections/san-diego/logos.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{SDHI={};Object.entries(j.logos||{}).forEach(([n,q])=>SDHI[n]=j.base+q+'&width=512&height=512&format=png');
+    document.querySelectorAll('img[data-cuthi]').forEach(g=>{const h=SDHI[g.dataset.cuthi];if(h&&!g.dataset.hi)cutLogo(g.dataset.cuthi,h)})}).catch(()=>{SDHI={}})}return ''}
+const cutPx='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+/* <img> of a school's cut-out logo. big = start with the small one and swap in the 512 px one */
+function cutTag(sc,st,big,cls){if(!logoFor(sc))return '';const hu=big?hiUrl(sc):'',hi=hu?cutLogo(sc,hu):'',v=hi||cutLogo(sc);
+  return `<img${cls?` class="${cls}"`:''} data-cut="${esc(sc)}"${big?` data-cuthi="${esc(sc)}"`:''}${hi?' data-hi="1"':''} src="${v||cutPx}" alt="" style="${st||''}${v?'':';visibility:hidden'}">`}
+const cutImg=(sc,z)=>cutTag(sc,`width:${z}px;height:${z}px`,0,'lg-cut');
 /* ovr.js values are [OVR, per-game pct, season-total pct, position-stats pct, schedule pct] since v439 (plain numbers before) */
 const ovrOf=k=>{const v=k&&((window.OVR_ALL||{})[FG_SPORT]||{})[k];if(!v&&typeof k==='string'&&k[0]==='x')return secOvrOf(k)||(typeof cidxByKey==='function'&&cidxByKey(k)||{}).ovr||0;return v?+(Array.isArray(v)?v[0]:v)||0:0};
 /* v491 overall for every section player, worked out in the app with the make_ovr.py recipe: points per game (pulled toward the position
@@ -94,6 +121,7 @@ function openCard(id,r){closeCard();const c=cardInfo(id),u=ME.uid,ach=id.startsW
     <div class="cv-card">${ach?achArt(id,H):flip?`<span class="pc-flip" style="width:${Math.round(H*.72)}px;height:${H}px" title="Tap to flip"><span class="pc-flipin"><span class="pc-ff">${cardArt(id,r,H)}</span><span class="pc-fb">${pcBack(id,r,H)}</span></span></span>`:cardArt(id,r,H)}</div>
     ${c.key?`<button type="button" class="cv-name" data-act="cvProfile" data-id="${esc(c.key)}"><b>${esc(c.name)}</b><small>${esc(c.sub||'')} · Tap the name for the profile</small></button>`:`<div class="cv-name"><b>${esc(c.name)}</b><small>${c.team?'Team card':esc(c.sub||'')}</small></div>`}
     <div class="cv-st">${c.coach?`<div><b>${esc((HC_SPEC[c.sp]||{n:'–'}).n)}</b><small>Specialty</small></div><div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>+${HC_BOOST[c.r]||1}%</b><small>In the Varsity Bowl</small></div></div>`+(HC_SPEC[c.sp]?`<div class="cv-back"><b>His boost</b><small>${esc(HC_SPEC[c.sp].d)}</small><b>Why</b><small>${esc(HC_SPEC[c.sp].w)}</small></div>`:''):`${c.team||c.duo?'':`<div><b>${o||'–'}</b><small>Overall</small></div>`}<div><b style="color:${R.c}">${R.n}</b><small>Version</small></div><div><b>${c.spc?spcLine(c.spc,r):'+'+(ach?c.pct:c.duo?cardRoll(id,r)||0:cardRoll(id,r)||0)+'%'}</b><small>${c.spc?esc(SPEC[c.spc].n):c.duo?(NOBET?'On picks on either player':'On parlays'):c.team?'On Pick ’em':'On his props'}</small></div></div>`}
+    ${FG_SPORT!=='bb'&&own.length&&vbKeysOf(id).length?`<p class="cv-vb">${c.duo?'Both players count':'Counts'} for your Varsity Bowl team</p>`:''}
     ${c.spc?`<div class="cv-back"><b>His boost</b><small>${esc(SPEC[c.spc].d)}</small><b>Where it works</b><small>${esc(SPEC[c.spc].w)}</small></div>`:''}
     ${true?'':`<div class="cv-vs" role="group" aria-label="Versions you own">${RAR_ORD.filter(x=>c.spc?SPC_R.includes(x):BOOST_N[x]).map(x=>`<button type="button" class="cv-v ${own.includes(x)?'on':''}" style="--rc:${RAR[x].c}" ${own.includes(x)?`data-act="cvVer" data-r="${x}"`:'disabled'} aria-pressed="${x===r}">${RAR[x].n}</button>`).join('')}</div>`}
     </div>`;   /* v441 (owner): no straight selling a card for tokens; the "Sell this card" button is gone. Cards can still be auctioned or traded in the Transfer Portal. */

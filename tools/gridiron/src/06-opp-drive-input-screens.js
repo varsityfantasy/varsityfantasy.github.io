@@ -171,7 +171,7 @@ function panel(x,y,w,h,c){rect(x-2,y-2,w+4,h+4,'#000');rect(x-1,y-1,w+2,h+2,'#4b
 function draw(){
  btns=[];
  if(!G&&PBT){PBT=null;if(PD)SCR='pdraw'}
- if(!G){SCR==='kit'?drawKit():SCR==='intro'?drawIntro():SCR==='qm'?drawQm():SCR==='sbox'&&SBOX?drawSBox():SCR==='offs'&&SS&&SS.wd&&SS.wd.nx?drawOff():SCR==='season'&&SS?(SS.press?drawPress():drawSeason()):SCR==='fac'?drawFac():SCR==='team'?drawTeam():SCR==='lineup'?drawLineup():SCR==='lcmp'?drawLcmp():SCR==='drill'?drawDrill():SCR==='pick'?drawPick():SCR==='home'?drawHome():SCR==='settings'?drawSettings():SCR==='pbook'?drawPBook():SCR==='pdraw'?drawPDraw():SCR==='v1'?drawV1():SCR==='v1host'?drawV1Host():SCR==='v1join'?drawV1Join():drawTitle();return}
+ if(!G){SCR==='kit'?drawKit():SCR==='intro'?drawIntro():SCR==='qm'?drawQm():SCR==='sbox'&&SBOX?drawSBox():SCR==='offs'&&SS&&SS.wd&&SS.wd.nx?drawOff():SCR==='season'&&SS?(SS.press?drawPress():drawSeason()):SCR==='fac'?drawFac():SCR==='team'?drawTeam():SCR==='lineup'?drawLineup():SCR==='lcmp'?drawLcmp():SCR==='drill'?drawDrill():SCR==='pick'?drawPick():SCR==='home'?drawHome():SCR==='settings'?drawSettings():SCR==='pbook'?drawPBook():SCR==='pdraw'?drawPDraw():SCR==='v1'?drawV1():SCR==='v1host'?drawV1Host():SCR==='v1room'?homeShow():SCR==='v1join'?drawV1Join():drawTitle();return}
  const ph=G.phase;
  if(RP.on)rpApply();
  camX+=(clamp(camT,0,FL-W)-camX)*.14;camX=clamp(camX,0,FL-W);

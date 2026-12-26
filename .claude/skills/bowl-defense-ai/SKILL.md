@@ -8,5 +8,5 @@ description: Edit how Varsity Bowl defenders move, cover, rush and tackle.
 - Pursuit takes angles: aims where the carrier will be, leading up to 0.8 s (owner Nov 25).
 - After a handoff the defense reacts within ~0.5 s: DL .15-.45, others .05-.35 (owner Nov 28: no free run). Scramble reaction is `S.t+.12`.
 - Fumbles about half as common (owner Nov 28). TFL chance `RUNT.tfl[CFG.lvl]`.
-- Football defense scoring is fixed (tackle 1.25, TFL 2, sack 3, INT 5, PBU 2, FF 4, FR 3, def TD 6).
+- Defense scoring is fixed (points: skill leagues-lineups).
 - Change one number at a time and measure with `/bowl-balance-sim`.

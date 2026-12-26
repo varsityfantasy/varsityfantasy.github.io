@@ -22,17 +22,17 @@ const t2CardH=(o,i)=>{const c=schCol(o.school)||[t2PC({pos:o.pos}),'#EEF3FB'],u=
     <span class="t2c-ov">${o.ovr?`<b>${o.ovr}</b><small>OVR</small>`:`<b>#${o.rank}</b>`}<i>${esc(o.pos||'')}</i></span>
     <span class="t2c-sig" aria-hidden="true"${n.length>13?` style="font-size:${n.length>17?18:21}px"`:''}>${esc(n)}</span>${bd}
     <span class="t2c-pl"><b class="t2c-nm">${esc(k>0?n.slice(0,k):n)}${k>0?'<br>'+esc(n.slice(k+1)):''}</b>
-      <span class="t2c-sc">${VCK(o.name,o.school)}<span class="h">${esc(o.school||'')}</span>${o.opp?`<span class="vs">vs ${esc(o.opp)}${o.dl>0.05?`<em class="up">▲ ${f1(o.dl)}</em>`:''}</span>`:''}</span>
+      <span class="t2c-sc">${VCK(o.name,o.school,o.sec)}<span class="h">${esc(o.school||'')}</span>${o.opp?`<span class="vs">vs ${esc(o.opp)}${o.dl>0.05?`<em class="up">▲ ${f1(o.dl)}</em>`:''}</span>`:''}</span>
       <span class="t2c-sr"><span><b>${o.val}</b><small>${o.short||'FPTS'}</small></span>${top.map(q=>`<span><b>${S[q]>=1000?(Math.round(S[q]/100)/10)+'K':Math.round(S[q]*10)/10}</b><small>${T2SAB[q]}</small></span>`).join('')}</span></span></span></button>`};
 const t2Card=(x,i)=>{const p=x.p,G=(p.games||[]).filter(g=>g&&g.stat),S={},v=G.map(g=>pts(g.stat));
   G.forEach(g=>{for(const q in g.stat)if(T2SAB[q])S[q]=(S[q]||0)+(+g.stat[q]||0)});
-  return t2CardH({rank:x.rank,name:p.name,school:p.school,pos:p.sub||p.pos,ovr:ovrOf(p.key),val:t2V(x),lab:t2Lab(),short:UI.rank==='ovr'?'OVR':'FPTS',S,
+  return t2CardH({sec:p.sec,rank:x.rank,name:p.name,school:p.school,pos:p.sub||p.pos,ovr:ovrOf(p.key),val:t2V(x),lab:t2Lab(),short:UI.rank==='ovr'?'OVR':'FPTS',S,
     dl:v.length>1?v[v.length-1]-v.slice(0,-1).reduce((a,b)=>a+b,0)/(v.length-1):0,opp:t2Opp(p.school),potw:i===0&&potwRank(p)===1,found:t2Found(p,i),attrs:`data-act="player" data-id="${esc(p.key)}"`},i)};
 /* every other section (MaxPreps season totals): same cards, from the section's players.json row */
 const t2SbCard=(x,i)=>{const r=x.r,q=secFind(sbSecNow(),r[0],r[1],r[2]);
-  return t2CardH({rank:x.rank,name:r[0],school:r[1],pos:r[2],ovr:q?ovrOf(q.key):0,val:f1(r[4]),lab:'fantasy pts',S:x.s,dl:0,opp:'',potw:false,found:0,attrs:`data-act="sbplayer" data-i="${x.gi}"`},i)};
+  return t2CardH({sec:sbSecNow(),rank:x.rank,name:r[0],school:r[1],pos:r[2],ovr:q?ovrOf(q.key):0,val:f1(r[4]),lab:'fantasy pts',S:x.s,dl:0,opp:'',potw:false,found:0,attrs:`data-act="sbplayer" data-i="${x.gi}"`},i)};
 const t2Hero=L=>`<div class="t2c-row">${L.slice(0,4).map(t2Card).join('')}</div>`;
-const t2Row=x=>{const p=x.p,on=UI.cmp.includes(p.key);return `<li class="t2-r"><button type="button" class="t2-rm${verOf(p.name,p.school)?' hp':''}" data-act="player" data-id="${esc(p.key)}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span>${verOf(p.name,p.school)?av(p.name,p.school,40):''}<span class="t2-nm"><b><span>${esc(p.name)}</span>${VCK(p.name,p.school)}${CHRING(p)}${t2Pw(p)}</b><small>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</small></span><span class="t2-pt"><span class="v">${t2Up(p)}${t2V(x)}</span><small>${t2Lab()}</small></span></button><button type="button" class="t2-cmp" data-act="t2cmp" data-id="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take '+esc(p.name)+' out of compare':'Compare '+esc(p.name)}"><i>${t2ic(on?'check':'plus',2.4)}</i></button></li>`};
+const t2Row=x=>{const p=x.p,on=UI.cmp.includes(p.key);return `<li class="t2-r"><button type="button" class="t2-rm${verOf(p.name,p.school,p.sec)?' hp':''}" data-act="player" data-id="${esc(p.key)}"><span class="t2-rk${x.rank<4?' m'+x.rank:x.rank>999?' k4':''}">${x.rank}</span>${verOf(p.name,p.school,p.sec)?av(p.name,p.school,40,null,p.sec):''}<span class="t2-nm"><b><span>${esc(p.name)}</span>${VCK(p.name,p.school,p.sec)}${CHRING(p)}${t2Pw(p)}</b><small>${pb(p.pos,p.sub,p.est)}${t2Ov(p)}<i>${esc(p.school||'')}</i>${injTag(p)}</small></span><span class="t2-pt"><span class="v">${t2Up(p)}${t2V(x)}</span><small>${t2Lab()}</small></span></button><button type="button" class="t2-cmp" data-act="t2cmp" data-id="${esc(p.key)}" aria-pressed="${on}" aria-label="${on?'Take '+esc(p.name)+' out of compare':'Compare '+esc(p.name)}"><i>${t2ic(on?'check':'plus',2.4)}</i></button></li>`};
 const t2Sort=()=>{const o=[['total','Total pts'],...(GAME_L==='Game'?[['pg','Per game']]:[]),['prev',GAME_L==='Game'?'Last game':'Last week'],['ovr','Overall']].filter(x=>x[0]!=='prev'||!secTot(vsec()));
   return `<label class="t2-sort"><select data-act="t2rank" aria-label="Rank by">${o.map(([v,l])=>`<option value="${v}"${UI.rank===v?' selected':''}>${l}</option>`).join('')}</select>${t2ic('caret',2.4)}</label>`};
 function t2CBar(){const P=UI.cmp.map(k=>k?pByKey(k):null).filter(Boolean);if(!P.length)return '';
@@ -109,8 +109,8 @@ function t2Star(){try{const sec=mySec(),away=sec!==HOME_SEC;if(away&&!SECP[sec])
   let B=null;Object.entries(PP_MK).forEach(([m,M])=>{if(!M.y||M.off||(M.pos&&!M.pos.includes(p.pos)))return;const v=+M.f(G[i].stat)||0;if(v>0&&(!B||v/M.min>B.r))B={m,v,r:v/M.min}});
   if(!B)return null;const x={k:p.key,m:B.m,school:p.school,game:{w:i+2,d:'9999-12-31'},off:1},h=ppHist(x);
   x.line=h.length?Math.round(h.reduce((a,y)=>a+y.v,0)/h.length*2)/2:0;return {p,m:B.m,v:B.v,x,h}}catch(_){return null}}
-/* the same game-by-game chart as the Player props page; no line yet (offseason): the 5-game average is the dashed mark */
-function t2Graph(x,h){if(!h.length)return '';return `<span class="t2-gr"><span class="t2-gh">${esc(PP_MK[x.m].l)}</span>${ppDetail(x,h)}</span>`}
+/* the same game-by-game chart as the Player props page; no line yet (offseason): the yellow line is his 5-game average */
+function t2Graph(x,h){if(!h.length)return '';return `<span class="t2-gr"><span class="t2-gh">${esc(PP_MK[x.m].l)}</span>${ppField(x,h)}</span>`}
 function t2NextDay(){try{const t=TODAY(),g=((GAMES&&GAMES.games)||[]).filter(g=>!gDone(g)&&g.d>=t).sort((a,b)=>a.d<b.d?-1:1)[0];return g?fmtDate(g.d):''}catch(_){return''}}
 /* owner Dec 14: the tile shows his jersey and number, and every tap on the player goes to the Player props tab (not his profile) */
 const t2Who=(school,name,pos,jn,extra,game)=>{const pc={QB:'qb',RB:'rb',WR:'wr',TE:'te'}[pos]||'df';

@@ -338,25 +338,27 @@ async function hbOpen(m){
   addEventListener('message',on);el.querySelector('.fgx-x').addEventListener('click',close)}
 /* v617 (owner): Varsity Bowl (tools/gridiron/varsity-bowl.html), a bird's-eye pixel football game in the style of Retro Bowl, in football's Minigames.
    Your cards set the starters (best OVR per spot, plus a bonus for the card's rarity); the game window is an iframe and gets the roster by postMessage. */
-const VB_BUMP={};   /* v715: no rarity bonus any more: rarity now follows OVR */
 const vbRec=()=>{try{return JSON.parse(localStorage.getItem('vs-vb')||'{}')||{}}catch(_){return {}}};
 /* owner Dec 18: ratings for the Bowl's new spots. DRAFT: until tools/ovr/special_ovr.py's output ships these come from the player's own OVR.
    olOvr = team O-line overall (60-92, one shared number per team), krOvr / prOvr = returner overalls (60-95). Swap the bodies for the real data. */
 const VB_RAR_O={c:62,u:68,r:75,e:82,l:90,m:96};
 const retOk=p=>p.pos==='RB'||p.pos==='WR'||(p.pos==='DEF'&&['CB','S','DB'].includes(p.sub));
 const olOvr=k=>Math.max(60,Math.min(92,ovrOf(k)||70)),krOvr=k=>Math.max(60,Math.min(95,ovrOf(k)||70)),prOvr=k=>Math.max(60,Math.min(95,ovrOf(k)||70));
+/* the Bowl players a card stands for: a player, special or Immortal card = its player, a Duo card = both (owner Dec 24: every card with a player on it counts for the Bowl) */
+const vbKeysOf=id=>{const m=/^(?:pc|sc:[a-z]+):(.+)$/.exec(id),a=id.startsWith('ac:')&&achParse(id);return (m?[m[1]]:a?[a.key]:id.startsWith('dc:')?duoKeys(id):[]).map(k=>'pc:'+k)};
 function vbRoster(){
   /* v665: the game gets every card you own as {slot, name, OVR (+ rarity bump), games, season stats}; it picks the starters and turns OVR into attributes itself (varsity-bowl.html: Team screen) */
   const u=ME.uid,own=u&&ME.mode!=='guest'?cardsOf(u):{},by={};
   players().forEach(p=>{if(p&&p.key&&!p.ext)by['pc:'+p.key]=p});
   const pool=[];
   /* owner (Dec 9): cards of players from any section play on My Team, not just San Diego */
-  /* owner Dec 14: special cards (sc:<style>:<key>) count for the Bowl too, as the player they feature, once per player */
-  const ids=[],seen=new Set();for(const id of Object.keys(own)){const m=/^sc:[a-z]+:(.+)$/.exec(id),k=m?'pc:'+m[1]:id;if(!own[id]||seen.has(k))continue;if(m&&own[k])continue;seen.add(k);ids.push(k)}
-  for(const id of ids){const p=by[id]||(id.startsWith('pc:')?pByKey(id.slice(3)):null);if(!p||!['QB','RB','WR','TE','K','DEF'].includes(p.pos))continue;
-    const base=ovrOf(p.key)||58,o=Math.min(99,base+(VB_BUMP[cardR(u,id)]||0)),sl=p.pos==='DEF'?(['CB','S','DB'].includes(p.sub)?'DB':p.sub==='DL'?'DL':'LB'):p.pos;
+  /* each player once; cid = the best card you own of him (special or Immortal before a plain one of the same rarity): that is the card the Bowl shows */
+  const RK=['c','u','r','e','l','m','x'],best={};for(const id of Object.keys(own)){const vs=typeof own[id]==='string'?[own[id]]:own[id]&&Object.keys(own[id]).filter(r=>own[id][r]);if(!vs||!vs.length)continue;
+    const v=Math.max(...vs.map(r=>RK.indexOf(r)))*3+(/^(sc|ac):/.test(id)?2:id.startsWith('pc:')?1:0);for(const k of vbKeysOf(id))if(!best[k]||v>best[k].v)best[k]={v,cid:id}}
+  for(const id of Object.keys(best)){const p=by[id]||(id.startsWith('pc:')?pByKey(id.slice(3)):null);if(!p||!['QB','RB','WR','TE','K','DEF'].includes(p.pos))continue;
+    const base=ovrOf(p.key)||58,o=Math.min(99,base),sl=p.pos==='DEF'?(['CB','S','DB'].includes(p.sub)?'DB':p.sub==='DL'?'DL':'LB'):p.pos;
     let g=0,st={};try{const a=agg(p,'season');g=a.n||0;for(const k in a.s)if(a.s[k])st[k]=Math.round(a.s[k]*10)/10}catch(_){}
-    pool.push({slot:sl,n:p.name||'Player',o,g,s:st,sc:p.school||'',key:id});
+    pool.push({slot:sl,n:p.name||'Player',o,g,s:st,sc:p.school||'',key:id,cid:best[id].cid});
     /* owner Dec 18: returner spots. Every RB, WR and defensive back can return: one KR card and one PR card each (key kr:/pr: + his card) */
     if(retOk(p)){pool.push({slot:'KR',n:p.name||'Player',o:krOvr(p.key),g:0,s:{},sc:p.school||'',key:'kr:'+id});pool.push({slot:'PR',n:p.name||'Player',o:prOvr(p.key),g:0,s:{},sc:p.school||'',key:'pr:'+id})}}
   /* head coaches you own (data loads per section; a coach whose file has not loaded yet joins on the next open) */

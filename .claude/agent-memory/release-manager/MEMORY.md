@@ -1,2 +1,2 @@
 # release-manager lessons
-- Ship with `tools/ship.sh "msg" <changed css/ js/ files>`: it already adds app.html, index.html, basketball.html, sw.js, docs/HISTORY.md. Add `.claude/agent-memory` paths to the list when memory changed. Workflow/collaborator traps: team/shipping.md.
+- docs/HISTORY.md holds only recent notes: when it passes ~40 KB, move the older lines to docs/history/YYYY-MM.md (newest archive first in docs/DOCMAP.md's topic index).

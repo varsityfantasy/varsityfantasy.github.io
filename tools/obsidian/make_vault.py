@@ -8,6 +8,7 @@ Makes: Agents/ (one note per .claude/agents file), Skills/, Teams/, Docs/, Code/
 (install_black_hole.py), graph colours, and 'Start here.md' (only if missing). New agents and skills appear on their
 own; notes for removed ones are deleted. Notes are rewritten only when their text changed (the black hole map shows a
 shooting star for every real change), so build_index.py runs this after every build on a Mac that has the vault.
+The automatic run (--quiet) does nothing in a git worktree, so the vault always shows the main folder.
 Only these generated notes are touched: the owner's own notes are never changed.
 """
 import json
@@ -187,4 +188,6 @@ def main():
 
 
 if __name__ == '__main__':
+    if QUIET and os.path.isfile(os.path.join(ROOT, '.git')):   # a git worktree: building there must not re-point the owner's vault at it
+        sys.exit()
     main()

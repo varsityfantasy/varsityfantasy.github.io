@@ -28,12 +28,12 @@ function hcPool(){const sec=hcSec(),d=hcData(sec);return d?Object.keys(d).map(k=
 function rollCoach(r){const ids=hcPool();return ids&&ids.length?bandPick(ids,r):''}
 const hcPct=id=>HC_BOOST[hcInfo(id).r]||1;
 function hcArt(id,r,s){const c=hcInfo(id);r=c.r||r||'c';const sc=c.school,{p1}=edCols(c),R=RAR[r]||RAR.c,S=HC_SPEC[c.sp]||{n:'Head coach',d:''},sub='rgba(255,255,255,.62)';
-  const src=sc?(sdHi(sc)||cutLogo(sc)):'',NM=String(c.name||'').toUpperCase(),ln=String(c.name||'').replace(/[\s,]+(jr|sr|ii|iii|iv)\.?$/i,'').trim().split(/\s+/).pop().toUpperCase();
+  const NM=String(c.name||'').toUpperCase(),ln=String(c.name||'').replace(/[\s,]+(jr|sr|ii|iii|iv)\.?$/i,'').trim().split(/\s+/).pop().toUpperCase();
   const inner=`<span style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,${edMix(p1,'#fff',.16)},${p1} 48%,${edMix(p1,'#000',.5)} 100%)"></span>`
    +`<span style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 ${eu(1)},transparent ${eu(1)} ${eu(28)})"></span>`
    +edBand(r,'Coach')
    +`<span style="position:absolute;left:${eu(14)};right:${eu(14)};top:${eu(30)};display:flex;justify-content:space-between"><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.26em;color:${sub}">26/27 SEASON</span><span style="font:700 ${eu(7.5)}/1 ${ED_SANS};letter-spacing:.2em;color:${sub}">HEAD COACH</span></span>`
-   +(src?`<img data-cut="${esc(sc)}" src="${src}" alt="" style="position:absolute;left:50%;top:${eu(44)};width:${eu(150)};height:${eu(150)};transform:translateX(-50%);object-fit:contain;filter:drop-shadow(0 ${eu(10)} ${eu(16)} rgba(0,0,0,.55))">`:'')
+   +(sc?edImg(sc,`position:absolute;left:50%;top:${eu(44)};width:${eu(150)};height:${eu(150)};transform:translateX(-50%);filter:drop-shadow(0 ${eu(10)} ${eu(16)} rgba(0,0,0,.55))`,1):'')
    +`<span style="position:absolute;left:${eu(10)};right:${eu(10)};top:${eu(200)};text-align:center"><span style="display:block;font:400 ${eu(Math.min(34,Math.floor(380/Math.max(1,ln.length))))}/1 ${ED_DISP};letter-spacing:.03em;color:#fff;white-space:nowrap">${esc(ln||NM)}</span>`
    +`<span style="display:block;font:600 ${eu(8)}/1.2 ${ED_SANS};letter-spacing:.16em;color:${sub};margin-top:${eu(5)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(NM)} · ${esc(String(sc).toUpperCase())}</span></span>`
    +`<span style="position:absolute;left:${eu(14)};right:${eu(14)};top:${eu(252)};padding:${eu(7)} ${eu(8)};border-radius:${eu(8)};background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.18);text-align:center"><span style="display:block;font:400 ${eu(15)}/1 ${ED_DISP};letter-spacing:.05em;color:${R.c}">${esc(S.n.toUpperCase())}</span><span style="display:block;font:600 ${eu(7.5)}/1.25 ${ED_SANS};color:rgba(255,255,255,.75);margin-top:${eu(4)}">${esc(S.d)}</span></span>`

@@ -5,24 +5,26 @@ description: Varsity's visual identity and the rules that keep screens from look
 
 # Varsity design guide
 
-Varsity is a fantasy app for San Diego high school sports. It should feel like **Friday night under the stadium lights**: a dark night sky, a gold scoreboard and condensed type you'd see on a jersey. Every visual choice should come from that world (stadiums, jerseys, scoreboards, trading cards, the local school), not from generic app templates.
+Varsity is a fantasy app for high school sports. It should feel like **Friday night under the stadium lights**: dark, a gold scoreboard and condensed type you'd see on a jersey. Every visual choice should come from that world (stadiums, jerseys, scoreboards, trading cards, the local school), not from generic app templates.
 
-## The tokens (already in css/02-base.css and css/01-head.css: reuse them, never invent new ones)
-- Night: `--bg #050C1A`, surfaces `--surface #0B1730`, `--surface2 #0F1E3B`, `--tint #142748`, lines `--line #1A2D52`
-- Text: `--ink #EEF3FB`, secondary `--muted #93A3BF`
-- Gold (scoreboard, main actions, wins): `--accent #FFC23D` with `--accent-ink #1E1400`
-- Electric blue (selection, live, links): `#2F6BFF` / `--bar #3D7BFF`
-- Up and down: `--pos #3DDC97`, `--neg #FF6B6B`
-- Position colors (cards, rosters, Bowl): QB `--qb #FF8A4C`, RB `--rb #35D0B5`, WR `--wr #6FA8FF`, TE `--te #C690FF`, DEF `--df #9AA8BF`
-- Type: display `--f-display` (Barlow Condensed, 800 to 900, uppercase, can go italic for headlines), body `--f-body` (Jost 400 to 600). No other families. Card fonts live in cardfonts.css (never open it).
+## Direction (owner, December 2026)
+- Black/brown + gold. Keep the gold. Move away from the navy look that other fantasy apps have.
+- Player props and the prop details page must be our own design, not a recolor of another app.
+- Everything new should look clearly like Varsity; App Review checks for it.
+- The new look lives in the demo (branch `redesign-real-app`, folder `~/varsity-prototype`), the live site keeps its current colors until the owner says go live. What is approved for the live site: CLAUDE.md "Design and the demo".
+- Varsity Bowl moves from pixel art to smooth drawing; gameplay stays the same.
+
+## The tokens (reuse them, never invent new ones)
+- The final color values are the `:root:not(#_)` block in `css/03-layout-tutorial-ranks.css` (css/02-base.css holds older defaults it overrides). They differ between the live site (navy) and the demo branch (black/brown): `grep -n -A9 ':root:not(#_)' css/03-*.css`.
+- `--accent` gold: scoreboard, main actions, wins. `--bar`: selection, live. `--pos` / `--neg`: up / down. `--qb --rb --wr --te --df`: position colors on cards, rosters and the Bowl.
+- Type: `--f-display` (Barlow Condensed, 800 to 900, uppercase, can go italic) and `--f-body`. No other families. Card fonts live in cardfonts.css (never open it).
 - The site is always dark. Do not add a light theme.
-- Find any token with `grep -n "\-\-accent\|--f-display" css/*.css | cut -c1-200`.
 
 ## What makes it look like Varsity
 1. **One loud thing per screen.** Usually a score, a rank, a player card or a big gold number. Everything around it stays quiet: muted text, thin lines, no extra glows.
 2. **Real content, real names.** Use actual schools, players and scores from the data, never "Player Name" or lorem ipsum. A screen is judged with real data in it.
 3. **Jersey type.** Condensed uppercase is for things that shout (scores, ranks, buttons, card names). Body text and explanations stay in Jost, sentence case.
-4. **Gold means "do this" or "you won".** Gold goes on one primary action per screen and on wins and records. Blue means selected, live or a link. Don't use gold for decoration.
+4. **Gold means "do this" or "you won".** Gold goes on one primary action per screen and on wins and records. Don't use gold for decoration.
 5. **Cards are trading cards, not SaaS tiles.** Rarity, position color and school logo carry the design. Plain info boxes don't need card chrome.
 6. **Motion answers the player.** A pack opening, a score ticking up or a rank changing earns an animation. Nothing slides in or pulses just because the page loaded. Respect `prefers-reduced-motion`.
 
@@ -51,3 +53,7 @@ Varsity is a fantasy app for San Diego high school sports. It should feel like *
 2. Check the plan against the tells list above. If any part is a default you'd use on any app, change it and say why.
 3. Build it, take a before and after screenshot (Playwright at 390x844 and 1280x800) and look at them yourself.
 4. Take one thing away before you finish. If the screen still works without it, leave it out.
+5. Big restyles: compare all screens before and after with `tools/cleanup/shots.py` + `diff2.py`.
+
+## When you only review a change
+Check it against the tokens, the tells list, small phones (390 px), empty states and card rarity looks. Output a short list of concrete issues with screen names; no redesign unless asked. Declined ideas stay declined.

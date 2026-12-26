@@ -35,9 +35,9 @@ function packShow1(P,got,first){
   for(const [gi,g] of (got||[]).entries()){if(!g.card||!OR.includes(g.r))continue;let key='',pct=0;
     if(g.card.startsWith('pc:'))key=g.card.slice(3);else if(g.card.startsWith('ac:')){const a=achInfo(g.card);key=a&&a.key;pct=a&&a.pct}
     /* v408 (owner): Duo cards and team cards get the walkout too, so every Epic or better card is a walkout */
-    if(g.card.startsWith('dc:')){const c=duoInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.full,school:c.school,pos:[c.a,c.b].map(q=>q.key?posOf(q):'').filter(Boolean).join(' + ')||'DUO',k1:'Duo',kind:'duo',on:NOBET?'on picks on either player':'on parlays',art:duoArt(g.card,g.r,170),duo:[c.a,c.b]},pct:cardRoll(g.card,g.r)});continue}
-    if(g.card.startsWith('sc:')){const c=cardInfo(g.card),S=SPEC[c.spc];wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school,pos:S.n.toUpperCase(),k1:S.n,kind:'special',st:c.spc,on:S.w.toLowerCase(),art:cardArt(g.card,g.r,170)},pct:S.pc[g.r]});continue}
-    if(g.card.startsWith('tc:')){const c=cardInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,c:{name:c.name,school:c.school||c.name,pos:'TEAM',k1:'Card',kind:'team',on:'on Pick ’em picks',art:cardArt(g.card,g.r,124)},pct:cardRoll(g.card,g.r)});continue}
+    if(g.card.startsWith('dc:')){const c=duoInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,card:g.card,c:{name:c.full,school:c.school,pos:[c.a,c.b].map(q=>q.key?posOf(q):'').filter(Boolean).join(' + ')||'DUO',k1:'Duo',kind:'duo',on:NOBET?'on picks on either player':'on parlays',duo:[c.a,c.b]},pct:cardRoll(g.card,g.r)});continue}
+    if(g.card.startsWith('sc:')){const c=cardInfo(g.card),S=SPEC[c.spc];wk.push({gi,r:g.r,dup:g.dup,k:P.n,card:g.card,c:{name:c.name,school:c.school,pos:S.n.toUpperCase(),k1:S.n,kind:'special',st:c.spc,on:S.w.toLowerCase()},pct:S.pc[g.r]});continue}
+    if(g.card.startsWith('tc:')){const c=cardInfo(g.card);wk.push({gi,r:g.r,dup:g.dup,k:P.n,card:g.card,c:{name:c.name,school:c.school||c.name,pos:'TEAM',k1:'Card',kind:'team',on:'on Pick ’em picks'},pct:cardRoll(g.card,g.r)});continue}
     const p=key&&pByKey(key);if(p)wk.push({gi,p,r:g.r,dup:g.dup,pct,k:P.n,card:g.card})}
   /* v422 (owner): every Legendary or better card plays its walkout automatically, one after another, lowest first, even when there are several in the pack.
      With none of those, the best Epic card gets one walkout that can be skipped. */
@@ -59,21 +59,23 @@ function packShow0(P,got,wk){
   /* v908 (owner Dec 3): a new player card that beats a starter in your Varsity Bowl lineup (best OVR per spot) gets green up arrows when it is flipped */
   const VB_NEED={QB:1,RB:1,WR:3,TE:1,K:1,DL:4,LB:3,DB:4};
   /* v908/v910: arrows are worked out over your WHOLE pool (old cards + the fresh ones): a fresh card gets them only if it lands in the top NEED at its spot (ties go to the card you already had) */
-  const upg=new Set();try{const pool=vbRoster().pool,fresh=new Set(got.filter(g=>g.card&&!g.dup).map(g=>g.card));
-    for(const g of got){if(!g.card||g.dup||!g.card.startsWith('pc:'))continue;const me=pool.find(x=>x.key===g.card);if(!me||!VB_NEED[me.slot])continue;
+  const upg=new Map();try{const pool=vbRoster().pool,fresh=new Set(got.filter(g=>g.card&&!g.dup).flatMap(g=>vbKeysOf(g.card)));
+    for(const g of got){if(!g.card||g.dup)continue;for(const k of vbKeysOf(g.card)){const me=pool.find(x=>x.key===k);if(!me||!VB_NEED[me.slot])continue;
       const top=pool.filter(x=>x.slot===me.slot).sort((x,y)=>y.o-x.o||(fresh.has(x.key)?1:0)-(fresh.has(y.key)?1:0)).slice(0,VB_NEED[me.slot]);
-      if(top.some(x=>x.key===g.card))upg.add(g.card)}}catch(_){}
-  const face=g=>{const R=RAR[g.r];if(g.card){const c=cardInfo(g.card);
-      return `${cardArt(g.card,g.r,c.ach?66:c.duo?84:58)}${c.duo?'':`<b>${esc(c.name)}</b>`}<small style="color:${R.c}">${c.ach?esc(c.line):(c.duo?R.n+' duo':c.spc?R.n+' '+SPEC[c.spc].n:R.n+' '+(c.team?'team':'player')+' card')}</small><em>${g.dup?`Duplicate · +${R.dup} tokens${c.spc||c.duo||c.ach?'':' · copy kept'}`:c.spc?`${spcLine(c.spc,g.r)} · ${SPEC[c.spc].w}`:`+${c.ach?c.pct:c.duo?cardRoll(g.card,g.r):cardRoll(g.card,g.r)}% on ${c.duo?(NOBET?'either player’s picks':'parlays'):c.team?'Pick ’em picks':'his props'}`}</em>`}
-    const x=ITEM[g.id];
-    return `${itemArt(g.id,54)}<b>${esc(x.n)}</b><small style="color:${R.c}">${R.n}</small>${g.dup?`<em>Duplicate · +${R.dup} tokens</em>`:''}${isCos(g.id)?`<button class="btn sm pko-eq" type="button" data-act="lkEq" data-k="${x.k}" data-v="${g.id}">Equip</button>`:''}`};
+      if(top.some(x=>x.key===k)&&!upg.has(g.card))upg.set(g.card,k)}}}catch(_){}
+  /* owner Dec 24 ("cards look off-center from one another"): the pull is the card itself at full size, never a card inside a frame; its words sit underneath in fixed rows, so every
+     card, line and Equip button in the grid lines up. Cosmetics keep the framed picture. */
+  const face=g=>g.card?cardArt(g.card,g.r,164):`${itemArt(g.id,72)}<b>${esc(ITEM[g.id].n)}</b>`;
+  const capt=g=>{const R=RAR[g.r];if(!g.card)return `<small style="color:${R.c}">${R.n}</small><em>${g.dup?`Duplicate · +${R.dup} tokens`:''}</em>`;const c=cardInfo(g.card);
+    return `<small style="color:${R.c}">${c.ach?esc(c.line):c.duo?'Duo':c.spc?SPEC[c.spc].n:c.team?R.n+' team':R.n}</small><em>${g.dup?`Duplicate, +${R.dup} tokens`:c.spc?`+${SPEC[c.spc].pc[g.r]||0}% ${(SPEC[c.spc].tag||'').toLowerCase()}`:`+${c.ach?c.pct:cardRoll(g.card,g.r)}% on ${c.duo?(NOBET?'either player’s picks':'parlays'):c.team?'Pick ’em':'his props'}`}</em>`};
+  const slot=g=>upg.has(g.card)?`<button class="btn sm pko-eqb" type="button" data-k="${esc(upg.get(g.card))}">Equip</button>`:!g.card&&isCos(g.id)?`<button class="btn sm pko-eq" type="button" data-act="lkEq" data-k="${ITEM[g.id].k}" data-v="${g.id}">Equip</button>`:'',foot=got.some(slot);
   /* Dec 13: the sealed pack is the same wrapper art as the Shop and Locker (lkArt); the lid is a second copy clipped to its strip */
   const pkN=key==='welcome'?P.c+1:P.c,pkArt=lkArt(key==='duogift'?'duo':key,pkN,P.cards?(pkN===1?'card':'cards'):(pkN===1?'item':'items'));
   o.innerHTML=`<div class="pko-bg" aria-hidden="true"><i class="pko-rays"></i></div>
     <div class="pko-pack lk-${key}${tut?' tut':''}" role="button" tabindex="0" aria-label="Open the ${esc(P.n)}"><div class="pko-wrap"><div class="pko-pk pkart">${pkArt}<i class="pko-tear"></i></div><i class="pko-leak"></i><div class="pko-lid pko-pk pkart" aria-hidden="true">${pkArt}</div><i class="pko-flash"></i><i class="pko-pts"></i>${tut&&!calm?'<i class="pko-hand"><b></b></i>':''}</div>
       ${tut?`<div class="pko-tut"><b>${key==='welcome'?'Your Welcome pack':'Your first pack'}</b><small>${calm?'Tap the pack to open it.':'Tap the pack, or put your finger on the dotted line and swipe across to rip the top off.'}</small></div>`:''}<p class="pko-hint">${calm?'Tap to open':tut?'Tap, or swipe → along the dotted line':'Tap or swipe across the top to rip it open'}</p></div>
-    <div class="pko-in" hidden><h2>${esc(P.n)}</h2><p class="pko-hint">Tap a card to flip it</p>${pn2?`<p class="pko-hint pko-pn">${PCT_NOTE}</p>`:''}<div class="pko-cards">${got.map((g,i)=>`<div class="pko-c r-${g.r}${upg.has(g.card)?' up':''}" style="--rc:${RAR[g.r].c};--i:${i}" tabindex="0" role="button" aria-label="Flip card ${i+1}">
-      <div class="pko-in3"><div class="pko-f pko-back"><span>V</span><i class="pko-aura"></i></div><div class="pko-f pko-front">${face(g)}<i class="pko-shine"></i></div></div><i class="pko-burst"></i><i class="pko-pts"></i>${upg.has(g.card)?`<span class="pko-up"><i></i><i></i><i></i></span><button class="btn sm pko-eqb" type="button" data-k="${esc(g.card)}">Equip</button>`:''}</div>`).join('')}</div>
+    <div class="pko-in" hidden><h2>${esc(P.n)}</h2><p class="pko-hint">Tap a card to flip it</p>${pn2?`<p class="pko-hint pko-pn">${PCT_NOTE}</p>`:''}<div class="pko-cards">${got.map((g,i)=>`<div class="pko-cell"><div class="pko-c r-${g.r}" style="--rc:${RAR[g.r].c};--i:${i}" tabindex="0" role="button" aria-label="Flip card ${i+1}">
+      <div class="pko-in3"><div class="pko-f pko-back"><span>V</span><i class="pko-aura"></i></div><div class="pko-f pko-front${g.card?' cd':''}">${face(g)}<i class="pko-shine"></i></div></div><i class="pko-burst"></i><i class="pko-pts"></i>${upg.has(g.card)?`<span class="pko-up" title="Better than one of your Varsity Bowl starters"><i></i><i></i><i></i></span>`:''}</div><p class="pko-cap">${capt(g)}</p>${foot?`<span class="pko-ft">${slot(g)}</span>`:''}</div>`).join('')}</div>
     <div class="pko-btns"><button class="btn pko-all" type="button">Flip all</button><button class="btn ghost pko-ok" type="button">Done</button></div></div>`;
   document.body.appendChild(o);document.documentElement.style.overflow='hidden';
   const pack=o.querySelector('.pko-pack'),inn=o.querySelector('.pko-in');
@@ -101,7 +103,7 @@ function packShow0(P,got,wk){
     const up=ok=>{if(sx==null||ripped)return;sx=null;pack.classList.remove('held');tl.style.setProperty('--tp',0);pack.style.setProperty('--tp',0);if(ok===true&&!moved)rip()};
     pack.addEventListener('pointerup',()=>up(true));pack.addEventListener('pointercancel',()=>up(false))}
   pack.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();rip()}});
-  /* v909/v910: Equip puts the card into your saved Varsity Bowl lineup (max 18) only if it beats your weakest starter at that spot; with no saved lineup the game picks the best itself, so it only confirms. It says 'Equipped' only when the card really is in the lineup afterwards. */
+  /* v909/v910: Equip puts the card into your saved Varsity Bowl lineup (26 spots) only if it beats your weakest starter at that spot; with no saved lineup the game picks the best itself, so it only confirms. It says 'Equipped' only when the card really is in the lineup afterwards. */
   o.querySelectorAll('.pko-eqb').forEach(bt=>bt.addEventListener('click',e=>{e.stopPropagation();const k=bt.dataset.k;
     const fin=(t,ok)=>{bt.textContent=t;bt.disabled=true;if(ok)try{SFX.tick&&SFX.tick()}catch(_){}};
     try{const pool=vbRoster().pool,me=pool.find(x=>x.key===k);if(!me||!VB_NEED[me.slot]){fin('Try in Varsity Bowl');return}
@@ -113,10 +115,10 @@ function packShow0(P,got,wk){
       if(arr.includes(k)){fin('Equipped ✓',1);return}
       const same=arr.map(byK).filter(r=>r.slot===me.slot).sort((x,y)=>x.o-y.o);
       if(same.length>=NE){if(me.o>same[0].o)arr[arr.indexOf(same[0].key)]=k;else{fin('Not an upgrade');return}}
-      else if(arr.length<18)arr.push(k);
+      else if(arr.length<26)arr.push(k);
       else{const st=new Set();Object.keys(VB_NEED).forEach(sl=>arr.map(byK).filter(r=>r.slot===sl).sort((x,y)=>y.o-x.o).slice(0,VB_NEED[sl]).forEach(r=>st.add(r.key)));
         const low=arr.map(byK).filter(r=>!st.has(r.key)).sort((x,y)=>x.o-y.o)[0]||arr.map(byK).sort((x,y)=>x.o-y.o)[0];arr[arr.indexOf(low.key)]=k}
-      lu.cards=arr.slice(0,18);localStorage.setItem('vs-vb-lineup',JSON.stringify(lu));fin('Equipped ✓',1)}catch(_){bt.textContent='Try in Varsity Bowl'}}));
+      lu.cards=arr.slice(0,26);localStorage.setItem('vs-vb-lineup',JSON.stringify(lu));fin('Equipped ✓',1)}catch(_){bt.textContent='Try in Varsity Bowl'}}));
   const cards=[...o.querySelectorAll('.pko-c')],allB=o.querySelector('.pko-all'),okB=o.querySelector('.pko-ok');
   const left=()=>cards.filter(c=>!c.classList.contains('fl')).length;
   const sync=()=>{if(!left()){allB.hidden=true;okB.classList.remove('ghost');okB.textContent='Nice';o.querySelector('.pko-in .pko-hint').textContent='All cards revealed'}};
@@ -132,9 +134,8 @@ function packShow0(P,got,wk){
   let SQ=Promise.resolve();
   const spot=(c,r)=>new Promise(done=>{const i=cards.indexOf(c),g=got[i],R=RAR[r],sp=document.createElement('div'),ss=Math.max(1.1,Math.min(1.9,(innerHeight-300)/168,(innerWidth-40)/118));
     sp.className='pks r-'+r;sp.style.cssText='--rc:'+R.c+';--ss:'+ss.toFixed(2);
-    const fr=c.querySelector('.pko-front').innerHTML.replace(/<button[^>]*pko-eq[\s\S]*?<\/button>/,'').replace(/<i class="pko-shine"><\/i>/,'');
-    const nm=g.card?cardInfo(g.card).name:(ITEM[g.id]||{}).n||'';
-    sp.innerHTML=`<i class="pks-rays"></i><i class="pks-ring"></i><i class="pks-ring b"></i><div class="pks-title">${esc(R.n)}!</div><div class="pks-stage"><div class="pks-in3"><div class="pko-f pko-back"><span>V</span></div><div class="pko-f pko-front" style="--rc:${R.c}">${fr}</div></div><i class="pko-pts"></i></div><p class="pks-hint">Tap to continue</p>`;
+    const fr=c.querySelector('.pko-front').innerHTML.replace(/<i class="pko-shine"><\/i>/,'');
+    sp.innerHTML=`<i class="pks-rays"></i><i class="pks-ring"></i><i class="pks-ring b"></i><div class="pks-title">${esc(R.n)}!</div><div class="pks-stage"><div class="pks-in3"><div class="pko-f pko-back"><span>V</span></div><div class="pko-f pko-front${g.card?' cd':''}" style="--rc:${R.c}">${fr}</div></div><i class="pko-pts"></i></div><p class="pko-cap pks-cap">${capt(g)}</p><p class="pks-hint">Tap to continue</p>`;
     document.body.appendChild(sp);   /* on the page, not inside the scrolling pack screen: a fixed child of a scrolled box moves with it */
     const T=r==='x'?2300:r==='m'?1900:r==='l'?1450:1050;let ready=false,fin=false;
     setTimeout(()=>sp.classList.add('go'),650);

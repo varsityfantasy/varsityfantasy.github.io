@@ -248,6 +248,10 @@ function pkpShopCard(k,P,bal){
 function pkBuyBtn(k,P,bal){const need=Math.ceil(P.tok-bal);
   return need>0?`<small class="lk-pr">${P.tok.toLocaleString()} tokens</small><button class="btn lk-need" data-act="pkBuy" data-v="${k}" disabled aria-label="${esc(P.n)} costs ${P.tok.toLocaleString()} tokens. You need ${need.toLocaleString()} more.">Need ${need.toLocaleString()} more</button>`
     :`<button class="btn" data-act="pkBuy" data-v="${k}">${P.tok.toLocaleString()} tokens</button>`}
+/* owner Dec 24: a normal card's walkout is lit in the player's own school colours (special cards keep their scene). --t1 = the school colour, deep enough for white text;
+   --t2 = its second colour, or a light tint of the first when the two are too close to tell apart. */
+function wkoTeam(sc){const c=schCol(sc);if(!c||!/^#[0-9a-f]{3,6}$/i.test(c[0]))return null;let a=c[0],b=/^#[0-9a-f]{3,6}$/i.test(c[1]||'')?c[1]:'#ffffff';
+  for(let i=0;i<8&&edLum(a)>.17;i++)a=edMix(a,'#000',.18);for(let i=0;i<9&&(edLum(b)<.3||edCr(a,b)<3.2);i++)b=edMix(b,'#fff',.22);return [a,b]}
 /* the walkout: dark tunnel, then position, team, best stat and the player. Tap to move on, Skip to jump to the player. */
 /* v425 (owner): every special card style has its own walkout scene (colour, background, moving layer, intro words, title, sound). */
 const WKS={prizm:{c:'#7CF3FF',k0:'Refracting',t:'PRISM PULL!',snd:'shimmer'},ticket:{c:'#FFD24A',k0:'Admit one',t:'GAME TIME!',snd:'ticket'},streak:{c:'#FF8A1F',k0:'He is heating up',t:'ON FIRE!',snd:'fire'},
@@ -261,15 +265,15 @@ function pkWalkout(R,done,X){
   let st=C?{n:0,big:'+'+ai.pct+'%',l:C.on,sub:'Card boost'}:pkStat(ai.key,ai.rank);if(!C&&X&&st.big==='#0')st={n:0,big:'+'+ai.pct+'%',l:'on his props',sub:'Card boost'};
   const pos=C?C.pos:posOf(p),calm=matchMedia('(prefers-reduced-motion: reduce)').matches,ini=String(p.school).split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
   const o=document.createElement('div');const rr=X?X.r:'x',big=['l','m','x'].includes(rr),lock=['m','x'].includes(rr)&&!calm,mult={e:1,l:1.3,m:1.6,x:1.8}[rr]||1;
-  const SC=C&&C.st?WKS[C.st]:null;o.className='wko wr-'+rr+(big?' wk-big':'')+(SC?' wks wks-'+C.st:'');o.style.setProperty('--rc',SC?SC.c:(RAR[rr]||RAR.e).c);o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Walkout');o.dataset.s='0';
+  const SC=C&&C.st?WKS[C.st]:null;o.className='wko wr-'+rr+(big?' wk-big':'')+(SC?' wks wks-'+C.st:'');o.style.setProperty('--rc',SC?SC.c:(RAR[rr]||RAR.e).c);const TM=SC?null:wkoTeam(p.school),chp=champOf(p.school);if(TM){o.classList.add('wko-tm');o.style.setProperty('--t1',TM[0]);o.style.setProperty('--t2',TM[1])}o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Walkout');o.dataset.s='0';
   o.innerHTML=`<div class="wko-bg" aria-hidden="true"></div><i class="wko-beams" aria-hidden="true"></i><i class="wko-crowd" aria-hidden="true"></i><i class="wko-lamps" aria-hidden="true"></i><i class="wko-bolt" aria-hidden="true"></i><i class="wko-fl" aria-hidden="true"></i>${SC?'<i class="wko-sc" aria-hidden="true"></i><i class="wko-sc2" aria-hidden="true"></i>':''}
     <i class="wko-door l" aria-hidden="true"></i><i class="wko-door r" aria-hidden="true"></i>
     <div class="wko-st wko-s0"><i class="wko-ring"></i><b class="wko-k">${SC?esc(SC.k0):X?esc(X.k||'Walkout'):'Immortal pull'}</b></div>
     <div class="wko-st wko-s1"><b class="wko-k">${C?esc(C.k1):'Position'}</b>${C&&C.duo?`<div class="wko-split">${C.duo.map((q,i)=>`<div class="wko-h ${i?'r':'l'}">${av(q.name,q.school,84)}<b>${esc(q.key?posOf(q):'')}</b><span>${esc(lastN(q.name))}</span></div>`).join('')}<i class="wko-slash"></i></div>`:`<div class="wko-pos${C?' sm':''}">${esc(pos)}</div>`}</div>
-    <div class="wko-st wko-s2"><b class="wko-k">Team</b><div class="wko-logo">${logoFor(p.school)?slogo(p.school,150):`<span class="wko-ini">${esc(ini)}</span>`}</div><div class="wko-sch">${esc(p.school)}</div></div>
+    <div class="wko-st wko-s2"><b class="wko-k">Team</b><div class="wko-logo"><span class="wko-ini">${esc(ini)}</span>${cutTag(p.school,'',1)}</div><div class="wko-sch">${esc(p.school)}</div>${chp?`<small class="wko-ch">${esc(chp)} champions</small>`:''}</div>
     <div class="wko-st wko-s3"><b class="wko-k">${C?'Boost':st.big?'Rank':'Season best stat'}</b><div class="wko-num">${st.big?esc(st.big):'0'}</div><div class="wko-lb">${esc(st.l)}</div><small class="wko-sub">${esc(st.sub)}</small></div>
     <div class="wko-st wko-s4"><i class="wko-rays"></i><div class="wko-ttl">${SC?esc(SC.t):X?esc(RAR[X.r].n.toUpperCase())+'!':'IMMORTAL!'}</div>
-      ${X&&X.card&&!C?`<div class="wko-card wko-real">${cardArt(X.card,X.r,300)}<i class="wko-shine"></i></div>`:`<div class="wko-card"><div class="wko-ct"><span>${X?esc(RAR[X.r].n)+' '+(C?C.kind:'player')+' card':'TOP 10 · #'+ai.rank}</span><span>+${ai.pct}%</span></div>${C?C.art:av(p.name,p.school,124)}<h3>${esc(p.name)}</h3><p>${esc(pos)} · ${slogo(p.school,18)} ${esc(p.school)}</p><em>${esc(st.big?st.l:st.n.toLocaleString()+' '+st.l)}</em><i class="wko-shine"></i></div>`}${pn?`<p class="wko-pn">${PCT_NOTE}</p>`:''}<i class="wko-pts"></i>
+      ${X&&X.card?`<div class="wko-card wko-real">${cardArt(X.card,X.r,300)}<i class="wko-shine"></i></div>`:`<div class="wko-card"><div class="wko-ct"><span>${X?esc(RAR[X.r].n)+' '+(C?C.kind:'player')+' card':'TOP 10 · #'+ai.rank}</span><span>+${ai.pct}%</span></div>${C?C.art:av(p.name,p.school,124)}<h3>${esc(p.name)}</h3><p>${esc(pos)} · ${slogo(p.school,18)} ${esc(p.school)}</p><em>${esc(st.big?st.l:st.n.toLocaleString()+' '+st.l)}</em><i class="wko-shine"></i></div>`}${pn?`<p class="wko-pn">${PCT_NOTE}</p>`:''}<i class="wko-pts"></i>
       <button class="btn wko-go" type="button">${X?esc(X.btn||'Next'):'Pick your player'}</button></div>
     ${lock?'':'<button class="wko-skip" type="button">Skip</button>'}<button class="wko-snd" type="button" aria-pressed="${SFX.on()}" aria-label="Sound">${SFX.on()?'Sound on':'Sound off'}</button>`;
   if(pn)pctMark();document.body.appendChild(o);document.documentElement.style.overflow='hidden';
@@ -295,7 +299,7 @@ function pkpShow(){
   const pk=pkpOf(ME.uid);if(!pk)return;
   const own=cardsOf(ME.uid),M=pk.o.map((z,i)=>{const [id,r]=z.split('|');return {i,id,r,c:cardInfo(id),R:RAR[r],dup:!!(own[id]||{})[r]}});
   const tile=m=>{const x=m.r==='x',c=m.c,q=c.key?pByKey(c.key):null,sub=x&&q?`${posOf(q)} · ${q.school}`:c.sub;
-    return `<button type="button" class="pkp-c${x?' x':''}" style="--rc:${m.R.c};--i:${m.i}" data-i="${m.i}" aria-pressed="false">${x?'<i class="pkp-tag">TOP 10 · IMMORTAL</i>':''}${cardArt(m.id,m.r,x?100:84)}
+    return `<button type="button" class="pkp-c${x?' x':''}" style="--rc:${m.R.c};--i:${m.i}" data-i="${m.i}" aria-pressed="false">${x?'<i class="pkp-tag">TOP 10 · IMMORTAL</i>':''}${cardArt(m.id,m.r,x?150:176)}
       <b>${esc(c.name)}</b><small>${esc(sub)}</small><span class="pkp-r" style="color:${m.R.c}">${x?esc(c.line):m.R.n+' player card'}</span>
       <em>${m.dup?`You own this · +${m.R.dup} tokens`:`+${x?c.pct:cardRoll(m.id,m.r)}% on his props`}</em><i class="pkp-pts"></i></button>`};
   const o=document.createElement('div');o.className='pkp';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Pick 1 of 5');

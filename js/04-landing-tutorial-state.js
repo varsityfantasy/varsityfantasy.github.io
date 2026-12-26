@@ -236,14 +236,18 @@ function claimOf(pr){if(!pr||pr.role!=='player')return '';const sp=pr.sport||'fb
   if(ci&&ci[sp]){_ciS=_ciS||{};const m=_ciS[sp]||(_ciS[sp]=(()=>{const o={};for(const [sc,l] of Object.entries(ci[sp]))o[nmNorm(sc)]=l.map(x=>({name:x[0],pos:x[1]}));return o})());
     const pool=m[nmNorm(pr.school||'')];return pool&&pr.name&&mpMatch(pr,pool)?'yes':'no'}
   return sp===FG_SPORT?(mpFind(pr)?'yes':'no'):''}
-/* v1028 (owner): blue check beside the name of a CLAIMED player (their profile matches a box-score player, mpFind) who added a profile photo, and that photo replaces the initials.
+/* v1028 (owner): blue check beside the name of a CLAIMED player (their profile matches a box-score player, plFind) who added a profile photo, and that photo replaces the initials.
    Matched by name + school (profiles save the box-score spelling, v378), same sport only. Photos are small JPEG data URLs on the profile: only that exact shape is ever drawn. */
-let _vrS=null,_vrRev=-1;
-function verOf(name,school){if(!name||!school)return null;
-  if(!_vrS||_vrRev!==_rev){_vrS={};_vrRev=_rev;for(const p of Object.values(S.profiles||{}))if(p&&p.role==='player'&&photoOk(p.photo)&&p.name&&p.school&&(p.sport||'fb')===FG_SPORT&&mpFind(p))_vrS[nmKey(p.name,p.school)]=p}
-  return _vrS[nmKey(name,school)]||null}
+/* v1282 (owner): every section, each profile matched against its own section's players once that section is loaded (they are, wherever its players show).
+   sec = the player's section when the caller knows it. Without it: San Diego, else the section the school name belongs to, so a namesake in another state never gets the check. */
+let _vrS=null,_vrRev=-1,_vrN=0;
+function verOf(name,school,sec){if(!name||!school)return null;const n=Object.keys(SECP).length;
+  if(!_vrS||_vrRev!==_rev||_vrN!==n){_vrS={};_vrRev=_rev;_vrN=n;
+    for(const p of Object.values(S.profiles||{}))if(p&&p.role==='player'&&photoOk(p.photo)&&p.name&&p.school&&(p.sport||'fb')===FG_SPORT){const m=plFind(p);if(m)for(const k of new Set([nmKey(p.name,p.school),nmKey(m,p.school)]))(_vrS[k]=_vrS[k]||{})[prSec(p)]=p}}
+  const o=_vrS[nmKey(name,school)];if(!o)return null;if(sec)return o[sec]||null;
+  return o[HOME_SEC]||(!SD_SCHOOLS.includes(school)&&o[SCH_SEC[school]])||null}
 const VCK_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,1.2 21.4,6.6 21.4,17.4 12,22.8 2.6,17.4 2.6,6.6" fill="#1D9BF0" stroke="#1D9BF0" stroke-width="1" stroke-linejoin="round"/><path d="M7.2 12.4l3.1 3.1 6.5-6.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const VCK=(name,school)=>verOf(name,school)?'<em class="vchk" role="img" aria-label="Verified player" title="Verified: claimed player with a photo">'+VCK_SVG+'</em>':'';
+const VCK=(name,school,sec)=>verOf(name,school,sec)?'<em class="vchk" role="img" aria-label="Verified player" title="Verified: claimed player with a photo">'+VCK_SVG+'</em>':'';
 /* a photo avatar gets a ring in the school's colour (the darker one is skipped on the dark app background) */
 function phRing(school){const c=typeof schCol==='function'&&schCol(school);if(!c||!/^#[0-9a-f]{6}$/i.test(c[0]))return '';const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*299+((n>>8&255)*587)+((n&255)*114))/255000};
   const x=lum(c[0])>.16||!c[1]||!/^#[0-9a-f]{6}$/i.test(c[1])?c[0]:c[1];return '--rc:'+x+';'}

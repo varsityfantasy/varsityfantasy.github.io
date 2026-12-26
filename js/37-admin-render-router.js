@@ -50,7 +50,7 @@ function viewAdmin(){
     <section class="card"><form id="ad-unlock" class="au-form"><label class="fld"><span>Admin PIN</span><input id="ad-pin" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="## - ## - ####" required></label><p class="au-err" id="ad-err" role="alert" hidden></p><button class="btn" type="submit">Continue</button></form></section>`;
   if(AD.rows===null)adLoad();
   const adTabs=`<button class="btn sm" data-adtab="dash">← Back to dashboard</button>`;
-  if((UI.adtab||'dash')==='dash')return safeAdmHTML()+admHTML();
+  if((UI.adtab||'dash')==='dash')return admHTML();
   const rows=(AD.rows||[]).map(r=>({...r,p:S.profiles[r.uid]||r.demo||null}));
   const q=AD.q.trim().toLowerCase();
   const list=rows.filter(r=>!q||[r.email,r.p&&r.p.name,r.p&&r.p.school,r.p&&r.p.role].join(' ').toLowerCase().includes(q));

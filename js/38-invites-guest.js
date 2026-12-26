@@ -215,19 +215,19 @@ document.addEventListener('click',async e=>{
   else if(a==='mgMore'){UI.mgN=t.dataset.reset?0:(+UI.mgN||0)+1;render()}
   else if(a==='pkMoreW'){UI.pkWeeks=(UI.pkWeeks||1)+1;render()}
   else if(a==='bfClear'){UI.bf={dv:'',w:'',sc:'',d:''};UI.ppN=24;render()}
-  else if(a==='ppFull'){UI.ppFull=t.dataset.k||'';UI.ppFullId=t.dataset.id||'';UI.ppDet={};document.documentElement.classList.toggle('ppf-on',!!UI.ppFull);render(true)}
-  else if(a==='ppDet'){const y=(document.querySelector('.ppf-c')||{}).scrollTop;UI.ppDet=Object.assign({},UI.ppDet,{[t.dataset.id]:!(UI.ppDet||{})[t.dataset.id]});render(true);const c=document.querySelector('.ppf-c');if(c&&y)c.scrollTop=y}
+  else if(a==='ppFull'){UI.ppFull=t.dataset.k||'';UI.ppFullId=t.dataset.id||'';UI.ppAn=1;document.documentElement.classList.toggle('ppf-on',!!UI.ppFull);render(true)}
+  else if(a==='ppStat'){const e=document.querySelector('.ppf-t'),x=e?e.scrollLeft:0,y=(document.querySelector('.ppf-c')||{}).scrollTop;UI.ppFullId=t.dataset.id;UI.ppAn=1;render(true);const n=document.querySelector('.ppf-t'),c=document.querySelector('.ppf-c');if(n){n.scrollLeft=x;const o=n.querySelector('[aria-pressed=true]');if(o)o.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}if(c&&y)c.scrollTop=y}
   else if(a==='ppG'){UI.ppG=t.dataset.v;const sl=[...document.querySelectorAll('.pp-games')].map(e=>e.scrollLeft);render();document.querySelectorAll('.pp-games').forEach((e,i)=>{if(sl[i])e.scrollLeft=sl[i]});   /* owner Dec 13: tapping a game keeps each row where you scrolled it */
    const h=document.querySelector('.pp-gh');if(h&&h.getBoundingClientRect().top>innerHeight*.6)h.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='plLine'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{};u['l'+t.dataset.i]={id:t.dataset.id,s:''};render(true)}
   else if(a==='plSide'){const d=t.dataset.d,u=UI.pl[d]=UI.pl[d]||{},k='l'+t.dataset.i;u[k]=(u[k]&&u[k].id===t.dataset.id&&u[k].s===t.dataset.s)?{id:t.dataset.id,s:''}:{id:t.dataset.id,s:t.dataset.s};render(true)}
   else if(a==='plStake'){const d=t.dataset.d;UI.pl[d]=Object.assign({},UI.pl[d],{stake:+t.dataset.v});render(true)}
   else if(a==='plGo'){if(NOBET||needJoin('make a parlay'))return;await parlGo(t.dataset.d)}
-  else if(a==='slLeg'){const id=t.dataset.id,L=UI.sl.legs,pm=propMap(),x=pm[id],fy=(document.querySelector('.ppf-c')||{}).scrollTop;
+  else if(a==='slLeg'){const id=t.dataset.id,L=UI.sl.legs,pm=propMap(),x=pm[id],fy=(document.querySelector('.ppf-c')||{}).scrollTop;const fx=(document.querySelector('.ppf-t')||{}).scrollLeft;
     if(L[id]===t.dataset.s)delete L[id];
     else{if(!x)return;if(!L[id]&&Object.keys(L).length>=SL_MAX){say(NOBET?'You can lock in up to '+SL_MAX+' picks at a time.':'A parlay can have up to '+SL_MAX+' picks.');return}
       Object.keys(L).forEach(o=>{if(o!==id&&pm[o]&&pm[o].k===x.k)delete L[o]});L[id]=t.dataset.s;(UI.sl.ln=UI.sl.ln||{})[id]=x.line}
-    render(true);const fc=document.querySelector('.ppf-c');if(fc&&fy)fc.scrollTop=fy}
+    render(true);const fc=document.querySelector('.ppf-c');if(fc&&fy)fc.scrollTop=fy;const ft=document.querySelector('.ppf-t');if(ft&&fx)ft.scrollLeft=fx}
   else if(a==='tcGo'){tcGo(t.dataset.id)}
   else if(a==='tcOpen'){UI.tcOpen=!UI.tcOpen;render(true)}
   else if(a==='apMore'){UI.apOpen=!UI.apOpen;render(true)}

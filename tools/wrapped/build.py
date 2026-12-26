@@ -187,8 +187,8 @@ rep("  for (let i = 0; i < 14; i++) out['s' + i] = si === i;\n  const onGold = s
     "  const V = this.V(), S = V.S, ORD = V.ord, now = ORD[si];\n  for (let i = 0; i < 14; i++) out['s' + i] = now === i;\n  const onGold = now === 2;")
 rep("  for (let i = 0; i < 14; i++) out.segs.push(", "  for (let i = 0; i < ORD.length; i++) out.segs.push(")
 rx(r"  out\.cYds = Math\.round\(614 \* e\);.*?out\.qMsgStyle = [^\n]*\n", open(os.path.join(HERE, 'slides.js')).read())
-rep("    let dur = (BARS[st.si] || 3) * bar;\n    if (st.si === 1) dur = st.qa ? (this._qaAt - this._slideStart) + 2 * bar : 8 * bar;\n    if (st.si === 13) dur = 1e9;",
-    "    const ORD = this.V().ord, k = ORD[st.si];\n    let dur = (BARS[k] || 3) * bar;\n    if (k === 1) dur = st.qa == null ? 8 * bar : this._qaAt >= this._slideStart ? (this._qaAt - this._slideStart) + 2 * bar : 3 * bar;\n    if (k === 13) dur = 1e9;")
+rep("    let dur = fit(SECS[st.si] || 9);\n    if (st.si === 1) dur = st.qa ? (this._qaAt - this._slideStart) + fit(5) : fit(16);\n    if (st.si === 13) dur = 1e9;",
+    "    const ORD = this.V().ord, k = ORD[st.si];\n    let dur = fit(SECS[k] || 9);\n    if (k === 1) dur = st.qa == null ? fit(16) : this._qaAt >= this._slideStart ? (this._qaAt - this._slideStart) + fit(5) : fit(9);\n    if (k === 13) dur = 1e9;")
 rep("if (st.si < 13) this.toSlide(st.si + 1); }", "if (st.si < this.V().ord.length - 1) this.toSlide(st.si + 1); }")
 rep("  if (big[i] != null) {", "  const k = this.V().ord[i];\n  if (big[k] != null) {")
 rep("navigator.vibrate(i === 2 || i === 6 || i === 13 ? [40, 30, 90] : 35)", "navigator.vibrate(k === 2 || k === 6 || k === 13 ? [40, 30, 90] : 35)")

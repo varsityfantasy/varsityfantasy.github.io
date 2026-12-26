@@ -106,7 +106,7 @@ def build_players(sec_id, sport, src, out, rosters=None, schools=None):
     # rosters (rosters.py): real positions, class year and the full name. Without one the position is guessed from the stats, as before.
     rp = os.path.join(rosters or '', '%s.%s.json' % (sec_id, sport))
     RJ = json.load(open(rp, encoding='utf-8')) if rosters and os.path.exists(rp) else {}
-    R, RI = RJ.get('players') or {}, RJ.get('info') or {}   # info: {career id: [jersey, height, weight]}
+    R, RI = RJ.get('players') or {}, RJ.get('info') or {}   # info: {career id: [jersey]}
     # every rostered player with no box-score line yet (0 games) is listed too: basketball since v494, football since Dec 12 (owner: every
     # rostered player gets a card; the overall engine gives an 11-man one 45 until he has stats)
     names = schools or {}

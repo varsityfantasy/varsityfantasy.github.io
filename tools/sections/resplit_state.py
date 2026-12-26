@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import regions_lib as RL  # noqa: E402
+from rosters import jersey_info  # noqa: E402
 
 SOURCE = 'varsity-crawler'
 WORK = os.path.expanduser('~/.varsity-cache/states')
@@ -61,6 +62,8 @@ def split_people(d, olds, of, sids, kind):
                 os.remove(os.path.join(d, '%s.%s.json' % (s, sp)))
         for sid, o in out.items():
             if o:
+                if kind == 'rosters':   # an old file's height / weight is not carried on
+                    o['info'] = jersey_info(o.get('info'))
                 jsave(os.path.join(d, '%s.%s.json' % (sid, sp)), o)
                 n += 1
     return n

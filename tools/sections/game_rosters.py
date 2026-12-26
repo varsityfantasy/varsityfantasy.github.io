@@ -2,10 +2,10 @@
 
     python3 tools/sections/game_rosters.py --sport fb --data <section files dir> --rosters <rosters dir> [--delay 1.5] [--workers 3]
 
-A game page's Roster tab ('<game url>&tab=Roster') lists both teams' game-day players with jersey number, class year, positions, height
-and weight, also for teams whose own roster page is empty. For every school whose own roster page lists nobody, this reads
+A game page's Roster tab ('<game url>&tab=Roster') lists both teams' game-day players with jersey number, class year and positions,
+also for teams whose own roster page is empty. For every school whose own roster page lists nobody, this reads
 the Roster tab of its played games and fills the rosters file (rosters.py format): players the roster page
-does not list are added; a blank position, class, jersey, height or weight is filled; anything the team's own roster page gives is kept.
+does not list are added; a blank position, class or jersey is filled; anything the team's own roster page gives is kept.
 Games already read are listed in <rosters dir>/<sport>.games.done.json, so a re-run only reads new games.
 """
 import argparse, json, os, sys, time, random, concurrent.futures
@@ -13,6 +13,7 @@ import argparse, json, os, sys, time, random, concurrent.futures
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import maxpreps as M  # noqa: E402
+from rosters import jersey_info  # noqa: E402
 
 CLS = {9: 'Fr.', 10: 'So.', 11: 'Jr.', 12: 'Sr.'}
 
@@ -46,15 +47,14 @@ def teams_of(html):
 
 
 def player_of(p):
-    """-> (career id, [name, class, positions], [jersey, height, weight]) or None for 'Player #0' style rows."""
+    """-> (career id, [name, class, positions], jersey) or None for 'Player #0' style rows."""
     u = p.get('careerCanonicalUrl') or ''
     cid = u.split('careerid=')[-1] if 'careerid=' in u else ''
     name = ('%s %s' % (p.get('firstName') or '', p.get('lastName') or '')).strip()
     if not cid or not p.get('firstName') or name.lower().startswith('player #'):
         return None
     pos = ','.join(x for x in (p.get('position1'), p.get('position2'), p.get('position3')) if x)
-    ht = "%d'%d\"" % (p['heightFeet'], p.get('heightInches') or 0) if p.get('heightFeet') else ''
-    return cid, [name, CLS.get(p.get('classYear'), ''), pos], [str(p.get('jersey') or ''), ht, str(p.get('weight') or '')]
+    return cid, [name, CLS.get(p.get('classYear'), ''), pos], str(p.get('jersey') or '')
 
 
 def run(a, log=print):
@@ -68,17 +68,16 @@ def run(a, log=print):
     for sid, d in secs.items():
         p = os.path.join(a.rosters, '%s.%s.json' % (sid, sport))
         store[sid] = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {'section': sid, 'sport': sport, 'players': {}}
-        store[sid].setdefault('info', {})
+        store[sid]['info'] = jersey_info(store[sid].get('info'))
         for sc in d.get('schools', []):
             sec_of[sc['id']] = sid
     # schools that need it: no roster, or roster players missing a position, class or jersey
     have = {}
     for sid, r in store.items():
         for cid, v in r['players'].items():
-            inf = r['info'].get(cid) or ['', '', '']
             h = have.setdefault(v[3], [0, 0])
             h[0] += 1
-            h[1] += (not v[1]) or (not v[2]) or (not inf[0])
+            h[1] += (not v[1]) or (not v[2]) or (cid not in r['info'])
     need = {s for s in sec_of if s not in have}   # only schools whose own roster page lists nobody (owner Dec 12: read only what is missing)
     done_p = os.path.join(a.rosters, sport + '.games.done.json')
     done = set(json.load(open(done_p))) if os.path.exists(done_p) else set()
@@ -133,7 +132,7 @@ def run(a, log=print):
                     x = player_of(p)
                     if not x:
                         continue
-                    cid, base, inf = x
+                    cid, base, jersey = x
                     if cid not in R:
                         R[cid] = base + [sid_school]; stat['added'] += 1
                     else:
@@ -141,10 +140,8 @@ def run(a, log=print):
                         for i in (1, 2):
                             if not v[i] and base[i]:
                                 v[i] = base[i]; stat['filled'] += 1
-                    old = I.get(cid) or ['', '', '']
-                    new = [old[i] or inf[i] for i in range(3)]
-                    if new != old:
-                        I[cid] = new; stat['filled'] += old != ['', '', '']
+                    if jersey and cid not in I:
+                        I[cid] = [jersey]; stat['filled'] += 1
             done.add(g['id'])
         if stop:
             break

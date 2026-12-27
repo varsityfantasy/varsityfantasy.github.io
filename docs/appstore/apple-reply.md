@@ -9,7 +9,7 @@ Post it in App Store Connect after the new build is uploaded. Fill in the bracke
 > It is fantasy sports for high school football and basketball. People draft real high school players into private leagues, and their teams score from real games. High school players can claim their own profile. The app also includes Varsity Bowl, a football game we made ourselves.
 >
 > Since the last build we have:
-> - added reporting and blocking, a word filter for names, chat and notes, and approval of profile photos before others see them
+> - added reporting and blocking, a word filter for names, chat and notes, and a check of every new profile photo before others see it
 > - removed token wagers from the iPhone app
 > - made ads non-personalized everywhere
 > - made our two sideways games fill the iPhone screen
@@ -25,7 +25,8 @@ Post it in App Store Connect after the new build is uploaded. Fill in the bracke
 | Real high school players, private leagues, real games | Checked in the code |
 | Players claim their profile | Checked in the code: name and school must match a player in the stats |
 | Varsity Bowl is our own game | Its full source is in this repo |
-| Report, block, filter, photo approval | Tested with made-up accounts on a copy, in simulated pages. Not yet with two accounts on an iPhone |
+| Photo check | Read in the live code: automatic for football uniform photos with nothing explicit, an admin for the rest. The automatic part was not tested here |
+| Report, block, filter, admin photo approval | Tested with made-up accounts on a copy, in simulated pages. Not yet with two accounts on an iPhone |
 | No token wagers in the iPhone app | Tested in simulated pages |
 | Ads non-personalized | Checked in the code. Not tested with a live ad |
 | Sideways games fill the screen | Size and position tested. Not tested on an iPhone |

@@ -16,7 +16,7 @@ To keep one folder on your Mac current, run `sh native/ios/keep-updated.sh` in i
 Plug in the phone, press Run, and use two accounts that are yours (not other people's).
 - Sign up, sign in, sign out, delete an account (Settings > Delete my account).
 - With account A report and block account B. B's chat, notes and trades should disappear for A. The report should show in the admin page.
-- Add a profile photo, then approve it in the admin page.
+- Add a profile photo. A photo in a football uniform should go live by itself within a few minutes. Any other photo should wait in the admin page for you.
 - Play > Varsity Bowl, and in basketball Play > Hoops Battle: both should fill the screen when you turn the phone, and touches should land where you tap.
 - "Watch a sponsor": close the ad early. You should see one message and no second ad. No tracking question should appear anywhere.
 - Alerts are on in build 8. Don't upload it until the Apple key check says `ok` (`tools/push/README.md`, "Is the Apple key in?"). Turn alerts on in Settings > Notification settings, lock the phone, then have your second account send you a trade offer in a league you share: the alert should arrive within a minute or two, unless quiet hours are on (9 PM to 8 AM unless you changed them). A phone that ran build 7 won't be asked on its own, so use Settings there.

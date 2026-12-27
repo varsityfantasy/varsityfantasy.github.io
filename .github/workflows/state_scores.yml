@@ -1,20 +1,23 @@
-# Scores for every state except California (collect.yml), plus the only step that puts non-California data where the app reads it
+# Scores for every state, California included (owner Dec 26: the nightly Country run, country.yml, calls this), plus the only step that puts non-California data where the app reads it
 # (Supabase Storage). Replaces texas.yml, which must stay off: it would write the old crawler's scoreless copy over these files.
 #   scores: tools/sections/state_scores.py -> commits only data/sections/<id>.json (crawl_state.py, run by hand, writes some too:
 #           pull main before running it, or its older copy of a state replaces these scores)
 #   upload: rebuild api/v1 from main, upload the files that changed. Also runs after player stats and overalls, whose results need it too.
 name: State scores
 on:
-  schedule:
-    - cron: '17 8 * * 0,2-6'   # after midnight Pacific, once late games are in: the last 5 days
-    - cron: '17 8 * * 1'       # Mondays the last 14 days, for scores coaches post late
+  workflow_call:   # the nightly Country run (country.yml); this workflow has no schedule of its own any more
+    inputs:
+      states: {type: string, default: ''}
+      days: {type: string, default: ''}
+      lane: {type: string, default: 'nightly'}
+      dry: {type: boolean, default: false}
   workflow_run:
-    workflows: ['Collect section players', 'Rebuild overalls']
+    workflows: ['Collect section players', 'Rebuild overalls', 'Country run']
     types: [completed]
   workflow_dispatch:
     inputs:
       states:
-        description: 'States, e.g. TX GA (empty = all but CA)'
+        description: 'States, e.g. TX GA CA (empty = every state)'
         default: ''
       days:
         description: 'How many days back to look for games without a score'

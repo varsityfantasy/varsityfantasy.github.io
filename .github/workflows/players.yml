@@ -3,10 +3,12 @@
 # cut short by max_minutes (or a failure) keeps its progress and the next run carries on. Football first; basketball has ~6x the games.
 name: Collect section players
 on:
-  # automatic: basketball every day at 10:43 UTC and football every day at 14:43 UTC (after the 07:37 / 19:37 UTC score crawl), no computer needed
-  schedule:
-    - cron: '43 10 * * *'
-    - cron: '43 14 * * *'
+  # automatic: the nightly Country run (country.yml) calls this for basketball, then football, for every state (owner Dec 26: one run for
+  # the whole country, no separate state or city runs). It has no schedule of its own any more.
+  workflow_call:
+    inputs:
+      sport: {type: string, default: fb}
+      max_minutes: {type: string, default: '300'}
   # a push that changes .github/triggers/players starts a football run (same as pressing Run workflow with the defaults);
   # a push that changes .github/triggers/players-bb starts a basketball run (rosters for every team, then box scores)
   push:
@@ -59,7 +61,6 @@ jobs:
         env:
           VARSITY_CONTACT: https://github.com/varsityfantasy/varsityfantasy.github.io
           SPORT_IN: ${{ inputs.sport }}
-          SCHED: ${{ github.event.schedule }}
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           GH_TOKEN: ${{ github.token }}
@@ -70,7 +71,6 @@ jobs:
           # sport: the Run workflow choice, else basketball when the push changed .github/triggers/players-bb, else football
           SPORT="${SPORT_IN:-fb}"
           if [ "$EVENT" = "push" ] && gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" --jq '.files[].filename' 2>/dev/null | grep -q 'triggers/players-bb'; then SPORT=bb; fi
-          if [ "$EVENT" = "schedule" ]; then case "$SCHED" in '43 10'*) SPORT=bb;; *) SPORT=fb;; esac; fi
           echo "sport: $SPORT"
           git config user.name "varsity-collector"
           git config user.email "actions@users.noreply.github.com"
@@ -82,12 +82,11 @@ jobs:
             cp -r data/players /tmp/keep/players
             [ -d data/rosters ] && cp -r data/rosters /tmp/keep/rosters
             git fetch -q origin main && git reset -q --hard origin/main || { echo "publish: could not fetch main"; return 1; }
-            rm -rf /tmp/tx && mkdir -p /tmp/tx/p /tmp/tx/r   # Texas files come from texas.yml (Supabase): keep main's copies
-            python3 -I tools/sections/keep_states.py
+            python3 -I tools/sections/keep_states.py   # drops files of sections main no longer lists
             rm -rf data/players data/rosters
             cp -r /tmp/keep/players data/players
             [ -d /tmp/keep/rosters ] && cp -r /tmp/keep/rosters data/rosters
-            mkdir -p data/rosters; cp /tmp/tx/p/*.json data/players/ 2>/dev/null || true; cp /tmp/tx/r/*.json data/rosters/ 2>/dev/null || true
+            mkdir -p data/rosters
             python3 -I tools/sections/build_api.py > /dev/null || echo "build_api failed" >> status.txt
             { date -u +"%Y-%m-%dT%H:%M:%SZ run ${GITHUB_RUN_ID}"; cat status.txt; } > data/players/last_run.txt
             git add -A data/players data/rosters api
@@ -96,11 +95,11 @@ jobs:
           }
           START=$(date +%s)
           # rosters for both sports (basketball falls back to last season's roster, seniors out, for a team that has not posted 2026-27 yet)
-          python3 -I tools/sections/rosters.py --sport "$SPORT" --cache .mpcache --delay "$DELAY" --max-minutes 40 | tee roster.log || true
+          python3 -I tools/sections/rosters.py --all-states --sport "$SPORT" --cache .mpcache --delay "$DELAY" --max-minutes 40 | tee roster.log || true
           grep -E "^rosters|^  first empty|^  [0-9]+ teams from|STOPPED" roster.log >> status.txt || true
           publish "Rosters update ($SPORT)" || true
           for round in $(seq 1 30); do
-            python3 -I tools/sections/players.py --sport "$SPORT" --delay "$DELAY" --max-minutes 20 --max-games "$MAX_GAMES" | tee round.log || true
+            python3 -I tools/sections/players.py --all-states --sport "$SPORT" --delay "$DELAY" --max-minutes 20 --max-games "$MAX_GAMES" | tee round.log || true
             { echo "round $round:"; grep -E "^(fb|bb):|^done:|STOPPED|Traceback|Error" round.log; } >> status.txt || true
             publish "Player stats update ($SPORT, round $round)" || publish "Player stats update ($SPORT, round $round)" || true
             grep -q " 0 to fetch" round.log && break

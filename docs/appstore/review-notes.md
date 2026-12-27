@@ -14,7 +14,7 @@ Paste into App Store Connect > App Review Information. Put the demo login only t
 >
 > **Turn the phone for two games.** Varsity Bowl and Hoops Battle are played sideways. The rest of the app is upright.
 >
-> **User content (1.2).** Every chat message has Report and Block buttons, and so does a player's profile. Leagues and gift notes can be reported too. Names, chat and notes go through a word filter. A new profile photo is hidden until we approve it. Reports go to our admins, and we act within 24 hours. Contact: varsityfantasysupport@gmail.com.
+> **User content (1.2).** Every chat message has Report and Block buttons, and so does a player's profile. Leagues and gift notes can be reported too. Names, chat and notes go through a word filter. A new profile photo is hidden until it passes a check. Our server checks it automatically, and one of our admins decides on any photo the check does not pass. Reports go to our admins, and we act within 24 hours. Contact: varsityfantasysupport@gmail.com.
 >
 > **Delete an account (5.1.1(v)).** Settings > Delete my account.
 >

@@ -1,0 +1,58 @@
+# The nightly Country run (owner Dec 26: "there should be no more individual state or city runs, it should be a collective country run").
+# Every state, California included, the same way, on GitHub's computers (nothing on the owner's computer):
+#   1. scores:  state_scores.yml for every state: final scores, moved dates and new games from the team pages of every team that played
+#   2. players: players.yml, basketball then football: rosters and box scores for every section in every state (--all-states)
+#   3. San Diego basketball app: its schedule, scores and box scores from that same data (tools/sync_bb_box.py write)
+# Rebuild overalls (overalls.yml) and the upload to Supabase Storage (state_scores.yml) start by themselves when this run ends.
+# The old per-region schedules (Collect section data for California, State scores, Collect section players) are off; each workflow can
+# still be run by hand from the Actions tab, and crawl_state.py is only needed to add a state that has never been crawled.
+name: Country run
+on:
+  schedule:
+    - cron: '17 8 * * 0,2-6'   # after midnight Pacific, once late games are in: scores for the last 5 days
+    - cron: '17 8 * * 1'       # Mondays the last 14 days, for scores coaches post late
+  workflow_dispatch:
+concurrency:
+  group: varsity-country
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  scores:
+    uses: ./.github/workflows/state_scores.yml
+    secrets: inherit
+  players_bb:
+    needs: scores
+    if: ${{ !cancelled() }}   # a MaxPreps refusal late in the scores step still leaves box scores worth reading
+    uses: ./.github/workflows/players.yml
+    with: {sport: bb, max_minutes: '240'}
+  sd_basketball:
+    needs: players_bb
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: San Diego basketball app from the country data
+        run: |
+          [ -f tools/sync_bb_games.py ] || { echo "sync_bb_games.py is not on main yet (Dec 25 fixes): nothing to do"; exit 0; }
+          git config user.name "varsity-collector"
+          git config user.email "actions@users.noreply.github.com"
+          python3 tools/sync_bb_box.py write
+          [ -z "$(git status --porcelain -- tools/data/bb_2627_games.txt tools/data/bb_2627_box.txt)" ] && echo "San Diego basketball already current" && exit 0
+          python3 tools/ovr/bump.py
+          python3 tools/make_basketball.py
+          python3 tools/preview/check_syntax.py
+          git add -A tools/data index.html app.html basketball.html bb-data.js claimidx.js sw.js docs
+          git commit -q -m "San Diego basketball: schedule, scores and box scores from the Country run"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main || { git rebase --abort 2>/dev/null; echo "pull hit a conflict"; exit 1; }; git push -q origin HEAD:main && exit 0; echo "push lost a race, retry $i"; sleep $((i * 15)); done; exit 1
+  players_fb:
+    needs: sd_basketball
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/players.yml
+    with: {sport: fb, max_minutes: '120'}

@@ -1,5 +1,5 @@
 {
-"built": "2026-12-26T23:19Z",
+"built": "2026-12-27T00:40Z",
 "sections": {
 "ak-alaska": {
 "cap99": 2,
@@ -152,7 +152,7 @@
 },
 "ar-little-rock-jonesboro": {
 "cap99": 15,
-"estimated": 2066,
+"estimated": 2065,
 "estimated_pct": 29.3,
 "guards": {},
 "max": 99,
@@ -417,12 +417,19 @@
 },
 "ct-connecticut": {
 "cap99": 15,
-"estimated": 1737,
+"estimated": 1736,
 "estimated_pct": 24.3,
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 65,
+"name": "Yoni Troque",
+"school": "North Branford",
+"to": 64
+}
+],
 "n99": 9,
 "new_players": 0,
 "non11_schools": [],
@@ -757,7 +764,7 @@
 },
 "ia-des-moines": {
 "cap99": 5,
-"estimated": 700,
+"estimated": 698,
 "estimated_pct": 28.2,
 "guards": {},
 "max": 99,
@@ -844,8 +851,8 @@
 },
 "id-idaho-falls-twin-falls": {
 "cap99": 4,
-"estimated": 648,
-"estimated_pct": 35.2,
+"estimated": 647,
+"estimated_pct": 35.1,
 "guards": {},
 "max": 99,
 "min": 45,
@@ -1014,26 +1021,57 @@
 "min": 45,
 "movers": [],
 "n99": 4,
-"new_players": 0,
+"new_players": 1,
 "non11_schools": [
 "Tri-State Crusaders",
 "Wabash"
 ],
 "pct95": 0.49,
-"players": 2430,
+"players": 2431,
 "unlabeled_non11": [],
 "week": 15
 },
 "in-indianapolis-evansville-terre-haute-lafayette": {
 "cap99": 33,
-"estimated": 2013,
-"estimated_pct": 12.6,
+"estimated": 2009,
+"estimated_pct": 12.5,
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 48,
+"name": "Chase Jones",
+"school": "Cathedral",
+"to": 49
+},
+{
+"from": 53,
+"name": "Daryell Williams Iii",
+"school": "Cathedral",
+"to": 54
+},
+{
+"from": 51,
+"name": "Bryson Weathers",
+"school": "Brownsburg",
+"to": 52
+},
+{
+"from": 83,
+"name": "Aden Schenck",
+"school": "Tri-West Hendricks",
+"to": 84
+},
+{
+"from": 98,
+"name": "Jagger Guidry",
+"school": "Indianapolis Bishop Chatard",
+"to": 99
+}
+],
 "n99": 21,
-"new_players": 0,
+"new_players": 2,
 "non11_schools": [
 "Dugger Union",
 "Greenwood Christian Academy",
@@ -1043,7 +1081,7 @@
 "Waldron"
 ],
 "pct95": 0.56,
-"players": 16008,
+"players": 16010,
 "unlabeled_non11": [],
 "week": 15
 },
@@ -1056,10 +1094,10 @@
 "min": 45,
 "movers": [],
 "n99": 4,
-"new_players": 0,
+"new_players": 1,
 "non11_schools": [],
 "pct95": 0.57,
-"players": 2617,
+"players": 2618,
 "unlabeled_non11": [],
 "week": 15
 },
@@ -1103,7 +1141,7 @@
 },
 "ks-wichita": {
 "cap99": 10,
-"estimated": 1117,
+"estimated": 1116,
 "estimated_pct": 24.6,
 "guards": {},
 "max": 99,
@@ -1192,8 +1230,8 @@
 },
 "ky-lexington": {
 "cap99": 7,
-"estimated": 972,
-"estimated_pct": 32.1,
+"estimated": 971,
+"estimated_pct": 32.0,
 "guards": {
 "games outside the season": 25
 },
@@ -1316,12 +1354,31 @@
 },
 "ma-boston": {
 "cap99": 16,
-"estimated": 1729,
+"estimated": 1728,
 "estimated_pct": 22.8,
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 57,
+"name": "Evan Paglia",
+"school": "Tewksbury Memorial",
+"to": 58
+},
+{
+"from": 57,
+"name": "Rylan Suzor",
+"school": "Tewksbury Memorial",
+"to": 58
+},
+{
+"from": 71,
+"name": "Grayson Ryder",
+"school": "Tewksbury Memorial",
+"to": 72
+}
+],
 "n99": 5,
 "new_players": 0,
 "non11_schools": [],
@@ -1364,21 +1421,52 @@
 },
 "md-washington-dc-metro-salisbury": {
 "cap99": 8,
-"estimated": 907,
-"estimated_pct": 22.9,
+"estimated": 880,
+"estimated_pct": 22.1,
 "guards": {
 "same name and school, joined": 1
 },
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 54,
+"name": "Landon Spencer",
+"school": "St. Charles",
+"to": 55
+},
+{
+"from": 55,
+"name": "Jaheim Bond",
+"school": "Quince Orchard",
+"to": 56
+},
+{
+"from": 53,
+"name": "Adrian Oquendo",
+"school": "St. Charles",
+"to": 52
+},
+{
+"from": 48,
+"name": "Logan Jones",
+"school": "Fort Hill",
+"to": 49
+},
+{
+"from": 62,
+"name": "Cole Mullinix",
+"school": "Linganore",
+"to": 63
+}
+],
 "n99": 6,
-"new_players": 0,
+"new_players": 14,
 "non11_schools": [
 "Maryland School for the Deaf"
 ],
 "pct95": 0.53,
-"players": 3963,
+"players": 3977,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -1407,14 +1495,14 @@
 },
 "me-portland-presque-isle": {
 "cap99": 3,
-"estimated": 261,
-"estimated_pct": 21.6,
+"estimated": 262,
+"estimated_pct": 21.7,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
 "n99": 1,
-"new_players": 0,
+"new_players": 2,
 "non11_schools": [
 "Boothbay",
 "Camden Hills",
@@ -1432,7 +1520,7 @@
 "Yarmouth"
 ],
 "pct95": 0.33,
-"players": 1207,
+"players": 1209,
 "unlabeled_non11": [],
 "week": 14
 },
@@ -1565,7 +1653,7 @@
 },
 "mn-minnesota": {
 "cap99": 18,
-"estimated": 2228,
+"estimated": 2227,
 "estimated_pct": 26.0,
 "guards": {
 "games outside the season": 20
@@ -1622,8 +1710,8 @@
 },
 "mo-kansas-city-st-joseph-ottumwa": {
 "cap99": 8,
-"estimated": 942,
-"estimated_pct": 25.4,
+"estimated": 941,
+"estimated_pct": 25.2,
 "guards": {
 "games outside the season": 793
 },
@@ -1631,7 +1719,7 @@
 "min": 45,
 "movers": [],
 "n99": 3,
-"new_players": 0,
+"new_players": 17,
 "non11_schools": [
 "Albany",
 "Bishop LeBlond",
@@ -1666,7 +1754,7 @@
 "Worth County/Northeast Nodaway"
 ],
 "pct95": 0.32,
-"players": 3713,
+"players": 3730,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -1720,7 +1808,7 @@
 "min": 45,
 "movers": [],
 "n99": 7,
-"new_players": 0,
+"new_players": 2,
 "non11_schools": [
 "Calhoun Academy",
 "Deer Creek",
@@ -1730,26 +1818,26 @@
 "Victory Christian"
 ],
 "pct95": 0.61,
-"players": 5421,
+"players": 5423,
 "unlabeled_non11": [],
 "week": 16
 },
 "ms-hattiesburg-biloxi": {
 "cap99": 7,
-"estimated": 770,
+"estimated": 772,
 "estimated_pct": 25.0,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
 "n99": 4,
-"new_players": 0,
+"new_players": 2,
 "non11_schools": [
 "Gulf Coast Elite Homeschool",
 "Pine Belt"
 ],
 "pct95": 0.55,
-"players": 3083,
+"players": 3085,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -1846,12 +1934,43 @@
 },
 "mt-missoula-butte-helena": {
 "cap99": 4,
-"estimated": 478,
-"estimated_pct": 28.2,
+"estimated": 477,
+"estimated_pct": 28.1,
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 59,
+"name": "Magnus Wisher",
+"school": "Glacier",
+"to": 60
+},
+{
+"from": 46,
+"name": "Augustus Hunter",
+"school": "Glacier",
+"to": 47
+},
+{
+"from": 48,
+"name": "Kacen Clayton",
+"school": "East Helena",
+"to": 49
+},
+{
+"from": 88,
+"name": "Parker Taylor",
+"school": "East Helena",
+"to": 87
+},
+{
+"from": 47,
+"name": "Christopher Bernheim",
+"school": "Glacier",
+"to": 46
+}
+],
 "n99": 3,
 "new_players": 0,
 "non11_schools": [
@@ -2186,9 +2305,40 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 53,
+"name": "Semaj Greer",
+"school": "Boys Town",
+"to": 52
+},
+{
+"from": 63,
+"name": "Connor Ternus",
+"school": "Skutt Catholic",
+"to": 62
+},
+{
+"from": 54,
+"name": "Nate Amededji",
+"school": "Omaha Westside",
+"to": 55
+},
+{
+"from": 72,
+"name": "Felix Cortez",
+"school": "Boys Town",
+"to": 71
+},
+{
+"from": 88,
+"name": "Ryan Carr",
+"school": "Skutt Catholic",
+"to": 89
+}
+],
 "n99": 6,
-"new_players": 0,
+"new_players": 1,
 "non11_schools": [
 "Archangels Catholic",
 "Bancroft-Rosalie",
@@ -2229,8 +2379,8 @@
 },
 "nh-new-hampshire": {
 "cap99": 3,
-"estimated": 289,
-"estimated_pct": 23.1,
+"estimated": 288,
+"estimated_pct": 23.0,
 "guards": {},
 "max": 99,
 "min": 45,
@@ -2245,14 +2395,21 @@
 },
 "nj-new-jersey": {
 "cap99": 26,
-"estimated": 2406,
-"estimated_pct": 18.8,
+"estimated": 2403,
+"estimated_pct": 18.7,
 "guards": {
 "games outside the season": 15
 },
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 56,
+"name": "Ya Quan Miles",
+"school": "Paramus Catholic",
+"to": 57
+}
+],
 "n99": 11,
 "new_players": 0,
 "non11_schools": [],
@@ -2859,19 +3016,33 @@
 },
 "or-eugene-medford-bend": {
 "cap99": 4,
-"estimated": 327,
-"estimated_pct": 19.7,
+"estimated": 326,
+"estimated_pct": 19.6,
 "guards": {
 "games outside the season": 223
 },
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 49,
+"name": "Jason Grafton",
+"school": "Cascade Christian",
+"to": 48
+},
+{
+"from": 62,
+"name": "Wyatt Hurley",
+"school": "Cascade Christian",
+"to": 61
+}
+],
 "n99": 2,
 "new_players": 0,
 "non11_schools": [
 "Days Creek",
 "Elkton",
+"Gilchrist",
 "Lost River",
 "Riddle",
 "St. Mary's",
@@ -2981,7 +3152,8 @@
 "n99": 5,
 "new_players": 0,
 "non11_schools": [
-"Coventry Christian"
+"Coventry Christian",
+"Girard College"
 ],
 "pct95": 0.33,
 "players": 5161,
@@ -3096,14 +3268,14 @@
 "min": 45,
 "movers": [],
 "n99": 4,
-"new_players": 0,
+"new_players": 1,
 "non11_schools": [
 "Andrew Jackson Academy",
 "Cathedral Academy",
 "Palmetto Christian Academy"
 ],
 "pct95": 0.51,
-"players": 2339,
+"players": 2340,
 "unlabeled_non11": [],
 "week": 16
 },
@@ -3535,7 +3707,26 @@
 "guards": {},
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 87,
+"name": "Kesean Selman",
+"school": "Mansfield Timberview",
+"to": 86
+},
+{
+"from": 55,
+"name": "Izaiah Cervantez",
+"school": "Gainesville",
+"to": 54
+},
+{
+"from": 54,
+"name": "Jante Daniel",
+"school": "Spring",
+"to": 55
+}
+],
 "n99": 19,
 "new_players": 0,
 "non11_schools": [
@@ -3635,16 +3826,41 @@
 },
 "tx-region-4": {
 "cap99": 28,
-"estimated": 4017,
-"estimated_pct": 29.4,
+"estimated": 4012,
+"estimated_pct": 29.3,
 "guards": {
 "same name and school, kept apart (both played the same day)": 2
 },
 "max": 99,
 "min": 45,
-"movers": [],
+"movers": [
+{
+"from": 61,
+"name": "Davy Angiano",
+"school": "Hanna",
+"to": 62
+},
+{
+"from": 54,
+"name": "Jayden Alderete",
+"school": "Jefferson",
+"to": 55
+},
+{
+"from": 64,
+"name": "Evan Rosales",
+"school": "Donna",
+"to": 63
+},
+{
+"from": 50,
+"name": "John Morgan",
+"school": "Jefferson",
+"to": 49
+}
+],
 "n99": 20,
-"new_players": 0,
+"new_players": 14,
 "non11_schools": [
 "Abbott",
 "Apple Springs",
@@ -3681,7 +3897,7 @@
 "Walnut Springs"
 ],
 "pct95": 0.61,
-"players": 13678,
+"players": 13692,
 "unlabeled_non11": [],
 "week": 18
 },
@@ -3801,19 +4017,19 @@
 "va-norfolk": {
 "cap99": 4,
 "estimated": 392,
-"estimated_pct": 21.5,
+"estimated_pct": 21.4,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
 "n99": 3,
-"new_players": 0,
+"new_players": 4,
 "non11_schools": [
 "Chincoteague",
 "Greenbrier Christian Academy"
 ],
 "pct95": 0.44,
-"players": 1826,
+"players": 1830,
 "unlabeled_non11": [],
 "week": 17
 },
@@ -3881,14 +4097,14 @@
 },
 "wa-seattle": {
 "cap99": 19,
-"estimated": 2069,
-"estimated_pct": 21.9,
+"estimated": 2067,
+"estimated_pct": 21.8,
 "guards": {},
 "max": 99,
 "min": 45,
 "movers": [],
 "n99": 12,
-"new_players": 0,
+"new_players": 1,
 "non11_schools": [
 "Bridgeport",
 "Chief Leschi",
@@ -3912,7 +4128,7 @@
 "White Pass"
 ],
 "pct95": 0.54,
-"players": 9460,
+"players": 9461,
 "unlabeled_non11": [
 "Manson"
 ],

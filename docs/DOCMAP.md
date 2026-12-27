@@ -37,10 +37,10 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 |---|---|
 | Accounts, sign-in and profiles (Nov 9, v357-v379) | `sed -n '3,10p' docs/NOTES.md` |
 | Basketball decisions already made (do not undo without asking) | `sed -n '11,25p' docs/NOTES.md` |
-| Data collection (what runs by itself) | `sed -n '26,33p' docs/NOTES.md` |
-| Scores and stats | `sed -n '34,39p' docs/NOTES.md` |
-| Getting MaxPreps data by hand (if needed) | `sed -n '40,43p' docs/NOTES.md` |
-| Marketing | `sed -n '44,47p' docs/NOTES.md` |
+| Data collection (what runs by itself) | `sed -n '26,32p' docs/NOTES.md` |
+| Scores and stats | `sed -n '33,38p' docs/NOTES.md` |
+| Getting MaxPreps data by hand (if needed) | `sed -n '39,42p' docs/NOTES.md` |
+| Marketing | `sed -n '43,46p' docs/NOTES.md` |
 
 ## Sections of docs/HANDOVER.md
 | Section | Read just this |
@@ -51,13 +51,13 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard (asked Dec 5, partly built) | `sed -n '25,30p' docs/HANDOVER.md` |
 
 ## History topic index (newest first, max 8 per topic)
-291 version notes. L = line in docs/HISTORY.md, A = line in docs/history/2026-12.md. Read one with `sed -n 'LINEp' FILE | cut -c1-600`. Not listed? `grep -rn 'keyword' docs/HISTORY.md docs/history/ | cut -c1-200 | tail`.
+293 version notes. L = line in docs/HISTORY.md, A = line in docs/history/2026-12.md. Read one with `sed -n 'LINEp' FILE | cut -c1-600`. Not listed? `grep -rn 'keyword' docs/HISTORY.md docs/history/ | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v1255 (L33), v1212 (L6), v1166 (A350), v1122 (A318), v1021 (A227), v924 (A80), v923 (A79), v911 (A53)
-- **Bowl run game:** v1264 (L39), v1205 (A376), v1166 (A350), v1110 (A308), v1028 (A233), v1017 (A223), v1006 (A212), v1004 (A210)
+- **Bowl run game:** v1292 (L55), v1264 (L39), v1205 (A376), v1166 (A350), v1110 (A308), v1028 (A233), v1017 (A223), v1006 (A212)
 - **Bowl pass game:** v1259 (L37), v1255 (L32), v1166 (A350), v1135 (A331), v1020 (A226), v1019 (A225), v1007 (A213), v992 (A198)
 - **Bowl defense AI:** v1212 (L6), v1189 (A360), v992 (A198), v924 (A80), v923 (A79)
-- **Bowl playbook/roster:** v1257 (L35), v1212 (L6), v1189 (A360), v1185 (A356), v1153 (A345), v1127 (A323), v1087 (A285), v1084 (A282)
+- **Bowl playbook/roster:** v1292 (L55), v1257 (L35), v1212 (L6), v1189 (A360), v1185 (A356), v1153 (A345), v1127 (A323), v1087 (A285)
 - **Bowl camera/HUD:** v1248 (L24), v1193 (A365), v1170 (A353), v1141 (A337), v1136 (A332), v1134 (A330), v1133 (A329), v1132 (A328)
 - **Cards & packs:** v1279 (L47), v1276 (L46), v1271 (L44), v1270 (L43), v1269 (L42), v1268 (L41), v1257 (L35), v1253 (L30)
 - **Locker/Shop/Me:** v1211 (L5), v1199 (A371), v1198 (A370), v1197 (A369), v1196 (A368), v1188 (A359), v1131 (A327), v1126 (A322)
@@ -67,8 +67,8 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Tokens/wagers/rewards:** v1249 (L25), v1219 (L10), v1211 (L5), v1198 (A370), v1184 (A355), v1139 (A335), v1098 (A296), v1090 (A288)
 - **Onboarding/sign-up:** v1257 (L35), v1250 (L26), v1169 (A352), v1152 (A344), v1151 (A343), v1140 (A336), v1138 (A334), v1137 (A333)
 - **Basketball:** v1264 (L39), v1259 (L37), v1252 (L29), v1227 (L12), v1217 (L9), v1214 (L8), v1205 (A376), v1170 (A353)
-- **Scores & box scores:** v1264 (L39), v1252 (L29), v1227 (L12), v1222 (L11), v1217 (L9), v1205 (A376), v1170 (A353), v1160 (A349)
-- **Schedules:** v992 (A198), v991 (A197), v990 (A196), v927 (A83), v918 (A73)
+- **Scores & box scores:** v1292 (L55), v1264 (L39), v1252 (L29), v1227 (L12), v1222 (L11), v1217 (L9), v1205 (A376), v1170 (A353)
+- **Schedules:** v1292 (L55), v992 (A198), v991 (A197), v990 (A196), v927 (A83), v918 (A73)
 - **Logos & schools:** v1282 (L50), v1276 (L46), v1250 (L26), v1214 (L8), v1193 (A365), v1191 (A363), v1186 (A357), v1185 (A356)
 - **Accounts/Supabase:** v1289 (L52), v1282 (L50), v1280 (L48), v1279 (L47), v1276 (L46), v1271 (L44), v1269 (L42), v1268 (L41)
 - **Notifications:** v1235 (L16), v1021 (A227)
@@ -76,7 +76,7 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Performance:** v1072 (A271), v1002 (A208), v1001 (A207), v997 (A203), v912 (A60)
 - **Service worker/PWA:** v1004 (A210), v1003 (A209), v979 (A162), v965 (A136), v947 (A107)
 
-Latest 10 notes: v1290 (L53), v1289 (L52), v1285 (L51), v1282 (L50), v1281 (L49), v1280 (L48), v1279 (L47), v1276 (L46), v1271 (L44), v1270 (L43)
+Latest 10 notes: v1292 (L55), v1291 (L54), v1290 (L53), v1289 (L52), v1285 (L51), v1282 (L50), v1281 (L49), v1280 (L48), v1279 (L47), v1276 (L46)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

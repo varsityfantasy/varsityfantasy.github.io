@@ -117,6 +117,9 @@ d = setup([dict(x) for x in G]); ix = os.path.join(d, 'index.json'); j = json.lo
 json.dump(j, open(ix, 'w')); [json.dump({'schools': [], 'games': []}, open(os.path.join(d, k + '.json'), 'w')) for k in ('los-angeles', 'ca-x')]
 check(sorted(S.load(d, set())) == [k for k in sorted(j['sections']) if os.path.exists(os.path.join(d, k + '.json'))], 'default states: every state')
 check(sorted(S.load(d, {'CA'})) == ['ca-x', 'los-angeles'], 'CA: the sections with no state, and any marked CA')
+json.dump({'section': 'los-angeles', 'schools': [school(1)], 'games': [game(95, '2026-12-20', 1, 2)]}, open(os.path.join(d, 'los-angeles.json'), 'w'))
+rc, g, f, out = go(d, Fake({turl(1): [row(95, '2026-12-20', 1, 2, 60, 50)]}), states=[])
+check(rc == 0 and '  CA: 1 of 1 filled' in out, 'a run over every state counts California too (Dec 26 run crashed here): %s' % out[-3:])
 
 # the re-run (owner Dec 26): older games that a school which normally posts has not posted yet are read again
 U = 'https://www.maxpreps.com/game/?c='

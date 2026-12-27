@@ -184,7 +184,7 @@ def run(a, fetcher=None, today=None, log=print):
             break
     if dirty and not a.dry_run:
         save(a.data, secs, dirty)
-    st = {sid: e.get('state') for sid, e in json.load(open(os.path.join(a.data, 'index.json'), encoding='utf-8'))['sections'].items() if isinstance(e, dict)}
+    st = {sid: e.get('state') or 'CA' for sid, e in json.load(open(os.path.join(a.data, 'index.json'), encoding='utf-8'))['sections'].items() if isinstance(e, dict)}
     for s in sorted({st[sid] for sid in secs}):   # of the games that were waiting: how many have a score now
         ids = {g['id']: g.get('hs') is not None for sid, d in secs.items() if st[sid] == s for g in d['games'] if g['id'] in games}
         log('  %s: %d of %d filled' % (s, sum(ids.values()), len(ids)))

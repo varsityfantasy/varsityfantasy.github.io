@@ -55,3 +55,5 @@
 - v1292: One nightly Country run for every state (owner Dec 26): scores, rosters and box scores for all 51, California included; old per-region schedules off
 
 - 2026-12-26 daily scores: no new scores found (none matched pending); added SD basketball box scores (sync_bb_box).
+
+- 2026-12-27 daily scores: no scores found (MaxPreps blocked, news search empty; 176 bb pending, 0 fb); added 1 SD basketball team-game of box scores (sync_bb_box).

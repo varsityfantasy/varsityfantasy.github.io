@@ -6324,19 +6324,52 @@ const WEB_HOME=IN_APP?'https://varsityfantasy.com/':location.origin+'/';
 const SITE_URL=IN_APP?WEB_HOME+(/basketball/.test(location.pathname)?'basketball.html':''):location.origin+location.pathname;
 let SB=null;
 /* Same doc/collection interface the app already uses, backed by one Postgres table of JSON documents.
-   Live updates come from Supabase Realtime, with a refresh every 20 seconds as a backstop. */
+   Live updates come from Supabase Realtime, with a refresh every 20 seconds as a backstop.
+   Launch (Dec 29, 100,000 people): Supabase hands back at most 1,000 rows per request, so collections are read in pages (the old single read
+   dropped everyone past the first 1,000). The big shared collections (DELTA) are read whole once, then only rows changed since (updated_at, set
+   by the server), all of them in one request per refresh; a whole re-read every ~30 minutes drops deleted rows. Realtime only carries the
+   collections that need it at once (LIVE: leagues, mock drafts, 1v1 matches, settings), so one person's save no longer makes every open app
+   download every profile again. */
 function supaDb(sb){
   const split=p=>{const a=p.split('/');return{c:a.slice(0,-1).join('/'),id:a[a.length-1]}};
   const fail=e=>Object.assign(new Error(e.message||'error'),{code:(e.code==='42501'||/row-level security|permission/i.test(e.message||''))?'invalid_argument':e.code});
   const meta={fromCache:false,hasPendingWrites:false};
   const mk=(id,d)=>({id,exists:d!=null,data:()=>d==null?undefined:JSON.parse(JSON.stringify(d)),metadata:meta});
   const ls=new Map();let ch=null;
-  const ping=c=>{const s=c!=null?ls.get(c):null;if(s)s.forEach(f=>f());else if(c==null)ls.forEach(s=>s.forEach(f=>f()))};
-  const ensure=()=>{if(ch)return;ch=sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},pl=>ping((pl.new&&pl.new.coll)||(pl.old&&pl.old.coll)||null)).subscribe()};
-  setInterval(()=>{if(!document.hidden)ping(null)},20000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping(null)});
+  const PAGE=1000,DELTA=/^(bb_)?(profiles|picks|games|verified|queue|lineups|mocks|rcm)$/,FULL_MS=30*60000,
+    LIVE=['groups','fgroups','mocks','rcm','config'].flatMap(c=>[c,'bb_'+c]),dc=new Map(),tms=s=>Date.parse(s)||0;
+  /* every row of collection c (with filters fl, changed since `since`), 1,000 at a time in id order */
+  async function rows(cs,fl,since){const out=[],many=cs.length>1;let last=null;for(;;){let q=sb.from('docs').select('coll,id,data,updated_at');q=many?q.in('coll',cs):q.eq('coll',cs[0]);
+    for(const [f,v] of fl)q=q.eq('data->>'+f,String(v));if(since)q=q.gte('updated_at',since);
+    /* one collection: next page after the last id; several (ids repeat across them): by position */
+    q=many?q.order('id').order('coll').range(out.length,out.length+PAGE-1):(last!==null?q.gt('id',last):q).order('id').limit(PAGE);
+    const {data,error}=await q;if(error)throw fail(error);out.push(...data);if(data.length<PAGE)return out;last=data[data.length-1].id}}
+  /* merge changed rows into the copies; returns the collections that really changed */
+  const merge=rs=>{const hit=new Set();for(const x of rs){const e=dc.get(x.coll);if(!e)continue;const o=e.m.get(x.id);
+    if(!o||tms(x.updated_at)>tms(o.updated_at)||(tms(x.updated_at)===tms(o.updated_at)&&JSON.stringify(o.data)!==JSON.stringify(x.data))){e.m.set(x.id,x);hit.add(x.coll)}
+    if(tms(x.updated_at)>e.ts)e.ts=tms(x.updated_at)}return hit};
+  const since=ts=>ts?new Date(ts-120000).toISOString():null;   /* 2 minutes back: covers saves that were still finishing */
+  async function dget(c){let e=dc.get(c);const now=Date.now();
+    if(!e||now>=e.next){const r=await rows([c],[],null),m=new Map();let ts=0;for(const x of r){m.set(x.id,x);if(tms(x.updated_at)>ts)ts=tms(x.updated_at)}
+      e={m,ts,at:now,next:now+FULL_MS*(0.8+Math.random()*0.4)};dc.set(c,e)}
+    else if(now-e.at>1500){e.at=now;merge(await rows([c],[],since(e.ts)))}
+    return [...e.m.values()]}
+  /* one request for the changes in every big collection this app has open */
+  let syncing=false;
+  async function syncAll(){if(syncing)return;const cs=[...dc.keys()].filter(c=>ls.has(c));if(!cs.length)return;syncing=true;
+    try{const now=Date.now(),due=cs.filter(c=>now>=dc.get(c).next),inc=cs.filter(c=>now<dc.get(c).next);
+      due.forEach(c=>{dc.get(c).at=0;ping(c)});   /* whole re-read due: the watchers' next read does it */
+      /* changed since the newest save seen in any of them (the server's clock), so a quiet or empty collection doesn't pull old rows again */
+      if(!inc.length)return;const ts=Math.max(0,...[...dc.values()].map(e=>e.ts||0)),r=await rows(inc,[],since(ts));inc.forEach(c=>{dc.get(c).at=now});merge(r).forEach(c=>ping(c))}
+    catch(_){}finally{syncing=false}}
+  const ping=c=>{const s=c!=null?ls.get(c):null;if(s)s.forEach(f=>f());else if(c==null)ls.forEach((s,k)=>{if(!DELTA.test(k))s.forEach(f=>f())})};
+  const tick=()=>{ping(null);syncAll()};
+  const ensure=()=>{if(ch)return;ch=sb.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'coll=in.('+LIVE.join(',')+')'},pl=>{
+    const o=pl.old||{},c=(pl.new&&pl.new.coll)||o.coll||null;if(pl.eventType==='DELETE'&&c&&dc.has(c))dc.get(c).m.delete(o.id);ping(c)}).subscribe()};
+  setInterval(()=>{if(!document.hidden)tick()},20000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
   const watch=(c,fn)=>{ensure();let t=null;const deb=()=>{clearTimeout(t);t=setTimeout(fn,150)};if(!ls.has(c))ls.set(c,new Set());ls.get(c).add(deb);fn();return()=>ls.get(c).delete(deb)};
-  const after=c=>setTimeout(()=>ping(c),60);   /* show your own write at once, without waiting for Realtime */
+  const after=c=>setTimeout(()=>{const e=dc.get(c);if(e)e.at=0;ping(c)},60);   /* show your own write at once, without waiting for Realtime */
   /* owner Dec 12 (pack came back, daily tries spent with nothing on screen): a collection read that was in flight while one of your own writes to that
      collection was running can carry the old copy and would overwrite the change you just made (the 20 s backstop re-reads whole collections).
      Such reads are dropped; the write pings a fresh read when it ends (after), so the newest copy still arrives. */
@@ -6347,12 +6380,12 @@ function supaDb(sb){
     get:async()=>{const {data,error}=await sb.from('docs').select('data').eq('coll',c).eq('id',id).maybeSingle();if(error)throw fail(error);return mk(id,data?data.data:null)},
     set:d=>wrt(c,async()=>{const {error}=await sb.from('docs').upsert({coll:c,id,data:d,updated_at:new Date().toISOString()});if(error)throw fail(error)}),
     update:d=>wrt(c,async()=>{const {error}=await sb.rpc('merge_doc',{p_coll:c,p_id:id,p_patch:d});if(error)throw fail(error)}),
-    delete:()=>wrt(c,async()=>{const {error}=await sb.from('docs').delete().eq('coll',c).eq('id',id);if(error)throw fail(error)}),
+    delete:()=>wrt(c,async()=>{const {error}=await sb.from('docs').delete().eq('coll',c).eq('id',id);if(error)throw fail(error);const e=dc.get(c);if(e)e.m.delete(id)}),
     onSnapshot:(fn,onErr)=>watch(c,()=>{const v0=wver(c);doc(p).get().then(r=>{if(fresh(c,v0))fn(r)},e=>onErr&&onErr(e))}),
     collection:x=>col(p+'/'+x)}}
   function query(c,fl){return{
     where:(f,op,v)=>query(c,[...fl,[f,v]]),
-    get:async()=>{let q=sb.from('docs').select('id,data').eq('coll',c);for(const [f,v] of fl)q=q.eq('data->>'+f,String(v));const {data,error}=await q.limit(5000);if(error)throw fail(error);const docs=data.map(r=>mk(r.id,r.data));return{docs,size:docs.length,empty:!docs.length,metadata:meta}},
+    get:async()=>{const data=(!fl.length&&DELTA.test(c))?await dget(c):await rows([c],fl,null);const docs=data.map(r=>mk(r.id,r.data));return{docs,size:docs.length,empty:!docs.length,metadata:meta}},
     onSnapshot:(fn,onErr)=>watch(c,()=>{const v0=wver(c);query(c,fl).get().then(r=>{if(fresh(c,v0))fn(r)},e=>onErr&&onErr(e))})}}
   const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
   function col(c){return Object.assign({path:c,doc:id=>doc(c+'/'+(id||uid())),add:async d=>{const r=doc(c+'/'+uid());await r.set(d);return r}},query(c,[]))}

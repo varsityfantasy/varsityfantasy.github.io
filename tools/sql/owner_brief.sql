@@ -20,8 +20,8 @@ security definer
 set search_path = public, auth, pg_temp
 as $fn$
 declare
-  -- accounts left out of every number (the two admin accounts). Add the second admin's email here.
-  admin_emails text[] := array['zedbhornby@gmail.com'];
+  -- accounts left out of every number: every admin account (public.admin_accounts)
+  admin_emails text[] := array(select lower(u.email) from auth.users u join public.admin_accounts a on a.uid = u.id);
   tz   text := 'America/Los_Angeles';
   today date := (now() at time zone 'America/Los_Angeles')::date;
   yday date;

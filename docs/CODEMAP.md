@@ -183,7 +183,7 @@ _---------- league ----------_
 leagueRows, rowHTML, AV_SPOT, avMetal, AV_FB, AV_T, avCard, avCardBlob, leadersHTML, listHTML, pwShut, hotHTML, SX_DEF, _sx, sxData, sxFields, sxFmt, sxSpark, sxWho, sxLeaders, sxPG, sxForm, sxBest, sxTeams, statsHTML, T2P, t2ic, t2Bar, t2AreaNm, t2Pill, t2Sheet, t2Starters, t2Day, t2Ini, t2Game, t2Lk, t2T, t2SD, t2SB, t2Days, t2Leg, t2Sel, t2V, t2Lab, t2PC
 
 ## js/28-stats-tab-bowl-playoffs.js (42 KB)
-_every other section (MaxPreps season totals): same cards, from the section's players.json row_
+_Dec 25: pull counts aren't tracked yet, so no badge until window.T2FOUND exists (it read 0/N found on every card)_
 t2Ov, t2Pw, _t2R, t2Up, T2SAB, t2Found, t2Opp, t2Stk, t2CardH, t2Card, t2SbCard, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpener, vbMono, VBCUT, vbKey, vbCutPx, vbCutCls, vbCut, t2VsTeam, T2POS, t2Ovr, t2Bowl, t2Hoops, t2Feat, t2Star, t2Graph, t2NextDay, t2Who, t2Props, t2Minis, viewLeague, cmpSearch, cmpResHTML, compareHTML, standingsOf, LG_PO, PO_WHEN, poSize, tbSize, PO_SPEC, poOn, lgPlIn, lgReady, _poC, poBuild, lgPairs, poGameOf, poHTML
 
 ## js/29-league-budget-matchups.js (39 KB)

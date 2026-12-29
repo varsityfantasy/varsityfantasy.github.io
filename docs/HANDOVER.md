@@ -9,6 +9,11 @@ Read `CLAUDE.md` first. This file holds only what is open or decided but not bui
 - App Store: resubmission after the 4.3(a) rejection. Steps in `native/APP_STORE_STEPS.md`, texts in `docs/appstore/`.
 - Crawl of the remaining states: `tools/sections/run_states.sh`, runs in its own time and pulls often.
 
+## Before the redesign (`redesign-real-app`) goes live (owner, Dec 29: everything shipped now must carry over to the new look)
+- v1300 (launch fixes) changed the data layer in `js/03-auth-setup.js` (`supaDb`: reads in pages of 1,000, then only rows changed since, Realtime only for leagues, mocks, 1v1 and settings) and needs `tools/sql/launch_scale.sql` (already applied to the database). Without it, everyone past the first 1,000 accounts disappears from the app.
+- It also carries fixes 1 to 7 (Dec 25 audit: SD basketball schedule from `tools/sync_bb_games.py`, trophy badge, stamp week, Locker 'Cosmetics collected', same-position heading, total TD, 2026 season, pack reveal scroll) and the data-job retries.
+- So: `git fetch origin && git rebase origin/main` (or merge) on `redesign-real-app` before shipping, keep main's `supaDb` unless the redesign changed it on purpose, then rebuild `index.html` and `basketball.html` (never take either side of those two by hand). Check: `grep -c "coll=in.(" index.html basketball.html` must print 1 for each. Apply the same to the demo folder `~/varsity-prototype`.
+
 ## Loose ends
 - Bowl: onside, squib and out-of-bounds kicks and the end-of-play timing of kickoffs were never checked on screen.
 - Games without a loaded kickoff time count as 7pm Pacific (`KICK` in js/03).

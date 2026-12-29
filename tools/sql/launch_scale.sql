@@ -12,8 +12,7 @@ begin
   return new;
 end $$;
 revoke all on function public.docs_touch() from public, anon, authenticated;
-drop trigger if exists z_docs_touch on public.docs;
-create trigger z_docs_touch before insert or update on public.docs for each row execute function public.docs_touch();
+create or replace trigger z_docs_touch before insert or update on public.docs for each row execute function public.docs_touch();
 
 create index if not exists docs_coll_updated on public.docs (coll, updated_at);
 

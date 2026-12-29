@@ -29,6 +29,7 @@ Fantasy app (website + iPhone app) for high school sports: San Diego first, sect
 - The redesign lives in the demo (branch `redesign-real-app`, folder `~/varsity-prototype`) until the owner says to go live. Live since v1276: walkouts, pack screen, special cards in the Bowl, profile jerseys, props and pop-up. The recolor, smooth Bowl, stitched logo and letterman jacket stay in the demo.
 - Letterman jacket: top of the Me tab; patches are earned, never bought with tokens.
 - The Bowl is never submitted as a separate app.
+- Before the redesign goes live, it must carry every fix shipped on main since it branched (owner, Dec 29): see `docs/HANDOVER.md`, "Before the redesign".
 
 ## Rules to keep (owner decisions)
 - The repo is public: no demo logins, personal emails or private details of students or the owner in any file.

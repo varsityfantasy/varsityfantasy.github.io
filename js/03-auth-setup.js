@@ -278,7 +278,7 @@ document.addEventListener('submit',async e=>{
       /* no email step: sign straight in with the password they just chose */
       const r=await SB.auth.signInWithPassword({email,password:pw});
       if(!r.error){location.reload();return}
-      AUTH.msg='Your account is made. Email confirmation is still switched on in Supabase, so open the link we emailed you, then log in here.';AUTH.mode='in'}
+      AUTH.msg='Your account is made. Open the link we just emailed you, then log in here.';AUTH.mode='in'}
     else{const {error}=await SB.auth.signInWithPassword({email,password:pw});if(error)throw error;location.reload();return}
   }catch(err){const m=(err&&err.message)||'';AUTH.err=/invalid login/i.test(m)?'That email and password don’t match.':/not confirmed/i.test(m)?'Confirm your email first. Check your inbox for the link.':/already registered/i.test(m)?'That email already has an account. Log in instead.':/password/i.test(m)&&/6/.test(m)?'Use at least 6 characters for your password.':m||'Something went wrong. Try again.'}
   AUTH.busy=false;openAuth();if($('#au-email'))$('#au-email').value=email;

@@ -7,11 +7,11 @@ async function safeLoad(){
   if(!safeOn()||SAFE.uid===ME.uid)return;SAFE.uid=ME.uid;SAFE.queue=SAFE.reports=SAFE.res=null;
   const [b,q]=await Promise.all([SB.from('user_blocks').select('blocked').eq('blocker',ME.uid),SB.from('photo_queue').select('uid').eq('uid',ME.uid)]);
   if(b.error||q.error){SAFE.uid='';return}
-  SAFE.blocked=new Set(b.data.map(r=>r.blocked));SAFE.pending=q.data.length>0;if(SAFE.blocked.size||SAFE.pending)render(true);safePhoto()}
+  SAFE.blocked=new Set((b.data||[]).map(r=>r.blocked));SAFE.pending=(q.data||[]).length>0;if(SAFE.blocked.size||SAFE.pending)render(true);safePhoto()}
 /* the admin's answer on your photo: a note in the bell (the phone alert comes from photo_review on the server) */
 async function safePhoto(){if(!safeOn())return;const u=ME.uid;SAFE.chkAt=NOW();
   const [r,q]=await Promise.all([SB.from('photo_results').select('ok,chk,at').eq('uid',u),SB.from('photo_queue').select('uid').eq('uid',u)]);
-  if(r.error||q.error||u!==ME.uid)return;const x=r.data[0]||null,w=q.data.length>0;
+  if(r.error||q.error||u!==ME.uid)return;const x=(r.data||[])[0]||null,w=(q.data||[]).length>0;
   if(w===SAFE.pending&&(x&&x.at)===(SAFE.res&&SAFE.res.at))return;SAFE.res=x;SAFE.pending=w;render(true)}
 /* sent a photo and came back to the app: look for the answer (at most once a minute) */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SAFE.pending&&NOW()-SAFE.chkAt>6e4)safePhoto().catch(()=>{})});

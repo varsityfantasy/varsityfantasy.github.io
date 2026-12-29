@@ -14,6 +14,10 @@ Read `CLAUDE.md` first. This file holds only what is open or decided but not bui
 - It also carries fixes 1 to 7 (Dec 25 audit: SD basketball schedule from `tools/sync_bb_games.py`, trophy badge, stamp week, Locker 'Cosmetics collected', same-position heading, total TD, 2026 season, pack reveal scroll) and the data-job retries.
 - So: `git fetch origin && git rebase origin/main` (or merge) on `redesign-real-app` before shipping, keep main's `supaDb` unless the redesign changed it on purpose, then rebuild `index.html` and `basketball.html` (never take either side of those two by hand). Check: `grep -c "coll=in.(" index.html basketball.html` must print 1 for each. Apply the same to the demo folder `~/varsity-prototype`.
 
+## Waiting on the owner's yes (branch `claude/final-sweep`, Dec 29)
+- Not live. `tools/sql/final_sweep.sql` (account wipe for admin removal, waiver alert word filter, Portal auctions settle every 5 min, push_lease, small cleanups), edge functions push-send (chunked reads, 20 sends at a time, one run at a time, quiet-hour holds moved back) and push-scan (reads every row in pages), plus small app fixes (sign-up note, safety check, privacy page wording, dead cupGo handlers).
+- Order to go live: SQL first, then deploy push-send and push-scan, then merge the branch and ship. The redesign must carry these too (see the section above).
+
 ## Loose ends
 - Bowl: onside, squib and out-of-bounds kicks and the end-of-play timing of kickoffs were never checked on screen.
 - Games without a loaded kickoff time count as 7pm Pacific (`KICK` in js/03).

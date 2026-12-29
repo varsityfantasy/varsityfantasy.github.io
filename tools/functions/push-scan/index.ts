@@ -36,6 +36,17 @@ function grab(text: string, start: string, endTok: string) {
   return JSON.parse(text.slice(i + start.length, j).trim().replace(/;$/, ""));
 }
 
+// v1304 (launch): the database answers at most 1,000 rows per request, so every list is read in pages
+// deno-lint-ignore no-explicit-any
+async function every(q: () => any): Promise<any[]> {
+  const all: unknown[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await q().range(from, from + 999);
+    if (error) throw error;
+    all.push(...(data ?? []));
+    if (!data || data.length < 1000) return all;
+  }
+}
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return out({ r: "error" }, 405);
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -44,13 +55,13 @@ Deno.serve(async (req: Request) => {
   let dry = false; try { dry = !!(await req.json()).dry; } catch (_) { /* empty */ }
 
   const now = Date.now(), today = ptDay(now), iso = (ms: number) => new Date(ms).toISOString();
-  const subs = (await sb.from("push_subs").select("uid,sport,school")).data ?? [];
+  const subs = await every(() => sb.from("push_subs").select("uid,sport,school").order("endpoint"));
   const bySchool: Record<string, Set<string>> = {}; // sport|school -> uids
   for (const s of subs) if (s.school) (bySchool[s.sport + "|" + s.school] ??= new Set()).add(s.uid);
   const hasSub = new Set(subs.map((s) => s.sport + "|" + s.uid));
   const rows: Row[] = [], seenNew: { key: string; v: string | null }[] = [];
   const seen = new Map<string, string | null>();
-  for (const r of (await sb.from("push_scan_seen").select("key,v")).data ?? []) seen.set(r.key, r.v);
+  for (const r of await every(() => sb.from("push_scan_seen").select("key,v").order("key"))) seen.set(r.key, r.v);
   const q = (uid: string, sport: string, key: string, cat: string, title: string, body: string, after: number, exp: number) =>
     rows.push({ uid, sport, key, cat, title: title.slice(0, 60), body: body.slice(0, 180), url: sport === "bb" ? "basketball.html" : "", send_after: iso(after), expires_at: iso(exp) });
 
@@ -85,7 +96,7 @@ Deno.serve(async (req: Request) => {
       const win = g.hs! > g.as! ? g.h : g.as! > g.hs! ? g.a : "";
       for (const me of [g.h, g.a]) for (const u of fans(me))
         q(u, sport, "fs|" + gid(g), "school", `${me} ${win === me ? "wins" : win ? "falls" : "ties"} ${Math.max(g.hs!, g.as!)}-${Math.min(g.hs!, g.as!)}`, `Final vs ${me === g.h ? g.a : g.h}.`, now, now + 2 * 864e5);
-      if (!bets) bets = ((await sb.from("docs").select("id,bets:data->bets").eq("coll", sport === "bb" ? "bb_picks" : "picks").not("data->bets", "is", null)).data ?? []) as { id: string; bets: Record<string, { s?: string }> }[];
+      if (!bets) bets = (await every(() => sb.from("docs").select("id,bets:data->bets").eq("coll", sport === "bb" ? "bb_picks" : "picks").not("data->bets", "is", null).order("id"))) as { id: string; bets: Record<string, { s?: string }> }[];
       for (const d of bets) {
         const r = { id: d.id, b: (d.bets || {})[gid(g)] };
         if (!r.b || !hasSub.has(sport + "|" + r.id)) continue;
@@ -117,7 +128,7 @@ Deno.serve(async (req: Request) => {
         const rankOf: Record<string, number> = {};
         for (const pos of new Set(players.map((p) => p.p))) tot.filter((x) => x.p.p === pos && x.v > 0).sort((a, b) => b.v - a.v).forEach((x, i) => (rankOf[x.p.id] = i + 1));
         const idx = new Map(players.map((p) => [norm(p.n) + "|" + norm(p.s), p]));
-        const prof = (await sb.from("docs").select("id,data").eq("coll", "profiles").eq("data->>role", "player")).data ?? [];
+        const prof = await every(() => sb.from("docs").select("id,data").eq("coll", "profiles").eq("data->>role", "player").order("id"));
         for (const pr of prof as { id: string; data: { name?: string; school?: string; sport?: string } }[]) {
           if (!hasSub.has("bb|" + pr.id)) continue;
           const p = idx.get(norm(pr.data.name ?? "") + "|" + norm(pr.data.school ?? "")); if (!p || !rankOf[p.id]) continue;

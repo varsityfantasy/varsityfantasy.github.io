@@ -13,21 +13,24 @@ export function inQuiet(sub, ms) {
 export const catOn = (sub, c) => (sub.cats || {})[c] !== false;
 
 /* rows: push_queue rows that are due (send_after <= now); subs: push_subs rows of those people; sent: Set('endpoint|key')
-   returns { send: [{ sub, row }], done: [row ids to delete] }. A row stays queued while one of its phones is in quiet hours
-   (or over the 3-per-run cap) and is dropped once it expires, so a stale "you're on the clock" never arrives late. */
+   returns { send: [{ sub, row }], done: [row ids to delete], quiet: [row ids held only by quiet hours] }. A row stays queued while one
+   of its phones is in quiet hours (or over the 3-per-run cap) and is dropped once it expires, so a stale "you're on the clock" never
+   arrives late. index.ts moves the quiet ones back a few minutes, so a night of held alerts never blocks the draft alerts behind them. */
 export function pick(rows, subs, sent, now) {
-  const send = [], done = [], per = {};
+  const send = [], done = [], quiet = [], per = {};
   const by = {}; for (const s of subs) (by[s.uid + '|' + s.sport] = by[s.uid + '|' + s.sport] || []).push(s);
   for (const r of [...rows].sort((a, b) => Date.parse(a.send_after) - Date.parse(b.send_after))) {
     if (Date.parse(r.expires_at) <= now) { done.push(r.id); continue; }
-    let wait = false;
+    let wait = false, capped = false;
     for (const s of by[r.uid + '|' + r.sport] || []) {
       if (!catOn(s, r.cat) || sent.has(s.endpoint + '|' + r.key)) continue;
-      if ((r.cat !== 'clock' && inQuiet(s, now)) || (per[s.endpoint] || 0) >= 3) { wait = true; continue; }   /* draft alerts (on the clock) ignore quiet hours: a night draft would be useless otherwise */
+      if (r.cat !== 'clock' && inQuiet(s, now)) { wait = true; continue; }   /* draft alerts (on the clock) ignore quiet hours: a night draft would be useless otherwise */
+      if ((per[s.endpoint] || 0) >= 3) { wait = capped = true; continue; }
       per[s.endpoint] = (per[s.endpoint] || 0) + 1;
       send.push({ sub: s, row: r });
     }
     if (!wait) done.push(r.id);
+    else if (!capped) quiet.push(r.id);
   }
-  return { send, done };
+  return { send, done, quiet };
 }

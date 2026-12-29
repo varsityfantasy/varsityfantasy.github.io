@@ -117,8 +117,29 @@ d = setup([dict(x) for x in G]); ix = os.path.join(d, 'index.json'); j = json.lo
 json.dump(j, open(ix, 'w')); [json.dump({'schools': [], 'games': []}, open(os.path.join(d, k + '.json'), 'w')) for k in ('los-angeles', 'ca-x')]
 check(sorted(S.load(d, set())) == [k for k in sorted(j['sections']) if os.path.exists(os.path.join(d, k + '.json'))], 'default states: every state')
 check(sorted(S.load(d, {'CA'})) == ['ca-x', 'los-angeles'], 'CA: the sections with no state, and any marked CA')
+json.dump({'section': 'los-angeles', 'schools': [school(1)], 'games': [game(95, '2026-12-20', 1, 2)]}, open(os.path.join(d, 'los-angeles.json'), 'w'))
+rc, g, f, out = go(d, Fake({turl(1): [row(95, '2026-12-20', 1, 2, 60, 50)]}), states=[])
+check(rc == 0 and '  CA: 1 of 1 filled' in out, 'a run over every state counts California too (Dec 26 run crashed here): %s' % out[-3:])
 
-# dry run, refusal
+# the re-run (owner Dec 26): older games that a school which normally posts has not posted yet are read again
+U = 'https://www.maxpreps.com/game/?c='
+hist = [game(200 + n, '2026-11-%02d' % (10 + n), 1, 2, hs=50, **{'as': 40, 'url': U + uid(200 + n)}) for n in range(5)]   # Team 1 always posts
+quiet = [game(300 + n, '2026-11-%02d' % (10 + n), 3, 4) for n in range(5)]   # Teams 3 and 4 never post
+miss = game(400, '2026-12-01', 1, 3)                                         # 21 days old, no score: Team 1 normally posts
+nolink = game(401, '2026-12-02', 2, 1, hs=60, **{'as': 55})                  # scored, no box-score link yet
+never = game(402, '2026-12-03', 3, 4)                                        # neither school ever posts
+L = S.late({'tx-a': {'games': hist + quiet + [miss, nolink, never]}}, '2026-11-22', '2026-12-22')
+check(set(L) == {miss['id'], nolink['id']}, 're-run picks the games of schools that normally post: %s' % sorted(L))
+d = setup([dict(x) for x in hist + quiet + [miss, nolink, never]])
+fx = {turl(1): [row(400, '2026-12-01', 1, 3, 70, 65), row(401, '2026-12-02', 2, 1, 60, 55)]}
+rc, g, f, out = go(d, Fake(fx), days=5, late_days=30, late_pages=10)
+check(g[miss['id']]['hs'] == 70 and g[nolink['id']].get('url') == U + uid(401), 'the re-run fills the late score and the late box-score link: %s' % out[-2:])
+check(any('re-run: 2 older games' in m for m in out) and '1 box-score links' in out[-1], 're-run is logged: %s' % out[-1])
+rc, g, f, out = go(setup([dict(x) for x in hist + quiet + [miss, nolink, never]]), Fake(fx), days=5, late_days=30, late_pages=0)
+check(g[miss['id']].get('hs') is None, 'late_pages 0 turns the re-run off')
+d = setup([dict(x) for x in hist + [nolink]], source='varsity-crawler'); rc, g, f, out = go(d, Fake(fx), days=5, late_days=30, late_pages=10)
+check(g[nolink['id']].get('url') == U + uid(401) and g[nolink['id']]['hs'] == 60, 'a crawl_state.py section takes a late link and keeps its score')
+
 d = setup([dict(x) for x in G]); rc, g, f, out = go(d, Fake({turl(1): one}), dry_run=True)
 check(rc == 0 and f['synced'] == 'old' and g[gid(10)].get('hs') is None, 'dry run saves nothing')
 d = setup([dict(x) for x in G]); rc, g, f, out = go(d, Fake({turl(1): one}, block_at=1))

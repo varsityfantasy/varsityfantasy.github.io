@@ -74,7 +74,7 @@ $, esc, cfgOn, f1, fmtK, DISP_NM, fadeCue, schCode, wkRes, wkTag, hash, LOGO_ALI
 _every player in the country: San Diego plus each section loaded so far_
 secMapHTML, stWhole, stWholeHTML, secList, stSecDD, _apl, allPl, allLoading, _nmFT, nmSchoolOpts, _nmSch, rng, pois, RAW, gen, isFakeName, MP, txAdd, tmXsd, secTx, GRL, _gk, _gm, classOf, T10S, isT10, potwLim, POTW_C, weekTop, potwRank, isPOTW, POTWT, AV_POS, _avC, avIds, avReady, avLoad, avBest, avCalc, avNat, avSecList, avSec, avKind, AVT, CHRING, T10b, T10, T10W, gYr, gtag, MPDW, MPW, PO_FROM, WKL, mpP, OFFK, _z0, keepOnly, offGuess, defGuess, mpSplit, mpTwoWay, SECP, SEC_W1, wkOf, secBuild, secBuildTot, secPl, _srT, secTot, secLoad, AL_TILES, areaLoad
 
-## js/03-auth-setup.js (44 KB)
+## js/03-auth-setup.js (47 KB)
 secState, secByKey, secT10, secPOTW, vsec, vpl, secFind, secRank, sbSecNow, sampleP, memDb, _tdC, TODAY, _npC, NOWPT, KICK, tipped, started, NEEDS_SERVER, SB_URL, IN_APP, NOBET, WEB_HOME, SITE_URL, SB, supaDb, AUTH, authHTML, libRetry, openAuth, admWarm, admTO, admFn, admReady, admMsg, NM, REAUTH_AT, obDone, mustSetup, NM_SP, nmPosOpts, nmBtn, nmReady, nmSync, nameHTML, nmKeep, openName, photoCrop, nmPhoto, phView, phNeed, phCard, phMaybe, phClose, phSave
 
 ## js/04-landing-tutorial-state.js (35 KB)
@@ -183,7 +183,7 @@ _---------- league ----------_
 leagueRows, rowHTML, AV_SPOT, avMetal, AV_FB, AV_T, avCard, avCardBlob, leadersHTML, listHTML, pwShut, hotHTML, SX_DEF, _sx, sxData, sxFields, sxFmt, sxSpark, sxWho, sxLeaders, sxPG, sxForm, sxBest, sxTeams, statsHTML, T2P, t2ic, t2Bar, t2AreaNm, t2Pill, t2Sheet, t2Starters, t2Day, t2Ini, t2Game, t2Lk, t2T, t2SD, t2SB, t2Days, t2Leg, t2Sel, t2V, t2Lab, t2PC
 
 ## js/28-stats-tab-bowl-playoffs.js (42 KB)
-_every other section (MaxPreps season totals): same cards, from the section's players.json row_
+_Dec 25: pull counts aren't tracked yet, so no badge until window.T2FOUND exists (it read 0/N found on every card)_
 t2Ov, t2Pw, _t2R, t2Up, T2SAB, t2Found, t2Opp, t2Stk, t2CardH, t2Card, t2SbCard, t2Hero, t2Row, t2Sort, t2CBar, vbSeason, vbOpener, vbMono, VBCUT, vbKey, vbCutPx, vbCutCls, vbCut, t2VsTeam, T2POS, t2Ovr, t2Bowl, t2Hoops, t2Feat, t2Star, t2Graph, t2NextDay, t2Who, t2Props, t2Minis, viewLeague, cmpSearch, cmpResHTML, compareHTML, standingsOf, LG_PO, PO_WHEN, poSize, tbSize, PO_SPEC, poOn, lgPlIn, lgReady, _poC, poBuild, lgPairs, poGameOf, poHTML
 
 ## js/29-league-budget-matchups.js (39 KB)

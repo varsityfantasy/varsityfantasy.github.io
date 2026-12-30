@@ -137,8 +137,8 @@ function bannerHTML(){
 /* header ticker: the season's top stat lines, scrolling through the middle of the field */
 let _tickRev=-1;
 function tickLine(p,a,pg){const x=a.s||{},n=v=>pg?(Math.round((v||0)/(a.n||1)*10)/10).toLocaleString():Math.round(v||0).toLocaleString(),pos=p.pos;
-  if(pos==='QB')return `${n(x.passYd)} pass yds · ${n((x.passTD||0)+(x.rushTD||0))} TD`;
-  if(pos==='RB')return `${n(x.rushYd)} rush yds · ${n((x.rushTD||0)+(x.recTD||0))} TD`;
+  if(pos==='QB')return `${n(x.passYd)} pass yds · ${n((x.passTD||0)+(x.rushTD||0))} total TD`;
+  if(pos==='RB')return `${n(x.rushYd)} rush yds · ${n((x.rushTD||0)+(x.recTD||0))} total TD`;
   if(pos==='WR'||pos==='TE')return `${n(x.rec)} rec · ${n(x.recYd)} yds · ${n(x.recTD)} TD`;
   if(pos==='K')return `${n(x.fgm)} FG · ${n(x.xpm)} XP`;
   return `${n(x.tkl)} tkl · ${n(x.sack)} sacks${x.dInt?' · '+n(x.dInt)+' INT':''}`}

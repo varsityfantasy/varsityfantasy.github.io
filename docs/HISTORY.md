@@ -53,4 +53,9 @@
 - v1290: Admin dashboard Photo log tab: every photo with its result (auto-approved, flagged, admin approved, admin rejected)
 - v1291: Photo check approves only photos in a football uniform (helmet in view); everything else waits for an admin
 - v1292: One nightly Country run for every state (owner Dec 26): scores, rosters and box scores for all 51, California included; old per-region schedules off
-- v1295: iPhone alerts on in the App Store app (APP_PUSH=true), iPhone build 8; privacy page explains the automatic photo check and the 14-day photo log; tools/sql/photo_log_delete.sql clears a deleted account's photos from that log
+
+- 2026-12-26 daily scores: no new scores found (none matched pending); added SD basketball box scores (sync_bb_box).
+
+- 2026-12-27 daily scores: no scores found (MaxPreps blocked, news search empty; 176 bb pending, 0 fb); added 1 SD basketball team-game of box scores (sync_bb_box).
+- v1300: Launch fixes: every account loads (pages of 1,000), refresh downloads only what changed, Realtime only for leagues/mocks/1v1/settings; fixes 1 to 7 from the Dec 25 audit; data jobs retry their push; Country run count fix and late-posting re-run
+- v1304: iPhone alerts on in the App Store app (APP_PUSH=true), iPhone build 8; privacy page explains the automatic photo check and the 14-day photo log; tools/sql/photo_log_delete.sql clears a deleted account's photos from that log

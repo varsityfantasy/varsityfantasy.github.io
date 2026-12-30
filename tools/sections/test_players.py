@@ -107,4 +107,15 @@ check(json.load(open(os.path.join(out, 'one.fb.json')))['players']['q1']['g'] ==
 # crawl_state.py's states: left out unless every state is asked for (--all-states, the nightly Country run)
 c = dict(json.load(open(os.path.join(d, 'two.json'))), source='varsity-crawler'); json.dump(c, open(os.path.join(d, 'two.json'), 'w'))
 check(sorted(P.load_sections(d)) == ['one'] and sorted(P.load_sections(d, True)) == ['one', 'two'], 'crawler sections only with --all-states')
+# the re-run (owner Dec 26): a read game where a school that normally posts has no lines yet is read again until it is 30 days old
+import datetime as _dt
+T = _dt.date(2026, 12, 22)
+gs = {'g%d' % i: {'id': 'g%d' % i, 'date': '2026-11-%02d' % (10 + i), 'home_id': 'A', 'away_id': 'B'} for i in range(5)}
+gs['late'] = {'id': 'late', 'date': '2026-12-01', 'home_id': 'A', 'away_id': 'C'}     # 21 days old, A has no lines
+gs['old'] = {'id': 'old', 'date': '2026-11-01', 'home_id': 'A', 'away_id': 'C'}       # 51 days old: given up
+gs['new'] = {'id': 'new', 'date': '2026-12-20', 'home_id': 'A', 'away_id': 'C'}       # 2 days old: the normal retry covers it
+st = {'s': {'p1': {'i': 'A', 'gl': {'g%d' % i: [] for i in range(5)}}}}               # A posts; B and C never do
+P.recent = (lambda f: (lambda g: (T - _dt.date.fromisoformat(g['date'])).days <= P.RETRY_DAYS))(P.recent)
+check(P.late_rereads(gs, set(gs) - {'new'}, st, T) == ['late'], 're-run: only the game of a school that normally posts, inside 30 days')
+check(P.late_rereads(gs, {'late', 'g0', 'g1'}, st, T) == [], 're-run: not for a school with too few games read')
 print('ok: %d checks passed' % n)

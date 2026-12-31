@@ -1,10 +1,4 @@
-2026-12-31T19:22:09Z run 52998986508
-rosters bb: 22371 schools, 21419 with a team address (1838 from the page cache), 19553 to read
-rosters done: STOPPED: HTTP 403 from https://www.maxpreps.com/ct/hartford/capital-prep-classical-magnet-achievement-first-trailblazers/basketball/roster/. read 384, no player rows 244, not found 0; 414118 players on file, 284357 with a position, 385543 with a class
-  135 teams from their 25-26 roster (no current roster posted yet)
-  first empty page https://www.maxpreps.com/ak/point-hope/tikigaq-harpooners/basketball/roster/: 303097 chars, 0 <tr>, 0 careerid, near the first one: '<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="image" href="https://image.maxpreps.io/school-mascot/1/7/8/178a9e1d-a2a4-42f8-'
-round 1:
-bb: 753 games already in the published player files count as read
-bb: re-run: 695 games read again, a school that normally posts had no stats for them yet
-bb: 95371 played games, 48646 already counted, 46642 to fetch (101 have no box-score link)
-done: STOPPED: the first 40 box scores had no stats object (wrong page address or MaxPreps changed); last page: https://www.maxpreps.com/ar/basketball/game/bay-vs-cotter/10-22-2026/?c=e67515d2-e423-4ba1-9ce6-cbbc854b3477&tab=Stats. fetched 40, no stats on page 40, team not matched 0, not found 0
+2026-12-31T19:27:00Z run 52998986508
+rosters fb: 22371 schools, 15875 with a team address (1257 from the page cache), 2731 to read
+rosters done: STOPPED: the first 30 roster pages had no player rows (page format changed?). read 30, no player rows 30, not found 0; 1098168 players on file, 948909 with a position, 1059996 with a class
+  first empty page https://www.maxpreps.com/ak/wasilla/redington-huskies/football/roster/: 290558 chars, 0 <tr>, 0 careerid, near the first one: '<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="image" href="https://image.maxpreps.io/school-mascot/0/0/9/009b34b2-6bf1-433e-'

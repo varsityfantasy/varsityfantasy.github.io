@@ -58,3 +58,4 @@
 
 - 2026-12-27 daily scores: no scores found (MaxPreps blocked, news search empty; 176 bb pending, 0 fb); added 1 SD basketball team-game of box scores (sync_bb_box).
 - v1300: Launch fixes: every account loads (pages of 1,000), refresh downloads only what changed, Realtime only for leagues/mocks/1v1/settings; fixes 1 to 7 from the Dec 25 audit; data jobs retry their push; Country run count fix and late-posting re-run
+- v1308: Box scores and rosters: the format check counts only schools that post (no box scores were read Dec 26 to 30)

@@ -1,4 +1,9 @@
-2026-12-31T19:27:00Z run 52998986508
+2026-12-31T19:29:53Z run 52998986508
 rosters fb: 22371 schools, 15875 with a team address (1257 from the page cache), 2731 to read
 rosters done: STOPPED: the first 30 roster pages had no player rows (page format changed?). read 30, no player rows 30, not found 0; 1098168 players on file, 948909 with a position, 1059996 with a class
   first empty page https://www.maxpreps.com/ak/wasilla/redington-huskies/football/roster/: 290558 chars, 0 <tr>, 0 careerid, near the first one: '<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="image" href="https://image.maxpreps.io/school-mascot/0/0/9/009b34b2-6bf1-433e-'
+round 1:
+fb: 31 games already in the published player files count as read
+fb: re-run: 31 games read again, a school that normally posts had no stats for them yet
+fb: 83719 played games, 74334 already counted, 9340 to fetch (45 have no box-score link)
+done: STOPPED: the first 40 box scores had no stats object (wrong page address or MaxPreps changed); last page: https://www.maxpreps.com/mo/football/game/festus-vs-windsor-imperial/9-11-2026/?c=cbdb4fea-0e85-476b-b0cb-8c4d64857557&tab=Stats. fetched 40, no stats on page 40, team not matched 0, not found 0

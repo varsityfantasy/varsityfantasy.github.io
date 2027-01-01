@@ -140,12 +140,20 @@ check(f6.urls[0].endswith('?c=R1&tab=Stats'), 'a school that posts is read first
 check(len(f6.urls) == 46 and not any('STOPPED' in m for m in logs6), 'stat-less pages of schools that never post do not stop the run: %s' % logs6[-1:])
 check(len(json.load(open(os.path.join(out2, 'fb.done.json')))['games']) == 46, 'and they count as read')
 json.dump({'fmt': 2, 'games': []}, open(os.path.join(out2, 'fb.done.json'), 'w'))
-for x in quiet: x['home_id'], x['home'] = 'mp:A', 'Alpha'
+for x in quiet: x['home_id'], x['home'], x['date'] = 'mp:A', 'Alpha', (_dt.date.today() - _dt.timedelta(days=5)).isoformat()
 json.dump({'section': 'one', 'schools': [{'id': 'mp:A', 'name': 'Alpha'}], 'games': quiet}, open(os.path.join(d2, 'one.json'), 'w'))
 class F7(F6):
     def _open(s, u): s.urls.append(u); return '<html>no stats here</html>'
 logs7 = []
 P.run(types.SimpleNamespace(sport='fb', data=d2, out=out2, delay=0, max_games=0, max_minutes=0, workers=1), logs7.append, F7())
-check(any('STOPPED: the first 40 box scores of schools that post them' in m for m in logs7), 'a real format change still stops the run: %s' % logs7[-1:])
+check(any('STOPPED: the first 40 recent box scores of schools that post them' in m for m in logs7), 'a real format change still stops the run: %s' % logs7[-1:])
 check(json.load(open(os.path.join(out2, 'fb.done.json')))['games'] == [], 'and those games are read again next time')
+# a game read today that still waits for a team (recent, no stats) is not read again in the next round the same day
+P.recent = lambda g: True
+json.dump({'fmt': 2, 'games': []}, open(os.path.join(out2, 'fb.done.json'), 'w'))
+json.dump({'section': 'one', 'schools': [{'id': 'mp:A', 'name': 'Alpha'}], 'games': quiet[:3]}, open(os.path.join(d2, 'one.json'), 'w'))
+a8 = types.SimpleNamespace(sport='fb', data=d2, out=out2, delay=0, max_games=0, max_minutes=0, workers=1)
+f8, f9, logs9 = F7(), F7(), []
+P.run(a8, lambda m: None, f8); P.run(a8, logs9.append, f9)
+check(len(f8.urls) == 3 and f9.urls == [] and any('3 games already read today' in m for m in logs9), 'a retry waits until tomorrow: %s %s' % (f8.urls, logs9[:2]))
 print('ok: %d checks passed' % n)

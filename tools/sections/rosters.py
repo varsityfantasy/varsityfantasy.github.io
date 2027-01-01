@@ -260,11 +260,16 @@ def run(a, log=print, fetcher=None):
     today = datetime.date.today()
     old = lambda s: (today - datetime.date.fromisoformat(s)).days >= a.max_age_days
     todo = [t for t in teams if t[1] not in done or old(done[t[1]])]
+    # schools that have posted a roster before come first, and only their pages count for the format check below: since the Country run
+    # reads every state (Dec 26), the first teams in the list were often small schools that never post, which looked like a format change
+    posted = {v[3] for pl in store.values() for v in pl.values() if isinstance(v, (list, tuple)) and len(v) > 3}
+    todo.sort(key=lambda t: t[1] not in posted)
+    posted = posted or {t[1] for t in todo}   # a first run: every page counts
     log('rosters %s: %d schools, %d with a team address (%d from the page cache), %d to read' % (sport, n_all, len(teams), sum(1 for t in teams if t[1] in cached), len(todo)))
     if a.max_teams:
         todo = todo[:a.max_teams]
     fetcher = fetcher or M.Fetcher(delay=a.delay, cache=None, max_age_h=0, log=log)
-    stat = {'read': 0, 'empty': 0, 'notfound': 0, 'players': 0}
+    stat = {'read': 0, 'empty': 0, 'notfound': 0, 'players': 0, 'probe': 0, 'probe_empty': 0}
     stop, t0, diag = None, time.time(), ''
 
     def save():
@@ -329,15 +334,17 @@ def run(a, log=print, fetcher=None):
             inf = {}
             R = parse_roster(res[1], inf)
             stat['read'] += 1
+            stat['probe'] += t[1] in posted
             if not R:
                 stat['empty'] += 1
+                stat['probe_empty'] += t[1] in posted
                 if not diag:   # what the page does hold, so the parser can be fixed from the run's own report
                     pg = res[1]
                     i = pg.find('careerid')
                     diag = 'first empty page %sroster/: %d chars, %d <tr>, %d careerid, near the first one: %r' % (
                         t[2], len(pg), pg.count('<tr'), pg.count('careerid'), pg[max(0, i - 300):i + 200] if i >= 0 else pg[:300])
-                if stat['read'] >= 30 and stat['empty'] == stat['read']:
-                    stop = 'STOPPED: the first %d roster pages had no player rows (page format changed?)' % stat['read']
+                if stat['probe'] >= 30 and stat['probe_empty'] == stat['probe']:
+                    stop = 'STOPPED: the first %d roster pages of schools that post rosters had no player rows (page format changed?)' % stat['probe']
                     break
                 continue
             for cid in ([c for c, v in store[t[0]].items() if v[3] == t[1]] if ly else []):

@@ -318,13 +318,17 @@ def run(a, log=print, fetcher=None):
     if again:
         done.difference_update(again)
         log('%s: re-run: %d games read again, a school that normally posts had no stats for them yet' % (sport, len(again)))
-    todo = sorted((g for g in games.values() if g['id'] not in done and box_url(g)), key=lambda g: (g.get('date') or '', g['id']))
+    # games of schools that have posted box scores before come first, and only they count for the format check below: since the Country
+    # run reads every state (Dec 26) the oldest games were from schools that never post, so every run stopped at its first 40 games
+    posted = {e.get('i') for pl in store.values() for e in pl.values()}
+    poster = (lambda g: g.get('home_id') in posted or g.get('away_id') in posted) if posted else (lambda g: True)   # a first run: every page counts
+    todo = sorted((g for g in games.values() if g['id'] not in done and box_url(g)), key=lambda g: (not poster(g), g.get('date') or '', g['id']))
     log('%s: %d played games, %d already counted, %d to fetch (%d have no box-score link)' % (sport, len(games), len(done), len(todo),
         sum(1 for g in games.values() if g['id'] not in done and not box_url(g))))
     if a.max_games:
         todo = todo[:a.max_games]
     fetcher = fetcher or M.Fetcher(delay=a.delay, cache=None, max_age_h=0, log=log)
-    unknown, stat = {}, {'fetched': 0, 'nostats': 0, 'unmatched_team': 0, 'notfound': 0}
+    unknown, stat = {}, {'fetched': 0, 'nostats': 0, 'unmatched_team': 0, 'notfound': 0, 'probe': 0, 'probe_nostats': 0}
     stop, t0 = None, time.time()
 
     def save():
@@ -381,12 +385,14 @@ def run(a, log=print, fetcher=None):
                 break
             o = res[1]
             stat['fetched'] += 1
+            stat['probe'] += poster(g)
             if not o:
                 stat['nostats'] += 1
+                stat['probe_nostats'] += poster(g)
                 if not recent(g):   # owner Nov 29: coaches post stats days later, so a recent game with none is read again next run
                     done.add(g['id'])
-                if stat['fetched'] >= 40 and stat['nostats'] == stat['fetched']:
-                    stop = 'STOPPED: the first %d box scores had no stats object (wrong page address or MaxPreps changed); last page: %s' % (stat['fetched'], box_url(g))
+                if stat['probe'] >= 40 and stat['probe_nostats'] == stat['probe']:
+                    stop = 'STOPPED: the first %d box scores of schools that post them had no stats object (wrong page address or MaxPreps changed); last page: %s' % (stat['probe'], box_url(g))
                     break
                 continue
             empty = False
@@ -432,7 +438,7 @@ def run(a, log=print, fetcher=None):
             log('  %d/%d box scores, %d players so far' % (start + len(batch), len(todo), sum(len(v) for v in store.values())))
         done_n = stat['fetched']
     pool.shutdown(wait=True)
-    if (stop or '').startswith('STOPPED') and stat['nostats'] == stat['fetched']:
+    if (stop or '').startswith('STOPPED') and stat['probe'] and stat['probe_nostats'] == stat['probe']:
         for g in todo[:stat['fetched']]:
             done.discard(g['id'])
     save()

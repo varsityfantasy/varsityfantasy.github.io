@@ -118,4 +118,34 @@ st = {'s': {'p1': {'i': 'A', 'gl': {'g%d' % i: [] for i in range(5)}}}}         
 P.recent = (lambda f: (lambda g: (T - _dt.date.fromisoformat(g['date'])).days <= P.RETRY_DAYS))(P.recent)
 check(P.late_rereads(gs, set(gs) - {'new'}, st, T) == ['late'], 're-run: only the game of a school that normally posts, inside 30 days')
 check(P.late_rereads(gs, {'late', 'g0', 'g1'}, st, T) == [], 're-run: not for a school with too few games read')
+# Dec 30: since every state is read, the oldest games are from schools that never post. 45 of those with no stats must not stop the run
+# as a "format change", and the games of a school that posts come first
+P.recent = lambda g: False
+tmp2 = tempfile.mkdtemp(); d2, out2 = os.path.join(tmp2, 'sections'), os.path.join(tmp2, 'players'); os.makedirs(d2)
+quiet = [{'id': 'mp:q%d' % i, 'sport': 'fb', 'date': '2026-08-%02d' % (1 + i % 28), 'home': 'Quiet', 'away': 'Still', 'home_id': 'mp:Q', 'away_id': 'mp:S',
+          'hs': 1, 'as': 0, 'url': '/games/q%d?c=Q%d' % (i, i)} for i in range(45)]
+real = {'id': 'mp:r1', 'sport': 'fb', 'date': '2026-10-01', 'home': 'Alpha', 'away': 'Beta', 'home_id': 'mp:A', 'away_id': 'mp:B', 'hs': 28, 'as': 14, 'url': '/games/r1?c=R1'}
+json.dump({'section': 'one', 'schools': [{'id': 'mp:A', 'name': 'Alpha'}, {'id': 'mp:Q', 'name': 'Quiet'}], 'games': quiet + [real]}, open(os.path.join(d2, 'one.json'), 'w'))
+json.dump({'sections': {}}, open(os.path.join(d2, 'index.json'), 'w'))
+os.makedirs(out2); json.dump({'fmt': 2, 'games': []}, open(os.path.join(out2, 'fb.done.json'), 'w'))
+json.dump({'section': 'one', 'sport': 'fb', 'fmt': 2, 'players': {'old': {'n': 'Old One', 's': 'Alpha', 'i': 'mp:A', 'g': 1, 't': {}, 'gl': {'mp:x': ['2026-09-01', 'X', {}]}}}},
+          open(os.path.join(out2, 'one.fb.json'), 'w'))
+class F6:
+    def __init__(s): s.urls = []
+    def allowed(s, u): return True
+    def _open(s, u): s.urls.append(u); return page(fb) if 'R1' in u else '<html>no stats here</html>'
+f6, logs6 = F6(), []
+P.run(types.SimpleNamespace(sport='fb', data=d2, out=out2, delay=0, max_games=0, max_minutes=0, workers=1), logs6.append, f6)
+check(f6.urls[0].endswith('?c=R1&tab=Stats'), 'a school that posts is read first: %s' % f6.urls[:2])
+check(len(f6.urls) == 46 and not any('STOPPED' in m for m in logs6), 'stat-less pages of schools that never post do not stop the run: %s' % logs6[-1:])
+check(len(json.load(open(os.path.join(out2, 'fb.done.json')))['games']) == 46, 'and they count as read')
+json.dump({'fmt': 2, 'games': []}, open(os.path.join(out2, 'fb.done.json'), 'w'))
+for x in quiet: x['home_id'], x['home'] = 'mp:A', 'Alpha'
+json.dump({'section': 'one', 'schools': [{'id': 'mp:A', 'name': 'Alpha'}], 'games': quiet}, open(os.path.join(d2, 'one.json'), 'w'))
+class F7(F6):
+    def _open(s, u): s.urls.append(u); return '<html>no stats here</html>'
+logs7 = []
+P.run(types.SimpleNamespace(sport='fb', data=d2, out=out2, delay=0, max_games=0, max_minutes=0, workers=1), logs7.append, F7())
+check(any('STOPPED: the first 40 box scores of schools that post them' in m for m in logs7), 'a real format change still stops the run: %s' % logs7[-1:])
+check(json.load(open(os.path.join(out2, 'fb.done.json')))['games'] == [], 'and those games are read again next time')
 print('ok: %d checks passed' % n)

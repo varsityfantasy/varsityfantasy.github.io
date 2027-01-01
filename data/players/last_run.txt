@@ -1,4 +1,9 @@
-2027-01-01T22:59:11Z run 53167511475
+2027-01-01T23:01:52Z run 53167511475
 rosters fb: 22371 schools, 15875 with a team address (1257 from the page cache), 2272 to read
 rosters done: all teams read. read 2272, no player rows 2269, not found 0; 1098245 players on file, 948948 with a position, 1060035 with a class
   first empty page https://www.maxpreps.com/ct/higganum/haddam-killingworth-cougars/football/roster/: 315441 chars, 0 <tr>, 0 careerid, near the first one: '<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="image" href="https://image.maxpreps.io/school-mascot/3/b/3/3b34d7d1-74cf-4046-'
+round 1:
+fb: 31 games already in the published player files count as read
+fb: re-run: 31 games read again, a school that normally posts had no stats for them yet
+fb: 83719 played games, 74336 already counted, 9338 to fetch (45 have no box-score link)
+done: STOPPED: the first 40 box scores of schools that post them had no stats object (wrong page address or MaxPreps changed); last page: https://www.maxpreps.com/ky/football/game/sayre-lexington-vs-williamsburg/9-11-2026/?c=ddb2d728-7856-4fa8-b7c6-fe9763550072&tab=Stats. fetched 40, no stats on page 40, team not matched 0, not found 0

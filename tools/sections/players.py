@@ -223,6 +223,7 @@ def fantasy(t, sport):
 
 # ---------------------------------------------------------------- the crawl
 RETRY_DAYS = 14
+OVER_DAYS = 14   # owner Jan 1: two weeks after a team's last game of the season, stop reading its games; nothing new shows up
 LATE_DAYS, LATE_RATE, LATE_LEAST, LATE_MAX = 30, 0.7, 4, 2000   # the re-run (owner Dec 26), see late_rereads()
 def late_rereads(games, done, store, today=None):
     """The re-run (owner Dec 26: many schools post late, so re-check schools that have not posted yet but normally do). Game ids in the
@@ -318,7 +319,8 @@ def run(a, log=print, fetcher=None):
     if seeded:
         done.update(seeded)
         log('%s: %d games already in the published player files count as read' % (sport, len(seeded)))
-    again = [gid for gid in late_rereads(games, done, store) if tried.get(gid) != today_s]
+    # owner Jan 1: football is read only for games with no box score read yet (no re-reads), and no team's games once its season is over
+    again = [] if sport == 'fb' else [gid for gid in late_rereads(games, done, store) if tried.get(gid) != today_s]
     if again:
         done.difference_update(again)
         log('%s: re-run: %d games read again, a school that normally posts had no stats for them yet' % (sport, len(again)))
@@ -330,7 +332,19 @@ def run(a, log=print, fetcher=None):
     # (football, Jan 1: the 9,300 games left are mostly ones nobody posted, and every run stopped on them)
     fresh_from = (datetime.date.today() - datetime.timedelta(days=2 * RETRY_DAYS)).isoformat()
     probe = (lambda g: poster(g) and (g.get('date') or '') >= fresh_from) if posted else (lambda g: True)
-    todo = sorted((g for g in games.values() if g['id'] not in done and box_url(g) and tried.get(g['id']) != today_s),
+    last = {}   # school -> date of its last game this season in this sport, played or still to come
+    for d in secs.values():
+        for x in d.get('games', []):
+            if x.get('sport') == sport:
+                for k in (x.get('home_id'), x.get('away_id')):
+                    if k and (x.get('date') or '') > last.get(k, ''):
+                        last[k] = x.get('date') or ''
+    over_by = (datetime.date.today() - datetime.timedelta(days=OVER_DAYS)).isoformat()
+    over = lambda g: all(last.get(k, '') < over_by for k in (g.get('home_id'), g.get('away_id')))   # both teams' seasons ended 2+ weeks ago
+    n_over = sum(1 for g in games.values() if g['id'] not in done and box_url(g) and over(g))
+    if n_over:
+        log('%s: %d games skipped: both teams played their last game more than %d days ago' % (sport, n_over, OVER_DAYS))
+    todo = sorted((g for g in games.values() if g['id'] not in done and box_url(g) and tried.get(g['id']) != today_s and not over(g)),
                   key=lambda g: (not poster(g), g.get('date') or '', g['id']))
     if len(todo) < sum(1 for g in games.values() if g['id'] not in done and box_url(g)):
         log('%s: %d games already read today and still waiting for a team to post are left for tomorrow' % (
@@ -402,7 +416,7 @@ def run(a, log=print, fetcher=None):
             if not o:
                 stat['nostats'] += 1
                 stat['probe_nostats'] += probe(g)
-                if not recent(g):   # owner Nov 29: coaches post stats days later, so a recent game with none is read again next run
+                if not recent(g) or sport == 'fb':   # owner Nov 29: coaches post stats days later, so a recent game with none is read again next run (basketball; owner Jan 1: football is read once)
                     done.add(g['id'])
                 if stat['probe'] >= 40 and stat['probe_nostats'] == stat['probe']:
                     stop = 'STOPPED: the first %d recent box scores of schools that post them had no stats object (wrong page address or MaxPreps changed); last page: %s' % (stat['probe'], box_url(g))
@@ -444,7 +458,7 @@ def run(a, log=print, fetcher=None):
                     for cid, x in R.items():
                         e = rets[sid].setdefault(cid, {'n': x['n'], 's': g[side], 'i': g[side + '_id'], 'gl': {}})
                         e['gl'][g['id']] = [g.get('date') or '', opp, x['r']]   # keyed by game: a re-read replaces, never doubles
-            if not (empty and recent(g)):   # one team has not posted yet: read again (players already logged for this game are skipped)
+            if not (empty and recent(g)) or sport == 'fb':   # one team has not posted yet: read again (players already logged for this game are skipped)
                 done.add(g['id'])
         if stat['fetched'] // 200 != done_n // 200:
             save()

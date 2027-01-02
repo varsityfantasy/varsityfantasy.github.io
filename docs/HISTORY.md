@@ -67,3 +67,4 @@
 - v1318: Rosters: a copy kept in another section moves to its school's section when that one lacks the player, matched by MaxPreps id, never by name (no player removed)
 - v1319: States by metro (owner Jan 2): a Metros job re-splits the 16 states still on regions or sections, Texas and New York included, by MaxPreps metro (50-school minimum), and stops if any player would be lost
 - v1322: Box scores: a re-run game counts as tried for the day after its read (the Jan 2 catch-up re-read the same 1,255 games every round); Metros job: fix its pull step
+- v1324: Metros: put back 10 New York basketball players and 20 roster entries from two schools no New York section lists; a re-split now keeps such players, and a failed no-loss check stops the job

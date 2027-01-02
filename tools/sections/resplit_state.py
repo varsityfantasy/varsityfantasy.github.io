@@ -37,6 +37,14 @@ def pid(k):
 def split_people(d, olds, of, sids, kind):
     """players / rosters files of the old sections in folder d -> one file per region (by each player's school). Returns files written."""
     n = 0
+    # players of a school that no section lists (New York, Jan 2: two schools, 10 players) go to the region that holds most of its games
+    games_in = collections.defaultdict(collections.Counter)
+    for sid in sids:
+        for g in (RL.jload(os.path.join(ROOT, 'data', 'sections', sid + '.json')) or {}).get('games') or []:
+            for k in (g.get('home_id'), g.get('away_id')):
+                games_in[k][sid] += 1
+    fallback = {k: c.most_common(1)[0][0] for k, c in games_in.items()}
+    biggest = collections.Counter(of.values()).most_common(1)[0][0]
     for sp in ('fb', 'bb'):
         src = [(s, RL.jload(os.path.join(d, '%s.%s.json' % (s, sp)))) for s in olds]
         src = [(s, o) for s, o in src if o]
@@ -46,9 +54,7 @@ def split_people(d, olds, of, sids, kind):
         for s, o in src:
             for cid, e in (o.get('players') or {}).items():
                 school = e.get('i') if kind == 'players' else (e[3] if len(e) > 3 else None)
-                sid = of.get(school)
-                if not sid:
-                    continue
+                sid = of.get(school) or fallback.get(school) or biggest   # Jan 2: a school no section lists still keeps its players
                 if out[sid] is None:
                     out[sid] = {k: v for k, v in o.items() if k not in ('players', 'info')}
                     out[sid].update(section=sid, players={})

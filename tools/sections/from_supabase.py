@@ -12,6 +12,9 @@ Then run build_api.py. A section whose export is not built yet is skipped and ke
 (GitHub Actions has it; the claude.ai workspace does not)."""
 import argparse, json, os, sys, urllib.request, datetime
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rosters import jersey_info  # noqa: E402
+
 URL = 'https://urdkamhsdjhzhrjwzyoq.supabase.co/rest/v1/rpc/'
 KEY = 'sb_publishable_Kwc2VdtM1AbcKB7xgsOhlw_KOw02EOb'   # same public key the app uses
 FULL = {  # nicer full names where we know them; anything else is '<state name> <section name>'
@@ -70,7 +73,7 @@ def pooled(paths):
 
 
 def keep_filled(paths, new, kind):
-    """What crawl_state.py --fill added to a section's files (MaxPreps addresses, head coaches, jersey / height / weight, football
+    """What crawl_state.py --fill added to a section's files (MaxPreps addresses, head coaches, jersey numbers, football
     kick and punt returns, box-score jersey and class) is not in the Supabase export: carry it over so a refresh never wipes it.
     paths: the state's old files of this kind, the section's own last (a re-split section finds its schools in the old ones)."""
     o = pooled(paths)
@@ -99,7 +102,7 @@ def keep_filled(paths, new, kind):
         for cid, v in (o.get('players') or {}).items():
             new['players'].setdefault(cid, v)
         if o.get('info'):
-            new['info'] = {k: v for k, v in o['info'].items() if k in new['players']}
+            new['info'] = {k: v for k, v in jersey_info(o['info']).items() if k in new['players']}
     return new
 
 

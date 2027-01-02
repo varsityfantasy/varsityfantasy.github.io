@@ -7,7 +7,7 @@ For each state, from MaxPreps team pages (maxpreps.py; polite: robots.txt, delay
               name, city, MaxPreps section / league / division, logo, colour and team pages; every game its date, time, teams, score,
               playoff bracket. Schools are split into sections by the section MaxPreps lists (sections under MIN_SEC schools are pooled
               into '<st>-other'; a state with one section is '<st>-<state name>'). Writes data/sections/<id>.json and index.json.
-  2. rosters: rosters.py for this state's teams: positions, class year, jersey number, height, weight.
+  2. rosters: rosters.py for this state's teams: positions, class year, jersey number.
   3. players: players.py: every played game's box score, per-game stat lines and season totals.
 Rosters and box scores keep their own 'done' lists in ~/.varsity-cache/states/<st>/ (separate from the California job), so a re-run only
 reads new games. Then run build_api.py (and the overall engine) to publish. Sections written here carry source 'varsity-crawler':
@@ -33,7 +33,7 @@ NAMES = {'AK': 'Alaska', 'AR': 'Arkansas', 'CO': 'Colorado', 'CT': 'Connecticut'
          'NJ': 'New Jersey', 'NM': 'New Mexico', 'OR': 'Oregon', 'RI': 'Rhode Island', 'SC': 'South Carolina', 'SD': 'South Dakota',
          'VA': 'Virginia', 'VT': 'Vermont', 'WA': 'Washington', 'WI': 'Wisconsin', 'WV': 'West Virginia', 'WY': 'Wyoming'}
 # --fill: the collaborator's Supabase states. Their sections keep their games; the crawler only adds what the Supabase crawl never
-# collected: MaxPreps team / game addresses, football head coaches, roster jersey / height / weight, football kick and punt returns.
+# collected: MaxPreps team / game addresses, football head coaches, roster jersey numbers, football kick and punt returns.
 FILL_NAMES = {'AL': 'Alabama', 'AZ': 'Arizona', 'FL': 'Florida', 'GA': 'Georgia', 'IL': 'Illinois', 'LA': 'Louisiana', 'MI': 'Michigan',
               'NC': 'North Carolina', 'NV': 'Nevada', 'NY': 'New York', 'OH': 'Ohio', 'OK': 'Oklahoma', 'PA': 'Pennsylvania', 'TN': 'Tennessee',
               'TX': 'Texas', 'UT': 'Utah'}
@@ -256,7 +256,7 @@ def attach(sids, schools, games):
 
 
 def adopt_rosters(st, sids):
-    """--fill: start the work folder's roster files from the published ones, so rosters.py adds jersey / height / weight to them and keeps
+    """--fill: start the work folder's roster files from the published ones, so rosters.py adds jersey numbers to them and keeps
     every player the Supabase crawl listed."""
     w = os.path.join(WORK, st, 'rosters')
     os.makedirs(w, exist_ok=True)
@@ -333,14 +333,23 @@ def merge_players(M, P):
 
 
 def publish(st, sids, kind):
-    """Copy this state's roster / player files from the work folder into data/<kind>/."""
+    """Copy this state's roster / player files from the work folder into data/<kind>/ (rosters without the height and
+    weight an older work folder still holds)."""
+    from rosters import jersey_info
     src, dst = os.path.join(WORK, st, kind), os.path.join(ROOT, 'data', kind)
     n = 0
     for sid in sids:
         for sp in ('fb', 'bb'):
             f = os.path.join(src, '%s.%s.json' % (sid, sp))
-            if os.path.exists(f):
-                shutil.copy(f, dst); n += 1
+            if not os.path.exists(f):
+                continue
+            if kind == 'rosters':
+                o = json.load(open(f, encoding='utf-8'))
+                o['info'] = jersey_info(o.get('info'))
+                json.dump(o, open(os.path.join(dst, os.path.basename(f)), 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+            else:
+                shutil.copy(f, dst)
+            n += 1
     return n
 
 

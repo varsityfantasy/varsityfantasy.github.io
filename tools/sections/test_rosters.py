@@ -13,12 +13,15 @@ def check(ok, msg):
         print('FAIL:', msg); sys.exit(1)
 
 PAGE = """<html><body><table><thead><tr><th>#</th><th>Name</th><th>Grade</th><th>Position</th><th>Height</th></tr></thead><tbody>
-<tr><td>7</td><td><a href="/ca/town/alpha-lions/athletes/john-robertson/?careerid=abc123def4567"><span>John</span> Robertson</a></td><td>Sr.</td><td>QB, FS</td><td>6'1"</td></tr>
+<tr><td>7</td><td><a href="/ca/town/alpha-lions/athletes/john-robertson/?careerid=abc123def4567"><span>John</span> Robertson</a></td><td>Sr.</td><td>QB, FS</td><td>6'1"</td><td>185 lbs</td></tr>
 <tr><td>88</td><td><a href="/ca/town/alpha-lions/athletes/tim-oneil/?careerid=zzz999">Tim O&#x27;Neil</a></td><td>Jr.</td><td>TE/DE</td><td></td></tr>
 <tr><td></td><td><a href="/athletes/x/?careerid=k1">Kai Kicker</a></td><td>So.</td><td>K, P</td><td></td></tr>
 <tr><td>3</td><td><a href="/athletes/y/?careerid=n1">No Class</a></td><td></td><td>WR</td><td></td></tr>
 <tr><td>1</td><td>Coach row without a link</td></tr></tbody></table></body></html>"""
-r = R.parse_roster(PAGE)
+inf = {}
+r = R.parse_roster(PAGE, inf)
+check(inf == {'abc123def4567': ['7'], 'zzz999': ['88'], 'n1': ['3']}, 'only jersey numbers are kept, never height or weight: %s' % inf)
+check(R.jersey_info({'a': ['7', '6\'1"', '185'], 'b': ['', '6\'0"', ''], 'c': ['9']}) == {'a': ['7'], 'c': ['9']}, 'old rows are cut to the jersey')
 check(r['abc123def4567'] == ['John Robertson', 'Sr.', 'QB,FS'], 'row: %s' % r.get('abc123def4567'))
 check(r['zzz999'] == ["Tim O'Neil", 'Jr.', 'TE,DE'] and r['k1'][2] == 'K,P' and r['n1'] == ['No Class', '', 'WR'] and len(r) == 4, 'rows: %s' % r)
 check(R.grade('Sr.') == 4 and R.grade('Fr.') == 1 and R.grade('') == 0, 'grades')
@@ -55,7 +58,9 @@ class F:
 args = types.SimpleNamespace(sport='fb', data=data, out=out, cache=cache, delay=0, workers=2, max_teams=0, max_minutes=0, max_age_days=6)
 f = F(); logs = []
 check(R.run(args, logs.append, f) == 0 and sorted(f.urls) == [UB + 'roster/', UA_ + 'roster/'], 'both teams with an address are read: %s' % f.urls)
-got = json.load(open(os.path.join(out, 'one.fb.json')))['players']
+got = json.load(open(os.path.join(out, 'one.fb.json')))
+check(got['info'] == {'abc123def4567': ['7'], 'zzz999': ['88'], 'n1': ['3']}, 'saved info: %s' % got['info'])
+got = got['players']
 check(got['abc123def4567'] == ['John Robertson', 'Sr.', 'QB,FS', A] and len(got) == 4, 'saved: %s' % got)
 f2 = F(); R.run(args, logs.append, f2)
 check(f2.urls == [], 'second run reads nothing')

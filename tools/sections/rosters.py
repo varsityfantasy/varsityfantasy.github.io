@@ -7,7 +7,8 @@ San Diego has always taken them from the roster page (tools/fb_boxscores/collect
 [number, name, class, positions]); this is the same read for every team the collector knows, so every section gets the same positions.
 Team addresses come from the school record ('urls', saved by the collector since v493) or, for data collected before that, from the
 collector's page cache (--cache: every cached schedule page lists the teams on it with their address).
-Writes data/rosters/<section>.<sport>.json  {players: {career id: [name, class, positions, school id]}, info: {career id: [jersey, height, weight]}}
+Writes data/rosters/<section>.<sport>.json  {players: {career id: [name, class, positions, school id]}, info: {career id: [jersey]}}
+(height and weight are never kept: the players are minors and these files are public, owner Dec 26)
 and    data/rosters/<sport>.done.json       {school id: date read}  (a team is read again after --max-age-days).
 Basketball (v494): a team whose 2026-27 roster page is empty or missing is read from last season's roster (--last-season 25-26,
 '<team>/basketball/25-26/roster/') the way San Diego's basketball app does: seniors removed, everyone else one class up. Those players
@@ -62,13 +63,15 @@ def clean_pos(s):
     return ','.join(p.upper() for p in re.split(r'[,/\s]+', s or '') if POS_RE.match(p))
 
 
-HT_RE = re.compile(r'^\d\'\s*\d{1,2}"?$')
-WT_RE = re.compile(r'^(\d{2,3})\s*lbs?$', re.I)
+def jersey_info(info):
+    """The only roster extra that may be saved: {career id: [jersey]}. Older files and work folders hold [jersey, height, weight]; those
+    are cut here (owner Dec 26: no height or weight of a student in any public file). Every script that saves a roster file uses this."""
+    return {cid: [v[0]] for cid, v in (info or {}).items() if v and v[0]}
 
 
 def parse_roster(page, info=None):
     """-> {career id: [name, class ('Fr.' 'So.' 'Jr.' 'Sr.' or ''), positions 'QB,FS']} from a roster page.
-    info (a dict) also gets {career id: [jersey number, height, weight]} ('' when the page leaves one out)."""
+    info (a dict) also gets {career id: [jersey number]} for the rows that list one."""
     pr = _Rows()
     pr.feed(page)
     out = {}
@@ -87,10 +90,8 @@ def parse_roster(page, info=None):
         out[cid] = [name, cls, pos]
         if info is not None:
             num = cells[li - 1] if li > 0 and re.fullmatch(r'\d{1,3}', cells[li - 1] or '') else ''
-            ht = next((c for c in rest if HT_RE.match(c)), '')
-            wt = next((WT_RE.match(c).group(1) for c in rest if WT_RE.match(c)), '')
-            if num or ht or wt:
-                info[cid] = [num, ht.replace(' ', ''), wt]
+            if num:
+                info[cid] = [num]
     return out
 
 
@@ -252,19 +253,24 @@ def run(a, log=print, fetcher=None):
     os.makedirs(a.out, exist_ok=True)
     done_path = os.path.join(a.out, sport + '.done.json')
     done = json.load(open(done_path)) if os.path.exists(done_path) else {}
-    store, extra = {}, {}   # extra: {section: {career id: [jersey, height, weight]}}
+    store, extra = {}, {}   # extra: {section: {career id: [jersey]}}
     for sid in secs:
         p = os.path.join(a.out, '%s.%s.json' % (sid, sport))
         old = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
-        store[sid], extra[sid] = old.get('players') or {}, old.get('info') or {}
+        store[sid], extra[sid] = old.get('players') or {}, jersey_info(old.get('info'))
     today = datetime.date.today()
     old = lambda s: (today - datetime.date.fromisoformat(s)).days >= a.max_age_days
     todo = [t for t in teams if t[1] not in done or old(done[t[1]])]
+    # schools that have posted a roster before come first, and only their pages count for the format check below: since the Country run
+    # reads every state (Dec 26), the first teams in the list were often small schools that never post, which looked like a format change
+    posted = {v[3] for pl in store.values() for v in pl.values() if isinstance(v, (list, tuple)) and len(v) > 3}
+    todo.sort(key=lambda t: t[1] not in posted)
+    posted = posted or {t[1] for t in todo}   # a first run: every page counts
     log('rosters %s: %d schools, %d with a team address (%d from the page cache), %d to read' % (sport, n_all, len(teams), sum(1 for t in teams if t[1] in cached), len(todo)))
     if a.max_teams:
         todo = todo[:a.max_teams]
     fetcher = fetcher or M.Fetcher(delay=a.delay, cache=None, max_age_h=0, log=log)
-    stat = {'read': 0, 'empty': 0, 'notfound': 0, 'players': 0}
+    stat = {'read': 0, 'empty': 0, 'notfound': 0, 'players': 0, 'probe': 0, 'probe_empty': 0}
     stop, t0, diag = None, time.time(), ''
 
     def save():
@@ -329,15 +335,17 @@ def run(a, log=print, fetcher=None):
             inf = {}
             R = parse_roster(res[1], inf)
             stat['read'] += 1
+            stat['probe'] += t[1] in posted
             if not R:
                 stat['empty'] += 1
+                stat['probe_empty'] += t[1] in posted
                 if not diag:   # what the page does hold, so the parser can be fixed from the run's own report
                     pg = res[1]
                     i = pg.find('careerid')
                     diag = 'first empty page %sroster/: %d chars, %d <tr>, %d careerid, near the first one: %r' % (
                         t[2], len(pg), pg.count('<tr'), pg.count('careerid'), pg[max(0, i - 300):i + 200] if i >= 0 else pg[:300])
-                if stat['read'] >= 30 and stat['empty'] == stat['read']:
-                    stop = 'STOPPED: the first %d roster pages had no player rows (page format changed?)' % stat['read']
+                if stat['probe'] >= 30 and stat['probe_empty'] == stat['probe']:
+                    stop = 'STOPPED: the first %d roster pages of schools that post rosters had no player rows (page format changed?)' % stat['probe']
                     break
                 continue
             for cid in ([c for c, v in store[t[0]].items() if v[3] == t[1]] if ly else []):

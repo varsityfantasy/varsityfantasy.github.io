@@ -2,7 +2,7 @@
 
     python3 tools/sections/sd_jerseys.py
 
-Reads the San Diego MaxPreps rosters (data/rosters/san-diego.<fb|bb>.json, written by rosters.py: info = {career id: [jersey, height, weight]})
+Reads the San Diego MaxPreps rosters (data/rosters/san-diego.<fb|bb>.json, written by rosters.py: info = {career id: [jersey]})
 and the app's San Diego players (stats.js for football, the MAXPREPS block baked into basketball.html for basketball), matches them by name
 (and school when a name is on two rosters: each roster school is tied to the app school most of its unique names land on) and writes
 jerseys.js = window.JERSEYS={fb:{'name|school': '8'}, bb:{...}} (lower-case keys; js/02-section-map-schools.js puts it on p.jn).

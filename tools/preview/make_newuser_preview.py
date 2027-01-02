@@ -7,7 +7,7 @@ already signed in), these run the LIVE code path with a fake Supabase that only 
 always work (nothing is sent anywhere), then you get the real "make your profile" screen, the welcome pack and everything after.
 Data lives in memory: reloading after you made a profile starts that part again. Closing the tab (or Sign out) starts over.
 The real Supabase library tags are removed, so the file can never reach the real database."""
-import os, subprocess, sys
+import os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -43,17 +43,18 @@ function nuFill(){const set=(id,v)=>{const e=document.getElementById(id);if(!e)r
   if(po){set('nm-pos',[...po.options].map(o=>o.value).filter(Boolean)[0])}
   if(!n&&document.querySelector('[data-nm-role]'))alert('Tap Player or Fan first, then fill.');else if(!n)alert('No sign-up or profile form is showing right now.')}</script>"""
 
-LIB = ['<script src="vendor/supabase.min.js"></script>',
-       "<script>/* v314: the login library is hosted with the app (vendor/). The two CDNs are only backups, for the rare case the local copy cannot load. Loaded with script elements (no document.write): the next one is tried when the previous fails */\n(function(){if(window.supabase)return;var U=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'],i=0;\nfunction next(){if(window.supabase||i>=U.length)return;var sc=document.createElement('script');sc.src=U[i++];sc.onload=function(){if(!window.supabase)next()};sc.onerror=next;document.head.appendChild(sc)}next()})();</script>"]
+LIB = ['<script src="vendor/supabase.min.js"></script>']
 
 
 def build(src, dest, other):
     tmp = os.path.join(OUT, '_nu.html')
     subprocess.check_call([sys.executable, '-I', os.path.join(HERE, 'build_preview.py'), ROOT, tmp, src], stdout=subprocess.DEVNULL)
     h = open(tmp, encoding='utf-8').read()
-    for i, x in enumerate(LIB):
-        assert h.count(x) == 1, ('lib tag', i)
-        h = h.replace(x, FAKE if i == 0 else '', 1)
+    assert h.count(LIB[0]) == 1, ('lib tag', 0)
+    h = h.replace(LIB[0], FAKE, 1)
+    fb = re.findall(r'<script>/\* v314: the login library is hosted.*?</script>', h, re.S)   # CDN fallback loader (its text changes now and then)
+    assert len(fb) == 1, ('lib tag', 1)
+    h = h.replace(fb[0], '', 1)
     assert '<script src="vendor/supabase.min.js">' not in h
     a = 'DB=supaDb(SB);'
     assert h.count(a) == 1, a

@@ -1,8 +1,36 @@
-2026-12-29T20:22:36Z run 52564359864
-rosters fb: 22371 schools, 15875 with a team address (1257 from the page cache), 2731 to read
-rosters done: STOPPED: the first 30 roster pages had no player rows (page format changed?). read 30, no player rows 30, not found 0; 1098168 players on file, 948909 with a position, 1059996 with a class
-  first empty page https://www.maxpreps.com/ak/wasilla/redington-huskies/football/roster/: 290560 chars, 0 <tr>, 0 careerid, near the first one: '<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="image" href="https://image.maxpreps.io/school-mascot/0/0/9/009b34b2-6bf1-433e-'
+2027-01-02T02:03:47Z run 53219533432
+rosters bb: 22371 schools, 21419 with a team address (1838 from the page cache), 4878 to read
+rosters done: STOPPED: HTTP 403 from https://www.maxpreps.com/ct/hartford/capital-prep-classical-magnet-achievement-first-trailblazers/basketball/roster/. read 1473, no player rows 246, not found 0; 416104 players on file, 285438 with a position, 387214 with a class
+  1227 teams from their 25-26 roster (no current roster posted yet)
+  first empty page https://www.maxpreps.com/ca/los-angeles/new-west-charter-eagles/basketball/roster/: 299034 chars, 0 <tr>, 6 careerid, near the first one: 'ion":{"@type":"HighSchool","url":"https://www.maxpreps.com/ca/los-angeles/new-west-charter-eagles/"},"telephone":"(310) 943-5444","sport":"Basketball","athlete":[{"@type":"Person","name":"Nolan Yonathan","url":"https://www.maxpreps.com/ca/los-angeles/new-west-charter-eagles/athletes/nolan-yonathan/?careerid=1akgknipif9td","affiliation":{"@type":"HighSchool","url":"https://www.maxpreps.com/ca/los-angeles/new-west-charter-eagles/"},"gender":"https://schema.org/Male","height":{"@type":"Quantitative'
 round 1:
-fb: re-run: 39 games read again, a school that normally posts had no stats for them yet
-fb: 83719 played games, 74334 already counted, 9340 to fetch (45 have no box-score link)
-done: STOPPED: the first 40 box scores had no stats object (wrong page address or MaxPreps changed); last page: https://www.maxpreps.com/mo/football/game/festus-vs-windsor-imperial/9-11-2026/?c=cbdb4fea-0e85-476b-b0cb-8c4d64857557&tab=Stats. fetched 40, no stats on page 40, team not matched 0, not found 0
+bb: 1474 games already in the published player files count as read
+bb: re-run: 1117 games read again, a school that normally posts had no stats for them yet
+bb: 2 games skipped: both teams played their last game more than 14 days ago
+bb: 2 games already read today and still waiting for a team to post are left for tomorrow
+bb: 95988 played games, 59605 already counted, 36298 to fetch (101 have no box-score link)
+done: time limit (20.0 min). fetched 3176, no stats on page 1785, team not matched 32, not found 16
+round 2:
+bb: re-run: 1257 games read again, a school that normally posts had no stats for them yet
+bb: 2 games skipped: both teams played their last game more than 14 days ago
+bb: 1088 games already read today and still waiting for a team to post are left for tomorrow
+bb: 95988 played games, 60454 already counted, 34363 to fetch (101 have no box-score link)
+done: time limit (20.0 min). fetched 3238, no stats on page 1412, team not matched 40, not found 26
+round 3:
+bb: re-run: 1286 games read again, a school that normally posts had no stats for them yet
+bb: 2 games skipped: both teams played their last game more than 14 days ago
+bb: 2648 games already read today and still waiting for a team to post are left for tomorrow
+bb: 95988 played games, 60872 already counted, 32385 to fetch (101 have no box-score link)
+done: time limit (20.0 min). fetched 3340, no stats on page 1535, team not matched 23, not found 20
+round 4:
+bb: re-run: 1269 games read again, a school that normally posts had no stats for them yet
+bb: 2 games skipped: both teams played their last game more than 14 days ago
+bb: 4286 games already read today and still waiting for a team to post are left for tomorrow
+bb: 95988 played games, 61325 already counted, 30294 to fetch (101 have no box-score link)
+done: time limit (20.0 min). fetched 3220, no stats on page 1729, team not matched 48, not found 20
+round 5:
+bb: re-run: 1263 games read again, a school that normally posts had no stats for them yet
+bb: 2 games skipped: both teams played their last game more than 14 days ago
+bb: 5963 games already read today and still waiting for a team to post are left for tomorrow
+bb: 95988 played games, 61625 already counted, 28317 to fetch (101 have no box-score link)
+done: time limit (20.0 min). fetched 3215, no stats on page 1788, team not matched 35, not found 25

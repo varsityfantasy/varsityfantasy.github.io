@@ -97,12 +97,18 @@ def pop(st, city):
                     continue
                 nm = re.sub(r' (city|town|village|borough|township|municipality|charter township|\(balance\)|city \(balance\))+$', '',
                             r['NAME'].strip())
-                k = (a, RL.norm(nm).replace(' ', ''))
+                # a consolidated city goes by its own name too ('Nashville-Davidson metropolitan government (balance)' = Nashville)
+                keys = {RL.norm(nm).replace(' ', '')}
+                if re.search(r'government|consolidated|\(balance\)', r['NAME']):
+                    keys.add(RL.norm(re.split(r'[-/]', r['NAME'])[0]).replace(' ', ''))
                 try:
                     n = int(r.get('POPESTIMATE2023') or r.get('ESTIMATESBASE2020') or 0)
                 except ValueError:
                     n = 0
-                _POP[k] = max(_POP.get(k, 0), n)
+                for k in keys:
+                    _POP[(a, k)] = max(_POP.get((a, k), 0), n)
+            for b in ('bronx', 'brooklyn', 'queens', 'manhattan', 'statenisland'):   # New York City's boroughs: the city's size
+                _POP[('NY', b)] = _POP.get(('NY', 'newyork'), 0)
     return _POP.get((st, RL.norm(city).replace(' ', '')), 0)
 
 
@@ -225,7 +231,8 @@ def run(st, R, log=print):
         sch = [sc for sc in schools if of.get(sc['id']) == r['id']]
         cities = {RL.norm(sc.get('city')).title() for sc in sch if sc.get('city')}
         parts = [p.strip() for p in r['name'].replace(' & ', ', ').split(',') if p.strip()]
-        keep = [p for p in parts if p in cities or p == state_name(st)]
+        # a MaxPreps metro's own name stays while its cities are in the group; a group cut by city is named afresh each run
+        keep = [p for p in parts if p in cities or p == state_name(st)] if r.get('metros') else []
         if keep:
             # a kept MaxPreps name gets the far end's city too when a fifth of its schools are far from all named cities (Florida:
             # the West Palm Beach metro runs to Naples)

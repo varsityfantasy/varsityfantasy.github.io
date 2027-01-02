@@ -12,7 +12,7 @@ city_county.json come first from the Census (place_counties.js). A school still 
 school of the same city; failing both, to the group it plays most games against within its own MaxPreps metro ('force' in
 regions.json). Those are listed for a check by hand. Without --write nothing is saved.
 """
-import argparse, collections, json, math, os, sys
+import argparse, collections, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -21,6 +21,7 @@ import regions_lib as RL  # noqa: E402
 import metro_regions as MR  # noqa: E402
 
 MIN = MR.MIN
+FAR = 3500   # ~140 km in the county atlas's units (MR.centroids: Salt Lake to Washington County, ~400 km, is ~10,300)
 # groups each state had before the Jan 2 metro split (index.json of Jan 2 07:16 UTC)
 OLD = {'AL': 5, 'AZ': 3, 'FL': 4, 'GA': 6, 'IL': 6, 'LA': 4, 'MI': 5, 'NC': 6, 'NV': 2, 'NY': 11, 'OH': 5, 'OK': 6, 'PA': 6, 'TN': 4,
        'TX': 5, 'UT': 5}
@@ -78,18 +79,61 @@ def cut(reg, schools_in, cen, st, need=1):
     return a + rest, b
 
 
-def name_of(sch, st, taken):
-    """The city with the most of these schools; with a second city when that one has at least half as many schools and lies in
-    another county (so a group spanning two areas names both, like 'Provo & Saint George'), or when the first name is taken."""
-    c = collections.Counter(sc.get('city').strip() for sc in sch if sc.get('city'))
-    top = [(n, k) for n, k in c.most_common(6)]
-    if not top:
+_POP = None
+
+
+def pop(st, city):
+    """The Census population of a city (POP_CSV: the Census city estimates file, sub-est2023.csv, read on GitHub), else 0."""
+    global _POP
+    if _POP is None:
+        _POP = {}
+        f = os.environ.get('POP_CSV')
+        if f and os.path.exists(f):
+            import csv
+            ab = {v['fips']: k for k, v in RL.regions().items() if isinstance(v, dict) and v.get('fips')}
+            for r in csv.DictReader(open(f, encoding='latin-1')):
+                a = ab.get(r.get('STATE', '').zfill(2))
+                if not a or r.get('SUMLEV') not in ('162', '170', '061', '071', '157'):
+                    continue
+                nm = re.sub(r' (city|town|village|borough|township|municipality|charter township|\(balance\)|city \(balance\))+$', '',
+                            r['NAME'].strip())
+                k = (a, RL.norm(nm).replace(' ', ''))
+                try:
+                    n = int(r.get('POPESTIMATE2023') or r.get('ESTIMATESBASE2020') or 0)
+                except ValueError:
+                    n = 0
+                _POP[k] = max(_POP.get(k, 0), n)
+    return _POP.get((st, RL.norm(city).replace(' ', '')), 0)
+
+
+def pick(cities, st):
+    """The city users know best: the biggest by Census population among those with 2+ of these schools (any, if none has 2), most
+    schools when the population is unknown."""
+    c = collections.Counter(cities)
+    two = [n for n, k in c.items() if k >= 2] or list(c)
+    return max(two, key=lambda n: (pop(st, n), c[n], n)) if two else None
+
+
+def name_of(sch, st, taken, cen=None):
+    """The best-known city of these schools (pick). A second city is added when a fifth or more of the schools are far (over ~140 km)
+    from the first city's county: the best-known city of those far schools (Utah: 'Provo & Saint George'), so a school at either end
+    knows the group is theirs. A second city is also added when the first name is taken."""
+    cities = [sc.get('city').strip() for sc in sch if sc.get('city')]
+    first = pick(cities, st)
+    if not first:
         return None
-    first, k1 = top[0]
-    cty = RL.county_of_city(st, first)
-    second = next((n for n, k in top[1:] if k * 2 >= k1 and RL.county_of_city(st, n) != cty), None)
+    second = None
+    p0 = (cen or {}).get(RL.county_of_city(st, first))
+    if p0:
+        far = []
+        for sc in sch:
+            q = cen.get(RL.county_of_city(st, sc.get('city')))
+            if q and math.hypot(q[0] - p0[0], q[1] - p0[1]) > FAR and sc.get('city'):
+                far.append(sc['city'].strip())
+        if len(far) * 5 >= len(sch):
+            second = pick(far, st)
     if second is None and first in taken:
-        second = next((n for n, k in top[1:]), None)
+        second = pick([c for c in cities if c != first], st)
     return '%s & %s' % (first, second) if second else first
 
 
@@ -100,8 +144,32 @@ def run(st, R, log=print):
     unknown = [sc for sc in schools if not RL.county_of_city(st, sc.get('city'))]
     target = OLD.get(st, 0) + 1 if st != 'NV' else OLD['NV']   # owner: more groups than before; Nevada back to its old 2
     stuck = set()
+    RR = {'fips': R['fips'], 'regions': regs}
+    if len(regs) < target:
+        # the whole state goes by each school's own county from here: every county belongs to one group, the one holding most of its
+        # schools (MaxPreps lists a few schools in a far metro, like one Chicago school in the Paducah metro); a county with no school
+        # stays with the first group that lists it
+        of = RL.split(st, schools, games, R=RR)[0]
+        votes = collections.defaultdict(collections.Counter)
+        for sc in schools:
+            c = RL.county_of_city(st, sc.get('city'))
+            if c and sc['id'] in of:
+                votes[c][of[sc['id']]] += 1
+        owner = {c: v.most_common(1)[0][0] for c, v in votes.items()}
+        seen = set()
+        for r in regs:
+            keep = [c for c in r['counties'] if owner.get(c, r['id']) == r['id'] and c not in seen]
+            seen.update(keep)
+            r['counties'] = keep
+        for c, rid in owner.items():
+            if c not in seen:
+                next(r for r in regs if r['id'] == rid)['counties'].append(c)
+                seen.add(c)
+        for r in regs:
+            r['counties'].sort()
+        RR['by'] = 'county'
     while len(regs) < target:
-        of = RL.split(st, schools, games, R={'fips': R['fips'], 'regions': regs})[0]
+        of = RL.split(st, schools, games, R=RR)[0]
         n = collections.Counter(of.values())
         cand = sorted((r for r in regs if r['id'] not in stuck), key=lambda r: -n.get(r['id'], 0))
         if not cand or n.get(cand[0]['id'], 0) < 2 * MIN:
@@ -117,7 +185,7 @@ def run(st, R, log=print):
         new = []
         for cs in parts:
             sch = [sc for sc in mine if RL.county_of_city(st, sc.get('city')) in cs]
-            nm = name_of(sch, st, taken) or r['name']
+            nm = name_of(sch, st, taken, cen) or r['name']
             taken.add(nm)
             new.append({'id': '%s-%s' % (st.lower(), MR.slug(nm)), 'name': nm, 'metros': [], 'counties': sorted(cs),
                         'from': sorted(set(r.get('metros') or []) | set(r.get('from') or []))})
@@ -128,7 +196,7 @@ def run(st, R, log=print):
     sm = RL.school_metro(st)
     m2r = {m for r in regs for m in r.get('metros') or ()}
     known_city = {RL.norm(sc.get('city')) for sc in schools if RL.county_of_city(st, sc.get('city'))}
-    of = RL.split(st, schools, games, R={'fips': R['fips'], 'regions': regs})[0]
+    of = RL.split(st, schools, games, R=RR)[0]
     opp = collections.defaultdict(collections.Counter)
     for g in games:
         h, a = g.get('home_id'), g.get('away_id')
@@ -147,7 +215,7 @@ def run(st, R, log=print):
         r['force'] = sorted(i for i, rid in placed.items() if rid == r['id'])
         if not r['force']:
             del r['force']
-    of = RL.split(st, schools, games, R={'fips': R['fips'], 'regions': regs})[0]
+    of = RL.split(st, schools, games, R=RR)[0]
     n = collections.Counter(of.values())
     for r in regs:
         r['schools'] = n.get(r['id'], 0)
@@ -158,9 +226,9 @@ def run(st, R, log=print):
         cities = {RL.norm(sc.get('city')).title() for sc in sch if sc.get('city')}
         parts = [p.strip() for p in r['name'].replace(' & ', ', ').split(',') if p.strip()]
         keep = [p for p in parts if p in cities or p == state_name(st)]
-        nm = MR.join(keep) if keep else (name_of(sch, st, taken) or r['name'])
+        nm = MR.join(keep) if keep else (name_of(sch, st, taken, cen) or r['name'])
         if nm in taken:
-            nm = name_of(sch, st, taken | {name_of(sch, st, set())}) or nm
+            nm = name_of(sch, st, taken | {name_of(sch, st, set(), cen)}, cen) or nm
         if nm != r['name']:
             r['name'], r['id'] = nm, '%s-%s' % (st.lower(), MR.slug(nm))
         taken.add(nm)
@@ -172,7 +240,7 @@ def run(st, R, log=print):
         log('  %d schools with no known county, placed by their opponents: %s' % (len(placed), '; '.join(
             '%s (%s) -> %s' % (sc.get('name'), sc.get('city') or 'no city', next((r['name'] for r in regs if r['id'] == of.get(sc['id'])), '?'))
             for sc in unknown if sc['id'] in placed)))
-    return {'fips': R['fips'], 'regions': regs}
+    return dict(RR, regions=regs)
 
 
 def main():

@@ -16,8 +16,8 @@ const CJ = P.join(root, 'tools/data/city_county.json'), CC = JSON.parse(fs.readF
 const FIPS = {AL:'01',AZ:'04',FL:'12',GA:'13',IL:'17',LA:'22',MI:'26',NC:'37',NV:'32',NY:'36',OH:'39',OK:'40',PA:'42',TN:'47',TX:'48',UT:'49'};
 const proj = geo.geoAlbersUsa().scale(1300).translate([487.5, 305]);
 // the same city key regions_lib.norm makes, plus a looser form for matching Census names
-const norm = c => (c || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\bst\b/g, 'saint').replace(/\bmt\b/g, 'mount').replace(/\bft\b/g, 'fort').replace(/\s+/g, ' ').trim();
-const key = c => norm(c).replace(/\b(city|town|township|twp|village|borough|cdp|charter|municipality|plantation)\b/g, '').replace(/\s+/g, ' ').trim();
+const norm = c => (c || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\bste?\b/g, 'saint').replace(/\bmt\b/g, 'mount').replace(/\bft\b/g, 'fort').replace(/\s+/g, ' ').trim();
+const key = c => norm(c).replace(/\b(city|town|township|twp|village|borough|cdp|charter|municipality|plantation)\b/g, '').replace(/\s+/g, '').trim();   // no spaces: 'LaGrange' = 'La Grange', 'DeWitt' = 'De Witt'
 const normPy = c => {   // regions_lib.norm exactly: the key city_county.json is read with
   c = (c || '').toLowerCase().trim();
   c = c.replace(/^(st|ste)\.? /, (m, g) => g === 'st' ? 'saint ' : 'sainte ').replace(/ (st|ste)\.? /g, ' saint ');
@@ -37,13 +37,27 @@ const countyAt = (st, lat, lon) => {
   return null;
 };
 const rows = f => fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean).map(l => l.split('\t').map(s => s.trim()));
-const found = {};   // st -> key -> Set(county)
-const add = (st, k, c) => { if (!k || !c) return; ((found[st] = found[st] || {})[k] = found[st][k] || new Set()).add(c); };
+const found = {}, town = {};   // st -> key -> Set(county): places (cities, villages, CDPs), townships and boroughs
+const add = (m, st, k, c) => { if (!k || !c) return; ((m[st] = m[st] || {})[k] = m[st][k] || new Set()).add(c); };
 const [ph, ...pr] = rows(placesF), pi = n => ph.indexOf(n);
-for (const r of pr) { const st = r[pi('USPS')]; if (!FIPS[st]) continue; add(st, key(r[pi('NAME')]), countyAt(st, +r[pi('INTPTLAT')], +r[pi('INTPTLONG')])); }
+for (const r of pr) { const st = r[pi('USPS')]; if (!FIPS[st]) continue; add(found, st, key(r[pi('NAME')]), countyAt(st, +r[pi('INTPTLAT')], +r[pi('INTPTLONG')])); }
 const [ch, ...cr] = rows(cousubF), ci = n => ch.indexOf(n);
-for (const r of cr) { const st = r[ci('USPS')]; if (!FIPS[st]) continue; const c = counties[r[ci('GEOID')].slice(0, 5)]; if (c) add(st, key(r[ci('NAME')]), c.name); }
-const look = (st, city) => { const s = (found[st] || {})[key(city)]; return s && s.size === 1 ? [...s][0] : null; };
+for (const r of cr) { const st = r[ci('USPS')]; if (!FIPS[st]) continue; const c = counties[r[ci('GEOID')].slice(0, 5)]; if (c) add(town, st, key(r[ci('NAME')]), c.name); }
+// a place wins over a township of the same name (Ohio has a McArthur village in Vinton County and a McArthur township in Logan)
+const look = (st, city) => { const s = (found[st] || {})[key(city)] || (town[st] || {})[key(city)]; return s && s.size === 1 ? [...s][0] : null; };
+// school cities the Census can't match: misspellings, neighbourhoods and unincorporated places, each checked by hand (Jan 2)
+const FIX = {FL: {'for walton beach': 'Okaloosa', 'fort walton': 'Okaloosa', zephryhills: 'Pasco', bratt: 'Escambia', harmony: 'Osceola',
+                  viera: 'Brevard', 'weeki wachee': 'Hernando'},
+             GA: {luella: 'Henry', mcrae: 'Telfair'}, IL: {summit: 'Cook'}, MI: {'sault saint marie': 'Chippewa'},
+             NC: {'outer banks': 'Dare', guilford: 'Guilford'}, NV: {'n las vegas': 'Clark'},
+             NY: {clintonville: 'Clinton', riverdale: 'Bronx'},
+             OH: {'kings mill': 'Warren', 'liberty township': 'Butler', reading: 'Hamilton', warrensville: 'Cuyahoga', 'north eaton': 'Lorain',
+                  'hunting valley': 'Cuyahoga', sciotoville: 'Scioto'},
+             PA: {wingate: 'Centre', erdenheim: 'Montgomery', strafford: 'Chester', sellerville: 'Bucks', 'cranberry township': 'Butler',
+                  'covington township': 'Lackawanna'},
+             TX: {'lago vista': 'Travis', brock: 'Parker', sugarland: 'Fort Bend', 'el maton': 'Matagorda', 'mount belvieu': 'Chambers',
+                  southland: 'Garza', 'leveretts chapel': 'Rusk'},
+             UT: {'west herriman': 'Salt Lake', taylor: 'Weber', eskdale: 'Millard'}};
 // check against what the file already knows
 let agree = 0, tried = 0;
 for (const st of states) for (const [city, county] of Object.entries(CC[st] || {})) { const c = look(st, city); if (c) { tried++; agree += c === county; } }
@@ -57,7 +71,7 @@ for (const st of states) {
   for (const [k, v] of Object.entries(idx)) if (v && v.state === st) { const p = P.join(root, 'data/sections', k + '.json'); if (fs.existsSync(p)) for (const s of JSON.parse(fs.readFileSync(p)).schools || []) if (s.city) cities.add(s.city); }
   for (const city of cities) {
     const k = normPy(city); if ((CC[st] || {})[k]) continue;
-    const c = look(st, city);
+    const c = look(st, city) || (FIX[st] || {})[k];
     if (c) { (CC[st] = CC[st] || {})[k] = c; added++; console.log(`  ${st} ${city} -> ${c}`); } else left.push(`${st} ${city}`);
   }
 }

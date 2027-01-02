@@ -14,7 +14,7 @@ on:
         description: 'States to split by metro'
         default: 'AL AZ FL GA IL LA MI NC NV NY OH OK PA TN TX UT'
       split:
-        description: 'Cut the big metros by city instead of reading MaxPreps again (owner Jan 2: more groups than the old regions)'
+        description: 'Only cut the big metros by city: skip reading MaxPreps again (the cut runs either way)'
         type: boolean
         default: false
       dry:
@@ -50,7 +50,6 @@ jobs:
           python3 -u tools/sections/metro_regions.py --fetch $STATES --states $STATES | tee metros.log
           cp tools/data/school_metro.json tools/sections/regions.json /tmp/
       - name: Cut the big metros by city
-        if: ${{ inputs.split }}
         env:
           STATES: ${{ inputs.states }}
         shell: bash
@@ -61,10 +60,12 @@ jobs:
           for f in 2023_Gaz_place_national 2023_Gaz_cousubs_national; do
             curl -sfL -o $f.zip "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/$f.zip"; unzip -oq $f.zip
           done
+          # city populations, to name each group after the city users know best (none: the city with the most schools)
+          curl -sfL -o /tmp/gaz/pop.csv "https://www2.census.gov/programs-surveys/popest/datasets/2020-2023/cities/totals/sub-est2023.csv" || echo "no population file"
           cd "$GITHUB_WORKSPACE"
           npm i --no-save topojson-client d3-geo > /dev/null 2>&1
-          node tools/sections/place_counties.js /tmp/gaz/2023_Gaz_place_national.txt /tmp/gaz/2023_Gaz_cousubs_national.txt $STATES | tee metros.log
-          python3 -u tools/sections/split_metros.py $STATES --write | tee -a metros.log
+          node tools/sections/place_counties.js /tmp/gaz/2023_Gaz_place_national.txt /tmp/gaz/2023_Gaz_cousubs_national.txt $STATES | tee -a metros.log
+          POP_CSV=/tmp/gaz/pop.csv python3 -u tools/sections/split_metros.py $STATES --write | tee -a metros.log
           cp tools/data/school_metro.json tools/sections/regions.json tools/data/city_county.json /tmp/
       - name: Wait until no Country run or player stats job is running
         env:

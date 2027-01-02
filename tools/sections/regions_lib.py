@@ -100,6 +100,11 @@ def split(st, schools, games=(), R=None, sm=None):
     names = {r['id']: r['name'] for r in R['regions']}
     sm = {i: m for m, ids in sm['schools'].items() for i in ids} if sm else school_metro(st)
     of = {i: r['id'] for r in R['regions'] for i in r.get('force') or ()}   # split_metros.py: a school with no known county, placed by its opponents
+    if R.get('by') == 'county':   # split_metros.py: a state cut by city goes by each school's own county first, MaxPreps metros after
+        for sc in schools:
+            rid = sc['id'] not in of and c2r.get(county_of_city(st, sc.get('city')))
+            if rid:
+                of[sc['id']] = rid
     for sc in schools:
         if sc['id'] in of:
             continue

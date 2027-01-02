@@ -143,6 +143,42 @@ def name_of(sch, st, taken, cen=None):
     return '%s & %s' % (first, second) if second else first
 
 
+def regs_move(st, schools, games, RR, cen, log=print):
+    """A county far (over FAR) from the middle of its own group, with another group's middle at most half as far, moves to that group
+    while its own group keeps MIN schools (Illinois: St. Clair County, across the river from St. Louis, was cut into the Joliet half of
+    the Chicago metro)."""
+    for _ in range(50):
+        of = RL.split(st, schools, games, R=RR)[0]
+        w = collections.defaultdict(collections.Counter)
+        for sc in schools:
+            c = RL.county_of_city(st, sc.get('city'))
+            if c in cen and sc['id'] in of:
+                w[of[sc['id']]][c] += 1
+        mid = {}
+        for rid, cs in w.items():
+            t = sum(cs.values())
+            mid[rid] = (sum(cen[c][0] * k for c, k in cs.items()) / t, sum(cen[c][1] * k for c, k in cs.items()) / t)
+        size = {rid: sum(cs.values()) for rid, cs in w.items()}
+        best = None
+        for rid, cs in w.items():
+            for c, k in cs.items():
+                d0 = math.hypot(cen[c][0] - mid[rid][0], cen[c][1] - mid[rid][1])
+                if d0 <= FAR or size[rid] - k < MIN:
+                    continue
+                to, d1 = min(((o, math.hypot(cen[c][0] - m[0], cen[c][1] - m[1])) for o, m in mid.items() if o != rid), key=lambda t: t[1])
+                if d1 * 2 <= d0 and (best is None or d0 - d1 > best[0]):
+                    best = (d0 - d1, c, rid, to)
+        if not best:
+            return
+        _, c, rid, to = best
+        for r in RR['regions']:
+            if r['id'] == rid:
+                r['counties'] = [x for x in r['counties'] if x != c]
+            elif r['id'] == to:
+                r['counties'] = sorted(r['counties'] + [c])
+        log('  %s County moved to the group next to it' % c)
+
+
 def run(st, R, log=print):
     schools, games = state_files(st)
     cen = MR.centroids(R['fips'])
@@ -199,6 +235,8 @@ def run(st, R, log=print):
                         'from': sorted(set(r.get('metros') or []) | set(r.get('from') or []))})
         # a school of the old group with no known county goes where most schools of its league went (regions_lib.split)
         regs += new
+    if RR.get('by'):
+        regs_move(st, schools, games, RR, cen)
     # a school whose city has no known county and which no MaxPreps metro or same-city school places: the group most of its opponents
     # this season are in (they play nearby), else its league's. Listed below, for a check by hand.
     sm = RL.school_metro(st)

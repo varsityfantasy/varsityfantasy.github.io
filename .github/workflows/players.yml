@@ -30,6 +30,12 @@ on:
       max_games:
         description: 'Most box scores this run (0 = no limit; use a small number for a test)'
         default: '0'
+      workers:
+        description: 'Box score pages read at once (4 is the usual; more is faster but MaxPreps may refuse)'
+        default: '4'
+      roster_minutes:
+        description: 'Minutes for rosters before box scores (0 = skip rosters, for a box score catch-up)'
+        default: '40'
 concurrency:
   group: varsity-collect
   cancel-in-progress: false
@@ -67,6 +73,8 @@ jobs:
           DELAY: ${{ inputs.delay || '0.5' }}
           MAX_GAMES: ${{ inputs.max_games || '0' }}
           MAX_MINUTES: ${{ inputs.max_minutes || '300' }}
+          WORKERS: ${{ inputs.workers || '4' }}
+          ROSTER_MIN: ${{ inputs.roster_minutes || '40' }}
         run: |
           # sport: the Run workflow choice, else basketball when the push changed .github/triggers/players-bb, else football
           SPORT="${SPORT_IN:-fb}"
@@ -95,11 +103,11 @@ jobs:
           }
           START=$(date +%s)
           # rosters for both sports (basketball falls back to last season's roster, seniors out, for a team that has not posted 2026-27 yet)
-          python3 -I tools/sections/rosters.py --all-states --sport "$SPORT" --cache .mpcache --delay "$DELAY" --max-minutes 40 | tee roster.log || true
+          if [ "$ROSTER_MIN" != "0" ]; then python3 -I tools/sections/rosters.py --all-states --sport "$SPORT" --cache .mpcache --delay "$DELAY" --max-minutes "$ROSTER_MIN" | tee roster.log || true; else : > roster.log; fi
           grep -E "^rosters|^  first empty|^  [0-9]+ teams from|STOPPED" roster.log >> status.txt || true
           publish "Rosters update ($SPORT)" || true
           for round in $(seq 1 30); do
-            python3 -I tools/sections/players.py --all-states --sport "$SPORT" --delay "$DELAY" --max-minutes 20 --max-games "$MAX_GAMES" | tee round.log || true
+            python3 -I tools/sections/players.py --all-states --sport "$SPORT" --delay "$DELAY" --workers "$WORKERS" --max-minutes 20 --max-games "$MAX_GAMES" | tee round.log || true
             { echo "round $round:"; grep -E "^(fb|bb):|^done:|STOPPED|Traceback|Error" round.log; } >> status.txt || true
             publish "Player stats update ($SPORT, round $round)" || publish "Player stats update ($SPORT, round $round)" || true
             grep -q " 0 to fetch" round.log && break

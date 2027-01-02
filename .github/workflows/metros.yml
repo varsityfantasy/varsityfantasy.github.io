@@ -13,6 +13,10 @@ on:
       states:
         description: 'States to split by metro'
         default: 'AL AZ FL GA IL LA MI NC NV NY OH OK PA TN TX UT'
+      split:
+        description: 'Cut the big metros by city instead of reading MaxPreps again (owner Jan 2: more groups than the old regions)'
+        type: boolean
+        default: false
       dry:
         description: 'Test run: split and check, push nothing'
         type: boolean
@@ -38,12 +42,30 @@ jobs:
         with:
           node-version: '20'
       - name: Read the metro pages from MaxPreps
+        if: ${{ !inputs.split }}
         env:
           VARSITY_CONTACT: https://github.com/varsityfantasy/varsityfantasy.github.io
           STATES: ${{ inputs.states }}
         run: |
           python3 -u tools/sections/metro_regions.py --fetch $STATES --states $STATES | tee metros.log
           cp tools/data/school_metro.json tools/sections/regions.json /tmp/
+      - name: Cut the big metros by city
+        if: ${{ inputs.split }}
+        env:
+          STATES: ${{ inputs.states }}
+        shell: bash
+        run: |
+          set -eo pipefail
+          # every school's county from its own city: cities the file lacks come from the Census Gazetteer (places and townships)
+          mkdir -p /tmp/gaz && cd /tmp/gaz
+          for f in 2023_Gaz_place_national 2023_Gaz_cousubs_national; do
+            curl -sfL -o $f.zip "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2023_Gazetteer/$f.zip"; unzip -oq $f.zip
+          done
+          cd "$GITHUB_WORKSPACE"
+          npm i --no-save topojson-client d3-geo > /dev/null 2>&1
+          node tools/sections/place_counties.js /tmp/gaz/2023_Gaz_place_national.txt /tmp/gaz/2023_Gaz_cousubs_national.txt $STATES | tee metros.log
+          python3 -u tools/sections/split_metros.py $STATES --write | tee -a metros.log
+          cp tools/data/school_metro.json tools/sections/regions.json tools/data/city_county.json /tmp/
       - name: Wait until no Country run or player stats job is running
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,9 +79,10 @@ jobs:
         shell: bash   # -o pipefail: a failed check must stop the job even when its output goes through tee (Jan 2)
         run: |
           set -o pipefail
-          git checkout -- tools/data/school_metro.json tools/sections/regions.json   # the copies from step 1 are in /tmp
+          git checkout -- tools/data/school_metro.json tools/sections/regions.json tools/data/city_county.json   # the copies from step 1 are in /tmp
           git pull -q --rebase origin main
           cp /tmp/school_metro.json tools/data/school_metro.json; cp /tmp/regions.json tools/sections/regions.json
+          [ -f /tmp/city_county.json ] && cp /tmp/city_county.json tools/data/city_county.json
           python3 tools/sections/count_people.py $STATES > /tmp/before.json
           python3 -u tools/sections/resplit_state.py $STATES | tee -a metros.log
           python3 tools/sections/count_people.py --check /tmp/before.json $STATES | tee -a metros.log
@@ -77,7 +100,7 @@ jobs:
           for st in in_progress queued; do gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=$st&per_page=50" --jq '.workflow_runs[]|select(.name=="Country run" or .name=="Collect section players")|.id'; done | grep -q . && { echo "a stats job started meanwhile: not pushing, run this again"; exit 1; }
           git config user.name "varsity-collector"
           git config user.email "actions@users.noreply.github.com"
-          git add -A data api ovr secmap.js tools/data/school_metro.json tools/sections/regions.json index.html app.html basketball.html bb-data.js sw.js claimidx.js docs
+          git add -A data api ovr secmap.js tools/data/school_metro.json tools/sections/regions.json tools/data/city_county.json index.html app.html basketball.html bb-data.js sw.js claimidx.js docs
           git commit -q -m "States by metro: $STATES (owner Jan 2)"
           for i in 1 2 3 4 5; do git pull --rebase -q origin main || { git rebase --abort 2>/dev/null; echo "pull hit a conflict"; exit 1; }; git push -q origin HEAD:main && exit 0; echo "push lost a race, retry $i"; sleep $((i * 15)); done; exit 1
       - name: Upload to Supabase Storage

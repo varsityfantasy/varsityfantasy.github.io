@@ -99,8 +99,10 @@ def split(st, schools, games=(), R=None, sm=None):
     m2r = {m: r['id'] for r in R['regions'] for m in r.get('metros') or ()}
     names = {r['id']: r['name'] for r in R['regions']}
     sm = {i: m for m, ids in sm['schools'].items() for i in ids} if sm else school_metro(st)
-    of = {}
+    of = {i: r['id'] for r in R['regions'] for i in r.get('force') or ()}   # split_metros.py: a school with no known county, placed by its opponents
     for sc in schools:
+        if sc['id'] in of:
+            continue
         rid = m2r.get(sm.get(uid(sc['id'])))
         if rid:
             of[sc['id']] = rid

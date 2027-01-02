@@ -1,0 +1,192 @@
+"""Split big metros by city (owner Jan 2: "no state should end up with fewer" groups than its old regions, and every school must land
+in the group of its real city, with a name users recognize).
+
+    python3 tools/sections/split_metros.py [ST ...] [--write]     then: resplit_state.py ST ..., build_api.py, make_secmap.js
+
+For each state, while it has no more groups than it had regions before Jan 2 (OLD), the biggest group is cut in two along its
+geography: every school's county comes from its own city (tools/data/city_county.json), counties stay whole, and the cut runs across
+the group's long side so each half has at least MIN (50, owner v1119) schools. A group that cannot be cut that way is left as it is,
+so a state with too few schools for more groups of 50 keeps fewer (printed). Each half is named after the city with the most schools
+in it (a second city is added where two names would clash, or where the group spans two areas). Counties of school cities missing from
+city_county.json come first from the Census (place_counties.js). A school still without a county goes with its MaxPreps metro or a
+school of the same city; failing both, to the group it plays most games against within its own MaxPreps metro ('force' in
+regions.json). Those are listed for a check by hand. Without --write nothing is saved.
+"""
+import argparse, collections, json, math, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import regions_lib as RL  # noqa: E402
+import metro_regions as MR  # noqa: E402
+
+MIN = MR.MIN
+# groups each state had before the Jan 2 metro split (index.json of Jan 2 07:16 UTC)
+OLD = {'AL': 5, 'AZ': 3, 'FL': 4, 'GA': 6, 'IL': 6, 'LA': 4, 'MI': 5, 'NC': 6, 'NV': 2, 'NY': 11, 'OH': 5, 'OK': 6, 'PA': 6, 'TN': 4,
+       'TX': 5, 'UT': 5}
+
+
+def state_files(st):
+    idx = json.load(open(os.path.join(ROOT, 'data', 'sections', 'index.json'), encoding='utf-8'))['sections']
+    schools, games = {}, {}
+    for k, v in idx.items():
+        if isinstance(v, dict) and v.get('state') == st:
+            d = RL.jload(os.path.join(ROOT, 'data', 'sections', k + '.json')) or {}
+            for sc in d.get('schools') or []:
+                schools[sc['id']] = sc
+            for g in d.get('games') or []:
+                games[g['id']] = g
+    return list(schools.values()), list(games.values())
+
+
+def state_name(st):
+    idx = json.load(open(os.path.join(ROOT, 'data', 'sections', 'index.json'), encoding='utf-8'))['sections']
+    return next((v.get('state_name') for v in idx.values() if isinstance(v, dict) and v.get('state') == st and v.get('state_name')), st)
+
+
+def cut(reg, schools_in, cen, st, need=1):
+    """Two county lists for region reg, each with at least MIN of its schools, cut across its long side; None if it can't be."""
+    w = collections.Counter(RL.county_of_city(st, sc.get('city')) for sc in schools_in)
+    w.pop(None, None)
+    cs = [c for c in reg['counties'] if c in cen]
+    pts = [(c, cen[c], w.get(c, 0)) for c in cs]
+    tot = sum(k for _, _, k in pts)
+    if tot < 2 * MIN:
+        return None
+    mx = sum(p[0] * k for _, p, k in pts) / tot
+    my = sum(p[1] * k for _, p, k in pts) / tot
+    sxx = sum(k * (p[0] - mx) ** 2 for _, p, k in pts)
+    syy = sum(k * (p[1] - my) ** 2 for _, p, k in pts)
+    sxy = sum(k * (p[0] - mx) * (p[1] - my) for _, p, k in pts)
+    ang = 0.5 * math.atan2(2 * sxy, sxx - syy)   # the long side of the group
+    proj = sorted(pts, key=lambda t: (t[1][0] - mx) * math.cos(ang) + (t[1][1] - my) * math.sin(ang))
+    best, run = None, 0
+    for i, (_, _, k) in enumerate(proj[:-1]):
+        run += k
+        if run >= MIN and tot - run >= MIN:
+            # when the state needs more cuts after this one, first leave halves that can still be cut again (Utah: 50 + 112, not
+            # 83 + 79); then the most even cut
+            cap = min(need + 1, run // MIN + (tot - run) // MIN)
+            key = (-cap, abs(tot / 2 - run))
+            if best is None or key < best[2]:
+                best = (i, run, key)
+    if not best:
+        return None
+    a = [c for c, _, _ in proj[:best[0] + 1]]
+    b = [c for c, _, _ in proj[best[0] + 1:]]
+    rest = [c for c in reg['counties'] if c not in cen]
+    return a + rest, b
+
+
+def name_of(sch, st, taken):
+    """The city with the most of these schools; with a second city when that one has at least half as many schools and lies in
+    another county (so a group spanning two areas names both, like 'Provo & Saint George'), or when the first name is taken."""
+    c = collections.Counter(sc.get('city').strip() for sc in sch if sc.get('city'))
+    top = [(n, k) for n, k in c.most_common(6)]
+    if not top:
+        return None
+    first, k1 = top[0]
+    cty = RL.county_of_city(st, first)
+    second = next((n for n, k in top[1:] if k * 2 >= k1 and RL.county_of_city(st, n) != cty), None)
+    if second is None and first in taken:
+        second = next((n for n, k in top[1:]), None)
+    return '%s & %s' % (first, second) if second else first
+
+
+def run(st, R, log=print):
+    schools, games = state_files(st)
+    cen = MR.centroids(R['fips'])
+    regs = [dict(r) for r in R['regions']]
+    unknown = [sc for sc in schools if not RL.county_of_city(st, sc.get('city'))]
+    target = OLD.get(st, 0) + 1 if st != 'NV' else OLD['NV']   # owner: more groups than before; Nevada back to its old 2
+    stuck = set()
+    while len(regs) < target:
+        of = RL.split(st, schools, games, R={'fips': R['fips'], 'regions': regs})[0]
+        n = collections.Counter(of.values())
+        cand = sorted((r for r in regs if r['id'] not in stuck), key=lambda r: -n.get(r['id'], 0))
+        if not cand or n.get(cand[0]['id'], 0) < 2 * MIN:
+            break
+        r = cand[0]
+        mine = [sc for sc in schools if of.get(sc['id']) == r['id']]
+        parts = cut(r, mine, cen, st, target - len(regs))
+        if not parts:
+            stuck.add(r['id'])
+            continue
+        regs.remove(r)
+        taken = {x['name'] for x in regs}
+        new = []
+        for cs in parts:
+            sch = [sc for sc in mine if RL.county_of_city(st, sc.get('city')) in cs]
+            nm = name_of(sch, st, taken) or r['name']
+            taken.add(nm)
+            new.append({'id': '%s-%s' % (st.lower(), MR.slug(nm)), 'name': nm, 'metros': [], 'counties': sorted(cs),
+                        'from': sorted(set(r.get('metros') or []) | set(r.get('from') or []))})
+        # a school of the old group with no known county goes where most schools of its league went (regions_lib.split)
+        regs += new
+    # a school whose city has no known county and which no MaxPreps metro or same-city school places: the group most of its opponents
+    # this season are in (they play nearby), else its league's. Listed below, for a check by hand.
+    sm = RL.school_metro(st)
+    m2r = {m for r in regs for m in r.get('metros') or ()}
+    known_city = {RL.norm(sc.get('city')) for sc in schools if RL.county_of_city(st, sc.get('city'))}
+    of = RL.split(st, schools, games, R={'fips': R['fips'], 'regions': regs})[0]
+    opp = collections.defaultdict(collections.Counter)
+    for g in games:
+        h, a = g.get('home_id'), g.get('away_id')
+        if h in of and a in of:
+            opp[h][of[a]] += 1; opp[a][of[h]] += 1
+    placed = {}
+    for sc in unknown:
+        if sm.get(RL.uid(sc['id'])) in m2r or RL.norm(sc.get('city')) in known_city:
+            continue   # its MaxPreps metro or another school of its city already places it
+        # only the groups cut from its own MaxPreps metro (a travelling private school's opponents can be far away)
+        mine = {r['id'] for r in regs if sm.get(RL.uid(sc['id'])) in (r.get('from') or ())}
+        c = collections.Counter({k: v for k, v in (opp.get(sc['id']) or {}).items() if not mine or k in mine})
+        if c:
+            placed[sc['id']] = c.most_common(1)[0][0]
+    for r in regs:
+        r['force'] = sorted(i for i, rid in placed.items() if rid == r['id'])
+        if not r['force']:
+            del r['force']
+    of = RL.split(st, schools, games, R={'fips': R['fips'], 'regions': regs})[0]
+    n = collections.Counter(of.values())
+    for r in regs:
+        r['schools'] = n.get(r['id'], 0)
+    # names: only cities of the group's own schools (MaxPreps names some metros after a city in the next state, like Paducah or Sherman)
+    taken = set()
+    for r in sorted(regs, key=lambda r: -n.get(r['id'], 0)):
+        sch = [sc for sc in schools if of.get(sc['id']) == r['id']]
+        cities = {RL.norm(sc.get('city')).title() for sc in sch if sc.get('city')}
+        parts = [p.strip() for p in r['name'].replace(' & ', ', ').split(',') if p.strip()]
+        keep = [p for p in parts if p in cities or p == state_name(st)]
+        nm = MR.join(keep) if keep else (name_of(sch, st, taken) or r['name'])
+        if nm in taken:
+            nm = name_of(sch, st, taken | {name_of(sch, st, set())}) or nm
+        if nm != r['name']:
+            r['name'], r['id'] = nm, '%s-%s' % (st.lower(), MR.slug(nm))
+        taken.add(nm)
+    regs.sort(key=lambda r: -r['schools'])
+    log('%s: %d before, %d now: %s' % (st, OLD.get(st, 0), len(regs), ', '.join('%s %d' % (r['name'], r['schools']) for r in regs)))
+    if len(regs) < target:
+        log('  %s: only %d groups of %d+ schools fit (%d schools)' % (st, len(regs), MIN, len(schools)))
+    if placed:
+        log('  %d schools with no known county, placed by their opponents: %s' % (len(placed), '; '.join(
+            '%s (%s) -> %s' % (sc.get('name'), sc.get('city') or 'no city', next((r['name'] for r in regs if r['id'] == of.get(sc['id'])), '?'))
+            for sc in unknown if sc['id'] in placed)))
+    return {'fips': R['fips'], 'regions': regs}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('states', nargs='*')
+    ap.add_argument('--write', action='store_true')
+    a = ap.parse_args()
+    R = RL.regions()
+    for st in [s.upper() for s in a.states] or sorted(OLD):
+        R[st] = run(st, R[st])
+    if a.write:
+        with open(os.path.join(HERE, 'regions.json'), 'w', encoding='utf-8') as fh:
+            fh.write('{\n' + ',\n'.join('%s: %s' % (json.dumps(k), json.dumps(v, ensure_ascii=False)) for k, v in R.items()) + '\n}\n')
+
+
+if __name__ == '__main__':
+    main()

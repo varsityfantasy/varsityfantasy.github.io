@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 import regions_lib as RL  # noqa: E402
 
 MIN = 50
-KEEP = ('CA', 'TX', 'NY')
+KEEP = ('CA',)   # owner Jan 2: every state by metro, Texas and New York too (no Regions I-IV or Sections 1-11); California keeps its CIF sections
 SM_PATH = os.path.join(ROOT, 'tools', 'data', 'school_metro.json')
 STORE = 'https://urdkamhsdjhzhrjwzyoq.supabase.co/storage/v1/object/public/sections/'
 CACHE = os.path.expanduser('~/.varsity-cache/metros')
@@ -95,8 +95,9 @@ def _get(url, cache_name):
 
 
 def our_schools(st, idx, store_idx):
-    """-> (schools, games) of a state: crawler states from the repo, database states from Supabase Storage."""
-    mine = [k for k, v in idx.items() if isinstance(v, dict) and v.get('state') == st and v.get('source') == 'varsity-crawler']
+    """-> (schools, games) of a state, from its section files in the repo (Supabase Storage only if the repo has none)."""
+    # every state's files are in the repo since Dec 26 (the Country run keeps them current), the old database states included
+    mine = [k for k, v in idx.items() if isinstance(v, dict) and v.get('state') == st and os.path.exists(os.path.join(ROOT, 'data', 'sections', k + '.json'))]
     files = [RL.jload(os.path.join(ROOT, 'data', 'sections', k + '.json')) for k in mine]
     if not mine:
         files = [_get(STORE + 'data/sections/%s.json' % k, '%s.json' % k) for k, v in store_idx.items() if isinstance(v, dict) and v.get('state') == st]
@@ -206,7 +207,7 @@ def state_regions(st, sm, schools, games, idx, state_name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--fetch', nargs='*', default=[], help='states to (re)fetch from MaxPreps; states not yet in school_metro.json are always fetched')
-    ap.add_argument('--states', nargs='*', help='only these states (default: every state except CA, TX, NY)')
+    ap.add_argument('--states', nargs='*', help='only these states (default: every state except CA)')
     a = ap.parse_args()
     idx = json.load(open(os.path.join(ROOT, 'data', 'sections', 'index.json'), encoding='utf-8'))['sections']
     store_idx = _get(STORE + 'index.json', 'index.json').get('sections') or {}

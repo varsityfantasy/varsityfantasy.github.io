@@ -65,3 +65,4 @@
 - v1316: Player stats job: workers and roster minutes can be set per run, for a faster box score catch-up
 - v1317: Rosters: basketball from this season only, each player kept in one section (half the roster entries were copies in other sections of the same state); a player's name is saved once (owner Jan 2)
 - v1318: Rosters: a copy kept in another section moves to its school's section when that one lacks the player, matched by MaxPreps id, never by name (no player removed)
+- v1319: States by metro (owner Jan 2): a Metros job re-splits the 16 states still on regions or sections, Texas and New York included, by MaxPreps metro (50-school minimum), and stops if any player would be lost

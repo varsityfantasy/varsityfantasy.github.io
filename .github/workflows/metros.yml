@@ -1,0 +1,87 @@
+# Split states into MaxPreps metros (owner Jan 2: "the states should not be separated into regions, it should be by metros or cities").
+# Same rule as the Dec 14 split of 19 states (tools/sections/metro_regions.py): a school belongs to the metro whose rankings pages list it,
+# a metro under 50 schools (owner, v1119) joins the nearest one. Default: the 16 states still on regions or sections (the old database
+# states, Texas and New York included). California keeps its CIF sections.
+#   1. read each state's metro rankings pages (school -> metro), write tools/data/school_metro.json and tools/sections/regions.json
+#   2. wait until no Country run or player stats job is running (their publish step would put the old section files back)
+#   3. re-split the section, player, roster and overall files by metro; stop without pushing if any school, game, player, game line or
+#      roster player would be lost (tools/sections/count_people.py); redraw the state maps; push; upload to Supabase Storage
+name: Metros
+on:
+  workflow_dispatch:
+    inputs:
+      states:
+        description: 'States to split by metro'
+        default: 'AL AZ FL GA IL LA MI NC NV NY OH OK PA TN TX UT'
+      dry:
+        description: 'Test run: split and check, push nothing'
+        type: boolean
+        default: false
+concurrency:
+  group: varsity-metros
+  cancel-in-progress: false
+permissions:
+  contents: write
+  actions: read
+jobs:
+  metros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Read the metro pages from MaxPreps
+        env:
+          VARSITY_CONTACT: https://github.com/varsityfantasy/varsityfantasy.github.io
+          STATES: ${{ inputs.states }}
+        run: |
+          python3 -u tools/sections/metro_regions.py --fetch $STATES --states $STATES | tee metros.log
+          cp tools/data/school_metro.json tools/sections/regions.json /tmp/
+      - name: Wait until no Country run or player stats job is running
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          busy() { for st in in_progress queued; do gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=$st&per_page=50" --jq '.workflow_runs[]|select(.name=="Country run" or .name=="Collect section players")|.id'; done | grep -q .; }
+          for i in $(seq 1 290); do busy || { echo "free"; exit 0; }; sleep 60; done
+          echo "still busy after 290 minutes"; exit 1
+      - name: Re-split by metro, check nothing is lost, redraw the maps
+        env:
+          STATES: ${{ inputs.states }}
+        run: |
+          git pull -q --rebase origin main
+          cp /tmp/school_metro.json tools/data/school_metro.json; cp /tmp/regions.json tools/sections/regions.json
+          python3 tools/sections/count_people.py $STATES > /tmp/before.json
+          python3 -u tools/sections/resplit_state.py $STATES | tee -a metros.log
+          python3 tools/sections/count_people.py --check /tmp/before.json $STATES | tee -a metros.log
+          python3 tools/sections/build_api.py > /dev/null
+          npm i --no-save topojson-client d3-geo > /dev/null 2>&1
+          node tools/sections/make_secmap.js
+          python3 tools/ovr/bump.py
+          python3 tools/make_basketball.py > /dev/null
+          python3 tools/preview/check_syntax.py
+      - name: Push
+        if: ${{ !inputs.dry }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for st in in_progress queued; do gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=$st&per_page=50" --jq '.workflow_runs[]|select(.name=="Country run" or .name=="Collect section players")|.id'; done | grep -q . && { echo "a stats job started meanwhile: not pushing, run this again"; exit 1; }
+          git config user.name "varsity-collector"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A data api ovr secmap.js tools/data/school_metro.json tools/sections/regions.json index.html app.html basketball.html bb-data.js sw.js claimidx.js docs
+          git commit -q -m "States by metro: $STATES (owner Jan 2)"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main || { git rebase --abort 2>/dev/null; echo "pull hit a conflict"; exit 1; }; git push -q origin HEAD:main && exit 0; echo "push lost a race, retry $i"; sleep $((i * 15)); done; exit 1
+      - name: Upload to Supabase Storage
+        if: ${{ !inputs.dry }}
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python3 -I tools/sections/upload_storage.py
+      - name: Report
+        if: always()
+        run: cat metros.log 2>/dev/null | tail -60

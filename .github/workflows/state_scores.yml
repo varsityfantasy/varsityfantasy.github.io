@@ -12,7 +12,7 @@ on:
       lane: {type: string, default: 'nightly'}
       dry: {type: boolean, default: false}
   workflow_run:
-    workflows: ['Collect section players', 'Rebuild overalls', 'Country run']
+    workflows: ['Collect section players', 'Rebuild overalls', 'Country run', 'Metros']
     types: [completed]
   workflow_dispatch:
     inputs:

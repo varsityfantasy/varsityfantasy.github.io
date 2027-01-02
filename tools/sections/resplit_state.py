@@ -1,4 +1,4 @@
-"""Re-split a crawler state that is already published into its metro regions (tools/sections/regions.json, metro_regions.py), with no new crawl.
+"""Re-split a state (crawler states, and since Jan 2 the old database states, Texas and New York) that is already published into its metro regions (tools/sections/regions.json, metro_regions.py), with no new crawl.
 
     python3 tools/sections/resplit_state.py ST [ST ...] [--work]      then: python3 tools/sections/build_api.py
 
@@ -54,6 +54,14 @@ def split_people(d, olds, of, sids, kind):
                     out[sid].update(section=sid, players={})
                     if kind == 'rosters':
                         out[sid]['info'] = {}
+                have = out[sid]['players'].get(cid)
+                if kind == 'players' and have and have is not e:   # one player in two old files: keep every game line once, totals from the lines
+                    gl = dict(have.get('gl') or {}); gl.update(e.get('gl') or {})
+                    t = collections.Counter()
+                    for ln in gl.values():
+                        for k, v in (ln[2] if len(ln) > 2 and isinstance(ln[2], dict) else {}).items():
+                            t[k] += v
+                    e = dict(have, **{k: v for k, v in e.items() if k not in ('gl', 't', 'g')}, gl=gl, g=len(gl), t={k: round(v, 2) for k, v in t.items()})
                 out[sid]['players'][cid] = e
                 if kind == 'rosters' and cid in (o.get('info') or {}):
                     out[sid]['info'][cid] = o['info'][cid]
@@ -77,7 +85,8 @@ def split_work(st, olds, of, sids):
 def resplit(st, work=False):
     ip = os.path.join(ROOT, 'data', 'sections', 'index.json')
     idx = json.load(open(ip, encoding='utf-8'))
-    olds = sorted(k for k, v in idx['sections'].items() if isinstance(v, dict) and v.get('state') == st and v.get('source') == SOURCE)
+    olds = sorted(k for k, v in idx['sections'].items() if isinstance(v, dict) and v.get('state') == st and v.get('source') in (SOURCE, None)
+                  and os.path.exists(os.path.join(ROOT, 'data', 'sections', k + '.json')))   # owner Jan 2: the old database states too
     if not olds or st not in RL.regions():
         print('%s: no crawler sections or no regions, skipped' % st)
         return False

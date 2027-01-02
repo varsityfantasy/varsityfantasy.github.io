@@ -26,6 +26,10 @@ p = pick([r], [sub({ quiet: { on: false } })], new Set(), night); assert.equal(p
 // at most 3 per phone per run; the rest wait for the next run
 const many = [1, 2, 3, 4, 5].map(() => row({ expires_at: '2026-12-09T00:00:00Z' }));
 p = pick(many, [s], new Set(), now); assert.equal(p.send.length, 3); assert.equal(p.done.length, 3);
+// held by quiet hours: listed in quiet (moved back by index.ts); held by the 3-per-run cap: not listed (tried again next minute)
+r = row({ cat: 'results', expires_at: '2026-12-10T00:00:00Z' });
+p = pick([r], [s], new Set(), night); assert.deepEqual(p.quiet, [r.id]);
+p = pick(many.map(x => Object.assign({}, x)), [s], new Set(), now); assert.equal(p.quiet.length, 0);
 // two phones for one person both get it
 p = pick([row()], [s, sub()], new Set(), now); assert.equal(p.send.length, 2);
 console.log('push planner: all checks passed');

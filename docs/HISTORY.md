@@ -61,3 +61,4 @@
 - v1308: Box scores and rosters: the format check counts only schools that post (no box scores were read Dec 26 to 30)
 - v1314: Box scores: each waiting game read once a day (the catch-up kept re-reading the same 3,000), football read once, no reading two weeks after a season ends (owner Jan 1)
 - v1315: Sign-up note in plain words, privacy page matches sign-up (dated Dec 29), block and photo check can't stop on an empty answer, leftover cup buttons removed (owner approved Jan 2)
+- (server, Jan 2, owner approved): Phone alerts: one sender run at a time, reads in chunks, 20 sends at a time, failed sends retried, quiet-hour holds moved back 15 min (push-send v4); score alerts read every row in pages (push-scan v3); waiver alert names go through the word filter; Portal auctions and trades settle every 5 minutes (tools/sql/last4_jan2.sql)

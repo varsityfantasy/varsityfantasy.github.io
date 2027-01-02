@@ -72,3 +72,4 @@
 - v1326: Metros cut: every school by its own county, Census spellings, groups named after best-known cities (owner Jan 2)
 - v1327: Metros cut: a kept one-city name gets its far end's city (owner Jan 2)
 - v1329: Metros names: Nashville and the New York boroughs by their own size; cut groups renamed each run (owner Jan 2)
+- v1331: Metros: a state cut on an earlier run stays by county (fixes Chicago schools placed in the southern Illinois group) (owner Jan 2)

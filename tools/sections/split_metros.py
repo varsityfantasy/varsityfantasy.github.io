@@ -151,7 +151,9 @@ def run(st, R, log=print):
     target = OLD.get(st, 0) + 1 if st != 'NV' else OLD['NV']   # owner: more groups than before; Nevada back to its old 2
     stuck = set()
     RR = {'fips': R['fips'], 'regions': regs}
-    if len(regs) < target:
+    if R.get('by') or any(r.get('from') for r in regs):
+        RR['by'] = 'county'   # a state cut on an earlier run stays by county: its county lists are already one group each
+    if len(regs) < target and not RR.get('by'):
         # the whole state goes by each school's own county from here: every county belongs to one group, the one holding most of its
         # schools (MaxPreps lists a few schools in a far metro, like one Chicago school in the Paducah metro); a county with no school
         # stays with the first group that lists it

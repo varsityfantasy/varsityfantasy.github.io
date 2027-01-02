@@ -55,6 +55,7 @@ jobs:
         env:
           STATES: ${{ inputs.states }}
         run: |
+          git checkout -- tools/data/school_metro.json tools/sections/regions.json   # the copies from step 1 are in /tmp
           git pull -q --rebase origin main
           cp /tmp/school_metro.json tools/data/school_metro.json; cp /tmp/regions.json tools/sections/regions.json
           python3 tools/sections/count_people.py $STATES > /tmp/before.json

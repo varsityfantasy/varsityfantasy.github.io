@@ -174,4 +174,18 @@ json.dump({'section': 'one', 'schools': [{'id': 'mp:A', 'name': 'Alpha'}], 'game
 json.dump({'fmt': 2, 'games': []}, open(os.path.join(out2, 'fb.done.json'), 'w'))
 P.run(types.SimpleNamespace(sport='fb', data=d2, out=out2, delay=0, max_games=0, max_minutes=0, workers=1), lambda m: None, F7())
 check(json.load(open(os.path.join(out2, 'fb.done.json')))['games'] == ['mp:old'], 'football: a recent game with no stats is read once, not again')
+# Jan 2: a re-run game (back in the done list after its read) is not read again in the next round the same day
+import datetime as _dt2
+P.OVER_DAYS = 10 ** 5
+gs3 = [{'id': 'mp:rr', 'sport': 'bb', 'date': (_dt2.date.today() - _dt2.timedelta(days=20)).isoformat(), 'home': 'Alpha', 'away': 'Beta', 'home_id': 'mp:A', 'away_id': 'mp:B', 'hs': 50, 'as': 40, 'url': '/games/rr?c=RR'}]
+gs3 += [{'id': 'mp:p%d' % i, 'sport': 'bb', 'date': (_dt2.date.today() - _dt2.timedelta(days=25)).isoformat(), 'home': 'Alpha', 'away': 'Beta', 'home_id': 'mp:A', 'away_id': 'mp:B', 'hs': 50, 'as': 40, 'url': '/games/p%d?c=P%d' % (i, i)} for i in range(5)]
+json.dump({'section': 'one', 'schools': [{'id': 'mp:A', 'name': 'Alpha'}], 'games': gs3}, open(os.path.join(d2, 'one.json'), 'w'))
+json.dump({'fmt': 2, 'games': [g['id'] for g in gs3]}, open(os.path.join(out2, 'bb.done.json'), 'w'))
+json.dump({'section': 'one', 'sport': 'bb', 'fmt': 2, 'players': {'a1': {'n': 'A One', 's': 'Alpha', 'i': 'mp:A', 'g': 5, 't': {}, 'gl': {'mp:p%d' % i: ['', 'Beta', {}] for i in range(5)}}}},
+          open(os.path.join(out2, 'one.bb.json'), 'w'))
+P.recent = lambda g: (_dt2.date.today() - _dt2.date.fromisoformat(g['date'])).days <= 14
+a9 = types.SimpleNamespace(sport='bb', data=d2, out=out2, delay=0, max_games=0, max_minutes=0, workers=1)
+f11, f12 = F7(), F7()
+P.run(a9, lambda m: None, f11); P.run(a9, lambda m: None, f12)
+check(len(f11.urls) == 1 and f12.urls == [], 're-run game read once a day: %s %s' % (f11.urls, f12.urls))
 print('ok: %d checks passed' % n)

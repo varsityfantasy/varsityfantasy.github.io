@@ -367,7 +367,7 @@ def run(a, log=print, fetcher=None):
                     body['returns'] = rets[sid]   # kick and punt returns per game: not read by the API or overalls
                 json.dump(body, open(tmp, 'w', encoding='utf-8'), sort_keys=True, ensure_ascii=False, separators=(',', ':'))
                 os.replace(tmp, os.path.join(a.out, '%s.%s.json' % (sid, sport)))
-        json.dump({'fmt': FMT, 'games': sorted(done), 'tried': {k: v for k, v in sorted(tried.items()) if k not in done}}, open(done_path + '.tmp', 'w'), separators=(',', ':'))
+        json.dump({'fmt': FMT, 'games': sorted(done), 'tried': dict(sorted(tried.items()))}, open(done_path + '.tmp', 'w'), separators=(',', ':'))
         os.replace(done_path + '.tmp', done_path)
 
     import concurrent.futures, random

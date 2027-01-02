@@ -53,10 +53,10 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 | Dashboard (asked Dec 5, partly built) | `sed -n '34,39p' docs/HANDOVER.md` |
 
 ## History topic index (newest first, max 8 per topic)
-307 version notes. L = line in docs/HISTORY.md, A = line in docs/history/2026-12.md. Read one with `sed -n 'LINEp' FILE | cut -c1-600`. Not listed? `grep -rn 'keyword' docs/HISTORY.md docs/history/ | cut -c1-200 | tail`.
+308 version notes. L = line in docs/HISTORY.md, A = line in docs/history/2026-12.md. Read one with `sed -n 'LINEp' FILE | cut -c1-600`. Not listed? `grep -rn 'keyword' docs/HISTORY.md docs/history/ | cut -c1-200 | tail`.
 
 - **Bowl kicking:** v1255 (L33), v1212 (L6), v1166 (A350), v1122 (A318), v1021 (A227), v924 (A80), v923 (A79), v911 (A53)
-- **Bowl run game:** v1329 (L74), v1322 (L69), v1316 (L65), v1300 (L60), v1292 (L55), v1264 (L39), v1205 (A376), v1166 (A350)
+- **Bowl run game:** v1331 (L75), v1329 (L74), v1322 (L69), v1316 (L65), v1300 (L60), v1292 (L55), v1264 (L39), v1205 (A376)
 - **Bowl pass game:** v1322 (L69), v1316 (L65), v1314 (L62), v1259 (L37), v1255 (L32), v1166 (A350), v1135 (A331), v1020 (A226)
 - **Bowl defense AI:** v1212 (L6), v1189 (A360), v992 (A198), v924 (A80), v923 (A79)
 - **Bowl playbook/roster:** v1324 (L70), v1318 (L67), v1317 (L66), v1316 (L65), v1308 (L61), v1292 (L55), v1257 (L35), v1212 (L6)
@@ -71,14 +71,14 @@ Rule: open this first, then read ONLY the one section or line it points to. Neve
 - **Basketball:** v1324 (L70), v1317 (L66), v1264 (L39), v1259 (L37), v1252 (L29), v1227 (L12), v1217 (L9), v1214 (L8)
 - **Scores & box scores:** v1322 (L69), v1316 (L65), v1314 (L62), v1308 (L61), v1292 (L55), v1264 (L39), v1252 (L29), v1227 (L12)
 - **Schedules:** v1292 (L55), v992 (A198), v991 (A197), v990 (A196), v927 (A83), v918 (A73)
-- **Logos & schools:** v1326 (L72), v1324 (L70), v1319 (L68), v1318 (L67), v1308 (L61), v1282 (L50), v1276 (L46), v1250 (L26)
+- **Logos & schools:** v1331 (L75), v1326 (L72), v1324 (L70), v1319 (L68), v1318 (L67), v1308 (L61), v1282 (L50), v1276 (L46)
 - **Accounts/Supabase:** v1300 (L60), v1289 (L52), v1282 (L50), v1280 (L48), v1279 (L47), v1276 (L46), v1271 (L44), v1269 (L42)
 - **Notifications:** v1300 (L60), v1235 (L16), v1021 (A227)
 - **iOS/OTA:** v1259 (L37), v1254 (L31), v1248 (L24), v1238 (L19), v1235 (L16), v963 (A134)
 - **Performance:** v1072 (A271), v1002 (A208), v1001 (A207), v997 (A203), v912 (A60)
 - **Service worker/PWA:** v1004 (A210), v1003 (A209), v979 (A162), v965 (A136), v947 (A107)
 
-Latest 10 notes: v1329 (L74), v1327 (L73), v1326 (L72), v1325 (L71), v1324 (L70), v1322 (L69), v1319 (L68), v1318 (L67), v1317 (L66), v1316 (L65)
+Latest 10 notes: v1331 (L75), v1329 (L74), v1327 (L73), v1326 (L72), v1325 (L71), v1324 (L70), v1322 (L69), v1319 (L68), v1318 (L67), v1317 (L66)
 
 ## Agents and skills
 - Agents: `.claude/agents/*.md` (router: docs/ROUTING.md). Agent memory: `.claude/agent-memory/<agent>/MEMORY.md`.

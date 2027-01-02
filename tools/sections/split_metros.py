@@ -226,6 +226,15 @@ def run(st, R, log=print):
         cities = {RL.norm(sc.get('city')).title() for sc in sch if sc.get('city')}
         parts = [p.strip() for p in r['name'].replace(' & ', ', ').split(',') if p.strip()]
         keep = [p for p in parts if p in cities or p == state_name(st)]
+        if keep:
+            # a kept MaxPreps name gets the far end's city too when a fifth of its schools are far from all named cities (Florida:
+            # the West Palm Beach metro runs to Naples)
+            pts = [cen.get(RL.county_of_city(st, k)) for k in keep]
+            far = [sc['city'].strip() for sc in sch if sc.get('city') and cen.get(RL.county_of_city(st, sc['city'])) and all(
+                p and math.hypot(cen[RL.county_of_city(st, sc['city'])][0] - p[0], cen[RL.county_of_city(st, sc['city'])][1] - p[1]) > FAR
+                for p in pts)]
+            if len(keep) == 1 and len(far) * 5 >= len(sch) and all(pts):
+                keep.append(pick(far, st))
         nm = MR.join(keep) if keep else (name_of(sch, st, taken, cen) or r['name'])
         if nm in taken:
             nm = name_of(sch, st, taken | {name_of(sch, st, set(), cen)}, cen) or nm

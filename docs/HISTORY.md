@@ -70,3 +70,4 @@
 - v1324: Metros: put back 10 New York basketball players and 20 roster entries from two schools no New York section lists; a re-split now keeps such players, and a failed no-loss check stops the job
 - v1325: Metros: cut big metros by city with Census counties (owner Jan 2)
 - v1326: Metros cut: every school by its own county, Census spellings, groups named after best-known cities (owner Jan 2)
+- v1327: Metros cut: a kept one-city name gets its far end's city (owner Jan 2)

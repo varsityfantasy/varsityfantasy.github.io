@@ -174,7 +174,6 @@ document.addEventListener('click',async e=>{
     const sd=UI.cmp[0]?1:0;UI.cmp[sd]=k;UI.cmpNew=sd;UI.cmpPh='land';UI.cmpReel=[];render();setTimeout(()=>{if(UI.cmpNew===sd){UI.cmpNew=null;UI.cmpPh=null}},1500)}
   else if(a==='t2cmpGo'){const c=document.getElementById('compare');if(c)c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
   else if(a==='ltab'){UI.ltab=t.dataset.v;UI.lgMenu=false;render();window.scrollTo(0,0)}
-  else if(a==='cupGo'){UI.ltab='leagues';location.hash='#groups'}
   else if(a==='fgPlay'){if(t.dataset.v==='free'&&UI.fgm!=='free'){UI.fgm='free';render()}fgOpen(t.dataset.v)}
   else if(a==='fgm'){UI.fgm=t.dataset.v;UI.mgMore=false;UI.mgN=0;render()}
   else if(a==='fgb'){UI.fgb=t.dataset.v;UI.mgMore=false;UI.mgN=0;render()}
@@ -311,7 +310,6 @@ document.addEventListener('click',async e=>{
       smsOpen(m)}}
   else if(a==='pklPick'){const id=t.dataset.g,sd=t.dataset.s,cur=(UI.pkls||{})[id]||pklOf(ME.uid)[id];UI.pkls=Object.assign({},UI.pkls);if(cur===sd&&!pklOf(ME.uid)[id])delete UI.pkls[id];else if(pklOf(ME.uid)[id]===sd)delete UI.pkls[id];else UI.pkls[id]=sd;render(true)}
   else if(a==='cupWin'){UI.cupWin=!UI.cupWin;render(true)}
-  else if(a==='cupGo'){const v=t.dataset.v;UI.cupWin=false;if(v==='pick'){render();setTimeout(()=>{const e=document.getElementById('cup-pk');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)}else{UI.mtab=v;if(v==='fg')UI.fgm='daily';location.hash='#minigames';render()}}
   else if(a==='cupInv'){const sc=cupSchool(ME.uid),bb=FG_SPORT==='bb',m=`Help ${sc} win the Varsity School Cup! Free ${bb?'basketball':'football'} fantasy for San Diego high schools: ${IN_APP?SITE_URL:location.href.split('#')[0]}`;smsOpen(m,'Message copied. Paste it into a text or group chat.')}
   else if(a==='cupWk'){UI.cupw=+t.dataset.w;UI.cupS={};render()}
   else if(a==='cupV'){UI.cupv=t.dataset.v;render()}

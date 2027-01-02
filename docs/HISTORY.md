@@ -60,3 +60,4 @@
 - v1300: Launch fixes: every account loads (pages of 1,000), refresh downloads only what changed, Realtime only for leagues/mocks/1v1/settings; fixes 1 to 7 from the Dec 25 audit; data jobs retry their push; Country run count fix and late-posting re-run
 - v1308: Box scores and rosters: the format check counts only schools that post (no box scores were read Dec 26 to 30)
 - v1314: Box scores: each waiting game read once a day (the catch-up kept re-reading the same 3,000), football read once, no reading two weeks after a season ends (owner Jan 1)
+- v1315: Sign-up note in plain words, privacy page matches sign-up (dated Dec 29), block and photo check can't stop on an empty answer, leftover cup buttons removed (owner approved Jan 2)

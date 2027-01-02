@@ -64,3 +64,4 @@
 - (server, Jan 2, owner approved): Phone alerts: one sender run at a time, reads in chunks, 20 sends at a time, failed sends retried, quiet-hour holds moved back 15 min (push-send v4); score alerts read every row in pages (push-scan v3); waiver alert names go through the word filter; Portal auctions and trades settle every 5 minutes (tools/sql/last4_jan2.sql)
 - v1316: Player stats job: workers and roster minutes can be set per run, for a faster box score catch-up
 - v1317: Rosters: basketball from this season only, each player kept in one section (half the roster entries were copies in other sections of the same state); a player's name is saved once (owner Jan 2)
+- v1318: Rosters: a copy kept in another section moves to its school's section when that one lacks the player, matched by MaxPreps id, never by name (no player removed)

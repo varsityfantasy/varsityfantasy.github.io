@@ -254,17 +254,27 @@ def run(a, log=print, fetcher=None):
     done_path = os.path.join(a.out, sport + '.done.json')
     done = json.load(open(done_path)) if os.path.exists(done_path) else {}
     store, extra = {}, {}   # extra: {section: {career id: [jersey]}}
-    owner = {sc['id'] for d in secs.values() for sc in d.get('schools', [])}   # schools some section lists (a player of one stays where he is)
     for sid in secs:
         p = os.path.join(a.out, '%s.%s.json' % (sid, sport))
         old = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
         store[sid], extra[sid] = old.get('players') or {}, jersey_info(old.get('info'))
-        # owner Jan 2: each player saved once, and basketball rosters from this season only. Drop players of schools this section no longer
-        # lists (left behind when a state was split into regions: 59,407 basketball players sat in two or more sections) and last season's lists
+    # owner Jan 2: each player saved once, and basketball rosters from this season only. A player kept in a section that does not list his
+    # school (a state split into regions left a copy in every region) moves to his school's section if it does not have him, and the copy
+    # goes; players are matched by MaxPreps career id, never by name, so two players with the same name both stay. Last season's lists go.
+    home = {sc['id']: sid for sid, d in secs.items() for sc in d.get('schools', [])}
+    is_ly = lambda v: len(v) > 4 and v[4] == 'ly'
+    for sid in store:
         mine = {sc['id'] for sc in secs[sid].get('schools', [])}
-        for cid in [c for c, v in store[sid].items() if (v[3] not in mine and v[3] in owner) or (len(v) > 4 and v[4] == 'ly')]:
-            del store[sid][cid]
-            extra[sid].pop(cid, None)
+        for cid, v in list(store[sid].items()):
+            if is_ly(v):
+                del store[sid][cid]; extra[sid].pop(cid, None)
+            elif v[3] not in mine and home.get(v[3]) in store:
+                o = home[v[3]]
+                if cid not in store[o] or is_ly(store[o][cid]):
+                    store[o][cid] = v
+                    if cid in extra[sid]:
+                        extra[o][cid] = extra[sid][cid]
+                del store[sid][cid]; extra[sid].pop(cid, None)
     today = datetime.date.today()
     old = lambda s: (today - datetime.date.fromisoformat(s)).days >= a.max_age_days
     todo = [t for t in teams if t[1] not in done or old(done[t[1]])]

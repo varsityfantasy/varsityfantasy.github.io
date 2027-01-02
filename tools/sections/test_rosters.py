@@ -93,4 +93,16 @@ f = FB_(new_alpha=True); R.run(bargs, logs.append, f)
 got = json.load(open(os.path.join(out, 'one.bb.json')))['players']
 al = {k: v for k, v in got.items() if v[3] == A}
 check(f.urls == [UBB + 'roster/'] and len(al) == 4 and all(len(v) == 4 for v in al.values()) and al['abc123def4567'][1] == 'Fr.', 'new roster replaces last season: %s %s' % (f.urls, al))
+# owner Jan 2: each player in one section only, matched by MaxPreps id (never by name), moved to his school's section if that one lacks him
+D = 'mp:44444444-4444-4444-4444-444444444444'
+json.dump({'section': 'two', 'schools': [{'id': D, 'name': 'Delta'}], 'games': []}, open(os.path.join(data, 'two.json'), 'w'))
+one = json.load(open(os.path.join(out, 'one.fb.json')))
+one['players']['same1'] = ['Sam Lee', 'Jr.', 'WR', A]
+json.dump(one, open(os.path.join(out, 'one.fb.json'), 'w'))
+json.dump({'section': 'two', 'sport': 'fb', 'players': {'abc123def4567': ['John Robertson', 'Sr.', 'QB,FS', A], 'mv1': ['Moved Here', 'So.', 'RB', A],
+           'same2': ['Sam Lee', 'Fr.', 'CB', A], 'keep': ['Dee Player', 'Sr.', 'LB', D]}, 'info': {'mv1': ['21']}}, open(os.path.join(out, 'two.fb.json'), 'w'))
+R.run(args, logs.append, F())
+g1, g2 = [json.load(open(os.path.join(out, x + '.fb.json'))) for x in ('one', 'two')]
+check(set(g2['players']) == {'keep'} and g1['players']['mv1'][3] == A and g1['info'].get('mv1') == ['21'], 'a copy in another section moves to its school: %s' % sorted(g2['players']))
+check(g1['players']['same1'][0] == g1['players']['same2'][0] == 'Sam Lee', 'two players with the same name at the same school both stay')
 print('ok: %d checks passed' % n)

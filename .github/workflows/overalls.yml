@@ -43,4 +43,17 @@ jobs:
           git add ovr ovr.js tools/data/ovr_state.json tools/data/ovr_state_bb.json tools/data/ovr_run_fb.json tools/data/ovr_run_bb.json index.html basketball.html sw.js tools/data/card_ids.json tools/data/bb_id_alias.json tools/data/bb_gone_extra.json claimidx.js app.html
           git commit -m "Overalls rebuilt"
           # Dec 25: main gets many pushes (state crawls, scores, sessions); one pull then push lost the race on Dec 24. Retry a few times.
-          for i in 1 2 3 4 5; do git pull --rebase --autostash || { git rebase --abort 2>/dev/null; echo "pull hit a conflict"; exit 1; }; git push && exit 0; echo "push lost a race, retry $i"; sleep $((i * 15)); done; exit 1
+          # Jan 2: a Metros run that moved the overall files meanwhile made the pull conflict (3 failure mails). Then rebuild on top of the
+          # newer main instead of failing.
+          for i in 1 2 3 4 5; do
+            if ! git pull --rebase --autostash; then
+              git rebase --abort 2>/dev/null; echo "pull hit a conflict: rebuilding on the newer main ($i)"
+              git reset -q --hard origin/main
+              python3 tools/ovr/update_ovr.py && python3 tools/ovr/update_ovr_bb.py && python3 tools/ovr/health.py || exit 1
+              if [ -z "$(git status --porcelain -- ovr ovr.js ':(exclude)ovr/health.json')" ]; then echo "no overall changes"; exit 0; fi
+              python3 tools/ovr/bump.py && python3 tools/make_basketball.py && python3 tools/preview/check_syntax.py || exit 1
+              git add ovr ovr.js tools/data/ovr_state.json tools/data/ovr_state_bb.json tools/data/ovr_run_fb.json tools/data/ovr_run_bb.json index.html basketball.html sw.js tools/data/card_ids.json tools/data/bb_id_alias.json tools/data/bb_gone_extra.json claimidx.js app.html
+              git commit -q -m "Overalls rebuilt"
+            fi
+            git push && exit 0; echo "push lost a race, retry $i"; sleep $((i * 15))
+          done; exit 1

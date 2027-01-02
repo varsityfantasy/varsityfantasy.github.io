@@ -397,7 +397,7 @@ def fill(st, a):
     data = stage(st, sids)
     for sp in (('fb', 'bb') if 'rosters' in steps else ()):
         RO.run(SimpleNamespace(sport=sp, data=data, out=os.path.join(WORK, st, 'rosters'), cache=CACHE, delay=a.delay, workers=a.workers,
-                               max_teams=0, max_minutes=a.max_minutes, max_age_days=6, last_season='25-26' if sp == 'bb' else None, crawler=True))
+                               max_teams=0, max_minutes=a.max_minutes, max_age_days=6, last_season=None, crawler=True))
     # football box scores: kick and punt returns, jersey and class (games already in a player's log keep their stats)
     # with no done list players.py starts from nothing and drops the published lines; an empty one makes it build on them
     dp = os.path.join(WORK, st, 'players', 'fb.done.json')
@@ -456,7 +456,7 @@ def main(argv=None):
             if 'rosters' in steps:
                 import rosters as RO
                 RO.run(SimpleNamespace(sport=sp, data=data, out=os.path.join(WORK, st, 'rosters'), cache=CACHE, delay=a.delay, workers=a.workers,
-                                       max_teams=0, max_minutes=a.max_minutes, max_age_days=6, last_season='25-26' if sp == 'bb' else None, crawler=True))
+                                       max_teams=0, max_minutes=a.max_minutes, max_age_days=6, last_season=None, crawler=True))
             if 'players' in steps and a.reread:
                 reread(st, sids, sp)
             if 'players' in steps and a.returns and sp == 'fb':

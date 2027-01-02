@@ -442,8 +442,7 @@ def run(a, log=print, fetcher=None):
                             gk['rushAtt'] = round(p['k']['rushAtt'], 2)
                             e['t']['rushAtt'] = round(e['t'].get('rushAtt', 0) + p['k']['rushAtt'], 2)
                         continue   # this game is already in his log (a re-read, or a run that died between saving players and the done list)
-                    if len(p['n']) > len(e['n']):
-                        e['n'] = p['n']
+                    # owner Jan 2: a player's name is saved once, the first time; later box scores only add stats
                     e['g'] += 1
                     e['gl'][g['id']] = [g.get('date') or '', opp, {k: round(v, 2) for k, v in p['k'].items() if v}]
                     for k, v in p['k'].items():

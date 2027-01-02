@@ -10,7 +10,7 @@ collector's page cache (--cache: every cached schedule page lists the teams on i
 Writes data/rosters/<section>.<sport>.json  {players: {career id: [name, class, positions, school id]}, info: {career id: [jersey]}}
 (height and weight are never kept: the players are minors and these files are public, owner Dec 26)
 and    data/rosters/<sport>.done.json       {school id: date read}  (a team is read again after --max-age-days).
-Basketball (v494): a team whose 2026-27 roster page is empty or missing is read from last season's roster (--last-season 25-26,
+Owner Jan 2: basketball rosters come from this season only; --last-season is off by default. Until Jan 2 (v494) a team whose 2026-27 roster page is empty or missing was read from last season's roster (--last-season 25-26,
 '<team>/basketball/25-26/roster/') the way San Diego's basketball app does: seniors removed, everyone else one class up. Those players
 carry a 5th field 'ly'. The current roster replaces them as soon as the team posts it (a team read from last season is read again next run).
 build_api.py merges it into players.json / weekly.json (position, defensive group, grade, full name)."""
@@ -254,10 +254,17 @@ def run(a, log=print, fetcher=None):
     done_path = os.path.join(a.out, sport + '.done.json')
     done = json.load(open(done_path)) if os.path.exists(done_path) else {}
     store, extra = {}, {}   # extra: {section: {career id: [jersey]}}
+    owner = {sc['id'] for d in secs.values() for sc in d.get('schools', [])}   # schools some section lists (a player of one stays where he is)
     for sid in secs:
         p = os.path.join(a.out, '%s.%s.json' % (sid, sport))
         old = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
         store[sid], extra[sid] = old.get('players') or {}, jersey_info(old.get('info'))
+        # owner Jan 2: each player saved once, and basketball rosters from this season only. Drop players of schools this section no longer
+        # lists (left behind when a state was split into regions: 59,407 basketball players sat in two or more sections) and last season's lists
+        mine = {sc['id'] for sc in secs[sid].get('schools', [])}
+        for cid in [c for c, v in store[sid].items() if (v[3] not in mine and v[3] in owner) or (len(v) > 4 and v[4] == 'ly')]:
+            del store[sid][cid]
+            extra[sid].pop(cid, None)
     today = datetime.date.today()
     old = lambda s: (today - datetime.date.fromisoformat(s)).days >= a.max_age_days
     todo = [t for t in teams if t[1] not in done or old(done[t[1]])]
@@ -393,10 +400,8 @@ def main():
     ap.add_argument('--max-minutes', type=float, default=0)
     ap.add_argument('--all-states', dest='crawler', action='store_true', help="every state, crawl_state.py's own included (the nightly Country run)")
     ap.add_argument('--max-age-days', type=int, default=6)
-    ap.add_argument('--last-season', default=None, help="basketball: season folder to fall back to when a team has no roster yet (default 25-26 for bb, none for fb)")
+    ap.add_argument('--last-season', default='', help="season folder to fall back to when a team has no roster yet (owner Jan 2: none; basketball rosters come from this season only)")
     a = ap.parse_args()
-    if a.last_season is None:
-        a.last_season = '25-26' if a.sport == 'bb' else ''
     return run(a)
 
 

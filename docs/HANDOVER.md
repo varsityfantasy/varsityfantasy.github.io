@@ -15,6 +15,9 @@ Read `CLAUDE.md` first. This file holds only what is open or decided but not bui
 - v1315 (owner, Jan 2; owner asked for it in the demo too): sign-up note in plain words (`js/03-auth-setup.js`), privacy page matches sign-up (`js/20-props-mock-draft.js`), null-safe block and photo check (`js/43-safety.js`), dead `cupGo` handlers removed (`js/38-invites-guest.js`). The database and phone-alert fixes of Jan 2 (account_wipe, photo alerts only for flagged photos, waiver word filter, Portal auctions every 5 minutes, push_lease, push-send v4, push-scan v3) are server-side, so the demo gets them with no app change when it uses the live database.
 - So: `git fetch origin && git rebase origin/main` (or merge) on `redesign-real-app` before shipping, keep main's `supaDb` unless the redesign changed it on purpose, then rebuild `index.html` and `basketball.html` (never take either side of those two by hand). Check: `grep -c "coll=in.(" index.html basketball.html` must print 1 for each. Apply the same to the demo folder `~/varsity-prototype`.
 
+## Decided, build after launch
+- Token cheating (owner, Jan 2: launch now, fix after): `tp_buy` / `tp_bid` trust the token balance the phone sends (`p_bal`). After launch, move balances to the server so it keeps every balance itself. Until then, watch the Portal for odd buys.
+
 ## Loose ends
 - Bowl: onside, squib and out-of-bounds kicks and the end-of-play timing of kickoffs were never checked on screen.
 - Games without a loaded kickoff time count as 7pm Pacific (`KICK` in js/03).
